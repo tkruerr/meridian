@@ -119,6 +119,7 @@ import { meetWarbond } from './warbond';
 import { meetLiege } from './liege';
 import { meetLadder } from './ladder';
 import { meetWorldgames } from './worldgames';
+import { meetFini } from './fini';
 import { meetVoyage } from './voyage';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
@@ -130,7 +131,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { FiniJob, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -192,6 +193,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { shadowGo } from './shadow';
 import { zodiacGo } from './zodiac';
 import { cakeGo } from './cake';
 import { magicGo } from './magic';
@@ -349,6 +351,7 @@ export type Command =
   | { t: 'magic'; pick: number } // Nummer der Antwort, -1 abgesagt
   | { t: 'cake'; pick: number } // Platz der beschuldigten Person, -1 abgesagt
   | { t: 'zodiac'; pick: number } // Nummer des Sterns, -1 abgesagt
+  | { t: 'shadow'; pick: number } // Nummer des Dings, -1 abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -419,6 +422,7 @@ export type Command =
   | { t: 'liege'; act: LiegeAct }
   | { t: 'ladder'; act: LadderAct }
   | { t: 'worldgames'; act: WorldgamesAct }
+  | { t: 'fini'; act: FiniJob | 'yes' | 'no' }
   | { t: 'voyage'; act: VoyageAct; at?: number }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
@@ -569,6 +573,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'magic': return who === s.player && magicGo(s, cmd.pick);
     case 'cake': return who === s.player && cakeGo(s, cmd.pick);
     case 'zodiac': return who === s.player && zodiacGo(s, cmd.pick);
+    case 'shadow': return who === s.player && shadowGo(s, cmd.pick);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -695,6 +700,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
     case 'voyage': return who === s.player && meetVoyage(s, cmd.act, cmd.at);
+    case 'fini': return who === s.player && meetFini(s, cmd.act);
     case 'worldgames': return who === s.player && meetWorldgames(s, cmd.act);
     case 'ladder': return who === s.player && meetLadder(s, cmd.act);
     case 'liege': return who === s.player && meetLiege(s, cmd.act);

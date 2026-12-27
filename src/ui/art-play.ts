@@ -22,6 +22,10 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  shadow(c) {
+    box(c, '#241530', 0, 0, W, H); for (const x of [0, 11, 121, 132]) shape(c, x % 2 ? '#8e2e38' : '#6a2230', x - 7, 0, x + 7, 0, x + 7, H, x - 7, H); box(c, '#5a3420', 20, 6, 92, 58, 2); box(c, '#f6c878', 24, 10, 84, 50, 1); glow(c, '#fff0c0', 66, 34, 34, 0.9);
+    oval(c, '#2a1626', 60, 42, 19, 12, -0.3); shape(c, '#2a1626', 38, 60, 44, 40, 68, 46, 68, 60); for (const d of [0, 1]) oval(c, '#2a1626', 72 + d * 7, 24, 3.6, 14, 0.15 + d * 0.3); oval(c, '#ffe0a0', 69, 39, 1.6, 1.6); for (let i = 0; i < 5; i++) { const x = 22 + i * 22; oval(c, ['#3a2a22', '#1c1a1a', '#a86a32'][i % 3], x, 74, 7, 7.5); shape(c, ['#8a3a34', '#3a5a7a', '#a8803a'][i % 3], x - 10, 90, x - 6, 80, x + 6, 80, x + 10, 90); }
+  },
   zodiac(c) {
     sky(c, '#0b1230', '#2c3566', '#8a5a6a'); specks(c, '#dfe6ff', 26, 2, 44, 0.8); const p = [[34, 14], [44, 22], [56, 22], [66, 14], [68, 32], [51, 44], [32, 32]]; for (let i = 0; i < 7; i++) line(c, '#ffe2a0', 1.4, p[i][0], p[i][1], p[(i + 1) % 7][0], p[(i + 1) % 7][1]); for (const [x, y] of p) { glow(c, '#ffe7a0', x, y, 7, 0.7); oval(c, '#fff2c8', x, y, 2, 2); }
     hill(c, '#141c30', 66, 84, 90, 22); box(c, '#5c5c7a', 82, 56, 40, 20, 1); hill(c, '#7a7c98', 102, 56, 20, 20); c.save(); c.translate(100, 48); c.rotate(-2.5); box(c, '#c08a3a', 0, -4, 26, 8, 1); box(c, '#f0c060', 24, -5, 7, 10, 1); c.restore(); box(c, '#ffcf7a', 98, 62, 9, 14, 4);

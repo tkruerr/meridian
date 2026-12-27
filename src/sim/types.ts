@@ -282,6 +282,9 @@ export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 export type VoyageMode = 'plane' | 'train' | 'camel';
 export type VoyageAct = 'pack' | 'grand' | 'no' | 'go' | 'home' | 'show' | 'sell';
 export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'market' | 'brain' }
+/** Fini, die Praktikantin (fini.ts) */
+export type FiniTrait = 'brave' | 'wit' | 'heart';
+export type FiniJob = FiniTrait | 'vice';
 /** Weltspiele (worldgames.ts) */
 export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
 export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'safe' | 'bold' | 'done';
@@ -526,6 +529,7 @@ export type GameEvent =
   | { type: 'magic'; how: 'start' | 'done'; n?: number }
   | { type: 'cake'; how: 'start' | 'done'; n?: number }
   | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
+  | { type: 'shadow'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -589,6 +593,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
   | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
+  | { type: 'fini'; how: 'meet' | 'lesson' | 'quest' | 'job' | 'start' | 'won' | 'lost'; job?: FiniJob }
   | { type: 'worldgames'; how: 'bid' | 'train' | 'start' | 'end' | 'host' | 'steady' | 'coach' | 'soup' | 'medal' | 'scandal' | 'off' | 'done'; c?: number; n?: number; gold?: number; sport?: WorldSport }
   | { type: 'ladder'; how: 'top' | 'ask' | 'debt' | 'won' | 'off' | LadderAct; foe?: number; gold?: number; n?: number }
   | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
@@ -786,6 +791,8 @@ export interface MagicJob { until: number; seed: number; round: number; hits: nu
 export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
 /** Sternwarte: Bild, Punkte, verbundene Sterne, Fehler im Bild; done nur im Film nach dem Ende (zodiac.ts) */
 export interface ZodiacJob { until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
+/** Schattentheater: Rätsel und Treffer; done nur im Film nach dem Ende (shadow.ts) */
+export interface ShadowJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -931,6 +938,8 @@ export interface GameState {
   cabalNext?: number;
   /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
   voyage?: { n: number; next: number; card?: 'offer' | 'stop' | 'end'; until?: number; grand?: boolean; home?: number; at?: number; to?: number; from?: number; mode?: VoyageMode; kind?: VoyageStop['kind']; left?: number; path?: number[]; lands?: Continent[]; opts?: VoyageStop[]; bags?: Record<VoyageStop['kind'], number>; late?: boolean };
+  /** Fini, die Praktikantin (fini.ts): step der Stand im Ablauf, brave, wit und heart ihre Stärken, job ihr Posten. */
+  fini?: { next: number; step: number; met?: boolean; card?: 'meet' | 'lesson' | 'quest' | 'job'; until?: number; job?: FiniJob } & Record<FiniTrait, number>;
   /** Weltspiele (worldgames.ts): n das wievielte Mal, phase was als Nächstes kommt, next ab wann, form der Trainingsstand, i der Wettkampf, mine und foes die Punkte. */
   worldgames?: { n: number; phase: 'idle' | 'train' | 'run'; next: number; card?: 'bid' | 'train' | 'event' | 'end'; until?: number; cand?: [number, number]; host?: number; form: number; soup?: boolean; scandal?: boolean; list?: WorldSport[]; i: number; last?: number; mine: number; foes?: { c: number; p: number }[] };
   /** Rangliste (ladder.ts): best die beste belohnte Stufe, next ab wann wieder jemand wettet, near und far die Angebote, bet die laufende Wette. */
@@ -1059,6 +1068,7 @@ export interface GameState {
   magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
   cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
   zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
+  shadow?: ShadowJob; shadowNext?: number; // Schattentheater (shadow.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

@@ -1257,3 +1257,9 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .vybags span { display: inline-flex; align-items: center; gap: 4px; }
 .vybags svg { width: 15px; height: 15px; }
 .vyride { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; }
+/* Finis Stärken (ui/fini.ts) */
+.polarm.fnibars { grid-template-columns: 1fr; margin: 8px 0 12px; }
+.fnibars .mood > span { width: 74px; }
+/* Wer etwas von dir will, mit Gesicht (ui/fini.ts, ui/voyage.ts) */
+.offer .whois { flex: 0 0 100%; display: flex; align-items: center; gap: 13px; margin: 2px 0 4px; }
+.offer .whois b { flex: 1; margin: 0; font: 400 19px/1.2 var(--display); }

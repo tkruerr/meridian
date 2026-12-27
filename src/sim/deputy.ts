@@ -35,6 +35,7 @@ import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
 import { jabGuess, jabOpen } from './jab';
 import { voyageAdvice, voyageOpen } from './voyage';
+import { finiAdvice, finiOpen } from './fini';
 import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
 import { ladderBlock, ladderOpen } from './ladder';
 import { liegeActs, liegeBlock, liegeCost, liegeOpen } from './liege';
@@ -90,6 +91,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (lostOpen(s)) yield ['vote', [['coal', { t: 'lostVote', act: 'coal' }]]];
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
+    // Fini: ihre größte Stärke weiter fördern
+    if (finiOpen(s)) { const act = finiAdvice(s); yield ['fini', [[s.fini!.card === 'job' ? 'job' : s.fini!.card!, { t: 'fini', act }]]]; }
     // Tante Trude: weiter, solange die Heimreise sicher noch passt
     if (voyageOpen(s)) { const [act, at] = voyageAdvice(s); yield ['voyage', [[act, { t: 'voyage', act, at }]]]; }
     // Weltspiele: nicht bewerben, ordentlich trainieren und auf Nummer sicher gehen

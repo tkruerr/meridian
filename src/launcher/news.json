@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-schattentheater",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Schattentheater: Was steckt dahinter?",
+      "en": "Shadow theatre: what is behind it?"
+    },
+    "text": {
+      "de": "Hinter dem Tuch brennt eine Lampe, und vorn siehst du nur Schatten. Mal stehen sie auf dem Kopf, mal drehen sie sich, und am Ende liegen drei übereinander. Erkennst du alle?",
+      "en": "A lamp burns behind the cloth, and from the front you only see shadows. Some are upside down, some are spinning, and in the end three lie on top of each other. Can you tell them all?"
+    }
+  },
+  {
     "id": "2026-12-27-sternwarte",
     "date": "2026-12-27",
     "image": "city",
@@ -1713,6 +1726,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-fini",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Fini will deinen Job",
+      "en": "Fini wants your job"
+    },
+    "text": {
+      "de": "Fini ist fünfzehn, macht ein Praktikum im Palast und will Präsidentin werden. Bringst du ihr Mut, Köpfchen oder Herz bei? Schick sie auf eigene Aufträge, vom Kuchendieb im Hafen bis zur Puddingmaschine im Labor. Am Ende bekommt sie einen echten Posten und hilft deinem Land für immer.",
+      "en": "Fini is fifteen, does an internship at the palace and wants to be president. Will you teach her courage, brains or heart? Send her on tasks of her own, from the cake thief in the harbour to the pudding machine in the lab. In the end she gets a real job and helps your country forever."
     }
   },
   {

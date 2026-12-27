@@ -2,6 +2,7 @@
 
 import { VOY_LIMIT, VOY_MODES, VOY_PLANE, VOY_REL, VOY_RIDE, VOY_SELL, VOY_SHOW, voyageActs, voyageBags, voyageBlock, voyageCost, voyageDays, voyageHome, type Continent, type VoyageAct, type VoyageMode } from '../sim';
 import { topicHtml } from './art';
+import { castHtml } from './cast';
 import { percent, t } from './i18n';
 import { cityName, flag, signed, type WinCtx } from './windows';
 
@@ -25,7 +26,7 @@ export function voyageCard(c: WinCtx): string {
   const got = k === 'end' ? (() => { const b = voyageBags(s); return `<p><strong>${esc(t('vy_got', { st: signed(b.stab), v: fmt(b.days * Math.max(0.05, s.stats[s.player].income)), r: pc(b.brain) }))}</strong></p>`; })() : '';
   const text = k === 'offer' ? t('vy_offer_t', n) : k === 'end' ? t(v.late ? 'vy_end_late' : n.n >= 6 ? 'vy_end_6' : 'vy_end_t', n) : v.at === v.home ? t('vy_first', n) : t(`vy_at${(v.path!.length * 5 + v.n * 3 + (s.relSeed ?? 0)) % 9}`, n);
   const note = k === 'offer' ? t('vy_until', n) : k === 'stop' ? t('vy_note', { r: signed(VOY_REL), k: VOY_MODES.length, v: VOY_PLANE }) : t('vy_until', n);
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('voy_' + (k === 'stop' && v.at !== v.home ? v.kind ?? 'fest' : k))}<b>${esc(t(k === 'stop' ? (v.at === v.home ? 'vy_start_h' : 'vy_stop_h') : `vy_${k}_h`, n))}</b><p>${esc(text)}</p>${got}${stamps}${bags}<div class="aims">${btns.join('')}</div><p class="hint">${esc(note)}</p></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('voy_' + (k === 'stop' && v.at !== v.home ? v.kind ?? 'fest' : k))}<div class="whois">${castHtml('trude')}<b>${esc(t(k === 'stop' ? (v.at === v.home ? 'vy_start_h' : 'vy_stop_h') : `vy_${k}_h`, n))}</b></div><p>${esc(text)}</p>${got}${stamps}${bags}<div class="aims">${btns.join('')}</div><p class="hint">${esc(note)}</p></div>`;
 }
 /** Trude unterwegs, für die Lage. */
 export function voyageLine(c: WinCtx): { cls: string; text: string; c?: number } | null {

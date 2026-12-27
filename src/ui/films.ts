@@ -143,6 +143,8 @@ import { CAKE_FOLK, CAKE_SIZES, CAKE_STAB, cakeCase, cakeClash, cakeOpen } from 
 import { cakeSpot, type CakeShot } from './cake';
 import { ZODIAC, ZODIAC_SLIPS, ZODIAC_STAB, zodiacOpen, zodiacSky } from '../sim/zodiac';
 import { zodiacSpot, type ZodiacShot } from './zodiac';
+import { SHADOW_KINDS, SHADOW_STAB, shadowOpen, shadowRound } from '../sim/shadow';
+import { shadowSpot, type ShadowShot } from './shadow';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1803,6 +1805,25 @@ export const zodiacFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: t('zod_sum', { p: x.pts, m: total * 2 }), title: t('zod_e' + n), text: t(`zod_e${n}_s`, { a: ZODIAC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Schattentheater ----------
+export const shadowFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.shadow; if (!x || !shadowOpen(s)) return;
+  const place = t('shd_place', { date: o.date() }), on = () => s.shadow === x && shadowOpen(s), total = SHADOW_KINDS.length, shot = (what: ShadowShot['what'], more: Partial<ShadowShot> = {}): Shot => ({ k: 'shadow', what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
+  if (!x.round) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('shd_t'), text: t('shd_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('shd_go'), sub: t('shd_go_s', { a: SHADOW_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shd_no'), go: () => o.run({ t: 'shadow', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const r = x.round, q = shadowRound(x.seed, r), name = (i: number): string => t('shd_n_' + q.items[i]), chap = () => t('shd_pts', { n: r + 1, m: total, p: x.hits }); let pick = -1;
+    yield { shot: shot('ask'), chap: chap(), grip: true, text: t('shd_q_' + q.kind), sound: 'move', hint: r ? undefined : { face: castHtml('emil'), text: t('shd_tip') }, picks: q.items.map((_, i): Pick => ({ icon: '', bare: true, spot: shadowSpot(i), label: name(i), go: () => { pick = i; } })) };
+    if (pick < 0 || !on()) return; const at = shot('tell', { pick }); o.run({ t: 'shadow', pick }); const hit = pick === q.right;
+    yield { shot: at, chap: chap(), grip: true, text: t(hit ? 'shd_yes' + (r % 3) : q.kind === 'pile' ? 'shd_miss' : 'shd_was', { a: name(q.right) }), sound: hit ? 'cheer' : 'boo' };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: t('shd_sum', { p: x.hits, m: total }), title: t('shd_e' + n), text: t(`shd_e${n}_s`, { a: SHADOW_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
