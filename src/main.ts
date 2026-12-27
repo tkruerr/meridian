@@ -693,7 +693,8 @@ async function boot() {
   document.getElementById('map')!.after(stage.canvas);
   if (titleOpen) { document.body.classList.add('titled'); stage.start(); }
   document.documentElement.lang = lang();
-  ui.innerHTML = waitScreen(`<p id="loading">${esc(t('worldLoad'))}</p>`);
+  const splash = ui.querySelector('.splash #loading'); // das Ladebild aus index.html bleibt stehen, bis der Startbildschirm fertig ist
+  if (splash) splash.textContent = t('worldLoad'); else ui.innerHTML = waitScreen(`<p id="loading">${esc(t('worldLoad'))}</p>`);
   // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
