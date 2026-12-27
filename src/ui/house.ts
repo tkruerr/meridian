@@ -34,7 +34,8 @@ const DRAW: Record<RoomId, (c: Ctx) => void> = {
 };
 export const roomPic = (id: RoomId): string => `<img alt="" src="${make('hse-' + id, W, H, 2.5, (c) => { c.save(); c.lineCap = c.lineJoin = 'round'; DRAW[id](c); c.restore(); })}">`;
 const roof = (): string => `<img class="hseroof" alt="" src="${make('hse-roof', 480, 70, 2, (c) => {
-  c.lineCap = 'round'; poly(c, '#7a2f35', 0, 70, 52, 20, 428, 20, 480, 70); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; for (let y = 30; y < 70; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(480, y); c.stroke(); }
+  c.lineCap = 'round'; poly(c, '#7a2f35', 0, 70, 52, 20, 428, 20, 480, 70); c.save(); c.clip(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; for (let y = 30; y < 70; y += 10) { c.beginPath(); c.moveTo(0, y); c.lineTo(480, y); c.stroke(); }
+  c.restore();
   box(c, '#8a5a3a', 96, 4, 20, 34, 2); for (const [x, y, r] of [[108, -2, 5], [116, -8, 6]]) oval(c, 'rgba(255,255,255,.4)', x, y, r); poly(c, '#a8444a', 196, 40, 240, 8, 284, 40); box(c, '#e8dcc0', 206, 38, 68, 32, 2); oval(c, '#ffe9a0', 240, 53, 11); line(c, '#8a5a3a', 2, 240, 42, 240, 64); line(c, '#8a5a3a', 2, 229, 53, 251, 53); line(c, STEEL, 2.6, 240, 9, 240, 0); for (const x of [150, 330]) { box(c, '#e8dcc0', x - 14, 40, 28, 24, 12); box(c, '#ffe9a0', x - 9, 45, 18, 19, 8); }
 })}">`;
 
@@ -50,8 +51,14 @@ export function houseHtml(c: WinCtx): string {
   if (from >= 0 && (!h.rooms[from] || h.moves < 1)) from = -1;
   const wish = (w: RoomWish): string => t(w === 'top' ? 'hse_top' : w === 'low' ? 'hse_low' : 'hse_by', w === 'top' || w === 'low' ? {} : { x: t('hse_' + w) });
   const likes = (id: RoomId): string => `<small class="hsewish"><span>${c.icon('Heart')}${esc(wish(ROOMS[id].like))}</span><span class="no">${c.icon('X')}${esc(wish(ROOMS[id].hate))}</span></small>`;
+  // Freie Plätze zeigen vorab, ob sich der gewählte Raum dort wohlfühlt
+  const trial = (i: number): string => {
+    const rooms = [...h.rooms]; if (from >= 0) { rooms[i] = rooms[from]; rooms[from] = null; } else rooms[i] = pick as RoomId;
+    const m = roomMood(rooms, i), tip = esc(t('hse_m' + (m + 1)));
+    return `<i class="try m${m}" title="${tip}" aria-label="${tip}">${m > 0 ? '♥' : m < 0 ? '✗' : c.icon(from >= 0 ? 'ArrowRight' : 'Plus')}</i>`;
+  };
   const cells = h.rooms.map((id, i) => {
-    if (!id) return pick ? `<button class="hseroom free on" ${cmd({ t: 'house', act: 'build', id: pick, at: i })} ${poor ? 'disabled' : ''}>${c.icon('Plus')}</button>` : from >= 0 ? `<button class="hseroom free on" ${cmd({ t: 'house', act: 'move', at: from, to: i })}>${c.icon('ArrowRight')}</button>` : '<div class="hseroom free"></div>';
+    if (!id) return pick ? `<button class="hseroom free on" ${cmd({ t: 'house', act: 'build', id: pick, at: i })} ${poor ? 'disabled' : ''}>${trial(i)}</button>` : from >= 0 ? `<button class="hseroom free on" ${cmd({ t: 'house', act: 'move', at: from, to: i })}>${trial(i)}</button>` : '<div class="hseroom free"></div>';
     const m = roomMood(h.rooms, i), face = `<i class="m${m}" title="${esc(t('hse_m' + (m + 1)))}">${m > 0 ? '♥' : m < 0 ? '✗' : '–'}</i>`;
     const go = from >= 0 && from !== i ? cmd({ t: 'house', act: 'move', at: from, to: i }) : `data-a="hseg" data-v="${i}" ${h.moves < 1 ? 'disabled' : ''}`;
     return `<button class="hseroom ${from === i ? 'sel' : ''}" ${go} title="${esc(`${t('hse_' + id)}: ${t('hse_m' + (m + 1))}`)}">${roomPic(id)}<b>${esc(t('hse_' + id))}</b>${face}</button>`;
