@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-freie-spielfelder",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Mehr Platz für die Spielfelder",
+      "en": "More room for the playing fields"
+    },
+    "text": {
+      "de": "Am Computer verdeckt der Text in den Minispielen keine Felder mehr, zum Beispiel bei Vier gewinnt, beim Minigolf und beim Kofferpacken. Und wer beim Packen oder am Leuchtturm lange tüftelt, bekommt jetzt einen Rat.",
+      "en": "On a computer, text no longer covers any part of the minigames, for example in connect four, minigolf and packing the suitcase. And if you puzzle for a while over the suitcase or the lighthouse, you now get some advice."
+    }
+  },
+  {
     "id": "2026-12-27-neue-worte-fuer-reden",
     "date": "2026-12-27",
     "image": "vote",
