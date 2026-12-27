@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-stern",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Platsch! Ein Stern im Meer",
+      "en": "Splash! A star in the sea"
+    },
+    "text": {
+      "de": "Ab und zu fällt jetzt eine Sternschnuppe ins Meer, und die Flotten mehrerer Länder fahren um die Wette hin. Wer sie zuerst herauszieht, darf sie behalten: im Labor, als Laterne auf dem Turm oder zurück an den Himmel. Triffst du dort ein anderes Team, kannst du teilen oder drängeln. Ohne Flotte mietest du ein Forscherboot.",
+      "en": "Now and then a shooting star falls into the sea, and the fleets of several countries race to it. Whoever pulls it out first may keep it: in the lab, as a lantern on the tower or back up in the sky. If you meet another team there, you can share or push. Without a fleet you can rent a research boat."
+    }
+  },
+  {
     "id": "2026-12-27-sturm",
     "date": "2026-12-27",
     "image": "sea",

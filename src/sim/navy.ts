@@ -4,6 +4,7 @@ import { homePort, orderMove } from './actions';
 import { harborCell } from './cities';
 import { addRelation, addThreat } from './diplomacy';
 import { cellDistance } from './grid';
+import { meteorCrew } from './meteor';
 import { atWar } from './state';
 import { NONE, type Army, type GameState } from './types';
 
@@ -75,7 +76,7 @@ export function fleetStep(s: GameState): void {
   let searches = 4;
   for (const a of s.armies) {
     if (a.kind !== 'fleet' || (a.id + s.day) % 5 !== 0 || a.next >= 0 || a.retreating || a.battle || (a.wait ?? 0) > s.day) continue;
-    if (a.owner === s.player && !a.auto) continue;
+    if ((a.owner === s.player && !a.auto) || meteorCrew(s, a.id)) continue;
     if (searches <= 0) return;
     if (a.owner !== s.player) aiJob(s, a);
     const t = a.morale < 0.6 ? -1 : fleetTarget(s, a);

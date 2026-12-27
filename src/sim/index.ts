@@ -188,6 +188,7 @@ export * from './oracle';
 export * from './grum';
 export * from './pirate';
 export * from './storm';
+export * from './meteor';
 export * from './bazaar';
 export * from './ideas';
 export * from './lead';

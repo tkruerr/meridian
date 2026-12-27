@@ -127,6 +127,7 @@ import { playTrick } from './tricks';
 import { gearPeace, pullGear } from './gears';
 import { answerBid, buyBazaar, fussBazaar, sneakBazaar, type BidAct } from './bazaar';
 import { stormAct, type StormAct } from './storm';
+import { meteorAct, type MeteorAct } from './meteor';
 import { endPirate, haltPirate, hirePirate, huntPirate, skipPirate, trapPirate } from './pirate';
 import { helpGrum, lureGrum, pushGrum, skipGrum } from './grum';
 import { tipOracle, wishOracle, type OracleWho } from './oracle';
@@ -490,6 +491,7 @@ export type Command =
   | { t: 'pirate'; act: 'hunt' | 'halt' | 'skip' | 'keep' | 'back' | 'join' }
   | { t: 'pirate'; act: 'trap' | 'hire'; to: number }
   | { t: 'storm'; act: StormAct }
+  | { t: 'meteor'; act: MeteorAct }
   | { t: 'bazaar' }
   | { t: 'bazaarFuss'; i: number }
   | { t: 'bazaarSneak'; id: BazaarId }
@@ -811,6 +813,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bazaarSneak': return who === s.player && sneakBazaar(s, cmd.id);
     case 'bazaarBid': return who === s.player && answerBid(s, cmd.act);
     case 'bazaarFuss': return who === s.player && fussBazaar(s, cmd.i);
+    case 'meteor': return who === s.player && meteorAct(s, cmd.act);
     case 'storm': return who === s.player && stormAct(s, cmd.act);
     case 'pirate': return who === s.player && (cmd.act === 'trap' ? trapPirate(s, cmd.to) : cmd.act === 'hire' ? hirePirate(s, cmd.to) : cmd.act === 'hunt' ? huntPirate(s) : cmd.act === 'halt' ? haltPirate(s) : cmd.act === 'skip' ? skipPirate(s) : endPirate(s, cmd.act));
     case 'grum': return who === s.player && (cmd.act === 'lure' ? lureGrum(s, cmd.to) : cmd.act === 'army' ? pushGrum(s) : cmd.act === 'skip' ? skipGrum(s) : helpGrum(s, cmd.act));
