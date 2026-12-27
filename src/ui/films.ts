@@ -168,6 +168,7 @@ import { GEESE_STAB, geeseAt, geeseOpen, geeseShow } from '../sim/geese';
 import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
+import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2102,6 +2103,25 @@ export const canteenFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   if (!on()) return; o.run({ t: 'canteen', served, spilt }); const n = x.done; if (!n) return;
   yield { shot: { k: 'canteen', what: 'end', seed: x.seed, n }, chap: place, title: t('ktc_e' + n), text: t(`ktc_e${n}_s`, { a: CANTEEN_STAB[n], n: served, m: CANTEEN_N }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Drahtseilakt ----------
+export const ropeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.rope; if (!x || !ropeOpen(s)) return;
+  const place = t('rop_place', { date: o.date() }), on = () => s.rope === x && ropeOpen(s), clock = { v: 0 }, all = ROPE_GUSTS * ROPE_GUST; let go = false, falls = 0;
+  yield { shot: { k: 'rope', what: 'scene' }, chap: place, title: t('rop_t'), text: t('rop_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('rop_go'), sub: t('rop_go_s', { a: ROPE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rop_no'), go: () => o.run({ t: 'rope', falls: null }) }] };
+  if (!go || !on()) return; const chap = t('rop_t');
+  yield { shot: { k: 'rope', what: 'walk', wait: true, wind: ropeWind(x.seed, 0) }, chap, grip: true, hold: true, text: t('rop_set'), hint: { face: castHtml('mara'), text: t('rop_tip') }, sound: 'notify', ms: 4400 };
+  let from = 0, lean: Lean = { a: 0, v: 0.08 }, stuck = 0, sound: Beat['sound'];
+  while (from < all - 0.01 && falls < ROPE_NETS && stuck < 12) { // jeder Tipp und jede Böe ist eine neue Einstellung mit der Neigung von eben
+    const i = Math.min(ROPE_GUSTS - 1, Math.floor(from / ROPE_GUST + 1e-6)), wind = ropeWind(x.seed, i), rest = Math.min(all, (i + 1) * ROPE_GUST) - from, need = ropeFall(lean, wind, rest); let d = 0; clock.v = 0;
+    const push = (e: number, icon: string): Pick => ({ icon, cls: 'third turn', key: icon, label: t(e < 0 ? 'rop_left' : 'rop_right'), spot: [e < 0 ? 200 : 500, 60, 300, 320], go: () => { d = e; } });
+    yield { shot: { k: 'rope', what: 'walk', from, lean, wind, falls, clock }, chap, grip: true, hold: true, text: t('rop_walk'), sound, meter: { label: t('rop_way'), v: (100 * from) / all, text: t(falls ? 'rop_nets' : 'rop_dry', { n: falls }) }, ms: Math.max(30, 1000 * need), picks: [push(-1, 'ArrowLeft'), push(1, 'ArrowRight')] };
+    if (!on()) return; const dt = d ? Math.min(clock.v, need) : need; sound = undefined; stuck = d && dt < 0.01 ? stuck + 1 : 0; from += dt; lean = ropeAt(lean, wind, dt); if (d) { lean = { a: lean.a, v: lean.v + d * ROPE_KICK }; continue; } if (need >= rest) { sound = 'move'; continue; }
+    falls++; yield { shot: { k: 'rope', what: 'walk', from, lean, wind, fall: Math.sign(lean.a) || 1, falls }, chap, grip: true, hold: true, text: t(falls < ROPE_NETS ? 'rop_boing' : 'rop_enough'), sound: 'deny', ms: 2300 }; lean = { a: 0, v: 0 };
+  }
+  if (!on()) return; o.run({ t: 'rope', falls }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'rope', what: 'end', n }, chap: place, title: t('rop_e' + n), text: t(`rop_e${n}_s`, { a: ROPE_STAB[n], n: falls }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

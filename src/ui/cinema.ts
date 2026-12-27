@@ -39,7 +39,8 @@ const CPS = 52, CUT_MS = 420;
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export function mountCinema(h: typeof hooks): void {
-  hooks = h; document.body.append(el);
+  hooks = h; document.body.append(el); let away = 0; // wer kurz woandershin schaut, verpasst nichts: Der Film hält so lange an
+  document.addEventListener('visibilitychange', () => { const now = performance.now(); if (document.hidden) away = now; else if (away) { const d = now - away; away = 0; beatAt += d; shotAt += d; cut += d; last += d; } });
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');
     if (b?.disabled) return;
@@ -85,7 +86,7 @@ function show(b: Beat | null): void {
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
   q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
-  if (b.picks) grip = !!b.grip || b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
+  if (b.picks) grip = !!b.grip || b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); else if (b.grip) grip = true; // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
   el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('left', grip && !b.picks && !b.title); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
   q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>
