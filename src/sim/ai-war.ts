@@ -138,6 +138,10 @@ function daring(s: GameState, id: number, e: number): number {
  */
 /** Schwerpunkt „Heimat“: nur Eindringlinge schlagen und eigenes Kernland zurückholen. */
 export const HOME = -2;
+/** Ein Zwerg mit höchstens so vielen Armeen hält gegen einen so vielfach Stärkeren die Hauptstadt, statt durchs Nachbarland zu spazieren. */
+export const DWARF_ARMIES = 2, DWARF_RATIO = 2.5, DWARF_LANDING = 1.5; // Landung bei so einem Zwerg: weniger Aufschlag, er kommt nicht an den Strand
+const dwarfed = (s: GameState, id: number, e: number, help: number): boolean =>
+  !!s.cities && s.stats[id].armies <= DWARF_ARMIES && s.stats[e].armyStrength > DWARF_RATIO * (s.stats[id].armyStrength + help);
 const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   for (const _ of commandParts(s, id, enemies, p, only, focus)) { /* ohne Pause weiter */ }
@@ -243,17 +247,24 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend', ...(k.run ? { run: k.run } : {}) });
     } else if (friend >= 0 && (s.owner[k.cell] === friend || s.core[k.cell] === friend)) {
       tasks.push({ cell: k.cell, need: k.pow * p.defRatio, value: p.wDefend * COVER_WEIGHT * (k.siege ? 2 : 1), kind: 'defend' });
-    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
+    } else if (!(!only && s.countries[s.owner[k.cell]] && atWar(s, id, s.owner[k.cell]) && dwarfed(s, id, s.owner[k.cell], 0)) && (focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
   const open = reachable(s, id);
+  const help = only ? 0 : new Set(s.armies.filter((a) => !isFleet(a) && a.owner !== id && helps(a.owner)).map((a) => a.owner)), aid = help ? [...help].reduce((v, o) => v + s.stats[o].armyStrength, 0) : 0;
+  let stay = !only && enemies.length > 0;
   for (const e of focus === undefined || focus === HOME ? enemies : [focus]) {
     if (focus === HOME) {
       const back = [...(s.cities ? citiesOf(s, e).map((i) => s.cities![i].cell) : []), ...s.stats[e].samples];
       for (const cell of back) if (s.core[cell] === id && s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio, value: p.wLand * 2.5, kind: 'land' });
       continue;
     }
+    if (!only && dwarfed(s, id, e, aid)) {
+      for (const cell of [...(s.cities ? citiesOf(s, e).map((i) => s.cities![i].cell) : []), ...s.stats[e].samples]) if (s.core[cell] === id && s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio, value: p.wLand * 2.5, kind: 'land' });
+      continue;
+    }
+    stay = false;
     if (!open.has(e) || (focus === undefined && remote(s, id, e))) continue;
     const cap = s.countries[e].capital, dare = only ? 1 : daring(s, id, e);
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst
@@ -304,7 +315,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     const helpers = around(s, friends, t.cell, 4);
     free.sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W));
     const landing = landmass(s, free[0].cell) !== landmass(s, t.cell);
-    const need = Math.max(0, t.need - helpers) * (landing ? p.landing * (patrol.filter((c) => cellDistance(c, t.cell, W) <= COAST_GUARD).length > 1 ? SHUT_NEED : 1) : 1);
+    const need = Math.max(0, t.need - helpers) * (landing ? (only && s.countries[s.owner[t.cell]] && dwarfed(s, s.owner[t.cell], id, 0) ? Math.min(p.landing, DWARF_LANDING) : p.landing) * (patrol.filter((c) => cellDistance(c, t.cell, W) <= COAST_GUARD).length > 1 ? SHUT_NEED : 1) : 1);
     const team: typeof free = [];
     let sum = around(s, own.filter((x) => x.a.battle && !x.a.retreating), t.cell, 3);
     for (const x of free) {
@@ -337,6 +348,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     // benachbarte Ziele nicht doppelt anlaufen
     for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].kind === 'land' && cellDistance(tasks[i].cell, t.cell, W) < 4) tasks.splice(i, 1);
   }
+  if (stay) for (const x of free) if (cellDistance(x.cell, c.capital, W) > 0) { send(x.a, c.capital); yield; }
 }
 
 /** Platz des i-ten Verbands beim gemeinsamen Angriff: nebeneinander statt übereinander, denn Angriffe aus mehreren Richtungen treffen härter. */

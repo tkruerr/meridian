@@ -1285,7 +1285,7 @@ function handleEvents(evs: GameEvent[]) {
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
         if (e.what === 'end') { gameOver = overExile = true; clearBulletins(); } // die alte Eilmeldung läge sonst über dem Ende
         break;
-      case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
+      case 'demand': key = 'ev_dm_' + e.how + (e.paid ? '_adv' : ''); keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(Math.abs(e.gold)) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
