@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-nullmeridian-in-bildern",
+    "date": "2026-12-27",
+    "image": "deep",
+    "title": {
+      "de": "Der Nullmeridian, neu gezeichnet",
+      "en": "The Prime Meridian, newly drawn"
+    },
+    "text": {
+      "de": "Tee auf der Yacht von Helena Voss, das brennende Archiv, das Geständnis unter der Lampe: Jede Szene der Kampagne hat jetzt ihr eigenes Bild, und jedes Kapitel beginnt mit einem Auftakt. Mara, Emil und Otto sehen dabei aus wie im übrigen Spiel. Nur einer von ihnen spielt falsch.",
+      "en": "Tea on Helena Voss's yacht, the burning archive, the confession under the lamp: every scene of the campaign now has its own picture, and every chapter starts with an opening shot. Mara, Emil and Otto look just as they do in the rest of the game. Only one of them is playing false."
+    }
+  },
+  {
+    "id": "2026-12-27-fortsetzung-folgt",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Fortsetzung folgt, jetzt in Bildern",
+      "en": "To be continued, now in pictures"
+    },
+    "text": {
+      "de": "Der Volksredner, die große Brücke, das Goldschiff oder die Mikrowelle in der Sternwarte: Alle 46 Teile der Fortsetzungsgeschichten haben jetzt ein eigenes Bild. Wer nach Monaten wieder vor deiner Tür steht, sieht aus wie beim ersten Mal.",
+      "en": "The street speaker, the great bridge, the ship of gold or the microwave at the observatory: all 46 chapters of the continuing stories now have their own picture. Whoever returns to your door months later looks just as they did the first time."
+    }
+  },
+  {
     "id": "2026-12-27-kabinett-in-bildern",
     "date": "2026-12-27",
     "image": "vote",
@@ -2636,6 +2662,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-phoenix",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Funki, das Küken aus der Asche",
+      "en": "Funki, the chick from the ashes"
+    },
+    "text": {
+      "de": "Ein Krieg ging schlimm verloren? Dann schlüpft Funki, ein kleiner Phönix! Deine Schulden sind vergessen, und du wählst einen Neuanfang: aufbauen, Freunde finden oder Land zurückholen. Schaffst du das Ziel in zwei Jahren, behältst du für immer einen Vorteil.",
+      "en": "Lost a war badly? Then Funki hatches, a little phoenix! Your debts are forgotten and you choose a fresh start: rebuild, find friends or win land back. Reach the goal within two years and you keep an advantage forever."
     }
   },
   {

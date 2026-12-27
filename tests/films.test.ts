@@ -17,6 +17,8 @@ import { DUEL_ART } from '../src/ui/duelart';
 import { FATE_ART } from '../src/ui/fateart';
 import { OPEN_ART } from '../src/ui/openart';
 import { CASE_ART } from '../src/ui/caseart';
+import { TALE_ART } from '../src/ui/taleart';
+import { STORIES } from '../src/sim/story';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
@@ -26,6 +28,7 @@ import { SLIP_ART } from '../src/ui/slipart';
 import { PET_ART } from '../src/ui/petart';
 import { NIGHT_ART } from '../src/ui/nightart';
 import { SAGA_ART } from '../src/ui/sagaart';
+import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
@@ -261,6 +264,14 @@ it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', (
   }
   expect(rows).toBeGreaterThan(kinds.length * 0.9); expect(rows).toBeLessThan(kinds.length * 2.1);
 });
+it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch', () => {
+  const { s, p, foe, o } = set();
+  for (const { kind } of STORIES) for (const k of [0, 1]) {
+    s.countries[p].treasury = 5000; s.countries[p].manpower = 1e5; s.countries[p].stab = 60; s.dilemma = { kind, other: foe, until: s.day + 40 };
+    const l = play(cabinetFilm(o, true), () => k); expect(l[0].shot, kind).toMatchObject({ k: 'question', id: 'case:' + kind }); expect(TALE_ART['case:' + kind], kind).toBeTruthy(); expect(l.at(-1)!.title, kind).toBeTruthy(); expect(s.dilemma).toBeUndefined();
+  }
+  expect(Object.keys(TALE_ART)).toHaveLength(STORIES.length);
+});
 it('Jahreswechsel: Rückblick und Losung', () => {
   for (const k of [0, 1, 2, 3]) {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
@@ -359,6 +370,7 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
 
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
+  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' ? ['mara', 'emil', 'otto'].map((m) => 'judge_' + m) : [q.id])).map((x) => 'scene:' + x)).sort());
 });
 
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
