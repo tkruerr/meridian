@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-neue-treffpunkte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Neue Treffpunkte für deine Berater",
+      "en": "New meeting places for your advisers"
+    },
+    "text": {
+      "de": "Emil wartet im Ruderboot, Otto beim Stiefelputzen und Mara in der letzten Reihe im Kino: Deine Berater fangen dich jetzt an 30 statt 15 Orten ab. Auch Boten von Lehnsherren melden sich abwechslungsreicher.",
+      "en": "Emil waits in a rowing boat, Otto while polishing boots and Mara in the back row of the cinema: your advisers now catch you in 30 places instead of 15. Messengers from overlords announce themselves with more variety too."
+    }
+  },
+  {
     "id": "2026-12-27-karten-in-farbe",
     "date": "2026-12-27",
     "image": "fort",
