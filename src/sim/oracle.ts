@@ -5,7 +5,7 @@ import { combatTech, warScore } from './actions';
 import { bump } from './counters';
 import { addRelation } from './diplomacy';
 import { ideaNeighbors } from './ideas';
-import { asking, quiet } from './pace';
+import { asking, dire, quiet } from './pace';
 import { addStab } from './realm';
 import { findWar } from './state';
 import type { GameState, OracleKind, OracleQ, OracleTip, War } from './types';
@@ -114,7 +114,7 @@ export function oracleStep(s: GameState): void {
     if (!x.q.some((q) => q.me !== undefined)) { x.q = []; x.pts = [0, 0, 0, 0]; x.asked = 0; x.next = s.day + 2 * ORACLE_REST; return; }
     x.end = s.day + ORACLE_END; s.events.push({ type: 'oracle', how: 'end' }); asking(s); return;
   }
-  if (s.day < x.next || !quiet(s) || x.q.filter((q) => q.got === undefined && !q.off).length >= ORACLE_OPEN) return;
+  if (s.day < x.next || dire(s) || !quiet(s) || x.q.filter((q) => q.got === undefined && !q.off).length >= ORACLE_OPEN) return;
   const last = x.q[x.q.length - 1]?.kind, kinds = (['war', 'city', 'rich', 'news', 'climb'] as const).filter((k) => k !== last && !(x.q.filter((q) => q.kind === k).length >= (k === 'war' || k === 'city' ? 2 : 1))).sort((a, b) => odd(s, a.length * 7 + a.charCodeAt(0)) - (a === 'war' || a === 'city' ? 0.4 : 0) - odd(s, b.length * 7 + b.charCodeAt(0)) + (b === 'war' || b === 'city' ? 0.4 : 0));
   for (const kind of kinds) {
     const q = make(s, kind); if (!q) continue;

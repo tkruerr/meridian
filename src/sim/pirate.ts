@@ -8,7 +8,7 @@ import { bump } from './counters';
 import { addRelation, linked } from './diplomacy';
 import { cellDistance, dxWrap } from './grid';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { navalOf } from './path';
 import { addStab } from './realm';
 import { atWar } from './state';
@@ -157,7 +157,7 @@ export function pirateStep(s: GameState): void {
   if (!here(s)) return;
   const r = (s.pirate ??= { n: 0, next: s.day + PIRATE_FIRST + Math.floor(odd(s, 1) * PIRATE_SPREAD) });
   if (r.cell === undefined) {
-    if (s.day < r.next || !quiet(s)) return;
+    if (s.day < r.next || dire(s) || !quiet(s)) return;
     const c = dawn(s); if (c < 0) { r.next = s.day + PIRATE_AGAIN; return; }
     Object.assign(r, { cell: c, seen: [], hull: PIRATE_HULL, loot: Math.round(s.stats[s.player].income * PIRATE_CHEST), step: s.day + PIRATE_REST, until: s.day + PIRATE_DAYS });
     if (!plan(s)) { s.pirate = { n: r.n, next: s.day + PIRATE_AGAIN, ...(r.pal ? { pal: r.pal } : {}) }; return; }

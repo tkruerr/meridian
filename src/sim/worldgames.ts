@@ -3,7 +3,7 @@
 // anderen ist bekannt, also lohnt sich mal das eine, mal das andere. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState, WorldgamesAct, WorldSport } from './types';
@@ -110,7 +110,7 @@ export function worldgamesStep(s: GameState): void {
     if (s.day >= g.until!) meetWorldgames(s, ({ bid: 'skip', train: 'steady', event: 'safe', end: 'done' } as const)[g.card]);
     return;
   }
-  if (s.day < g.next || (s.day < g.next + WG_PATIENCE && !quiet(s))) return;
+  if (s.day < g.next || dire(s) || (s.day < g.next + WG_PATIENCE && !quiet(s))) return;
   if (enemiesOf(s, s.player).length) { // Im Krieg fährt niemand zu Wettkämpfen
     if (g.phase === 'idle') g.next = s.day + 60;
     else { s.events.push({ type: 'worldgames', how: 'off' }); s.worldgames = { n: g.n + 1, phase: 'idle', next: s.day + WG_EVERY / 2, form: 0, i: 0, mine: 0 }; }

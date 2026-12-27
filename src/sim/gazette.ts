@@ -4,7 +4,7 @@
 
 import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { GameState, GazetteAct, GazetteTale, GazetteTone } from './types';
@@ -118,7 +118,7 @@ export function gazetteStep(s: GameState): void {
     print(s, 'fact'); meetGazette(s, 'ok');
     return;
   }
-  if (s.day < g.next || (s.day < g.next + GAZ_PATIENCE && !quiet(s))) return;
+  if (s.day < g.next || dire(s) || (s.day < g.next + GAZ_PATIENCE && !quiet(s))) return;
   g.desk = desk(s); g.card = 'desk'; g.until = s.day + GAZ_OPEN;
   s.events.push({ type: 'gazette', how: 'open' });
 }

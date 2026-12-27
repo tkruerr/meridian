@@ -8,7 +8,7 @@ import { bump } from './counters';
 import { addRelation, relation } from './diplomacy';
 import { cellDistance } from './grid';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { navalOf } from './path';
 import { addStab } from './realm';
 import { atWar } from './state';
@@ -129,7 +129,7 @@ export function meteorStep(s: GameState): void {
   const r = (s.meteor ??= { n: 0, next: s.day + METEOR_FIRST + Math.floor(odd(s, 1) * METEOR_SPREAD) });
   if (r.cell === undefined) {
     if (r.card === 'won') { if (!here(s)) delete r.card; else if (s.day >= r.open!) meteorAct(s, meteorAdvice(s)); return; }
-    if (s.day < r.next || (here(s) && !quiet(s))) return;
+    if (s.day < r.next || dire(s) || (here(s) && !quiet(s))) return;
     const c = spot(s); if (c < 0) { r.next = s.day + METEOR_GAP; r.n++; return; }
     Object.assign(r, { cell: c, until: s.day + METEOR_DAYS, work: [], teams: [] }); r.teams = muster(s);
     if (here(s)) { r.card = 'fall'; r.open = s.day + METEOR_OPEN; say(s, 'fall'); } return;

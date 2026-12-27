@@ -38,6 +38,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'dragon': return e.how === 'egg' || e.how === 'grown' || e.how === 'duel';
     case 'alien': return e.how !== 'home' && e.how !== 'sold';
     case 'broker': return e.how === 'open';
+    case 'last': return e.how === 'start';
     case 'kessel': return e.how === 'in' || e.how === 'foe';
     case 'clock': return e.how === 'meet';
     case 'baron': return e.how === 'plan';
@@ -96,6 +97,9 @@ export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
 /** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
 export const GRIM_SHARE = 0.93;
 export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;
+/** Hält der Feind schon fast die Hälfte der Heimat, zählt nur noch der Krieg: Zeitung, Zirkus und Zeppelin warten. */
+export const DIRE_SHARE = 0.6;
+export const dire = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < DIRE_SHARE;
 /** Los je Partie, Abenteuer und bisheriger Zahl der Abenteuer, 0 bis 1: Sonst käme in jeder Partie dasselbe zuerst. */
 const lot = (s: GameState, id: string): number => roll((s.relSeed ?? 0) + 11, (s.adventure ?? 0) + 7, id);
 function roll(a: number, b: number, id: string): number {

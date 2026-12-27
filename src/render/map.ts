@@ -80,6 +80,7 @@ const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
 const mineLabel = new WeakMap<Text, boolean>(); // Beschriftung des Spielerlandes
 const inLeague = new WeakMap<Text, boolean>(); // in der Bündnisansicht liegt der Name auf einer hellen Bündnisfarbe
+const HOME_CELLS = 5; // bis zu dieser Breite kann das eigene Land unter seinem Namen verschwinden
 const labelSize = new WeakMap<Text, number>(); // Schriftgröße in Weltkoordinaten
 
 /** Große Landung: Ziel als goldenes Fadenkreuz, Scheinangriff als gestrichelter roter Ring, der dritte Strand blass. */
@@ -394,6 +395,8 @@ export class MapView {
   private ringScale = -1;
   private labels = new Container();
   private labelPool: Text[] = [];
+  private homeG = new Graphics(); // Ring um ein eigenes Land, das kleiner ist als sein Name
+  private home: { tx: Text; x: number; y: number; w: number } | null = null;
   private drawnOwner = -1;
   private drawnWar = -1;
   private drawnSel = -2;
@@ -1323,6 +1326,18 @@ export class MapView {
     }
   }
 
+  /** Eine Insel wie Nauru verschwände unter ihrem eigenen Namen: Dann steht er darunter, und ein goldener Ring zeigt das Land. */
+  private markHome(zoom: number): void {
+    const h = this.home, g = this.homeG.clear();
+    if (!h || !h.tx.visible || !mineLabel.get(h.tx) || h.w > HOME_CELLS * CELL) return;
+    const wide = h.w * zoom;
+    if (h.tx.width * zoom < wide) { h.tx.anchor.y = 0.5; h.tx.position.set(h.x, h.y); return; }
+    const ring = Math.max(9, wide * 0.7 + 4) / zoom;
+    h.tx.anchor.y = 0; h.tx.position.set(h.x, h.y + ring + 1 / zoom);
+    if (wide > 40) { h.tx.alpha = 0; return; } // aus der Nähe genügt der Name der Hauptstadt; der große Name läge im Nachbarland
+    g.circle(h.x, h.y, ring).stroke({ color: INK, alpha: 0.55, width: 4 / zoom }).circle(h.x, h.y, ring).stroke({ color: GOLD, alpha: 0.95, width: 1.75 / zoom });
+  }
+
   /** Begrenzt die Bildschirmgröße der Ländernamen, damit sie beim Hineinzoomen nicht die Nachbarn überdecken. */
   private scaleLabels(): void {
     const zoom = this.viewport.scale.x, dark = this.mode === 'leagues' || this.dusk(zoom) > 0.5; // dark: Nacht über der Karte oder das graue Land der Bündnisansicht
@@ -1360,13 +1375,14 @@ export class MapView {
       if (tx.renderable) shown.push(tx);
     }
     if (waits) this.labelsScaledFor = -2;
+    this.markHome(zoom);
     // Überlappende Namen ausblenden; größere Länder (größere Schrift) haben Vorrang.
     // Das eigene Land steht immer da.
     shown.sort((a, b) => Number(mineLabel.get(b) ?? false) - Number(mineLabel.get(a) ?? false)
       || Number(b.style.fontSize) * b.scale.x - Number(a.style.fontSize) * a.scale.x);
     const boxes: number[] = [];
     for (const tx of shown) {
-      const x = tx.x, y = tx.y, w0 = tx.width * 0.53, h0 = tx.height * 0.38, px = Number(tx.style.fontSize) * tx.scale.x * zoom;
+      const x = tx.x, y = tx.y + (0.5 - tx.anchor.y) * tx.height, w0 = tx.width * 0.53, h0 = tx.height * 0.38, px = Number(tx.style.fontSize) * tx.scale.x * zoom;
       tx.renderable = false;
       for (const q of [1, 0.75]) { // passt der Name nicht neben die Nachbarn, dann kleiner, erst danach gar nicht
         if (q < 1 && px * q < MIN_LABEL_PX) break;
@@ -1476,13 +1492,15 @@ export class MapView {
         tx.alpha = 0.86;
         this.labelPool.push(tx);
         this.labels.addChild(tx);
+        if (!this.homeG.parent) this.labels.addChildAt(this.homeG, 0);
       }
       tx.visible = true;
       if (tx.text !== name) tx.text = name;
       if (labelSize.get(tx) !== size) { labelSize.set(tx, size); this.labelZoom = -1; }
       mineLabel.set(tx, c === s.player && !part);
       inLeague.set(tx, !!s.leagues?.some((l) => l.members.includes(c)));
-      tx.position.set(lx * CELL, ly * CELL);
+      tx.position.set(lx * CELL, ly * CELL); tx.anchor.y = 0.5;
+      if (c === s.player && !part) { this.home = { tx, x: x * CELL, y: y * CELL, w: Math.max(1, w) * CELL }; if (this.home.w <= HOME_CELLS * CELL) this.labelZoom = -1; }
       k++;
     };
     const at = new Map<number, { x: number; y: number }>(); // wo der Hauptname steht

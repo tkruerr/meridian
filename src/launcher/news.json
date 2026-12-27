@@ -2548,6 +2548,19 @@
     }
   },
   {
+    "id": "2026-12-27-berghuette",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Eine Hütte, eine Fahne, ein letzter Zug",
+      "en": "One hut, one flag, one last move"
+    },
+    "text": {
+      "de": "Steht der Feind fast überall, ist noch nicht Schluss: Du kannst unter die Fittiche eines starken Landes schlüpfen, aus den Bergen weiterkämpfen oder einen teuren Frieden schließen. Zeitung, Zeppelin und Kinderfest warten in so schweren Tagen, bis es dir besser geht.",
+      "en": "When the enemy is almost everywhere, it is not over yet: you can slip under the wing of a strong country, fight on from the mountains or sign an expensive peace. In days this hard, newspaper, airship and children’s party wait until you are better."
+    }
+  },
+  {
     "id": "2026-12-27-busch",
     "date": "2026-12-27",
     "image": "fort",
