@@ -9,13 +9,13 @@ import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type RGB = readonly number[];
-const css = (l: { color: RGB } | undefined, or: string): string => (l ? `rgb(${l.color.join()})` : or);
+export const css = (l: { color: RGB } | undefined, or: string): string => (l ? `rgb(${l.color.join()})` : or);
 const snow = (c: Ctx): void => { box(c, '#a8d8f0', -20, -20, 320, 260, 0); oval(c, '#ffffff', 80, 116, 120, 34); oval(c, '#f0f8ff', 230, 118, 120, 38); box(c, '#ffffff', -20, 106, 320, 160, 0); };
 const flakes = (c: Ctx, t: number): void => { for (let i = 0; i < 26; i++) { const u = (t * 0.16 + i * 0.137) % 1; oval(c, '#ffffff', ((i * 53) % 290) + 6 * Math.sin(t + i), -8 + 130 * u, 1.8, 1.8); } };
 const penguin = (c: Ctx, x: number, y: number, t: number, clap = true): void => { const a = clap ? 5 * Math.sin(t * 12) : 0; oval(c, '#ffb45a', x - 4, y - 1, 5, 2.4); oval(c, '#ffb45a', x + 4, y - 1, 5, 2.4); oval(c, '#2a3044', x, y - 15, 10.5, 15); oval(c, '#ffffff', x, y - 12, 7, 11); for (const d of [-1, 1]) { line(c, '#2a3044', 4, x + d * 9, y - 20, x + d * (11 - Math.abs(a) * 0.9), y - 13); oval(c, '#ffffff', x + d * 3, y - 24, 2.4, 2.6); oval(c, '#1a1c28', x + d * 3, y - 24, 1.1, 1.3); } poly(c, '#ffb45a', x - 3, y - 21, x + 3, y - 21, x, y - 16.5); };
-const flower = (c: Ctx, x: number, y: number, f: string): void => { line(c, '#5ca048', 1.8, x, y, x, y - 9); for (let i = 0; i < 5; i++) oval(c, f, x + 3 * Math.cos(i * 1.257), y - 11 + 3 * Math.sin(i * 1.257), 2.2, 2.2); oval(c, '#ffd45e', x, y - 11, 1.8, 1.8); };
-const cup = (c: Ctx, x: number, y: number, t: number): void => { box(c, '#ffffff', x - 5, y - 9, 10, 9, 2); for (let i = 0; i < 2; i++) { const u = (t * 0.5 + i / 2) % 1; oval(c, `rgba(255,255,255,${0.8 * (1 - u)})`, x + 2 * Math.sin(u * 7), y - 12 - 14 * u, 2 + 2 * u, 2 + 2 * u); } };
-const bag = (c: Ctx, x: number, y: number, f: string): void => { box(c, f, x - 9, y - 14, 18, 14, 2); line(c, '#6a4428', 2, x - 4, y - 14, x - 4, y - 18, x + 4, y - 18, x + 4, y - 14); };
+export const flower = (c: Ctx, x: number, y: number, f: string): void => { line(c, '#5ca048', 1.8, x, y, x, y - 9); for (let i = 0; i < 5; i++) oval(c, f, x + 3 * Math.cos(i * 1.257), y - 11 + 3 * Math.sin(i * 1.257), 2.2, 2.2); oval(c, '#ffd45e', x, y - 11, 1.8, 1.8); };
+export const cup = (c: Ctx, x: number, y: number, t: number): void => { box(c, '#ffffff', x - 5, y - 9, 10, 9, 2); for (let i = 0; i < 2; i++) { const u = (t * 0.5 + i / 2) % 1; oval(c, `rgba(255,255,255,${0.8 * (1 - u)})`, x + 2 * Math.sin(u * 7), y - 12 - 14 * u, 2 + 2 * u, 2 + 2 * u); } };
+export const bag = (c: Ctx, x: number, y: number, f: string): void => { box(c, f, x - 9, y - 14, 18, 14, 2); line(c, '#6a4428', 2, x - 4, y - 14, x - 4, y - 18, x + 4, y - 18, x + 4, y - 14); };
 const beach = (c: Ctx, t: number): void => { box(c, '#a4daf4', -20, -20, 320, 260, 0); oval(c, '#ffe08a', 200, 24, 13, 13); box(c, '#5cb0d8', -20, 62, 320, 40, 0); for (let i = 0; i < 9; i++) oval(c, '#d8f2fc', i * 36 + 6 * Math.sin(t + i), 93, 22, 3); box(c, '#f0d8a0', -20, 94, 320, 170, 0); };
 
 export const HOUR_ART: Record<string, Draw> = {
