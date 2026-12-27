@@ -1716,6 +1716,19 @@
     }
   },
   {
+    "id": "2026-12-27-weltreise",
+    "date": "2026-12-27",
+    "image": "air",
+    "title": {
+      "de": "In 80 Tagen um die Welt",
+      "en": "Around the world in 80 days"
+    },
+    "text": {
+      "de": "Tante Trude (74) und ihre Gans Hilde wollen um die Welt! Flugzeug, Zug oder Kamel? Du wählst jeden Halt und siehst ihre Route auf der Karte. Jeder Kontinent bringt einen Stempel, jedes Fest und jeder Markt füllt den Koffer. Aber wehe, der Kaffee wird kalt!",
+      "en": "Aunt Trudy (74) and Hilda the goose want to travel the world! Plane, train or camel? You choose every stop and follow their route on the map. Every continent earns a stamp, every feast and market fills the suitcase. But do not let the coffee get cold!"
+    }
+  },
+  {
     "id": "2026-12-27-weltspiele",
     "date": "2026-12-27",
     "image": "parade",

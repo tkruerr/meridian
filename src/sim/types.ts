@@ -278,6 +278,10 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** In 80 Tagen um die Welt (voyage.ts) */
+export type VoyageMode = 'plane' | 'train' | 'camel';
+export type VoyageAct = 'pack' | 'grand' | 'no' | 'go' | 'home' | 'show' | 'sell';
+export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'market' | 'brain' }
 /** Weltspiele (worldgames.ts) */
 export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
 export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'safe' | 'bold' | 'done';
@@ -584,6 +588,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
   | { type: 'worldgames'; how: 'bid' | 'train' | 'start' | 'end' | 'host' | 'steady' | 'coach' | 'soup' | 'medal' | 'scandal' | 'off' | 'done'; c?: number; n?: number; gold?: number; sport?: WorldSport }
   | { type: 'ladder'; how: 'top' | 'ask' | 'debt' | 'won' | 'off' | LadderAct; foe?: number; gold?: number; n?: number }
   | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
@@ -924,6 +929,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Tante Trudes Weltreise (voyage.ts): n das wievielte Mal, next Ankunft oder nächstes Angebot, left Reisetage bis zur Frist, path besuchte Städte, lands Stempel. */
+  voyage?: { n: number; next: number; card?: 'offer' | 'stop' | 'end'; until?: number; grand?: boolean; home?: number; at?: number; to?: number; from?: number; mode?: VoyageMode; kind?: VoyageStop['kind']; left?: number; path?: number[]; lands?: Continent[]; opts?: VoyageStop[]; bags?: Record<VoyageStop['kind'], number>; late?: boolean };
   /** Weltspiele (worldgames.ts): n das wievielte Mal, phase was als Nächstes kommt, next ab wann, form der Trainingsstand, i der Wettkampf, mine und foes die Punkte. */
   worldgames?: { n: number; phase: 'idle' | 'train' | 'run'; next: number; card?: 'bid' | 'train' | 'event' | 'end'; until?: number; cand?: [number, number]; host?: number; form: number; soup?: boolean; scandal?: boolean; list?: WorldSport[]; i: number; last?: number; mine: number; foes?: { c: number; p: number }[] };
   /** Rangliste (ladder.ts): best die beste belohnte Stufe, next ab wann wieder jemand wettet, near und far die Angebote, bet die laufende Wette. */
