@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-inkognito",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Inkognito: Einen Tag lang irgendjemand sein",
+      "en": "Incognito: be just somebody for a day"
+    },
+    "text": {
+      "de": "Mit falschem Schnurrbart, Sonnenbrille oder Perücke geht es durch die Hintertür hinaus ins eigene Land. Zwölf Begegnungen warten, vom Bolzplatz bis zur Karaoke-Bar. Sammle Herzen, aber lass dich nicht erkennen!",
+      "en": "With a false moustache, sunglasses or a wig you slip out of the back door and into your own country. Twelve encounters are waiting, from the football pitch to the karaoke bar. Collect hearts, but do not get recognised!"
+    }
+  },
+  {
     "id": "2026-12-27-schere-und-band",
     "date": "2026-12-27",
     "image": "city",
