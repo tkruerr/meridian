@@ -10,6 +10,8 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#122b40;color:var(--ink);font:15px/1.4 var(--sans)}
 /* Karte: keine Browser-Gesten (Zurückwischen, Ziehen zum Neuladen, Doppeltipp-Zoom), die Karte zoomt selbst */
 html,body{overscroll-behavior:none}canvas{touch-action:none}
+/* iPhone: Doppeltippen vergrößert nicht die Seite, langes Drücken markiert keinen Text */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}@media (pointer:coarse){body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}}
 #map{position:fixed;inset:0}
 /* zoom skaliert alle Bedienelemente; Breite und Höhe gleichen den Zoom aus, damit #ui genau den Bildschirm füllt */
 #ui{position:fixed;left:0;top:0;width:calc(100vw / var(--uiz,1));height:calc(100dvh / var(--uiz,1));zoom:var(--uiz,1);pointer-events:none}
