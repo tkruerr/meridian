@@ -1274,6 +1274,7 @@ body:has(.saves.result) .right{visibility:hidden}
 .win ul.works{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.win ul.works button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--navy-2);border:1px solid var(--line)}.works button>span{flex:1;min-width:0}.works b{font-weight:500}.works svg{color:var(--gold);flex:none}.works small{flex:none;color:var(--dim)}.works .bar{height:5px;margin-top:5px}.works .bar>i{display:block;height:100%;background:var(--gold)}
 .win button small.price{display:block;font-size:13px;color:var(--gold-2)}.win button:disabled small.price{color:inherit}
 .side .exhead~.hint,.side .exhead~.war{margin-top:9px}.side .exhead~.hint{margin-bottom:9px}.side .exhead~.war+.hint{margin-top:5px}
+@media (max-width:640px){#ui:has(.right .offer) .legend{display:none}} /* die Karte der Welt ist dann ohnehin verdeckt */
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
