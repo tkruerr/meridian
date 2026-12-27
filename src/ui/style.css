@@ -154,7 +154,7 @@ button.bwide .art{width:66px;height:42px}
 button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 @media (max-height:700px){.offer .topic{height:76px}}
 .offer.dilemma button{text-align:left;justify-content:flex-start}
-.offer.dilemma .third{flex:1 1 100%;gap:12px;border-color:var(--gold);background:linear-gradient(90deg,rgba(230,185,63,.16),transparent 75%),var(--navy-2)}.offer .third>svg.i{flex:none;width:20px;height:20px;color:var(--gold)}.offer .third em{display:block;font-style:normal;font-size:13.5px;color:var(--gold-2)}.offer.dilemma .third:disabled{opacity:1;border-color:var(--line);border-style:dashed;background:none;color:var(--dim)}.offer .third:disabled>svg.i,.offer .third:disabled em{color:var(--dim)}
+.offer.dilemma>button{flex:none}.offer.dilemma .third{gap:12px;border-color:var(--gold);background:linear-gradient(90deg,rgba(230,185,63,.16),transparent 75%),var(--navy-2)}.offer .third>svg.i{flex:none;width:20px;height:20px;color:var(--gold)}.offer .third em{display:block;font-style:normal;font-size:13.5px;color:var(--gold-2)}.offer.dilemma .third:disabled{opacity:1;border-color:var(--line);border-style:dashed;background:none;color:var(--dim)}.offer .third:disabled>svg.i,.offer .third:disabled em{color:var(--dim)}
 .offer.aim{position:absolute;left:50%;top:var(--topH,64px);transform:translateX(-50%);border-top-color:var(--war);max-width:calc(100% - 20px)}
 .offer.aim svg.i{color:var(--war)}
 
@@ -1242,3 +1242,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .lhbar i b { display: block; height: 100%; background: #5fb0d8; transition: width .4s; }
 .lhbar.nerve i b { background: #f0b83a; }
 .lhbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+/* Weg zum Startbildschirm oben in den Einstellungen */
+.sound .home{margin:14px 16px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sound .home button{width:100%;justify-content:center;min-height:44px;border-color:var(--gold)}.sound .home button svg.i{color:var(--gold)}.sound .home .hint{margin:6px 0 0}
