@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-handy-krieg",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Krieg am Handy: alles im Bild",
+      "en": "War on your phone: everything in view"
+    },
+    "text": {
+      "de": "Bei großen Schlachten, Kriegszielen und der Kriegsbilanz siehst du am Handy jetzt alle Antworten auf einen Blick. Wenn du selbst befehligst, liegt das ganze Schlachtfeld samt „Angriff!“ im Bild. Kommt weiter unten noch etwas, zeigt es ein kleiner goldener Pfeil.",
+      "en": "In big battles, war goals and the war report, all answers now fit on your phone at a glance. When you take command yourself, you see the whole battlefield and the attack button. If there is more further down, a small golden arrow tells you."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
@@ -2876,7 +2889,10 @@
     "id": "2026-12-27-klamm",
     "date": "2026-12-27",
     "image": "city",
-    "title": { "de": "Emil hilft früher aus der Geldnot", "en": "Emil helps sooner when money is tight" },
+    "title": {
+      "de": "Emil hilft früher aus der Geldnot",
+      "en": "Emil helps sooner when money is tight"
+    },
     "text": {
       "de": "Bleibt im Frieden wochenlang kaum Gold übrig, meldet sich Emil jetzt mit Auswegen. Und ein Krieg, der dir im Friedensvertrag etwas einbringt, zählt nun als Sieg.",
       "en": "If hardly any gold is left over for weeks in peacetime, Emil now offers ways out. And a war that earns you something in the peace treaty now counts as a victory."
