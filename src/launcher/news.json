@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-weisse-fahne",
+    "date": "2026-12-27",
+    "image": "duel",
+    "title": {
+      "de": "Dein Zug am roten Telefon",
+      "en": "Your move on the red phone"
+    },
+    "text": {
+      "de": "Bei der Machtprobe siehst du jetzt, was dein Satz bedeutet: rollende Panzer, ein geteiltes Brot, ein Blick durchs Fernglas oder die weiße Fahne.",
+      "en": "In a showdown you now see what your words mean: rolling tanks, a shared loaf, a look through the binoculars or the white flag."
+    }
+  },
+  {
     "id": "2026-12-27-wurst-im-flug",
     "date": "2026-12-27",
     "image": "defeat",
