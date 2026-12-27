@@ -5,7 +5,7 @@ import { make } from './art';
 import { plain as bare } from './tone';
 
 const S = 96, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
-export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'unknown';
+export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'unknown';
 interface Look { sky: [string, string]; skin: [string, string]; hair: string; cloth: string; brow: string; lips: string; w: number }
 const LOOK: Record<CastId, Look> = {
   mara: { sky: ['#14283f', '#4f8a9a'], skin: ['#d9a47c', '#b57f5a'], hair: '#17151b', cloth: '#1d2836', brow: '#17151b', lips: '#93453c', w: 13.4 },
@@ -16,6 +16,7 @@ const LOOK: Record<CastId, Look> = {
   fini: { sky: ['#1d4a52', '#f0b56a'], skin: ['#f3cba8', '#d69e76'], hair: '#b4502a', cloth: '#e0a02e', brow: '#8f3f22', lips: '#b55a4c', w: 12.8 },
   trude: { sky: ['#3a5f86', '#f2c48c'], skin: ['#efc9a8', '#cf9f7c'], hair: '#d9d6d2', cloth: '#a3405a', brow: '#a8a29c', lips: '#b23a3a', w: 13.6 },
   mimi: { sky: ['#1b1440', '#7a5fa8'], skin: ['#efc4a4', '#c9977a'], hair: '#23202c', cloth: '#2a2438', brow: '#17151b', lips: '#c0304a', w: 12.8 },
+  rita: { sky: ['#4a2f1c', '#e8c27a'], skin: ['#c98f63', '#a06c45'], hair: '#2a1a16', cloth: '#2f7a78', brow: '#2a1a16', lips: '#b5403a', w: 13 },
   waldi: { sky: ['#2c3f4a', '#d8b070'], skin: ['#a8652f', '#8a4e22'], hair: '#5f3418', cloth: '#7d6a4a', brow: '#5f3418', lips: '#5f3418', w: 14 },
   unknown: { sky: ['#0f1a2b', '#26384f'], skin: ['#0b1220', '#0b1220'], hair: '#0b1220', cloth: '#0b1220', brow: '#0b1220', lips: '#0b1220', w: 14 },
 };
@@ -39,6 +40,7 @@ function draw(c: Ctx, id: CastId, plain = false): void {
   // Haar hinter dem Kopf
   c.fillStyle = l.hair;
   if (id === 'mara') { c.beginPath(); c.moveTo(X - w - 5, 34); c.quadraticCurveTo(X - w - 7, 62, X - w - 2, 66); c.lineTo(X + w + 2, 66); c.quadraticCurveTo(X + w + 7, 62, X + w + 5, 34); c.quadraticCurveTo(X, 6, X - w - 5, 34); c.fill(); }
+  if (id === 'rita') for (const [x, y, r] of [[-16, 30, 8], [-20, 40, 8], [-18, 51, 7], [16, 30, 8], [20, 40, 8], [18, 51, 7], [0, 20, 14]]) ell(c, X + x, y, r, r);
   if (id === 'voss') { ell(c, X + 1, 16, 9, 7.5); ell(c, X, 34, w + 4, 17); }
   if (id === 'trude') { ell(c, X, 13, 8.5, 7.5); ell(c, X, 33, w + 4, 16); }
   if (id === 'fini') for (const q of [-1, 1]) { c.beginPath(); c.moveTo(X + q * (w - 1), 34); c.quadraticCurveTo(X + q * (w + 17), 30, X + q * (w + 13), 50); c.quadraticCurveTo(X + q * (w + 12), 60, X + q * (w + 17), 66); c.quadraticCurveTo(X + q * (w + 3), 62, X + q * (w + 3), 47); c.quadraticCurveTo(X + q * (w + 2), 41, X + q * (w - 1), 42); c.fill(); }
@@ -69,7 +71,7 @@ function dackel(c: Ctx, X: number): void {
   c.strokeStyle = '#5a3a14'; limb(c, 4, 76, 92, 70, 82); c.fillStyle = 'rgba(190,225,240,.55)'; ell(c, 65, 74, 8, 8); c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.arc(65, 74, 8, 0, 7); c.stroke();
 }
 function face(c: Ctx, id: CastId, l: Look, X: number): void {
-  const merry = id === 'fini' || id === 'trude', woman = id === 'mara' || id === 'voss' || id === 'mimi' || merry, stern = id === 'marshal' ? 2 : id === 'voss' ? 1.1 : id === 'otto' ? 0.8 : 0;
+  const merry = id === 'fini' || id === 'trude', woman = id === 'mara' || id === 'voss' || id === 'mimi' || id === 'rita' || merry, stern = id === 'marshal' ? 2 : id === 'voss' ? 1.1 : id === 'otto' ? 0.8 : 0;
   if (id === 'mimi') { c.fillStyle = '#17131f'; c.beginPath(); c.moveTo(X - 13, 39); c.quadraticCurveTo(X - 6, 36.6, X, 40.6); c.quadraticCurveTo(X + 6, 36.6, X + 13, 39); c.quadraticCurveTo(X + 12, 50, X + 5, 48.6); c.quadraticCurveTo(X + 2, 47.6, X, 45); c.quadraticCurveTo(X - 2, 47.6, X - 5, 48.6); c.quadraticCurveTo(X - 12, 50, X - 13, 39); c.fill(); }
   c.strokeStyle = l.brow; const bw = woman ? 1.3 : id === 'emil' ? 1.8 : 2.7;
   limb(c, bw, X - 10.5, 39.4 - stern * 0.5, X - 4, 38.6 + stern); limb(c, bw, X + 4, 38.6 + stern, X + 10.5, 39.4 - stern * 0.5);
@@ -105,6 +107,11 @@ function hair(c: Ctx, id: CastId, l: Look, X: number, w: number): void {
     c.beginPath(); c.moveTo(X - w - 1.6, 42); c.quadraticCurveTo(X - w - 5, 15, X, 14); c.quadraticCurveTo(X + w + 5, 15, X + w + 1.6, 42); c.quadraticCurveTo(X + w - 1, 34, X + w - 2.6, 31); c.quadraticCurveTo(X + 6, 36, X + 1, 30); c.quadraticCurveTo(X - 5, 36, X - w + 2.6, 31); c.quadraticCurveTo(X - w + 1, 34, X - w - 1.6, 42); c.fill();
     c.strokeStyle = 'rgba(255,190,130,.45)'; limb(c, 1.1, X - 8, 21, X - 2, 18, X + 6, 19);
     c.fillStyle = '#2f9a9a'; for (const q of [-1, 1]) { const x = X + q * (w + 5), y = 35; poly(c, x, y, x - 5, y - 4, x - 5, y + 4); poly(c, x, y, x + 5, y - 4, x + 5, y + 4); ell(c, x, y, 1.6, 1.8); }
+  } else if (id === 'rita') { // Locken, Reporterhut mit Presseschild, Bleistift hinterm Ohr
+    for (const [x, y] of [[-12, 31], [-5, 29], [3, 29], [11, 31]]) ell(c, X + x, y, 4.8, 4.4);
+    c.fillStyle = '#7a5a3c'; c.beginPath(); c.ellipse(X, 25, w + 11, 4.8, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(X - 14, 24.5); c.quadraticCurveTo(X - 13, 7, X - 5, 8); c.quadraticCurveTo(X, 11, X + 5, 8); c.quadraticCurveTo(X + 13, 7, X + 14, 24.5); c.fill(); c.fillStyle = '#2b1f18'; c.fillRect(X - 14, 19.4, 28, 4.2);
+    c.fillStyle = IVORY; poly(c, X + 4, 11, X + 14, 9, X + 15.4, 17.6, X + 5.4, 19.6); c.strokeStyle = '#b3341f'; limb(c, 1.1, X + 6.4, 13.4, X + 12.8, 12.2); limb(c, 1.1, X + 7, 16.4, X + 13.2, 15.2);
+    c.strokeStyle = '#e6b93f'; limb(c, 2.4, X - w - 8, 46, X - w + 3, 38); c.fillStyle = INK; ell(c, X - w - 8.6, 46.4, 1.4, 1.4);
   } else if (id === 'mimi') { // kurze Locken unter der Baskenmütze
     for (const [x, y, r] of [[-14, 33, 5], [-15.5, 41, 4.4], [-14.5, 48.6, 3.6], [14, 33, 5], [15.5, 41, 4.4], [14.5, 48.6, 3.6], [-9, 28, 5], [-2, 27, 5], [6, 27.6, 5]]) ell(c, X + x, y, r, r);
     c.fillStyle = '#b3203c'; c.beginPath(); c.moveTo(X - 17, 27); c.quadraticCurveTo(X - 24, 8, X + 4, 8); c.quadraticCurveTo(X + 29, 10, X + 17, 26); c.quadraticCurveTo(X, 20, X - 17, 27); c.fill(); c.strokeStyle = '#7d1228'; limb(c, 2.4, X - 16, 26.4, X, 22, X + 16, 25.6); limb(c, 2, X + 5, 8.6, X + 8, 4);
@@ -135,6 +142,9 @@ function dress(c: Ctx, id: CastId, l: Look, X: number): void {
   } else if (id === 'fini') { // gelber Regenmantel, Notizbuch unterm Arm
     c.fillStyle = '#f6efe0'; poly(c, X - 10, 69, X, 79, X + 10, 69, X + 6, 84, X - 6, 84); c.strokeStyle = 'rgba(90,50,10,.5)'; limb(c, 1.2, X, 82, X, S); c.fillStyle = '#5a3a14'; for (const y of [86, 93]) ell(c, X + 4, y, 1.5, 1.5);
     c.fillStyle = '#23405c'; poly(c, X + 18, 79, X + 34, 76, X + 37, S, X + 20, S); c.fillStyle = IVORY; poly(c, X + 22, 83, X + 31, 81.4, X + 31.6, 85, X + 22.5, 86.6);
+  } else if (id === 'rita') { // Bluse, Kamera um den Hals
+    c.fillStyle = IVORY; poly(c, X - 11, 68, X, 80, X + 11, 68, X + 15, 74, X + 3, 88, X, 82, X - 3, 88, X - 15, 74); c.strokeStyle = '#2b1f18'; limb(c, 1.8, X - 12, 71, X - 7, 86); limb(c, 1.8, X + 12, 71, X + 7, 86);
+    c.fillStyle = '#20252e'; c.fillRect(X - 12, 84, 24, 12); c.fillRect(X - 5, 81, 10, 4); c.fillStyle = '#8fb6c9'; ell(c, X, 90.4, 5, 5); c.fillStyle = INK; ell(c, X, 90.4, 2.6, 2.6);
   } else if (id === 'mimi') { // Ringelpulli, Halstuch, Sack mit Beute
     c.save(); c.beginPath(); c.moveTo(7, S); c.quadraticCurveTo(9, 75, 35, 70); c.lineTo(61, 70); c.quadraticCurveTo(87, 75, 89, S); c.clip(); c.fillStyle = IVORY; for (const y of [76, 85, 94]) c.fillRect(0, y, S, 4); c.restore();
     c.fillStyle = '#b3203c'; poly(c, X - 11, 67, X, 75, X + 11, 67, X + 9, 76, X, 81, X - 9, 76); c.fillStyle = '#9a7a4a'; ell(c, 80, 88, 14, 14); poly(c, 74, 77, 86, 77, 89, 68, 72, 68); c.strokeStyle = '#5a3a14'; limb(c, 2, 73, 77, 87, 77);
