@@ -1,6 +1,6 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
 import { expect, it, describe } from 'vitest';
-import { LINES, lineKey, pickLines, unhushed, tidyPast } from '../src/ui/lines';
+import { LINES, lineKey, pickLines, unhushed, tidyPast, foldPast } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
@@ -37,5 +37,13 @@ describe('Chronik', () => {
     const city = (day: number, key: string, n: number) => ({ day, key, keys: { city: `city:${n}` } });
     const list = [city(1, 'ev_cityTaken', 4), city(1, 'ev_cp_mercy', 4), city(1, 'ev_cityTaken', 5), city(9, 'ev_cityTaken', 6), { day: 9, key: 'ev_capital' }, city(12, 'ev_cityLost', 4)];
     expect(tidyPast(list).map((l) => l.key)).toEqual(['ev_cp_mercy', 'ev_cityTaken', 'ev_capital', 'ev_cityLost']);
+  });
+  it('Einladungen fehlen, Ausgang und ernste Ereignisse bleiben', () => {
+    const list = ['ev_kck_start', 'ev_kck_draw', 'ev_ide_draw', 'ev_hse_open', 'ev_exile_start', 'ev_sq_start', 'ev_war'].map((key, day) => ({ day, key }));
+    expect(tidyPast(list).map((l) => l.key)).toEqual(['ev_kck_draw', 'ev_exile_start', 'ev_sq_start', 'ev_war']);
+  });
+  it('Gleiche Zeilen eines Jahres stehen einmal da, mit Anzahl', () => {
+    const at = (day: number, key: string) => ({ day, key });
+    expect(foldPast([at(1, 'a'), at(50, 'a'), at(60, 'b'), at(300, 'a'), at(400, 'a')]).map((l) => [l.day, l.key, l.times])).toEqual([[1, 'a', 3], [60, 'b', 1], [400, 'a', 1]]);
   });
 });

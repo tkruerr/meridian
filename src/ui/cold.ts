@@ -19,7 +19,7 @@ export function coldHtml(c: WinCtx): string {
   };
   return `<section class="cold waraim ${h >= COLD_BRINK ? 'brink' : ''}">${topicHtml(h >= COLD_BRINK || k.hot ? 'cold2' : h < 25 ? 'cold0' : 'cold1')}<h3>${esc(t('co'))} <b>${h}</b></h3>
     <div class="heat" role="meter" aria-valuenow="${h}" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(t('co'))}"><i style="left:${h}%"></i></div><div class="heatends"><span>${esc(t('co_0'))}</span><span>${esc(t('co_100'))}</span></div>
-    <p class="hint">${esc(t(k.hot ? 'co_hot' : me < 0 ? 'co_free' : 'co_in', { b: me < 0 ? '' : bloc(me) }))}</p><div class="sides">${side(0)}${side(1)}</div>${k.hot ? '' : `<div class="aims">${btn('talk')}${btn('arms')}${btn('smear')}</div>`}</section>`;
+    <p class="hint">${esc(t(k.hot ? 'co_hot' : me < 0 ? 'co_free' : 'co_in', { b: me < 0 ? '' : bloc(me) }))}</p><div class="sides">${side(0)}${side(1)}</div><button data-a="blocMap">${c.icon('Layers')}${esc(t('co_map'))}</button>${k.hot ? '' : `<div class="aims">${btn('talk')}${btn('arms')}${btn('smear')}</div>`}</section>`;
 }
 export function coldSituation(c: WinCtx): { cls: string; text: string; w: 'council' }[] {
   const k = c.s.cold;

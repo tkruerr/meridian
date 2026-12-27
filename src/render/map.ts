@@ -1639,9 +1639,13 @@ function glyph(g: Graphics, kind: Army['kind'], x: number, y: number, q: number,
 /** Farben der Staatenbünde: der eigene ist gold wie alles, was dem Spieler gehört. */
 const LEAGUE_OWN: RGB = [236, 196, 84], LEAGUE_NONE: RGB = [96, 106, 120];
 const LEAGUE_TINTS: RGB[] = [[92, 160, 224], [112, 188, 128], [190, 120, 200], [224, 134, 92], [84, 190, 190], [214, 120, 146], [150, 150, 230], [176, 186, 96]];
+/** Im Kalten Krieg behalten beide Blöcke ihre Farbe, egal auf welcher Seite man steht. */
+const BLOCS: readonly RGB[] = [[86, 152, 222], [206, 84, 74]];
+/** 0 Westblock, 1 Ostblock, −1 ein gewöhnlicher Bund. */
+export const blocOf = (s: GameState, i: number): number => s.cold?.lead.findIndex((x) => s.leagues![i].members.includes(x)) ?? -1;
 export function leagueColors(s: GameState): RGB[] {
   let k = 0;
-  return (s.leagues ?? []).map((l) => (l.members.includes(s.player) ? LEAGUE_OWN : LEAGUE_TINTS[k++ % LEAGUE_TINTS.length]));
+  return (s.leagues ?? []).map((l, i) => (blocOf(s, i) >= 0 ? BLOCS[blocOf(s, i)] : l.members.includes(s.player) ? LEAGUE_OWN : LEAGUE_TINTS[k++ % LEAGUE_TINTS.length]));
 }
 
 /** Länderfarben der Ansichten Rohstoffe, Stabilität und Technik; null = normale Farben. */
