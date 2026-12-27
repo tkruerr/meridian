@@ -340,6 +340,7 @@ import { museumOpen } from './sim/museum';
 import { CREST_FILM, crestCard, crestHtml } from './ui/crest';
 import { crestOpen } from './sim/crest';
 import { PHOTO_FILM, photoCard } from './ui/photo';
+import { bareOn, setBare } from './ui/bare';
 import { photoOpen } from './sim/photo';
 import { AIR_FILM, balloonCard } from './ui/balloon';
 import { airOpen } from './sim/balloon';
@@ -1235,7 +1236,7 @@ function handleEvents(evs: GameEvent[]) {
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
   if (evs.length) putAway(log, (x) => settled(x, s));
-  if (autoPause) pauseNote = pauseWhy;
+  if (autoPause) { pauseNote = pauseWhy; setBare(false, ui); }
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
 }
@@ -1598,6 +1599,7 @@ function bindInput() {
     const k = code.startsWith('Key') ? code.slice(3).toLowerCase() : e.key.toLowerCase();
     const playing = started && s.player >= 0 && !gameOver;
     if (e.repeat && code !== 'KeyR') return;
+    if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
     if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
@@ -1619,6 +1621,7 @@ function bindInput() {
     else if (k === 'n' && playing) nextIdleArmy();
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
+    else if (k === 'k' && started) { showBare(); render(); }
     else if (k === 'l' && started) { view.mode = nextMode(); render(); }
     else if (/^F[1-9]$/.test(e.key) && playing && s.cities) { e.preventDefault(); audio.play('click'); act('win', Number(e.key.slice(1)) - 1); }
     else if (e.key === '?') { act(helpOpen ? 'helpOff' : 'help', win ? helpIndex(WIN_TOPIC[win]) : -1); }
@@ -1679,7 +1682,7 @@ function bindInput() {
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
   mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
-  bulletinHold(() => speed === 0);
+  bulletinHold(() => speed === 0 || bareOn());
   mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
@@ -1892,6 +1895,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
 }
 
 function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
+  if (bareOn()) return; // hier wird nur geschaut
   if (soundOpen) { soundOpen = false; renderSound(); } // wer auf die Karte tippt, ist mit den Einstellungen fertig
   const cell = view.cellAt(s, sx, sy);
   if (aim && started) {
@@ -2055,6 +2059,7 @@ let tipOff = 0;
 // Kurzinfo unter dem Mauszeiger: Land und Verhältnis zu dir, bei Armeen Stärke und Moral.
 let hoverKey = '';
 function hover(sx: number, sy: number, cx: number, cy: number) {
+  if (bareOn()) { tip.hidden = true; hoverDue = null; return; }
   hoverDue = day.busy ? [sx, sy, cx, cy] : null;
   if (hoverDue) return;
   if (noWayAt) { if (Math.hypot(sx - noWayAt[0], sy - noWayAt[1]) < 70) return; noWayAt = null; clearTimeout(tipOff); }
@@ -2140,6 +2145,12 @@ function siegeText(a: GameState['armies'][number]): string {
 /** Zeigt das Ziel eines Vorrückbefehls auf der Karte an (Hauptstadt des Feindes). */
 function centerHint(c: number) { const k = s.countries[c]; if (k?.alive) view.markTarget(k.capital); }
 
+/** Alle Tafeln ausblenden, siehe ui/bare.ts. */
+function showBare(): void {
+  if (!started || gameOver || introOpen) return;
+  modeMenu = false; win = ''; soundOpen = false; renderSound(); tip.hidden = true; selected.clear(); view.selectedCountry = -1; setAim('');
+  setBare(true, ui, `<button>${icon('ArrowLeft')}${esc(t('bareBack'))}</button>`);
+}
 function setSpeed(v: number) { speed = v; if (v) { lastSpeed = v; pauseNote = ''; } render(); }
 
 function act(a: string, v: number) {
@@ -2205,6 +2216,7 @@ function act(a: string, v: number) {
     case 'allCities': allCities = !allCities; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; break;
+    case 'bare': showBare(); break;
     case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
     case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
       if (startMode === START_MODES[v]) break;
@@ -2650,7 +2662,7 @@ function callOf(id: string): [number, CallTone] | null {
 let lastCard = '';
 function cardAsFilm(c: Card | null | undefined): void {
   const id = c?.id ?? ''; if (id === lastCard) return;
-  lastCard = id;
+  lastCard = id; if (id) setBare(false, ui);
   const f = CARD_FILM[id], call = f ? null : callOf(id); if (!c || (!f && !call) || !filmMode || introOpen || gameOver || filmOpen() || sinceFilm() < ASK_GAP_MS) return;
   const film = call ? callFilm(studio, c.html(), ...call) : cardFilm(studio, c.html(), f[0], f[1], (q) => afterEnd(studio, q));
   if (film) queueMicrotask(() => { if (!filmOpen()) playFilm(film); });
@@ -2702,6 +2714,7 @@ function render() {
   if (introOpen) stepCoach();
   if (introOpen) { document.body.dataset.coach = COACH_STEPS[coachAt]; } else delete document.body.dataset.coach;
   syncTitle();
+  if (!started || gameOver) setBare(false, ui);
   view.hideArmies = !started;
   if (!started && titleOpen) parts.push(titleScreen());
   else parts.push(`<div class="top">${topBar()}</div>`);
@@ -2995,7 +3008,7 @@ function dock(): string {
   return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('dk_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
 }
 function modeMenuHtml(): string {
-  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}</div>`;
+  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
 }
 /** Farbverlauf von niedrig bis hoch, darauf die Fahnen des eigenen und des gewählten Landes. */
 function heatLegend(mode: 'stability' | 'tech'): string {
