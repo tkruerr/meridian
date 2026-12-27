@@ -83,6 +83,7 @@ it('Zufallsbefehle', () => {
           { t: 'dragon', act: one('hatch', 'museum', 'ok', 'snack', 'fire', 'water', 'stone', 'raid', 'guard', 'show') }, { t: 'joust', act: one('yes', 'yes', 'no', 'ok', 'spit', 'ram', 'loop') }, { t: 'luck', id: one('purse', 'men', 'trust', 'peers', 'mind', 'build', 'sword', 'wall') },
           { t: 'bazaar' }, { t: 'bazaarFuss', i: rnd(4) }, { t: 'bazaarBid', act: (['sell', 'swap', 'more', 'no'] as const)[rnd(4)] }, ...(s.bazaar?.arts ?? []).slice(0, 2).map((a) => ({ t: 'bazaarSneak' as const, id: a.id })),
           { t: 'storm', act: (['bags', 'mills', 'wait', 'aid', 'big', 'no'] as const)[rnd(6)] },
+          { t: 'hands', act: one('build', 'gold', 'men', 'later', 'feast') },
           { t: 'last', act: one('shield', 'hills', 'deal') },
           { t: 'kessel', act: (['night', 'hold', 'air', 'flag', 'soup', 'song', 'gap', 'wait'] as const)[rnd(8)] },
           { t: 'meteor', act: (['fleet', 'boat', 'skip', 'share', 'push', 'race', 'lab', 'lamp', 'sell', 'back'] as const)[rnd(10)] },

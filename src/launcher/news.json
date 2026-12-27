@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-hof-und-rampe",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Knopf drücken oder Kater retten?",
+      "en": "Push the button or save the cat?"
+    },
+    "text": {
+      "de": "Startrampe, Testgelände und Geleitzug zeigen dir deine Möglichkeiten jetzt als Bilder: die Rakete zünden, den Panzer nachbessern oder den Frachter ins Visier nehmen. So siehst du vor dem Entscheiden, worum es geht.",
+      "en": "The launch pad, the proving ground and the convoy now show your options as pictures: light the rocket, patch up the tank or take aim at the freighter. You see what is at stake before you decide."
+    }
+  },
+  {
+    "id": "2026-12-27-konter-in-bildern",
+    "date": "2026-12-27",
+    "image": "duel",
+    "title": {
+      "de": "TV-Duell: Oma soll antreten!",
+      "en": "TV debate: let Grandma run!"
+    },
+    "text": {
+      "de": "Im TV-Duell hängen deine Antworten jetzt als Bilder an der Wand: Soldaten im Ballettrock, die Schnecke am Ziel oder der Dackel, der bei deinem Programm wedelt. Such das Bild, das zum frechen Spruch passt.",
+      "en": "In the TV debate your comebacks now hang on the wall as pictures: soldiers in tutus, the snail at the finish line or the dachshund wagging at your plans. Find the picture that fits the cheeky jab."
+    }
+  },
+  {
     "id": "2026-12-27-krone-und-taube",
     "date": "2026-12-27",
     "image": "revolt",
@@ -2545,6 +2571,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-anpacken",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Alle packen mit an!",
+      "en": "Everybody lends a hand!"
+    },
+    "text": {
+      "de": "Sind deine Leute zufrieden, helfen sie dir: Sie bauen schneller, sammeln Gold oder melden sich als Soldaten. Dafür haben sie einen Wunsch. Hältst du dein Wort, helfen sie beim nächsten Mal noch lieber. Und wer lange verwöhnt wird, erwartet mehr. Außerdem zeigt der Staatshaushalt jetzt auch Abgaben an den Lehnsherrn, Reparationen und Schutzgeld.",
+      "en": "When your people are happy, they help you: they build faster, collect gold or join as soldiers. In return they have a wish. Keep your word and next time they help even more gladly. And people who are spoiled for long expect more. The national budget now also shows payments to an overlord, reparations and protection money."
     }
   },
   {

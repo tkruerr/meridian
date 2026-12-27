@@ -12,6 +12,8 @@ import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
 import { MOLE_CLUES } from '../src/sim/mole';
 import { headline } from '../src/ui/extra';
+import { DUEL_JABS } from '../src/sim/tvduel';
+import { DUEL_ART } from '../src/ui/duelart';
 import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
@@ -382,3 +384,4 @@ it('Extrablatt: jede Schlagzeile passt ganz auf zwei Zeilen', () => {
     expect(rows.length).toBeLessThan(3); expect(rows.join(' ')).toBe(text); for (const r of rows) expect(wide(r, px)).toBeLessThanOrEqual(420);
   }
 });
+it('TV-Duell: jede Antwort hat ein eigenes Bild', () => { expect(Object.keys(DUEL_ART)).toEqual(Array.from({ length: DUEL_JABS }, (_, i) => 'quip:' + i)); });
