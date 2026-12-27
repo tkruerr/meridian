@@ -147,7 +147,7 @@ export const de = {
   ev_autoPause_capital: 'Angehalten: deine Hauptstadt ist gefallen. Leertaste spielt weiter.', ev_autoPause_offer: 'Angehalten: ein Angebot wartet. Leertaste spielt weiter.', ev_autoPause_dilemma: 'Angehalten: eine Entscheidung wartet. Nach deiner Wahl geht es weiter.', ev_autoPause_army: 'Angehalten: eine deiner Armeen wurde vernichtet. Leertaste spielt weiter.',
   vol_master: 'Lautstärke', vol_music: 'Musik', vol_sfx: 'Effekte', vol_ambient: 'Umgebung', mute: 'Stumm (Taste M)',
   pauseKey: 'Pause (Leertaste)', speedKey: '{{days}} Tage pro Sekunde (Taste {{n}})',
-  overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.', overTitleX: 'Das Exil ist zu Ende', overTextX: 'Die Exilregierung von {{name}} hat sich am {{date}} aufgelöst.',
+  overTitle: 'Dein Land ist gefallen', overText: '{{name}} wurde am {{date}} ausgelöscht.', overTitleX: 'Das Exil ist zu Ende', overTextX: 'Deine Exilregierung hat sich am {{date}} aufgelöst.',
   overWatch: 'Zuschauen', overTake: 'Beim Zuschauen kannst du jederzeit ein anderes Land übernehmen und weiterspielen.', overRestart: 'Neues Spiel',
   // Diplomatie
   relBase: 'Grundhaltung', relBase_friend: 'alte Freundschaft', relBase_rival: 'alte Rivalität', relBase_none: 'keine besondere',
@@ -341,7 +341,7 @@ const en: typeof de = {
   ev_autoPause_capital: 'Paused: your capital has fallen. Press space to continue.', ev_autoPause_offer: 'Paused: an offer is waiting. Press space to continue.', ev_autoPause_dilemma: 'Paused: a decision is waiting. The game resumes after your choice.', ev_autoPause_army: 'Paused: one of your armies was destroyed. Press space to continue.',
   vol_master: 'Volume', vol_music: 'Music', vol_sfx: 'Effects', vol_ambient: 'Ambience', mute: 'Mute (M key)',
   pauseKey: 'Pause (space bar)', speedKey: '{{days}} days per second (key {{n}})',
-  overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.', overTitleX: 'The exile is over', overTextX: 'The government in exile of {{name}} dissolved on {{date}}.',
+  overTitle: 'Your country has fallen', overText: '{{name}} was eliminated on {{date}}.', overTitleX: 'The exile is over', overTextX: 'Your government in exile dissolved on {{date}}.',
   overWatch: 'Watch', overTake: 'While watching you can take over another country at any time and play on.', overRestart: 'New game',
   // Diplomacy
   relBase: 'Disposition', relBase_friend: 'old friendship', relBase_rival: 'old rivalry', relBase_none: 'nothing special',

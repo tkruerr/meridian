@@ -1253,7 +1253,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'exile':
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
-        if (e.what === 'end') gameOver = overExile = true;
+        if (e.what === 'end') { gameOver = overExile = true; clearBulletins(); } // die alte Eilmeldung läge sonst über dem Ende
         break;
       case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
@@ -2527,13 +2527,15 @@ function insetMap() {
   view.setInset(seen && seen.left > 500 ? { left: 0, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0, right: w - seen.left + 10 } : box && w - box.right > 260 ? { left: box.right + 10, top: ui.querySelector('.top')?.getBoundingClientRect().bottom ?? 0 } : undefined);
 }
 
+const HOME_ONLY = /^(dilemma|offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|warAim|need|clash)/;
 const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|warAim|aftermath)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
   const tight = matchMedia('(max-width:640px), (max-height:999px)').matches, land = view.selectedCountry >= 0; // sonst läge das eben angetippte Land unter der Karte versteckt
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !tight); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on) out.push({ id, fits, html, title, urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last) }); };
+  const gone = s.player >= 0 && !s.countries[s.player].alive; // untergegangen: Fragen an die alte Regierung würden nur die Exilregierung verdecken
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on && !(gone && HOME_ONLY.test(id))) out.push({ id, fits, html, title, urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -2798,7 +2800,7 @@ function cardPile(): { card: string; strip: string } {
   const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, max = own ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
-  const head = list ? `<b>${esc(t(open ? 'cardAlso' : 'cardWaits'))}${waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
+  const head = list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
   const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
   return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
