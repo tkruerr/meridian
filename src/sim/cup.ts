@@ -1,4 +1,4 @@
-// Nachbarschaftspokal (nur Spieler): Elfmeterschießen, Vier gewinnt, Eisstock, Schneeballschlacht, Schollenspringen und Radrennen zählen gegen dasselbe Land
+// Nachbarschaftspokal (nur Spieler): Elfmeterschießen, Vier gewinnt, Eisstock, Schneeballschlacht, Schollenspringen, Radrennen und Tauziehen zählen gegen dasselbe Land
 // zusammen. Wer zuerst zwei Siege hat, bekommt den Pokal. Gespielt wird im Frieden, ein Krieg gegen das Land lässt den Stand verfallen. Ohne Zufallsstrom.
 
 import { openBike } from './bike';
@@ -7,9 +7,10 @@ import { openFour } from './four';
 import { KICK_MIN, openKick } from './kick';
 import { addStab } from './realm';
 import { enemiesOf, hasTruce } from './state';
+import { openTug } from './tug';
 import type { GameEvent, GameState } from './types';
 
-export const CUP_IDS = ['kick', 'four', 'curl', 'floe', 'snowball', 'bike'] as const;
+export const CUP_IDS = ['kick', 'four', 'curl', 'floe', 'snowball', 'bike', 'tug'] as const;
 export type CupId = (typeof CUP_IDS)[number];
 export const CUP_WINS = 2, CUP_STAB = 3, CUP_REL = 10, CUP_WAIT = 45;
 /** Wie ging das Spiel aus? null: kein Spiel um den Pokal oder nur der Anfang */
@@ -42,9 +43,9 @@ export function cupGuests(s: GameState): number[] {
 export function cupWhy(s: GameState): '' | 'war' | 'busy' | 'wait' {
   return enemiesOf(s, s.player).length ? 'war' : CUP_IDS.some((id) => s[id]) ? 'busy' : s.day < (s.cupNext ?? 0) ? 'wait' : '';
 }
-/** Der Spieler lädt selbst ein: Elfmeterschießen, Vier gewinnt oder Radrennen, nie zweimal hintereinander dasselbe. */
+/** Der Spieler lädt selbst ein: Elfmeterschießen, Vier gewinnt, Radrennen oder Tauziehen, nie zweimal hintereinander dasselbe. */
 export function cupAsk(s: GameState, foe: number): boolean {
   if (s.player < 0 || s.exile || !s.countries[s.player]?.alive || !s.cities || cupWhy(s) || !cupGuests(s).includes(foe)) return false;
-  const list = (['kick', 'four', 'bike'] as const).filter((id) => id !== s.cupLast?.id), id = list[(s.day * 7 + foe) % list.length]; s.cupNext = s.day + CUP_WAIT;
-  if (id === 'kick') openKick(s, foe); else if (id === 'four') openFour(s, foe); else openBike(s, foe); return true;
+  const list = (['kick', 'four', 'bike', 'tug'] as const).filter((id) => id !== s.cupLast?.id), id = list[(s.day * 7 + foe) % list.length]; s.cupNext = s.day + CUP_WAIT;
+  if (id === 'kick') openKick(s, foe); else if (id === 'four') openFour(s, foe); else if (id === 'tug') openTug(s, foe); else openBike(s, foe); return true;
 }

@@ -22,6 +22,11 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  tug(c) {
+    const g = c.createLinearGradient(0, 0, 0, 60); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 66, 40, 20, 20); box(c, '#35503c', 0, 58, W, 32); c.strokeStyle = '#4a3a3a'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 10); c.quadraticCurveTo(66, 30, W, 10); c.stroke(); for (let i = 0; i < 9; i++) { const u = (i + 0.5) / 9; glow(c, '#ffd890', W * u, 11 + 38 * u * (1 - u), 5, 0.9); oval(c, ['#ffd890', '#ff9a78', '#b8d8a0'][i % 3], W * u, 11 + 38 * u * (1 - u), 1.8, 2.2); }
+    oval(c, '#4a382e', 66, 78, 17, 4); line(c, '#c8a468', 2.6, 4, 59, 128, 59); box(c, '#d8403a', 64, 57, 4, 10, 1);
+    for (const d of [-1, 1]) for (let i = 0; i < 3; i++) { const x = 66 + d * (22 + i * 16), y = 77 + (i % 2) * 2, lean = d * 7, coat = d < 0 ? '#3f6a94' : '#b8503e'; line(c, '#26304a', 3.4, x, y - 14, x - d * 4, y); line(c, '#26304a', 3.4, x, y - 14, x + d * 4, y); line(c, coat, 7.5, x, y - 15, x + lean, y - 27); line(c, '#c89068', 2.6, x + lean, y - 25, x - d * 4, 59); oval(c, ['#2a2020', '#a8703a', '#6a4028'][i], x + lean * 1.4, y - 35.5, 4.8, 5); oval(c, ['#e0b088', '#8a5a3a', '#c89068'][i], x + lean * 1.4 - d, y - 34, 4, 4.4); }
+  },
   parcel(c) {
     const g = c.createLinearGradient(0, 0, 0, 66); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 100, 50, 16, 16); shape(c, '#4a4a72', 0, 66, 18, 38, 34, 54, 56, 30, 84, 60, 104, 44, W, 62, W, 72, 0, 72); shape(c, '#d8e0ee', 56, 30, 64, 39, 58, 37, 54, 41, 47, 38); box(c, '#c4cfe2', 0, 66, W, 24);
     for (const [x, k] of [[16, 1], [36, 0.8], [112, 1]] as const) { box(c, '#7a4a34', x - 8 * k, 76 - 14 * k, 16 * k, 14 * k); shape(c, '#e8eef8', x - 11 * k, 76 - 13 * k, x, 76 - 25 * k, x + 11 * k, 76 - 13 * k); box(c, '#ffce7a', x - 3 * k, 76 - 10 * k, 6 * k, 5 * k); }
