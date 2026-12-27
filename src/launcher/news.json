@@ -8,8 +8,8 @@
       "en": "More room for the playing fields"
     },
     "text": {
-      "de": "Am Computer verdeckt der Text in den Minispielen keine Felder mehr, zum Beispiel bei Vier gewinnt, beim Minigolf und beim Kofferpacken. Auf kleinen Handys sind alle Antworten ohne Schieben zu sehen. Und wer beim Packen, am Leuchtturm oder über der Landkarte lange tüftelt, bekommt jetzt einen Rat.",
-      "en": "On a computer, text no longer covers any part of the minigames, for example in connect four, minigolf and packing the suitcase. On small phones every answer is visible without scrolling. And if you puzzle for a while over the suitcase, the lighthouse or the map, you now get some advice."
+      "de": "Am Computer verdeckt der Text in den Minispielen keine Felder mehr, zum Beispiel bei Vier gewinnt, beim Minigolf und beim Kofferpacken. Auf kleinen Handys sind alle Antworten ohne Schieben zu sehen. Und hältst du das Handy quer, passt jetzt das ganze Spielfeld ins Bild. Und wer beim Packen, am Leuchtturm oder über der Landkarte lange tüftelt, bekommt jetzt einen Rat.",
+      "en": "On a computer, text no longer covers any part of the minigames, for example in connect four, minigolf and packing the suitcase. On small phones every answer is visible without scrolling. And when you hold your phone sideways, the whole playing field now fits the screen. And if you puzzle for a while over the suitcase, the lighthouse or the map, you now get some advice."
     }
   },
   {
@@ -2831,6 +2831,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-vertrieben",
+    "date": "2026-12-27",
+    "image": "defeat",
+    "title": {
+      "de": "Deine Armeen vertreiben auch kleine Störenfriede",
+      "en": "Your armies chase off small troublemakers too"
+    },
+    "text": {
+      "de": "Manchmal stand eine große Armee tatenlos auf einer verlorenen Stadt, weil sich ein kleiner Trupp nebenan versteckte. Jetzt geht sie hin und verscheucht ihn. Auch wer eingeschlossen ist, räumt einen schwachen Gegner nebenan aus dem Weg, statt davonzulaufen. Das können ab heute auch die anderen Länder.",
+      "en": "Sometimes a big army stood idle on a lost city because a small band was hiding next door. Now it walks over and chases it off. An encircled army also clears a weak enemy next to it out of the way instead of running. From today the other countries can do this as well."
     }
   },
   {
