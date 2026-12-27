@@ -307,6 +307,8 @@ export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' |
 /** Emils Ideenkarten im Frieden (ideas.ts), vier je Farbe */
 /** Wunderdinge des fliegenden Basars (bazaar.ts) */
 export type BazaarId = 'boots' | 'spoon' | 'goose' | 'horn' | 'specs' | 'pillow' | 'kettle' | 'drum' | 'compass' | 'hammer';
+/** Was aus einem geborgenen Stern wird (meteor.ts) */
+export type MeteorUse = 'lab' | 'lamp' | 'sell' | 'back';
 /** Rätsel des Papageis (pirate.ts): Worin sich der nächste Hafen von den anderen unterscheidet */
 export type PirateHint = 'cold' | 'warm' | 'crowd' | 'quiet' | 'east' | 'west' | 'far' | 'near';
 /** Was Grummel fehlen kann (grum.ts) */
@@ -669,6 +671,7 @@ export type GameEvent =
   | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
+  | { type: 'meteor'; how: 'fall' | 'meet' | 'won' | 'lost' | 'gone'; c?: number }
   | { type: 'pirate'; how: 'come' | 'raid' | 'share' | 'trap' | 'miss' | 'guard' | 'found' | 'won' | 'gone'; c?: number; gold?: number }
   | { type: 'grum'; how: 'wake' | 'sit' | 'right' | 'wrong' | 'pal' | 'win' | 'gone'; c?: number }
   | { type: 'oracle'; how: 'ask' | 'right' | 'wrong' | 'end' | 'cup' | 'hat'; n?: number; who?: 'mara' | 'emil' | 'otto' }
@@ -1073,6 +1076,8 @@ export interface GameState {
   bazaar?: { n: number; next: number; last?: BazaarId; lot?: { id: BazaarId; from: number; top: number; who: { c: number; max: number; off?: number }[] }; arts?: { id: BazaarId; cell: number; c: number }[]; sneak?: { id: BazaarId; until: number } /* Nachtschicht: jemand holt ein Stück heimlich */; rest?: number; bid?: { c: number; id: BazaarId; gold: number; swap?: BazaarId; more?: true; until: number }; bidAt?: number };
   /** Wirbelsturm (storm.ts): path vorhergesagter Weg, at wo er gerade ist, power Stärke, veer Schritt, an dem er überraschend abbiegt (geheim), hit getroffene Städte, toll je Land Zahl der Städte und verlorenes Gold, pick Vorbereitung des Spielers, need Land, das danach Hilfe braucht. */
   storm?: { n: number; next: number; path?: number[]; at?: number; power?: number; veer?: number; hit?: number[]; toll?: [number, number, number][]; card?: 'warn'; pick?: 'bags' | 'mills'; need?: { c: number; cities: number; until: number; name: number } };
+  /** Der Stern im Meer (meteor.ts): cell Fundstelle bis until, teams Länder der Bots mit ihrer Flotte, work wer wie viel geschafft hat, sent eigene Flotten, boat Ankunft des gemieteten Boots, foe getroffenes Land, pal Partner, pushed wer wie lange pausiert, own wer einen Stern besitzt. */
+  meteor?: { n: number; next: number; cell?: number; until?: number; teams?: [number, number][]; work?: [number, number][]; sent?: number[]; boat?: number; foe?: number; pal?: number; pushed?: [number, number][]; card?: 'fall' | 'meet' | 'won'; open?: number; own?: { c: number; until: number; kind: 'lab' | 'lamp'; half?: true }[] };
   /** Käpt’n Karamell (pirate.ts): cell wo ihr Schiff ist, to nächster Hafen (geheim), path Seeweg, opts die drei Häfen zur Auswahl, hint das Rätsel, trap wo die Falle steht, sail unterwegs, hull Schiff 0…100, loot Truhe, hits wen sie beraubt hat, hire Kaperbrief gegen, hunt Flotten auf der Jagd, pal Freundin bis. */
   pirate?: { n: number; next: number; cell?: number; to?: number; path?: number[]; step?: number; seen?: number[]; opts?: number[]; hint?: PirateHint; trap?: number; sail?: true; hull?: number; loot?: number; hits?: [number, number][]; hire?: { c: number }; hunt?: number[]; until?: number; card?: 'come' | 'ask' | 'won'; open?: number; pal?: number };
   /** Grummel, der laufende Berg (grum.ts): cell wo er steht, to Stadt, zu der er stapft, seen besuchte Städte, mad Wut 0…100, want was ihm fehlt, hint welcher Hinweis, off zuletzt falsch geraten, kind und hard was Trost und Heer geschafft haben, step nächster Schritt, rest sitzt bis, act ab wann der Spieler wieder etwas tun kann, until geht wieder schlafen, pal liegt als Freund vor der Tür bis. */

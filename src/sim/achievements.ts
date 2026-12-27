@@ -77,6 +77,7 @@ export const ACHIEVEMENTS = [
   C('bazaar', 'star', 3, (s, p) => (s.bazaar?.arts ?? []).filter((a) => s.owner[a.cell] === p).length),
   C('artthief', 'star', 1, (s) => counter(s, 'bazaarLoot')),
   C('stormaid', 'star', 3, (s) => counter(s, 'stormAid')),
+  C('meteor', 'star', 1, (s) => counter(s, 'meteor')),
   C('pirate', 'star', 1, (s) => counter(s, 'pirateWon')),
   C('grummel', 'star', 1, (s) => counter(s, 'grumPal')),
   C('oracle', 'star', 2, (s) => counter(s, 'oracleCups')),
