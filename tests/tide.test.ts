@@ -30,3 +30,9 @@ it('Endet der Krieg anders, verschwindet die Karte; der Außenminister verhandel
 });
 it('Otto schätzt die Chance nach dem Kräfteverhältnis ein', () => { const { s, p, e } = start(), n = s.stats[p].armyStrength; s.stats[e].armyStrength = n * 1.2; expect(tideOdds(s)).toBe('good'); s.stats[e].armyStrength = n * 50; expect(tideOdds(s)).toBe('bad'); });
 it('Wer stärker ist, wird nicht gefragt', () => { const { s, p } = start(); delete s.tide; updateStats(s); s.stats[p].armyStrength *= 100; s.day += (4 - (s.day % 3)) % 3; tideStep(s); expect(tideOpen(s)).toBe(false); });
+it('Heimat zurückgeholt: Das Blatt hat sich gewendet, aber nur einmal', () => {
+  const { s, p, e } = start(); applyCommand(s, p, { t: 'tide', act: 'push' }); s.day += (4 - (s.day % 3)) % 3; s.events = []; tideStep(s); expect(s.events).toHaveLength(0);
+  for (let i = 0; i < s.owner.length; i++) if (s.core[i] === p) s.owner[i] = p; s.ownerVersion++; updateStats(s); tideStep(s);
+  expect(s.events.filter((x) => x.type === 'tide')).toEqual([{ type: 'tide', how: 'won', foe: e, n: 8 }]); s.day += 3; tideStep(s); expect(s.events).toHaveLength(1);
+});
+it('Ist der Krieg vorbei, wartet niemand mehr auf die Wende', () => { const { s, p } = start(); applyCommand(s, p, { t: 'tide', act: 'no' }); s.wars = []; s.day += (4 - (s.day % 3)) % 3; tideStep(s); expect(s.tide!.hope).toBeUndefined(); });

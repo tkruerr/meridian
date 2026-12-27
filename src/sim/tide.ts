@@ -13,9 +13,10 @@ import { isFleet } from './units';
 import { cheapPeace, foeRatio, lostShare, sue, sueBlock, sueList, worstFoe, type SueKind } from './ways';
 
 export const TIDE_ACTS: readonly TideAct[] = ['peace', 'push', 'no'];
-export const TIDE_LOST = 0.08, TIDE_RATIO = 1.1, TIDE_AGE = 12, TIDE_OPEN = 20, TIDE_REST = 120;
+export const TIDE_LOST = 0.08, TIDE_RATIO = 1.1, TIDE_AGE = 12, TIDE_OPEN = 20, TIDE_REST = 120, TIDE_GAP = 8;
 export const TIDE_GOOD = 2.2, TIDE_HARD = 3; // so viel stärker darf der Feind sein, damit „Alles nach vorn“ meist oder manchmal Land zurückholt (gemessen in 30 Kriegen)
 export const TIDE_MEN = 4, TIDE_DAYS = 60, TIDE_PUSH_STAB = -3, TIDE_NO_STAB = 2;
+export const TIDE_BACK = 0.02, TIDE_WON_STAB = 8, TIDE_WON_MORALE = 0.3; // weniger als so viel Heimat besetzt: Das Blatt hat sich gewendet
 export const TIDE_FX: Fx = { dmg: 0.15, def: 0.1, speed: 0.2 };
 
 const fit = (s: GameState): boolean => !!s.cities && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && s.countries[s.player].overlord < 0;
@@ -46,6 +47,7 @@ export function tideAct(s: GameState, act: TideAct): boolean {
     for (const a of troops(s)) { a.auto = true; a.focus = foe; a.morale = 1; delete a.led; delete a.wait; delete a.rest; if (a.stance === 'hold') delete a.stance; }
     x.fx = s.day + TIDE_DAYS; addStab(s, p, TIDE_PUSH_STAB);
   } else addStab(s, p, TIDE_NO_STAB);
+  if (act !== 'peace') x.hope = foe;
   s.events.push({ type: 'tide', how: act, foe, n });
   updateStats(s);
   return true;
@@ -55,8 +57,18 @@ export function tideStep(s: GameState): void {
   if (!s.cities || s.player < 0 || s.day % 3 !== 1) return;
   const p = s.player, x = s.tide;
   if (x?.until !== undefined && (!fit(s) || s.day > x.until || !enemiesOf(s, p).includes(x.foe!))) { delete x.until; delete x.foe; }
+  // Weitergekämpft und die Heimat zurückgeholt: Das ganze Land jubelt. Endet der Krieg vorher, war es das
+  if (x?.hope !== undefined) {
+    const foe = x.hope;
+    if (!fit(s) || !enemiesOf(s, p).includes(foe)) delete x.hope;
+    else if (lostShare(s) < TIDE_BACK) {
+      delete x.hope; addStab(s, p, TIDE_WON_STAB); bump(s, 'turned');
+      for (const a of troops(s)) a.morale = Math.min(1, a.morale + TIDE_WON_MORALE);
+      s.events.push({ type: 'tide', how: 'won', foe, n: TIDE_WON_STAB });
+    }
+  }
   // Der Außenminister verhandelt selbst, und in höchster Not fragt „Der letzte Zug“
-  if (!fit(s) || s.tide?.until !== undefined || (x?.next ?? 0) > s.day || s.last?.until || s.need || s.deputy?.on.includes('abroad')) return;
+  if (!fit(s) || s.tide?.until !== undefined || (x?.next ?? 0) > s.day || s.last?.until || s.need || (s.bigAsk !== undefined && s.day - s.bigAsk < TIDE_GAP) || s.deputy?.on.includes('abroad')) return;
   if (!enemiesOf(s, p).length || lostShare(s) < TIDE_LOST || foeRatio(s) < TIDE_RATIO) return;
   const foe = worstFoe(s);
   if (foe < 0 || s.day - findWar(s, p, foe)!.start < TIDE_AGE || !tidePeace(s, foe)) return;

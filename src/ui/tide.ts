@@ -1,6 +1,6 @@
 // Der Krieg kippt: Karte, solange ein Frieden noch billig ist. Otto sagt ehrlich, wie gut die Chancen beim Weiterkämpfen stehen.
 
-import { foeRatio, lostShare, SUE_STAB, TIDE_ACTS, TIDE_DAYS, TIDE_FX, TIDE_NO_STAB, TIDE_PUSH_STAB, tideArmies, tideBlock, tideOdds, tidePeace, type TideAct } from '../sim';
+import { enemiesOf, foeRatio, lostShare, SUE_STAB, TIDE_ACTS, TIDE_DAYS, TIDE_FX, TIDE_NO_STAB, TIDE_PUSH_STAB, tideArmies, tideBlock, tideOdds, tidePeace, type TideAct } from '../sim';
 import { make } from './art';
 import { t } from './i18n';
 import { clauseText } from './peace';
@@ -37,15 +37,16 @@ const pic = (): string => make('tide', 330, 140, 3, (c) => {
 });
 const ICON: Record<TideAct, string> = { peace: 'Handshake', push: 'Swords', no: 'Shield' };
 export function tideCard(c: WinCtx): string {
-  const { s, esc } = c, x = s.tide!, foe = x.foe!, p = s.player, deal = tidePeace(s, foe), r = foeRatio(s), n = tideArmies(s);
+  const { s, esc } = c, x = s.tide!, foe = x.foe!, p = s.player, deal = tidePeace(s, foe), many = enemiesOf(s, p).length > 1, r = foeRatio(s), n = tideArmies(s);
+  const only = many ? '. ' + t('tde_only', { c: c.name(foe) }) : '';
   const small = (act: TideAct): string => {
     if (act === 'push') return t(n ? 'tde_s_push' : 'tde_s_push0', { n, d: TIDE_DAYS, fx: fxText(TIDE_FX), v: signed(TIDE_PUSH_STAB) });
     if (act === 'no') return t('tde_s_no', { v: signed(TIDE_NO_STAB) });
-    if (!deal?.list.length) return t('tde_s_free');
+    if (!deal?.list.length) return t('tde_s_free') + only;
     const list = deal.list.map((q) => (deal.sue ? clauseText(c, foe, p, q) : clauseText(c, p, foe, q))).join(', ');
-    return deal.sue ? t('tde_s_sue', { list, v: signed(SUE_STAB) }) : t('tde_s_deal', { list });
+    return deal.sue ? t('tde_s_sue', { list, v: signed(SUE_STAB) }) + only : t('tde_s_deal', { list }) + only;
   };
   const btn = (act: TideAct): string => { const no = tideBlock(s, act); return `<button ${no ? 'disabled' : `data-cmd="${esc(JSON.stringify({ t: 'tide', act }))}"`}>${c.icon(ICON[act])}<span>${esc(t('tde_' + act))}<small>${esc(no ? t('tde_x_' + no) : small(act))}</small></span></button>`; };
   const v = (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10).toLocaleString(c.lang);
-  return `<div class="offer dilemma waraim tide" role="dialog"><img class="topic" alt="" src="${pic()}"><b>${esc(t('tde_h'))}</b><p>${esc(t('tde_t', { c: c.name(foe), n: Math.round(lostShare(s) * 100), r: v }))} ${esc(t('tde_o_' + tideOdds(s)))} ${esc(t('dl_until', { date: c.fdate(x.until!) }))}</p><div class="aims">${TIDE_ACTS.map(btn).join('')}</div></div>`;
+  return `<div class="offer dilemma waraim tide" role="dialog"><img class="topic" alt="" src="${pic()}"><b>${esc(t('tde_h'))}</b><p>${esc(t(many ? 'tde_t2' : 'tde_t', { c: c.name(foe), n: Math.round(lostShare(s) * 100), r: v }))} ${esc(t('tde_o_' + tideOdds(s)))} ${esc(t('dl_until', { date: c.fdate(x.until!) }))}</p><div class="aims">${TIDE_ACTS.map(btn).join('')}</div></div>`;
 }
