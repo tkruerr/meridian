@@ -546,6 +546,7 @@ export type GameEvent =
   | { type: 'passes'; how: 'start' | 'done'; n?: number }
   | { type: 'atlas'; how: 'start' | 'done'; n?: number }
   | { type: 'marbles'; how: 'start' | 'done'; n?: number }
+  | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -826,6 +827,8 @@ export interface PassesJob { until: number; seed: number; got: boolean[]; done?:
 export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
 /** Murmelbahn: getroffene Bretter; done nur im Film nach dem Ende (marbles.ts) */
 export interface MarblesJob { until: number; seed: number; got: boolean[]; done?: number }
+/** Kofferpacken: Feld je Teil, outs so oft wieder herausgenommen; done nur im Film nach dem Ende (suitcase.ts) */
+export interface SuitcaseJob { until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1115,6 +1118,7 @@ export interface GameState {
   passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
   atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
   marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
+  suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
