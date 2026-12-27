@@ -1234,3 +1234,10 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
 @media (min-width:380px) and (max-width:640px){.top .speed button{min-width:34px;justify-content:center}}
 .cups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 4px}.cups button{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;gap:6px;padding:12px 8px;height:auto}.cups button>.flag,.cups button>img,.cups b{grid-column:1/-1}.cups em{font-style:normal;font-weight:700;font-size:1.15em}.cups span{display:flex;gap:4px}.cups .own{flex-direction:row-reverse}.cups i{width:9px;height:9px;border-radius:50%;border:1.5px solid #e6b93f;box-sizing:border-box}.cups i.on{background:#e6b93f}
+/* Unter einem Lehnsherrn (ui/liege.ts) */
+.lhbars { display: grid; gap: 6px; margin: 8px 0; }
+.lhbar { display: grid; grid-template-columns: 11em 1fr 2em; align-items: center; gap: 8px; font-size: .85em; }
+.lhbar i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+.lhbar i b { display: block; height: 100%; background: #5fb0d8; transition: width .4s; }
+.lhbar.nerve i b { background: #f0b83a; }
+.lhbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }

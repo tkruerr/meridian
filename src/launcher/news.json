@@ -1651,6 +1651,19 @@
     }
   },
   {
+    "id": "2026-12-27-lehnsherr",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Unterworfen? Hol dir die Freiheit zurück",
+      "en": "Subdued? Win back your freedom"
+    },
+    "text": {
+      "de": "Wer einen Krieg verliert und Vasall wird, bekommt jetzt Post vom Lehnsherrn: Er will deine beste Köchin, seine Tante zieht ein, und sein Porträt soll über deinem Bett hängen. Mach brav mit, bis er dich gehen lässt, oder spiel ihm Streiche, bis dein Volk mutig genug für den Aufstand ist.",
+      "en": "If you lose a war and become a vassal, your liege now sends you letters: they want your best cook, their aunt is moving in, and their portrait is to hang above your bed. Play along until they let you go, or play pranks until your people are brave enough to rise up."
+    }
+  },
+  {
     "id": "2026-12-27-kriegsanleihe",
     "date": "2026-12-27",
     "image": "city",
