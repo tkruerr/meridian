@@ -1288,6 +1288,7 @@ body:has(.saves.result) .right{visibility:hidden}
 .seating .flag{width:24px;height:18px;margin:0}.seating svg.i{width:14px;height:14px}
 /* Gepunktet heißt überall: Hier steckt eine Erklärung dahinter (zeigen oder antippen) */
 .side dt[title]:not([title=""]),.side .chips>span[title]:not([title=""]),.side .rel[title]:not([title=""])>span,.win dt[title]:not([title=""]){text-decoration:underline dotted rgba(230,185,63,.6);text-underline-offset:4px;cursor:help}
+.win ul.rows.lostcities>li{flex-wrap:nowrap}.win ul.rows.lostcities>li>.grow{flex:1 1 0;min-width:0}.win ul.rows.lostcities>li>button{flex:none;width:auto}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
