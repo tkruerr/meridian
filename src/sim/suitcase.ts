@@ -28,6 +28,17 @@ export function suitcaseCells(m: CaseSet, part: number, at: number): number[] | 
 /** Welches Teil liegt auf welchem Feld, -1 frei */
 export function suitcaseGrid(m: CaseSet, spots: readonly number[]): number[] { const g = Array<number>(m.w * m.h).fill(-1); spots.forEach((at, i) => { if (at >= 0) for (const q of suitcaseCells(m, i, at) ?? []) g[q] = i; }); return g; }
 export const suitcaseFits = (m: CaseSet, spots: readonly number[], part: number, at: number): boolean => { const g = suitcaseGrid(m, spots), q = suitcaseCells(m, part, at); return !!q && q.every((i) => g[i] < 0); };
+/** Rat: put, wohin das Teil in der Hand gehört; sonst out, der Knopf eines Teils, das wieder heraus muss; null, wenn nichts zu raten ist */
+export function suitcaseTip(m: CaseSet, spots: readonly number[], held: number): { put: number } | { out: number } | null {
+  // Am Ende ist jedes Fach voll: Also nur Teile versuchen, die das erste leere Fach decken
+  const go = (now: readonly number[]): number[] | null => {
+    const hole = suitcaseGrid(m, now).indexOf(-1); if (hole < 0) return [...now];
+    for (let i = 0; i < now.length; i++) if (now[i] < 0) for (const [dx, dy] of m.parts[i]) { const x = (hole % m.w) - dx, y = Math.floor(hole / m.w) - dy, at = y * m.w + x; if (x < 0 || y < 0 || x >= m.w || y >= m.h || !suitcaseFits(m, now, i, at)) continue; const done = go(now.map((v, k) => (k === i ? at : v))); if (done) return done; }
+    return null;
+  };
+  if (spots[held] !== -1) return null; const done = go(spots); if (done) return { put: done[held] };
+  const out = spots.find((v, i) => v >= 0 && v !== m.home[i]); return out === undefined ? null : { out };
+}
 export const suitcaseScore = (outs: number): number => (outs <= 3 ? 3 : outs <= 8 ? 2 : 1);
 export const suitcaseOpen = (s: GameState): boolean => !!s.suitcase && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const suitcaseBegun = (s: GameState): boolean => !!s.suitcase && (s.suitcase.round > 0 || s.suitcase.outs > 0 || s.suitcase.spots.some((v) => v >= 0));

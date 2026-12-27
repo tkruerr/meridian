@@ -6,6 +6,8 @@ import { loafAll, loafDrive, loafTip, loafTown, loafUndo } from '../src/sim/loaf
 import { pancakeBest, pancakeDeal, pancakeDone, pancakeFlip, pancakePar, pancakeTip } from '../src/sim/pancake';
 import { RAFT_BEST, RAFT_START, raftEat, raftHome, raftMove, raftTip } from '../src/sim/raft';
 import { SHRED_N, shredMix, shredPar } from '../src/sim/shred';
+import { suitcaseFits, suitcaseSet, suitcaseTip } from '../src/sim/suitcase';
+import { lampFix, lampRay, lampSea, lampTurn } from '../src/sim/lamp';
 import { yardDone, yardMix, yardMove, yardPar, yardTip } from '../src/sim/train';
 
 const SEEDS = [1, 42, 977, 5512];
@@ -36,4 +38,14 @@ it('Brot für alle: der Rat führt an jedem Haus vorbei, und aus der Sackgasse h
     let q = [g.start]; for (;;) { const c = g.homes.find((h) => !q.includes(h) && loafDrive(g, q, h)?.length === q.length + 1); if (c === undefined) break; q = [...q, c]; }
     if (!loafAll(g, q)) { const n = loafUndo(g, q); expect(n).toBeGreaterThan(0); expect(loafTip(g, q.slice(0, q.length - n))).toBeGreaterThanOrEqual(0); }
   }
+});
+it('Koffer: der Rat räumt erst auf und packt dann alles ein', () => {
+  for (const seed of SEEDS) for (const r of [0, 1]) {
+    const m = suitcaseSet(seed, r), spots = m.home.map(() => -1); for (let i = 0; i < 2; i++) { const at = Array.from({ length: m.w * m.h }, (_, k) => k).reverse().find((k) => suitcaseFits(m, spots, i, k)); if (at !== undefined) spots[i] = at; }
+    let n = 0; while (spots.includes(-1) && n < 30) { const held = spots.indexOf(-1), tip = suitcaseTip(m, spots, held)!; if ('put' in tip) { expect(suitcaseFits(m, spots, held, tip.put)).toBe(true); spots[held] = tip.put; } else spots[spots.indexOf(tip.out)] = -1; n++; }
+    expect(spots).not.toContain(-1);
+  }
+});
+it('Leuchtturm', () => {
+  for (const seed of SEEDS) for (const r of [0, 1, 2]) { const x = lampSea(seed, r); let sea = [...x.sea], n = 0; while (!lampRay({ sea, row: x.row }).hit && n < 9) { sea = lampTurn(sea, [lampFix({ sea, row: x.row })![0]]); n++; } expect(n).toBe(x.best); }
 });

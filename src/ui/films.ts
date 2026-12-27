@@ -163,7 +163,7 @@ import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen }
 import { type AtlasShot, atlasSpot, potHtml, potSpot } from './atlas';
 import { marbleBoard, MARBLES_COLS, MARBLES_N, MARBLES_ROWS, MARBLES_STAB, marblesOpen, marblesSum } from '../sim/marbles';
 import { holeSpot, marbleTime, type MarblesShot } from './marbles';
-import { SUITCASE_ROUNDS, SUITCASE_STAB, suitcaseBegun, suitcaseFits, suitcaseGrid, suitcaseOpen, suitcaseSet } from '../sim/suitcase';
+import { SUITCASE_ROUNDS, SUITCASE_STAB, suitcaseBegun, suitcaseFits, suitcaseGrid, suitcaseOpen, suitcaseSet, suitcaseTip } from '../sim/suitcase';
 import { partHtml, partSpot, slotSpot, type SuitcaseShot } from './suitcase';
 import { FIREWORKS_ROUNDS, FIREWORKS_SIZE, FIREWORKS_STAB, fireworksBegun, fireworksChain, fireworksLit, fireworksOpen, fireworksSky } from '../sim/fireworks';
 import { burnTime, type FireworksShot, fireworksSpot } from './fireworks';
@@ -1409,8 +1409,8 @@ export const lampFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   let first = true, last: number | undefined;
   while (on()) {
-    let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns;
-    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next' + (x.turns % 4 || ''), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : undefined, picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 }), go: () => { at = k; } }] : [])) };
+    let at = -1; const round = x.round, left = x.best + LAMP_SPARE - x.turns, fix = x.turns > x.best ? lampFix(x)?.[0] : undefined, mirror = (k: number): string => t('lmp_f', { r: Math.floor(k / LAMP_W) + 1, n: (k % LAMP_W) + 1 });
+    yield { shot: shot({ turn: last }), chap: `${chap}, ${t('lmp_ship', { n: round + 1, m: LAMP_ROUNDS })}`, text: t(last === undefined ? (first ? 'lmp_look' : 'lmp_new' + round) : left < 4 ? 'lmp_late' : 'lmp_next' + (x.turns % 4 || ''), { n: left }), hint: first ? { face: castHtml('otto'), text: t('lmp_tip') } : advice('otto', fix === undefined ? '' : mirror(fix)), picks: x.sea.flatMap((v, k): Pick[] => (v === 1 || v === 2 ? [{ icon: '', bare: true, spot: lampCell(k), label: mirror(k), go: () => { at = k; } }] : [])) };
     if (at < 0 || !on()) return;
     first = false; last = at; const sea = lampTurn(x.sea, [at]), row = x.row; o.run({ t: 'lamp', at }); if (x.round === round) continue;
     const hit = lampRay({ sea, row }).hit; last = undefined;
@@ -2207,8 +2207,9 @@ export const suitcaseFilm = (o: Studio, fresh: boolean): Film => reel((function*
   let held = Math.max(0, x.spots.indexOf(-1)), last = -1, word = '';
   while (on()) {
     const round = x.round, m = suitcaseSet(x.seed, round), chap = t('cse_pts', { n: round + 1, m: SUITCASE_ROUNDS }), was = [...x.spots], grid = suitcaseGrid(m, was); let part = -1, at = -1, shut = false;
+    const tip = x.outs > 2 ? suitcaseTip(m, was, held) : null, slot = (i: number): Record<string, number> => ({ x: (i % m.w) + 1, y: Math.floor(i / m.w) + 1 }), rat = !tip ? '' : 'put' in tip ? t('cse_put', slot(tip.put)) : t('cse_rat', slot(tip.out));
     const parts = was.flatMap((v, i): Pick[] => (v >= 0 ? [] : [{ icon: '', svg: partHtml(m, i), cls: i === held ? 'num part third' : 'num part', spot: partSpot(m, i), label: t('cse_part', { n: i + 1 }), go: () => { part = i; } }]));
-    yield { shot: shot('pack', { spots: was, held, last }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('cse_ask' + round), meter: meter(), hint: round || word ? undefined : { face: castHtml('mara'), text: t('cse_tip') }, picks: [...parts, ...grid.map((v, i): Pick => ({ icon: '', bare: true, spot: slotSpot(m, i), label: v < 0 ? t('cse_cell', { x: (i % m.w) + 1, y: Math.floor(i / m.w) + 1 }) : t('cse_take', { n: v + 1 }), go: () => { at = i; } })), { icon: 'Check', cls: 'quiet', label: t('cse_shut'), sub: t('cse_shut_s'), go: () => { shut = true; o.run({ t: 'suitcase', part: -1, at: 0 }); } }] };
+    yield { shot: shot('pack', { spots: was, held, last }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('cse_ask' + round), meter: meter(), hint: round || word ? advice('mara', rat) : { face: castHtml('mara'), text: t('cse_tip') }, picks: [...parts, ...grid.map((v, i): Pick => ({ icon: '', bare: true, spot: slotSpot(m, i), label: v < 0 ? t('cse_cell', { x: (i % m.w) + 1, y: Math.floor(i / m.w) + 1 }) : t('cse_take', { n: v + 1 }), go: () => { at = i; } })), { icon: 'Check', cls: 'quiet', label: t('cse_shut'), sub: t('cse_shut_s'), go: () => { shut = true; o.run({ t: 'suitcase', part: -1, at: 0 }); } }] };
     if (shut) break; if (part >= 0) { held = part; last = -1; word = t('cse_held'); continue; } if (at < 0 || !on()) return; last = -1;
     if (grid[at] >= 0) { held = grid[at]; o.run({ t: 'suitcase', part: held, at: -1 }); word = t('cse_back'); continue; }
     if (!suitcaseFits(m, was, held, at)) { word = t('cse_big'); continue; }
