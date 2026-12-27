@@ -217,7 +217,7 @@ export function findHelp(q: string, l: 'de' | 'en' = lang()): number[] {
 }
 
 export interface HelpCtx { esc(v: unknown): string; icon(n: string): string; touch: boolean; playing: boolean; paused: boolean; topic: number; q: string }
-const KEYS: [string, string][] = [['key_arrows', 'kd_map'], ['+ −', 'kd_zoom'], ['key_space', 'kd_time'], ['1–4', 'kd_time'], ['A', 'kd_all'], ['N', 'kd_idle'], ['R', 'kd_raise'], ['V', 'kd_auto'], ['key_shift', 'kd_box'], ['H', 'kd_home'], ['D', 'kd_diplo'], ['L', 'kd_view'], ['K', 'kd_bare'], ['F1–F9', 'kd_win'], ['Esc', 'kd_esc'], ['M', 'kd_mute'], ['F', 'kd_full'], ['?', 'kd_help']];
+const KEYS: [string, string][] = [['key_arrows', 'kd_map'], ['+ −', 'kd_zoom'], ['key_space', 'kd_time'], ['1–4', 'kd_time'], ['A', 'kd_all'], ['N', 'kd_idle'], ['R', 'kd_raise'], ['V', 'kd_auto'], ['key_shift', 'kd_box'], ['H', 'kd_home'], ['D', 'kd_diplo'], ['G', 'kd_find'], ['L', 'kd_view'], ['K', 'kd_bare'], ['F1–F9', 'kd_win'], ['Esc', 'kd_esc'], ['M', 'kd_mute'], ['F', 'kd_full'], ['?', 'kd_help']];
 const card = (c: HelpCtx, i: number) => `<li><button data-a="help" data-v="${i}">${artHtml(HELP[i].art)}<b>${c.esc(HELP[i][lang()][0])}</b></button></li>`;
 /** Am Handy wird getippt, nicht geklickt. */
 export const forTouch = (x: string): string => x.replace(/\b(K|k)lick( ruhig| oben)?( auf)\b/g, (_, k: string, a = '', b = '') => (k === 'K' ? 'Tipp' : 'tipp') + a + b).replace(/\bClick\b/g, 'Tap').replace(/\bclick\b/g, 'tap');

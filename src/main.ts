@@ -192,6 +192,7 @@ import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { MapKeys, mapKey } from './ui/mapkeys';
+import { lookup } from './ui/lookup';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -426,6 +427,7 @@ let openCity = -1;
 let allCities = false;
 let startMode: StartMode = 'modern';
 let modeMenu = false; // Auswahl der Kartenansicht offen
+let lookQ = ''; // Suchtext darin
 let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte ist das Ziel
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
 const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
@@ -738,7 +740,7 @@ async function boot() {
   }, ui);
   const drawSign = mountGearSign({ s: () => s, date: fdate, at: onMap, open: () => { win = 'council'; pageOf.council = 'hall'; savesOpen = rankOpen = false; render(); } }, ui);
   const drawMini = mountMini({
-    s: () => s, live: () => started && !titleOpen && !filmOpen(), look: () => (s.player >= 0 ? modeLook(s, 'diplomacy') : null) ?? s.countries.map((c) => c.color),
+    s: () => s, live: () => started && !titleOpen && !filmOpen() && innerHeight >= 700 * uiz /* sonst läge sie unter der Leiste links */, look: () => (s.player >= 0 ? modeLook(s, 'diplomacy') : null) ?? s.countries.map((c) => c.color),
     sight: () => { const v = view.viewport; return { left: v.left, top: v.top, w: v.worldScreenWidth, h: v.worldScreenHeight, W: v.worldWidth, H: v.worldHeight }; },
     go: (x, y) => { const v = view.viewport; v.plugins.remove('animate'); v.moveCenter(x * v.worldWidth, y * v.worldHeight); },
   }, ui);
@@ -1747,6 +1749,7 @@ function bindInput() {
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
     else if (k === 'k' && started) { showBare(); render(); }
+    else if ((k === 'g' || e.key === '/') && started) { e.preventDefault(); openLookup(); }
     else if (k === 'l' && started) { view.mode = nextMode(); render(); }
     else if (/^F[1-9]$/.test(e.key) && playing && s.cities) { e.preventDefault(); audio.play('click'); act('win', Number(e.key.slice(1)) - 1); }
     else if (e.key === '?') { act(helpOpen ? 'helpOff' : 'help', win ? helpIndex(WIN_TOPIC[win]) : -1); }
@@ -1765,11 +1768,13 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
     if (e.key === 'Enter' && el.matches('[data-help]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.helplist button')?.click();
+    if (e.key === 'Enter' && el.matches('[data-look]')) ui.querySelector<HTMLButtonElement>('.maphits button')?.click();
+    if (e.key === 'Escape' && el.matches('[data-look]')) { e.stopPropagation(); modeMenu = false; render(); }
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
   });
   ui.addEventListener('click', (e) => {
@@ -2376,7 +2381,10 @@ function act(a: string, v: number) {
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
-    case 'modeMenu': modeMenu = !modeMenu; break;
+    case 'modeMenu': modeMenu = !modeMenu; lookQ = ''; break;
+    case 'lookup': if (modeMenu) modeMenu = false; else openLookup(); break;
+    case 'lookLand': modeMenu = false; clearView(); view.selectedCountry = v; foldForLand(); view.invalidate(); showPick(v); break;
+    case 'lookCity': modeMenu = false; view.markTarget(s.cities![v].cell); centerOn(s.cities![v].cell); clearView(); break;
     case 'bare': showBare(); break;
     case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
     case 'mapMode':
@@ -3058,7 +3066,7 @@ function renderSound() {
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
-    <label class="check wideonly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
+    <label class="check wideonly tallonly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
     <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
@@ -3238,8 +3246,15 @@ const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.c
 function dock(): string {
   return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('dk_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
 }
+/** Treffer der Suche; ohne Suchtext leer, dann stehen darunter die Kartenansichten. */
+function lookList(): string {
+  if (!lookQ.trim()) return '';
+  return lookup(s, lang(), lookQ).map((h) => { const c = h.land ? h.i : s.owner[s.cities![h.i].cell]; return `<li><button data-a="${h.land ? 'lookLand' : 'lookCity'}" data-v="${h.i}">${c >= 0 && s.countries[c] ? flagHtml(s.countries[c], 'big') : icon('MapPin')}<span>${esc(h.name)}${h.land ? '' : `<small>${esc(c >= 0 && s.countries[c] ? t('mapq_city', { c: name(c) }) : t('mapq_town'))}</small>`}</span></button></li>`; }).join('') || `<li><p>${esc(t('mapq_none'))}</p></li>`;
+}
+/** Suche mit G, Schrägstrich oder der Lupe: Menü öffnen und gleich lostippen. */
+function openLookup() { win = ''; lookQ = ''; modeMenu = true; render(); ui.querySelector<HTMLInputElement>('[data-look]')?.focus(); }
 function modeMenuHtml(): string {
-  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
+  return `<div class="modes" role="menu"><label class="find">${icon('Search')}<input type="search" data-look enterkeyhint="search" autocomplete="off" placeholder="${esc(t('mapq_find'))}" aria-label="${esc(t('mapq_find'))}"></label><ul class="maphits">${lookList()}</ul><b>${esc(t('mapMode'))}${touchUI() ? '' : ' (L)'}</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
 }
 /** Farbverlauf von niedrig bis hoch, darauf die Fahnen des eigenen und des gewählten Landes. */
 function heatLegend(mode: 'stability' | 'tech'): string {
@@ -3281,7 +3296,7 @@ function topBar(): string {
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
   const clock = started ? `<span class="date">${esc(fdate())}</span><span class="speed">${sp}</span>` : '';
   return `<div class="who">${started ? '' : `<button data-a="title" aria-label="${esc(t('back'))}" title="${esc(t('back'))}">${icon('ArrowLeft')}</button>`}${who}</div><div class="stats">${stats}</div><div class="clock">${clock}</div>
-    <div class="tools">${updateButton()}${started ? `${bellButton()}<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button class="ask" data-a="${helpOpen ? 'helpOff' : 'help'}" data-v="${win ? helpIndex(WIN_TOPIC[win]) : -1}" aria-pressed="${helpOpen}" title="${esc(t('he_title'))} (?)" aria-label="${esc(t('he_title'))}">${icon('CircleQuestionMark')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button class="lng" data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
+    <div class="tools">${updateButton()}${started ? `${bellButton()}<button class="wideonly" data-a="lookup" title="${esc(t('mapq_find'))} (G)" aria-label="${esc(t('mapq_find'))}">${icon('Search')}</button><button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button class="ask" data-a="${helpOpen ? 'helpOff' : 'help'}" data-v="${win ? helpIndex(WIN_TOPIC[win]) : -1}" aria-pressed="${helpOpen}" title="${esc(t('he_title'))} (?)" aria-label="${esc(t('he_title'))}">${icon('CircleQuestionMark')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button class="lng" data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
 }
 
 function updateButton(): string {
