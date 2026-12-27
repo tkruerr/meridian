@@ -37,6 +37,11 @@ export const atlasStart = (m: AtlasMap): number[] => m.sol.map((v, i) => (m.give
 /** Nachbarn mit derselben Farbe */
 export const atlasClash = (m: AtlasMap, ink: readonly number[]): [number, number][] => m.near.filter(([a, b]) => ink[a] > 0 && ink[a] === ink[b]);
 export const atlasDone = (m: AtlasMap, ink: readonly number[]): boolean => ink.every((v) => v > 0) && !atlasClash(m, ink).length;
+/** Rat: Land und Farbe für den nächsten Strich auf dem kürzesten Weg zu einer gültigen Karte; null, wenn sie fertig ist */
+export function atlasTip(m: AtlasMap, ink: readonly number[]): { land: number; ink: number } | null {
+  const off = (a: readonly number[]): number => ink.filter((v, i) => v && v !== a[i]).length, goal = solve(m.n, m.near, atlasStart(m), 200).reduce((a, b) => (off(b) < off(a) ? b : a), m.sol);
+  const wrong = ink.findIndex((v, i) => v > 0 && v !== goal[i]), land = wrong < 0 ? ink.indexOf(0) : wrong; return land < 0 ? null : { land, ink: goal[land] };
+}
 export const atlasScore = (fixes: number): number => (fixes <= 1 ? 3 : fixes <= 5 ? 2 : 1);
 export const atlasOpen = (s: GameState): boolean => !!s.atlas && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openAtlas(s: GameState, seed = (s.day * 131 + (s.relSeed ?? 0)) % 1e6): void {

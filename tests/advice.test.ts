@@ -8,6 +8,7 @@ import { RAFT_BEST, RAFT_START, raftEat, raftHome, raftMove, raftTip } from '../
 import { SHRED_N, shredMix, shredPar } from '../src/sim/shred';
 import { suitcaseFits, suitcaseSet, suitcaseTip } from '../src/sim/suitcase';
 import { lampFix, lampRay, lampSea, lampTurn } from '../src/sim/lamp';
+import { atlasDone, atlasMap, atlasStart, atlasTip } from '../src/sim/atlas';
 import { yardDone, yardMix, yardMove, yardPar, yardTip } from '../src/sim/train';
 
 const SEEDS = [1, 42, 977, 5512];
@@ -48,4 +49,11 @@ it('Koffer: der Rat räumt erst auf und packt dann alles ein', () => {
 });
 it('Leuchtturm', () => {
   for (const seed of SEEDS) for (const r of [0, 1, 2]) { const x = lampSea(seed, r); let sea = [...x.sea], n = 0; while (!lampRay({ sea, row: x.row }).hit && n < 9) { sea = lampTurn(sea, [lampFix({ sea, row: x.row })![0]]); n++; } expect(n).toBe(x.best); }
+});
+it('Landkarte: der Rat bringt auch eine verpatzte Karte ans Ziel', () => {
+  for (const seed of SEEDS) for (const r of [0, 1]) {
+    const m = atlasMap(seed, r), ink = atlasStart(m).map((v, i) => v || (i % 2 ? 1 + (i % 3) : 0)); let n = 0;
+    while (!atlasDone(m, ink) && n < 30) { const tip = atlasTip(m, ink)!; expect(m.given).not.toContain(tip.land); ink[tip.land] = tip.ink; n++; }
+    expect(n).toBeLessThanOrEqual(m.n); expect(atlasTip(m, m.sol)).toBeNull();
+  }
 });

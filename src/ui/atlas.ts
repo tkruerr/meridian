@@ -11,8 +11,8 @@ import type { WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
 export const ATLAS_FILM = 95; // Platz in FILMS (main.ts)
-/** map: ink Farben je Land, pot gewählte Farbe, last frisch bemaltes Land; glad: Karte fertig; n: Ergebnis am Ende */
-export interface AtlasShot { what: 'scene' | 'map' | 'end'; seed: number; round: number; ink?: readonly number[]; pot?: number; last?: number; glad?: boolean; n?: number }
+/** map: ink Farben je Land, pot gewählte Farbe, last frisch bemaltes Land; glad: Karte fertig; tip: Land, das der Rat meint; n: Ergebnis am Ende */
+export interface AtlasShot { what: 'scene' | 'map' | 'end'; seed: number; round: number; ink?: readonly number[]; pot?: number; last?: number; glad?: boolean; tip?: number; n?: number }
 export const ATLAS_INK = ['#eadcb8', '#c4523c', '#3f7aa6', '#dba63c'];
 const X = 326, Y = 74, W = 430, H = 278;
 /** Tippfläche eines Feldes und eines Farbtopfs */
@@ -55,7 +55,8 @@ function room(c: Ctx, wall: boolean): void {
 }
 export function drawAtlas(c: Ctx, s: AtlasShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; const m = atlasMap(s.seed, s.round), k = s.seed * 3 + s.round * 41;
-  if (s.what === 'map') { room(c, false); board(c, m, k, s.ink ?? m.sol, t, b, s.last ?? -1, !!s.glad); pots(c, s.glad ? 0 : (s.pot ?? 1), t); if (s.glad) for (let i = 0; i < 22; i++) { const u = (t * 0.5 + i / 22) % 1; box(c, ATLAS_INK[1 + (i % 3)], 230 + ((i * 131) % 540), 30 + 330 * u, 7, 10, 1); } }
+  if (s.what === 'map') { room(c, false); board(c, m, k, s.ink ?? m.sol, t, b, s.last ?? -1, !!s.glad); if (s.tip !== undefined) { const [x, y] = mid(m, s.tip), r = 27 + 3 * Math.sin(t * 4); glow(c, 'rgba(255,240,170,.8)', x, y, 46); for (const [f, w] of [['#3a2c30', 9], ['#ffd76a', 5]] as const) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); } }
+    pots(c, s.glad ? 0 : (s.pot ?? 1), t); if (s.glad) for (let i = 0; i < 22; i++) { const u = (t * 0.5 + i / 22) % 1; box(c, ATLAS_INK[1 + (i % 3)], 230 + ((i * 131) % 540), 30 + 330 * u, 7, 10, 1); } }
   else {
     const end = s.what === 'end'; room(c, true); c.save(); c.translate(500, 240); c.scale(0.62, 0.62); c.translate(-541, -213); box(c, '#3a2a30', X - 36, Y - 34, W + 72, H + 66, 8); board(c, m, k, end ? m.sol : m.sol.map((v, i) => (m.given.includes(i) ? v : 0)), t, 9, -1, end); c.restore();
     figure(c, 300, 404, 1.4, { coat: '#3f7a84', skin: '#c89068', hair: '#c9c9d2', up: end ? 0.8 : 0.5, i: 1 }); for (let i = 0; i < 4; i++) child(c, 420 + i * 82, 424 + (i % 2) * 10 - 23, 0.95, i, t, end ? 'glad' : 'oh'); if (!end) for (const v of [1, 2, 3]) { const x = 218 + (v - 1) * 26; box(c, '#c8ccd4', x - 10, 396, 20, 18, 3); box(c, ATLAS_INK[v], x - 10, 400, 20, 10, 0); }
