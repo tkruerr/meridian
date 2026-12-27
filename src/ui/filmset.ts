@@ -81,7 +81,7 @@ import { drawIntern, type InternShot } from './intern';
 import { drawBluff, type BluffShot } from './bluff';
 import { drawHaggle, type HaggleShot } from './haggle';
 import { drawTrip, type TripShot } from './trip';
-import { drawScent, sceneSpot, type ScentShot } from './scent';
+import { drawScent, plotSeat, sceneSpot, type ScentShot } from './scent';
 import { type CourtShot, drawCourt } from './court';
 import { drawSale, type SaleShot } from './sale';
 import { drawParcel, type ParcelShot } from './parcel';
@@ -159,7 +159,7 @@ export type Shot =
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId }
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
-  | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land }
+  | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
   | { k: 'crisis'; own: Land; foe: Land; map: Home }
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
@@ -807,7 +807,7 @@ export class FilmSet {
       q.strokeStyle = '#1a1116'; q.lineWidth = 30; for (const d of [300, 470]) { q.beginPath(); q.ellipse(500, 420, d, d * 0.98, 0, Math.PI, 0); q.stroke(); } q.fillStyle = '#120c12'; q.fillRect(0, 420, FW, 150);
     });
     blob(c, '#ffb35c', 500, 316, 460 * flick, 0.55 * flick);
-    const n = s.foes.length, seat = (i: number) => { const p = n === 1 ? 0.5 : i / (n - 1); return [500 + (p - 0.5) * Math.min(500, 180 + n * 90), 380 - 26 * Math.sin(p * Math.PI)] as const; };
+    const n = s.foes.length, seat = (i: number) => plotSeat(i, n);
     c.save(); c.beginPath(); c.rect(0, 0, FW, 440); c.clip();
     s.foes.forEach((_, i) => {
       const [x, y] = seat(i), lean = Math.sin(t * 0.8 + i * 2) * 3, side = (x - 500) / 230;
@@ -819,6 +819,7 @@ export class FilmSet {
       });
     });
     c.restore();
+    if (s.ear) s.foes.forEach((l, i) => { const [x, y] = seat(i); flag(c, l, x - 22, y - 186 + 3 * Math.sin(t * 1.6 + i), 44, 29, t * 0.5 + i, 0.3); });
     if (s.gone) { const q = span(b, 0.4, 3.4), x = 720 + 300 * q; at(c, x, 556, 1.72, () => aide(c, '#0b080e', 'rgba(255,190,110,.3)')); flag(c, s.gone, x - 26, 390, 52, 36, t, 0.3); }
     // Tisch mit Karte, Dolch, Kerze und den Wimpeln der Runde
     c.fillStyle = '#2b1812'; c.beginPath(); c.ellipse(500, 452, 360, 62, 0, 0, 7); c.fill(); c.fillStyle = `rgba(150,86,46,${0.75 * flick})`; c.beginPath(); c.ellipse(500, 442, 350, 54, 0, 0, 7); c.fill();

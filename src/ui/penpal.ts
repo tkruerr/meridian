@@ -9,7 +9,7 @@ import type { WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
 export const PENPAL_FILM = 68; // Platz in FILMS (main.ts)
-/** pick: gewählte Antwort beim Päckchen, gave: Antworten bisher, n: 1 wenn der Zug schon steht */
+/** pick: gewählte Antwort beim Päckchen, gave: Antworten bisher, n: 1 wenn der Zug schon steht oder das Päckchen offen bleibt */
 export interface PenpalShot { what: 'camp' | 'gift' | 'home'; kind: PenpalKind; pick?: number; gave: readonly { kind: PenpalKind; pick: number }[]; own?: string; n?: number }
 const INK = '#23242c', RED = '#d2443a', GOLD = '#f2c230', SKIN = '#e8b48a', PAPER = '#fff8e4';
 const SKY: Record<PenpalKind, readonly [string, string, string]> = { first: ['#86c5ee', '#ffe9c0', '#7aa860'], calm: ['#6fb8f0', '#d8f2f8', '#6fae58'], lost: ['#4a5468', '#8a8c98', '#5e6652'], won: ['#f0a060', '#ffe2a8', '#86a058'], cold: ['#1c2850', '#5a70a0', '#e6eef6'], long: ['#141a3c', '#3c3f70', '#3c5444'], home: ['#8fd0f2', '#fff0cc', '#a8a29a'] };
@@ -52,6 +52,7 @@ function camp(c: Ctx, s: PenpalShot, t: number): void {
 }
 export function drawPenpal(c: Ctx, s: PenpalShot, t: number, b: number): void {
   if (s.what === 'home' && s.n) b += 9; // schon angekommen
+  if (s.what === 'gift' && s.n) b = 0; // an der Bilderwand bleibt das Geschenk über dem Karton
   c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.what === 'camp') camp(c, s, t);
   else if (s.what === 'gift') {

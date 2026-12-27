@@ -25,6 +25,9 @@ export function wallSpot(i: number, n: number): [number, number, number, number]
   const top = n === 4 ? 2 : 3, f = 0.88, w = W * f, h = H * f, row = i < top ? 0 : 1, m = row ? n - top : top, k = row ? i - top : i;
   return [500 + (k - m / 2) * (w + 14) + 7, 62 + row * (h + 12), w, h];
 }
+/** Verschwörung im Keller (filmset.ts): Platz am Tisch und die Fläche um den Kopf */
+export function plotSeat(i: number, n: number): [number, number] { const p = n === 1 ? 0.5 : i / (n - 1); return [500 + (p - 0.5) * Math.min(500, 180 + n * 90), 380 - 26 * Math.sin(p * Math.PI)]; }
+export function plotSpot(i: number, n: number): [number, number, number, number] { const [x, y] = plotSeat(i, n); return [x - 44, y - 146, 88, 190]; }
 /** Bilderwand aus Kulissen (filmset.ts): Neben den Bildern steht niemand, darum dürfen drei größer sein */
 export function sceneSpot(i: number, n: number): [number, number, number, number] {
   if (!wide() || n !== 3) return wallSpot(i, n);
