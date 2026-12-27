@@ -28,6 +28,8 @@ export const finiLesson = (s: GameState): number => (finiRound(s) + (s.relSeed ?
 /** Reihenfolge der drei Antworten: Sonst stünde Mut immer oben. */
 export const finiOrder = (s: GameState): FiniTrait[] => { const a = Math.floor(odd(s, 1) * 3), l = [FINI_TRAITS[a], FINI_TRAITS[(a + 1) % 3], FINI_TRAITS[(a + 2) % 3]]; return odd(s, 2) < 0.5 ? l : [l[0], l[2], l[1]]; };
 export const finiOdds = (s: GameState, t: FiniTrait): number => Math.min(FINI_TOP, FINI_BASE + FINI_STEP * s.fini![t]);
+/** Gelingt der Auftrag? Steht fest, sobald die Zettel am Brett hängen. */
+export const finiWins = (s: GameState, t: FiniTrait): boolean => odd(s, 9) < finiOdds(s, t);
 /** Der unfreundlichste Nachbar, mit dem noch Frieden ist: Dort hilft ein netter Besuch am meisten. */
 export const finiHost = (s: GameState): number => s.stats[s.player].neighbors.filter((c) => s.countries[c]?.alive && !atWar(s, s.player, c)).sort((a, b) => relation(s, s.player, a) - relation(s, s.player, b) || a - b)[0] ?? -1;
 /** Lohn eines gelungenen Auftrags, jede Runde mehr. */
@@ -64,7 +66,7 @@ export function meetFini(s: GameState, act: FiniJob | 'yes' | 'no'): boolean {
   } else if (act === 'vice') return false;
   else if (card === 'lesson') { f[act] += FINI_LEARN; f.step++; }
   else {
-    const win = odd(s, 9) < finiOdds(s, act), x = finiPrize(s, act), host = finiHost(s);
+    const win = finiWins(s, act), x = finiPrize(s, act), host = finiHost(s);
     if (win) {
       addStab(s, p, x.stab); k.manpower += x.men; k.treasury += x.gold;
       if (x.brain) k.research!.left = Math.max(1, k.research!.left - k.research!.total * x.brain);

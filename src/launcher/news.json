@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-redaktion",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Druckschluss bei Rita Rapid",
+      "en": "Going to press with Rita Rapid"
+    },
+    "text": {
+      "de": "Du sitzt jetzt selbst in der Redaktion: Drei Fotos liegen auf dem Tisch, du wählst die ehrliche oder die übertriebene Titelseite, dann rattert die Druckmaschine. Alle 25 Meldungen sind gezeichnet, vom Kater auf der Ampel bis zum Seeungeheuer mit Socken.",
+      "en": "You now sit in the newsroom yourself: three photos lie on the table, you choose the honest or the exaggerated front page, then the press rattles. All 25 stories are drawn, from the tomcat on the traffic light to the lake monster in socks."
+    }
+  },
+  {
+    "id": "2026-12-27-fini-szenen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Finis Praktikum zum Mitansehen",
+      "en": "Watch Fini at work"
+    },
+    "text": {
+      "de": "Jeder Rat an Fini hat jetzt ein eigenes Bild: Sie kocht für vierzig Gäste, jagt das Gespenst auf dem Dachboden oder reitet auf einer Kuh vom Marktplatz. Und wenn es schiefgeht, gibt es Pudding.",
+      "en": "Every piece of advice for Fini now has a picture of its own: she cooks for forty guests, chases the ghost in the attic or rides a cow off the market square. And when it goes wrong, there is pudding."
+    }
+  },
+  {
     "id": "2026-12-27-baron-szene",
     "date": "2026-12-27",
     "image": "city",
