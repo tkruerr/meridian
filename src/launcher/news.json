@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-suppe-und-schere",
+    "date": "2026-12-27",
+    "image": "port",
+    "title": {
+      "de": "Suppe für die Agentin, Schere für die Freiheit",
+      "en": "Soup for the agent, scissors for freedom"
+    },
+    "text": {
+      "de": "Auch die Wendepunkte im Krieg und am Verhandlungstisch haben jetzt eigene Szenen: eine Friedenstaube nach deiner Vermittlung, leere Kisten auf dem falschen Frachter, Kerzen vor dem Rathaus und Wimpel über der befreiten Stadt.",
+      "en": "Turning points in war and at the negotiating table now have scenes of their own too: a dove of peace after you mediate, empty crates on the decoy freighter, candles in front of the town hall and bunting over the liberated city."
+    }
+  },
+  {
     "id": "2026-12-27-grosse-augenblicke",
     "date": "2026-12-27",
     "image": "parade",
