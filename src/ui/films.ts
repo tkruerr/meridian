@@ -972,7 +972,7 @@ export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
     else yield { shot: shot({ from }), chap, text: t('sf_turn'), ms: 1500 };
   }
   if (!on()) return;
-  yield { shot: shot(safeState(s).done === 'open' ? { end: 'opened' } : {}), chap, who, text: t('sf_ask'), picks: (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })) };
+  yield { chap, who, text: t('sf_ask'), ...pinWall(['agent:safe', 'agent:stay', 'agent:deep'], (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })), land(s, s.player)) };
 })(), true);
 
 // ---------- Auf dem Testgelände ----------
@@ -2367,7 +2367,10 @@ export const scentFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
     const v = s.thief!, w = words(), kind = v.card!, open = () => s.thief === v && v.card === kind; let act: Parameters<typeof w.sub>[0] | null = null, at = 0;
     if (kind !== 'trail') { // Diebstahl oder Ausgang: Mimi und Waldi auf dem Dach
       const acts = thiefActs(s), icons: Record<string, string> = { hunt: 'PawPrint', no: 'X', jail: 'Scale', hire: 'Eye', pay: 'Coins', bye: 'PawPrint' };
-      yield { shot: { k: 'roof', what: kind === 'offer' ? 'scene' : 'end', seed: v.n + 1, n: v.gone ? 1 : 3 }, chap: place, title: w.head, text: w.text, sound: kind === 'offer' ? 'alarm' : v.gone ? 'loss' : 'triumph', picks: acts.map((a): Pick => ({ icon: icons[a], cls: a === 'no' ? 'quiet' : 'third', off: !!thiefBlock(s, a), label: t('th_' + a), sub: w.sub(a), go: () => { act = a; } })) };
+      const roof: Shot = { k: 'roof', what: kind === 'offer' ? 'scene' : 'end', seed: v.n + 1, n: v.gone ? 1 : 3 };
+      yield { shot: roof, chap: place, title: w.head, text: w.text, sound: kind === 'offer' ? 'alarm' : v.gone ? 'loss' : 'triumph' };
+      if (!open()) return;
+      yield { chap: place, text: w.text, ...pinWall(acts.map((a) => 'mimi:' + a), acts.map((a): Pick => ({ icon: icons[a], cls: a === 'no' ? 'quiet' : 'third', off: !!thiefBlock(s, a), label: t('th_' + a), sub: w.sub(a), go: () => { act = a; } })), land(s, s.player)) };
       if (!act || !open()) return; o.run({ t: 'thief', act }); if (kind !== 'offer' || act === 'no') return; continue;
     }
     const cards = v.opts!.map(card), many = (i: number) => t('spr_pop', { l: t('vy_l_' + s.countries[lord(i)].continent), n: Math.max(1, Math.round(s.stats[lord(i)].pop / 1e6)) });
