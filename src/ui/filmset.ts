@@ -2,6 +2,7 @@
 // Gezeichnet auf einer Fläche von 1000 × 560, die das Bild immer füllt; Wichtiges steht zwischen x 300 und 700, damit es
 // auch auf dem Handy zu sehen ist. Unbewegte Teile werden einmal gemalt und danach nur noch kopiert.
 
+import { moveView, paintView, viewKey, type View } from './vista';
 import { at, blob, hash, limb, parliament, person, poly, Scene, soldier, tank, type Ctx, type SceneKind } from '../render/scenes';
 import { FLAG_H, FLAG_SHEET, FLAG_W, flagPlace } from './flags';
 import { topicArt } from './art';
@@ -169,7 +170,7 @@ export type Shot =
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
   | { k: 'lead'; id?: OmenId }
-  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind }
+  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind; view?: View }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
@@ -454,7 +455,7 @@ export class FilmSet {
       case 'ballot': this.ballot(c, s, t, res); break;
       case 'ramp': this.ramp(c, s, t, res); break;
       case 'topic': this.topic(c, s, t, res); break;
-      case 'visit': this.visit(c, s, t, res, f.talk); break;
+      case 'visit': this.visit(c, s, t, res, f.talk, f.h > f.w); break;
       case 'council': this.council(c, s, t, res); break;
       case 'newyear': this.newyear(c, s, t, res); break;
       case 'lanes': drawLanes(c, s, t, f.still ? 4 : f.b, f.still, (x, y, w, h) => flag(c, s.own, x, y, w, h, t)); break;
@@ -964,13 +965,17 @@ export class FilmSet {
   }
 
   /** Sprechstunde: Wer zu Besuch ist, steht vor dem Schreibtisch; darüber schwebt als Bild, worum es geht. */
-  private visit(c: Ctx, s: Extract<Shot, { k: 'visit' }>, t: number, res: number, talk: boolean): void {
-    this.layer(c, 'visit', res, (q) => {
+  private visit(c: Ctx, s: Extract<Shot, { k: 'visit' }>, t: number, res: number, talk: boolean, tall = false): void {
+    const view = s.view ?? { se: 2, sky: 1, wet: false }, wins = [30, 830], high = [336, 506]; // im Hochformat sind die Seiten abgeschnitten: dort liegen zwei Fenster über dem Besuch
+    this.layer(c, 'visit' + viewKey(view) + (tall ? 'h' : ''), res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#3a2a2c', '#6b4a36', '#2a1c1c'); q.fillRect(0, 0, FW, FH);
       for (let i = 0; i < 11; i++) { q.fillStyle = 'rgba(20,12,14,.22)'; q.fillRect(i * 96 - 8, 0, 5, 420); }
-      for (const x of [30, 830]) { q.fillStyle = '#1b2440'; q.fillRect(x, 60, 140, 250); q.fillStyle = grad(q, 60, 310, '#2b4a78', '#e8a765'); q.fillRect(x + 8, 68, 124, 234); q.fillStyle = '#1b2440'; q.fillRect(x + 66, 60, 8, 250); q.fillRect(x, 176, 140, 8); }
+      wins.forEach((x, i) => { q.fillStyle = '#1b2440'; q.fillRect(x, 60, 140, 250); paintView(q, x + 8, 68, 124, 234, view, i); });
       blob(q, '#ffd999', 560, 230, 380, 0.5); q.fillStyle = 'rgba(20,12,14,.4)'; q.fillRect(0, 398, FW, 5);
+      if (tall) high.forEach((x, i) => { q.fillStyle = '#1b2440'; q.fillRect(x, 20, 158, 106); q.save(); q.translate(x + 7, 27); q.scale(0.6, 0.6); paintView(q, 0, 0, 240, 153, view, i); q.restore(); });
     });
+    wins.forEach((x, i) => { moveView(c, x + 8, 68, 124, 234, view, i, t); c.fillStyle = '#1b2440'; c.fillRect(x + 66, 60, 8, 250); c.fillRect(x, 176, 140, 8); });
+    if (tall) high.forEach((x, i) => { c.save(); c.translate(x + 7, 27); c.scale(0.6, 0.6); moveView(c, 0, 0, 240, 153, view, i, t); c.restore(); c.fillStyle = '#1b2440'; c.fillRect(x + 76, 20, 6, 106); });
     standard(c, s.own, 214, 150, 250, t);
     const w = (t + 0.4) % 3.9, speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, step = 1 - span(t, 0, 0.9);
     const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
@@ -982,7 +987,7 @@ export class FilmSet {
     }
     // Schreibtisch mit Lampe und Akte
     c.fillStyle = grad(c, 408, 560, '#5b3622', '#24140f'); c.fillRect(0, 416, FW, 150); c.fillStyle = '#8a5a35'; c.fillRect(0, 408, FW, 10);
-    c.fillStyle = IVORY; poly(c, 430, 440, 548, 440, 566, 476, 420, 476); c.strokeStyle = 'rgba(12,20,35,.35)'; for (let i = 0; i < 3; i++) limb(c, 2, 442, 450 + i * 8, 540 + i * 4, 450 + i * 8);
+    if (tall) {c.fillStyle = IVORY; poly(c, 430, 440, 548, 440, 566, 476, 420, 476); c.strokeStyle = 'rgba(12,20,35,.35)'; for (let i = 0; i < 3; i++) limb(c, 2, 442, 450 + i * 8, 540 + i * 4, 450 + i * 8); } // im Querformat steht hier der Untertitel
     blob(c, '#ffe0a0', 316, 386, 120, 0.4); c.strokeStyle = GOLD; limb(c, 5, 316, 440, 316, 392); c.fillStyle = GOLD; c.beginPath(); c.ellipse(316, 442, 26, 6, 0, 0, 7); c.fill(); c.fillStyle = '#2f6b57'; poly(c, 288, 392, 344, 392, 332, 364, 300, 364);
     if (s.pet) drawPet(c, s.pet, 694, 424, 1.15, t, talk ? 'sit' : t % 9 > 5 ? 'sleep' : 'sit', true); // das Palasttier hört zu
     if (s.gifts) drawGifts(c, s.gifts);

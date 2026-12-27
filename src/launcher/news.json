@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-untertitel-lesbar",
+    "date": "2026-12-27",
+    "image": "drop",
+    "title": {
+      "de": "Texte in Szenen sind besser lesbar",
+      "en": "Text in scenes is easier to read"
+    },
+    "text": {
+      "de": "Hinter den Untertiteln ist es jetzt gleichmäßig dunkel, sodass Figuren und Papiere nicht mehr durch die Schrift scheinen. Beim Pralinenspiel liegt der Teller höher.",
+      "en": "The background behind the subtitles is now evenly dark, so figures and papers no longer shine through the words. The plate in the praline game sits higher."
+    }
+  },
+  {
+    "id": "2026-12-27-fenster-im-buero",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Vor deinem Fenster wechselt die Jahreszeit",
+      "en": "The seasons change outside your window"
+    },
+    "text": {
+      "de": "Schnee im Winter, Blüten im Frühling, buntes Laub im Herbst: Wenn dich jemand in deinem Büro besucht, siehst du draußen Jahreszeit, Tageszeit und Wetter. Auf der Südhalbkugel ist es umgekehrt, und Gäste melden sich jetzt auf viele neue Arten an.",
+      "en": "Snow in winter, blossom in spring, bright leaves in autumn: when somebody visits your office, you can see the season, the time of day and the weather outside. South of the equator it is the other way round, and visitors now announce themselves in many new ways."
+    }
+  },
+  {
     "id": "2026-12-27-mehr-worte-im-spiel",
     "date": "2026-12-27",
     "image": "beach",
@@ -10,6 +36,19 @@
     "text": {
       "de": "Am Limonadenstand, bei der Eiersuche, bei Vier in einer Reihe und in vier weiteren Minispielen gibt es jetzt viele neue Sätze. Hinweise zur Bedienung stehen nur noch am Anfang.",
       "en": "The lemonade stand, the egg hunt, four in a row and four more minigames now have many new lines. Tips on how to play only appear at the start."
+    }
+  },
+  {
+    "id": "2026-12-27-musik",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Meridian hat eine Melodie",
+      "en": "Meridian has a melody"
+    },
+    "text": {
+      "de": "Eine Titelmusik für Hörner und Pauken, richtige Melodien im Frieden wie im Krieg, und jeder Befehl klingt anders: Bauen hämmert, Bezahlen klimpert, Flotten blasen ins Horn.",
+      "en": "A title theme for horns and timpani, proper melodies in peace and war, and every order sounds different: building hammers, paying jingles, fleets blow their horn."
     }
   },
   {
