@@ -2121,8 +2121,9 @@ function focusCountry(c: number) {
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
+  const near = st.cells <= 12 ? 1.7 : st.cells <= 60 ? 1.35 : 1; // Zwerge wie Luxemburg liegen sonst ganz unter der eigenen Armee und dem Namen
   const cap = s.countries[c].capital;
-  const scale = Math.max(coachZoom(cap), Math.min(1.6, Math.max(vp.scale.x, (vp.screenWidth * 0.25) / w, tall, 0.75))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
+  const scale = Math.max(coachZoom(cap), Math.min(1.6 * near, Math.max(vp.scale.x, ((vp.screenWidth * 0.25) / w) * near, tall, 0.75 * near))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
   let off = st.labelX - (cap % s.W + 0.5);
