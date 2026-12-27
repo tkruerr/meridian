@@ -1423,11 +1423,11 @@ export class MapView {
         labelLook.set(tx, look);
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
         tx.style.fill = bright ? (dark ? 0xffe6a3 : IVORY) : pale ? IVORY : INK;
-        tx.style.dropShadow = bright ? { color: INK, alpha: 0.9, blur: 5, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        tx.style.dropShadow = bright ? { color: INK, alpha: 0.9, blur: 5, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.8, blur: raster * 0.18, distance: 0, angle: 0 };
         tx.style.stroke = { color: INK, width: bright ? 3 : 0, join: 'round' };
       }
       tx.scale.set(onScreen / raster / zoom);
-      tx.alpha = bright ? 1 : 0.9 - (pale ? 0.22 : 0.36) * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
+      tx.alpha = bright ? 1 : 0.94 - (pale ? 0.22 : 0.2) * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
       tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
       if (tx.renderable) shown.push(tx);
     }

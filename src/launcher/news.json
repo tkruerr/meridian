@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-27-kleine-weltkarte",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Kleine Weltkarte unten links",
+      "en": "Small world map in the bottom left"
+    },
+    "text": {
+      "de": "Am Computer zeigt eine kleine Weltkarte, wo du gerade hinschaust. Dein Land ist gelb, Feinde sind rot. Ein Klick bringt dich sofort dorthin. In den Einstellungen kannst du sie abschalten. Außerdem sind die Ländernamen aus der Nähe kräftiger geschrieben.",
+      "en": "On a computer, a small world map shows where you are looking. Your country is yellow, enemies are red. One click takes you there. You can turn it off in the settings. Country names are also bolder up close."
+    }
+  },
+  {
     "id": "2026-12-27-neue-worte-fuer-reden",
     "date": "2026-12-27",
     "image": "vote",
