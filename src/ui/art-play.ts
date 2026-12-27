@@ -22,6 +22,12 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  atlas(c) {
+    box(c, '#7a5238', 0, 0, W, H); for (let i = 0; i < 6; i++) line(c, 'rgba(34,20,14,.25)', 1, 0, 8 + i * 16, W, 8 + i * 16); glow(c, '#ffd890', 74, 34, 62, 0.5); box(c, '#f0e4c8', 36, 9, 88, 68, 2); box(c, '#9cc0cc', 40, 13, 80, 60, 1);
+    const L: [string, number[]][] = [['#c4523c', [44, 18, 68, 16, 72, 32, 62, 42, 46, 38]], ['#3f7aa6', [68, 16, 96, 18, 94, 34, 82, 38, 72, 32]], ['#dba63c', [96, 18, 116, 20, 115, 44, 100, 46, 94, 34]], ['#dba63c', [46, 38, 62, 42, 66, 58, 58, 69, 44, 66]], ['#c4523c', [72, 32, 82, 38, 94, 34, 100, 46, 88, 58, 66, 58, 62, 42]], ['#3f7aa6', [66, 58, 88, 58, 100, 46, 115, 44, 114, 66, 84, 70, 58, 69]]];
+    for (const [f, p] of L) { c.fillStyle = f; c.strokeStyle = '#3a2c30'; c.lineWidth = 1.4; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.closePath(); c.fill(); c.stroke(); }
+    for (let i = 0; i < 3; i++) { box(c, '#c8ccd4', 9, 14 + i * 22, 18, 15, 2); box(c, ['#c4523c', '#3f7aa6', '#dba63c'][i], 9, 18 + i * 22, 18, 8, 0); oval(c, '#e4e8ee', 18, 14 + i * 22, 9, 3); oval(c, ['#c4523c', '#3f7aa6', '#dba63c'][i], 18, 14 + i * 22, 7.2, 2.1); } line(c, '#a8703c', 3, 104, 62, 126, 86); line(c, '#e8d8b0', 4, 101, 58, 104, 62);
+  },
   passes(c) {
     box(c, '#4a5674', 0, 0, W, H); for (let i = 0; i < 6; i++) box(c, 'rgba(20,26,50,.18)', i * 24, 0, 12, H); glow(c, '#ffd890', 66, 10, 34, 0.7); box(c, '#5a3a28', 0, 68, W, 24); box(c, '#8a5c3e', 0, 66, W, 4);
     oval(c, '#c4553a', 32, 32, 12, 14); box(c, '#3f6f9e', 14, 51, 36, 16, 7); box(c, '#e6b894', 28.5, 44, 7, 9, 2); oval(c, '#e6b894', 32, 36, 9.6, 11.4); c.fillStyle = '#c4553a'; c.beginPath(); c.ellipse(32, 30, 10.4, 7.6, 0, Math.PI, 0); c.fill(); for (const d of [-1, 1]) oval(c, '#1a2030', 32 + d * 3.8, 36, 1.2, 1.6); c.strokeStyle = '#8a3a34'; c.lineWidth = 1.3; c.beginPath(); c.arc(32, 40, 3.4, 0.4, 2.7); c.stroke();

@@ -155,6 +155,8 @@ import { ANGLING_N, ANGLING_STAB, ANGLING_TOP, anglingOpen, anglingPlan, angling
 import type { AnglingShot } from './angling';
 import { PASSES_N, PASSES_STAB, passesCase, passesOpen, passesSum } from '../sim/passes';
 import type { PassesShot } from './passes';
+import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen } from '../sim/atlas';
+import { type AtlasShot, atlasSpot, potHtml, potSpot } from './atlas';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1934,6 +1936,30 @@ export const passesFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   }
   const n = x.done; if (!n) return;
   yield { shot: shot('end', { n }), chap: place, title: t('pas_e' + n), text: t(`pas_e${n}_s`, { a: PASSES_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Die neue Landkarte ----------
+export const atlasFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.atlas; if (!x || !atlasOpen(s)) return;
+  const place = t('alt_place', { date: o.date() }), on = () => s.atlas === x && atlasOpen(s), shot = (what: AtlasShot['what'], more: Partial<AtlasShot> = {}): Shot => ({ k: 'atlas', what, seed: x.seed, round: x.round, ...more });
+  if (!atlasBegun(s)) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('alt_t'), text: t('alt_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('alt_go'), sub: t('alt_go_s', { a: ATLAS_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('alt_no'), go: () => o.run({ t: 'atlas', at: null, ink: 1 }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (): Beat['meter'] => ({ label: t('alt_neat'), v: Math.max(6, 100 - 14 * x.fixes), text: t(x.fixes ? 'alt_fix' : 'alt_clean', { n: x.fixes }) });
+  let pot = 1, last = -1, word = '';
+  while (on()) {
+    const round = x.round, m = atlasMap(x.seed, round), chap = t('alt_pts', { n: round + 1, m: ATLAS_ROUNDS }), was = [...x.ink]; let at = -1, dip = 0;
+    const pots = [1, 2, 3].map((v): Pick => ({ icon: '', svg: potHtml(v), cls: v === pot ? 'pot third' : 'pot', spot: potSpot(v), label: t('alt_c' + v), go: () => { dip = v; } }));
+    yield { shot: shot('map', { ink: was, pot, last }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('alt_ask' + round), meter: meter(), hint: round || word ? undefined : { face: castHtml('mara'), text: t('alt_tip') }, picks: [...pots, ...m.land.flatMap((l, i): Pick[] => (m.given.includes(l) ? [] : [{ icon: '', bare: true, spot: atlasSpot(m, i), label: t('alt_land', { n: l + 1, x: t('alt_c' + was[l]) }), go: () => { at = l; } }])), ...(atlasBegun(s) ? [{ icon: 'Check', cls: 'quiet', label: t('alt_stop'), sub: t('alt_stop_s'), go: () => { at = -2; o.run({ t: 'atlas', at: -1, ink: 1 }); } }] : [])] };
+    if (dip) { pot = dip; last = -1; word = t('alt_pot', { x: t('alt_c' + pot) }); continue; } if (at === -2) break; if (at < 0 || !on()) return;
+    if (was[at] === pot) { last = -1; word = t('alt_same'); continue; }
+    const ink = was.map((v, i) => (i === at ? pot : v)), bad = atlasClash(m, ink).some((q) => q.includes(at)); o.run({ t: 'atlas', at, ink: pot }); last = at; word = t(bad ? 'alt_bad' : ink.includes(0) ? 'alt_ok' : 'alt_near');
+    if (s.atlas !== x || x.round !== round) { yield { shot: { k: 'atlas', what: 'map', seed: x.seed, round, ink, last, glad: true }, chap, grip: true, text: t('alt_up' + round), meter: meter(), sound: 'cheer', ms: 2800 }; last = -1; word = ''; }
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: { k: 'atlas', what: 'end', seed: x.seed, round: 1, n }, chap: place, title: t('alt_e' + n), text: t(`alt_e${n}_s`, { a: ATLAS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

@@ -195,6 +195,7 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { atlasGo } from './atlas';
 import { passesGo } from './passes';
 import { anglingGo } from './angling';
 import { tugGo } from './tug';
@@ -364,6 +365,7 @@ export type Command =
   | { t: 'tug'; off: number | null } // Abstand vom Trommelschlag, null abgesagt
   | { t: 'angling'; ms: number | null } // Zeit seit dem Auswerfen, null abgesagt
   | { t: 'passes'; ok: boolean | null } // durchgelassen, null abgesagt
+  | { t: 'atlas'; at: number | null; ink: number } // Land und Farbe, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -593,6 +595,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tug': return who === s.player && tugGo(s, cmd.off);
     case 'angling': return who === s.player && anglingGo(s, cmd.ms);
     case 'passes': return who === s.player && passesGo(s, cmd.ok);
+    case 'atlas': return who === s.player && atlasGo(s, cmd.at, cmd.ink);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);

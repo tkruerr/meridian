@@ -1273,6 +1273,7 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .aims.thspots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .aims.thspots button { min-width: 0; margin: 0; }
 .aims.thspots button:last-child { grid-column: 1 / -1; }
+.film .fpicks:has(.pot){grid-template-columns:repeat(4,1fr)}.film .fpicks:has(.pot) button.pot{grid-column:auto;min-width:0}@media (max-width:640px){.film .fpicks:has(.pot){grid-template-columns:repeat(3,1fr)}.film .fpicks:has(.pot) button:not(.pot){grid-column:1/-1}}
 /* Der Palastkurier, gedruckte Titelseite (ui/gazette.ts) */
 .gazpage { margin: 10px 0; padding: 12px 14px; background: #f1ead9; color: #231c14; border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.45); transform: rotate(-.8deg); }
 .gazpage header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px double #231c14; padding-bottom: 5px; }
