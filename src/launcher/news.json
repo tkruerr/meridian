@@ -2301,6 +2301,19 @@
     }
   },
   {
+    "id": "2026-12-27-weltmaschine",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Die Weltmaschine",
+      "en": "The world machine"
+    },
+    "text": {
+      "de": "In einem Keller auf dem Nullmeridian steht eine alte Maschine mit elf Hebeln. Wer einen zieht, stellt für zehn Monate eine Regel für die ganze Welt um: Goldregen, Glaskanonen, Zwergenaufstand oder das große Gähnen, bei dem niemand einen Krieg erklären darf. Mal hast du den Schlüssel, mal eine Großmacht.",
+      "en": "In a cellar on the prime meridian stands an old machine with eleven levers. Pull one and a rule changes for the whole world for ten months: rain of gold, glass cannons, revenge of the small, or the big yawn, when nobody may declare war. Sometimes you have the key, sometimes a great power does."
+    }
+  },
+  {
     "id": "2026-12-27-klare-enden",
     "date": "2026-12-27",
     "image": "dawn",

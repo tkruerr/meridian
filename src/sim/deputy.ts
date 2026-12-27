@@ -38,6 +38,7 @@ import { voyageAdvice, voyageOpen } from './voyage';
 import { thiefAdvice, thiefOpen } from './thief';
 import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
+import { gearAdvice } from './gears';
 import { ideaAdvice, starsOpen } from './ideas';
 import { baronAdvice, baronOpen } from './baron';
 import { joustAdvice, joustOpen } from './joust';
@@ -129,6 +130,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (ladderOpen(s)) yield ['ladder', (s.ladder!.card === 'top' ? (['brains', 'fund'] as LadderAct[]) : s.ladder!.card === 'ask' ? (['no'] as LadderAct[]) : [...(has(s, s.ladder!.bet?.lose ?? 0) ? (['pay'] as LadderAct[]) : []), 'silly' as LadderAct]).filter((act) => !ladderBlock(s, act)).map((act): Pick => [act, { t: 'ladder', act }])];
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
   } else if (area === 'abroad') {
+    const gear = gearAdvice(s);
+    if (gear) yield ['gears', [['pull', { t: 'gears', id: gear }]]];
     if (cabalOpen(s)) yield ['cabal', (['gold', 'pass'] as CabalAct[]).filter((act) => !cabalBlock(s, act) && has(s, cabalCost(s, act))).map((act): Pick => [act, { t: 'cabal', act }])];
     if (fallOpen(s)) yield ['fall', (['free', 'pass'] as FallAct[]).filter((act) => !fallBlock(s, act) && has(s, fallCost(s, act))).map((act): Pick => [act, { t: 'fall', act }])];
     // Lehnsherr: brav bleiben, bis er loslässt; einen Aufstand überlässt das Amt dem Spieler

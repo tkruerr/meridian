@@ -756,12 +756,15 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 })(), true);
 
 // ---------- Jede andere Karte mit Bild ----------
+/** Wo dich ein Berater abpasst: fünf Orte je Stimme, wechselnd nach Anlass und Tag. */
+const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${voice}${1 + ((hashName(about) + Math.floor(o.s().day)) % 5)}`, { date: o.date() });
+
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot, after?: (cmd: Command) => Beat | null, wallOf?: (cmds: Command[]) => Shot): Film | null {
   const box = new DOMParser().parseFromString(html, 'text/html'), art = box.querySelector<HTMLElement>('img.topic')?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
   if ((!art && !pic) || !text || list.length < 2) return null;
-  const shot: Shot = pic ?? { k: 'topic', kind: art! }, chap = t('fq_place', { date: o.date() }), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const shot: Shot = pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice, art ?? title), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
   const wall = wallOf?.(list.filter((b) => !b.classList.contains('link')).map((b) => JSON.parse(b.dataset.cmd!) as Command)); // je Antwort ein Bild
   let then: UpshotShot | null = null; // was die Wahl im Land bewegt, als Bild
   return reel((function* (): Script {
@@ -828,7 +831,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : t(`fq_at_${voice}${1 + (hashName(d.kind) % 3)}`, { date: o.date() });
+  const shot: Shot = { k: 'topic', kind: d.kind }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
@@ -2471,7 +2474,7 @@ export const overlordFilm = (o: Studio, _fresh: boolean): Film => reel((function
 
 // ---------- Rangliste und Glückssterne ----------
 export const ladderFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(), l = s.ladder; if (!l || !ladderOpen(s)) return; const k = l.card!, acts = ladderActs(s), next = ladderNext(s), foe = l.bet?.foe ?? l.near ?? s.player, me = rankOf(s, s.player), r = rankOf(s, foe), n = { n: l.best, m: next ?? 1, c: o.name(foe), d: BET_DAYS, me, r, date: o.date() }, chap = t('chk_place', { date: o.date() }), clumsy = foe % DEBT_FUN;
+  const s = o.s(), l = s.ladder; if (!l || !ladderOpen(s)) return; const k = l.card!, acts = ladderActs(s), next = ladderNext(s), foe = l.bet?.foe ?? l.near ?? s.player, me = rankOf(s, s.player), r = rankOf(s, foe), n = { n: l.best, m: next ?? 1, c: o.name(foe), d: BET_DAYS, me, r, date: o.date() }, chap = t('chk_at_ladder', { date: o.date() }), clumsy = foe % DEBT_FUN;
   const pic = (a: LadderAct): ClimbPic => (a === 'silly' ? `silly${clumsy}` : a), shot = (what: ClimbShot['what'], p: ClimbPic, on = foe, more: Partial<ClimbShot> = {}): Beat['shot'] => ({ k: 'climb', what, pic: p, own: land(s, s.player), foe: land(s, on), n: k === 'top' ? l.best : me, m: rankOf(s, on), ...more }); let act: LadderAct | null = null;
   yield { shot: shot('one', k), chap, title: k === 'top' ? t(l.best === 1 ? 'lad_top1' : 'lad_top', n) : t('lad_' + k + '_h', n), text: t(k === 'top' ? `lad_top_t${l.best % 4}` : k === 'ask' && r > me ? 'lad_ask_first' : `lad_${k}_t`, n), sound: k === 'top' ? 'triumph' : k === 'ask' ? 'curtain' : 'boo' };
   yield { shot: shot('cards', k, foe, { pics: acts.map(pic) }), chap, grip: true, hold: true, text: t('clm_ask_' + k, n), sound: 'select', picks: acts.map((a, i): Pick => { const x = ladderSay(s, o.fmt, o.name, a); return { icon: LADDER_ICON[a], cls: acts.length === 3 ? 'third' : undefined, off: !!ladderBlock(s, a), label: x.title, sub: x.sub, spot: scentSpot(i, acts.length), go: () => { act = a; } }; }) };
@@ -2501,7 +2504,7 @@ export const giantFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
   const now = force(); yield { shot: epoch(o, left, 'swing', 'league', { ratio: [was, now] }), chap, title: t(now >= 1 ? 'epo_dare' : 'epo_calm'), text: t(now >= 1 ? 'epo_dare_t' : 'epo_calm_t', { v: Math.round(now * 100) }), sound: now >= 1 ? 'alarm' : 'notify' };
 })(), true);
 export const goldenFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(); if (!goldenOpen(s)) return; const chap = t('chk_place', { date: o.date() }), rules = t('gz_rules', { n: Math.round(GOLDEN_DAYS / 30), v: GOLDEN_COST, b: GOLDEN_BREAK }); let id: GoldenId | null = null;
+  const s = o.s(); if (!goldenOpen(s)) return; const chap = t('chk_at_golden', { date: o.date() }), rules = t('gz_rules', { n: Math.round(GOLDEN_DAYS / 30), v: GOLDEN_COST, b: GOLDEN_BREAK }); let id: GoldenId | null = null;
   yield { shot: epoch(o, [], 'one', 'gold'), chap, title: t('gz'), text: t('gz_ask', { v: GOLDEN_AT }), sound: 'triumph' };
   yield { shot: epoch(o, [], 'cards', 'gold', { pics: GOLDEN_IDS, warm: true }), chap, grip: true, hold: true, text: t('epo_ask_gold', { v: GOLDEN_COST, b: GOLDEN_BREAK }), sound: 'select', picks: GOLDEN_IDS.map((i, q): Pick => { const no = goldenBlock(s, i); return { icon: GOLDEN_ICON[i], off: !!no, label: t('gz_' + i), sub: no === 'had' ? t('gz_had') : `${fxText(GOLDEN_FX[i])}. ${t('gz_heir', { fx: fxText(HEIR_FX[i]) })}`, spot: scentSpot(q, GOLDEN_IDS.length), go: () => { id = i; } }; }) };
   if (!id || !goldenOpen(s) || goldenBlock(s, id)) return; const got: GoldenId = id; o.run({ t: 'golden', id: got });
@@ -2509,7 +2512,7 @@ export const goldenFilm = (o: Studio, _fresh: boolean): Film => reel((function* 
   yield { shot: epoch(o, [], 'one', 'gold'), chap, text: rules, sound: 'notify' };
 })(), true);
 export const mateFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(), m = s.mate, due = m?.due; if (!m || !due || !mateDue(s)) return; const foe = [m.c], n = { c: o.name(m.c), h: o.name(m.c), foe: o.name(m.foe), v: o.fmt(due.gold), d: '' }, chap = t('chk_place', { date: o.date() }), poor = s.countries[s.player].treasury < due.gold; let act: MateAct | null = null;
+  const s = o.s(), m = s.mate, due = m?.due; if (!m || !due || !mateDue(s)) return; const foe = [m.c], n = { c: o.name(m.c), h: o.name(m.c), foe: o.name(m.foe), v: o.fmt(due.gold), d: '' }, chap = t('chk_at_mate', { date: o.date() }), poor = s.countries[s.player].treasury < due.gold; let act: MateAct | null = null;
   yield { shot: epoch(o, foe, 'one', 'due'), chap, title: t('mt_due'), text: t('epo_due', n), sound: 'curtain' };
   yield { shot: epoch(o, foe, 'cards', 'due', { pics: ['pay', 'lie'] }), chap, grip: true, hold: true, text: t('epo_ask_mate', n), sound: 'select', picks: (['pay', 'lie'] as const).map((a, i): Pick => ({ icon: a === 'pay' ? 'Coins' : 'X', off: a === 'pay' && poor, label: t('mt_' + a, n), sub: a === 'pay' ? (poor ? t('pe_no_gold', n) : t('mt_pay_s', { r: signed(MATE_THANKS) })) : t('mt_lie_s', { r: signed(MATE_LIE_REL) }), spot: scentSpot(i, 2), go: () => { act = a; } })) };
   if (!act || s.mate !== m || !m.due) return; const a: MateAct = act, shown = epoch(o, foe, 'one', a); o.run({ t: 'mate', act: a });
@@ -2520,7 +2523,7 @@ export const mateFilm = (o: Studio, _fresh: boolean): Film => reel((function* ()
 const BLIP_SOUND: Partial<Record<AlienAct, Beat['sound']>> = { fix: 'select', hide: 'move', army: 'move', give: 'loss', show: 'flash', shell: 'triumph', ok: 'triumph' };
 /** Eine Karte nach der anderen: Verrät eine Nacht das Geheimnis, steht sofort der Botschafter vor der Scheune */
 export const visitorFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
-  const s = o.s(), chap = t('chk_place', { date: o.date() });
+  const s = o.s(), chap = t('chk_at_visitor', { date: o.date() });
   for (let q = 0; q < 2 && alienOpen(s); q++) {
     const a = s.alien!, card = a.card!, night = card === 'night', day = a.night, id = night ? alienNight(s).id : card === 'bye' && a.late ? 'late' : card, acts = [...alienActs(s)], who = card === 'seen' ? a.who! : -1, n = { c: who < 0 ? '' : o.name(who), n: card === 'back' ? a.hit ?? 0 : (day ?? 0) + 1, m: UFO_NIGHTS, f: a.fix ?? 0, of: UFO_FIX };
     const was: [number, number] = [a.love ?? 0, a.hush ?? 0], parts = a.fix ?? 0, had = !!a.open, shot = (what: VisitorShot['what'], more: Partial<VisitorShot> = {}): Beat['shot'] => ({ k: 'visitor', what, id, own: land(s, s.player), who: who < 0 ? undefined : land(s, who), acts, fix: parts, parts, love: [was[0], was[0]], hush: [was[1], was[1]], hearts: UFO_LOVE, open: had, ...more }); let act: AlienAct | null = null;

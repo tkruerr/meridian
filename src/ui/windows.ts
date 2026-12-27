@@ -9,6 +9,7 @@ import { mailOpen, labOffer, treeDone } from '../sim';
 import { tinkerHtml } from './tinker';
 import { houseHtml } from './house';
 import { dragonHtml } from './dragon';
+import { gearsHtml } from './gears';
 import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
 import { electionHtml } from './election';
@@ -369,7 +370,7 @@ function council(c: WinCtx): Paged {
   // Ziel gleich hier wählen: Am Handy verdeckt das Fenster die Karte
   const near = m ? '' : targetRow(c, fitting(c, true, (x) => canPropose(s, p, 'sanction', x)));
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
-  const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
+  const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}${gearsHtml(c)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
     <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
   return { top: '', pages: { hall, mail: mailHtml(c), powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }

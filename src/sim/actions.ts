@@ -124,6 +124,7 @@ import { meetVoyage } from './voyage';
 import { meetThief } from './thief';
 import { meetGazette } from './gazette';
 import { playTrick } from './tricks';
+import { gearPeace, pullGear } from './gears';
 import { closeMix, pickStar, playIdea } from './ideas';
 import { meetJudge } from './judge';
 import { meetBaron } from './baron';
@@ -145,7 +146,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -476,6 +477,7 @@ export type Command =
   | { t: 'idea'; id: IdeaId; swap?: true }
   | { t: 'star'; id: StarId }
   | { t: 'mix' }
+  | { t: 'gears'; id: GearId }
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
   | { t: 'tinker'; a: string; b: string }
@@ -789,6 +791,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);
+    case 'gears': return who === s.player && pullGear(s, cmd.id);
     case 'mix': return who === s.player && closeMix(s);
     case 'star': return who === s.player && pickStar(s, cmd.id);
     case 'idea': return who === s.player && playIdea(s, cmd.id, cmd.swap);
@@ -1041,7 +1044,7 @@ export const spared = (s: GameState, c: number): boolean =>
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&
-    !hasTruce(s, a, b) && !linked(s, a, b) && !spared(s, b);
+    !hasTruce(s, a, b) && !linked(s, a, b) && !spared(s, b) && !gearPeace(s);
 }
 
 export function declareWar(s: GameState, a: number, b: number): boolean {
