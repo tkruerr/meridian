@@ -168,7 +168,7 @@ import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, 
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
-import { cueFor, marchCue } from './ui/cues';
+import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
 import { mix, SILENCE } from './ui/ambience';
 import { countryName } from './ui/names';
@@ -927,9 +927,9 @@ function handleEvents(evs: GameEvent[]) {
   if (evs.some((e) => (e.type === 'need' && e.how === 'start') || (e.type === 'saga' && e.how === 'scene') || (e.type === 'finale' && (e.how === 'open' || e.how === 'twist'))) || pauseWhy === 'ev_autoPause_plot') { selected.clear(); view.selectedCountry = -1; }
   let near: Set<number> | null = null;
   for (const e of evs) {
-    if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) audio.play(snd); continue; }
+    if (e.type === 'war' && joins.has(`${e.a}>${e.b}`)) { const snd = eventSound(e, p); if (snd) { audio.play(snd); buzz(snd); } continue; }
     const snd = eventSound(e, p);
-    if (snd) audio.play(snd);
+    if (snd) { audio.play(snd); buzz(snd); }
     noteOutcome(e);
     const home = e.type === 'war' && evs.some((x) => x.type === 'exile' && x.what === 'back'); // die Heimkehr aus dem Exil hat ihren eigenen Film, nicht den der Kriegserklärung
     const big = !home && !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
@@ -1573,6 +1573,7 @@ function runCommand(cmd: Command) {
   if (ok) coachDid.add(cmd.t);
   if (ok && (cmd.t === 'move' || cmd.t === 'auto' && cmd.on || cmd.t === 'standing' && cmd.mode === 'attack')) ordered();
   audio.play(ok ? cueFor(cmd, s.countries[s.player].treasury < gold - 0.5) : 'deny');
+  if (!ok) buzz('deny');
   handleEvents(s.events.splice(0));
   // Auf dem Handy verdeckt das Länderblatt sonst den Gipfel
   if (ok && cmd.t === 'summit' && cmd.act === 'invite' && matchMedia('(max-width:640px)').matches) view.selectedCountry = -1;
@@ -1806,6 +1807,7 @@ function bindInput() {
       try { localStorage.setItem('meridian.cb', colorblind ? '1' : '0'); } catch { /* egal */ }
       setDiploPalette(colorblind); view.invalidate(); render(); return;
     }
+    if (el.name === 'buzz') { setBuzz(el.checked); return; }
     const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
     if (k === 'muted') audio.set({ muted: el.checked });
     else audio.set({ [k]: Number(el.value) / 100 });
@@ -3003,6 +3005,7 @@ function renderSound() {
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
     ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(touchUI() ? t('mute').replace(/ \(.*\)$/, '') : t('mute'))}</span></label>
+    ${canBuzz() ? `<label class="check"><input type="checkbox" name="buzz" ${buzzes() ? 'checked' : ''}><span>${esc(t('buzz'))}</span></label>` : ''}
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
     <h3>${esc(t('uiScale'))}</h3>
     <div class="row">${UI_SCALES.filter((v) => v <= uiCap()).map((v) => `<button data-a="uiScale" data-v="${v}" aria-pressed="${v === uiz}">${Math.round(v * 100)}${percent()}</button>`).join('')}</div>
@@ -3027,7 +3030,7 @@ function renderSound() {
 function syncSound() {
   if (!soundOpen) return;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near' || el.name === 'slow') continue;
+    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near' || el.name === 'slow' || el.name === 'buzz') continue;
     const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
     if (k === 'muted') el.checked = audio.settings.muted;
     else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
