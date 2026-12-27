@@ -2,6 +2,7 @@
 
 import { MATE_DUE, MATE_HOLD, MATE_LIE_REL, MATE_SUS, MATE_THANKS, mateBlock, mateCost, mateList, relation, type MateDeal } from '../sim';
 import { topicHtml } from './art';
+import { MATE_FILM } from './epoch';
 import { flagHtml } from './flags';
 import { t } from './i18n';
 import { signed, type WinCtx } from './windows';
@@ -26,5 +27,5 @@ export function mateHtml(c: WinCtx): string {
 export function mateCard(c: WinCtx): string {
   const { s, esc } = c, m = s.mate!, due = m.due!, n = { c: c.name(m.c), foe: c.name(m.foe), v: c.fmt(due.gold), date: c.fdate(due.until), d: MATE_DUE }, poor = s.countries[s.player].treasury < due.gold;
   const b = (act: 'pay' | 'lie', icon: string, sub: string, off = false) => `<button data-cmd="${esc(JSON.stringify({ t: 'mate', act }))}" ${off ? 'disabled' : ''}>${c.icon(icon)}<span>${esc(t('mt_' + act, n))}<small>${esc(sub)}</small></span></button>`;
-  return `<div class="offer envoy waraim" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[m.c], 'huge')}${esc(t('mt_due'))}</b><p>${esc(t('mt_due_t', n))}</p><div class="aims">${b('pay', 'Coins', poor ? t('mt_poor', n) : t('mt_pay_s', { r: signed(MATE_THANKS) }), poor)}${b('lie', 'X', t('mt_lie_s', { r: signed(MATE_LIE_REL) }))}</div></div>`;
+  return `<div class="offer envoy waraim" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[m.c], 'huge')}${esc(t('mt_due'))}</b><p>${esc(t('mt_due_t', n))}</p><div class="aims"><button data-a="film" data-v="${MATE_FILM}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('epo_go_mate'))}</small></span></button>${b('pay', 'Coins', poor ? t('mt_poor', n) : t('mt_pay_s', { r: signed(MATE_THANKS) }), poor)}${b('lie', 'X', t('mt_lie_s', { r: signed(MATE_LIE_REL) }))}</div></div>`;
 }

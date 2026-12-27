@@ -2,21 +2,22 @@
 
 import { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_FX, GOLDEN_HOLD, GOLDEN_IDS, goldenBlock, goldenDrain, HEIR_FX, type GoldenId } from '../sim';
 import { topicHtml } from './art';
+import { GOLDEN_FILM } from './epoch';
 import { t } from './i18n';
 import { bar, fxText, type WinCtx } from './windows';
 
-const ICON: Record<GoldenId, string> = { trade: 'Coins', mind: 'FlaskConical', build: 'Factory', pride: 'Shield' };
+export const GOLDEN_ICON: Record<GoldenId, string> = { trade: 'Coins', mind: 'FlaskConical', build: 'Factory', pride: 'Shield' };
 const months = Math.round(GOLDEN_DAYS / 30);
 const rules = (c: WinCtx): string => c.esc(t('gz_rules', { n: months, v: GOLDEN_COST, b: GOLDEN_BREAK }));
 function picks(c: WinCtx): string {
   const { s, esc } = c;
   return `<div class="aims">${GOLDEN_IDS.map((id) => {
     const no = goldenBlock(s, id);
-    return `<button data-cmd="${esc(JSON.stringify({ t: 'golden', id }))}" ${no ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('gz_' + id))}<small>${esc(no === 'had' ? t('gz_had') : fxText(GOLDEN_FX[id]))}</small><small>${esc(t('gz_heir', { fx: fxText(HEIR_FX[id]) }))}</small></span></button>`;
+    return `<button data-cmd="${esc(JSON.stringify({ t: 'golden', id }))}" ${no ? 'disabled' : ''}>${c.icon(GOLDEN_ICON[id])}<span>${esc(t('gz_' + id))}<small>${esc(no === 'had' ? t('gz_had') : fxText(GOLDEN_FX[id]))}</small><small>${esc(t('gz_heir', { fx: fxText(HEIR_FX[id]) }))}</small></span></button>`;
   }).join('')}</div>`;
 }
 export function goldenCard(c: WinCtx): string {
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golden')}<b>${c.esc(t('gz'))}</b><p>${c.esc(t('gz_ask', { v: GOLDEN_AT }))}</p>${picks(c)}<p class="hint">${rules(c)}</p><button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'golden', id: 'later' }))}">${c.esc(t('gz_later'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golden')}<b>${c.esc(t('gz'))}</b><p>${c.esc(t('gz_ask', { v: GOLDEN_AT }))}</p><div class="aims"><button data-a="film" data-v="${GOLDEN_FILM}">${c.icon('Play')}<span>${c.esc(t('spr_go'))}<small>${c.esc(t('epo_go_gold'))}</small></span></button></div>${picks(c)}<p class="hint">${rules(c)}</p><button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'golden', id: 'later' }))}">${c.esc(t('gz_later'))}</button></div>`;
 }
 export function goldenHtml(c: WinCtx): string {
   const { s, esc } = c, g = s.golden, v = Math.floor(s.countries[s.player].stab ?? 60);
