@@ -40,6 +40,7 @@ import { gazetteAdvice, gazetteOpen } from './gazette';
 import { trickAdvice } from './tricks';
 import { gearAdvice } from './gears';
 import { grumAdvice, grumOpen } from './grum';
+import { pirateAdvice, pirateOpen, pirateWon } from './pirate';
 import { bazaarAdvice, bidOpen } from './bazaar';
 import { ideaAdvice, starsOpen } from './ideas';
 import { baronAdvice, baronOpen } from './baron';
@@ -117,6 +118,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (alienOpen(s)) { const act = alienAdvice(s); yield ['alien', [[act, { t: 'alien', act }]]]; }
     if (bidOpen(s)) yield ['bazaar', [['keep', { t: 'bazaarBid', act: 'no' }]]];
     if (bazaarAdvice(s)) yield ['bazaar', [['buy', { t: 'bazaar' }]]];
+    if (pirateWon(s)) yield ['pirate', [['keep', { t: 'pirate', act: 'keep' }]]];
+    else if (pirateOpen(s)) { const to = pirateAdvice(s); yield ['pirate', [to >= 0 ? ['trap', { t: 'pirate', act: 'trap', to }] : ['skip', { t: 'pirate', act: 'skip' }]]]; }
     if (grumOpen(s)) { const act = grumAdvice(s); yield ['grum', [act ? ['help', { t: 'grum', act }] : ['skip', { t: 'grum', act: 'skip' }]]]; }
     if (brokerOpen(s)) { const [act, at] = brokerAdvice(s); yield ['broker', [[act, { t: 'broker', act, at }]]]; }
     // Zeitmaschine: bauen lassen, springen bleibt dem Spieler

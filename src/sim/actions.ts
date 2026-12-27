@@ -126,6 +126,7 @@ import { meetGazette } from './gazette';
 import { playTrick } from './tricks';
 import { gearPeace, pullGear } from './gears';
 import { answerBid, buyBazaar, fussBazaar, sneakBazaar, type BidAct } from './bazaar';
+import { endPirate, haltPirate, hirePirate, huntPirate, skipPirate, trapPirate } from './pirate';
 import { helpGrum, lureGrum, pushGrum, skipGrum } from './grum';
 import { tipOracle, wishOracle, type OracleWho } from './oracle';
 import { closeMix, pickStar, playIdea } from './ideas';
@@ -485,6 +486,8 @@ export type Command =
   | { t: 'oracleWish'; who: OracleWho }
   | { t: 'grum'; act: GrumNeed | 'army' | 'skip' }
   | { t: 'grum'; act: 'lure'; to: number }
+  | { t: 'pirate'; act: 'hunt' | 'halt' | 'skip' | 'keep' | 'back' | 'join' }
+  | { t: 'pirate'; act: 'trap' | 'hire'; to: number }
   | { t: 'bazaar' }
   | { t: 'bazaarFuss'; i: number }
   | { t: 'bazaarSneak'; id: BazaarId }
@@ -806,6 +809,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bazaarSneak': return who === s.player && sneakBazaar(s, cmd.id);
     case 'bazaarBid': return who === s.player && answerBid(s, cmd.act);
     case 'bazaarFuss': return who === s.player && fussBazaar(s, cmd.i);
+    case 'pirate': return who === s.player && (cmd.act === 'trap' ? trapPirate(s, cmd.to) : cmd.act === 'hire' ? hirePirate(s, cmd.to) : cmd.act === 'hunt' ? huntPirate(s) : cmd.act === 'halt' ? haltPirate(s) : cmd.act === 'skip' ? skipPirate(s) : endPirate(s, cmd.act));
     case 'grum': return who === s.player && (cmd.act === 'lure' ? lureGrum(s, cmd.to) : cmd.act === 'army' ? pushGrum(s) : cmd.act === 'skip' ? skipGrum(s) : helpGrum(s, cmd.act));
     case 'oracle': return who === s.player && tipOracle(s, cmd.tip, cmd.joker);
     case 'oracleWish': return who === s.player && wishOracle(s, cmd.who);

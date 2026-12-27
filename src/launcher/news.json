@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-karamell",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Ahoi! Eine Keksflagge am Horizont",
+      "en": "Ahoy! A cookie flag on the horizon"
+    },
+    "text": {
+      "de": "Käpt’n Karamell segelt von Hafen zu Hafen und nascht aus jeder Kasse. Löse die Rätsel ihres Papageis und stell ihr eine Falle, schick deine Flotte hinterher oder heuere sie gegen einen Gegner an. Wer sie erwischt, bekommt die Schatztruhe!",
+      "en": "Captain Caramel sails from port to port and nibbles at every treasury. Solve her parrot's riddles and set a trap, send your fleet after her or hire her against a rival. Whoever catches her gets the treasure chest!"
+    }
+  },
+  {
     "id": "2026-12-27-nachtschicht",
     "date": "2026-12-27",
     "image": "city",
