@@ -564,6 +564,8 @@ function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
   try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
   render();
 }
+/** Beim Zuschauen am Handy fehlt das Fenster „Die Welt im Blick“, das sonst sagt, wie man ein Land übernimmt. */
+function watchTip(): void { tipOpen = matchMedia('(max-width:640px)').matches ? 'watch' : null; tipWin = null; }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
 // Protokoll: Weltgeschehen nur aus deiner Nähe (Nachbarn, Partner, Gegner, die fünf Großmächte)
 let logNear = (() => { try { return localStorage.getItem('meridian.near') !== '0'; } catch { return true; } })();
@@ -2266,7 +2268,7 @@ function act(a: string, v: number) {
   switch (a) {
     case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); tipOpen = 'watch'; tipWin = null; tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
     case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
@@ -2345,7 +2347,7 @@ function act(a: string, v: number) {
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true; tipOpen = null; // Tipps zum alten Land passen nicht mehr
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; tipOpen = 'watch'; tipWin = null; started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
+    case 'watch': s.player = -1; watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
