@@ -42,6 +42,13 @@ export const MOMENTS: Record<string, (c: Ctx, s: See) => void> = {
 /** Wie viele Fassungen es je Anlass gibt: Krieg, Frieden, Bündnis */
 export const MOMENT_N = { w: 5, p: 6, a: 4 } as const;
 export const momentId = (kind: keyof typeof MOMENT_N, day: number, c: number): string => kind + ((((day * 7 + c * 3) % MOMENT_N[kind]) + MOMENT_N[kind]) % MOMENT_N[kind]);
+const seen = new Map<string, { key: string; id: string }[]>();
+/** Wie momentId, aber was zuletzt lief, kommt erst nach drei anderen Fassungen wieder. Dasselbe Ereignis behält seine Fassung. */
+export function freshMoment(kind: keyof typeof MOMENT_N, day: number, c: number): string {
+  const key = `${day}|${c}`, list = seen.get(kind) ?? [], old = list.find((x) => x.key === key); if (old) return old.id;
+  let id = momentId(kind, day, c); for (let n = 1; n < MOMENT_N[kind] && list.some((x) => x.id === id); n++) id = momentId(kind, day + n, c);
+  seen.set(kind, [...list, { key, id }].slice(-3)); return id;
+}
 export function drawMoment(c: Ctx, s: MomentShot, t: number, b: number, flag: FlagFn): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; const f = (l?: Land) => (x: number, y: number, w: number, h: number) => { if (l) flag(l, x, y, w, h); };
   MOMENTS[s.id]?.(c, { t, b, own: f(s.own), other: f(s.other) }); c.restore();

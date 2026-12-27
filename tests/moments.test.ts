@@ -6,7 +6,7 @@ import { createGame, type GameEvent } from '../src/sim';
 import type { Beat } from '../src/ui/cinema';
 import { shortFilm, type Studio } from '../src/ui/films';
 import { initI18n } from '../src/ui/i18n';
-import { MOMENT_N, momentId, MOMENTS } from '../src/ui/moments';
+import { freshMoment, MOMENT_N, momentId, MOMENTS } from '../src/ui/moments';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -22,3 +22,6 @@ it('Alle Fassungen kommen vor, mit Bild und Text', () => {
   expect([...seen].sort()).toEqual(Object.keys(MOMENTS).sort()); expect(Object.keys(MOMENTS).length).toBe(MOMENT_N.w + MOMENT_N.p + MOMENT_N.a);
 });
 it('Derselbe Tag zeigt immer dieselbe Fassung', () => { expect(momentId('p', 40, 7)).toBe(momentId('p', 40, 7)); expect(new Set([0, 1, 2, 3, 4, 5].map((d) => momentId('p', d, 7))).size).toBe(6); });
+it('Vier Ereignisse hintereinander zeigen vier Fassungen, dasselbe Ereignis immer dieselbe', () => {
+  for (const kind of ['w', 'p', 'a'] as const) { const ids = [10, 10 + MOMENT_N[kind], 10 + 2 * MOMENT_N[kind], 10 + 3 * MOMENT_N[kind]].map((d) => freshMoment(kind, d, 5)); expect(new Set(ids).size, kind).toBe(4); expect(freshMoment(kind, 10 + 3 * MOMENT_N[kind], 5)).toBe(ids[3]); }
+});
