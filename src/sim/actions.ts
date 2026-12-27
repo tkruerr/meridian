@@ -1101,7 +1101,8 @@ export function absorb(s: GameState, o: number, v: number): void {
   updateGeography(s);
 }
 
-export function declareIndependence(s: GameState, v: number): boolean {
+/** Mit `alone` halten sich die Verbündeten des Lehnsherrn heraus: Gegen ein ganzes Volk mag niemand kämpfen (liege.ts). */
+export function declareIndependence(s: GameState, v: number, alone = false): boolean {
   const c = s.countries[v];
   if (!c || !c.alive || c.overlord < 0) return false;
   const o = c.overlord;
@@ -1110,7 +1111,7 @@ export function declareIndependence(s: GameState, v: number): boolean {
   s.events.push({ type: 'independence', vassal: v, overlord: o });
   if (!atWar(s, v, o)) {
     openWar(s, v, o);
-    onWarDeclared(s, v, o, true);
+    onWarDeclared(s, v, o, true, alone);
   }
   return true;
 }

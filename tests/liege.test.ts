@@ -56,3 +56,10 @@ it('Ohne Antwort geht es weiter, und der Spielstand behält die Forderung', () =
   expect(liegeOpen(x.s)).toBe(false);
   expect(x.s.liege!.trust).toBe(LIEGE_TRUST - 5);
 });
+it('Beim Aufstand bleiben die Verbündeten des Lehnsherrn zu Hause', () => {
+  const x = start('CZE', 'DEU'), pol = x.id('POL');
+  x.s.alliances.push({ a: Math.min(x.lord, pol), b: Math.max(x.lord, pol), since: x.s.day });
+  next(x); x.s.liege!.card = 'rise';
+  expect(act(x, 'rise')).toBe(true);
+  expect(enemiesOf(x.s, x.p)).toEqual([x.lord]);
+});
