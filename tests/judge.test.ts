@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, judgeAdvice, judgeFx, judgeOpen, judgeSays, judgeStep, loadGame, relation, saveGame, tick, JDG_HEAR, JDG_RANKS, type JudgeAct } from '../src/sim';
+import { applyCommand, createGame, judgeAdvice, judgeFalse, judgeFx, openJudge, judgeOpen, judgeSays, judgeStep, loadGame, relation, saveGame, tick, JDG_HEAR, JDG_RANKS, type JudgeAct } from '../src/sim';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
 function start(tag = 'PRT', n = 0) {
   const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === tag));
@@ -46,4 +46,9 @@ it('Der Umschlag bringt Gold, aber keinen Ruhm, und Ruhm hilft dem Land', () => 
   const gold = x.s.countries[x.p].treasury; expect(act(x, 'take')).toBe(true); expect(x.s.countries[x.p].treasury).toBeGreaterThan(gold);
   expect(loadGame(saveGame(x.s)).judge).toEqual(x.s.judge);
   run(x); expect(x.s.judge!.wise).toBeLessThanOrEqual(JDG_RANKS[0].from);
+});
+
+it('Übung: Der Fall beginnt sofort, und wer dem Unverdächtigen glaubt, liegt immer richtig', () => {
+  let wrong = 0; for (let seed = 0; seed < 60; seed++) { const x = start(); expect(openJudge(x.s, seed)).toBe(true); const j = x.s.judge!; expect(judgeOpen(x.s)).toBe(true); act(x, 'hear', seed % 4); const off = judgeFalse(x.s, seed % 4), says = judgeSays(x.s, seed % 4); if (off) wrong++; expect(off ? 1 - says : says).toBe(j.truth); }
+  expect(wrong).toBeGreaterThan(8); expect(wrong).toBeLessThan(40);
 });
