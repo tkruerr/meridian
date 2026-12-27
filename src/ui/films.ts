@@ -132,6 +132,8 @@ import { INCOG_FULL, INCOG_MEETS, INCOG_STAB, INCOG_STOPS, incogDay, incogGain, 
 import type { IncogShot } from './incog';
 import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd, movieGoal, movieKind, movieOpen, movieSum, movieTake } from '../sim/movie';
 import type { MovieShot } from './movie';
+import { DIVE_AIR, DIVE_DEEP, DIVE_FINDS, DIVE_STAB, diveAir, diveGoal, diveHome, diveMap, diveOpen, divePts } from '../sim/dive';
+import type { DiveShot } from './dive';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1656,6 +1658,37 @@ export const movieFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: shot('hall', { scene: book[0], how: x.cuts[0] }), chap: place, text: t('mov_show', { name }), sound: 'curtain', ms: 3800 };
   for (let i = 1; i < MOVIE_CUTS; i++) { const how = x.cuts[i], bored = how === x.cuts[i - 1]; yield { shot: shot('hall', { scene: book[i], how }), chap: place, text: t(bored ? 'mov_yawn' : `mov_see${how}${i % 2}`), sound: bored ? undefined : how === 0 ? 'cheer' : how === 1 ? 'battle' : 'note1', ms: 2600 }; }
   yield { shot: shot('end', { n }), chap: place, title: t('mov_sum' + n), text: t('mov_e' + n, { a: MOVIE_STAB[n], n: movieSum(x.seed, x.cuts).claps, name }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Schatztauchen ----------
+export const diveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.dive; if (!x || !diveOpen(s)) return;
+  const place = t('dve_place', { date: o.date() }), map = diveMap(x.seed), goal = diveGoal(x.seed), on = () => s.dive === x && diveOpen(s), shot = (what: DiveShot['what'], more: Partial<DiveShot> = {}): Shot => ({ k: 'dive', what, deep: x.deep, bag: [...x.bag], own: land(s, s.player), ...more });
+  const chap = (): string => t('dve_pts', { d: x.deep, n: divePts(x.bag), m: goal }), left = (bag = x.bag): number => diveAir(x.deep) - diveHome(x.deep, bag), meter = (): Beat['meter'] => ({ label: t('dve_air'), v: Math.round((diveAir(x.deep) / DIVE_AIR) * 100), text: t('dve_need', { n: diveAir(x.deep), m: diveHome(x.deep, x.bag) }) });
+  const nr = (k: number): string => t(k === 1 ? 'dve_kg1' : 'dve_kg', { n: k });
+  if (!x.deep) {
+    let go = false;
+    yield { shot: shot('ship'), chap: place, text: t('dve_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('dve_go'), sub: t('dve_go_s', { a: DIVE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('dve_no'), go: () => o.run({ t: 'dive', pick: -1 }) }] };
+    if (!go || !on()) return; let down = false;
+    yield { shot: shot('ship'), chap: place, text: t('dve_rule'), hint: { face: castHtml('otto'), text: t('dve_tip', { n: goal }) }, picks: [{ icon: 'Play', label: t('dve_splash'), go: () => { down = true; } }] };
+    if (!down || !on()) return; o.run({ t: 'dive', pick: 1 });
+  }
+  while (on()) {
+    const deep = x.deep, i = map[deep - 1], { id, pts, kg } = DIVE_FINDS[i];
+    if (!x.seen) {
+      let take = -1; const over = left([...x.bag, i]) < 0;
+      yield { shot: shot('find', { find: i }), chap: chap(), text: `${t('dve_l' + deep)} ${t('dve_' + id)}`, sound: 'move', meter: meter(), picks: [{ icon: 'Hand', label: t('dve_take'), sub: [t('dve_worth', { n: pts }), nr(kg), over ? t('dve_over') : ''].filter(Boolean).join(' · '), go: () => { take = 1; } }, { icon: 'X', label: t('dve_leave'), sub: t('dve_leave_s'), go: () => { take = 0; } }] };
+      if (take < 0 || !on()) return; o.run({ t: 'dive', pick: take }); if (!x.seen) return;
+      if (take) yield { shot: shot('net', { find: i, took: true }), chap: chap(), text: t(`dve_${id}_r`), sound: pts > 6 ? 'cheer' : 'recruit', meter: meter() };
+    }
+    let down = -1; const end = deep >= DIVE_DEEP, room = left() - 2, next = DIVE_FINDS[map[deep]], took = x.bag.includes(i);
+    yield { shot: shot('net', { find: i, took }), chap: chap(), text: end ? t('dve_floor') : t(next.kg > 2 ? 'dve_big' : 'dve_small'), meter: meter(), hint: left() < 0 ? { face: castHtml('otto'), text: t('dve_warn') } : !end && room < 0 ? { face: castHtml('otto'), text: t('dve_warn2') } : undefined,
+      picks: [...(end ? [] : [{ icon: 'Footprints', label: t('dve_down'), sub: room < 0 ? t('dve_down_bad') : t('dve_down_s', { n: room }), go: () => { down = 1; } }]), { icon: 'Star', label: t('dve_up'), sub: t('dve_up_s', { n: divePts(x.bag) }), go: () => { down = 0; } }] };
+    if (down < 0 || !on()) return; o.run({ t: 'dive', pick: down });
+  }
+  const n = x.done; if (!n) return; const lost = x.lost ?? [];
+  yield { shot: shot('up', { lost }), chap: chap(), text: lost.length ? t('dve_lost', { x: lost.map((i) => t(`dve_${DIVE_FINDS[i].id}_n`)).join(', ') }) : t('dve_rise'), sound: lost.length ? 'loss' : 'move' };
+  yield { shot: shot('end', { n }), chap: chap(), title: t('dve_sum' + n), text: t(x.bag.length ? 'dve_e' + n : 'dve_e0', { a: DIVE_STAB[n], n: divePts(x.bag) }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

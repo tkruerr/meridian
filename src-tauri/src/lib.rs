@@ -18,12 +18,22 @@ const DOWNLOAD_PAGE: &str = "https://github.com/tkruerr/meridian/releases/tag/wi
 /// Ersetzt in der App den Browser-Download. Gibt false zurück, wenn abgebrochen wurde.
 #[tauri::command]
 async fn export_save(app: AppHandle, file_name: String, data: Vec<u8>) -> Result<bool, String> {
+    save_as(app, "Spielstand exportieren", "Meridian-Spielstand", "meridian", &file_name, data)
+}
+
+/// Erinnerungsbild speichern, sonst wie export_save.
+#[tauri::command]
+async fn export_picture(app: AppHandle, file_name: String, data: Vec<u8>) -> Result<bool, String> {
+    save_as(app, "Bild speichern", "Bild", "jpg", &file_name, data)
+}
+
+fn save_as(app: AppHandle, title: &str, kind: &str, ext: &str, file_name: &str, data: Vec<u8>) -> Result<bool, String> {
     let Some(path) = app
         .dialog()
         .file()
-        .set_title("Spielstand exportieren")
-        .set_file_name(&file_name)
-        .add_filter("Meridian-Spielstand", &["meridian"])
+        .set_title(title)
+        .set_file_name(file_name)
+        .add_filter(kind, &[ext])
         .blocking_save_file()
     else {
         return Ok(false);
@@ -103,6 +113,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             export_save,
+            export_picture,
             start_game,
             open_launcher,
             open_download_page,
