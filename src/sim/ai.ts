@@ -211,6 +211,8 @@ function homeStep(s: GameState, p: number): void {
   }
   if (s.day % 20 < 2) garrison(s, p, (a) => !!a.auto);
 }
+/** Handelt die Armee gerade nach dem Dauerbefehl, oder wartet sie auf ihn? */
+const waits = (s: GameState, a: Army): boolean => !!a.led || ((s.standing ?? 'guard') !== 'near' && !a.rest && !a.siege && a.next < 0 && !a.path.length);
 /** Wie viele Armeen gerade ohne Befehl des Spielers handeln. */
 export const ledArmies = (s: GameState): number => s.armies.reduce((n, a) => n + (a.owner === s.player && a.led ? 1 : 0), 0);
 
@@ -224,8 +226,10 @@ export function autoStep(s: GameState): void {
   const enemies = enemiesOf(s, p);
   if (s.cities && !enemies.length) homeStep(s, p);
   standingStep(s, p, enemies);
-  for (const a of s.armies) if (a.ownStance && a.owner === p && (!a.auto || !enemies.length)) { delete a.stance; delete a.ownStance; }
+  for (const a of s.armies) if (a.ownStance && a.owner === p && (!(a.auto || waits(s, a)) || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
+  // Auch wer nach dem Dauerbefehl handelt, wählt seine Haltung, solange der Spieler keine vorgibt
+  if (s.cities) { const led = s.armies.filter((a) => a.owner === p && !a.auto && !isFleet(a) && waits(s, a) && (!a.stance || a.ownStance)); stances(s, p, led, MASTER); for (const a of led) if (a.stance) a.ownStance = true; else delete a.ownStance; }
   const groups = new Set<number | undefined>();
   for (const a of s.armies) {
     if (a.owner !== p || !a.auto || isFleet(a)) continue;

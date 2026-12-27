@@ -389,6 +389,7 @@ export class MapView {
   private peakNames = new Container();
   private cityLabels = new Container();
   private cityPool: Text[] = [];
+  private cityX: number[] = [];
   private cityY: number[] = []; // gewöhnlicher Platz jedes Städtenamens, unter dem Punkt
   private cityKey = '';
   private cityNameKey = '';
@@ -1146,17 +1147,19 @@ export class MapView {
         g.poly([x, y - 17 * m, x + 11 * m, y - 13 * m, x, y - 9 * m]).fill({ color: GOLD, alpha }).stroke({ color: INK, width: m, alpha });
       }
     }
-    const names = show && scale >= CITY_NAME_ZOOM;
+    const far = scale < CITY_NAME_ZOOM; // noch weit weg: nur die größten eigenen Städte tragen Namen, passend zu ihren Stadtbildern
+    const names = show && (!far || (!this.low && scale >= HOME_SKYLINE && s.player >= 0));
     const b = names ? this.viewport.getVisibleBounds() : null;
     const step = 120 / this.zoom;
-    const nameKey = b ? `${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
+    const nameKey = b ? `${far ? s.cities!.reduce((n, c) => n + (s.owner[c.cell] === s.player ? 1 : 0), 0) : ''}|${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
     if (nameKey === this.cityNameKey) return;
     this.cityNameKey = nameKey;
     let k = 0;
     if (b) {
       const min = minCityPop(scale);
-      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return (c.pop >= min || c.grow !== undefined) && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
-        .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
+      const seat = s.player >= 0 ? s.countries[s.player].capital : -1; // die eigene Hauptstadt hat immer Vorrang
+      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return (c.pop >= min || c.grow !== undefined || c.cell === seat) && (!far || s.owner[c.cell] === s.player) && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
+        .sort((p, q) => (q.cell === seat ? 1e9 : q.pop) - (p.cell === seat ? 1e9 : p.pop)).slice(0, far ? 14 : MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [], wanted = new Set(vis.map((c) => c[lang]));
       for (const c of vis) {
         const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (13 * mapUi + nameDrop(scale)) / scale;
@@ -1179,7 +1182,7 @@ export class MapView {
         if (tx.text !== c[lang]) tx.text = c[lang];
         tx.scale.set((mapUi * (1 + Math.max(0, scale - 3) * 0.08)) / scale);
         tx.position.set(x, y);
-        this.cityY[k] = y;
+        this.cityX[k] = x; this.cityY[k] = y;
         k++;
       }
     }
@@ -1202,6 +1205,7 @@ export class MapView {
     const lift = (30 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
     const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = (6 * mapUi) / scale, placed: number[] = [];
     const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
+    names.forEach((tx, i) => { tx.x = this.cityX[i]; }); // seit dem letzten Mal vielleicht zur Seite gerückt
     const lands: number[] = [];
     for (const tx of this.labelPool) if (tx.visible && tx.renderable) lands.push(tx.x, tx.y, tx.width * 0.5, tx.height * 0.3);
     const land = (x: number, y: number, w: number) => { for (let k = 0; k < lands.length; k += 4) if (Math.abs(lands[k] - x) < w + lands[k + 2] && Math.abs(lands[k + 1] - y) < h + lands[k + 3]) return true; return false; };
@@ -1221,7 +1225,16 @@ export class MapView {
       const y = this.cityY[i] - lift;
       let free = !army(tx.x, y, W[i]);
       for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
-      if (free) put(i, y); else tx.renderable = false;
+      if (free) { put(i, y); return; }
+      // Über und unter der Stadt ist es eng: neben das Stadtbild, links oder rechts
+      const near = 13 * mapUi / scale, side = this.cityY[i] - near * 1.35;
+      for (const x of [this.cityX[i] - W[i] - near, this.cityX[i] + W[i] + near]) {
+        if (army(x, side, W[i])) continue;
+        let ok = true;
+        for (let k = 0; ok && k < placed.length; k += 3) if (Math.abs(placed[k] - x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - side) < h * 2.1) ok = false;
+        if (ok) { tx.x = x; put(i, side); return; }
+      }
+      tx.renderable = false;
     });
   }
 
@@ -1659,7 +1672,7 @@ export class MapView {
         if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, s), 1 / scale, false); }
       }
     }
-    if (scale >= CITY_NAME_ZOOM) this.dodgeNames(spots, scale);
+    if (scale >= HOME_SKYLINE) this.dodgeNames(spots, scale);
     // Schlachten merken; drawFights lässt sie in jedem Bild aufblitzen
     this.fights = [];
     const fighting = s.armies.filter((a) => a.battle && !a.retreating);
