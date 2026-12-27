@@ -427,7 +427,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const id = s.summit!.hello!, yard = (good?: boolean): Shot => ({ k: 'evening', what: 'hello', hello: id, own: me, guest: f, tints, good }), where = t('hlo_place', { city: capital(o, c) }); let act = '';
       yield { shot: yard(), chap: where, title: t(`hlo_${id}_t`), text: t(`hlo_${id}_1`, { who: f.name }), sound: 'cheer' };
       if (helloOpen(s)) {
-        yield { shot: yard(), chap: where, text: t(`hlo_${id}_1`, { who: f.name }), hint: { face: castHtml('emil'), text: t('hlo_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hlo_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'hello', id: x }); } })) };
+        yield { chap: where, text: t(`hlo_${id}_1`, { who: f.name }), hint: { face: castHtml('emil'), text: t('hlo_tip') }, ...pinWall(SLIP_ACTS.map((x) => `hello:${id}_${x}`), SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hlo_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'hello', id: x }); } })), land(s, s.player), land(s, c)) };
         if (!act || !s.summit) return;
         const got = s.summit.last ?? 0; mood = s.summit.mood;
         yield { shot: yard(got > 3), chap: where, text: t(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
@@ -441,7 +441,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
       yield { shot: oops(-0.2), chap, title: t(`sl_${id}_t`), text: what, sound: 'alarm' };
       if (!slipOpen(s)) continue;
-      yield { shot: oops(-0.2), chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })) };
+      yield { chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, ...pinWall(SLIP_ACTS.map((x) => `slip:${id}_${x}`), SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })), land(s, s.player), land(s, c)) };
       if (!act || !s.summit) return;
       const got = s.summit.last ?? 0; mood = s.summit.mood;
       yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: t(`sl_${act}_${got > 3 ? 'good' : 'bad'}`), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
@@ -1774,8 +1774,9 @@ export const petFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   const n = petCalled(s), v = { n, does: t('ptd_' + kind), who: t('pta_' + kind) }, shot: Shot = { k: 'pet', what: tale, kind, own }, subs = ([0, 1, 2] as const).map((i) => petSub(s, i, o.fmt)); let done = -1;
   yield { shot, chap, title: t('pt_t_' + tale, v), text: t('pt_q_' + tale, v), sound: PET_TALES[tale].hero ? 'alarm' : fresh ? 'flash' : undefined };
   if (s.pet !== x || x.tale !== tale) return;
-  yield { shot, chap, text: t('pt_ask', v), picks: ([0, 1, 2] as const).map((i): Pick => ({ icon: ['Heart', 'Check', 'X'][i], cls: i === 2 ? 'quiet' : '', label: t(`pt_${'abc'[i]}_${tale}`, v), sub: subs[i], off: petBlock(s, i), go: () => { done = i; o.run({ t: 'pet', act: 'do', i }); } })) };
-  if (done >= 0) { const up = PET_TALES[tale].love[done as PetPick]; yield { shot: { k: 'pet', what: tale, kind, own, mood: up > 0 ? 1 : up < 0 ? -1 : undefined }, chap, text: t(`pt_r${'abc'[done]}_${tale}`, v), hint: { face: '', text: subs[done] }, sound: up > 0 ? 'cheer' : up < 0 ? 'deny' : undefined }; }
+  const pic = (what: 'one' | 'cards', i: number): Shot => ({ k: 'question', what, id: `pet:${tale}_${'abc'[i]}`, ids: ['a', 'b', 'c'].map((x) => `pet:${tale}_${x}`), own, pet: kind }); // was jede Antwort anrichtet
+  yield { shot: pic('cards', 0), chap, grip: true, hold: true, text: t('pt_ask', v), picks: ([0, 1, 2] as const).map((i): Pick => ({ spot: scentSpot(i, 3),  icon: ['Heart', 'Check', 'X'][i], cls: i === 2 ? 'quiet' : '', label: t(`pt_${'abc'[i]}_${tale}`, v), sub: subs[i], off: petBlock(s, i), go: () => { done = i; o.run({ t: 'pet', act: 'do', i }); } })) };
+  if (done >= 0) { const up = PET_TALES[tale].love[done as PetPick]; yield { shot: pic('one', done), chap, text: t(`pt_r${'abc'[done]}_${tale}`, v), hint: { face: '', text: subs[done] }, sound: up > 0 ? 'cheer' : up < 0 ? 'deny' : undefined }; }
 })(), true);
 
 // ---------- Wer ist da? ----------

@@ -1,6 +1,7 @@
 // Entscheidungskarten als Szene (1000 breit, gezeichnet in 280er Einheiten mit Boden bei 104; das Handy zeigt beim Fragen etwa 75 bis 205):
 // je Karte ein Bild für die Lage (ask) und eines je Antwort. Meerenge, Kriegsanleihe, zerfallendes Großreich, Abrüstungsvertrag, Verschwörung; weitere Karten in frontart.ts, stageart.ts, worldart.ts, stateart.ts, luckart.ts, workart.ts, goalart.ts, voteart.ts, farart.ts callart.ts (Anrufe), guestart.ts (Sprechstunde und Forderungen) und speechart.ts (Rede und Stunde der Not).
 
+import type { PetKind } from '../sim/types';
 import { CALL_ART } from './callart';
 import { boss } from './cheek';
 import { coin, envoy, pinned, zoom } from './climb';
@@ -16,7 +17,9 @@ import { DEMAND_ART, GUEST_ART } from './guestart';
 import { GOAL_ART } from './goalart';
 import { LUCK_ART } from './luckart';
 import { NIGHT_ART } from './nightart';
+import { PET_ART } from './petart';
 import { SAGA_ART } from './sagaart';
+import { SLIP_ART } from './slipart';
 import { SPEECH_ART } from './speechart';
 import { STAGE_ART } from './stageart';
 import { STATE_ART } from './stateart';
@@ -28,7 +31,7 @@ import { box, glow, line, oval } from './slips';
 type Ctx = CanvasRenderingContext2D;
 export const DEAL_FILM = { ferry: 127, warbond: 128, fall: 129, yoke: 130, cabal: 131, peril: 132, dry: 133, call: 134, wedge: 135, feud: 136, stray: 137, proxy: 138, frost: 139, race: 140, hearts: 141, bubble: 142, capture: 143, coup: 144, answer: 145, loom: 146, road: 147, crisis: 148, affair: 149, upset: 150, opening: 151, caught: 152, pinch: 153, squeeze: 154, lost: 155, fallen: 156, chance: 157, cabinet: 158, firm: 159, lab: 160, warAim: 161, lore: 162, career: 163, finale: 164, campaign: 165, space: 166, polar: 167 } as const; // Plätze in FILMS (main.ts)
 /** id: Karte und Bild, etwa „ferry:fee“; foe: das andere Land, more: weitere Länder (neue Staaten, Verschwörer) */
-export interface DealShot { what: 'one' | 'cards'; id: string; ids?: readonly string[]; own: Land; foe?: Land; more?: readonly Land[] }
+export interface DealShot { what: 'one' | 'cards'; id: string; ids?: readonly string[]; own: Land; foe?: Land; more?: readonly Land[]; /** Palasttier im Bild */ pet?: PetKind }
 interface Tools { flag: (l: Land, x: number, y: number, w: number, h: number) => void }
 export type Draw = (c: Ctx, t: number, s: DealShot, T: Tools) => void;
 
@@ -92,7 +95,7 @@ export const DEAL_ART: Record<string, Draw> = {
   'cabal:pass': (c, t) => { wall(c, '#4c5888', '#546092', '#4c3c50'); for (const [x, m] of [[96, 0], [140, 1], [184, 2]] as const) { boss(c, x, 116, 0.78, 0.2); const y = 116 - 0.78 * 78; if (m === 0) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 4.4, y, 5, 4); } else if (m === 1) { for (const d of [-1, 1]) oval(c, '#f0c8a0', x + d * 10.4, y + 1, 4, 5); } else oval(c, '#f0c8a0', x, y + 5.6, 7, 4); for (const d of [-1, 1]) line(c, '#34508c', 4.6, x + d * 9, 70, x + d * (m === 1 ? 12 : 8), y + 7); } print(c, '♪', 118, 34 + 2 * Math.sin(t * 3), 12, 13, undefined, '#c8d4f0'); print(c, '♪', 162, 30 + 2 * Math.sin(t * 3 + 1), 12, 13, undefined, '#c8d4f0'); },
 };
 export function drawDeal(c: Ctx, s: DealShot, t: number, T: Tools): void {
-  const pic = (id: string): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? NIGHT_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, s, T);
+  const pic = (id: string): void => (DEAL_ART[id] ?? FRONT_ART[id] ?? STAGE_ART[id] ?? WORLD_ART[id] ?? STATE_ART[id] ?? LUCK_ART[id] ?? WORK_ART[id] ?? GOAL_ART[id] ?? VOTE_ART[id] ?? FAR_ART[id] ?? CALL_ART[id] ?? GUEST_ART[id] ?? DEMAND_ART[id] ?? SPEECH_ART[id] ?? SAGA_ART[id] ?? NIGHT_ART[id] ?? PET_ART[id] ?? SLIP_ART[id] ?? DEAL_ART['ferry:ask'])(c, t, s, T);
   c.save(); c.lineCap = c.lineJoin = 'round';
   if (s.what === 'cards') {
     box(c, '#5c4c6c', -60, -60, 1120, 720, 0); for (let i = 0; i < 150; i++) oval(c, i % 2 ? '#645474' : '#544464', ((i * 197) % 1100) - 40, ((i * 113) % 640) - 40, 5 + (i % 3) * 2, 4); pinned(c, t, s.ids!.length, (i) => pic(s.ids![i]), (w) => { oval(c, '#e8505c', w / 2, 4, 8, 8); oval(c, '#ff9aa4', w / 2 - 2, 2, 2.6, 2.6); });
