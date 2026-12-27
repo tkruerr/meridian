@@ -268,6 +268,15 @@ it('Jahreswechsel: Rückblick und Losung', () => {
     expect(l).toHaveLength(k ? 9 : 8); if (k) expect(l[3].shot).toMatchObject({ k: 'vitrine', have: ['quiz', 'egg'] }); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy();
   }
 });
+it('Jahreswechsel: Die Fotos des Jahres ersetzen die Schlagzeilen, ältere bleiben draußen', () => {
+  const { s, o, foe } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 }, at = (day: number, e: GameEvent) => ({ day, e });
+  s.day = 800; s.year = { prev: m, now: m, start: 800 };
+  const film = (reels: typeof s.reels) => { s.reels = reels; s.year = { prev: m, now: m, start: 800 }; return play(yearFilm({ ...o, past: () => ['A'] }, true), () => 0)[2]; };
+  const gold = at(500, { type: 'golden', how: 'won' } as GameEvent), help = at(600, { type: 'callToArms', ally: foe, helps: s.player, against: 7 } as GameEvent);
+  expect(film([at(100, gold.e)]).shot.k).toBe('topic');
+  expect(film([gold]).shot).toMatchObject({ k: 'question', what: 'one', id: 'hour:gold' });
+  expect(film([gold, help, { ...gold, day: 700 }]).shot).toMatchObject({ what: 'cards', ids: ['hour:gold', 'hour:help'], foes: [undefined, { tag: s.countries[foe].tag }] });
+});
 it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   const start = () => {
     const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true); x.s.countries[x.p].treasury = 1e5;
