@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-mehr-worte-im-spiel",
+    "date": "2026-12-27",
+    "image": "beach",
+    "title": {
+      "de": "Minispiele sagen nicht immer dasselbe",
+      "en": "Minigames no longer repeat themselves"
+    },
+    "text": {
+      "de": "Am Limonadenstand, bei der Eiersuche, bei Vier in einer Reihe und in vier weiteren Minispielen gibt es jetzt viele neue Sätze. Hinweise zur Bedienung stehen nur noch am Anfang.",
+      "en": "The lemonade stand, the egg hunt, four in a row and four more minigames now have many new lines. Tips on how to play only appear at the start."
+    }
+  },
+  {
     "id": "2026-12-27-musik",
     "date": "2026-12-27",
     "image": "dawn",
