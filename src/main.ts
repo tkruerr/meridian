@@ -493,7 +493,7 @@ let pauseNote = ''; // warum das Spiel von selbst angehalten hat
 const deck = new Deck();
 let slowOn = (() => { try { return localStorage.getItem('meridian.slow') !== '0'; } catch { return true; } })(); // Zeitlupe, solange eine Entscheidung offen liegt
 const pace = () => (slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
-let gameOver = false;
+let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
@@ -896,7 +896,8 @@ function handleEvents(evs: GameEvent[]) {
     const snd = eventSound(e, p);
     if (snd) audio.play(snd);
     noteOutcome(e);
-    const big = !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
+    const home = e.type === 'war' && evs.some((x) => x.type === 'exile' && x.what === 'back'); // die Heimkehr aus dem Exil hat ihren eigenen Film, nicht den der Kriegserklärung
+    const big = !home && !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
     if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
     const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
     if (cf) playFilm(cf);
@@ -912,7 +913,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'eliminated':
         key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
         dropOffers(e.country);
-        if (p >= 0 && e.country === p) { gameOver = !s.exile; speed = 0; selected.clear(); view.selectedCountry = -1; }
+        if (p >= 0 && e.country === p) { gameOver = !s.exile; overExile = false; speed = 0; selected.clear(); view.selectedCountry = -1; }
         break;
       case 'peaceOffer': if (e.to === p) addOffer(e.from, 'peace'); break;
       case 'vassalDemand': if (e.to === p) addOffer(e.from, 'vassal'); break;
@@ -1224,7 +1225,7 @@ function handleEvents(evs: GameEvent[]) {
         break;
       case 'exile':
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
-        if (e.what === 'end') gameOver = true;
+        if (e.what === 'end') gameOver = overExile = true;
         break;
       case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
@@ -2775,8 +2776,8 @@ function render() {
     if (resultOpen && s.result && !gameOver) parts.push(resultPanel());
     else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
     if (logOpen && (log.length || pauseNote)) parts.push(logPanel());
-    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t('overTitle'))}</h1><p>${esc(t('overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
-      <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${menuButton()}</div></div>`);
+    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
+      <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${menuButton()}</div></div>`);
   }
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));

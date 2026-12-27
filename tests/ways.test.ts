@@ -61,6 +61,8 @@ it('nur Schritte ohne Zurück fragen nach', () => {
   expect(sureKey({ a: 'disband' }, '5')).not.toBe(sureKey({ a: 'disband' }, '3,4'));
   expect(sureKey({ a: 'merge' }, '3')).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'fire', post: 'army' }) })).not.toBe('');
+  expect(sureKey({ cmd: JSON.stringify({ t: 'exile', act: 'quit' }) })).not.toBe(''); // beendet die Partie
+  expect(sureKey({ cmd: JSON.stringify({ t: 'exile', act: 'appeal' }) })).toBe('');
   expect(sureKey({ cmd: JSON.stringify({ t: 'invest' }) })).toBe('');
 });
 it('ein vorliegendes Friedensangebot steht als erster Ausweg da', () => {
