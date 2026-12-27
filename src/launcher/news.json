@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-fotos-des-jahres",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Silvester mit den Fotos des Jahres",
+      "en": "New Year's Eve with the photos of the year"
+    },
+    "text": {
+      "de": "Am Jahreswechsel hängen jetzt die großen Augenblicke der letzten zwölf Monate als Fotos an der Wand. Und wenn deine Partie zu Ende geht, siehst du die schönsten davon noch einmal.",
+      "en": "At the turn of the year, the great moments of the past twelve months now hang on the wall as photos. And when your game comes to an end, you see the best of them once more."
+    }
+  },
+  {
     "id": "2026-12-27-fotoalbum",
     "date": "2026-12-27",
     "image": "parade",
