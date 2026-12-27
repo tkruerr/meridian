@@ -2119,13 +2119,13 @@ function centerOn(cell: number) {
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
 function focusCountry(c: number) {
   const st = s.stats[c];
-  const w = Math.max(30, st.labelW) * CELL;
+  const w = Math.max(14, st.labelW) * CELL;
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
   const near = st.cells <= 12 ? 1.7 : st.cells <= 60 ? 1.35 : 1; // Zwerge wie Luxemburg liegen sonst ganz unter der eigenen Armee und dem Namen
   const cap = s.countries[c].capital;
-  const scale = Math.max(coachZoom(cap), Math.min(1.6 * near, Math.max(vp.scale.x, ((vp.screenWidth * 0.25) / w) * near, tall, 0.75 * near))); // mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
+  const fit = (vp.screenWidth * 0.3) / w, scale = Math.max(coachZoom(cap), Math.min(st.cells <= 12 ? 2.42 : 2.05, Math.max(vp.scale.x, fit > 1.35 ? Math.max(1.75, fit) : fit, tall, 0.75 * near))); // passt das Land ins Bild, so nah, dass Städte und Wahrzeichen stehen; mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
   let off = st.labelX - (cap % s.W + 0.5);
@@ -3759,7 +3759,7 @@ function situationNow(): string {
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
-    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
+    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
