@@ -54,3 +54,9 @@ it('Schweigt der Spieler in der Nacht, kämpfen seine Truppen für ihn', () => {
   const { s } = game(); run(s, COUP_GRUDGE + 10); toNight(s); run(s, COUP_NIGHT_DAYS + 2);
   expect(s.coup).toBeUndefined();
 });
+
+it('Ist die Nacht vorbei, während ihre Szene noch läuft, stürzt die Anzeige der Aussichten nicht ab', () => {
+  const s = createGame(scn, 3); s.player = 0; delete s.coup;
+  for (const how of ['radio', 'guard', 'deal'] as const) expect(coupChance(s, how)).toBe(0);
+  expect(coupDeal(s)).toBeGreaterThanOrEqual(0);
+});

@@ -48,7 +48,8 @@ export function coupGuard(s: GameState): number {
   return all > 0 ? near / all : 0;
 }
 export function coupChance(s: GameState, how: CoupNight): number {
-  const x = s.coup!, plus = x.done.includes('watch') ? COUP_WATCH : 0;
+  const x = s.coup; if (!x) return 0; // die Nacht ist schon vorbei, während die Szene noch läuft
+  const plus = x.done.includes('watch') ? COUP_WATCH : 0;
   if (how === 'deal') return 1;
   if (how === 'radio') return clamp(0.12 + (s.factions?.mood.people ?? 50) / 160 + (s.countries[s.player].stab ?? 60) / 500 + plus, 0.1, 0.92);
   return clamp(0.1 + 0.4 * coupGuard(s) + x.v / 170 + plus, 0.1, 0.92);
