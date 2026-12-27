@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-film-ab",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Film ab! Dein Leben kommt ins Kino",
+      "en": "Action! Your life hits the big screen"
+    },
+    "text": {
+      "de": "Ein Studio verfilmt deine Regierungszeit. Fünf Szenen, jede davon lustig, spannend oder fürs Herz, und viel zu wenig Geld in der Filmkasse. Danach sitzt du mit im Kino und schaust, was das Publikum dazu sagt.",
+      "en": "A studio turns your time in office into a film. Five scenes, each funny, thrilling or for the heart, and far too little money in the budget. Then you sit in the cinema and see what the audience thinks."
+    }
+  },
+  {
     "id": "2026-12-27-inkognito",
     "date": "2026-12-27",
     "image": "city",
