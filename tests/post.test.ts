@@ -47,6 +47,7 @@ describe('Post der Mächte', () => {
   it('Jeder Brief und jede Antwort hat einen Text in beiden Sprachen', () => {
     for (const d of [deFront, enFront] as Record<string, string>[]) {
       for (const [w, tones] of Object.entries(MAIL_TONES)) for (const x of tones) expect(d[`ml_${w}_${x}`], w + x).toBeTruthy();
+      for (const w of ['weak', 'rich', 'rise', 'chat'] as const) for (const x of MAIL_TONES[w]) for (const n of [2, 3]) expect(d[`ml_${w}_${x}_${n}`], w + x + n).toBeTruthy();
       for (const st of Object.keys(MAIL_TASTE)) for (const k of ['hint', 're_good', 're_bad']) expect(d[`ml_${k}_${st}`], k + st).toBeTruthy();
     }
   });
