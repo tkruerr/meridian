@@ -66,6 +66,6 @@ export function drawZodiac(c: Ctx, s: ZodiacShot, t: number, b: number): void {
 }
 export function zodiacCard(c: WinCtx): string {
   const { s, esc } = c, x = s.zodiac!, going = x.round > 0 || x.pos > 1 || x.slips > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('zodiac')}<b>${esc(say('zod_t'))}</b><p>${esc(say('zod_in'))}</p><div class="aims"><button data-a="film" data-v="${ZODIAC_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'zod_on' : 'zod_go'))}<small>${esc(say('zod_go_s', { a: ZODIAC_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'zodiac', pick: -1 }))}">${esc(say('zod_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('zodiac', 'play:zodiac')}<b>${esc(say('zod_t'))}</b><p>${esc(say('zod_in'))}</p><div class="aims"><button data-a="film" data-v="${ZODIAC_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'zod_on' : 'zod_go'))}<small>${esc(say('zod_go_s', { a: ZODIAC_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'zodiac', pick: -1 }))}">${esc(say('zod_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
 

@@ -47,5 +47,5 @@ export function drawMarbles(c: Ctx, s: MarblesShot, t: number, b: number): void 
 }
 export function marblesCard(c: WinCtx): string {
   const { s, esc } = c, x = s.marbles!, going = x.got.length > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('marbles')}<b>${esc(say('mrb_t'))}</b><p>${esc(say('mrb_in'))}</p><div class="aims"><button data-a="film" data-v="${MARBLES_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'mrb_on' : 'mrb_go'))}<small>${esc(say('mrb_go_s', { a: MARBLES_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'marbles', hole: null }))}">${esc(say('mrb_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('marbles', 'play:marbles')}<b>${esc(say('mrb_t'))}</b><p>${esc(say('mrb_in'))}</p><div class="aims"><button data-a="film" data-v="${MARBLES_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'mrb_on' : 'mrb_go'))}<small>${esc(say('mrb_go_s', { a: MARBLES_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'marbles', hole: null }))}">${esc(say('mrb_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

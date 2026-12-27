@@ -17,7 +17,7 @@ function picks(c: WinCtx): string {
   }).join('')}</div>`;
 }
 export function goldenCard(c: WinCtx): string {
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golden')}<b>${c.esc(t('gz'))}</b><p>${c.esc(t('gz_ask', { v: GOLDEN_AT }))}</p><div class="aims"><button data-a="film" data-v="${GOLDEN_FILM}">${c.icon('Play')}<span>${c.esc(t('spr_go'))}<small>${c.esc(t('epo_go_gold'))}</small></span></button></div>${picks(c)}<p class="hint">${rules(c)}</p><button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'golden', id: 'later' }))}">${c.esc(t('gz_later'))}</button></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('golden', `film:${GOLDEN_FILM}`)}<b>${c.esc(t('gz'))}</b><p>${c.esc(t('gz_ask', { v: GOLDEN_AT }))}</p><div class="aims"><button data-a="film" data-v="${GOLDEN_FILM}">${c.icon('Play')}<span>${c.esc(t('spr_go'))}<small>${c.esc(t('epo_go_gold'))}</small></span></button></div>${picks(c)}<p class="hint">${rules(c)}</p><button class="link" data-cmd="${c.esc(JSON.stringify({ t: 'golden', id: 'later' }))}">${c.esc(t('gz_later'))}</button></div>`;
 }
 export function goldenHtml(c: WinCtx): string {
   const { s, esc } = c, g = s.golden, v = Math.floor(s.countries[s.player].stab ?? 60);

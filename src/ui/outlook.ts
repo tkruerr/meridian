@@ -24,7 +24,7 @@ export function councilCard(c: WinCtx, foe: number): string {
   if (o.threat >= THREAT_COALITION) facts.push(['bad', 'Earth', t(o.calm < 5 ? 'mh_none' : 'mh_part', { n: o.calm, all: o.land, v: o.threat })]);
   const plan = s.scheme ? s.scheme.foe === foe && !s.scheme.hit : schemeBlock(s, foe) === '';
   const btn = (a: string, icon: string, head: string, sub: string, x = '') => `<button ${x} data-a="${a}" data-v="${foe}">${icon}<span>${esc(head)}<small>${esc(sub)}</small></span></button>`;
-  return `<div class="offer envoy waraim council" role="dialog">${topicHtml('of_ultimatum')}<b class="from">${flagHtml(s.countries[foe], 'huge')}${esc(t('kc', n))}</b>
+  return `<div class="offer envoy waraim council" role="dialog">${topicHtml('of_ultimatum', 'dare:last', foe)}<b class="from">${flagHtml(s.countries[foe], 'huge')}${esc(t('kc', n))}</b>
     ${shut ? `<p><strong class="bad">${esc(t('kc_shut'))}</strong> ${esc(t(shut.length ? 'kc_shut_s' : 'kc_shut_0', { list: shut.slice(0, 4).map(c.name).join(', ') }))}</p>` : `<p><strong class="${o.level < 2 ? 'good' : o.level > 2 ? 'bad' : ''}">${esc(t('kc_' + o.level))}</strong> ${esc(t(o.odds >= 1 ? 'kc_more' : 'kc_less', { v: times }))}</p>
     <div class="ringbar" role="img" aria-label="${esc(t('kc_bar', { n: me }))}"><i style="width:${me}%"></i></div>
     <p class="hint">${esc(t('kc_test', { w: o.win, l: o.lose }))}</p>`}

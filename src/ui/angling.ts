@@ -62,5 +62,5 @@ export function drawAngling(c: Ctx, s: AnglingShot, t: number, b: number): void 
 }
 export function anglingCard(c: WinCtx): string {
   const { s, esc } = c, x = s.angling!, going = x.got.length > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('angling')}<b>${esc(say('agl_t'))}</b><p>${esc(say('agl_in'))}</p><div class="aims"><button data-a="film" data-v="${ANGLING_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'agl_on' : 'agl_go'))}<small>${esc(say('agl_go_s', { a: ANGLING_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'angling', ms: null }))}">${esc(say('agl_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('angling', 'play:angling')}<b>${esc(say('agl_t'))}</b><p>${esc(say('agl_in'))}</p><div class="aims"><button data-a="film" data-v="${ANGLING_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'agl_on' : 'agl_go'))}<small>${esc(say('agl_go_s', { a: ANGLING_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'angling', ms: null }))}">${esc(say('agl_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

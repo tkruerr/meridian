@@ -57,5 +57,5 @@ function end(c: Ctx, s: CoinShot, t: number): void {
 }
 export function coinCard(c: WinCtx): string {
   const { s, esc } = c, x = s.coin!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('scales')}<b>${esc(t('cn_t'))}</b><p>${esc(t('cn_in'))}</p><div class="aims"><button data-a="film" data-v="${COIN_FILM}">${c.icon('Scale')}<span>${esc(t(x.round || x.log.length ? 'cn_on' : 'cn_go'))}<small>${esc(t('cn_go_s', { a: COIN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'coin', pick: -1 }))}">${esc(t('cn_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('scales', 'play:coin')}<b>${esc(t('cn_t'))}</b><p>${esc(t('cn_in'))}</p><div class="aims"><button data-a="film" data-v="${COIN_FILM}">${c.icon('Scale')}<span>${esc(t(x.round || x.log.length ? 'cn_on' : 'cn_go'))}<small>${esc(t('cn_go_s', { a: COIN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'coin', pick: -1 }))}">${esc(t('cn_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -46,5 +46,5 @@ export function drawDuel(c: Ctx, s: DuelShot, t: number, b: number): void {
 }
 export function duelCard(c: WinCtx): string {
   const { s, esc } = c, x = s.vote!.tv!, n = { name: s.vote!.foe.name, a: signed(DUEL_GAIN[DUEL_ROUNDS]) };
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tvstage')}<b>${esc(t('tvd_t'))}</b><p>${esc(t('tvd_in', n))}</p><div class="aims"><button data-a="film" data-v="${DUEL_FILM}">${c.icon('Megaphone')}<span>${esc(t(x.at ? 'tvd_on' : 'tvd_go'))}<small>${esc(t('tvd_go_s', n))}</small></span></button></div>${x.at ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'tvduel', pick: -1 }))}">${esc(t('tvd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(s.vote!.on) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('tvstage', 'play:tvduel')}<b>${esc(t('tvd_t'))}</b><p>${esc(t('tvd_in', n))}</p><div class="aims"><button data-a="film" data-v="${DUEL_FILM}">${c.icon('Megaphone')}<span>${esc(t(x.at ? 'tvd_on' : 'tvd_go'))}<small>${esc(t('tvd_go_s', n))}</small></span></button></div>${x.at ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'tvduel', pick: -1 }))}">${esc(t('tvd_no'))}</button>`}<small class="hint">${esc(t('mol_until', { date: c.fdate(s.vote!.on) }))}</small></div>`;
 }

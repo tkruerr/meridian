@@ -55,5 +55,5 @@ export function drawCanteen(c: Ctx, s: CanteenShot, t: number, b: number): void 
 }
 export function canteenCard(c: WinCtx): string {
   const { s, esc } = c, x = s.canteen!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('canteen')}<b>${esc(say('ktc_t'))}</b><p>${esc(say('ktc_in'))}</p><div class="aims"><button data-a="film" data-v="${CANTEEN_FILM}">${c.icon('Play')}<span>${esc(say('ktc_go'))}<small>${esc(say('ktc_go_s', { a: CANTEEN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'canteen', served: null, spilt: 0 }))}">${esc(say('ktc_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('canteen', 'play:canteen')}<b>${esc(say('ktc_t'))}</b><p>${esc(say('ktc_in'))}</p><div class="aims"><button data-a="film" data-v="${CANTEEN_FILM}">${c.icon('Play')}<span>${esc(say('ktc_go'))}<small>${esc(say('ktc_go_s', { a: CANTEEN_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'canteen', served: null, spilt: 0 }))}">${esc(say('ktc_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

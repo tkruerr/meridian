@@ -51,7 +51,7 @@ function askRow(c: WinCtx): string {
 /** Ein Land an der Strecke verlangt mehr. */
 export function roadCard(c: WinCtx): string {
   const { s, esc } = c, x = roadAsk(s);
-  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('road')}<b>${esc(t('rd_ask'))}</b><p>${esc(t('rd_ask_t', { c: c.name(x), date: c.fdate(s.road!.ask!.until) }))}</p><button class="link" data-a="pick" data-v="${x}">${flag(c, x)}${esc(c.name(x))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.road}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_road'))}</small></span></button></div>${askRow(c)}</div>`;
+  return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('road', 'road:ask', x)}<b>${esc(t('rd_ask'))}</b><p>${esc(t('rd_ask_t', { c: c.name(x), date: c.fdate(s.road!.ask!.until) }))}</p><button class="link" data-a="pick" data-v="${x}">${flag(c, x)}${esc(c.name(x))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.road}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_road'))}</small></span></button></div>${askRow(c)}</div>`;
 }
 export function roadSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'firms' }[] {
   const { s } = c, r = s.road;

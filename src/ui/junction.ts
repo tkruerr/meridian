@@ -74,5 +74,5 @@ export function drawJunction(c: Ctx, s: JunctionShot, t: number, b: number): voi
 }
 export function junctionCard(c: WinCtx): string {
   const { s, esc } = c, x = s.junction!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('train')}<b>${esc(say('wx_t'))}</b><p>${esc(say('wx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${JUNCTION_FILM}">${c.icon('TrainFront')}<span>${esc(say(x.round || x.miss ? 'wx_on' : 'wx_go'))}<small>${esc(say('wx_go_s', { a: JUNCTION_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'junction', at: 'no' }))}">${esc(say('wx_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('train', 'play:junction', x.foe)}<b>${esc(say('wx_t'))}</b><p>${esc(say('wx_in', { c: c.name(x.foe) }))}</p><div class="aims"><button data-a="film" data-v="${JUNCTION_FILM}">${c.icon('TrainFront')}<span>${esc(say(x.round || x.miss ? 'wx_on' : 'wx_go'))}<small>${esc(say('wx_go_s', { a: JUNCTION_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'junction', at: 'no' }))}">${esc(say('wx_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

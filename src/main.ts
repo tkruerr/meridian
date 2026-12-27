@@ -36,6 +36,7 @@ import { dryCard } from './ui/dry';
 import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
+import { cardPic, filmPic, playPic } from './ui/cardpic';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -181,7 +182,7 @@ import { DEMAND_FILM, demandCard, demandOpen, demandText } from './ui/faction';
 import { medalHtml } from './ui/medal';
 import { leagueName } from './ui/league';
 import { landTrend } from './ui/trend';
-import { headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
+import { drawFresh, headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
 import { takeOver, watchOnly } from './ui/watching';
@@ -200,7 +201,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, drillShot, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -712,7 +713,7 @@ async function boot() {
   let again: string | null = null;
   try { again = sessionStorage.getItem('meridian.challenge'); sessionStorage.removeItem('meridian.challenge'); } catch { /* kein Speicher */ }
   if (again && !resume) { if (again.startsWith('saga:')) beginSaga(again.slice(5)); else beginChallenge(again); render(); }
-  warmArt(Object.values(W_ART));
+  warmArt(Object.values(W_ART)); drawFresh((art, id, foe) => (s.player < 0 || (!CARD_SCENES && !id.startsWith('play:')) ? '' : id.startsWith('film:') ? filmPic(art, id, () => FILMS[+id.slice(5)](studio, false)) : id.startsWith('play:') ? playPic(art, `${id}-${s.countries[s.player].tag}-${foe}`, () => drillShot(s, id.slice(5), foe)) : cardPic(art, id, s.countries[s.player], s.countries[foe])));
   view.warm(s);
   let acc = 0, last = performance.now(), busyMs = 0;
   const onMap = (cell: number) => {
@@ -2554,6 +2555,10 @@ const MIN_RECRUIT_UI = 2000;
 /** Handy: Unter einer offenen Karte wäre das angetippte Land nicht zu sehen, also wartet die Karte als Zeile. */
 function foldForLand() { if (started && view.selectedCountry >= 0 && matchMedia('(max-width:640px)').matches) deck.postpone(); }
 
+/** true: auch Entscheidungen zeigen auf der Karte die Szene aus ihrem Film; false: die ursprünglichen Plakate, nur Abenteuer ihre Spielszene */
+const CARD_SCENES: boolean = false;
+/** Bild auf der Karte eines Angebots */
+const OFFER_PIC: Record<string, string> = { alliance: 'call:ally_yes', peace: 'ask:peace', vassal: 'dare:last', tribute: 'dare:last' };
 /** Offene Entscheidung des Reichs: zwei Knöpfe, die erste Wahl kann Gold kosten. */
 function dilemmaCard(): string {
   const d = s.dilemma!;
@@ -2561,7 +2566,7 @@ function dilemmaCard(): string {
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
-  return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
+  return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind, 'case:' + d.kind, d.other)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
     <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
 }
 
@@ -2595,23 +2600,23 @@ function openCards(): Card[] {
     const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
     const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind, OFFER_PIC[o.kind], o.from)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
   }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
   if (s.yieldAsk && atWar(s, s.player, s.yieldAsk.from)) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
-    return `<div class="offer envoy" role="dialog">${topicHtml('of_peace')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button>${s.cities ? `<button data-a="harvest" data-v="${q.from}" title="${esc(t('yieldLandTip'))}">${icon('Handshake')}${esc(t('yieldLand'))}</button>` : ''}<button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
+    return `<div class="offer envoy" role="dialog">${topicHtml('of_peace', 'call:yield_yes', q.from)}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('yieldText', { date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('Crown')}${esc(t('yieldYes'))}</button>${s.cities ? `<button data-a="harvest" data-v="${q.from}" title="${esc(t('yieldLandTip'))}">${icon('Handshake')}${esc(t('yieldLand'))}</button>` : ''}<button data-cmd="${btn(false)}">${esc(t('yieldNo'))}</button></div>`;
   }, t('cardYield', { c: name(s.yieldAsk.from) }));
   if (s.leagueAsk && leagueOf(s, s.leagueAsk.from)) add(true, 'leagueAsk', true, () => {
     const q = s.leagueAsk!, l = leagueOf(s, q.from)!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerLeague', yes }));
-    return `<div class="offer envoy" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('leagueAskText', { list: names(l.members), f: t('lf_' + l.focus), date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('lgJoin'))}</button><button data-cmd="${btn(false)}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy" role="dialog">${topicHtml('of_alliance', 'ask:friend', q.from)}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('leagueAskText', { list: names(l.members), f: t('lf_' + l.focus), date: fdate(q.until) }))}</p><button data-cmd="${btn(true)}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('lgJoin'))}</button><button data-cmd="${btn(false)}">${esc(t('reject'))}</button></div>`;
   }, t('cardLeague', { c: name(s.leagueAsk.from) }));
   if (s.woo) add(true, 'woo', true, () => {
     const q = s.woo!, btn = (answer: string) => esc(JSON.stringify({ t: 'answerWoo', answer })), old = s.side;
-    return `<div class="offer envoy" role="dialog">${topicHtml('woo')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('wooText', { foe: name(q.foe), gold: fmt(q.gold), date: fdate(q.until), rel: WOO_REL }))}${old && old.to !== q.from ? ' ' + esc(t('wooSwitch', { old: name(old.to), n: WOO_SWITCH })) : ''}</p><button data-cmd="${btn('yes')}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('wooYes'))}</button>${canHaggle(s) ? `<button data-cmd="${btn('more')}" title="${esc(t('wooMoreHint', { c: name(q.from), foe: name(q.foe) }))}">${esc(t('wooMore'))}</button>` : ''}<button data-cmd="${btn('no')}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy" role="dialog">${topicHtml('woo', 'talk:gift', q.from)}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('wooText', { foe: name(q.foe), gold: fmt(q.gold), date: fdate(q.until), rel: WOO_REL }))}${old && old.to !== q.from ? ' ' + esc(t('wooSwitch', { old: name(old.to), n: WOO_SWITCH })) : ''}</p><button data-cmd="${btn('yes')}" aria-pressed="true">${icon('HeartHandshake')}${esc(t('wooYes'))}</button>${canHaggle(s) ? `<button data-cmd="${btn('more')}" title="${esc(t('wooMoreHint', { c: name(q.from), foe: name(q.foe) }))}">${esc(t('wooMore'))}</button>` : ''}<button data-cmd="${btn('no')}">${esc(t('reject'))}</button></div>`;
   }, t('cardOffer', { c: name(s.woo.from) }));
   if (s.pleaAsk) add(true, 'pleaAsk', true, () => {
     const q = s.pleaAsk!, btn = (help: boolean) => esc(JSON.stringify({ t: 'answerPlea', help }));
-    return `<div class="offer envoy" role="dialog">${topicHtml('of_alliance')}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('askText', { foe: name(q.foe), date: fdate(q.until), yes: ASK_THANKS, no: ASK_REFUSED }))}</p><button class="war" data-cmd="${btn(true)}">${icon('Swords')}${esc(t('askYes'))}</button><button data-cmd="${btn(false)}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy" role="dialog">${topicHtml('of_alliance', 'call:help_yes', q.from)}<b class="from">${flagHtml(s.countries[q.from], 'huge')}${esc(name(q.from))}</b><p>${esc(t('askText', { foe: name(q.foe), date: fdate(q.until), yes: ASK_THANKS, no: ASK_REFUSED }))}</p><button class="war" data-cmd="${btn(true)}">${icon('Swords')}${esc(t('askYes'))}</button><button data-cmd="${btn(false)}">${esc(t('reject'))}</button></div>`;
   }, t('cardPlea', { c: name(s.pleaAsk.from) }));
   add(s.ultimata?.some((u) => u.to === s.player), 'ultimatum', true, () => ultimatumCard(winCtx()));
   add(s.showdown, 'showdown', true, () => showdownCard(winCtx()));

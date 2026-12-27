@@ -71,5 +71,5 @@ export function drawSeek(c: Ctx, s: SeekShot, t: number, b: number): void {
 }
 export function seekCard(c: WinCtx): string {
   const { s, esc } = c, x = s.seek!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('train')}<b>${esc(say('sdk_t'))}</b><p>${esc(say('sdk_in'))}</p><div class="aims"><button data-a="film" data-v="${SEEK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.asked.length ? 'sdk_on' : 'sdk_go'))}<small>${esc(say('sdk_go_s', { a: SEEK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'seek', at: -1 }))}">${esc(say('sdk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('train', 'play:seek')}<b>${esc(say('sdk_t'))}</b><p>${esc(say('sdk_in'))}</p><div class="aims"><button data-a="film" data-v="${SEEK_FILM}">${c.icon('Play')}<span>${esc(say(x.round || x.asked.length ? 'sdk_on' : 'sdk_go'))}<small>${esc(say('sdk_go_s', { a: SEEK_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'seek', at: -1 }))}">${esc(say('sdk_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

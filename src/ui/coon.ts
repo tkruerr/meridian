@@ -63,5 +63,5 @@ export function drawCoon(c: Ctx, s: CoonShot, t: number, b: number): void {
 }
 export function coonCard(c: WinCtx): string {
   const { s, esc } = c, x = s.coon!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('raccoon')}<b>${esc(t('coo_t'))}</b><p>${esc(t('coo_in'))}</p><div class="aims"><button data-a="film" data-v="${COON_FILM}">${c.icon('Eye')}<span>${esc(t(x.picks.length ? 'coo_on' : 'coo_go'))}<small>${esc(t('coo_go_s', { a: COON_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'coon', at: -1 }))}">${esc(t('coo_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('raccoon', 'play:coon')}<b>${esc(t('coo_t'))}</b><p>${esc(t('coo_in'))}</p><div class="aims"><button data-a="film" data-v="${COON_FILM}">${c.icon('Eye')}<span>${esc(t(x.picks.length ? 'coo_on' : 'coo_go'))}<small>${esc(t('coo_go_s', { a: COON_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'coon', at: -1 }))}">${esc(t('coo_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

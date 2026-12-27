@@ -77,5 +77,5 @@ export function drawMagic(c: Ctx, s: MagicShot, t: number, b: number, flat: bool
 }
 export function magicCard(c: WinCtx): string {
   const { s, esc } = c, x = s.magic!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('magic')}<b>${esc(say('mgc_t'))}</b><p>${esc(say('mgc_in'))}</p><div class="aims"><button data-a="film" data-v="${MAGIC_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'mgc_on' : 'mgc_go'))}<small>${esc(say('mgc_go_s', { a: MAGIC_STAB[3] }))}</small></span></button></div>${x.round ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'magic', pick: -1 }))}">${esc(say('mgc_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('magic', 'play:magic')}<b>${esc(say('mgc_t'))}</b><p>${esc(say('mgc_in'))}</p><div class="aims"><button data-a="film" data-v="${MAGIC_FILM}">${c.icon('Play')}<span>${esc(say(x.round ? 'mgc_on' : 'mgc_go'))}<small>${esc(say('mgc_go_s', { a: MAGIC_STAB[3] }))}</small></span></button></div>${x.round ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'magic', pick: -1 }))}">${esc(say('mgc_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

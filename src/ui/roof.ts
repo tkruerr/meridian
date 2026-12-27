@@ -53,5 +53,5 @@ export function drawRoof(c: Ctx, s: RoofShot, t: number, b: number): void {
 }
 export function roofCard(c: WinCtx): string {
   const { s, esc } = c, x = s.roof!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('roof')}<b>${esc(say('rfj_t'))}</b><p>${esc(say('rfj_in'))}</p><div class="aims"><button data-a="film" data-v="${ROOF_FILM}">${c.icon('Play')}<span>${esc(say('rfj_go'))}<small>${esc(say('rfj_go_s', { a: ROOF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'roof', trips: null }))}">${esc(say('rfj_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('roof', 'play:roof')}<b>${esc(say('rfj_t'))}</b><p>${esc(say('rfj_in'))}</p><div class="aims"><button data-a="film" data-v="${ROOF_FILM}">${c.icon('Play')}<span>${esc(say('rfj_go'))}<small>${esc(say('rfj_go_s', { a: ROOF_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'roof', trips: null }))}">${esc(say('rfj_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

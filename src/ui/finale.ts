@@ -10,7 +10,7 @@ import { flag, fxText, signed, type WinCtx } from './windows';
 export const FINALE_ICON: Record<FinalePath, string> = { war: 'Swords', pact: 'Handshake', gold: 'Coins' };
 const PIC: Record<FinalePath | 'open', string> = { open: 'summit1', war: 'of_ultimatum', pact: 'of_alliance', gold: 'cab_eco' };
 export const FINALE_SCENE: Record<FinalePath, SceneKind> = { war: 'parade', pact: 'dawn', gold: 'city' };
-const pic = (x: FinalePath | 'open'): string => topicHtml('order_' + x) || topicHtml(PIC[x]);
+const pic = (x: FinalePath | 'open'): string => topicHtml('order_' + x, 'finale:' + x) || topicHtml(PIC[x], 'finale:' + x);
 const pct = (v: number): string => (100 * v).toFixed(1);
 const flags = (c: WinCtx, ids: number[]): string => `<div class="plotters">${ids.map((m) => `<button class="link" data-a="pick" data-v="${m}">${flag(c, m)}${c.esc(c.name(m))}</button>`).join('')}</div>`;
 
@@ -31,7 +31,7 @@ export function finaleCard(c: WinCtx): string {
   };
   const sub = SUBS[path][act];
   const b = (a: 'pay' | 'refuse', i: number) => `<button data-cmd="${cmd(a)}" ${a === 'pay' && s.countries[s.player].treasury < cost ? 'disabled' : ''}>${c.icon(a === 'pay' ? (cost ? 'Coins' : 'Check') : 'Hand')}<span>${esc(t(key + a))}<small>${esc([sub[i], a === 'pay' && cost ? t('awCost', { v: fmt(cost) }) : ''].filter(Boolean).join(' · '))}</small></span></button>`;
-  return `<div class="offer dilemma waraim" role="dialog">${pic(path)}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}<button data-a="film" data-v="${DEAL_FILM.finale}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_finale'))}</small></span></button>${b('pay', 0)}${b('refuse', 1)}</div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('order_' + path, `finale:${path}${1 + (s.finale!.act ?? 0)}`, twistWho(s)[0])}<b>${esc(t(key + 'tw'))}</b><p>${esc(t(key + 'twt', v))}</p>${who.length ? flags(c, who.slice(0, 5)) : ''}<button data-a="film" data-v="${DEAL_FILM.finale}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_finale'))}</small></span></button>${b('pay', 0)}${b('refuse', 1)}</div>`;
 }
 const score = (path: FinalePath, v: number): string => (path === 'gold' ? pct(v) + percent() : String(v));
 /** Abschnitt im Fenster „Missionen“. */

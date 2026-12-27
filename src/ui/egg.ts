@@ -66,5 +66,5 @@ export function drawEgg(c: Ctx, s: EggShot, t: number, b: number): void {
 }
 export function eggCard(c: WinCtx): string {
   const { s, esc } = c, x = s.egg!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('easter')}<b>${esc(t('os_t'))}</b><p>${esc(t('os_in'))}</p><div class="aims"><button data-a="film" data-v="${EGG_FILM}">${c.icon('Play')}<span>${esc(t(x.tried.length ? 'os_on' : 'os_go'))}<small>${esc(t('os_go_s', { a: EGG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'egg', cell: -1 }))}">${esc(t('os_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('easter', 'play:egg')}<b>${esc(t('os_t'))}</b><p>${esc(t('os_in'))}</p><div class="aims"><button data-a="film" data-v="${EGG_FILM}">${c.icon('Play')}<span>${esc(t(x.tried.length ? 'os_on' : 'os_go'))}<small>${esc(t('os_go_s', { a: EGG_STAB[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'egg', cell: -1 }))}">${esc(t('os_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-karten-in-farbe",
+    "date": "2026-12-27",
+    "image": "fort",
+    "title": {
+      "de": "Abenteuer zeigen ihre Spielszene",
+      "en": "Adventures show their scene"
+    },
+    "text": {
+      "de": "Limonadenstand, Spieleabend, Tauchgang oder Leuchtturm: Über 60 Einladungen zeigen jetzt schon auf der Karte, was dich erwartet, mit deiner Flagge und der des Nachbarn.",
+      "en": "Lemonade stand, games night, dive or lighthouse: over 60 invitations now show right on the card what awaits you, with your flag and the neighbour's."
+    }
+  },
+  {
+    "id": "2026-12-27-grosse-wendungen",
+    "date": "2026-12-27",
+    "image": "moon",
+    "title": {
+      "de": "Vom Mond bis zur letzten Stunde",
+      "en": "From the moon to the final hour"
+    },
+    "text": {
+      "de": "57 neue Bilder für die großen Wendungen: die Mondlandung, die gefallene Hauptstadt, der Zug mit der alten Fahne, Winterkrieg und Weltkrisen. Jedes der sechs Enden der Kampagne wird jetzt mit zwei eigenen Bildern erzählt.",
+      "en": "57 new pictures for the great turning points: the moon landing, the fallen capital, the train with the old flag, winter war and world crises. Each of the campaign's six endings is now told with two pictures of its own."
+    }
+  },
+  {
     "id": "2026-12-27-weltnachrichten",
     "date": "2026-12-27",
     "image": "parade",
