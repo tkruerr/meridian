@@ -2113,7 +2113,8 @@ const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > v
 
 /** Am Handy den Blick auf die Weltkarte freimachen: Fenster zu, offene Karten auf „Wartet auf deine Antwort“. */
 function clearView() {
-  if (matchMedia('(max-width:640px)').matches) { win = ''; deck.postponeAll(openCards().map((c) => c.id)); }
+  if (innerWidth <= 1000) win = ''; // auf kleinen Schirmen verdeckt das Fenster die Karte
+  if (matchMedia('(max-width:640px)').matches) deck.postponeAll(openCards().map((c) => c.id));
 }
 function centerOn(cell: number) {
   const vp = view.viewport, near = coachZoom(cell);
@@ -2349,7 +2350,7 @@ function act(a: string, v: number) {
     case 'page': { render(); const b = ui.querySelector('.winbody'); if (b) b.scrollTop = 0; return; }
     case 'budget': win = 'state'; pageOf.state = 'laws'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
-    case 'goCell': centerOn(v); clearView(); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
+    case 'goCell': centerOn(v); clearView(); break;
     case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
     case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
@@ -2456,9 +2457,9 @@ function act(a: string, v: number) {
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
     case 'armyList': armyListOpen = !armyListOpen; break;
-    case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); } break; }
-    case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
-    case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
+    case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); clearView(); } break; }
+    case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); clearView(); } break; }
+    case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); clearView(); } break; }
     case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
     case 'clause': toggleClause(s, view.selectedCountry, v); break;
     case 'treatyFold': toggleTreaty(); requestAnimationFrame(() => document.querySelector('.side [data-a=treatyFold][aria-expanded=true]')?.scrollIntoView({ block: 'start' })); break; // gleich beim Vertrag, nicht darüber
