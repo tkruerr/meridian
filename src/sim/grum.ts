@@ -7,7 +7,7 @@ import { bump } from './counters';
 import { addRelation, linked } from './diplomacy';
 import { cellDistance, dxWrap, neighbor } from './grid';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { Army, GameState, GrumNeed } from './types';
@@ -116,7 +116,7 @@ export function grumStep(s: GameState): void {
   if (!here(s)) return;
   const g = (s.grum ??= { n: 0, next: s.day + GRUM_FIRST + Math.floor(odd(s, 1) * GRUM_SPREAD) });
   if (g.cell === undefined) {
-    if (s.day < g.next || !quiet(s)) return;
+    if (s.day < g.next || dire(s) || !quiet(s)) return;
     const c = bed(s); if (c < 0) { g.next = s.day + GRUM_AGAIN; return; }
     Object.assign(g, { cell: c, seen: [], mad: GRUM_MAD, want: GRUM_NEEDS[Math.floor(odd(s, 7) * 4)], hint: Math.floor(odd(s, 8) * GRUM_HINTS), step: s.day + 2 * GRUM_STEP, until: s.day + GRUM_DAYS, act: s.day, card: 'wake', open: s.day + 2 * GRUM_OPEN });
     g.to = goal(s, true); if (g.to < 0) g.to = goal(s, false);
@@ -135,7 +135,7 @@ export function grumStep(s: GameState): void {
     if (g.cell === to) { const o = s.owner[to]; g.seen!.push(g.to!); g.rest = s.day + GRUM_REST; delete g.lured; if (s.countries[o]) addStab(s, o, GRUM_SIT); say(s, 'sit', grumLand(s)); }
   }
   if (g.card) { if (s.day >= g.open!) next(s); }
-  else if (s.day >= g.act! && quiet(s)) { g.card = 'ask'; g.open = s.day + GRUM_OPEN; }
+  else if (s.day >= g.act! && quiet(s) && !dire(s)) { g.card = 'ask'; g.open = s.day + GRUM_OPEN; }
 }
 /** Was der Minister tun würde: Er hat das Bilderbuch über Berge gelesen und weiß meistens, was fehlt. */
 export function grumAdvice(s: GameState): GrumNeed | null { return grumOpen(s) && s.countries[s.player].treasury > 2 * grumCost(s) ? s.grum!.want! : null; }

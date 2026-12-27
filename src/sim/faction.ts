@@ -8,7 +8,7 @@ import { buildBlock, citiesOf } from './cities';
 import { counter } from './counters';
 import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
-import { grim, quiet } from './pace';
+import { grim, dire, quiet } from './pace';
 import type { BuildingId, FactionId, GameState } from './types';
 import { WONDERS } from './mods';
 import { wonderBlock } from './wonders';
@@ -156,7 +156,7 @@ export function factionStep(s: GameState): void {
     else if (s.day >= d.until) close(s, !d.yes ? 'refused' : d.id === 'nowar' || def.now(s, p) >= d.goal ? 'kept' : 'broken');
     return;
   }
-  if (s.day < x.next || !quiet(s)) return;
+  if (s.day < x.next || dire(s) || !quiet(s)) return;
   // Unzufriedene melden sich eher zu Wort
   // Was zuletzt schon dran war, kommt erst wieder, wenn nichts Neues passt
   const bad = grim(s); // steht der Feind im Land, geht es nur noch ums Überleben

@@ -11,6 +11,8 @@ import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
 import { MOLE_CLUES } from '../src/sim/mole';
+import { headline } from '../src/ui/extra';
+import { HIGH_ART } from '../src/ui/highart';
 import { HOUR_ART } from '../src/ui/hourart';
 import { TURN_ART } from '../src/ui/turnart';
 import { CLASH_ART } from '../src/ui/clashart';
@@ -368,7 +370,15 @@ it('Schlacht: für jeden Befehl gibt es ein Bild', () => {
 });
 
 it('Große Augenblicke: jedes Bild wird gezeigt, und jedes gezeigte gibt es', () => {
-  const all = { ...HOUR_ART, ...TURN_ART }, src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8'), lines = src.split('\n').filter((l) => l.includes('hour('));
+  const all = { ...HOUR_ART, ...TURN_ART, ...HIGH_ART }, src = fs.readFileSync('src/ui/films.ts', 'utf8') + fs.readFileSync('src/ui/turns.ts', 'utf8'), lines = src.split('\n').filter((l) => l.includes('hour('));
   expect(Object.keys(all).filter((k) => !lines.some((l) => l.includes(`'${k.slice(5)}'`)))).toEqual([]);
   expect([...src.matchAll(/hour\('([a-z]+)'/g)].map((m) => 'hour:' + m[1]).filter((k) => !all[k])).toEqual([]);
+});
+
+it('Extrablatt: jede Schlagzeile passt ganz auf zwei Zeilen', () => {
+  const wide = (s: string, px: number): number => s.length * px * 0.56;
+  for (const text of ['Am Abgrund', 'Der Plan ist durchschaut', 'Zu spät: Internationale Raumstation der Vereinten Nationen', 'Zeitalter der Entdeckungen']) {
+    const { px, rows } = headline(text, 420, wide);
+    expect(rows.length).toBeLessThan(3); expect(rows.join(' ')).toBe(text); for (const r of rows) expect(wide(r, px)).toBeLessThanOrEqual(420);
+  }
 });

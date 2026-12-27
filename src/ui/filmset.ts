@@ -81,6 +81,7 @@ import { drawIntern, type InternShot } from './intern';
 import { drawBluff, type BluffShot } from './bluff';
 import { drawHaggle, type HaggleShot } from './haggle';
 import { drawTrip, type TripShot } from './trip';
+import { drawExtra } from './extra';
 import { drawScent, plotSeat, sceneSpot, type ScentShot } from './scent';
 import { type CourtShot, drawCourt } from './court';
 import { drawSale, type SaleShot } from './sale';
@@ -297,6 +298,7 @@ export type Shot =
   | ({ k: 'lanes'; own: Land } & LaneShot)
   | ({ k: 'sneak' } & SneakShot)
   | { k: 'council'; yes: number; labels: readonly [string, string] }
+  | { k: 'extra'; name: string; head: string; of: Shot } // Extrablatt mit einer Kulisse als Foto (extra.ts)
   | { k: 'wall'; of: readonly Shot[] }; // je Antwort die fertige Kulisse als kleines Bild (sceneWall in films.ts)
 /** t: Sekunden seit dem Schnitt, b: seit dem letzten Text in derselben Kulisse. */
 export interface Take { t: number; b: number; talk: boolean; w: number; h: number; k: number; still: boolean }
@@ -435,6 +437,7 @@ export class FilmSet {
   private stage(c: Ctx, s: Shot, f: Take, t: number, res: number): void {
     switch (s.k) {
       case 'wall': this.wall(c, s.of, f, t, res); break;
+      case 'extra': drawExtra(c, s, t, f.still ? 4 : f.b, () => { const go = (): void => this.stage(c, s.of, { ...f, b: 4 + t }, t + 3, res); anew(c, s.of.k); if (OWN_STYLE.has(s.of.k)) plain(c, go); else go(); }); break;
       case 'globe': this.globe(c, s, t, res); break;
       case 'arrival': this.arrival(c, s, t, res); break;
       case 'table': this.table(c, s, t, res, f.talk); break;

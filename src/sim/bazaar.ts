@@ -5,7 +5,7 @@
 import { bump } from './counters';
 import { addRelation, linked } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { dire, quiet } from './pace';
 import { spyChance } from './spy';
 import { atWar, updateStats } from './state';
 import type { BazaarId, GameState } from './types';
@@ -115,7 +115,7 @@ export function bazaarStep(s: GameState): void {
   if (b.sneak && s.day >= b.sneak.until) sneakEnd(s);
   bidStep(s);
   if (!b.lot) {
-    if (s.day < b.next || !quiet(s) || capitalLost(s)) return;
+    if (s.day < b.next || dire(s) || !quiet(s) || capitalLost(s)) return;
     const left = BAZAAR_IDS.filter((id) => !b.arts?.some((a) => a.id === id) && id !== b.last); if (!left.length) { b.next = s.day + 1e6; return; }
     b.n++; const top = Math.max(12, Math.round(s.stats[p].income * BAZAAR_TOP)), id = left[Math.floor(odd(s, 2) * left.length)];
     b.last = id; b.lot = { id, from: s.day, top, who: buyers(s, top).map((c, i) => ({ c, max: Math.round((BAZAAR_LOW + odd(s, 40 + i) * (BAZAAR_HIGH - BAZAAR_LOW)) * 100) / 100 })) };

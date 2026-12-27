@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-krone-und-taube",
+    "date": "2026-12-27",
+    "image": "revolt",
+    "title": {
+      "de": "Eine Krone, ein Denkmal und eine Taube",
+      "en": "A crown, a statue and a pigeon"
+    },
+    "text": {
+      "de": "Auch Triumphe und Rückschläge deiner Regierung haben jetzt eigene Szenen: das Denkmal zu deinem Beinamen, der Militärrat, der seine Mützen einpackt, Verbündete auf dem Panzer und der Panzer, der durch deine Mauer bricht.",
+      "en": "The triumphs and setbacks of your rule now have scenes of their own too: the statue for your nickname, the junta packing up its caps, allies riding in on a tank, and the tank that breaks through your wall."
+    }
+  },
+  {
+    "id": "2026-12-27-extrablatt",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Extrablatt, Extrablatt!",
+      "en": "Extra, extra!"
+    },
+    "text": {
+      "de": "Große Nachrichten wirbeln jetzt als Zeitung ins Bild, mit passender Schlagzeile und Foto. Ob weltweite Dürre, verratener Plan oder ein Wunder, das jemand vor dir fertig hatte: Du liest es auf der Titelseite.",
+      "en": "Big news now spins into view as a newspaper, with a fitting headline and photo. Whether it is a worldwide drought, a betrayed plan or a wonder someone finished before you: you read it on the front page."
+    }
+  },
+  {
     "id": "2026-12-27-suppe-und-schere",
     "date": "2026-12-27",
     "image": "port",
@@ -2519,6 +2545,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-berghuette",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Eine Hütte, eine Fahne, ein letzter Zug",
+      "en": "One hut, one flag, one last move"
+    },
+    "text": {
+      "de": "Steht der Feind fast überall, ist noch nicht Schluss: Du kannst unter die Fittiche eines starken Landes schlüpfen, aus den Bergen weiterkämpfen oder einen teuren Frieden schließen. Zeitung, Zeppelin und Kinderfest warten in so schweren Tagen, bis es dir besser geht.",
+      "en": "When the enemy is almost everywhere, it is not over yet: you can slip under the wing of a strong country, fight on from the mountains or sign an expensive peace. In days this hard, newspaper, airship and children’s party wait until you are better."
     }
   },
   {

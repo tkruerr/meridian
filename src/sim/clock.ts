@@ -4,7 +4,7 @@
 // trifft vieles davon wieder ein, solange der Spieler es nicht ändert. Ohne Zufallsstrom.
 
 import { isDay } from './daily';
-import { asking, quiet } from './pace';
+import { asking, dire, quiet } from './pace';
 import { addStab } from './realm';
 import type { ClockGift, ClockNote, GameEvent, GameState } from './types';
 
@@ -76,7 +76,7 @@ export function clockStep(s: GameState): void {
   const c = s.clock;
   if (c.card && s.day >= c.until!) meetClock(s, c.card === 'meet' ? 'no' : 'ok');
   if (!c.built) {
-    if (c.card || s.day < c.next || (s.day < c.next + CLK_PATIENCE && !quiet(s))) return;
+    if (c.card || s.day < c.next || dire(s) || (s.day < c.next + CLK_PATIENCE && !quiet(s))) return;
     c.card = 'meet'; c.until = s.day + CLK_OPEN;
     asking(s);
     s.events.push({ type: 'clock', how: 'meet' });
