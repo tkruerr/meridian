@@ -43,5 +43,5 @@ export function restSituation(c: WinCtx): { cls: string; text: string; w: 'milit
   const war = enemiesOf(s, s.player).length > 0, last = Math.max(...list.map((a) => a.rest!));
   if (last > 0 || war) { const k = list.filter((a) => !resting(a)).length || list.length; return [{ cls: '', text: t(k === 1 ? 'rs_wake1' : 'rs_wake', { n: k, date: c.fdate(last > s.day ? last : s.day + WAKE_DAYS) }), w: 'military', pg: 'forces' }]; }
   const lure = restLure(s);
-  return [{ cls: lure >= 0 ? 'bad' : '', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + nowText(list, s.armies.filter((a) => a.owner === s.player).length), w: 'military', pg: 'forces' }];
+  return [{ cls: lure >= 0 ? 'bad' : 'idle', text: (lure >= 0 ? t('rs_lure', { c: c.name(lure) }) + ' ' : '') + nowText(list, s.armies.filter((a) => a.owner === s.player).length), w: 'military', pg: 'forces' }];
 }

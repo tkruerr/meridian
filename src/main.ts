@@ -93,7 +93,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { lineKey, pickLines, unhushed, tidyPast, foldPast } from './ui/lines';
+import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -2483,6 +2483,15 @@ function pruneSel() { for (const id of [...selected]) if (!s.armies.some((a) => 
 
 // ---------- Oberfläche ----------
 
+/** Haben zwei Länder eine gemeinsame Landgrenze? Nachbarn im Spiel sind auch Länder jenseits einer Meerenge. Für den Tag gemerkt. */
+let touchKey = '', touchIs = false, touchGame: GameState | null = null;
+function touches(a: number, b: number): boolean {
+  const key = `${s.day}:${a}:${b}`;
+  if (s === touchGame && key === touchKey) return touchIs;
+  const { W, owner, landCells } = s;
+  touchKey = key; touchGame = s;
+  return (touchIs = landCells.some((i) => { const x = i % W, row = i - x; return owner[i] === a && (owner[row + (x + 1) % W] === b || owner[row + (x + W - 1) % W] === b || owner[i + W] === b || owner[i - W] === b); }));
+}
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
@@ -3648,7 +3657,7 @@ function situationNow(): string {
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
     const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
-    if (target >= 0) items.unshift({ cls: 'good', text: t('sit_target', { c: name(target) }), c: target, k: 'target' });
+    if (target >= 0) items.unshift({ cls: 'good', text: t(touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target) }), c: target, k: 'target' });
     // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
     const shield = fit && target < 0 && !s.scheme && (s.schemeNext ?? 0) <= s.day && s.day >= 90 ? shielded(s) : null;
     if (shield) items.push({ cls: 'good', text: t('sit_shielded', { c: name(shield.c), h: name(shield.helpers[0]), v: fmt(shield.cost) }), c: shield.c, w: 'military', pg: 'plans', k: 'shielded' });
@@ -3709,7 +3718,7 @@ function situationNow(): string {
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(open, moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
+  const { list, rest } = pickLines(richFirst(open, k.treasury, st.income), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;

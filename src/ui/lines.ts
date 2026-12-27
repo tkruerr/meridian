@@ -1,12 +1,12 @@
 // Reihenfolge der Meldungen unter „Lage“: Wichtiges zuerst, und nie mehr als eine Handvoll auf einmal.
 
 export const LINES = 6, LINES_TIPS = 2, TIPS_MAX = 3; // so viele Zeilen zugeklappt; so viele Vorschläge bleiben auch bei vielen Warnungen sichtbar; mehr Vorschläge auf einmal erschlagen
-const RANK: Record<string, number> = { bad: 0, '': 1, good: 2 };
+const RANK: Record<string, number> = { bad: 0, '': 1, good: 2, idle: 3 }; // idle: gut zu wissen, aber nichts zu tun, deshalb ganz unten
 
 /** most: höchstens so viele Vorschläge. Im Krieg genügt einer, damit „Deine Kriege“ ohne Rollen zu sehen ist. rest: Zahl der verborgenen Zeilen, aufgeklappt die Zahl, die beim Zuklappen verschwindet. */
 export function pickLines<T extends { cls: string }>(items: readonly T[], all: boolean, most = TIPS_MAX): { list: T[]; rest: number } {
   const sorted = [...items].sort((a, b) => (RANK[a.cls] ?? 1) - (RANK[b.cls] ?? 1)); // stabil: innerhalb einer Art bleibt die Reihenfolge
-  const tips = sorted.filter((x) => x.cls === 'good'), other = sorted.length - tips.length;
+  const tips = sorted.filter((x) => x.cls === 'good'), other = sorted.filter((x) => x.cls !== 'good' && x.cls !== 'idle').length;
   const first = Math.min(other, LINES - Math.min(LINES_TIPS, most, tips.length)), keep = Math.min(most, LINES - first, tips.length), hidden = items.length - first - keep;
   const rest = hidden > 1 ? hidden : 0; // wegen einer einzigen Zeile lohnt kein Knopf
   return { list: all || !rest ? sorted : [...sorted.slice(0, first), ...tips.slice(0, keep)], rest };
@@ -38,4 +38,9 @@ export function foldPast<T extends Past>(list: readonly T[], days = 365): (T & {
     open.set(sig, x); out.push(x);
   }
   return out;
+}
+/** Liegt viel Gold herum, steht zuerst, wofür es sich lohnt (Wirtschaft ausbauen, forschen, bauen), dann erst die übrigen Vorschläge. */
+export function richFirst<T extends { k?: string; fix?: unknown }>(items: readonly T[], treasury: number, income: number): T[] {
+  const buys = (x: T): boolean => !!x.fix && (x.k === 'grow' || !!x.k?.startsWith('spend_'));
+  return treasury > 200 * Math.max(0.1, income) ? [...items.filter(buys), ...items.filter((x) => !buys(x))] : [...items];
 }
