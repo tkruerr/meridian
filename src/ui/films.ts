@@ -3,7 +3,7 @@
 
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
-  BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId, type ChanceId,
+  BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
@@ -801,10 +801,11 @@ const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot, after?: (cmd: Command) => Beat | null, wallOf?: (cmds: Command[]) => Shot): Film | null {
-  const box = new DOMParser().parseFromString(html, 'text/html'), art = box.querySelector<HTMLElement>('img.topic')?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
+  const box = new DOMParser().parseFromString(html, 'text/html'), img = box.querySelector<HTMLElement>('img.topic'), art = img?.dataset.art, title = box.querySelector('.offer b')?.textContent ?? '', text = box.querySelector('.offer p')?.textContent?.trim() ?? '';
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
   if ((!art && !pic) || !text || list.length < 2) return null;
-  const shot: Shot = pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice, art ?? title), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const drawn = img?.dataset.pic, side = o.s().countries.findIndex((c) => c.tag === img?.dataset.foe); // die Karte zeigt schon eine Zeichnung: dieselbe im Film
+  const shot: Shot = drawn ? { k: 'question', what: 'one', id: drawn, own: land(o.s(), o.s().player), foe: side >= 0 ? land(o.s(), side) : undefined } : pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice, art ?? title), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
   const wall = wallOf?.(list.filter((b) => !b.classList.contains('link')).map((b) => JSON.parse(b.dataset.cmd!) as Command)); // je Antwort ein Bild
   let then: UpshotShot | null = null; // was die Wahl im Land bewegt, als Bild
   return reel((function* (): Script {
@@ -822,11 +823,10 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
-const CHANCE_PIC: Record<ChanceId, [string, string]> = { land: ['farm', 'gold'], weak: ['headline', 'train'], brain: ['lab', 'homecoming'], arms: ['barracks', 'homecoming'], vassal: ['bridge', 'tank'], invite: ['', 'letters'], asylum: ['trek', 'jail'], flood: ['truck', 'trek'], sale: ['gold', 'memorial'], games: ['torch', 'medal'] };
 export function chanceEnd(o: Studio, cmd: Command): Beat | null {
   const c = o.s().chance; if (cmd.t !== 'chance' || cmd.opt === -1 || !c || (c.id === 'invite' && !cmd.opt)) return null; // zugesagt: Der Gipfel spielt selbst
   const w = cmd.opt ? 'b' : 'a', n = { c: o.name(c.on) };
-  return { shot: { k: 'topic', kind: CHANCE_PIC[c.id][cmd.opt] }, chap: t('fl_place', { c: n.c, date: o.date() }), who: guest(o, c.on), talk: true, title: t(`ev_ch_${c.id}_${w}`, n), text: t(`ch_f_${c.id}_${w}`, n), sound: c.id === 'weak' && w === 'a' ? 'alarm' : 'cheer' };
+  return { shot: { k: 'question', what: 'one', id: `chance:${c.id}_${cmd.opt}`, own: land(o.s(), o.s().player), foe: land(o.s(), c.on) }, chap: t('fl_place', { c: n.c, date: o.date() }), who: guest(o, c.on), talk: true, title: t(`ev_ch_${c.id}_${w}`, n), text: t(`ch_f_${c.id}_${w}`, n), sound: c.id === 'weak' && w === 'a' ? 'alarm' : 'cheer' };
 }
 /** Was das Land aus dem Krieg macht, spielt als eigene Szene. Auch vor der Antwort gerufen. */
 export function afterEnd(o: Studio, cmd: Command): Beat | null {
