@@ -57,9 +57,10 @@ function breather(): () => Promise<void> | void {
   };
 }
 
-export async function encodeSave(s: GameState, name: string): Promise<{ header: SaveHeader; bytes: Uint8Array }> {
+/** `hurry`: Jemand wartet auf das Ergebnis. Dann ohne Atempausen, denn jede kostet ein ganzes Bild und auf langsamen Geräten zusammen Sekunden. */
+export async function encodeSave(s: GameState, name: string, hurry = false): Promise<{ header: SaveHeader; bytes: Uint8Array }> {
   // Alles Zustandsabhängige synchron erfassen, bevor gewartet wird: das Spiel läuft beim Autosave weiter.
-  const rest = breather(), packing = saveGameParts(s, rest), saveVersion = s.version;
+  const rest = hurry ? () => {} : breather(), packing = saveGameParts(s, rest), saveVersion = s.version;
   const meta = {
     gameDate: dateOf(s),
     scenarioId: s.scenarioId,

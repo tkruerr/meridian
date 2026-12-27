@@ -1692,7 +1692,7 @@ async function applyUpdate() {
   updating = true;
   render();
   if (started && !gameOver) {
-    try { await autosave(store, s, undefined, settle); } catch (e) {
+    try { await autosave(store, s, undefined, settle, true); } catch (e) {
       updating = false; savesOpen = true; saveMsg = `${t('updateSaveFailed')} ${writeError(e)}`; render(); return;
     }
   }
@@ -1708,7 +1708,7 @@ async function goTitle(pick = false): Promise<void> {
   if (started && !gameOver) {
     if (speed) setSpeed(0);
     for (let i = 0; saving && i < 100; i++) await new Promise((ok) => setTimeout(ok, 50)); // eine laufende Sicherung erst zu Ende bringen
-    try { await autosave(store, s, undefined, settle); } catch (e) {
+    try { await autosave(store, s, undefined, settle, true); } catch (e) {
       leaving = soundOpen = false; savesOpen = true; saveMsg = `${t('menuSaveFailed')} ${writeError(e)}`; renderSound(); render(); return;
     }
   }
@@ -2672,7 +2672,7 @@ function savesPanel(): string {
     <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
     ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
-    <p class="hint">${esc(t('backupHint'))}</p>
+    <p class="hint">${esc(t('backupHint') + (touchUI() ? '' : ' ' + t('backupDrop')))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
 }
 
