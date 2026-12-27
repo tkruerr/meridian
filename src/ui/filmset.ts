@@ -67,6 +67,9 @@ import { drawPasses, type PassesShot } from './passes';
 import { drawAngling, type AnglingShot } from './angling';
 import { drawTug, type TugShot } from './tug';
 import { drawRace, type RaceShot } from './worldrace';
+import { drawHaggle, type HaggleShot } from './haggle';
+import { drawTrip, type TripShot } from './trip';
+import { drawScent, type ScentShot } from './scent';
 import { type CourtShot, drawCourt } from './court';
 import { drawSale, type SaleShot } from './sale';
 import { drawParcel, type ParcelShot } from './parcel';
@@ -205,6 +208,9 @@ export type Shot =
   | ({ k: 'angling' } & AnglingShot)
   | ({ k: 'tug' } & TugShot)
   | ({ k: 'race' } & RaceShot)
+  | ({ k: 'haggle' } & HaggleShot)
+  | ({ k: 'trip' } & TripShot)
+  | ({ k: 'scent' } & ScentShot)
   | ({ k: 'court' } & CourtShot)
   | ({ k: 'sale' } & SaleShot)
   | ({ k: 'parcel' } & ParcelShot)
@@ -461,6 +467,9 @@ export class FilmSet {
       case 'parcel': drawParcel(c, s, t, f.still && s.what !== 'aim' && s.what !== 'fall' ? 4 : f.b); break;
       case 'sale': drawSale(c, s, t, f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'court': drawCourt(c, s, t, f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'scent': drawScent(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'trip': drawTrip(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
+      case 'haggle': drawHaggle(c, s, t, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'race': drawRace(c, s, t, f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'tug': drawTug(c, s, t, f.still && s.what !== 'aim' ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7) }); break;
       case 'angling': drawAngling(c, s, t, f.still && s.what !== 'aim' ? 0.9 : f.b); break;

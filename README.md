@@ -320,6 +320,12 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Im Gerichtssaal:** Der Streitfall des Weltrichters lässt sich als Szene erleben (`courtFilm` in `src/ui/films.ts`, Bild in `src/ui/court.ts`). Die Regeln bleiben die der Karte (`src/sim/judge.ts`). Neu ist, dass man den Zeugen in die Augen sieht: Wessen Aussage nicht stimmt, der schielt kurz zur Seite und schwitzt.
 
+**Mimis Spur:** Die Jagd auf Mimi Mitternacht lässt sich als Szene spielen (`scentFilm` in `src/ui/films.ts`, Bild in `src/ui/scent.ts`). Jede Stadt ist eine Postkarte, die Klima, Küste und Himmelsrichtung zeigt, passend zu den Hinweisen aus `src/sim/thief.ts`.
+
+**Trudes Weltreise:** In 80 Tagen um die Welt lässt sich als Szene spielen (`tripFilm` in `src/ui/films.ts`, Bild in `src/ui/trip.ts`). Die Ziele hängen als Postkarten an der Wand, mit Verkehrsmittel, Andenken und Stempelheft. Die Regeln bleiben in `src/sim/voyage.ts`.
+
+**Feilschen mit Lotte:** Der Landkauf bei der Maklerin lässt sich als Szene spielen (`haggleFilm` in `src/ui/films.ts`, Bild in `src/ui/haggle.ts`). Das Gesicht des Verkäufers zeigt, wie nah das Gebot an seiner Schmerzgrenze liegt, die Kekse zeigen seine Geduld. Die Regeln bleiben in `src/sim/broker.ts`.
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.

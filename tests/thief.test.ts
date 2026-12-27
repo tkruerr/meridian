@@ -69,3 +69,11 @@ it('Ohne Antwort wird die Spur kalt, Minister kommen ans Ende, und der Stand lä
   expect(x.s.thief!.gone).toBe(true);
   for (const tag of ['DEU', 'IND', 'CAN']) { const y = start(tag); run(y, 700); for (let i = 0; i < 40 && y.s.thief!.n === 0; i++) { const [a, at] = thiefAdvice(y.s); expect(act(y, a, at)).toBe(true); if (y.s.thief!.n === 0) run(y, 9); } expect(y.s.thief!.n).toBe(1); }
 });
+
+it('Die Postkarten passen zu den Hinweisen', async () => {
+  const { thiefView } = await import('../src/sim'); const x = start(); x.s.countries[x.p].treasury = 1e5; run(x, TH_FIRST + 80); let seen = 0;
+  for (let hop = 0; hop < 3 && x.s.thief?.card; hop++) { if (x.s.thief.card === 'offer') act(x, 'hunt'); const v = x.s.thief!; if (v.card !== 'trail') break;
+    for (const c of v.opts!) { const p = thiefView(x.s, c), ok = (k: 'warm' | 'cold' | 'sea' | 'north' | 'east') => clueFits(x.s, { k }, c); if (ok('warm') !== null) expect(p.climate === 'warm').toBe(ok('warm')); if (ok('cold') !== null) expect(p.climate === 'cold').toBe(ok('cold')); expect(p.sea).toBe(ok('sea')); if (ok('north') !== null) expect(Math.sin(p.dir) > 0).toBe(ok('north')); if (ok('east') !== null) expect(Math.cos(p.dir) > 0).toBe(ok('east')); seen++; }
+    act(x, 'go', right(x)); run(x, 30); }
+  expect(seen).toBeGreaterThan(3);
+});

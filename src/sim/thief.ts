@@ -42,6 +42,12 @@ export function clueFits(s: GameState, x: ThiefClue, city: number): boolean | nu
   if (x.k === 'many' || x.k === 'few') { const p = s.stats[o].pop / (x.v! * 1e6); return p > 0.85 && p < 1.15 ? null : (p > 1) === (x.k === 'many'); }
   return city === x.v; // letter: Anfangsbuchstabe, bei allen vieren verschieden
 }
+export const thiefView = (s: GameState, city: number) => cityView(s, city, s.thief!.at!);
+/** Was eine Postkarte aus dieser Stadt zeigt: Klima, Küste und die Richtung von from aus (Osten 0, Norden π/2) */
+export function cityView(s: GameState, city: number, from: number): { climate: 'warm' | 'mild' | 'cold'; sea: boolean; dir: number } {
+  const [lat, lon] = spot(s, city), at = spot(s, from), v = Math.abs(lat);
+  return { climate: v < 24 ? 'warm' : v > 50 ? 'cold' : 'mild', sea: harborCell(s, city) >= 0, dir: Math.atan2(lat - at[0], (((lon - at[1]) % 360) + 540) % 360 - 180) };
+}
 /** Welche Städte nach allen Hinweisen noch übrig sind */
 export const thiefFits = (s: GameState): number[] => s.thief!.opts!.filter((c) => s.thief!.clues!.every((x) => clueFits(s, x, c)));
 function newClue(s: GameState): ThiefClue | null {
