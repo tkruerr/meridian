@@ -2187,7 +2187,7 @@ export const marblesFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     const round = x.got.length, was = marblesSum(x.got), chap = t('mrb_pts', { n: round + 1, m: MARBLES_N }); let hole = -1;
     yield { shot: shot('ask', { round }), chap, grip: true, text: t('mrb_ask' + round), meter: meter(was), hint: round ? undefined : { face: castHtml('emil'), text: t('mrb_tip') }, picks: Array.from({ length: MARBLES_COLS }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', spot: holeSpot(i), label: String(i + 1), go: () => { hole = i; } })) };
     if (hole < 0 || !on()) return; o.run({ t: 'marbles', hole }); const hit = hole === marbleBoard(x.seed, round).best, secs = marbleTime(MARBLES_ROWS[round]), roll = shot('roll', { round, hole });
-    yield { shot: roll, chap, grip: true, text: t('mrb_roll'), meter: meter(was), sound: 'move', ms: secs * 1000, hold: true };
+    yield { shot: roll, chap, grip: true, text: t(oneOf('mrb_roll', 3, round)), meter: meter(was), sound: 'move', ms: secs * 1000, hold: true };
     yield { shot: shot('roll', { round, hole, home: true }), chap, grip: true, text: t(hit ? 'mrb_yes' + round : 'mrb_miss'), meter: meter(marblesSum(x.got), hit ? 1 : 0), sound: hit ? 'cheer' : 'boo', ms: hit ? 2200 : 3600 };
   }
   const n = x.done; if (!n) return;
@@ -2316,9 +2316,9 @@ export const ropeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   while (from < all - 0.01 && falls < ROPE_NETS && stuck < 12) { // jeder Tipp und jede Böe ist eine neue Einstellung mit der Neigung von eben
     const i = Math.min(ROPE_GUSTS - 1, Math.floor(from / ROPE_GUST + 1e-6)), wind = ropeWind(x.seed, i), rest = Math.min(all, (i + 1) * ROPE_GUST) - from, need = ropeFall(lean, wind, rest); let d = 0; clock.v = 0;
     const push = (e: number, icon: string): Pick => ({ icon, cls: 'third turn', key: icon, label: t(e < 0 ? 'rop_left' : 'rop_right'), spot: [e < 0 ? 200 : 500, 60, 300, 320], go: () => { d = e; } });
-    yield { shot: { k: 'rope', what: 'walk', from, lean, wind, falls, clock }, chap, grip: true, hold: true, text: t('rop_walk'), sound, meter: { label: t('rop_way'), v: (100 * from) / all, text: t(falls ? 'rop_nets' : 'rop_dry', { n: falls }) }, ms: Math.max(30, 1000 * need), picks: [push(-1, 'ArrowLeft'), push(1, 'ArrowRight')] };
+    yield { shot: { k: 'rope', what: 'walk', from, lean, wind, falls, clock }, chap, grip: true, hold: true, text: t(oneOf('rop_walk', 3, i / 3)), sound, meter: { label: t('rop_way'), v: (100 * from) / all, text: t(falls ? 'rop_nets' : 'rop_dry', { n: falls }) }, ms: Math.max(30, 1000 * need), picks: [push(-1, 'ArrowLeft'), push(1, 'ArrowRight')] };
     if (!on()) return; const dt = d ? Math.min(clock.v, need) : need; sound = undefined; stuck = d && dt < 0.01 ? stuck + 1 : 0; from += dt; lean = ropeAt(lean, wind, dt); if (d) { lean = { a: lean.a, v: lean.v + d * ROPE_KICK }; continue; } if (need >= rest) { sound = 'move'; continue; }
-    falls++; yield { shot: { k: 'rope', what: 'walk', from, lean, wind, fall: Math.sign(lean.a) || 1, falls }, chap, grip: true, hold: true, text: t(falls < ROPE_NETS ? 'rop_boing' : 'rop_enough'), sound: 'deny', ms: 2300 }; lean = { a: 0, v: 0 };
+    falls++; yield { shot: { k: 'rope', what: 'walk', from, lean, wind, fall: Math.sign(lean.a) || 1, falls }, chap, grip: true, hold: true, text: t(falls < ROPE_NETS ? oneOf('rop_boing', 2, falls - 1) : 'rop_enough'), sound: 'deny', ms: 2300 }; lean = { a: 0, v: 0 };
   }
   if (!on()) return; o.run({ t: 'rope', falls }); const n = x.done; if (!n) return;
   yield { shot: { k: 'rope', what: 'end', n }, chap: place, title: t('rop_e' + n), text: t(`rop_e${n}_s`, { a: ROPE_STAB[n], n: falls }), sound: n > 1 ? 'triumph' : 'cheer' };
