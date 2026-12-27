@@ -1729,6 +1729,19 @@
     }
   },
   {
+    "id": "2026-12-27-fini",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Fini will deinen Job",
+      "en": "Fini wants your job"
+    },
+    "text": {
+      "de": "Fini ist fünfzehn, macht ein Praktikum im Palast und will Präsidentin werden. Bringst du ihr Mut, Köpfchen oder Herz bei? Schick sie auf eigene Aufträge, vom Kuchendieb im Hafen bis zur Puddingmaschine im Labor. Am Ende bekommt sie einen echten Posten und hilft deinem Land für immer.",
+      "en": "Fini is fifteen, does an internship at the palace and wants to be president. Will you teach her courage, brains or heart? Send her on tasks of her own, from the cake thief in the harbour to the pudding machine in the lab. In the end she gets a real job and helps your country forever."
+    }
+  },
+  {
     "id": "2026-12-27-weltreise",
     "date": "2026-12-27",
     "image": "air",

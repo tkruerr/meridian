@@ -4,7 +4,7 @@ import { FRIEND, LIGHT_STAB, SAGA_CHAPTERS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SE
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
-import { castHtml, type CastId } from './cast';
+import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
 import { effectText, type WinCtx } from './windows';
 
@@ -50,6 +50,7 @@ export function sagaStart(c: SagaPick): string {
 }
 
 // ---------- Szene ----------
+type CastId = Exclude<AnyCast, 'fini' | 'trude'>; // Fini und Trude spielen in der Kampagne nicht mit
 function speaker(x: Saga): Exclude<CastId, 'unknown'> {
   const who = sagaScene(x.at)!.who;
   return who === 'mole' ? x.mole : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;

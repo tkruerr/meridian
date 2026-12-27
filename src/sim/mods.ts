@@ -12,6 +12,7 @@ import { proxyFx } from './proxy';
 import { feudFx } from './feud';
 import { mandateFx } from './election';
 import { firmFx } from './firm';
+import { finiFx } from './fini';
 import { spaceFx } from './space';
 import { polarFx } from './polar';
 import { oathFx } from './legend';
@@ -138,6 +139,7 @@ export function refreshMods(s: GameState): void {
   if (s.mandate && s.countries[s.player]?.alive) for (const fx of mandateFx(s)) add(list[s.player], fx);
   if (s.firms?.length && s.countries[s.player]?.alive) for (const fx of firmFx(s)) add(list[s.player], fx);
   if (s.space?.won.length && s.countries[s.player]?.alive) for (const fx of spaceFx(s)) add(list[s.player], fx);
+  if (s.fini?.job && s.countries[s.player]?.alive) add(list[s.player], finiFx(s));
   if (s.polar?.pick && s.countries[s.player]?.alive) add(list[s.player], polarFx(s));
   if (s.legend?.oath && s.countries[s.player]?.alive) add(list[s.player], oathFx(s));
   if (s.cipherFx && s.countries[s.player]?.alive) add(list[s.player], cipherFx(s));

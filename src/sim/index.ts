@@ -152,6 +152,7 @@ export * from './warbond';
 export * from './liege';
 export * from './ladder';
 export * from './worldgames';
+export * from './fini';
 export * from './voyage';
 export * from './luck';
 export * from './cabal';

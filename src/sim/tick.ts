@@ -25,6 +25,7 @@ import { warbondStep } from './warbond';
 import { liegeStep } from './liege';
 import { ladderStep } from './ladder';
 import { worldgamesStep } from './worldgames';
+import { finiStep } from './fini';
 import { voyageStep } from './voyage';
 import { cabalStep } from './cabal';
 import { heartsStep } from './hearts';
@@ -253,7 +254,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); voyageStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;
