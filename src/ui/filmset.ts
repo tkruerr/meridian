@@ -52,6 +52,7 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawMagic, type MagicShot } from './magic';
 import { drawCapsule, type CapsuleShot } from './capsule';
 import { drawDive, type DiveShot } from './dive';
 import { drawMovie, type MovieShot } from './movie';
@@ -166,6 +167,7 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'magic' } & MagicShot)
   | ({ k: 'capsule' } & CapsuleShot)
   | ({ k: 'dive' } & DiveShot)
   | ({ k: 'movie' } & MovieShot)
@@ -404,6 +406,7 @@ export class FilmSet {
       case 'movie': drawMovie(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'dive': drawDive(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'capsule': drawCapsule(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
+      case 'magic': drawMagic(c, s, t, f.still && s.what !== 'shuffle' ? 4 : f.b, f.still); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
