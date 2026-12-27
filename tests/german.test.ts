@@ -34,6 +34,11 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['Eine Armee ergibt sich Niederlande (5 Mann)', 'Eine Armee ergibt sich den Niederlanden (5 Mann)'],
     ['Unsere Rakete trifft Iran: 5 Tote. Schweden beliefert USA', 'Unsere Rakete trifft den Iran: 5 Tote. Schweden beliefert die USA'],
     ['USA rüstet jetzt gegen dich und wartet', 'Die USA rüsten jetzt gegen dich und warten'],
+    ['Algerien und Schweiz schließen ein Bündnis', 'Algerien und die Schweiz schließen ein Bündnis'],
+    ['USA und Iran schließen ein Bündnis', 'Die USA und der Iran schließen ein Bündnis'],
+    ['<b>Schweiz</b> und <b>Niederlande</b> führen Krieg', '<b>Die Schweiz</b> und die <b>Niederlande</b> führen Krieg'],
+    ['Bündnis zwischen Polen und Niederlande aufgelöst', 'Bündnis zwischen Polen und den Niederlanden aufgelöst'],
+    ['Frieden zwischen Iran und USA', 'Frieden zwischen dem Iran und den USA'],
     ['Schweiz', 'Schweiz'], ['Krieg gegen Polen', 'Krieg gegen Polen'],
   ]) expect(withArticles(a)).toBe(b);
 });

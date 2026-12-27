@@ -22,6 +22,13 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  golf(c) {
+    box(c, '#a4e47c', 0, 0, W, H); for (let i = 0; i < 5; i++) box(c, '#b4ee8c', i * 28, 0, 14, H, 0); for (let i = 0; i < 9; i++) { oval(c, '#5aa858', i * 17, 9, 12, 10); oval(c, '#7ccc70', i * 17 - 2, 6, 8, 6); }
+    c.fillStyle = '#b07a4c'; c.beginPath(); c.moveTo(20, 26); c.lineTo(112, 26); c.lineTo(134, 86); c.lineTo(-2, 86); c.fill(); c.fillStyle = '#7ce4b4'; c.beginPath(); c.moveTo(24, 30); c.lineTo(108, 30); c.lineTo(126, 86); c.lineTo(6, 86); c.fill();
+    oval(c, '#3f94c4', 38, 50, 17, 8); oval(c, '#6cc0e4', 38, 51, 14, 6); oval(c, '#ffe08a', 37, 47, 5, 3); oval(c, '#ffe08a', 41, 43, 2.8, 2.8); oval(c, '#f08a3a', 44, 43.5, 2, 1);
+    for (let i = 0; i < 6; i++) oval(c, '#fff4b8', 52 + i * 7, 71 - i * 4.6, 1.5, 1.5); oval(c, '#12202a', 96, 46, 8, 3.6); line(c, '#f4f0e4', 1.8, 96, 46, 96, 12); c.fillStyle = '#e8503c'; c.beginPath(); c.moveTo(96, 12); c.lineTo(115, 18); c.lineTo(96, 25); c.fill();
+    oval(c, 'rgba(10,50,40,.4)', 45, 77, 6, 3); oval(c, '#ffffff', 44, 73, 5.6, 5.6); line(c, '#3a3a4a', 3.4, 30, 78, 17, 34); line(c, '#e4e8f0', 2, 30, 78, 17, 34); line(c, '#c4523c', 3.4, 20.5, 46, 17, 34); box(c, '#3a3a4a', 26, 71, 9, 11, 2); box(c, '#d8dce8', 27, 72, 6, 8, 1.4);
+  },
   rope(c) {
     box(c, '#58508a', 0, 0, W, H); glow(c, '#ffb878', 66, 62, 66, 0.9); oval(c, '#ffdf9c', 66, 62, 9, 9); for (let i = 0; i < 10; i++) { const h = 9 + ((i * 7) % 13); box(c, i % 2 ? '#3c3862' : '#443f6c', i * 14 - 3, 86 - h, 13, 40, 0); if (i % 3) box(c, '#ffce82', i * 14 + 1, 89 - h, 3, 4, 0.6); }
     for (const x of [10, 122]) { box(c, '#4c4470', x - 12, 30, 24, 70, 1); box(c, '#5e5484', x - 12, 30, 7, 70, 1); box(c, '#3a3458', x - 14, 27, 28, 4, 1); c.fillStyle = '#a85c58'; c.beginPath(); c.moveTo(x - 13, 28); c.lineTo(x, 7); c.lineTo(x + 13, 28); c.fill(); oval(c, '#f4e8c8', x, 40, 5.6, 5.6); line(c, '#3a3458', 1, x, 40, x, 36); line(c, '#3a3458', 1, x, 40, x + 2.8, 41); }
