@@ -1257,11 +1257,11 @@ export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   while (on()) {
     let at = -1; const now = held, stuck = x.n >= x.par + SHRED_SPARE[1] + 1; // wer hängt, bekommt Hilfe
     const goal = x.n >= x.par ? x.order.findIndex((v, i) => v !== i) : -1, pair = [goal, x.order.indexOf(goal)], rat = goal >= 0 && (now < 0 || pair.includes(now)) ? t('tp_two', { a: t('shr_f', { n: (now < 0 ? goal : now) + 1 }), b: t('shr_f', { n: pair[now === pair[1] ? 0 : 1] + 1 }) }) : '';
-    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? 'shr_held1' : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
+    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? inTurn('shr_held1', 4, x.n) : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; was = undefined;
     if (at === SHRED_N) { was = [...x.order]; for (let i = 0; i < SHRED_N && on(); i++) if (x.order[i] !== i) o.run({ t: 'shred', a: i, b: x.order.indexOf(i) }); break; }
-    if (now < 0) held = at; else if (now === at) held = -1; else { const old = fits(); was = [...x.order]; o.run({ t: 'shred', a: now, b: at }); held = -1; say = t(fits() > old + 1 ? 'shr_two' : fits() > old ? 'shr_yes' : fits() < old ? 'shr_bad' : 'shr_hm'); }
+    if (now < 0) held = at; else if (now === at) held = -1; else { const old = fits(); was = [...x.order]; o.run({ t: 'shred', a: now, b: at }); held = -1; say = t(fits() > old + 1 ? 'shr_two' : inTurn(fits() > old ? 'shr_yes' : fits() < old ? 'shr_bad' : 'shr_hm', 4, x.n)); }
   }
   if (x.order.some((v, i) => v !== i)) return;
   const k = shredStars(x), n = { x: t('shr_p' + x.plan), a: SHRED_JUMP[k] * 100, n: x.n, p: x.par };
@@ -3281,7 +3281,7 @@ export const coinFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
         const coins = full ? [] : all(round).filter((i) => !l.includes(i) && !r.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t('cn_coin', { n: i + 1 }), go: () => { act = 'c'; (even ? l : r).push(i); } }));
         const back: Pick[] = some ? [{ icon: 'X', cls: 'quiet', label: t('cn_back'), go: () => { act = 'b'; undone = true; l.length = r.length = 0; } }] : [];
         const last: Pick[] = some && even ? [{ icon: 'Scale', label: t('cn_weigh'), sub: t(left > 1 ? 'cn_weighs' : 'cn_weigh1', { n: left }), go: () => { act = 'w'; weigh = true; } }] : [];
-        yield { shot: shot({ l: [...l], r: [...r] }), chap: bag, text: t(!some ? (x.log.length ? 'cn_more' : 'cn_bag' + round) : even ? 'cn_even' : 'cn_odd'), hint: first ? { face: castHtml('otto'), text: t('cn_tip') } : undefined, picks: full && even ? [...last, ...(n > 3 && !undone ? back : [])] : last.length ? [...coins, ...back, ...last] : [...coins.slice(0, -1), ...(coins.length > 1 || !undone ? back : []), ...coins.slice(-1)] };
+        yield { shot: shot({ l: [...l], r: [...r] }), chap: bag, text: t(!some ? (x.log.length ? 'cn_more' : 'cn_bag' + round) : inTurn(even ? 'cn_even' : 'cn_odd', 3, `${round}|${x.log.length}|${l.length}|${r.length}`)), hint: first ? { face: castHtml('otto'), text: t('cn_tip') } : undefined, picks: full && even ? [...last, ...(n > 3 && !undone ? back : [])] : last.length ? [...coins, ...back, ...last] : [...coins.slice(0, -1), ...(coins.length > 1 || !undone ? back : []), ...coins.slice(-1)] };
         if (!act || !on()) return;
       }
       first = false; const known = ok(); o.run({ t: 'coin', l, r }); const tilt = x.log.at(-1)?.tilt ?? 0;
