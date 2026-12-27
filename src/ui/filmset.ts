@@ -52,6 +52,7 @@ import { drawCargo, type CargoShot } from './cargo';
 import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
+import { drawSuitcase, type SuitcaseShot } from './suitcase';
 import { drawMarbles, type MarblesShot } from './marbles';
 import { drawAtlas, type AtlasShot } from './atlas';
 import { drawPasses, type PassesShot } from './passes';
@@ -178,6 +179,7 @@ export type Shot =
   | ({ k: 'cave' } & CaveShot)
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
+  | ({ k: 'suitcase' } & SuitcaseShot)
   | ({ k: 'marbles' } & MarblesShot)
   | ({ k: 'atlas' } & AtlasShot)
   | ({ k: 'passes' } & PassesShot)
@@ -440,6 +442,7 @@ export class FilmSet {
       case 'passes': drawPasses(c, s, t, f.still ? 1 : f.b); break;
       case 'atlas': drawAtlas(c, s, t, f.still ? 1 : f.b); break;
       case 'marbles': drawMarbles(c, s, t, f.still ? 1 : f.b); break;
+      case 'suitcase': drawSuitcase(c, s, t, f.still ? 1 : f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
