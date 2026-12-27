@@ -2145,6 +2145,19 @@
     }
   },
   {
+    "id": "2026-12-27-sternkarten",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Sternkarten: Bau dir deine eigene Kiste",
+      "en": "Star cards: build your own box"
+    },
+    "text": {
+      "de": "Wer fleißig Ideenkarten spielt, darf sich eine Sternkarte aussuchen: den Riesen-Kopierer, die Marmeladen-Kanone, den lautesten Wecker oder eine von fünf anderen. Sternkarten passen zu jeder Farbe und verändern, was die übrigen Karten tun. So wird jede Kiste anders.",
+      "en": "Play enough idea cards and you may pick a star card: the giant copier, the jam cannon, the loudest alarm clock or one of five others. Star cards match every colour and change what the other cards do. That makes every box different."
+    }
+  },
+  {
     "id": "2026-12-27-ideenkarten",
     "date": "2026-12-27",
     "image": "city",
