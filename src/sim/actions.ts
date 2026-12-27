@@ -125,6 +125,7 @@ import { meetThief } from './thief';
 import { meetGazette } from './gazette';
 import { playTrick } from './tricks';
 import { gearPeace, pullGear } from './gears';
+import { buyBazaar, fussBazaar } from './bazaar';
 import { helpGrum, lureGrum, pushGrum, skipGrum } from './grum';
 import { tipOracle, wishOracle, type OracleWho } from './oracle';
 import { closeMix, pickStar, playIdea } from './ideas';
@@ -484,6 +485,8 @@ export type Command =
   | { t: 'oracleWish'; who: OracleWho }
   | { t: 'grum'; act: GrumNeed | 'army' | 'skip' }
   | { t: 'grum'; act: 'lure'; to: number }
+  | { t: 'bazaar' }
+  | { t: 'bazaarFuss'; i: number }
   | { t: 'judge'; act: JudgeAct; at?: number }
   | { t: 'baron'; act: BaronAct; at?: number }
   | { t: 'tinker'; a: string; b: string }
@@ -797,6 +800,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'clock': return who === s.player && meetClock(s, cmd.act);
     case 'baron': return who === s.player && meetBaron(s, cmd.act, cmd.at);
     case 'judge': return who === s.player && meetJudge(s, cmd.act, cmd.at);
+    case 'bazaar': return who === s.player && buyBazaar(s);
+    case 'bazaarFuss': return who === s.player && fussBazaar(s, cmd.i);
     case 'grum': return who === s.player && (cmd.act === 'lure' ? lureGrum(s, cmd.to) : cmd.act === 'army' ? pushGrum(s) : cmd.act === 'skip' ? skipGrum(s) : helpGrum(s, cmd.act));
     case 'oracle': return who === s.player && tipOracle(s, cmd.tip, cmd.joker);
     case 'oracleWish': return who === s.player && wishOracle(s, cmd.who);
