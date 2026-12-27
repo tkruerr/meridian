@@ -2665,6 +2665,19 @@
     }
   },
   {
+    "id": "2026-12-27-vergessen",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Der vergessene Krieg",
+      "en": "The forgotten war"
+    },
+    "text": {
+      "de": "An der Grenze fällt seit Wochen kein Schuss, alle schlafen, sogar die Eule. Jetzt entscheidest du: eine nette Karte schreiben und Frieden schließen, um Gold pokern oder den Gegner im Schlafanzug überraschen.",
+      "en": "Not a shot at the border for weeks, everyone is asleep, even the owl. Now you decide: write a kind card and make peace, bluff for gold, or surprise the enemy in their pyjamas."
+    }
+  },
+  {
     "id": "2026-12-27-phoenix",
     "date": "2026-12-27",
     "image": "dawn",
