@@ -539,7 +539,7 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: pic('cards', SLIP_ACTS.map((x) => `${id}_${x}`)), chap, grip: true, hold: true, text: t(`hk_${id}_1`), meter: meter(v), picks: SLIP_ACTS.map((x, i): Pick => ({ spot: wallSpot(i, SLIP_ACTS.length), icon: SLIP_ICON[x], label: t(`hk_${id}_${x}`), go: () => { act = x; o.run({ t: 'speech', act: 'calm', id: x }); } })) };
       if (!act || !s.speech) return;
       const d = HECKLES[id][act];
-      yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : d > 0 ? 'hk_ok' : inTurn('hk_bad', 3, s.day)), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
+      yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : inTurn(d > 0 ? 'hk_ok' : 'hk_bad', d > 0 ? 4 : 3, `${s.day}|${id}`)), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
     const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
@@ -2760,7 +2760,7 @@ const dealFilm = (id: DealId) => (o: Studio, _fresh: boolean): Film => reel((fun
     const now = dealNow(o, id); if (act < 0 || now?.on !== d.on || now.card !== d.card) return;
     const a = acts[act], play = d.play?.[a.act]; if (play) { const f = play(); for (let b = f.next(); b; b = f.next()) yield b; if (!d.again || !dealNow(o, id) || dealNow(o, id)!.card === d.card) return; continue; }
     const news = o.heard ? o.heard(a.cmd) : (o.run(a.cmd), ''), end = d.end?.(a.act), key = `${id}:${end?.pic ?? a.act}`;
-    yield { shot: shot({ what: 'one', id: key }), chap, who: end?.who, talk: end?.talk, text: end?.text ?? t('dls_' + key.replace(':', '_')), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
+    yield { shot: shot({ what: 'one', id: key }), chap, who: end?.who, talk: end?.talk, text: end?.text ?? t(id === 'warAim' ? inTurn('dls_warAim_' + a.act, 3, `${s.day}|${d.on}`) : 'dls_' + key.replace(':', '_')), hint: news ? { face: '', text: news } : undefined, sound: DEAL_SOUND[key] ?? 'notify' };
     if (!d.again) return;
   }
 })(), true);
