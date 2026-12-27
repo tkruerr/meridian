@@ -1898,6 +1898,19 @@
     }
   },
   {
+    "id": "2026-12-27-tueftler",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": {
+      "de": "Professor Knalls Tüfteltisch: Was gibt Schaf plus Zahnrad?",
+      "en": "The tinker table of Professor Bang: what is sheep plus gear?"
+    },
+    "text": {
+      "de": "Steck zwei Dinge zusammen und schau, was herauskommt! Aus Feuer, Wasser, Wind, Zahnrad und Schaf entstehen zwanzig Erfindungen, vom Dampf bis zur Monddisco. Kleine Rätsel helfen dir, und jede Erfindung bringt deinem Land etwas.",
+      "en": "Put two things together and see what comes out! Fire, water, wind, gear and sheep make twenty inventions, from steam to the moon disco. Little riddles help you, and every invention does your country some good."
+    }
+  },
+  {
     "id": "2026-12-27-zeitmaschine",
     "date": "2026-12-27",
     "image": "winter",
