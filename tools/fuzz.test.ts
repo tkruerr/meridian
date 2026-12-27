@@ -83,6 +83,7 @@ it('Zufallsbefehle', () => {
           { t: 'dragon', act: one('hatch', 'museum', 'ok', 'snack', 'fire', 'water', 'stone', 'raid', 'guard', 'show') }, { t: 'joust', act: one('yes', 'yes', 'no', 'ok', 'spit', 'ram', 'loop') }, { t: 'luck', id: one('purse', 'men', 'trust', 'peers', 'mind', 'build', 'sword', 'wall') },
           { t: 'bazaar' }, { t: 'bazaarFuss', i: rnd(4) }, { t: 'bazaarBid', act: (['sell', 'swap', 'more', 'no'] as const)[rnd(4)] }, ...(s.bazaar?.arts ?? []).slice(0, 2).map((a) => ({ t: 'bazaarSneak' as const, id: a.id })),
           { t: 'storm', act: (['bags', 'mills', 'wait', 'aid', 'big', 'no'] as const)[rnd(6)] },
+          { t: 'meteor', act: (['fleet', 'boat', 'skip', 'share', 'push', 'race', 'lab', 'lamp', 'sell', 'back'] as const)[rnd(10)] },
           { t: 'pirate', act: (['hunt', 'halt', 'skip', 'keep', 'back', 'join'] as const)[rnd(6)] }, { t: 'pirate', act: rnd(2) ? 'trap' : 'hire', to: rnd(2) ? rnd(s.countries.length) : s.pirate?.opts?.[rnd(3)] ?? 0 },
           { t: 'grum', act: (['brush', 'cake', 'scarf', 'song', 'army', 'skip'] as const)[rnd(6)] }, { t: 'grum', act: 'lure', to: rnd(s.countries.length) },
           { t: 'oracle', tip: (['a', 'b', 'yes', 'no', 'peace'] as const)[rnd(5)], ...(rnd(3) ? {} : { joker: true as const }) }, { t: 'oracleWish', who: (['mara', 'emil', 'otto'] as const)[rnd(3)] },
