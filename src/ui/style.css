@@ -1271,6 +1271,8 @@ body:has(.saves.result) .right{visibility:hidden}
 .cold .sides>div{padding:7px 10px;border-left:4px solid #5698de;background:var(--navy-2)}.cold .sides>div+div{border-color:#ce544a}.cold .sides+button{margin:0 0 10px}
 .pile>button:not(.now){border-left-color:var(--line)}.pile>button:not(.now) svg.i:first-child{color:var(--dim)}.pile>button.now{font-weight:600}
 .waraim.pics .aims button>svg{flex:none;align-self:center;margin:0 33px}.gohint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--gold-2)}.gohint span{flex:1 1 150px}.gohint button{flex:none;border-color:var(--gold);color:var(--gold-2)}
+.win ul.works{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.win ul.works button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--navy-2);border:1px solid var(--line)}.works button>span{flex:1;min-width:0}.works b{font-weight:500}.works svg{color:var(--gold);flex:none}.works small{flex:none;color:var(--dim)}.works .bar{height:5px;margin-top:5px}.works .bar>i{display:block;height:100%;background:var(--gold)}
+.win button small.price{display:block;font-size:13px;color:var(--gold-2)}.win button:disabled small.price{color:inherit}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
