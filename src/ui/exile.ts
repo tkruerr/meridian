@@ -19,7 +19,7 @@ export function exileHtml(c: WinCtx): string {
   }).join('');
   const wait = exileBlock(s, 'appeal') === 'wait' ? `<p class="hint">${esc(t('xb_wait', { date: c.fdate(e.next) }))}</p>` : '';
   const why = exileBlock(s, 'rise');
-  return `<div class="exhead">${topicHtml('government')}<h2>${flagHtml(s.countries[s.player], 'big')}${esc(t('exile'))}</h2></div><p>${esc(t('xIntro', { host: host >= 0 ? c.name(host) : '?', date: c.fdate(e.from + EXILE_DAYS) }))}</p>
+  return `<div class="exhead">${topicHtml('government')}<h2>${flagHtml(s.countries[s.player], 'big')}${esc(t('exile'))}</h2></div><p>${esc(t('xIntro', { host: host >= 0 ? c.name(host) : '?', date: c.fdate(e.from + EXILE_DAYS), n: EXILE_RISE }))}</p>
     <b>${esc(t('xSupport', { n: Math.round(e.support), v: signed(trend.value) }))}</b><span class="bar goalbar ${e.support >= EXILE_RISE ? 'ok' : ''}" style="--at:${EXILE_RISE}%"><i style="width:${Math.round(e.support)}%"></i></span>
     <p>${trend.parts.map((p) => `<span class="fx ${p.v > 0 ? 'good' : 'bad'}">${esc(t('xp_' + p.key))} ${signed(p.v)}</span>`).join(' ')}</p>
     ${fleeButton(c)}<div class="row exacts">${acts}</div>${wait}
