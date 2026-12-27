@@ -278,6 +278,9 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Der Weltrichter (judge.ts): Urteile und Zeugen, kinA und kinB sind mit einer Seite verwandt */
+export type JudgeAct = 'hear' | 'a' | 'b' | 'split' | 'take' | 'ok';
+export type JudgeVoice = 'prof' | 'child' | 'nun' | 'post' | 'cook' | 'sailor' | 'kinA' | 'kinB';
 /** Ottos Trickkarten im Krieg (tricks.ts) */
 export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves';
 /** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
@@ -609,6 +612,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'judge'; how: 'case' | 'right' | 'wrong' | 'split' | 'caught'; c: number; on: number }
   | { type: 'trick'; how: 'start' | 'draw' | 'play'; id?: TrickId; n?: number; c?: number }
   | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
   | { type: 'thief'; how: 'offer' | 'right' | 'wrong' | 'caught' | 'gone' | 'jail' | 'hire' | 'pay'; city?: number; gold?: number }
@@ -972,6 +976,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Weltrichter (judge.ts): wise kluge Urteile, a und b die Streitenden, truth wer recht hat, heard gehörte Zeugen, bribe wer einen Umschlag schickt, verdict 0, 1 oder 2 für halbe-halbe. */
+  judge?: { n: number; next: number; wise: number; card?: 'case' | 'end'; until?: number; topic?: number; a?: number; b?: number; truth?: 0 | 1; voices?: JudgeVoice[]; heard?: number[]; bribe?: 0 | 1; paid?: boolean; verdict?: 0 | 1 | 2; out?: 'right' | 'wrong' | 'split'; caught?: boolean };
   /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */
   tricks?: { hand: TrickId[]; n: number; next: number; war?: number; at?: number; wins?: number; last?: TrickId; fx?: { id: TrickId; until: number }[] };
   /** Palastkurier (gazette.ts): fans Auflage in Tausend, news gesammelte Meldungen, desk Auswahl, last letzte Sparte, lies Übertreibungen in Folge, oops Tag, an dem eine auffliegt, gain und gold der gedruckten Ausgabe. */
