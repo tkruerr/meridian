@@ -1516,6 +1516,20 @@ export function capitalBesieged(s: GameState, c: number): boolean {
   return false;
 }
 
+const CAMP_FAR = 30, CAMP_SAFE = 5;
+/** Bots: Steht der Feind weit weg von der Hauptstadt im eigenen Land, sammeln sich neue Truppen in der nächsten sicheren Stadt dort. Sonst fiele Sibirien, bevor aus Moskau jemand ankommt. -1: nicht nötig. */
+export function frontCamp(s: GameState, c: number): number {
+  if (!s.cities || c === s.player) return -1;
+  const cap = s.countries[c].capital, foes = s.armies.filter((a) => a.owner !== c && a.kind !== 'fleet' && s.terrain[a.cell] === 1 && (s.owner[a.cell] === c || s.core[a.cell] === c) && atWar(s, a.owner, c));
+  if (!foes.length || foes.some((a) => cellDistance(a.cell, cap, s.W) <= CAMP_FAR)) return -1;
+  const big = foes.reduce((x, y) => (y.strength > x.strength ? y : x));
+  let best = -1, bd = cellDistance(cap, big.cell, s.W) / 2;
+  for (const i of citiesOf(s, c)) {
+    const at = s.cities[i].cell, d = cellDistance(at, big.cell, s.W);
+    if (d < bd && isCore(s, at, c) && foes.every((a) => cellDistance(a.cell, at, s.W) >= CAMP_SAFE)) { bd = d; best = at; }
+  }
+  return best;
+}
 /**
  * Wo entstehen neue Truppen? In der Hauptstadt, außer sie wird belagert: dann in der nächstgelegenen
  * eigenen Kernprovinz, in deren Umkreis (3 Zellen) keine feindliche Armee steht und die weit genug von der
@@ -1596,7 +1610,8 @@ export function recruit(s: GameState, c: number, mercs = false, kind: UnitKind =
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'money' });
     return null;
   }
-  const cell = kind === 'fleet' ? homePort(s, c, country.capital) : recruitCell(s, c);
+  const camp = kind === 'fleet' || mercs ? -1 : frontCamp(s, c);
+  const cell = kind === 'fleet' ? homePort(s, c, country.capital) : camp >= 0 ? camp : recruitCell(s, c);
   if (cell < 0) {
     if (c === s.player) s.events.push({ type: 'recruitFailed', country: c, reason: 'besieged' });
     return null;

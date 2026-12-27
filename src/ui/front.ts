@@ -1,7 +1,7 @@
 // Oberfläche der Fronttaktik: Haltung, Stellung, Nachschub und Operationen im Armee- und Länderpanel.
 // Nur HTML aus dem Spielstand; Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
-import { CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
+import { byTrain, TRAIN_FAST, TRAIN_SPEED, CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
 import { artHtml } from './art';
 import { t } from './i18n';
 import { touchUI } from './touchwords';
@@ -56,6 +56,7 @@ function seaPanel(c: WinCtx, sea: Army[]): string {
 export function armyState(c: WinCtx, a: Army, stance = true): string[] {
   const { s, esc } = c, out: string[] = [];
   if (!s.cities || isFleet(a)) return out;
+  if (byTrain(s, a)) out.push(`<span class="good">${esc(t('byTrain', { n: c.fmt(s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) }))}</span>`);
   if (stance && a.stance) out.push(esc(t('s_' + a.stance)));
   if (digCover(a) >= 0.02) out.push(esc(t('dug', { n: pct(digCover(a)) })));
   if (a.cut) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('cut', { n: a.cut, max: POCKET_DAYS, sup: pct(a.sup ?? 1) }))}</span>`);

@@ -91,13 +91,21 @@ export function relocateCapital(s: GameState, c: number): void {
   }
 }
 
+export const TRAIN_YEAR = 1860, TRAIN_MIN = 6, TRAIN_FOE = 8, TRAIN_SPEED = 1.8, TRAIN_FAST = 2.6;
+/** Bahnfahrt: Auf längeren Wegen durchs eigene Kernland, weit weg vom Feind, steigen Truppen in den Zug. Schnellbahnen machen ihn noch schneller. */
+export function byTrain(s: GameState, a: Army): boolean {
+  if (!s.cities || a.next < 0 || a.path.length + 1 < TRAIN_MIN || a.retreating || a.battle || isFleet(a) || Number(s.startDate.slice(0, 4)) + s.day / 365 < TRAIN_YEAR) return false;
+  for (const c of [a.cell, a.next]) if (s.terrain[c] === 0 || s.owner[c] !== a.owner || !isCore(s, c, a.owner)) return false;
+  return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind !== 'fleet' && cellDistance(a.cell, b.cell, s.W) <= TRAIN_FOE && atWar(s, a.owner, b.owner));
+}
+export const trainSpeed = (s: GameState, a: Army): number => (byTrain(s, a) ? (s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) : 1);
 export function speedOf(s: GameState, a: Army): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
   if (sea) return stormSpeed(s, a) * SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
   if (a.retreating) return stormSpeed(s, a) * SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
   const hostile = atWar(s, a.owner, s.owner[a.next]);
-  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : 1) * frostSpeed(s, a) * stormSpeed(s, a);
+  return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : trainSpeed(s, a)) * frostSpeed(s, a) * stormSpeed(s, a);
 }
 
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers

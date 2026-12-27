@@ -52,7 +52,7 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
-import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars } from '../sim/train';
+import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars, yardTip } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
 import { boatSpot, type BoatShot } from './boat';
@@ -64,7 +64,7 @@ import { LAMP_ROUNDS, LAMP_SPARE, LAMP_STAB, LAMP_W, lampFix, lampOpen, lampRay,
 import { lampCell, type LampShot } from './lamp';
 import { QUEST_HINTS, QUEST_STAB, QUEST_STOPS, questGold, questOpen, questShape, questStars } from '../sim/quest';
 import { questWide, type QuestShot } from './quest';
-import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars } from '../sim/sweep';
+import { SWEEP_CELLS, SWEEP_ROUNDS, SWEEP_STAB, SWEEP_TRIES, sweepLeft, sweepOpen, sweepRun, sweepStars, sweepWay } from '../sim/sweep';
 import { sweepSpot, type SweepShot } from './sweep';
 import { COIN_BAGS, COIN_STAB, COIN_WEIGHS, coinFake, coinLeft, coinOpen } from '../sim/coin';
 import { coinSpot, type CoinShot } from './coin';
@@ -72,13 +72,13 @@ import { VEIL_ROUNDS, VEIL_STAB, veilLand, veilNets, veilOpen } from '../sim/vei
 import { veilSpot } from './veil';
 import { GLYPH_ROUNDS, GLYPH_STAB, glyphOpen, glyphRound } from '../sim/glyph';
 import { glyphSpot } from './glyph';
-import { RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore } from '../sim/raft';
+import { RAFT_BEST, RAFT_STAB, raftEat, raftHome, raftMove, raftOpen, raftPicks, raftScore, raftTip } from '../sim/raft';
 import { raftSpot } from './raft';
 import { QUIZ_ASKS, QUIZ_STAB, quizOpen, quizShape } from '../sim/quiz';
 import { quizSpot, type QuizShot } from './quiz';
 import { FOUR_STAB, fourBoard, fourFree, fourOpen, fourOver, fourWon } from '../sim/four';
 import { fourSpot, type FourShot } from './four';
-import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore } from '../sim/floe';
+import { FLOE_STAB, floeMap, floeOpen, floePath, floeScore, floeTip } from '../sim/floe';
 import { floeSpot, type FloeShot } from './floe';
 import { STILL_GIFTS, STILL_ROUNDS, STILL_STAB, stillNeeds, stillOpen } from '../sim/still';
 import { stillSpot, type StillShot } from './still';
@@ -89,7 +89,7 @@ import { EGG_H, EGG_MISS, EGG_N, EGG_STAB, EGG_W, eggGrade, eggLeft, eggMiss, eg
 import { eggSpot, type EggShot } from './egg';
 import { GOURD_N, GOURD_STAB, GOURD_TRIES, gourdGrade, gourdHeavy, gourdOpen, gourdTop } from '../sim/gourd';
 import { gourdSpot, type GourdShot } from './gourd';
-import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart } from '../sim/soda';
+import { SODA_FILL, SODA_GLASS, SODA_STAB, sodaDone, sodaFlow, sodaGrade, sodaNow, sodaOpen, sodaStart, sodaTip } from '../sim/soda';
 import { sodaSpot, type SodaShot } from './soda';
 import { CARGO_BEST, CARGO_ROUNDS, CARGO_STAB, cargoOpen, cargoScore, cargoSwap, cargoTilt } from '../sim/cargo';
 import { cargoSpot, type CargoShot } from './cargo';
@@ -97,7 +97,7 @@ import { CAVE_ALL, CAVE_ROUNDS, CAVE_STAB, CAVE_TOP, caveOpen, caveScore, caveSt
 import type { CaveShot } from './cave';
 import { FAIR_ROUNDS, FAIR_STAB, fairOpen, fairScore, fairSum } from '../sim/fair';
 import type { FairShot } from './fair';
-import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakeScore } from '../sim/pancake';
+import { PANCAKE_BEST, PANCAKE_ROUNDS, PANCAKE_STAB, pancakeDone, pancakeFlip, pancakeOpen, pancakePar, pancakeScore, pancakeTip } from '../sim/pancake';
 import { pancakeSpot, type PancakeShot } from './pancake';
 import { HEIST_CROWD, HEIST_LOOKS, HEIST_PLACES, HEIST_SPOTS, HEIST_STAB, HEIST_TRIES, heistCrowd, heistFits, heistHeat, heistOpen, heistSpot, heistThief } from '../sim/heist';
 import { heistCell, heistMan, type HeistShot } from './heist';
@@ -115,7 +115,7 @@ import { MORSE_STAB, MORSE_TABLE, MORSE_WORDS, morseOpen, morseScore, morseSheet
 import { morseSpot, type MorseShot } from './morse';
 import { BIKE_LEN, BIKE_MAX, BIKE_RULES, BIKE_STAB, bikeOpen, bikeRival, bikeRoute, bikeRun, bikeScore, bikeLeg } from '../sim/bike';
 import type { BikeShot } from './bike';
-import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore } from '../sim/sheep';
+import { SHEEP_ROUNDS, SHEEP_STAB, sheepAt, sheepField, sheepIn, sheepLeft, sheepOpen, sheepRun, sheepScore, sheepSolve } from '../sim/sheep';
 import { sheepSpot, type SheepShot } from './sheep';
 import { CIRCUS_FALLS, CIRCUS_ROUNDS, CIRCUS_STAB, circusCast, circusHolds, circusOpen, circusScore } from '../sim/circus';
 import { circusSpot, type CircusShot } from './circus';
@@ -798,7 +798,9 @@ function grand(s: GameState, id: string, foe = -1): Shot { return { k: 'question
 /** Nachrichtenbild aus posterart.ts */
 function poster(s: GameState, kind: string): Shot { return { k: 'question', what: 'one', id: 'poster:' + kind, own: land(s, s.player) }; }
 /** Wo dich ein Berater abpasst: zehn Orte je Stimme, wechselnd nach Anlass und Tag. */
-const placeOf = (o: Studio, voice: string, about: string): string => t(`fq_at_${voice}${1 + ((hashName(about) + Math.floor(o.s().day)) % 10)}`, { date: o.date() });
+/** Alle paar Tage ein anderer Ort, zehn hintereinander ohne Wiederholung: Zufall brächte dreimal dieselbe Tiefgarage. */
+export const placeKey = (voice: string, day: number, seed = 0): string => `fq_at_${voice}${1 + ((hashName(voice) + (seed >>> 0) + Math.floor(day / 9) * 3) % 10)}`;
+const placeOf = (o: Studio, voice: string): string => t(placeKey(voice, o.s().day, o.s().relSeed), { date: o.date() });
 
 /** Liest eine Entscheidungskarte und spielt sie als Szene: Bild, Bericht, dieselben Knöpfe, dann die Antwort. Ohne Bild oder Knöpfe null. */
 export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara', pic?: Shot, after?: (cmd: Command) => Beat | null, wallOf?: (cmds: Command[]) => Shot): Film | null {
@@ -806,7 +808,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
   const list = [...box.querySelectorAll<HTMLButtonElement>('button[data-cmd]')].slice(0, 5);
   if ((!art && !pic) || !text || list.length < 2) return null;
   const drawn = img?.dataset.pic, side = o.s().countries.findIndex((c) => c.tag === img?.dataset.foe); // die Karte zeigt schon eine Zeichnung: dieselbe im Film
-  const shot: Shot = drawn ? { k: 'question', what: 'one', id: drawn, own: land(o.s(), o.s().player), foe: side >= 0 ? land(o.s(), side) : undefined } : pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice, art ?? title), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
+  const shot: Shot = drawn ? { k: 'question', what: 'one', id: drawn, own: land(o.s(), o.s().player), foe: side >= 0 ? land(o.s(), side) : undefined } : pic ?? { k: 'topic', kind: art! }, chap = placeOf(o, voice), who: Beat['who'] = { name: voice[0].toUpperCase() + voice.slice(1), sub: t('fq_' + voice), face: castHtml(voice, 'big') };
   const wall = wallOf?.(list.filter((b) => !b.classList.contains('link')).map((b) => JSON.parse(b.dataset.cmd!) as Command)); // je Antwort ein Bild
   let then: UpshotShot | null = null; // was die Wahl im Land bewegt, als Bild
   return reel((function* (): Script {
@@ -872,7 +874,7 @@ export function cabinetRow(d: Dilemma, story: boolean): { rival: Voice; side: Vo
 export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.dilemma; if (!d) return;
   const g = dilemmaGain(s, d), v = { c: d.other >= 0 ? o.name(d.other) : '', gold: o.fmt(g.gold), men: o.fmt(g.men), cost: o.fmt(dilemmaCost(s, d)) }, voice = dilemmaVoice(d), story = storyDef(d.kind);
-  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice, d.kind);
+  const lands = { own: land(s, s.player), other: d.other >= 0 ? land(s, d.other) : undefined }, shot: Shot = { k: 'question', what: 'one', id: 'case:' + d.kind, own: lands.own, foe: lands.other }, chap = story ? `${t(story.start ? 'storyNew' : 'storyGoesOn')}, ${o.date()}` : placeOf(o, voice);
   const head = (id: Voice): NonNullable<Beat['who']> => ({ name: big(id), sub: t('fq_' + id), face: castHtml(id, 'big') }), who = head(voice), row = cabinetRow(d, !!story);
   const advice = (i: number): string => t(`dl${i}_${d.kind}`, v).split(': ')[0];
   const fx = (i: number, more = true) => { const e = dilemmaEffects(d, i); return e ? [effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, o.fmt), more && hasSequel(d.kind, i) ? t('storyMore') : ''].filter(Boolean).join(', ') : ''; };
@@ -1288,8 +1290,8 @@ export const trainFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let held = -1, moved: [number, number] | undefined, say = t('trn_look'), first = true, team = false; const fit = () => { const l = x.yard[0], i = l.findIndex((v, k) => v !== k); return i < 0 ? l.length : i; };
   while (on()) {
-    let at = -1; const now = held;
-    yield { shot: shot('yard', { held, moved }), chap, text: now < 0 ? `${say} ${t('trn_n', { n: x.n })}` : t('trn_held', { v: x.yard[now].at(-1)! + 1 }), hint: first ? { face: castHtml('otto'), text: t('trn_tip') } : undefined, sound: moved ? 'move' : undefined, picks: [...[0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: trainSpot(i), label: t('trn_f' + i), go: () => { at = i; } })), ...(x.n > x.par + TRAIN_SPARE[1] ? [{ icon: 'Hand', label: t('trn_help'), go: () => { at = 3; } }] : [])] };
+    let at = -1; const now = held, best = x.n >= x.par ? yardTip(x.yard) : null, rat = best && (now < 0 || now === best[0]) ? best : null;
+    yield { shot: shot('yard', { held, moved }), chap, text: now < 0 ? `${say} ${t('trn_n', { n: x.n })}` : t('trn_held', { v: x.yard[now].at(-1)! + 1 }), hint: first ? { face: castHtml('otto'), text: t('trn_tip') } : advice('otto', rat ? t('tp_two', { a: t('trn_f' + rat[0]), b: t('trn_f' + rat[1]) }) : ''), sound: moved ? 'move' : undefined, picks: [...[0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: trainSpot(i), label: t('trn_f' + i), go: () => { at = i; } })), ...(x.n > x.par + TRAIN_SPARE[1] ? [{ icon: 'Hand', label: t('trn_help'), go: () => { at = 3; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; moved = undefined;
     if (at === 3) { team = true; o.run({ t: 'train', from: -1, to: 0 }); break; }
@@ -1538,7 +1540,7 @@ export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   let flip: number | undefined;
   while (on()) {
     const round = x.round, l = [...x.l]; let at = -1;
-    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? undefined : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
+    yield { shot: shot('pile', { l, flip }), chap: `${chap}, ${t('pfk_part', { n: round + 1, m: PANCAKE_ROUNDS, k: x.n, b: PANCAKE_BEST })}`, text: t(flip === undefined ? 'pfk_ask' + round : 'pfk_next'), sound: flip === undefined ? undefined : 'move', hint: x.n ? advice('mara', x.n >= pancakePar(round) ? t('pfk_f', { n: pancakeTip(l) + 1 }) : '') : { face: castHtml('mara'), text: t('pfk_tip') }, picks: l.flatMap((_, i): Pick[] => (i ? [{ icon: '', bare: true, spot: pancakeSpot(l, i), label: t('pfk_f', { n: i + 1 }), go: () => { at = i; } }] : [])) };
     if (at < 0 || !on()) return; o.run({ t: 'pancake', at }); flip = at; const now = pancakeFlip(l, at);
     if (pancakeDone(now)) { yield { shot: shot('pile', { l: now, flip, off: true }), chap, text: t('pfk_ok' + round), sound: 'cheer', ms: 4200 }; flip = undefined; }
   }
@@ -1686,8 +1688,8 @@ export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let from: number[] | undefined, last: number | undefined, n = 1;
   while (on()) {
-    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()); let dir = -1;
-    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : undefined, picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
+    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()), way = x.barks.length >= f.par ? sheepSolve(f, at) : null; let dir = -1;
+    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : advice('emil', way?.length ? t('shp_d' + way[0]) : ''), picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     const to = next[dir], home = sheepIn(to), over = home || left < 2, extra = x.extra + (home ? x.barks.length + 1 - f.par : 0); n = sheepScore(x.home + (home ? 1 : 0), extra); o.run({ t: 'sheep', dir }); from = at; last = dir;
     if (over) { yield { shot: shot('field', { field: f, at: to, from: at, dir }), chap, text: t(home ? 'shp_home' : 'shp_tired'), sound: home ? 'cheer' : 'deny', ms: 3200 }; from = last = undefined; }
@@ -2941,6 +2943,9 @@ export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'hx_sum' : 'hx_sum0', { n: x.n }), text: t('hx_r' + n, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+/** Rat für alle, die länger brauchen als nötig: der nächste Zug auf dem kürzesten Weg. who: wer ihn gibt, what: der Name des Zuges, leer: kein Rat */
+const advice = (who: 'emil' | 'otto' | 'mara', what: string): Beat['hint'] => (what ? { face: castHtml(who), text: t('tp_rat', { x: what }) } : undefined);
+
 // ---------- Limonadenstand ----------
 export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soda; if (!x || !sodaOpen(s)) return;
@@ -2953,7 +2958,9 @@ export const sodaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   let pour = false, text = t('ls_ask');
   while (on()) {
     const l = sodaNow(x.seed, x.log), can = (i: number) => !(l[i].length === SODA_FILL && l[i].every((q) => q === l[i][0])) && all.some((j) => sodaFlow(l, i, j)), stuck = !all.some(can), part = `${chap}, ${t(x.log.length === 1 ? 'ls_move1' : 'ls_move', { n: x.log.length, b: best })}`, back: Pick[] = x.log.length ? [{ icon: 'RefreshCw', cls: 'quiet', label: t('ls_new'), sub: t('ls_new_s'), go: () => { o.run({ t: 'soda', a: -2 }); pour = false; text = t('ls_ask'); } }] : []; let a = -1, b = -1;
-    yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: x.log.length ? undefined : { face: castHtml('emil'), text: t('ls_tip') }, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
+    // Wer länger braucht als nötig, bekommt einen Rat: den nächsten Zug, oder dass es von hier aus nicht mehr geht
+    const rat = !stuck && x.log.length >= best ? sodaTip(l) : undefined, tip = !x.log.length ? t('ls_tip') : rat ? t('ls_rat', { a: t('ls_n' + (rat[0] + 1)), b: t('ls_n' + (rat[1] + 1)) }) : rat === null ? t('ls_dead') : '';
+    yield { shot: shot('bar', { ask: true, pour }), chap: part, text: stuck ? t('ls_stuck') : text, sound: pour ? 'move' : undefined, hint: tip ? { face: castHtml('emil'), text: tip } : undefined, picks: [...all.filter(can).map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t('ls_glass', { n: i + 1 }), go: () => { a = i; } })), ...(stuck ? [{ icon: 'Users', label: t('ls_help'), go: () => o.run({ t: 'soda', a: -3 }) }] : []), ...back] };
     if (!on()) break; if (a < 0) continue;
     yield { shot: shot('bar', { ask: true, pick: a }), chap: part, text: t('ls_to' + (x.log.length ? 1 + (x.log.length % 4) : '')), sound: 'select', picks: [...all.filter((i) => sodaFlow(l, a, i)), a].map((i): Pick => ({ icon: '', bare: true, spot: sodaSpot(i), label: t(i === a ? 'ls_put' : 'ls_glass', { n: i + 1 }), go: () => { b = i; } })) };
     if (b < 0 || !on()) return; pour = false; if (b === a) { text = t('ls_ask'); continue; }
@@ -3099,7 +3106,7 @@ export const floeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'flo
   let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask');
   while (on()) {
     let dir = -1; const from = x.at, was0 = x.got;
-    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? undefined : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
+    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? advice('emil', x.moves > m.best ? t('pk_d' + floeTip(m, from, x.got)) : '') : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 8));
   }
@@ -3186,7 +3193,7 @@ export const raftFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on()) {
     const side = [...x.side], first = x.trips === 0, chap = `${place}, ${t('zb_trip', { n: x.trips + 1 })}`; let pick = -1;
-    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : undefined, picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
+    yield { shot: { k: 'raft', what: 'river', cast, side }, chap, text: t(first ? 'zb_ask' : 'zb_next'), hint: first ? { face: castHtml('emil'), text: t('zb_tip') } : advice('emil', x.oops || x.trips >= RAFT_BEST ? (raftTip(side) > 2 ? t('zb_alone') : t(`zb_who${cast}_${raftTip(side)}`)) : ''), picks: raftPicks(side).map((i): Pick => ({ icon: '', bare: true, spot: raftSpot(i, side[3]), label: i > 2 ? t('zb_alone') : t(`zb_who${cast}_${i}`), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const next = raftMove(side, pick), eat = raftEat(next); o.run({ t: 'raft', pick });
     yield { shot: { k: 'raft', what: 'river', cast, side, go: pick }, chap, text: t(pick > 2 ? 'zb_row' : `zb_go${cast}_${pick}`), sound: 'note0', ms: 2300 };
@@ -3289,8 +3296,8 @@ export const sweepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   let first = true, ran = 0;
   while (on()) {
-    let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length);
-    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? 'swp_next' : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : undefined, picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
+    let dir = -1; const round = x.round, tries = x.tries, dirs = [0, 1, 2, 3].filter((d) => sweepRun(x, d).length), way = tries === SWEEP_TRIES - 1 ? sweepWay(x) : null; // Rat erst beim letzten Versuch
+    yield { shot: shot({ run: ran, dirs }), chap: `${chap}, ${t('swp_part', { n: round + 1, m: SWEEP_ROUNDS })}`, text: t(x.done.length > 1 ? 'swp_next' : tries ? 'swp_again' : 'swp_look' + round, { n: sweepLeft(x) }), hint: first ? { face: castHtml('otto'), text: t('swp_tip') } : advice('otto', way?.length ? t('swp_d' + way[0]) : ''), picks: dirs.map((d): Pick => ({ icon: '', bare: true, spot: sweepSpot(sweepRun(x, d)), label: t('swp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     first = false; const run = sweepRun(x, dir), house = [...x.house], done = [...x.done, ...run]; o.run({ t: 'sweep', dir }); ran = run.length;
     if (x.round === round && x.tries === tries) continue;

@@ -24,6 +24,19 @@ export function sodaBest(start: SodaGlasses): number {
   for (let d = 0; edge.length; d++) { const next: SodaGlasses[] = []; for (const l of edge) { if (sodaDone(l)) return d; for (let a = 0; a < l.length; a++) for (let b = 0; b < l.length; b++) { if (!sodaFlow(l, a, b)) continue; const m = sodaPour(l, a, b), k = key(m); if (!seen.has(k)) { seen.add(k); next.push(m); } } } edge = next; }
   return -1;
 }
+/** Der nächste Zug auf dem kürzesten Weg; null: von hier aus nicht mehr zu schaffen */
+export function sodaTip(start: SodaGlasses): [number, number] | null {
+  const key = (l: SodaGlasses): string => l.map((g) => g.join('')).sort().join('|'), seen = new Set([key(start)]); let edge: { l: SodaGlasses; by: [number, number] | null }[] = [{ l: start, by: null }];
+  while (edge.length) {
+    const next: typeof edge = [];
+    for (const { l, by } of edge) for (let a = 0; a < l.length; a++) for (let b = 0; b < l.length; b++) {
+      if (!sodaFlow(l, a, b)) continue; const m = sodaPour(l, a, b), k = key(m), at = by ?? ([a, b] as [number, number]); if (seen.has(k)) continue;
+      if (sodaDone(m)) return at; seen.add(k); next.push({ l: m, by: at });
+    }
+    edge = next;
+  }
+  return null;
+}
 const memo = new Map<number, { start: SodaGlasses; best: number }>();
 /** Ausgangslage: gut gemischt, kein Glas schon fertig, mindestens SODA_LOW Züge */
 export function sodaStart(seed: number): { start: SodaGlasses; best: number } {

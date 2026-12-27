@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-rat-beim-knobeln",
+    "date": "2026-12-27",
+    "image": "ice",
+    "title": {
+      "de": "Guter Rat beim Knobeln",
+      "en": "Good advice for tricky puzzles"
+    },
+    "text": {
+      "de": "Eisbrecher, Fähre, Schafe, Pfannkuchen, Konfetti und Rangierbahnhof: Brauchst du länger als nötig, nennt dir dein Berater den nächsten Zug. Wer allein tüfteln will, wird vorher in Ruhe gelassen.",
+      "en": "Icebreaker, ferry, sheep, pancakes, confetti and shunting yard: if you need longer than necessary, your adviser names the next move. Until then you can puzzle in peace."
+    }
+  },
+  {
+    "id": "2026-12-27-rat-am-limonadenstand",
+    "date": "2026-12-27",
+    "image": "sea",
+    "title": {
+      "de": "Emil hilft am Limonadenstand",
+      "en": "Emil helps at the lemonade stand"
+    },
+    "text": {
+      "de": "Kommst du beim Umgießen nicht weiter, zeigt dir Emil den nächsten Zug oder sagt dir, wenn es so nicht mehr aufgeht. Außerdem triffst du deine Berater jetzt drei Monate lang immer an einem anderen Ort.",
+      "en": "If you get stuck pouring, Emil suggests the next move or tells you when it can no longer work out. Your advisers also meet you somewhere different every time for three months."
+    }
+  },
+  {
     "id": "2026-12-27-untertitel-lesbar",
     "date": "2026-12-27",
     "image": "drop",
@@ -2766,6 +2792,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-truppenzug",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Alle einsteigen! Truppen fahren mit dem Zug",
+      "en": "All aboard! Troops travel by train"
+    },
+    "text": {
+      "de": "Auf längeren Wegen durchs eigene Land steigen deine Armeen jetzt in den Zug und sind fast doppelt so schnell. Mit der Technologie Schnellbahnen geht es noch flotter. In der Nähe von Feinden heißt es wieder laufen. Auch die anderen Länder fahren Bahn und schützen ihre fernen Grenzen besser.",
+      "en": "On longer trips through your own country your armies now board a train and move almost twice as fast. With the high-speed rail technology it gets even quicker. Near enemies they have to walk again. Other countries ride the rails too and guard their distant borders better."
     }
   },
   {

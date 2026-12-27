@@ -58,7 +58,7 @@ export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCo
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';
 export { ACHIEVEMENTS, earned } from './achievements';
-export { siegeNeed } from './war';
+export { siegeNeed, byTrain, TRAIN_FAST, TRAIN_SPEED } from './war';
 export { WONDER_GOAL, spaceProgress } from './victory';
 export { dilemmaEffects } from './dilemma';
 export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, thirdOpen, type ThirdNeed } from './third';
