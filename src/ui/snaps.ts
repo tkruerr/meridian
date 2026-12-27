@@ -30,7 +30,16 @@ export function snap(s: Shot): string {
   const h = s.id.slice(5), id = snapOf(h); if (book[id] || !SNAP_IDS.includes(id)) return '';
   book = { ...book, [id]: { h, own: small(s.own), ...(s.foe ? { foe: small(s.foe) } : {}) } };
   try { localStorage.setItem(KEY, JSON.stringify(book)); } catch { /* kein Speicher */ }
+  const k = SNAP_TABS.find((x) => (SNAP_SHELVES[x] as readonly string[]).includes(id))!; if (SNAP_SHELVES[k].every((x) => book[x])) party = k;
   return t('sn_new', { n: snapCount(), m: SNAP_IDS.length });
+}
+let party: Shelf | undefined;
+/** Ist gerade eine Seite voll geworden, gibt es dafür genau einmal einen kleinen Film: fünf Fotos der Seite an der Wand */
+export function snapParty(): Film | null {
+  const k = party; party = undefined; if (!k) return null;
+  const five = SNAP_SHELVES[k].slice(0, 5).map((id) => book[id]), all = snapCount() >= SNAP_IDS.length;
+  const beats = [{ shot: { k: 'question', what: 'cards', id: '', ids: five.map((x) => 'hour:' + x.h), foes: five.map((x) => x.foe), own: five[4].own } as Shot, chap: t('sn_t'), text: `${t('sn_full', { p: t('sn_s_' + k), n: SNAP_SHELVES[k].length })} ${t(all ? 'sn_r4' : 'sn_full2')}`, sound: 'triumph' as const }];
+  return { playable: false, next: () => beats.shift() ?? null };
 }
 export const snapShot = (x: Snap): Shot => ({ k: 'question', what: 'one', id: 'hour:' + x.h, own: x.own, foe: x.foe });
 /** Ein Foto groß ansehen */
