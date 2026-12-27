@@ -171,6 +171,8 @@ import { type CanteenShot, foodSpot } from './canteen';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
 import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
+import { JDG_HEAR, JDG_REL, JDG_SHAME, judgeActs, judgeFalse, judgeGold, judgeOpen, judgeSays } from '../sim/judge';
+import { COURT_TALK } from './court';
 import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
 import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, raceFoes, raceForm, raceMedal, racePlace, raceStart, raceTap } from '../sim/worldrace';
 import { type Paws, ROOF_FLOP, ROOF_JUMP, ROOF_LIVES, ROOF_STAB, ROOF_TIME, roofBars, roofFree, roofOpen, roofTrip } from '../sim/roof';
@@ -2175,6 +2177,28 @@ export const saleFilm = (o: Studio, _fresh: boolean): Film => reel((function* ()
     }
     if (heir < 0) return; yield { shot: shot({ lead: seat(heir), sold: seat(heir) }), chap, title: t('aku_sold'), text: t('aku_sold_s', { c: o.name(heir), v: o.fmt(g.price), n: o.fmt(g.price * GAVEL_SHARE), lot }), sound: 'cheer' }; return;
   }
+})(), true);
+
+// ---------- Weltgerichtshof ----------
+export const courtFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), j = s.judge; if (!j || !judgeOpen(s)) return; const ids = [j.a!, j.b!], lands = ids.map((c) => land(s, c)), names = { a: o.name(ids[0]), b: o.name(ids[1]), st: JDG_SHAME }, place = t('crt_place', { date: o.date() }), chap = t('jdg_h' + j.topic), on = () => s.judge === j && judgeOpen(s);
+  const shot = (what: (Shot & { k: 'court' })['what'], more: Partial<Shot & { k: 'court' }> = {}): Shot => ({ k: 'court', what, a: lands[0], b: lands[1], topic: j.topic!, ...more }), whose = (v: string) => t('jdg_v_' + v, { c: v === 'kinA' ? names.a : names.b }), later: Pick = { icon: 'X', cls: 'quiet', label: t('crt_later'), go: () => {} };
+  if (j.card === 'end') {
+    yield { shot: shot('truth', { side: j.verdict as 0 | 1 | 2, glad: j.out === 'right' }), chap: place, title: t('jdg_end_h'), text: `${t('jdg_true', { c: o.name(ids[j.truth!]) })} ${t('jdg_out_' + j.out!, names)}${j.caught ? ' ' + t('jdg_caught', names) : ''}`, sound: j.out === 'right' ? 'triumph' : j.out === 'wrong' ? 'loss' : 'cheer', picks: [{ icon: 'Check', cls: 'third', label: t('jdg_ok'), sub: t('jdg_ok_s'), go: () => o.run({ t: 'judge', act: 'ok' }) }] }; return;
+  }
+  let go = false; yield { shot: shot('scene'), chap: place, title: chap, text: t('jdg_t' + j.topic), hint: { face: castHtml('mara'), text: t('crt_tip') }, sound: 'curtain', picks: [{ icon: 'Play', label: t('crt_open'), sub: `${names.a} ${t('jdg_vs')} ${names.b}`, go: () => { go = true; } }, later] }; if (!go) return;
+  while (on() && j.heard!.length < JDG_HEAR) {
+    const free = j.voices!.map((v, i) => ({ v, i })).filter((x) => !j.heard!.includes(x.i)), n = free.length; let at = -1, skip = false;
+    yield { shot: shot('bench', { who: free.map((x) => x.v) }), chap, grip: true, hold: true, text: t('jdg_ask', { n: JDG_HEAR - j.heard!.length }), picks: [...free.map((x, i): Pick => ({ icon: 'Megaphone', cls: 'third', label: whose(x.v), spot: [500 + (i - (n - 1) / 2) * 146 - 70, 140, 140, 220], go: () => { at = x.i; } })), { icon: 'Scale', cls: 'quiet', label: t('crt_enough'), go: () => { skip = true; } }] };
+    if (!on()) return; if (skip) break; if (at < 0) return; o.run({ t: 'judge', act: 'hear', at }); if (!j.heard!.includes(at)) return;
+    const says = judgeSays(s, at), one = { v: j.voices![at], says, false: judgeFalse(s, at), salt: j.n * 7 + at * 3 + j.truth! };
+    let again = true, times = 0; while (again) { again = false; const more = times++ < 1; yield { shot: shot('speak', { one }), chap, grip: true, hold: true, text: `${t(`jdg_q${(at + j.n) % 4}`, { c: o.name(ids[says]) })}`, hint: { face: castHtml('mara'), text: t('crt_watch') }, sound: 'voice', ms: COURT_TALK * 1000 }; if (!on()) return;
+      yield { shot: shot('verdict', { heard: j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })) }), chap, grip: true, hold: true, text: t('crt_what', { v: whose(one.v), c: o.name(ids[says]) }), picks: [{ icon: 'Check', cls: 'third', label: t('crt_next'), go: () => {} }, ...(more ? [{ icon: 'RefreshCw', label: t('crt_again'), sub: t('crt_again_s'), go: () => { again = true; } }] : [])] }; if (!on()) return; }
+  }
+  if (!on()) return; const heard = j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })); let act: 'a' | 'b' | 'split' | 'take' | null = null;
+  yield { shot: shot('verdict', { heard }), chap, grip: true, hold: true, text: `${t('jdg_heard')}${j.bribe !== undefined ? ' ' + t('jdg_bribe', { c: o.name(ids[j.bribe]) }) : ''}`, sound: 'notify', picks: judgeActs(s).map((a): Pick => a === 'a' || a === 'b' ? { icon: 'Flag', cls: 'third', label: t('jdg_for', { c: names[a] }), sub: t('jdg_for_s', { r: signed(JDG_REL.right) }), spot: a === 'a' ? [205, 200, 150, 180] : [645, 200, 150, 180], go: () => { act = a; } } : a === 'split' ? { icon: 'Scale', label: t('jdg_split'), sub: t('jdg_split_s', { r: signed(JDG_REL.split) }), go: () => { act = 'split'; } } : { icon: 'Coins', label: t('jdg_take', { v: o.fmt(judgeGold(s)) }), sub: t('jdg_take_s', { c: o.name(ids[j.bribe!]) }), go: () => { act = 'take'; } }) };
+  if (!act || !on()) return; o.run({ t: 'judge', act }); if (j.verdict === undefined) return; const side = j.verdict as 0 | 1 | 2;
+  yield { shot: shot('gavel', { side }), chap, grip: true, title: t('crt_done'), text: `${side === 2 ? t('crt_split') : t('crt_for', { c: o.name(ids[side]) })} ${t('crt_wait')}`, sound: 'battle' };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------

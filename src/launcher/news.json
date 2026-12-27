@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-weltgericht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Im Gerichtssaal: Sieh ihnen in die Augen",
+      "en": "In the courtroom: look them in the eye"
+    },
+    "text": {
+      "de": "Wenn zwei Länder streiten, sitzt du jetzt selbst im Weltgerichtshof. Zeugen, die etwas Falsches sagen, verraten sich durch einen kurzen Blick zur Seite. Und im Abenteuerbuch gibt es ein neues Regal für Geschick und Tempo.",
+      "en": "When two countries quarrel, you now sit in the world court yourself. Witnesses who say something false give themselves away with a quick glance to the side. And the adventure book has a new shelf for skill and speed."
+    }
+  },
+  {
     "id": "2026-12-27-polonaise",
     "date": "2026-12-27",
     "image": "city",
