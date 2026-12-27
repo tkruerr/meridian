@@ -20,9 +20,22 @@ export function unhushed<T extends { cls: string; text: string; k?: string }>(it
 }
 
 interface Past { day: number; key: string; keys?: Record<string, string> }
-/** Chronik ohne Doppeltes: Fällt eine Stadt und steht am selben Tag schon ihre Beute oder der Fall der Hauptstadt da, genügt das. */
+/** Einladungen zu kleinen Abenteuern und Hinweise auf neue Knöpfe: gut als Meldung, aber keine Geschichte. Wie es ausging, steht in einer eigenen Zeile. */
+const INVITES = new RegExp(`^ev_(?:(?:${'cph kck fst otg blz bnd fak rat lnd tvd leo crn air pho cst mus twn slv shr coo trn bot cog dog sock lamp quest sweep coin veil glyph raft quiz four floe still span curl egg gourd soda cargo cave fair junction pancake penpal praline snowball dud seek morse bike sheep circus loaf cup barter dark prank incog movie dive capsule magic cake zodiac shadow tower parcel tug angling passes atlas marbles suitcase fireworks soapbox geese canteen rope golf roof conga sp gu cv gvl jb dry ide trk'.replaceAll(' ', '|')})_start|(?:ide|trk)_draw|tnk_(?:open|full)|hse_open|clk_(?:meet|ready)|gaz_open|brk_open|lad_ask|ml_new|ch_open|fi_(?:open|ask)|(?:ambition|rf|pl|vy)_offer|ag_ask|fr_ask)$`);
+/** Chronik ohne Einladungen und ohne Doppeltes: Fällt eine Stadt und steht am selben Tag schon ihre Beute oder der Fall der Hauptstadt da, genügt das. */
 export function tidyPast<T extends Past>(list: readonly T[]): T[] {
   const told = new Set<string>();
   for (const l of list) if (l.key === 'ev_capital') told.add(`${l.day}|*`); else if (l.key.startsWith('ev_cp_') && l.keys?.city) told.add(`${l.day}|${l.keys.city}`);
-  return list.filter((l) => !/^ev_city(Taken|Lost)$/.test(l.key) || !(told.has(`${l.day}|*`) || told.has(`${l.day}|${l.keys?.city}`)));
+  return list.filter((l) => !INVITES.test(l.key) && (!/^ev_city(Taken|Lost)$/.test(l.key) || !(told.has(`${l.day}|*`) || told.has(`${l.day}|${l.keys?.city}`))));
+}
+/** Gleiche Zeilen innerhalb eines Jahres nur einmal, mit der Anzahl: „Baron Bluff hat deine Truppen reingelegt ×3“. */
+export function foldPast<T extends Past>(list: readonly T[], days = 365): (T & { times: number })[] {
+  const out: (T & { times: number })[] = [], open = new Map<string, T & { times: number }>();
+  for (const l of list) {
+    const sig = JSON.stringify({ ...l, day: 0 }), was = open.get(sig);
+    if (was && l.day - was.day < days) { was.times++; continue; }
+    const x = { ...l, times: 1 };
+    open.set(sig, x); out.push(x);
+  }
+  return out;
 }
