@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-sternwarte",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "In der Sternwarte: Zeichne den Himmel!",
+      "en": "At the observatory: draw the sky!"
+    },
+    "text": {
+      "de": "Ein Sternbild leuchtet auf, dann verschwinden die Linien. Verbinde die Sterne aus dem Gedächtnis, und der Himmel zeigt dir, was du gezeichnet hast: Katze, Rakete oder doch eine Bratpfanne?",
+      "en": "A constellation lights up, then the lines vanish. Connect the stars from memory, and the sky shows you what you have drawn: a cat, a rocket or a frying pan after all?"
+    }
+  },
+  {
     "id": "2026-12-27-abendlicht",
     "date": "2026-12-27",
     "image": "city",
