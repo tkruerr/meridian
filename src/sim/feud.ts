@@ -10,7 +10,7 @@ import { GIANT_PAUSE, startGiant } from './giant';
 import { addRelation, defendersOf, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
 import { BOND_REL, BOND_TRUCE, BRAG_STAB, jabAwe, jabEnd, jabStep } from './jab';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { enemiesOf, hasTruce } from './state';
 import type { FeudAct, GameState } from './types';
@@ -87,7 +87,7 @@ export function feudStep(s: GameState): void {
   }
   // Nur echte Ruhe zählt: Nach jedem Krieg beginnt die Frist von vorn
   if (foes.length) { s.feudNext = Math.max(s.feudNext, s.day + Math.round(lull(s) * 0.7)); return; }
-  if (s.day < s.feudNext || s.exile || s.giant || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !quiet(s)) return;
+  if (s.day < s.feudNext || s.exile || s.giant || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !weighty(s)) return;
   // Erst ein Widersacher, dann der Bund, dann wieder einer: So fordert nicht jahrzehntelang derselbe Nachbar heraus
   if (s.giantDue && startGiant(s)) { delete s.giantDue; s.feudNext = s.day + GIANT_PAUSE * lull(s); return; }
   const foe = pick(s);

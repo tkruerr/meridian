@@ -3,7 +3,7 @@
 
 import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { quiet, weighty } from './pace';
 import { addStab } from './realm';
 import { namesOf, voicesOf } from './units';
 import type { AffairAct, GameState, MinisterId, PostId } from './types';
@@ -118,7 +118,7 @@ export function cabinetStep(s: GameState): void {
     const t = s.day - m.since;
     if (t >= CAB_TERM && c.affair?.post !== post) { leave(s, post); s.events.push({ type: 'cabinet', how: 'retired', post, name: m.name }); continue; }
     if (t === CAB_VETERAN) s.events.push({ type: 'cabinet', how: 'veteran', post, name: m.name });
-    if (!c.affair && m.trouble && s.day >= m.trouble && s.day >= (c.calm ?? 0) && quiet(s)) {
+    if (!c.affair && m.trouble && s.day >= m.trouble && s.day >= (c.calm ?? 0) && weighty(s)) {
       c.calm = s.day + AFFAIR_REST;
       delete m.trouble;
       c.affair = { post, kind: hash(m.since, s.day) % 3, until: s.day + AFFAIR_DAYS };

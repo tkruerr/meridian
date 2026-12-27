@@ -1182,6 +1182,7 @@ export interface GameState {
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
+  bigAsk?: number; // Tag der letzten großen Entscheidung (pace.ts)
   summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct }; // Gipfeltreffen (summit.ts)
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)

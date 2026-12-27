@@ -13,6 +13,14 @@ const fights = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b 
 const levels = (s: GameState, p: number, b: BuildingId) => (s.cities ?? []).reduce((n, x) => n + (s.owner[x.cell] === p ? x.b[b] ?? 0 : 0), 0);
 const richer = (s: GameState, p: number) => s.countries.filter((c) => c.alive && s.stats[c.id].income > s.stats[p].income).length;
 
+/** Der Feind steht im Land: Diese Fragen kommen nur dann (pick in dilemma.ts). */
+export const NOT_LAGE: readonly MoreDilemma[] = [
+  { kind: 'frontHarvest', a: { gold: 14, men: -0.08 }, b: { stab: 5, gold: -6 } },
+  { kind: 'trenchTown', a: { morale: 1, gold: -8 }, b: { stab: 5, weary: -0.05 } },
+  { kind: 'museumCrates', a: { stab: 6, gold: -6 }, b: { gold: 30, stab: -7 } },
+  { kind: 'grandpas', a: { men: 0.15, weary: 0.05 }, b: { morale: 1, stab: 3, gold: -5 } },
+  { kind: 'radioSong', a: { weary: -0.15, men: -0.06 }, b: { men: 0.1, stab: -4 } },
+];
 export const LAGE: readonly MoreDilemma[] = [
   { kind: 'emptyVault', when: (s, p) => days(s, p) < 5, a: { gold: 25, stab: -8 }, b: { gold: 12, threat: 3 } },
   { kind: 'fullVault', when: (s, p) => days(s, p) > 120, a: { gold: -45, dev: 0.03, stab: 4 }, b: { stab: -5 } },

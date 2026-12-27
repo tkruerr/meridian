@@ -8,8 +8,8 @@
       "en": "More room for the playing fields"
     },
     "text": {
-      "de": "Am Computer verdeckt der Text in den Minispielen keine Felder mehr, zum Beispiel bei Vier gewinnt, beim Minigolf und beim Kofferpacken. Und wer beim Packen oder am Leuchtturm lange tüftelt, bekommt jetzt einen Rat.",
-      "en": "On a computer, text no longer covers any part of the minigames, for example in connect four, minigolf and packing the suitcase. And if you puzzle for a while over the suitcase or the lighthouse, you now get some advice."
+      "de": "Am Computer verdeckt der Text in den Minispielen keine Felder mehr, zum Beispiel bei Vier gewinnt, beim Minigolf und beim Kofferpacken. Und wer beim Packen, am Leuchtturm oder über der Landkarte lange tüftelt, bekommt jetzt einen Rat.",
+      "en": "On a computer, text no longer covers any part of the minigames, for example in connect four, minigolf and packing the suitcase. And if you puzzle for a while over the suitcase, the lighthouse or the map, you now get some advice."
     }
   },
   {
@@ -2831,6 +2831,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-vorfahrt",
+    "date": "2026-12-27",
+    "image": "vote",
+    "title": {
+      "de": "Vorfahrt für große Entscheidungen",
+      "en": "Big decisions go first"
+    },
+    "text": {
+      "de": "Fragen mit Folgen kamen zu selten, weil sich kleine Abenteuer vordrängelten. Jetzt entscheidest du etwa dreimal im Jahr über dein Land. Steht der Feind vor der Tür, warten fünf neue Geschichten auf dich: Großeltern mit Bratpfannen, eine Krone in Holzwolle, eine Stadt mit Schaufeln, die Ernte neben der Front und ein leises Lied im Radio.",
+      "en": "Questions with consequences came up too rarely because small adventures jumped the queue. Now you decide about your country roughly three times a year. When the enemy is at the door, five new stories await you: grandparents with frying pans, a crown in wood wool, a town with shovels, a harvest next to the front and a quiet song on the radio."
     }
   },
   {

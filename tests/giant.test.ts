@@ -9,7 +9,7 @@ const scn = buildScenario(rd('modern'), rd('modern-extras'));
 function start() {
   const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'CH1'));
   for (let i = 0; i < 40; i++) tick(s);
-  s.countries[p].overlord = -1; delete s.asked; s.events = []; s.countries[p].treasury = 5000;
+  s.countries[p].overlord = -1; delete s.asked; delete s.bigAsk; s.events = []; s.countries[p].treasury = 5000;
   expect(startGiant(s)).toBe(true);
   return { s, p, g: s.giant! };
 }

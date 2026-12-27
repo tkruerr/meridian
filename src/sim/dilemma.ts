@@ -6,10 +6,10 @@ import { bump } from './counters';
 import { thirdOf, thirdOpen } from './third';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied } from './diplomacy';
-import { grim, IDLE_PULL, idle, quiet } from './pace';
+import { grim, IDLE_PULL, idle, weighty } from './pace';
 import { atWar, enemiesOf } from './state';
 import { applyEffect, costPay, moreDilemma, MORE_DILEMMAS, type Effect } from './dilemma-more';
-import { LAGE } from './dilemma-lage';
+import { LAGE, NOT_LAGE } from './dilemma-lage';
 import { STORY_SHARE, dueSequel, openStory, planSequel, storyDef } from './story';
 import { borderLand } from './treaty';
 import { NONE, type GameState } from './types';
@@ -69,11 +69,12 @@ function own<T extends { kind: string }>(s: GameState, list: T[]): T[] {
   return mine.length ? mine : list;
 }
 /** Steht der Feind im Land, geht es nur noch darum. */
-const GRIM_KINDS: readonly Dilemma['kind'][] = ['refugees', 'nightRiots', 'emptyVault', 'fieldPost'];
+export const GRIM_KINDS: readonly Dilemma['kind'][] = ['refugees', 'nightRiots', 'emptyVault', 'fieldPost', ...NOT_LAGE.map((d) => d.kind)];
+export const GRIM_GAP = 45; // dann drängt die Zeit: So viele Tage liegen zwischen zwei großen Fragen, statt monatelang zu schweigen
 function pick(s: GameState): Dilemma | null {
   const p = s.player, k = s.countries[p];
   if (grim(s)) {
-    const l = GRIM_KINDS.filter((x) => { const m = LAGE.find((d) => d.kind === x); return s.seen?.at(-1) !== x && (!m?.when || m.when(s, p)); });
+    const l = GRIM_KINDS.filter((x) => { const m = LAGE.find((d) => d.kind === x); return !s.seen?.slice(-4).includes(x) && (!m?.when || m.when(s, p)); });
     return l.length ? { kind: l[Math.floor(hash(s.day, salt(s) + 7) * l.length)], other: -1, until: s.day + DILEMMA_DAYS } : null;
   }
   // Wer auf einem Berg Gold sitzt, wird darauf angesprochen, bevor er ihn vergisst
@@ -121,7 +122,7 @@ export function dilemmaStep(s: GameState): void {
     return;
   }
   s.nextDilemma ??= DILEMMA_FIRST;
-  if (s.cities && !quiet(s)) return; // andere Fragen gehen vor
+  if (s.cities && !weighty(s)) return; // andere Fragen gehen vor
   const seq = grim(s) ? null : dueSequel(s); // Fortsetzungen warten, bis der Feind aus dem Land ist
   if (seq) {
     s.dilemma = { ...seq, until: s.day + DILEMMA_DAYS };
@@ -130,7 +131,8 @@ export function dilemmaStep(s: GameState): void {
     return;
   }
   // Nach langer Ruhe im Frieden kommt die nächste Entscheidung früher
-  if (s.day < s.nextDilemma - (s.cities && idle(s) && !enemiesOf(s, p).length ? IDLE_PULL : 0)) return;
+  if (s.cities && grim(s)) { if (s.day < Math.min(s.nextDilemma, (s.bigAsk ?? 0) + GRIM_GAP)) return; }
+  else if (s.day < s.nextDilemma - (s.cities && idle(s) && !enemiesOf(s, p).length ? IDLE_PULL : 0)) return;
   s.nextDilemma = s.day + DILEMMA_GAP + Math.floor(hash(s.day, salt(s) + 3) * DILEMMA_SPREAD);
   const d = pick(s);
   if (!d) return;
