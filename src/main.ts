@@ -2983,7 +2983,12 @@ function render() {
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   if (poster) parts.push(posterPanel());
+  const look = ui.querySelector<HTMLInputElement>('[data-look]'), typing = !!look && document.activeElement === look;
   mount(ui, parts);
+  if (look && modeMenu && !look.isConnected) { // Suchfeld neu entstanden: Text und Cursor mitnehmen
+    const now = ui.querySelector<HTMLInputElement>('[data-look]');
+    if (now) { now.value = lookQ; if (typing) now.focus(); }
+  }
   // Ein anderes Fenster, ein anderer Hilfetext, Land, eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
   const at: Record<string, string> = { '.helpbox': `${helpOpen ? helpTopic : ''}`, '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
   for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
