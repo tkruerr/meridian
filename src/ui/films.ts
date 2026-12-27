@@ -927,7 +927,7 @@ export const countFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (s.space !== x || !countOpen(s)) return;
   let go = false;
-  yield { shot: pad({ digit: '1' }), chap, text: t('cdn_ask'), meter: odds(), picks: [{ icon: 'Rocket', cls: 'war', label: t('cdn_go'), sub: t(manned(i) ? 'rf_crew' : 'rf_empty'), go: () => { go = true; o.run({ t: 'space', act: 'launch' }); } }, { icon: 'Hourglass', cls: 'quiet', label: t('cdn_stop'), sub: t('cdn_stop_s'), go: () => {} }] };
+  yield { chap, text: t('cdn_ask'), meter: odds(), ...pinWall(['yard:go', 'yard:stop'], [{ icon: 'Rocket', cls: 'war', label: t('cdn_go'), sub: t(manned(i) ? 'rf_crew' : 'rf_empty'), go: () => { go = true; o.run({ t: 'space', act: 'launch' }); } }, { icon: 'Hourglass', cls: 'quiet', label: t('cdn_stop'), sub: t('cdn_stop_s'), go: () => {} }], land(s, s.player)) };
   if (!go) return;
   yield { shot: pad({ what: 'go' }), chap, text: t('fr_1'), sound: 'jet', ms: 4400 };
   if (x.at > at) { yield { shot: i === 3 ? { k: 'scene', kind: 'moon' } : { k: 'podium', host: land(s, s.player), crowd: 96, war: false }, title: t('bl_rf_' + id), text: t('bl_rf_' + (x.foeAt <= at ? 'first' : 'second')), sound: 'cheer' }; return; }
@@ -992,11 +992,11 @@ export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return;
   const bad = f.test && 'v' in f.test && f.test.v < 0, v = o.fmt(forgeCost(s, true)), poor = s.countries[s.player].treasury < forgeCost(s, true);
-  yield { shot: shot(), chap, text: t('tgl_end', { x }), picks: [
+  yield { chap, text: t('tgl_end', { x }), ...pinWall(['yard:take', ...(bad ? ['yard:fix'] : []), 'yard:drop'], [
     { icon: 'Factory', label: t('fg_take'), sub: plainFx(forgePts(f)), go: () => o.run({ t: 'forgeTest', act: 'take' }) },
     ...(bad ? [{ icon: 'RefreshCw', label: t('fg_fix'), sub: poor ? t('pe_no_gold', { v }) : t('fg_fix_s', { d: FIX_DAYS, v }), off: poor, go: () => o.run({ t: 'forgeTest', act: 'fix' }) }] : []),
     { icon: 'X', cls: 'quiet', label: t('fg_drop'), go: () => o.run({ t: 'forgeTest', act: 'drop' }) },
-  ] };
+  ], land(s, s.player)) };
 })(), true);
 
 // ---------- Die Schneebrücke ----------
@@ -1028,11 +1028,11 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const shot = (what: 'aim' | 'fire' | 'end'): Shot => ({ k: 'hunt', lane: x.lane!, from, storm: x.storm!, radio: x.radio!, boat: x.boat!, shots: [...shots], what, flagOf: land(s, x.foe) }), loot = (d?: number) => { const v = (gold * hits()) / HUNT_SHIPS; return { label: t('hnt_loot'), v: Math.round((hits() / HUNT_SHIPS) * 100), text: t('hnt_gold', { v: o.fmt(v) }), delta: d }; };
   if (!shots.length) {
     let go = false;
-    yield { shot: shot('aim'), chap, text: t('hnt_in', { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, picks: [
+    yield { chap, text: t('hnt_in', { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, ...pinWall(['yard:hunt', ...(convoyBlock(s, 'split') ? [] : ['yard:split']), 'yard:none'], [
       { icon: 'Crosshair', cls: 'war', label: t('hnt_go'), sub: t('hnt_go_s', { n: HUNT_SHOTS, v: o.fmt(gold / HUNT_SHIPS) }), go: () => { go = true; } },
       ...(convoyBlock(s, 'split') ? [] : [{ icon: 'Split', label: t('cv_split'), sub: t('cv_split_s', { v: o.fmt(convoyPay(s, 'split')) }), go: () => o.run({ t: 'convoy', act: 'split' }) }]),
       { icon: 'X', cls: 'quiet', label: t('cv_none'), go: () => o.run({ t: 'convoy', act: 'none' }) },
-    ] };
+    ], land(s, s.player), land(s, x.foe)) };
     if (!go) return;
   }
   while (on() && shots.length < HUNT_SHOTS) {
@@ -1058,10 +1058,10 @@ export const duelFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     if (!go) return;
   }
   while (on()) {
-    const jab = x.jabs[x.at], n = x.at; let said = -1;
-    yield { shot: shot('jab'), chap, who: them, talk: true, text: t('tvd_j' + jab), sound: 'voice', hint: n ? undefined : { face: castHtml('otto'), text: t('tvd_tip') }, picks: duelPicks(x).map((i): Pick => ({ icon: 'Laugh', cls: 'say', label: t('tvd_a' + i), go: () => { said = i; } })) };
+    const jab = x.jabs[x.at], n = x.at, all = duelPicks(x); let said = -1;
+    yield { chap, who: them, talk: true, text: t('tvd_j' + jab), sound: 'voice', hint: n ? undefined : { face: castHtml('otto'), text: t('tvd_tip') }, ...pinWall(all.map((i) => 'quip:' + i), all.map((i): Pick => ({ icon: '', label: t('tvd_b' + i), go: () => { said = i; } })), land(s, s.player)) };
     if (said < 0) return;
-    yield { shot: shot('say'), chap, who: me, talk: true, text: t('tvd_a' + said), sound: 'voice', ms: 2600 };
+    yield { shot: { k: 'question', what: 'one', id: 'quip:' + said, own: land(s, s.player) }, chap, who: me, talk: true, text: t('tvd_a' + said), sound: 'voice', ms: 2600 };
     if (!on()) return;
     o.run({ t: 'tvduel', pick: said });
     const good = said === jab;

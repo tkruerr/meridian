@@ -1,0 +1,24 @@
+// Entscheidungen auf dem Hof, „yard:<Wahl>“: Testgelände (take, fix, drop), Startrampe (go, stop) und Geleitzug (hunt, split, none).
+// Maße und Hilfen wie in dealart.ts.
+
+import { boss } from './cheek';
+import { emil, otto, pole, ship, tank, type Draw } from './dealart';
+import { cup } from './hourart';
+import { cat, fini, folk, lawn, poly, wall } from './intern';
+import { houses, sky } from './newsroom';
+import { box, glow, line, oval } from './slips';
+
+type Ctx = CanvasRenderingContext2D;
+const sea = (c: Ctx, t: number, y = 74): void => { sky(c, t); box(c, '#5cb0dc', -20, y, 320, 180, 0); for (let i = 0; i < 9; i++) line(c, '#9cd4f0', 2, 66 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 14, 76 + i * 18 + 4 * Math.sin(t + i), y + 8 + (i % 3) * 14); };
+const rocket = (c: Ctx, x: number, y: number, k: number): void => { c.save(); c.translate(x, y); c.scale(k, k); for (const d of [-1, 1]) poly(c, '#e8505c', d * 8, -16, d * 18, 0, d * 8, -2); box(c, '#fffaf0', -9, -50, 18, 50, 3); poly(c, '#e8505c', -9, -49, 0, -68, 9, -49); oval(c, '#5cb0e8', 0, -38, 5, 5); c.restore(); };
+
+export const YARD_ART: Record<string, Draw> = {
+  'yard:take': (c, t) => { wall(c, '#8c9cb0', '#96a6ba', '#5c6470'); for (let i = 0; i < 3; i++) box(c, '#d0ecfa', 82 + i * 42, 40, 30, 20, 1); box(c, '#3a3e48', 70, 106, 150, 10, 5); for (let i = 0; i < 8; i++) oval(c, '#8a909c', 80 + i * 18, 111, 3.4, 3.4); for (let i = 0; i < 4; i++) { const x = 60 + ((i * 46 + t * 14) % 184); tank(c, x, 106, 0.5, ['#5c7a4c', '#4c8c9c', '#b87c3c', '#8c5c9c'][i], true); } boss(c, 104, 104, 0.52, 0.95); folk(c, 176, 126, 0.5, 3, { hat: '#ffd45e', up: 0.9 }); },
+  'yard:fix': (c, t) => { wall(c, '#b89470', '#c29e7a', '#6a5a50'); tank(c, 158, 116, 1.15, '#5c7a4c'); box(c, '#8a909c', 166, 78 - 5 * Math.abs(Math.sin(t * 3)), 26, 7, 2); for (let i = 0; i < 4; i++) { const u = (t * 2 + i / 4) % 1; oval(c, '#ffd45e', 138 + 14 * Math.cos(i * 2.2) * u, 92 - 18 * u, 1.8, 1.8); } fini(c, 112, 122, 0.74, t, { up: 0.35 }); line(c, '#a8b0bc', 4, 125, 90, 134, 92 + 3 * Math.sin(t * 8)); oval(c, '#a8b0bc', 136, 93 + 3 * Math.sin(t * 8), 5, 5); oval(c, '#b89470', 138, 94 + 3 * Math.sin(t * 8), 2.4, 2.4); },
+  'yard:drop': (c, t) => { wall(c, '#7c8cb0', '#8696ba', '#7c5438'); boss(c, 104, 121, 0.74, 0.6, { tilt: 0.05 }); emil(c, 186, 112, 0.62, 0.3, true); poly(c, '#6a7080', 156, 92, 198, 92, 193, 124, 161, 124); box(c, '#8a909c', 153, 89, 48, 5, 2); for (const [x, y] of [[166, 86], [180, 83], [190, 87]] as const) oval(c, '#fffaf0', x, y, 7, 6); const u = (t * 0.7) % 1, x = 126 + 48 * u, y = 78 - 30 * Math.sin(u * 3.1) * 1.1 + 6 * u; c.save(); c.translate(x, y); c.rotate(u * 6); oval(c, '#8cc4ec', 0, 0, 7, 6); line(c, '#fffaf0', 1.2, -4, -1, 0, 2, 4, -2); c.restore(); },
+  'yard:go': (c, t) => { sky(c, t); lawn(c); const y = 98 - 6 * Math.abs(Math.sin(t * 1.5)); glow(c, 'rgba(255,200,90,.9)', 164, y + 12, 32); for (const [w, h, f] of [[9, 26, '#ff8a3c'], [5, 17, '#ffe08a']] as const) poly(c, f, 164 - w, y, 164 + w, y, 164, y + h + 4 * Math.sin(t * 20)); rocket(c, 164, y, 0.86); for (let i = 0; i < 7; i++) oval(c, 'rgba(255,255,255,.85)', 130 + i * 11, 120 + 2 * Math.sin(t * 5 + i), 11, 8); boss(c, 104, 121, 0.68, 0.8); box(c, '#5a6070', 114, 106, 18, 16, 2); oval(c, '#e8505c', 123, 104, 6, 4); },
+  'yard:stop': (c, t) => { sky(c, t); lawn(c); box(c, '#8a909c', 144, 116, 44, 7, 1); rocket(c, 166, 116, 0.86); line(c, '#c08c50', 3, 186, 122, 186, 56); for (let i = 0; i < 6; i++) line(c, '#c08c50', 2, 178, 64 + i * 10, 194, 64 + i * 10); line(c, '#c08c50', 3, 178, 122, 178, 56); folk(c, 186, 88, 0.42, 3, { hat: '#ffd45e', up: 0.6 }); cat(c, 146, 116, t); boss(c, 108, 121, 0.7, 0.35); oval(c, '#fffaf0', 126, 88, 7, 7); line(c, '#3a3440', 1.6, 126, 88, 126, 83); line(c, '#e8505c', 1.4, 126, 88, 126 + 5 * Math.cos(t * 2), 88 + 5 * Math.sin(t * 2)); },
+  'yard:hunt': (c, t, s, T) => { sea(c, t); ship(c, 164, 100, 0.74, t, T, s.foe); otto(c, 104, 122, 0.68, 0.7); box(c, '#5a4030', 74, 112, 62, 14, 2); c.strokeStyle = '#e8505c'; c.lineWidth = 2.6; c.beginPath(); c.arc(166, 86, 26 + 2 * Math.sin(t * 4), 0, 7); c.stroke(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) line(c, '#e8505c', 2.6, 166 + a * 20, 86 + b * 20, 166 + a * 33, 86 + b * 33); },
+  'yard:split': (c, t, s, T) => { sea(c, t, 60); for (const [x, y, k] of [[108, 84, 0.42], [176, 82, 0.42], [142, 112, 0.5]] as const) ship(c, x, y, k, t + x, T, s.own); c.setLineDash([4, 4]); for (const p of [[142, 92, 122, 90, 112, 92], [146, 92, 160, 88, 170, 90], [142, 96, 142, 92]]) line(c, '#ffffff', 2, ...p); c.setLineDash([]); },
+  'yard:none': (c, t, s, T) => { sky(c, t); houses(c); box(c, '#5cb0dc', -20, 96, 320, 150, 0); box(c, '#a87048', 74, 104, 62, 7, 1); for (const x of [82, 126]) box(c, '#8a5a38', x, 108, 5, 20, 0); if (s.own) pole(c, T, s.own, 80, 104, 46, 20); boss(c, 112, 104, 0.56, 0.4); cup(c, 130, 104, t); ship(c, 176, 104, 0.6, t * 0.4, T, s.foe); },
+};
