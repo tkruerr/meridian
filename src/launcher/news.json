@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-hof-und-rampe",
+    "date": "2026-12-27",
+    "image": "land",
+    "title": {
+      "de": "Knopf drücken oder Kater retten?",
+      "en": "Push the button or save the cat?"
+    },
+    "text": {
+      "de": "Startrampe, Testgelände und Geleitzug zeigen dir deine Möglichkeiten jetzt als Bilder: die Rakete zünden, den Panzer nachbessern oder den Frachter ins Visier nehmen. So siehst du vor dem Entscheiden, worum es geht.",
+      "en": "The launch pad, the proving ground and the convoy now show your options as pictures: light the rocket, patch up the tank or take aim at the freighter. You see what is at stake before you decide."
+    }
+  },
+  {
+    "id": "2026-12-27-konter-in-bildern",
+    "date": "2026-12-27",
+    "image": "duel",
+    "title": {
+      "de": "TV-Duell: Oma soll antreten!",
+      "en": "TV debate: let Grandma run!"
+    },
+    "text": {
+      "de": "Im TV-Duell hängen deine Antworten jetzt als Bilder an der Wand: Soldaten im Ballettrock, die Schnecke am Ziel oder der Dackel, der bei deinem Programm wedelt. Such das Bild, das zum frechen Spruch passt.",
+      "en": "In the TV debate your comebacks now hang on the wall as pictures: soldiers in tutus, the snail at the finish line or the dachshund wagging at your plans. Find the picture that fits the cheeky jab."
+    }
+  },
+  {
     "id": "2026-12-27-krone-und-taube",
     "date": "2026-12-27",
     "image": "revolt",

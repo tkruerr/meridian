@@ -422,7 +422,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Löwe Leo:** Alle anderthalb bis zwei Jahre büxt ein Löwe in den Stadtpark aus. Der Spieler stellt je Zug ein Gitter auf, danach geht Leo einen Schritt auf dem kürzesten Weg zum Rand (`src/sim/lion.ts`). Jeder Park ist zu schaffen, das prüft ein Musterspieler beim Erzeugen. Wenige Gitter bringen 3 Stabilität, viele 1. Entwischt er, passiert nichts Schlimmes.
 
-**TV-Duell:** In den zwei Wochen vor jeder Wahl stichelt der Gegenkandidat fünfmal, und der Spieler wählt unter drei Antworten die eine, die zum Spruch passt (`src/sim/tvduel.ts`). Das Ergebnis verschiebt die Umfrage um 3 Punkte nach unten bis 6 nach oben. Absagen kostet nichts.
+**TV-Duell:** In den zwei Wochen vor jeder Wahl stichelt der Gegenkandidat fünfmal, und der Spieler wählt unter drei Antworten die eine, die zum Spruch passt (`src/sim/tvduel.ts`). Jede Antwort hängt als Bild an der Wand (`src/ui/duelart.ts`). Das Ergebnis verschiebt die Umfrage um 3 Punkte nach unten bis 6 nach oben. Absagen kostet nichts.
 
 **Mondlandung:** Gelingt im Wettlauf ins All der Start zur vierten Etappe, landet der Spieler die Fähre selbst, Zug um Zug auf einem Raster. Sie behält ihren Schwung, der Mond zieht sie jede Runde stärker nach unten, und Düsen kosten Treibstoff. Jedes Gelände ist sanft zu schaffen, mit 2 Einheiten Reserve (`landNeed` in `src/sim/lander.ts`). Sanft am Ziel bringt 3 Stabilität extra, holprig 1, hart nichts. Der Erfolg der Etappe steht in jedem Fall fest.
 
