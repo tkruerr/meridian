@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-zaubershow",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Die große Zaubershow",
+      "en": "The great magic show"
+    },
+    "text": {
+      "de": "Der große Fidibus holt dich auf die Bühne! Unter welchem Hut sitzt das Kaninchen? Was ist unter dem Tuch verschwunden? Fünf Tricks, jeder schneller als der davor. Wer sie durchschaut, bekommt den Zauberhut. Alle anderen bekommen Hasenohren.",
+      "en": "The great Fidibus calls you up on stage! Which hat is the rabbit under? What has vanished beneath the cloth? Five tricks, each faster than the last. See through them and the magic hat is yours. Everybody else gets rabbit ears."
+    }
+  },
+  {
     "id": "2026-12-27-zeitkapsel",
     "date": "2026-12-27",
     "image": "city",

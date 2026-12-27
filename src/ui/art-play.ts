@@ -20,6 +20,10 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 export const PLAY_ART: Record<string, (c: Ctx) => void> = {
+  magic(c) {
+    sky(c, '#1c1238', '#4a2a6a', '#8a5a34'); for (const x of [0, 9, 111, 120]) shape(c, '#c8342c', x - 6, 0, x + 6, 0, x + 6, 72, x - 6, 72); glow(c, '#fff0b0', 60, 36, 40, 0.8);
+    for (const d of [-1, 1]) { oval(c, '#fff', 60 + 7 * d, 17, 5, 15); oval(c, '#f4b0c0', 60 + 7 * d, 18, 2.4, 10); } oval(c, '#fff', 60, 35, 14, 13); for (const d of [-5, 5]) oval(c, INK, 60 + d, 33, 2, 2.4); oval(c, '#f08aa0', 60, 38, 2.4, 1.8); box(c, '#232a3c', 40, 46, 40, 30, 3); box(c, '#c8302a', 40, 52, 40, 7, 0); box(c, '#151b2a', 32, 42, 56, 7, 3); shape(c, '#fff', 88, 30, 91, 32, 104, 12, 101, 10); for (const [x, y] of [[106, 6], [98, 20], [24, 18], [20, 40]] as const) oval(c, '#f4c84a', x, y, 2.4, 2.4);
+  },
   capsule(c) {
     sky(c, '#f0a860', '#fbe8c0', '#8cc068'); oval(c, '#5a3a24', 66, 74, 44, 10); box(c, '#7a5230', 100, 34, 7, 40); for (const [x, y, r] of [[92, 30, 14], [112, 28, 15], [103, 16, 16]] as const) oval(c, '#58aa50', x, y, r, r); for (const [x, y] of [[96, 26], [110, 20], [104, 34]] as const) oval(c, '#d8402f', x, y, 3, 3);
     glow(c, '#fff0b0', 62, 44, 34, 0.9); box(c, '#d08a44', 36, 44, 54, 30, 4); box(c, '#a8662a', 36, 54, 54, 5); box(c, '#f4c84a', 58, 48, 10, 12, 2); shape(c, '#a8662a', 36, 42, 30, 24, 80, 14, 90, 40); oval(c, '#fbf3e0', 60, 29, 8, 8); shape(c, INK, 59, 30, 59, 23, 61, 23, 61, 30); shape(c, INK, 60, 28, 66, 30, 60, 31);
