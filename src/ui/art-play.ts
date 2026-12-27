@@ -22,6 +22,14 @@ function kid(c: Ctx, x: number, y: number, coat: string, m: 1 | -1): void { box(
 function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (let i = 0; i < 3; i++) shape(c, f, x, y - h + i * h * 0.2, x - h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22, x + h * (0.17 + i * 0.07), y - h * 0.5 + i * h * 0.22); box(c, INK, x - 1.2, y - 3, 2.4, 4); }
 
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  marbles(c) {
+    const g = c.createLinearGradient(0, 0, 0, 60); g.addColorStop(0, '#1f2a4c'); g.addColorStop(0.55, '#7a4a60'); g.addColorStop(1, '#eeb478'); c.fillStyle = g; c.fillRect(0, 0, W, H); oval(c, '#ffd890', 112, 40, 16, 16); box(c, '#35503c', 0, 62, W, 30); for (const x of [40, 88]) box(c, '#4a3226', x, 74, 4, 14);
+    box(c, '#6e4a30', 27, 5, 78, 74, 4); box(c, '#d8b078', 31, 13, 70, 62, 2); for (let i = 0; i < 4; i++) { oval(c, '#f0e4c8', 40 + i * 17.3, 9.5, 3.2, 3.2); }
+    for (const [x, y, d] of [[40, 23, 1], [92, 28, -1], [57, 37, 1], [92, 49, -1], [40, 50, 1]] as const) { line(c, '#8a4a34', 2.6, x - 6 * d, y, x + 12 * d, y + 6); line(c, '#e09a68', 0.9, x - 6 * d, y - 0.8, x + 12 * d, y + 5.2); }
+    c.strokeStyle = 'rgba(255,240,170,.8)'; c.lineWidth = 1.8; c.beginPath(); for (const [x, y] of [[40, 13], [40, 20], [52, 24], [57, 34], [69, 39], [74, 48]]) c.lineTo(x, y); c.stroke(); glow(c, '#ffe8a0', 74, 49, 9, 0.9); oval(c, '#3f8ac8', 74, 49, 3.6, 3.6); oval(c, 'rgba(255,255,255,.85)', 73, 47.6, 1, 0.9);
+    for (let i = 0; i < 4; i++) { const x = 40 + i * 17.3, mine = i === 2; if (mine) glow(c, '#ffd66e', x, 69, 12, 0.8); c.fillStyle = mine ? '#e0b040' : ['#4a8a6a', '#8a5a94', '', '#3f7aa6'][i]; c.beginPath(); c.moveTo(x - 6.5, 64); c.lineTo(x + 6.5, 64); c.lineTo(x + 4.6, 73); c.lineTo(x - 4.6, 73); c.fill(); oval(c, '#33242a', x, 64, 6, 1.4); }
+    for (const [x, coat, hair] of [[14, '#c8503e', '#6a4028'], [119, '#3f7a94', '#e0b85a']] as const) { line(c, coat, 8, x, 74, x, 84); oval(c, hair, x, 63, 6, 6.6); oval(c, '#e0b088', x, 64.6, 4.8, 5.4); for (const d of [-1, 1]) { oval(c, '#1a2030', x + d * 1.8, 64, 0.7, 0.9); line(c, '#e0b088', 2, x + d * 4, 74, x + d * 8, 66); } }
+  },
   atlas(c) {
     box(c, '#7a5238', 0, 0, W, H); for (let i = 0; i < 6; i++) line(c, 'rgba(34,20,14,.25)', 1, 0, 8 + i * 16, W, 8 + i * 16); glow(c, '#ffd890', 74, 34, 62, 0.5); box(c, '#f0e4c8', 36, 9, 88, 68, 2); box(c, '#9cc0cc', 40, 13, 80, 60, 1);
     const L: [string, number[]][] = [['#c4523c', [44, 18, 68, 16, 72, 32, 62, 42, 46, 38]], ['#3f7aa6', [68, 16, 96, 18, 94, 34, 82, 38, 72, 32]], ['#dba63c', [96, 18, 116, 20, 115, 44, 100, 46, 94, 34]], ['#dba63c', [46, 38, 62, 42, 66, 58, 58, 69, 44, 66]], ['#c4523c', [72, 32, 82, 38, 94, 34, 100, 46, 88, 58, 66, 58, 62, 42]], ['#3f7aa6', [66, 58, 88, 58, 100, 46, 115, 44, 114, 66, 84, 70, 58, 69]]];

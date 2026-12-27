@@ -278,6 +278,8 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Ottos Trickkarten im Krieg (tricks.ts) */
+export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves';
 /** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
 export type GazetteTone = 'fact' | 'side' | 'loud';
 export type GazetteAct = 'pick' | 'back' | 'ok' | GazetteTone;
@@ -543,6 +545,7 @@ export type GameEvent =
   | { type: 'angling'; how: 'start' | 'done'; n?: number }
   | { type: 'passes'; how: 'start' | 'done'; n?: number }
   | { type: 'atlas'; how: 'start' | 'done'; n?: number }
+  | { type: 'marbles'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -605,6 +608,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'trick'; how: 'start' | 'draw' | 'play'; id?: TrickId; n?: number; c?: number }
   | { type: 'gazette'; how: 'open' | 'oops' | 'rank'; n?: number }
   | { type: 'thief'; how: 'offer' | 'right' | 'wrong' | 'caught' | 'gone' | 'jail' | 'hire' | 'pay'; city?: number; gold?: number }
   | { type: 'voyage'; how: 'offer' | 'start' | 'stop' | 'home' | 'late' | 'done'; city?: number; n?: number; gold?: number }
@@ -820,6 +824,8 @@ export interface AnglingJob { until: number; seed: number; got: number[]; done?:
 export interface PassesJob { until: number; seed: number; got: boolean[]; done?: number }
 /** Die neue Landkarte: Farbe je Land, fixes so oft übermalt; done nur im Film nach dem Ende (atlas.ts) */
 export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
+/** Murmelbahn: getroffene Bretter; done nur im Film nach dem Ende (marbles.ts) */
+export interface MarblesJob { until: number; seed: number; got: boolean[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -963,6 +969,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */
+  tricks?: { hand: TrickId[]; n: number; next: number; war?: number; at?: number; wins?: number; last?: TrickId; fx?: { id: TrickId; until: number }[] };
   /** Palastkurier (gazette.ts): fans Auflage in Tausend, news gesammelte Meldungen, desk Auswahl, last letzte Sparte, lies Übertreibungen in Folge, oops Tag, an dem eine auffliegt, gain und gold der gedruckten Ausgabe. */
   gazette?: { n: number; next: number; fans: number; news: GazetteTale[]; card?: 'desk' | 'tone' | 'page'; until?: number; desk?: GazetteTale[]; pick?: number; tone?: GazetteTone; last?: 'world' | 'own' | 'fun'; lies?: number; oops?: number; gain?: number; gold?: number };
   /** Meisterdiebin (thief.ts): n das wievielte Mal, next Ankunft oder nächster Diebstahl, left Tage Vorsprung, hop gefundene Verstecke, opts mögliche Städte, aim die richtige, miss zuletzt vergeblich besucht, hired Ende ihres Vertrags. */
@@ -1106,6 +1114,7 @@ export interface GameState {
   angling?: AnglingJob; anglingNext?: number; // Wettangeln (angling.ts)
   passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
   atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
+  marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

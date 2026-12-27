@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-murmelbahn",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Murmelbahn: Welches Loch führt zum Stern?",
+      "en": "Marble run: which hole leads to the star?"
+    },
+    "text": {
+      "de": "Auf dem Kinderfest rollt die Murmel über viele Rampen nach unten. Folge dem Weg mit den Augen und such das richtige Loch aus. Jede Bahn ist höher als die letzte.",
+      "en": "At the children's fair the marble rolls down over many ramps. Follow the path with your eyes and pick the right hole. Every run is taller than the last."
+    }
+  },
+  {
     "id": "2026-12-27-landkarte",
     "date": "2026-12-27",
     "image": "city",
@@ -1804,6 +1817,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-trickkiste",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Ottos Trickkiste: Trickkarten im Krieg",
+      "en": "Otto and his box of tricks"
+    },
+    "text": {
+      "de": "Beginnt ein Krieg, öffnet General Otto seine Kiste. Darin liegen aufblasbare Panzer, eine Gulaschkanone, tausend Wecker und Kuchen für den Feind. Du hältst bis zu vier Karten auf der Hand und spielst sie aus, wann du willst. Für eroberte Städte und gewonnene Schlachten gibt es neue.",
+      "en": "When a war begins, General Otto opens his box. Inside are inflatable tanks, a goulash cannon, a thousand alarm clocks and cake for the enemy. You hold up to four cards and play them whenever you like. Taking cities and winning battles brings new ones."
     }
   },
   {
