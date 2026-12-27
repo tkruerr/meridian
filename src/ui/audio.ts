@@ -13,6 +13,7 @@ import { SILENCE, type Scene } from './ambience';
 export type Sfx =
   | 'click' | 'select' | 'move' | 'recruit' | 'war' | 'battle' | 'peace'
   | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
+  | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
 export type Mood = 'peace' | 'war';
@@ -48,13 +49,16 @@ export function parseSettings(raw: string | null): AudioSettings {
 export const SFX_GAP: Record<Sfx, number> = {
   click: 40, select: 60, move: 120, recruit: 200, war: 600, battle: 700, peace: 600,
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
+  build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
 /** Akkordfolgen als MIDI-Noten. */
 export const CHORDS: Record<Mood, number[][]> = {
-  peace: [[50, 57, 60, 64], [46, 53, 57, 62], [53, 57, 60, 64], [48, 55, 59, 64]], // Dm9 · B♭maj7 · Fmaj7 · C(add9)
-  war: [[45, 52, 55, 60], [41, 48, 53, 57], [43, 50, 55, 58], [40, 47, 52, 56]], // Am · F · Gm · E
+  peace: [[50, 57, 60, 64], [46, 53, 57, 62], [53, 57, 60, 64], [48, 55, 59, 64], // Dm9 · B♭maj7 · Fmaj7 · Cmaj7
+    [43, 55, 59, 62], [45, 52, 60, 64], [46, 53, 58, 62], [45, 52, 57, 62]], // G · Am · B♭ · Asus4
+  war: [[45, 52, 55, 60], [41, 48, 53, 57], [43, 50, 55, 58], [40, 47, 52, 56], // Am · F · Gm · E
+    [50, 57, 62, 65], [45, 52, 57, 60], [41, 53, 57, 60], [40, 52, 56, 59]], // Dm · Am · F · E
 };
 export const SCALES: Record<Mood, number[]> = {
   peace: [62, 64, 65, 67, 69, 71, 72, 74, 76], // D-Dorisch
@@ -63,6 +67,28 @@ export const SCALES: Record<Mood, number[]> = {
 export const midiHz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 const CHORD_SEC = 9;
+
+export interface Note { m: number; at: number; dur: number }
+/** Rhythmen der Melodie in Sekunden ab Akkordbeginn: jede endet auf einem langen Ton. */
+const RHYTHMS = [[1.5, 2.25, 3, 4.5], [1.5, 3, 3.75, 4.5, 6], [2.25, 3, 4.5], [0.75, 1.5, 3, 5.25]];
+/**
+ * Eine kurze Melodie zum Akkord: Sie beginnt nahe dem letzten Ton, geht in kleinen Schritten und endet auf einem Akkordton.
+ * Töne, die sich mit dem Akkord reiben (ein Halbton daneben), lässt sie aus.
+ */
+export function phrase(chord: number[], scale: number[], from: number, rnd: () => number = Math.random): Note[] {
+  const pc = new Set(chord.map((m) => m % 12)), rub = (m: number) => !pc.has(m % 12) && (pc.has((m + 1) % 12) || pc.has((m + 11) % 12));
+  const ok = scale.filter((m) => !rub(m)), home = ok.filter((m) => pc.has(m % 12));
+  const near = (list: number[], x: number) => list.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a), list[0]);
+  if (!home.length) return [];
+  const beat = RHYTHMS[Math.floor(rnd() * RHYTHMS.length)], dir = rnd() < 0.5 ? 1 : -1;
+  let i = ok.indexOf(near(home, from));
+  return beat.map((at, k) => {
+    const last = k === beat.length - 1;
+    if (k) i += (k * 2 <= beat.length ? dir : -dir) * (rnd() < 0.25 ? 2 : 1); // erst weg, dann zurück
+    i = Math.max(0, Math.min(ok.length - 1, i));
+    return { m: last ? near(home, ok[i]) : ok[i], at, dur: last ? 3.6 : beat[k + 1] - at + 0.9 };
+  });
+}
 
 class AudioEngine {
   settings: AudioSettings;
@@ -78,6 +104,7 @@ class AudioEngine {
   private last: Partial<Record<Sfx, number>> = {};
   private mood: Mood = 'peace';
   private chordIdx = 0;
+  private lastNote = 67;
   private nextChord = 0;
   private timer = 0;
   private listeners = new Set<() => void>();
@@ -142,7 +169,7 @@ class AudioEngine {
     if (!this.ctx) return;
     const t = this.ctx.currentTime, st = this.settings;
     this.master.gain.setTargetAtTime(st.muted ? 0 : st.master, t, 0.05);
-    this.music.gain.setTargetAtTime(st.music * 0.6, t, 0.3);
+    this.music.gain.setTargetAtTime(st.music * 1.2, t, 0.3);
     this.sfx.gain.setTargetAtTime(st.sfx, t, 0.05);
     this.ambient.gain.setTargetAtTime(st.ambient, t, 0.1);
   }
@@ -204,6 +231,12 @@ class AudioEngine {
       case 'click': this.tone(1500, t, 0.045, 0.08, 'sine', this.sfx, 900); break;
       case 'select': this.tone(n(76), t, 0.08, 0.09, 'triangle'); this.tone(n(83), t + 0.05, 0.1, 0.08, 'triangle'); break;
       case 'move': this.hiss(t, 0.18, 0.12, 'bandpass', 700, 1.5); this.tone(n(64), t, 0.12, 0.05, 'triangle', this.sfx, n(67)); break;
+      case 'build': for (const [d, v] of [[0, 1], [0.17, 0.75], [0.34, 1]]) { this.hiss(t + d, 0.05, 0.16 * v, 'bandpass', 2100, 1.2); this.tone(620, t + d, 0.09, 0.07 * v, 'triangle', this.sfx, 380, 0.002, 0.2); } break;
+      case 'coins': for (const [d, m] of [[0, 96], [0.06, 100], [0.14, 103]]) this.tone(n(m), t + d, 0.22, 0.04, 'triangle', this.sfx, 0, 0.002, 0.25); break;
+      case 'study': this.hiss(t, 0.16, 0.07, 'highpass', 2600, 0.6); this.tone(n(79), t + 0.1, 0.3, 0.05, 'sine', this.sfx, 0, 0.01, 0.4); break;
+      case 'march': for (let i = 0; i < 4; i++) { this.hiss(t + i * 0.16, 0.07, i % 2 ? 0.11 : 0.15, 'lowpass', 620, 0.8); this.tone(i % 2 ? 105 : 120, t + i * 0.16, 0.08, 0.12, 'sine', this.sfx, 70, 0.003); } break;
+      case 'engine': { const lp = this.lowpass(850, t, 1); this.tone(44, t, 1, 0.13, 'sawtooth', lp, 68, 0.15); this.tone(66.5, t, 1, 0.07, 'square', lp, 101, 0.15); this.hiss(t, 0.8, 0.07, 'bandpass', 240, 1); break; }
+      case 'horn': for (const m of [41, 48]) this.tone(n(m), t, 1.1, 0.09, 'sawtooth', this.lowpass(900, t, 1.2), 0, 0.12, 0.5); break;
       case 'recruit': for (let i = 0; i < 3; i++) this.drum(t + i * 0.11, i === 2 ? 0.45 : 0.25, 140); break;
       case 'war':
         this.drum(t, 0.7, 70);
@@ -355,13 +388,15 @@ class AudioEngine {
       }
     }
     this.tone(midiHz(chord[0] - 12), at, dur, 0.08, 'sine', this.music, 0, 3); // Grundton eine Oktave tiefer
-    // Seltene Melodietöne, weich und mit viel Hall.
-    const scale = SCALES[mood];
-    const notes = 2 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < notes; i++) {
-      const when = at + 1.5 + Math.random() * (CHORD_SEC - 2);
-      this.tone(midiHz(scale[Math.floor(Math.random() * scale.length)]), when, 2.2, 0.05, 'sine', this.music, 0, 0.08, 0.9);
+    // Melodie, weich und mit viel Hall. Jeder vierte Akkord bleibt meist ohne, damit die Musik Luft holt.
+    const step = (this.chordIdx - 1) % chords.length;
+    if (step % 4 !== 3 || Math.random() < 0.3) for (const q of phrase(chord, SCALES[mood], this.lastNote)) {
+      this.tone(midiHz(q.m), at + q.at, q.dur, 0.055, 'sine', this.music, 0, 0.06, 0.8);
+      this.tone(midiHz(q.m), at + q.at, q.dur * 0.6, 0.014, 'triangle', this.music, 0, 0.03, 0.8);
+      this.lastNote = q.m;
     }
+    // Im zweiten Teil des Friedensstücks laufen gezupfte Töne durch den Akkord.
+    if (mood === 'peace' && step >= 4) for (let i = 0; i < CHORD_SEC / 0.75; i++) this.tone(midiHz(chord[[0, 2, 3, 1][i % 4]] + 12), at + i * 0.75, 1.1, i % 4 ? 0.016 : 0.024, 'triangle', this.music, 0, 0.008, 0.6);
     if (mood === 'war') for (let i = 0; i < CHORD_SEC / 1.5; i++) this.drum(at + i * 1.5, i % 2 ? 0.1 : 0.18, 55, this.music);
   }
 

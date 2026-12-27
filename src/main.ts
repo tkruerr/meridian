@@ -169,6 +169,7 @@ import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, 
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
+import { cueFor, marchCue } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
 import { mix, SILENCE } from './ui/ambience';
 import { countryName } from './ui/names';
@@ -1557,7 +1558,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
 }
 
 // Diese Knöpfe haben einen eigenen Klang (über Ereignisse oder direkt), sonst gibt es einen Klick.
-const OWN_SOUND = new Set(['war', 'recruit', 'recruitKind', 'accept']);
+const OWN_SOUND = new Set(['war', 'recruit', 'recruitKind', 'raise', 'mercs', 'accept', 'focus', 'focusAll']);
 
 /** Tag, an dem in der Pause ein Marschbefehl fiel: Das Lagefenster erinnert dann daran, dass die Zeit steht. */
 let heldDay = -1;
@@ -1569,10 +1570,10 @@ function runCommand(cmd: Command) {
   hoverKey = '';
   if (s.player < 0 || gameOver) return;
   sitSeen = null;
-  const ok = applyCommand(s, s.player, cmd);
+  const gold = s.countries[s.player].treasury, ok = applyCommand(s, s.player, cmd);
   if (ok) coachDid.add(cmd.t);
   if (ok && (cmd.t === 'move' || cmd.t === 'auto' && cmd.on || cmd.t === 'standing' && cmd.mode === 'attack')) ordered();
-  audio.play(ok ? 'click' : 'deny');
+  audio.play(ok ? cueFor(cmd, s.countries[s.player].treasury < gold - 0.5) : 'deny');
   handleEvents(s.events.splice(0));
   // Auf dem Handy verdeckt das Länderblatt sonst den Gipfel
   if (ok && cmd.t === 'summit' && cmd.act === 'invite' && matchMedia('(max-width:640px)').matches) view.selectedCountry = -1;
@@ -1779,7 +1780,12 @@ function bindInput() {
     if (b.dataset.sel) { view.selectedCountry = Number(b.dataset.sel); view.invalidate(); } // das Fenster zeigt gleich das genannte Land
     if (a === 'pick' && innerWidth <= 1000 && b.closest('.win')) win = ''; // auf kleinen Schirmen läge das Land sonst hinter dem Fenster
     if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
-    else act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
+    else {
+      const was = s, gold = s.countries[s.player]?.treasury ?? 0;
+      act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
+      if (a === 'build') audio.play('build');
+      else if (s === was && !OWN_SOUND.has(a) && (s.countries[s.player]?.treasury ?? 0) < gold - 0.5) audio.play('coins');
+    }
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
   mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
@@ -2059,7 +2065,7 @@ function moveSelected(cell: number, sx: number, sy: number) {
   sitSeen = null;
   applyCommand(s, s.player, { t: 'move', ids: [...selected], cell });
   coachLost = s.events.some((e) => e.type === 'noPath' && !e.long);
-  if (!coachLost) { coachDid.add('move'); audio.play('move'); view.markTarget(cell); }
+  if (!coachLost) { coachDid.add('move'); audio.play(marchCue(s.armies.filter((a) => selected.has(a.id)).map((a) => a.kind))); view.markTarget(cell); }
   handleEvents(s.events.splice(0));
   render();
   if (coachLost && !introOpen) noWay(cell, sx, sy);

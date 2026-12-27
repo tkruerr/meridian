@@ -5,7 +5,7 @@ import type { FeastWish } from '../sim/types';
 import { topicHtml } from './art';
 import { t } from './i18n';
 import { box, glow, line, oval } from './slips';
-import type { WinCtx } from './windows';
+import { flag, type WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
 type Team = { tag: string; color: readonly number[] };
@@ -60,5 +60,5 @@ export function drawFeast(c: Ctx, s: FeastShot, t: number, flag: (l: Team, x: nu
 export const wishText = (w: FeastWish, name: (c: number) => string): string => t('fst_w_' + w.k, { a: name(w.a), b: w.b === undefined ? '' : name(w.b) });
 export function feastCard(c: WinCtx): string {
   const { s, esc } = c, x = s.feast!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('summit', 'play:feast')}<b>${esc(t('fst_t'))}</b><p>${esc(t('fst_in'))}</p><ul class="clues">${x.wishes.map((w) => `<li>${esc(wishText(w, c.name))}</li>`).join('')}</ul><div class="aims"><button data-a="film" data-v="${FEAST_FILM}">${c.icon('Users')}<span>${esc(t('fst_go'))}<small>${esc(t('fst_go_s', { v: c.fmt(feastCost(s)), a: FEAST_STAB, b: FEAST_THREAT }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'feast', seats: [] }))}">${esc(t('fst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('summit', 'play:feast')}<b>${esc(t('fst_t'))}</b><p>${esc(t('fst_in'))}</p><ul class="clues seating">${x.wishes.map((w) => `<li class="${w.k}"><i>${flag(c, w.a)}${c.icon(w.k === 'feud' ? 'Swords' : w.k === 'pal' ? 'Heart' : 'Crown')}${flag(c, w.b ?? s.player)}</i><span>${esc(wishText(w, c.name))}</span></li>`).join('')}</ul><div class="aims"><button data-a="film" data-v="${FEAST_FILM}">${c.icon('Users')}<span>${esc(t('fst_go'))}<small>${esc(t('fst_go_s', { v: c.fmt(feastCost(s)), a: FEAST_STAB, b: FEAST_THREAT }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'feast', seats: [] }))}">${esc(t('fst_no'))}</button><small class="hint">${esc(t('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
