@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-kettenfeuerwerk",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Das Kettenfeuerwerk: Ein Funke für den ganzen Himmel",
+      "en": "The chain of fireworks: one spark for the whole sky"
+    },
+    "text": {
+      "de": "Am Himmel schweben Laternen voller Funken, und jede steckt die nächsten an. Findest du die eine Laterne, mit der alles leuchtet?",
+      "en": "Lanterns full of sparks float in the sky, and each one lights the next. Can you find the one lantern that sets everything aglow?"
+    }
+  },
+  {
     "id": "2026-12-27-kofferpacken",
     "date": "2026-12-27",
     "image": "city",

@@ -550,6 +550,7 @@ export type GameEvent =
   | { type: 'atlas'; how: 'start' | 'done'; n?: number }
   | { type: 'marbles'; how: 'start' | 'done'; n?: number }
   | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
+  | { type: 'fireworks'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -833,6 +834,8 @@ export interface AtlasJob { until: number; seed: number; round: number; ink: num
 export interface MarblesJob { until: number; seed: number; got: boolean[]; done?: number }
 /** Kofferpacken: Feld je Teil, outs so oft wieder herausgenommen; done nur im Film nach dem Ende (suitcase.ts) */
 export interface SuitcaseJob { until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
+/** Kettenfeuerwerk: lit Anfänge in dieser Runde, got leuchtende Laternen je Runde; done nur im Film nach dem Ende (fireworks.ts) */
+export interface FireworksJob { until: number; seed: number; lit: number[]; got: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -1125,6 +1128,7 @@ export interface GameState {
   atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
   marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
   suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
+  fireworks?: FireworksJob; fireworksNext?: number; // Kettenfeuerwerk (fireworks.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)

@@ -161,6 +161,8 @@ import { marbleBoard, MARBLES_COLS, MARBLES_N, MARBLES_ROWS, MARBLES_STAB, marbl
 import { holeSpot, marbleTime, type MarblesShot } from './marbles';
 import { SUITCASE_ROUNDS, SUITCASE_STAB, suitcaseBegun, suitcaseFits, suitcaseGrid, suitcaseOpen, suitcaseSet } from '../sim/suitcase';
 import { partHtml, partSpot, slotSpot, type SuitcaseShot } from './suitcase';
+import { FIREWORKS_ROUNDS, FIREWORKS_SIZE, FIREWORKS_STAB, fireworksBegun, fireworksChain, fireworksLit, fireworksOpen, fireworksSky } from '../sim/fireworks';
+import { burnTime, type FireworksShot, fireworksSpot } from './fireworks';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2010,6 +2012,27 @@ export const suitcaseFilm = (o: Studio, fresh: boolean): Film => reel((function*
   }
   const n = x.done; if (!n) return;
   yield { shot: { k: 'suitcase', what: 'end', seed: x.seed, round: 1, n }, chap: place, title: t('cse_e' + n), text: t(`cse_e${n}_s`, { a: SUITCASE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Kettenfeuerwerk ----------
+export const fireworksFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.fireworks; if (!x || !fireworksOpen(s)) return;
+  const place = t('fwk_place', { date: o.date() }), on = () => s.fireworks === x && fireworksOpen(s), shot = (what: FireworksShot['what'], more: Partial<FireworksShot> = {}): Shot => ({ k: 'fireworks', what, seed: x.seed, round: x.got.length, ...more });
+  if (!fireworksBegun(s)) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('fwk_t'), text: t('fwk_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('fwk_go'), sub: t('fwk_go_s', { a: FIREWORKS_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('fwk_no'), go: () => o.run({ t: 'fireworks', at: null }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const round = x.got.length, m = fireworksSky(x.seed, round), lit = [...x.lit], was = fireworksChain(m.hits, lit), chap = t('fwk_pts', { n: round + 1, m: FIREWORKS_ROUNDS }), all = m.all.length, left = m.m - lit.length; let at = -1;
+    const meter = (n: number): Beat['meter'] => ({ label: t('fwk_sky'), v: (100 * n) / all, text: t('fwk_of', { n, m: all }) });
+    yield { shot: shot('sky', { lit }), chap, grip: true, text: t(lit.length ? 'fwk_ask_last' : 'fwk_ask' + round), meter: meter(fireworksLit(m, lit)), hint: round || lit.length ? undefined : { face: castHtml('mara'), text: t('fwk_tip') }, picks: m.all.flatMap((l, i): Pick[] => (was[i] >= 0 ? [] : [{ icon: 'Flame', cls: 'num', spot: fireworksSpot(l), label: t('fwk_lamp' + l.r, { n: i + 1 }), bare: true, go: () => { at = i; } }])) };
+    if (at < 0 || !on()) return; const run = burnTime(x.seed, round, lit, at), now = [...lit, at], n = fireworksLit(m, now), done = n === all, over = done || left === 1; o.run({ t: 'fireworks', at });
+    yield { shot: { k: 'fireworks', what: 'sky', seed: x.seed, round, lit, burn: at }, chap, grip: true, text: t('fwk_run'), sound: 'battle', ms: 1000 * (0.35 + run + 0.9) };
+    if (over) yield { shot: { k: 'fireworks', what: 'sky', seed: x.seed, round, lit: now, tell: done ? undefined : m.best }, chap, grip: true, text: t(done ? 'fwk_full' + (round % 3) : 'fwk_dark', { n: all - n }), meter: meter(n), sound: done ? 'triumph' : 'alarm', ms: done ? 2600 : 3800 };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: { k: 'fireworks', what: 'end', seed: x.seed, round: 2, n }, chap: place, title: t('fwk_e' + n), text: t(`fwk_e${n}_s`, { a: FIREWORKS_STAB[n], n: x.got.reduce((a, b) => a + b, 0), m: FIREWORKS_SIZE.reduce((a, q) => a + q.n, 0) }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
