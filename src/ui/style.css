@@ -1366,7 +1366,9 @@ body:has(.saves.result) .right{visibility:hidden}
 .tnkout.yes { border-color: var(--gold, #f0b83a); background: rgba(240,184,58,.12); }
 .tnkout span { display: flex; align-items: center; gap: 5px; } .tnkout img { width: 42px; height: 42px; } .tnkout.yes img:last-child { width: 60px; height: 60px; } .tnkout i, .tnkout em { font-style: normal; opacity: .7; } .tnkout em { font-size: 28px; }
 .tnkout p { flex: 1 1 200px; margin: 0; } .tnkout p b { display: block; margin: 0 0 2px; }
-.tnkrid { margin: 4px 0 12px; padding-left: 20px; } .tnkrid li { margin: 3px 0; }
+.tnkrid { margin: 10px 0; padding: 9px 13px; background: var(--navy-2); border-radius: 3px; } .tnkrid b { margin: 0; color: var(--gold-2); } .tnkrid ul { list-style: none; margin: 3px 0 0; padding: 0; } .tnkrid li { margin: 3px 0; line-height: 1.35; }
+.tnksay { position: sticky; top: -14px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-height: 40px; margin: 0; background: var(--navy-1, #0f1b2d); }
+@media (max-width: 640px) { .tnkgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } .tnk { padding: 6px 2px; } .tnk img { width: 50px; height: 50px; } .tnk b { font-size: 12px; } }
 /* Die Zeitmaschine (ui/clock.ts) */
 .clockbox { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(240,184,58,.28); background: rgba(20,16,44,.45); }
 .clockbox .whois { display: flex; align-items: center; gap: 10px; }
