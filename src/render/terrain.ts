@@ -468,12 +468,15 @@ export function ridgeNoise(size: number, seed: number): Float32Array {
   for (const [a, b] of TURNED) {
     const M = a * a + b * b, g = Float32Array.from({ length: M }, r);
     let s = 0; while ((a * s - b) % M !== 0) s++; // Punkt (i, j) hat die Nummer i·s + j; sie ist nach einer Kachel wieder dieselbe
-    const at = (i: number, j: number) => g[(((i * s + j) % M) + M) % M];
     sum += amp;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const u = (a * x + b * y) / size, v = (a * y - b * x) / size, i = Math.floor(u), j = Math.floor(v), tu = u - i, tv = v - j;
       const su = tu * tu * tu * (tu * (tu * 6 - 15) + 10), sv = tv * tv * tv * (tv * (tv * 6 - 15) + 10);
-      const top = at(i, j) * (1 - su) + at(i + 1, j) * su, bot = at(i, j + 1) * (1 - su) + at(i + 1, j + 1) * su;
+      // Vier Nachbarpunkte mit einer einzigen Division, das Rauschen entsteht bei jedem Start neu
+      let k00 = (i * s + j) % M; if (k00 < 0) k00 += M;
+      let k10 = k00 + s; if (k10 >= M) k10 -= M;
+      const k01 = k00 + 1 === M ? 0 : k00 + 1, k11 = k10 + 1 === M ? 0 : k10 + 1;
+      const top = g[k00] * (1 - su) + g[k10] * su, bot = g[k01] * (1 - su) + g[k11] * su;
       out[y * size + x] += amp * (1 - Math.abs((top * (1 - sv) + bot * sv) * 2 - 1));
     }
     amp *= 0.55;
@@ -494,11 +497,23 @@ function noiseData(): Uint8Array {
   return d;
 }
 
-/** Weichzeichnen in zwei Läufen, waagerecht über den Kartenrand hinweg. */
-function blur(src: Float32Array, W: number, H: number, r: number): Float32Array {
+/** Weichzeichnen in zwei Läufen, waagerecht über den Kartenrand hinweg. Die Summe wandert mit, ein großer Radius kostet deshalb nicht mehr als ein kleiner. */
+export function blur(src: Float32Array, W: number, H: number, r: number): Float32Array {
   const t = new Float32Array(src.length), o = new Float32Array(src.length), k = 2 * r + 1;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += src[y * W + ((x + d + W) % W)]; t[y * W + x] = v / k; }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { let v = 0; for (let d = -r; d <= r; d++) v += t[Math.max(0, Math.min(H - 1, y + d)) * W + x]; o[y * W + x] = v / k; }
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    let v = 0; for (let d = -r; d <= r; d++) v += src[row + ((d + W) % W)];
+    for (let x = 0; x < W; x++) {
+      t[row + x] = v / k;
+      v += src[row + (x + r + 1 < W ? x + r + 1 : x + r + 1 - W)] - src[row + (x >= r ? x - r : x - r + W)];
+    }
+  }
+  const sum = new Float64Array(W);
+  for (let d = -r; d <= r; d++) { const row = Math.max(0, Math.min(H - 1, d)) * W; for (let x = 0; x < W; x++) sum[x] += t[row + x]; }
+  for (let y = 0; y < H; y++) {
+    const row = y * W, add = Math.min(H - 1, y + r + 1) * W, off = Math.max(0, y - r) * W;
+    for (let x = 0; x < W; x++) { o[row + x] = Math.max(0, sum[x] / k); sum[x] += t[add + x] - t[off + x]; }
+  }
   return o;
 }
 
@@ -736,12 +751,18 @@ export function addRidges(mount: Float32Array, terrain: ArrayLike<number>, W: nu
 /** Feste Geländedaten: weiche Masken für Gebirge, Wüste, Wald, Tundra und der Abstand des Meeres zur Küste. */
 function landData(s: GameState): [Uint8Array, Uint8Array] {
   const { W, H, terrain } = s, n = W * H, relief = s.relief;
-  const mask = (v: number, r: number) => blur(Float32Array.from({ length: n }, (_, i) => (relief && terrain[i] && relief[i] === v ? 1 : 0)), W, H, r);
-  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), soil = blur(Float32Array.from({ length: n }, (_, i) => (terrain[i] ? 1 : 0)), W, H, 5);
+  const mask = (v: number, r: number) => {
+    const m = new Float32Array(n);
+    if (relief) for (let i = 0; i < n; i++) if (terrain[i] && relief[i] === v) m[i] = 1;
+    return blur(m, W, H, r);
+  };
+  const ground = new Float32Array(n);
+  for (let i = 0; i < n; i++) if (terrain[i]) ground[i] = 1;
+  const mount = mask(1, 1), dry = mask(2, 2), wood = mask(3, 2), soil = blur(ground, W, H, 5);
   addRidges(mount, terrain, W, H);
   const cold = mask(4, 5).map((v, i) => Math.min(1, v / Math.max(0.05, soil[i]))); // nur gegen Land gemittelt, sonst wären arktische Küsten grün
   // Trockene Gegenden nur für das Aussehen: Umland der Wüsten und Steppen, die nach den Regeln Flachland sind
-  const arid = blur(mask(2, 2), W, H, 7).map((v) => Math.min(1, v * 1.7));
+  const arid = blur(dry, W, H, 7).map((v) => Math.min(1, v * 1.7));
   for (const [lon, lat, rx, ry] of ARID) {
     const cx = (lon + 180) * W / 360, cy = (90 - lat) * W / 360, a = (rx * W) / 360, b = (ry * W) / 360;
     for (let y = Math.max(0, Math.floor(cy - b)); y < Math.min(H, cy + b); y++) for (let x = Math.max(0, Math.floor(cx - a)); x < Math.min(W, cx + a); x++) {
@@ -754,6 +775,7 @@ function landData(s: GameState): [Uint8Array, Uint8Array] {
   for (let i = 0; i < n; i++) dist[i] = terrain[i] ? 0 : 1e6;
   const relax = (i: number, x: number, y: number, dy: number) => {
     let v = dist[i];
+    if (!v) return; // Land
     if (y + dy >= 0 && y + dy < H) for (let dx = -1; dx <= 1; dx++) v = Math.min(v, dist[(y + dy) * W + ((x + dx + W) % W)] + (dx ? 1.414 : 1));
     v = Math.min(v, dist[y * W + ((x + W + dy) % W)] + 1);
     dist[i] = v;
