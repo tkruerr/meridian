@@ -2444,6 +2444,19 @@
     }
   },
   {
+    "id": "2026-12-27-nachtschicht",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Psst! Nachtschicht im Museum",
+      "en": "Psst! Night shift at the museum"
+    },
+    "text": {
+      "de": "Ein anderes Land hat dir ein Wunderding weggeschnappt? Schick dein Team nachts durchs Fenster und hol es zurück. Und wenn jemand deine Sammlung haben will: verkaufen, tauschen, höher pokern oder einfach behalten.",
+      "en": "Another country snatched a marvel from you? Send your team through the window at night and get it back. And if somebody wants your collection: sell, swap, ask for more or simply keep it."
+    }
+  },
+  {
     "id": "2026-12-27-basar",
     "date": "2026-12-27",
     "image": "city",
