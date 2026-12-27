@@ -1301,6 +1301,7 @@ html.noredgreen{--good:#7cc7f7}
 /* Kopfleiste: Wird es eng, kürzt sich zuerst der Name des Ziels, nicht der Landesname */
 @media (min-width:641px){.broad .top .who{flex-shrink:0;max-width:250px}.top .stat:has(>.gl){flex:1 1 0;min-width:max-content}.top .stat>.gl{flex:1 1 0;width:0;min-width:0;max-width:max-content;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media (max-height:500px) and (min-width:641px){.side .exhead .topic{height:46px;object-position:50% 40%}.side .exhead h2{padding:8px 10px 5px;font-size:20px}.side .exhead+p{margin:4px 0;font-size:13px;line-height:1.35}}
+@media (max-height:500px) and (min-width:641px){.right .offer.dilemma:not(.fold)>img.topic:first-child+*+blockquote{margin-right:122px;min-height:40px}.right .offer .pirports{gap:4px;margin:4px 0}.right .offer .pirports li{padding:3px 8px}.right .storm .pirports{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:5px;margin:0}.right .storm .pirports li{padding:2px 4px 2px 8px;gap:4px;min-width:0}.right .storm .pirports .pin{padding:6px 8px;min-width:0}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
