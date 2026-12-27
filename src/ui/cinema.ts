@@ -8,7 +8,7 @@ import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
 import { t } from './i18n';
 
-export interface Pick { icon: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
+export interface Pick { icon: string; /** Taste, die diese Antwort sofort wählt */ key?: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
 export interface Beat {
   tap?: boolean; // Auf den Augenblick kommt es an: Tippen irgendwo oder Leertaste wählt die erste Antwort
   shot: Shot; // gleiche Einstellung (dasselbe Objekt oder dieselbe Kulisse) läuft ohne Schnitt weiter
@@ -55,6 +55,7 @@ export function mountCinema(h: typeof hooks): void {
     if ((e.key === 'Enter' || e.key === ' ') && document.activeElement instanceof HTMLButtonElement && el.contains(document.activeElement)) return; // der Knopf selbst löst aus
     if (/^F\d+$/.test(e.key)) { e.preventDefault(); return; }
     if (e.repeat) return;
+    const own = beat?.picks?.findIndex((p) => p.key === e.key) ?? -1; if (own >= 0) { e.preventDefault(); choose(own); return; }
     if (e.key === 'Escape') { e.preventDefault(); if (film.playable) close(); else skip(); }
     else if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') { e.preventDefault(); advance(); }
     else if (e.key >= '1' && e.key <= '9') choose(Number(e.key) - 1);

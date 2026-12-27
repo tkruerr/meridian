@@ -6,7 +6,7 @@ import type { GameEvent, GameState } from './types';
 
 export const KEEP_IDS = ['kick', 'outage', 'coon', 'boat', 'shred', 'cogs', 'dog', 'sock', 'lamp', 'quest', 'sweep', 'coin', 'veil', 'glyph', 'raft', 'quiz', 'four', 'floe', 'blaze', 'mole', 'feast', 'band', 'lion', 'fake', 'rat', 'balloon', 'photo', 'crest', 'town', 'crane', 'train', 'museum', 'salvo', 'cipher', 'tvduel', 'lander',
   // zweiter Schrank
-  'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'seek', 'morse', 'bike', 'sheep', 'circus', 'loaf', 'barter', 'dark', 'prank', 'incog', 'movie', 'dive', 'magic', 'cake', 'zodiac', 'shadow', 'tower', 'parcel', 'tug', 'angling', 'passes', 'atlas', 'marbles', 'suitcase', 'fireworks'] as const;
+  'still', 'span', 'curl', 'egg', 'gourd', 'soda', 'cargo', 'cave', 'fair', 'junction', 'pancake', 'heist', 'penpal', 'praline', 'snowball', 'dud', 'seek', 'morse', 'bike', 'sheep', 'circus', 'loaf', 'barter', 'dark', 'prank', 'incog', 'movie', 'dive', 'magic', 'cake', 'zodiac', 'shadow', 'tower', 'parcel', 'tug', 'angling', 'passes', 'atlas', 'marbles', 'suitcase', 'fireworks', 'soapbox'] as const;
 export type KeepId = (typeof KEEP_IDS)[number];
 /** Ab so vielen Stücken kommen Besucher; mit dem letzten ist die Vitrine voll. */
 export const KEEP_MARKS = [3, 7, 12, 17, 24, 31, 38, 45, KEEP_IDS.length] as const, KEEP_STAB = 3, KEEP_PAY = 6;

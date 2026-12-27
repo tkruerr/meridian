@@ -163,6 +163,7 @@ import { SUITCASE_ROUNDS, SUITCASE_STAB, suitcaseBegun, suitcaseFits, suitcaseGr
 import { partHtml, partSpot, slotSpot, type SuitcaseShot } from './suitcase';
 import { FIREWORKS_ROUNDS, FIREWORKS_SIZE, FIREWORKS_STAB, fireworksBegun, fireworksChain, fireworksLit, fireworksOpen, fireworksSky } from '../sim/fireworks';
 import { burnTime, type FireworksShot, fireworksSpot } from './fireworks';
+import { SOAPBOX_ROWS, SOAPBOX_STAB, soapboxBegun, soapboxHill, soapboxOpen, soapboxTime } from '../sim/soapbox';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2033,6 +2034,31 @@ export const fireworksFilm = (o: Studio, fresh: boolean): Film => reel((function
   }
   const n = x.done; if (!n) return;
   yield { shot: { k: 'fireworks', what: 'end', seed: x.seed, round: 2, n }, chap: place, title: t('fwk_e' + n), text: t(`fwk_e${n}_s`, { a: FIREWORKS_STAB[n], n: x.got.reduce((a, b) => a + b, 0), m: FIREWORKS_SIZE.reduce((a, q) => a + q.n, 0) }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Seifenkistenrennen ----------
+export const soapboxFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.soapbox; if (!x || !soapboxOpen(s)) return;
+  const place = t('spb_place', { date: o.date() }), on = () => s.soapbox === x && soapboxOpen(s), clock = { v: 0 }, m = soapboxHill(x.seed); let slow = !!x.slow;
+  if (!soapboxBegun(s)) {
+    let go = false;
+    yield { shot: { k: 'soapbox', what: 'scene', seed: x.seed }, chap: place, title: t('spb_t'), text: t('spb_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('spb_go'), sub: t('spb_go_s', { a: SOAPBOX_STAB[3] }), go: () => { go = true; } }, { icon: 'Hourglass', label: t('spb_slow'), sub: t('spb_slow_s', { a: SOAPBOX_STAB[2] }), go: () => { go = slow = true; } }, { icon: 'X', cls: 'quiet', label: t('spb_no'), go: () => o.run({ t: 'soapbox', lane: null }) }] };
+    if (!go || !on()) return;
+  }
+  let lane = x.lane, was = lane, fx = 0; const chap = t('spb_t'), text = t('spb_ride'), meter = (): Beat['meter'] => ({ label: t('spb_stars'), v: (100 * x.got) / m.stars, text: t(x.hits ? 'spb_hits' : 'spb_of', { n: x.got, m: m.stars, h: x.hits }), delta: fx === 1 ? -1 : fx === 2 ? 1 : undefined });
+  yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row: x.row, lane, was, wait: true }, chap, grip: true, hold: true, text: t('spb_set'), hint: { face: castHtml('otto'), text: t('spb_tip') }, sound: 'notify', ms: 3400 };
+  while (on()) {
+    const row = x.row, need = soapboxTime(row, slow); let from = 0; was = lane;
+    for (let turn = 0; turn < 3 && need - from > 0.05; turn++) { // jede Lenkbewegung ist eine neue Einstellung, die dort weiterfährt, wo die letzte war
+      let d = 0; clock.v = from; const steer = (e: number, icon: string, key: string): Pick => ({ icon, cls: 'third turn', key, off: lane + e < 0 || lane + e > 2, label: t(e < 0 ? 'spb_left' : 'spb_right'), spot: [e < 0 ? 200 : 500, 60, 300, 320], go: () => { d = e; } });
+      yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row, from, need, lane, was, fx, clock }, chap, grip: true, text, meter: meter(), sound: turn ? undefined : fx === 1 ? 'deny' : fx === 2 ? 'select' : undefined, ms: 1000 * (need - from), picks: [steer(-1, 'ArrowLeft', 'ArrowLeft'), steer(1, 'ArrowRight', 'ArrowRight')] };
+      if (!d) break; was = lane; lane += d; from = clock.v;
+    }
+    if (!on()) return; fx = m.rows[row][lane]; o.run({ t: 'soapbox', lane, slow: slow || undefined });
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row: SOAPBOX_ROWS, need: 1.1, lane, was: lane, fx }, chap, grip: true, hold: true, text: t('spb_in_goal'), meter: meter(), sound: fx === 1 ? 'deny' : 'cheer', ms: 1500 };
+  yield { shot: { k: 'soapbox', what: 'end', seed: x.seed, n }, chap: place, title: t('spb_e' + n), text: t(`spb_e${n}_s`, { a: SOAPBOX_STAB[n], n: x.got, m: m.stars }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
