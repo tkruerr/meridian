@@ -278,6 +278,9 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Weltspiele (worldgames.ts) */
+export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
+export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
@@ -580,6 +583,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'worldgames'; how: 'bid' | 'train' | 'start' | 'end' | 'host' | 'steady' | 'coach' | 'soup' | 'medal' | 'scandal' | 'off' | 'done'; c?: number; n?: number; gold?: number; sport?: WorldSport }
   | { type: 'ladder'; how: 'top' | 'ask' | 'debt' | 'won' | 'off' | LadderAct; foe?: number; gold?: number; n?: number }
   | { type: 'liege'; how: 'start' | 'caught' | 'fine' | LiegeAct; lord: number; id?: LiegeId | 'free' | 'rise'; gold?: number }
   | { type: 'warbond'; how: 'start' | WarbondAct }
@@ -917,6 +921,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Weltspiele (worldgames.ts): n das wievielte Mal, phase was als Nächstes kommt, next ab wann, form der Trainingsstand, i der Wettkampf, mine und foes die Punkte. */
+  worldgames?: { n: number; phase: 'idle' | 'train' | 'run'; next: number; card?: 'bid' | 'train' | 'event' | 'end'; until?: number; cand?: [number, number]; host?: number; form: number; soup?: boolean; scandal?: boolean; list?: WorldSport[]; i: number; last?: number; mine: number; foes?: { c: number; p: number }[] };
   /** Rangliste (ladder.ts): best die beste belohnte Stufe, next ab wann wieder jemand wettet, near und far die Angebote, bet die laufende Wette. */
   ladder?: { best: number; next: number; card?: 'top' | 'ask' | 'debt'; until?: number; near?: number; far?: number; bet?: { foe: number; until: number; win: number; lose: number } };
   /** Der Spieler ist Vasall (liege.ts): Vertrauen des Lehnsherrn, Mut im Volk, n Forderungen bisher, next Tag der nächsten. */

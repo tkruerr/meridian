@@ -34,6 +34,7 @@ import { launchRisk, spaceCost, spaceOpen } from './space';
 import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
 import { jabGuess, jabOpen } from './jab';
+import { worldgamesActs, worldgamesBlock, worldgamesCost, worldgamesOpen } from './worldgames';
 import { ladderBlock, ladderOpen } from './ladder';
 import { liegeActs, liegeBlock, liegeCost, liegeOpen } from './liege';
 import { warbondBlock, warbondCost, warbondOpen } from './warbond';
@@ -48,7 +49,7 @@ import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { LadderAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
@@ -88,6 +89,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (lostOpen(s)) yield ['vote', [['coal', { t: 'lostVote', act: 'coal' }]]];
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
+    // Weltspiele: nicht bewerben, ordentlich trainieren und auf Nummer sicher gehen
+    if (worldgamesOpen(s)) yield ['worldgames', (['back', 'coach', 'steady', 'safe', 'done'] as WorldgamesAct[]).filter((act) => worldgamesActs(s).includes(act) && !worldgamesBlock(s, act) && has(s, worldgamesCost(s, act))).map((act): Pick => [act, { t: 'worldgames', act }])];
     // Rangliste: feiern oder forschen, nicht wetten, und Wettschulden nur zahlen, wenn Gold übrig ist
     if (ladderOpen(s)) yield ['ladder', (s.ladder!.card === 'top' ? (['brains', 'fund'] as LadderAct[]) : s.ladder!.card === 'ask' ? (['no'] as LadderAct[]) : [...(has(s, s.ladder!.bet?.lose ?? 0) ? (['pay'] as LadderAct[]) : []), 'silly' as LadderAct]).filter((act) => !ladderBlock(s, act)).map((act): Pick => [act, { t: 'ladder', act }])];
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
