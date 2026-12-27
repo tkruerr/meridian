@@ -281,6 +281,7 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
+export type RefillMode = 'all' | 'half' | 'none';
 export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
@@ -1348,6 +1349,7 @@ export interface GameState {
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
   /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
+  refill?: RefillMode; fillPay?: number; // Auffüllen der Armeen: Vorgabe des Spielers (fehlt: 'half') und das Gold, das gestern dafür weg war (fill.ts)
   dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
   call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)

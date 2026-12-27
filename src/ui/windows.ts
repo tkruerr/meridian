@@ -51,7 +51,7 @@ import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
-import { restHtml } from './rest';
+import { fillHtml, restHtml } from './rest';
 import { bubbleHtml } from './bubble';
 import { goldenHtml } from './golden';
 import { lotsHtml } from './gavel';
@@ -322,7 +322,7 @@ function military(c: WinCtx): Paged {
   }).join('');
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
   const forces = `${staffHtml(c)}${standingHtml(c)}<h3>${esc(t('st_raise'))}</h3><ul class="rows">${units}</ul>${hint(c, t('combined'))}
-    <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${restHtml(c)}${loreHtml(c)}`;
+    <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${fillHtml(c)}${restHtml(c)}${loreHtml(c)}`;
   return { top, pages: { forces, dragon: dragonHtml(c), plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
 }
 

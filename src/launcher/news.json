@@ -2457,6 +2457,19 @@
     }
   },
   {
+    "id": "2026-12-27-auffuellen",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Nach dem Krieg bleibt wieder Gold übrig",
+      "en": "Gold left over after a war"
+    },
+    "text": {
+      "de": "Geschwächte Armeen füllen sich daheim wieder auf, und das kostet Gold. Bisher hat das heimlich die ganze Kasse geleert. Jetzt siehst du die Kosten, und im Frieden bleibt mindestens die Hälfte vom Überschuss für dich. Im Militärfenster stellst du ein, wie eilig es ist.",
+      "en": "Weakened armies refill at home, and that costs gold. Until now it secretly emptied your whole treasury. Now you can see the cost, and in peace at least half of your surplus stays with you. In the military window you decide how urgent it is."
+    }
+  },
+  {
     "id": "2026-12-27-stern",
     "date": "2026-12-27",
     "image": "dawn",
