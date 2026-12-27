@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-drahtseil",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Der Drahtseilakt: Bloß nicht kippen!",
+      "en": "The tightrope: just do not tip over!"
+    },
+    "text": {
+      "de": "Zwischen den Rathaustürmen hängt ein Seil. Halt mit kleinen Stößen nach links und rechts das Gleichgewicht, auch wenn der Wind bläst.",
+      "en": "A rope hangs between the town hall towers. Keep your balance with small pushes left and right, even when the wind blows."
+    }
+  },
+  {
     "id": "2026-12-27-feldkueche",
     "date": "2026-12-27",
     "image": "city",
