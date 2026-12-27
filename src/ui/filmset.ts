@@ -58,6 +58,7 @@ import { drawIncog, type IncogShot } from './incog';
 import { drawPrank, type PrankShot } from './prank';
 import { drawPremiere, type PremiereShot } from './premiere';
 import { drawRibbon, type RibbonShot } from './ribbon';
+import { drawMoment, type MomentShot } from './moments';
 import { drawPet, drawPetShot, type PetShot } from './pet';
 import type { PetKind } from '../sim/types';
 import { drawDark, type DarkShot } from './dark';
@@ -170,6 +171,7 @@ export type Shot =
   | ({ k: 'prank' } & PrankShot)
   | ({ k: 'premiere' } & PremiereShot)
   | ({ k: 'ribbon' } & RibbonShot)
+  | ({ k: 'moment' } & MomentShot)
   | ({ k: 'pet' } & PetShot)
   | ({ k: 'dark' } & DarkShot)
   | ({ k: 'barter' } & BarterShot)
@@ -392,6 +394,7 @@ export class FilmSet {
       case 'barter': drawBarter(c, s, t, f.still ? 4 : f.b); break;
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
       case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'moment': drawMoment(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'premiere': drawPremiere(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'prank': { const w = (t + 0.7) % 4.1; drawPrank(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), bust: (a, x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, a.name, a.trait, a.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
