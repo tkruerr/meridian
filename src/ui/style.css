@@ -1242,3 +1242,5 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 .lhbar i b { display: block; height: 100%; background: #5fb0d8; transition: width .4s; }
 .lhbar.nerve i b { background: #f0b83a; }
 .lhbar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+/* Weg zum Startbildschirm oben in den Einstellungen */
+.sound .home{margin:14px 16px;padding:0 0 12px;border-bottom:1px solid var(--line)}.sound .home button{width:100%;justify-content:center;min-height:44px;border-color:var(--gold)}.sound .home button svg.i{color:var(--gold)}.sound .home .hint{margin:6px 0 0}
