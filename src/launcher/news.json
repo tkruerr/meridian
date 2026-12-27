@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-runder-tisch",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Am runden Tisch und im Uhrturm",
+      "en": "At the round table and in the clock tower"
+    },
+    "text": {
+      "de": "Vermittelst du in einem fremden Krieg, sitzt du jetzt selbst mit am Tisch: Du versetzt den Zaun auf der Landkarte, schiebst Gold hinüber oder schickst Blauhelme mit Blumen, und an zwei Barometern siehst du, wann beide Ja sagen. Auch Tilda Ticks Zeitmaschine ist eine Szene, samt Landung, Mitbringsel und Notizbuch aus der Zukunft.",
+      "en": "When you mediate in a foreign war, you now sit at the table yourself: you move the fence on the map, push gold across or send blue helmets with flowers, and two gauges show you when both sides will say yes. Tilda Tick’s time machine is a scene too, including the landing, the souvenir and the notebook from the future."
+    }
+  },
+  {
+    "id": "2026-12-27-blip-szenen",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Nachts in der Scheune mit Blip",
+      "en": "A night in the barn with Blip"
+    },
+    "text": {
+      "de": "Den kleinen Besucher aus dem All erlebst du jetzt in eigenen Szenen: Ihr backt Pfannkuchen, tanzt auf dem Fasching und gießt verdächtige Büsche. Nach jeder Nacht siehst du in der Scheune, wie viele Lampen am Raumschiff leuchten, wie gern Blip dich hat und wie weit der Vorhang noch zu ist.",
+      "en": "You now meet the little visitor from space in scenes of his own: you make pancakes, dance at the costume party and water suspicious bushes. After every night the barn shows you how many lamps are lit on the spaceship, how much Blip likes you and how far the curtain is still closed."
+    }
+  },
+  {
     "id": "2026-12-27-riese-gold",
     "date": "2026-12-27",
     "image": "city",
