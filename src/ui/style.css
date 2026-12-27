@@ -248,6 +248,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .chron li span{flex:none;width:74px;color:var(--dim);font-variant-numeric:tabular-nums}
 .replay canvas{display:block;width:100%;aspect-ratio:2/1;border-radius:2px;background:#0e1a26}
 .replay .row{align-items:center;gap:10px}.replay .row [data-a=poster]{margin-left:auto}
+.side .hint .link{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
 .posterbox{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:rgba(6,12,22,.88)}
 .posterbox figure{margin:0;min-height:0;flex:0 1 auto;display:flex}.posterbox img{display:block;max-width:100%;max-height:100%;min-height:0;aspect-ratio:4/5;object-fit:contain;box-shadow:0 0 0 1px rgba(230,185,63,.6),0 18px 60px rgba(0,0,0,.6)}
 .posterbox .row{flex:none;justify-content:center;gap:10px}.posterbox button{min-height:44px}.posterbox .hint{margin:0}
