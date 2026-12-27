@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-film-ab",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Film ab! Dein Leben kommt ins Kino",
+      "en": "Action! Your life hits the big screen"
+    },
+    "text": {
+      "de": "Ein Studio verfilmt deine Regierungszeit. Fünf Szenen, jede davon lustig, spannend oder fürs Herz, und viel zu wenig Geld in der Filmkasse. Danach sitzt du mit im Kino und schaust, was das Publikum dazu sagt.",
+      "en": "A studio turns your time in office into a film. Five scenes, each funny, thrilling or for the heart, and far too little money in the budget. Then you sit in the cinema and see what the audience thinks."
+    }
+  },
+  {
+    "id": "2026-12-27-inkognito",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Inkognito: Einen Tag lang irgendjemand sein",
+      "en": "Incognito: be just somebody for a day"
+    },
+    "text": {
+      "de": "Mit falschem Schnurrbart, Sonnenbrille oder Perücke geht es durch die Hintertür hinaus ins eigene Land. Zwölf Begegnungen warten, vom Bolzplatz bis zur Karaoke-Bar. Sammle Herzen, aber lass dich nicht erkennen!",
+      "en": "With a false moustache, sunglasses or a wig you slip out of the back door and into your own country. Twelve encounters are waiting, from the football pitch to the karaoke bar. Collect hearts, but do not get recognised!"
+    }
+  },
+  {
     "id": "2026-12-27-schere-und-band",
     "date": "2026-12-27",
     "image": "city",
@@ -1596,6 +1622,32 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-27-kriegsanleihe",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Kriegskasse leer? Frag dein Volk",
+      "en": "War chest empty? Ask your people"
+    },
+    "text": {
+      "de": "Geht dir mitten im Krieg das Gold aus, leihen dir die Leute ihr Erspartes aus der Keksdose. Ist wieder Frieden, stehen sie vor dem Palast: Zahlst du alles zurück, nur die Hälfte, später oder gar nichts?",
+      "en": "If you run out of gold in the middle of a war, people lend you the savings from their biscuit tins. Once there is peace, they queue outside the palace: do you pay everything back, only half, later or nothing at all?"
+    }
+  },
+  {
+    "id": "2026-12-27-kriegsgrund",
+    "date": "2026-12-27",
+    "image": "shield",
+    "title": {
+      "de": "Friedlich bleiben kostet nichts mehr",
+      "en": "Staying peaceful no longer costs you"
+    },
+    "text": {
+      "de": "Wer in einer Machtprobe oder einem Streit einen Kriegsgrund gewann und ihn nicht nutzte, verlor ein Jahr später Stabilität und Ansehen. Das ist vorbei: Nur wer mit einem Ultimatum droht, muss auch handeln. Die Lage zeigt jetzt auch, wer einen Kriegsgrund gegen dich hat.",
+      "en": "If you won a reason for war in a standoff or quarrel and did not use it, you lost stability and standing a year later. That is over: only those who threaten with an ultimatum have to act. The overview now also shows who has a reason for war against you."
     }
   },
   {

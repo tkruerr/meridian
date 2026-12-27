@@ -20,6 +20,9 @@ const OWNER = new RegExp(`(?<=(?<!\\p{L})(?:${OWNED}) )von ${TAGS}(${NAME})${END
 const AFTER = new RegExp(`(?<![\\p{L}-])(von|aus|mit|in|zu|bei|gegenüber|nach|gegen|für|durch|um|auf|an|ohne|über) ${TAGS}(${NAME})${END}`, 'giu');
 // „Du hast Slowakei den Krieg erklärt“ → „Du hast der Slowakei den Krieg erklärt“
 const TO = new RegExp(`(?<=(?<!\\p{L})(?:erklärt|erklären|hast|hat|haben) )${TAGS}(${NAME})(?=(?:<[^>]+>)* den Krieg(?!\\p{L}))`, 'gu');
+// Verben mit drittem Fall: „Du hilfst Schweiz“ → „Du hilfst der Schweiz“; mit viertem Fall: „trifft Iran“ → „trifft den Iran“
+const GIVE = new RegExp(`(?<=(?<!\\p{L})(?:hilfst|hilft|zahlst|zahlt|schickst|schickt|erlässt|traut|verweigert|gehört|ergibt sich) )${TAGS}(${NAME})${END}`, 'gu');
+const HIT = new RegExp(`(?<=(?<!\\p{L})(?:trifft|erreicht|beliefert|mahnst|baust|sieht|Das kann) )${TAGS}(${NAME})${END}`, 'gu');
 const FIRST = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
 // Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
 const IRREGULAR: Record<string, string> = {
@@ -58,6 +61,8 @@ export function withArticles(text: string): string {
       return `${out} ${tags}${n}${n === 'Niederlande' && DATIVE.has(low) ? 'n' : ''}`;
     })
     .replace(TO, (_, tags: string, n: string) => `${DAT[ARTICLE_NAMES.get(n)!]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}`)
+    .replace(GIVE, (_, tags: string, n: string) => `${DAT[ARTICLE_NAMES.get(n)!]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}`)
+    .replace(HIT, (_, tags: string, n: string) => `${ACC[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(FIRST, (all, start: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n)!; return g === 'p' ? all : `${start}${tags}${g === 'f' ? 'Die' : 'Der'} ${n}`; })
     .replace(MANY, many);
 }

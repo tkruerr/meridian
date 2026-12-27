@@ -34,6 +34,7 @@ import { launchRisk, spaceCost, spaceOpen } from './space';
 import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
 import { jabGuess, jabOpen } from './jab';
+import { warbondBlock, warbondCost, warbondOpen } from './warbond';
 import { yokeActs, yokeBlock, yokeCost, yokeOpen } from './yoke';
 import { giantBlock, giantCost, giantOpen, giantRatio } from './giant';
 import { gavelCost, gavelOpen } from './gavel';
@@ -45,7 +46,7 @@ import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import type { WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
@@ -66,6 +67,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     }
     if (bubbleOpen(s)) yield ['bubble', s.bubble!.parts > 0 ? [['sell', { t: 'bubble', act: 'sell' }]] : [...when(!s.bubble!.guard && has(s, guardCost(s)), 'guard', { t: 'bubble', act: 'guard' }), ['wait', { t: 'bubble', act: 'wait' }]]];
     if (gavelOpen(s)) yield ['gavel', [...when(s.countries[s.player].treasury > 2.5 * gavelCost(s, 'bid'), 'bid', { t: 'gavel', act: 'bid' }), ['pass', { t: 'gavel', act: 'pass' }]]];
+    // Kriegsanleihe: zahlen, wenn es passt, sonst um Geduld bitten
+    if (warbondOpen(s)) yield ['warbond', (['full', 'late', 'half', 'none'] as WarbondAct[]).filter((act) => !warbondBlock(s, act) && has(s, warbondCost(s, act))).map((act): Pick => [act, { t: 'warbond', act }])];
     if (dryOpen(s)) yield ['dry', DRY_ACTS.filter((act) => act !== 'wait' && !dryBlock(s, act)).map((act): Pick => [act, { t: 'dry', act }])];
     if (answerOpen(s)) yield ['answer', answersFor(s).filter((a) => has(s, answerGold(s, a))).map((a): Pick => ['done', { t: 'answer', id: a.id }])];
   } else if (area === 'science') {

@@ -128,6 +128,10 @@ import { PRANK_ASKS, PRANK_CALLS, PRANK_FACTS, PRANK_STAB, prankBook, prankOpen,
 import { type PrankNote, type PrankShot } from './prank';
 import { PREMIERES } from './premiere';
 import type { RibbonShot } from './ribbon';
+import { INCOG_FULL, INCOG_MEETS, INCOG_STAB, INCOG_STOPS, incogDay, incogGain, incogGoal, incogOpen } from '../sim/incog';
+import type { IncogShot } from './incog';
+import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd, movieGoal, movieKind, movieOpen, movieSum, movieTake } from '../sim/movie';
+import type { MovieShot } from './movie';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1606,6 +1610,52 @@ export const prankFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (s.prank === x || x.round < PRANK_CALLS) return; const n = prankScore(x.good);
   yield { shot: shot('end', { n }), chap: place, title: t('prk_sum' + n), text: t('prk_e' + n, { a: PRANK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Inkognito ----------
+export const incogFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.incog; if (!x || !incogOpen(s)) return;
+  const place = t('icg_place', { date: o.date() }), day = incogDay(x.seed), goal = incogGoal(day), on = () => s.incog === x && incogOpen(s), shot = (what: IncogShot['what'], more: Partial<IncogShot> = {}): Shot => ({ k: 'incog', what, look: x.look, sus: x.sus, own: land(s, s.player), ...more });
+  const chap = (): string => `${place}, ${t('icg_hearts', { n: x.hearts, m: goal })}`, meter = (): Beat['meter'] => ({ label: t('icg_sus'), v: Math.min(100, Math.round((x.sus / INCOG_FULL) * 100)), text: `${x.sus} / ${INCOG_FULL}` });
+  if (x.look < 0) {
+    let go = false;
+    yield { shot: shot('dress'), chap: place, text: t('icg_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('icg_go'), sub: t('icg_go_s', { a: INCOG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('icg_no'), go: () => o.run({ t: 'incog', pick: -1 }) }] };
+    if (!go || !on()) return; let look = -1;
+    yield { shot: shot('dress'), chap: place, text: t('icg_ask'), hint: { face: castHtml('mara'), text: t('icg_tip', { n: goal, m: INCOG_STOPS }) }, picks: [0, 1, 2].map((i): Pick => ({ icon: ['Cog', 'PawPrint', 'Megaphone'][i], label: t('icg_l' + i), sub: t('icg_l' + i + '_s'), go: () => { look = i; } })) };
+    if (look < 0 || !on()) return; o.run({ t: 'incog', pick: look });
+  }
+  while (on()) {
+    const at = x.at, meet = day[at], { id, kind, acts } = INCOG_MEETS[meet]; let act = -1;
+    yield { shot: shot('meet', { meet }), chap: chap(), text: t(`icg_${id}`), sound: 'note1', meter: meter(), hint: kind === x.look ? { face: castHtml('mara'), text: t('icg_fit' + kind) } : undefined, picks: acts.map((_, i): Pick => { const [h, v] = incogGain(meet, i, x.look); return { icon: ['Heart', 'Flame', 'Footprints'][i], label: t(`icg_${id}${i}`), sub: [h ? t('icg_h', { n: h }) : '', t(v > 0 ? 'icg_v' : v < 0 ? 'icg_v_less' : 'icg_v0', { n: v })].filter(Boolean).join(' · '), go: () => { act = i; } }; }) };
+    if (act < 0 || !on()) return; o.run({ t: 'incog', pick: act });
+    if (x.sus >= INCOG_FULL) { yield { shot: shot('caught'), chap: place, text: t('icg_caught' + x.look), sound: 'cheer' }; break; }
+    yield { shot: shot('after', { meet, act }), chap: chap(), text: t(`icg_${id}_r${act}`), sound: act === 1 ? 'cheer' : act ? undefined : 'recruit', meter: meter() };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n }), chap: chap(), title: t(x.sus >= INCOG_FULL ? 'icg_sum0' : 'icg_sum' + n), text: t(x.sus >= INCOG_FULL ? 'icg_e0' : 'icg_e' + n, { a: INCOG_STAB[n], n: x.hearts }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Film ab! ----------
+export const movieFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.movie; if (!x || !movieOpen(s)) return;
+  const place = t('mov_place', { date: o.date() }), book = movieBook(x.seed), crowd = movieCrowd(x.seed), goal = movieGoal(x.seed), on = () => s.movie === x && movieOpen(s), shot = (what: MovieShot['what'], more: Partial<MovieShot> = {}): Shot => ({ k: 'movie', what, crowd, own: land(s, s.player), ...more });
+  const chap = (): string => t('mov_claps', { n: movieSum(x.seed, x.cuts).claps, m: goal }), meter = (): Beat['meter'] => { const { cash } = movieSum(x.seed, x.cuts); return { label: t('mov_cash'), v: Math.round((cash / MOVIE_CASH) * 100), text: `${cash} / ${MOVIE_CASH}` }; };
+  if (!x.cuts.length) {
+    let go = false;
+    yield { shot: shot('call'), chap: place, text: t('mov_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('mov_go'), sub: t('mov_go_s', { a: MOVIE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mov_no'), go: () => o.run({ t: 'movie', pick: -1 }) }] };
+    if (!go || !on()) return;
+  }
+  while (on()) {
+    const at = x.cuts.length, scene = book[at], id = MOVIE_SCENES[scene].id, last = x.cuts[at - 1] ?? -1, { cash } = movieSum(x.seed, x.cuts); let how = -1;
+    yield { shot: shot('set', { scene }), chap: chap(), text: `${t('mov_no_n', { n: at + 1, m: MOVIE_CUTS })} ${t('mov_' + id)}`, sound: 'click', meter: meter(), hint: at < 2 ? { face: castHtml('mara'), text: at ? t('mov_tipmix') : t('mov_tip' + crowd, { n: goal }) } : undefined,
+      picks: [0, 1, 2].map((i): Pick => { const [a, k] = movieTake(scene, i, last, crowd); return { icon: ['Star', 'Flame', 'Heart'][i], label: t(`mov_${id}${i}`), sub: [t('mov_a', { n: a }), k ? t('mov_k', { n: k }) : t('mov_k0'), i === last ? t('mov_again') : i === crowd ? t('mov_love') : ''].filter(Boolean).join(' · '), off: k > cash, go: () => { how = i; } }; }) };
+    if (how < 0 || !on()) return; o.run({ t: 'movie', pick: how }); if (x.cuts.length === at) return;
+    yield { shot: shot('take', { scene, how }), chap: chap(), text: t(`mov_${id}_r${how}`), sound: how === 1 ? 'battle' : how ? 'note1' : 'cheer', meter: meter() };
+  }
+  const n = x.done; if (!n) return; const kind = movieKind(x.cuts), name = t(`mov_name${kind}${x.seed % 2}`);
+  yield { shot: shot('hall', { scene: book[0], how: x.cuts[0] }), chap: place, text: t('mov_show', { name }), sound: 'curtain', ms: 3800 };
+  for (let i = 1; i < MOVIE_CUTS; i++) { const how = x.cuts[i], bored = how === x.cuts[i - 1]; yield { shot: shot('hall', { scene: book[i], how }), chap: place, text: t(bored ? 'mov_yawn' : `mov_see${how}${i % 2}`), sound: bored ? undefined : how === 0 ? 'cheer' : how === 1 ? 'battle' : 'note1', ms: 2600 }; }
+  yield { shot: shot('end', { n }), chap: place, title: t('mov_sum' + n), text: t('mov_e' + n, { a: MOVIE_STAB[n], n: movieSum(x.seed, x.cuts).claps, name }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------

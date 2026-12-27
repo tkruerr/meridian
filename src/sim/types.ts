@@ -277,7 +277,9 @@ export type ClashAct = 'reserve' | 'flank' | 'pull' | 'go';
 export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
-export type DryAct = 'rest' | 'home' | 'loan' | 'tax' | 'wait';
+export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+/** Antworten, wenn die Kriegsanleihe fällig ist (warbond.ts) */
+export type WarbondAct = 'full' | 'half' | 'late' | 'none';
 export type CabalAct = 'join' | 'gold' | 'warn' | 'pass';
 /** Vorteile für eine volle Reihe Glückssterne (luck.ts) */
 export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 'sword' | 'wall';
@@ -505,6 +507,8 @@ export type GameEvent =
   | { type: 'dark'; how: 'start' | 'done'; n?: number }
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
   | { type: 'prank'; how: 'start' | 'done'; n?: number }
+  | { type: 'incog'; how: 'start' | 'done'; n?: number }
+  | { type: 'movie'; how: 'start' | 'done'; n?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
@@ -567,6 +571,7 @@ export type GameEvent =
   | { type: 'luck'; how: 'star'; n: number; need: number }
   | { type: 'luck'; how: 'pick'; id: LuckId }
   | { type: 'trust'; how: 'up' | 'down'; v: number }
+  | { type: 'warbond'; how: 'start' | WarbondAct }
   | { type: 'yoke'; how: 'ask' | 'doubt' | 'found' | YokeAct; foe: number }
   | { type: 'jab'; how: 'start' | 'hit' | 'miss'; foe: number; id: JabId; tone?: JabTone }
   | { type: 'fall'; how: 'start' | 'help' | 'free' | 'grab'; foe: number; n: number }
@@ -745,6 +750,10 @@ export interface DarkJob { until: number; seed: number; round: number; taps: num
 /** Wer ist da?: ein Anruf, says/truth je Frage eine Landesnummer (Hauptstadt von, Nachbar, Kontinent von), checked: im Lexikon nachgeschlagen (prank.ts) */
 export interface PrankCall { c: number; real: boolean; says: [number, number, number]; truth: [number, number, number]; asked: number[]; checked?: number }
 export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
+/** Inkognito: Verkleidung (-1 noch keine), Begegnung, Herzen, Verdacht; done nur im Film nach dem Ende (incog.ts) */
+export interface IncogJob { until: number; seed: number; look: number; at: number; hearts: number; sus: number; done?: number }
+/** Film ab!: Art jeder gedrehten Szene, 0 lustig, 1 spannend, 2 fürs Herz; done nur im Film nach dem Ende (movie.ts) */
+export interface MovieJob { until: number; seed: number; cuts: number[]; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
@@ -888,6 +897,8 @@ export interface GameState {
   /** Eingeweiht (cabal.ts): Länder ids schlagen am Tag until gegen foe los; ask wartet auf den Spieler. */
   cabal?: { foe: number; ids: number[]; until: number; ask?: true; join?: true; warned?: true };
   cabalNext?: number;
+  /** Kriegsanleihe (warbond.ts): sum ist zurückzuzahlen, due ab wann gefragt wird, open bis wann die Karte wartet, late schon einmal aufgeschoben. */
+  warbond?: { sum: number; due?: number; open?: number; late?: boolean }; warbondBan?: number;
   /** Abrüstungsvertrag des Spielers (yoke.ts): hide seit wann heimlich aufgerüstet wird, heat der Verdacht (0 bis 100), low so lange hält er still. */
   yoke?: { foe: number; until: number; card?: 'ask' | 'doubt' | 'found'; hide?: number; heat?: number; low?: number; dared?: boolean; done?: boolean };
   /** Ein Großreich ist zerbrochen (fall.ts): lands sind die neu erstandenen Länder; wartet bis until auf den Spieler. */
@@ -1001,6 +1012,8 @@ export interface GameState {
   dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
   pet?: PetLife; // Palasttier (pet.ts)
   prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
+  incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
+  movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
   junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
@@ -1117,7 +1130,7 @@ export interface GameState {
   showdown?: Showdown; // laufende Machtprobe des Spielers
   nextShowdown?: number;
   ultimata?: { from: number; to: number; what: string; until: number }[]; // offene Ultimaten
-  claims?: { a: number; b: number; until: number }[]; // Kriegsgrund von a gegen b nach abgelehntem Ultimatum
+  claims?: { a: number; b: number; until: number; vow?: boolean }[]; // Kriegsgrund von a gegen b; vow: gedroht (abgelehntes Ultimatum), wer dann nicht handelt, verliert Ansehen
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
   player: number; // -1 = Zuschauer

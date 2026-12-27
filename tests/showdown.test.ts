@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, loadGame, saveGame, sdChance, sdSeen, sdFights, sdTell, tellCalm, tick, type Showdown } from '../src/sim';
 import { showdownStep } from '../src/sim/showdown';
+import { ultimatumStep } from '../src/sim/ultimatum';
 import { relation } from '../src/sim/diplomacy';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -65,5 +66,16 @@ it('Ab Runde zwei verrät sich der Rivale, meistens ehrlich', () => {
     let right = 0; const seen = new Set<string>(), { s, foe } = setup({ nerve }); s.countries[foe].manpower = 1e6;
     for (let i = 0; i < 200; i++) { s.showdown = { ...s.showdown!, since: i, round: 1 + (i % 2) }; const x = sdTell(s, s.showdown!)!; seen.add(x); if (tellCalm(x) === sdFights(s, s.showdown!)) right++; }
     expect(right / 200).toBeGreaterThan(0.7); expect(right / 200).toBeLessThan(0.9); expect(seen.size).toBe(8);
+  }
+});
+it('Ein gewonnener Kriegsgrund verfällt ohne Strafe, ein leeres Ultimatum nicht', () => {
+  for (const vow of [false, true]) {
+    const s = createGame(scn, 4), p = (s.player = 0), foe = s.stats[0].neighbors[0] ?? 1;
+    s.claims = [{ a: p, b: foe, until: s.day, ...(vow ? { vow } : {}) }];
+    const stab = s.countries[p].stab!;
+    ultimatumStep(s);
+    expect(s.claims).toEqual([]);
+    expect(s.countries[p].stab! < stab).toBe(vow);
+    expect((s.countries[p].bluff ?? 0) > s.day).toBe(vow);
   }
 });

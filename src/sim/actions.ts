@@ -115,6 +115,7 @@ import { meetGiant } from './giant';
 import { meetFall } from './fall';
 import { meetJab } from './jab';
 import { meetYoke } from './yoke';
+import { meetWarbond } from './warbond';
 import { noteLuck, pickLuck } from './luck';
 import { meetCabal } from './cabal';
 import { meetPinch } from './pinch';
@@ -125,7 +126,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -187,6 +188,8 @@ import { cargoGo } from './cargo';
 import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
+import { movieGo } from './movie';
+import { incogGo } from './incog';
 import { prankAsk, prankLook, prankNo, prankSay } from './prank';
 import { petDo, petName, petStroke, petTake } from './pet';
 import { darkGo } from './dark';
@@ -330,6 +333,8 @@ export type Command =
   | { t: 'dark'; house: number } // Haus, an das geklopft wird, -1 abgelehnt
   | { t: 'pet'; act: 'take' | 'name' | 'do' | 'stroke'; i?: number } // Tier (-1: keins), Name, Antwort, streicheln
   | { t: 'prank'; act: 'ask' | 'book' | 'real' | 'fake' | 'no'; i?: number } // i: Frage 0 bis 2
+  | { t: 'incog'; pick: number } // Verkleidung, dann Antworten 0 bis 2, -1 abgelehnt
+  | { t: 'movie'; pick: number } // Art der nächsten Szene 0 bis 2, -1 kein Film
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
   | { t: 'cave'; act: number } // 1 tiefer, 0 umkehren, -1 abgesagt
@@ -396,6 +401,7 @@ export type Command =
   | { t: 'fall'; act: FallAct }
   | { t: 'jab'; tone: JabTone }
   | { t: 'yoke'; act: YokeAct }
+  | { t: 'warbond'; act: WarbondAct }
   | { t: 'luck'; id: LuckId }
   | { t: 'cabal'; act: CabalAct }
   | { t: 'call'; act: CallAct }
@@ -538,6 +544,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'dark': return who === s.player && darkGo(s, cmd.house);
     case 'pet': return who === s.player && (cmd.act === 'stroke' ? petStroke(s) : cmd.act === 'take' ? petTake(s, cmd.i ?? -2) : cmd.act === 'name' ? petName(s, cmd.i ?? -1) : cmd.act === 'do' && petDo(s, cmd.i as 0 | 1 | 2));
     case 'prank': return who === s.player && (cmd.act === 'ask' ? prankAsk(s, cmd.i ?? -1) : cmd.act === 'book' ? prankLook(s) : cmd.act === 'no' ? prankNo(s) : prankSay(s, cmd.act === 'real'));
+    case 'incog': return who === s.player && incogGo(s, cmd.pick);
+    case 'movie': return who === s.player && movieGo(s, cmd.pick);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
     case 'cave': return who === s.player && caveGo(s, cmd.act);
@@ -663,6 +671,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'sue': return who === s.player && sue(s, cmd.target, cmd.kind);
     case 'cabal': return who === s.player && meetCabal(s, cmd.act);
     case 'luck': return who === s.player && pickLuck(s, cmd.id);
+    case 'warbond': return who === s.player && meetWarbond(s, cmd.act);
     case 'yoke': return who === s.player && meetYoke(s, cmd.act);
     case 'jab': return who === s.player && meetJab(s, cmd.tone);
     case 'fall': return who === s.player && meetFall(s, cmd.act);

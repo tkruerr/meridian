@@ -97,6 +97,7 @@ export function treatyRows(c: WinCtx, id: number): string {
   for (const x of s.treaties ?? []) if (x.on === id || (x.by === id && (id === p || x.on === p))) {
     row(t('ty_' + x.kind), t(x.on === id ? 'tyTo' : 'tyFrom', { c: c.name(x.on === id ? x.by : x.on), date: c.fdate(x.until) }), id === p ? (x.by === p ? 'good' : 'bad') : '');
   }
+  if (id === p && s.warbond) row(t('anl_row'), t('anl_row_s', { v: c.fmt(s.warbond.sum) }), '');
   if (id === p && s.yoke?.hide !== undefined) row(t('yk_hide'), t('yk_heat', { c: c.name(s.yoke.foe), n: Math.round(s.yoke.heat ?? 0) }), 'bad');
   for (const u of s.ultimata ?? []) if ((u.from === p && u.to === id) || (id === p && u.from === p)) row(t('ulTitle'), `${clauseText(c, u.from, u.to, u.what, false)}, ${t('until', { date: c.fdate(u.until) })}`);
   for (const x of s.claims ?? []) if (x.a === p && x.b === id) row(t('claim'), t('until', { date: c.fdate(x.until) }), 'good');
@@ -142,7 +143,10 @@ export function treatyLog(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, key: s
 }
 export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number }[] {
   const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
-  for (const x of s.claims ?? []) if (x.a === p) out.push({ cls: 'bad', text: t('sit_claim', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
+  for (const x of s.claims ?? []) {
+    if (x.a === p) out.push({ cls: x.vow ? 'bad' : 'good', text: t(x.vow ? 'sit_claim' : 'sit_cause', { c: c.name(x.b), date: c.fdate(x.until) }), c: x.b });
+    else if (x.b === p) out.push({ cls: 'bad', text: t('sit_caused', { c: c.name(x.a), date: c.fdate(x.until) }), c: x.a });
+  }
   // Lange Kriege ohne Ergebnis machen nur müde: sagen, wer zum Frieden bereit ist
   if (p >= 0) for (const e of enemiesOf(s, p)) {
     const w = findWar(s, p, e)!;
