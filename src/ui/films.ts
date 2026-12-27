@@ -159,7 +159,7 @@ import { ANGLING_N, ANGLING_STAB, ANGLING_TOP, anglingOpen, anglingPlan, angling
 import type { AnglingShot } from './angling';
 import { PASSES_N, PASSES_STAB, passesCase, passesOpen, passesSum } from '../sim/passes';
 import type { PassesShot } from './passes';
-import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen } from '../sim/atlas';
+import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen, atlasTip } from '../sim/atlas';
 import { type AtlasShot, atlasSpot, potHtml, potSpot } from './atlas';
 import { marbleBoard, MARBLES_COLS, MARBLES_N, MARBLES_ROWS, MARBLES_STAB, marblesOpen, marblesSum } from '../sim/marbles';
 import { holeSpot, marbleTime, type MarblesShot } from './marbles';
@@ -2161,9 +2161,9 @@ export const atlasFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const meter = (): Beat['meter'] => ({ label: t('alt_neat'), v: Math.max(6, 100 - 14 * x.fixes), text: t(x.fixes ? 'alt_fix' : 'alt_clean', { n: x.fixes }) });
   let pot = 1, last = -1, word = '';
   while (on()) {
-    const round = x.round, m = atlasMap(x.seed, round), chap = t('alt_pts', { n: round + 1, m: ATLAS_ROUNDS }), was = [...x.ink]; let at = -1, dip = 0;
+    const round = x.round, m = atlasMap(x.seed, round), chap = t('alt_pts', { n: round + 1, m: ATLAS_ROUNDS }), was = [...x.ink], tip = x.fixes > 1 ? atlasTip(m, was) : null; let at = -1, dip = 0;
     const pots = [1, 2, 3].map((v): Pick => ({ icon: '', svg: potHtml(v), cls: v === pot ? 'pot third' : 'pot', spot: potSpot(v), label: t('alt_c' + v), go: () => { dip = v; } }));
-    yield { shot: shot('map', { ink: was, pot, last }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('alt_ask' + round), meter: meter(), hint: round || word ? undefined : { face: castHtml('mara'), text: t('alt_tip') }, picks: [...pots, ...m.land.flatMap((l, i): Pick[] => (m.given.includes(l) ? [] : [{ icon: '', bare: true, spot: atlasSpot(m, i), label: t('alt_land', { n: l + 1, x: t('alt_c' + was[l]) }), go: () => { at = l; } }])), ...(atlasBegun(s) ? [{ icon: 'Check', cls: 'quiet', label: t('alt_stop'), sub: t('alt_stop_s'), go: () => { at = -2; o.run({ t: 'atlas', at: -1, ink: 1 }); } }] : [])] };
+    yield { shot: shot('map', { ink: was, pot, last, tip: tip?.land }), chap, grip: true, sound: last >= 0 ? 'select' : undefined, text: word || t('alt_ask' + round), meter: meter(), hint: tip ? advice('mara', t('alt_rat', { x: t('alt_c' + tip.ink) })) : round || word ? undefined : { face: castHtml('mara'), text: t('alt_tip') }, picks: [...pots, ...m.land.flatMap((l, i): Pick[] => (m.given.includes(l) ? [] : [{ icon: '', bare: true, spot: atlasSpot(m, i), label: t('alt_land', { n: l + 1, x: t('alt_c' + was[l]) }), go: () => { at = l; } }])), ...(atlasBegun(s) ? [{ icon: 'Check', cls: 'quiet', label: t('alt_stop'), sub: t('alt_stop_s'), go: () => { at = -2; o.run({ t: 'atlas', at: -1, ink: 1 }); } }] : [])] };
     if (dip) { pot = dip; last = -1; word = t('alt_pot', { x: t('alt_c' + pot) }); continue; } if (at === -2) break; if (at < 0 || !on()) return;
     if (was[at] === pot) { last = -1; word = t('alt_same'); continue; }
     const ink = was.map((v, i) => (i === at ? pot : v)), bad = atlasClash(m, ink).some((q) => q.includes(at)); o.run({ t: 'atlas', at, ink: pot }); last = at; word = t(bad ? 'alt_bad' : ink.includes(0) ? 'alt_ok' : 'alt_near');
