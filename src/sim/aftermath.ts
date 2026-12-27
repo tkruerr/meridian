@@ -64,7 +64,7 @@ export function afterOutcome(x: Aftermath): 'won' | 'draw' | 'lost' {
   const v = x.cells / Math.max(50, x.size);
   // Wer nebenbei in anderen Kriegen das halbe Land verloren hat, feiert nicht; wer trotz ein paar Feldern weniger größer dasteht, trauert nicht
   if (v < -CLEAR) return x.now !== undefined && x.now >= x.size && x.won > x.lost ? 'draw' : 'lost';
-  return v > CLEAR || x.aims > 0 ? (afterShrunk(x) ? 'draw' : 'won') : 'draw';
+  return v > CLEAR || x.aims > 0 || (x.deal && x.won >= x.lost) ? (afterShrunk(x) ? 'draw' : 'won') : 'draw';
 }
 /** Bericht erst am Tag nach dem Frieden, wenn auch eine Unterwerfung feststeht. */
 export const afterOpen = (s: GameState): boolean => !!s.aftermath && s.day > s.aftermath.day && !s.exile;

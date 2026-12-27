@@ -212,6 +212,9 @@ function* signParts(s: GameState, by: number, on: number, list: Clause[]): Gener
   const done = list.filter((c) => clauseCost(s, by, on, c) >= 0);
   for (const [i, c] of done.entries()) { applyClause(s, by, on, c, i < done.length - 1); yield; } // nach der letzten zählt erst der Friede neu
   makePeace(s, by, on);
+  // Wer etwas bekommt und nichts hergibt, hat auch ohne Landgewinn gewonnen
+  const gains = by === s.player ? done.some((c) => !isGive(c)) && !done.some(isGive) : on === s.player && done.some(isGive) && !done.some((c) => !isGive(c));
+  if (gains && s.aftermath?.day === s.day && s.aftermath.foe === (by === s.player ? on : by)) s.aftermath.deal = true;
   photoCall(s, by, on);
   if (!done.length) return;
   updateStats(s); yield;
