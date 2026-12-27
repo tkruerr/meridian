@@ -2847,6 +2847,19 @@
     }
   },
   {
+    "id": "2026-12-27-aufmarsch",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Erst aufmarschieren",
+      "en": "Gather first"
+    },
+    "text": {
+      "de": "Vor einem Krieg kannst du dein Heer jetzt an der Grenze sammeln. Steht es bereit, fragt General Otto, ob es losgeht. Der Angriff läuft dann besser an, aber der Gegner sieht dich kommen.",
+      "en": "Before a war you can now gather your army at the border. When it is ready, General Otto asks whether to go. The attack then starts better, but the enemy sees you coming."
+    }
+  },
+  {
     "id": "2026-12-27-vorschuss",
     "date": "2026-12-27",
     "image": "vote",
