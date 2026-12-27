@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-27-grosse-augenblicke",
+    "date": "2026-12-27",
+    "image": "parade",
+    "title": {
+      "de": "Probesitzen auf dem fremden Thron",
+      "en": "Trying out someone else's throne"
+    },
+    "text": {
+      "de": "Große Augenblicke haben jetzt eigene Szenen: Auf dem eroberten Thron baumeln deine Beine, am Südpol klatschen Pinguine, beim Tauwetter schmilzt der Schneemann, und nach der Flucht rollt der Goldfisch auf dem Karren mit.",
+      "en": "Great moments now have scenes of their own: your legs dangle from the conquered throne, penguins applaud at the South Pole, the snowman melts when the thaw sets in, and after an escape the goldfish rides along on the cart."
+    }
+  },
+  {
     "id": "2026-12-27-paeckchen",
     "date": "2026-12-27",
     "image": "land",
