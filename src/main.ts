@@ -193,6 +193,7 @@ import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { MapKeys, mapKey } from './ui/mapkeys';
 import { lookup } from './ui/lookup';
+import { warWhyKeys } from './ui/warwhy';
 import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
@@ -3623,8 +3624,9 @@ function warRow(c: number): string {
   if (!w) return '';
   const v = warScore(s, w, s.player);
   const full = Math.round(v * 100), sign = full > 0 ? '+' : full < 0 ? '−' : '';
+  const why = warWhyKeys(s, w, s.player), line = (k: 'good' | 'bad') => (why[k].length ? `<p class="wwhy"><b class="${k}">${esc(t('ww_' + k))}</b> ${esc(why[k].map((x) => t(x)).join(', '))}</p>` : '');
   const n = Math.max(-100, Math.min(100, full)), cls = full >= 8 ? 'good' : full <= -8 ? 'bad' : '';
-  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${esc(t(warWord(full)))} (${sign}${Math.abs(full)})</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${esc(t(warWord(full)))} (${sign}${Math.abs(n)})</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>${line('good')}${line('bad')}`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -3869,7 +3871,7 @@ function warList(): string {
     const e = w.a === p ? w.b : w.a;
     const v = Math.round(warScore(s, w, p) * 100);
     const cls = v >= 8 ? 'good' : v <= -8 ? 'bad' : '';
-    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(warWord(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
+    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(warWord(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.min(100, Math.abs(v))}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}${standingHtml(winCtx())}`;
