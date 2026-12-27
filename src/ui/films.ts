@@ -157,6 +157,8 @@ import { PASSES_N, PASSES_STAB, passesCase, passesOpen, passesSum } from '../sim
 import type { PassesShot } from './passes';
 import { ATLAS_ROUNDS, ATLAS_STAB, atlasBegun, atlasClash, atlasMap, atlasOpen } from '../sim/atlas';
 import { type AtlasShot, atlasSpot, potHtml, potSpot } from './atlas';
+import { marbleBoard, MARBLES_COLS, MARBLES_N, MARBLES_ROWS, MARBLES_STAB, marblesOpen, marblesSum } from '../sim/marbles';
+import { holeSpot, marbleTime, type MarblesShot } from './marbles';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -1960,6 +1962,27 @@ export const atlasFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   const n = x.done; if (!n) return;
   yield { shot: { k: 'atlas', what: 'end', seed: x.seed, round: 1, n }, chap: place, title: t('alt_e' + n), text: t(`alt_e${n}_s`, { a: ATLAS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Murmelbahn ----------
+export const marblesFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.marbles; if (!x || !marblesOpen(s)) return;
+  const place = t('mrb_place', { date: o.date() }), on = () => s.marbles === x && marblesOpen(s), shot = (what: MarblesShot['what'], more: Partial<MarblesShot> = {}): Shot => ({ k: 'marbles', what, seed: x.seed, round: 0, ...more });
+  if (!x.got.length) {
+    let go = false;
+    yield { shot: shot('scene'), chap: place, title: t('mrb_t'), text: t('mrb_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('mrb_go'), sub: t('mrb_go_s', { a: MARBLES_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mrb_no'), go: () => o.run({ t: 'marbles', hole: null }) }] };
+    if (!go || !on()) return;
+  }
+  const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('mrb_hits'), v: (n / MARBLES_N) * 100, text: t('pas_sum', { n, m: MARBLES_N }), delta });
+  while (on()) {
+    const round = x.got.length, was = marblesSum(x.got), chap = t('mrb_pts', { n: round + 1, m: MARBLES_N }); let hole = -1;
+    yield { shot: shot('ask', { round }), chap, grip: true, text: t('mrb_ask' + round), meter: meter(was), hint: round ? undefined : { face: castHtml('emil'), text: t('mrb_tip') }, picks: Array.from({ length: MARBLES_COLS }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', spot: holeSpot(i), label: String(i + 1), go: () => { hole = i; } })) };
+    if (hole < 0 || !on()) return; o.run({ t: 'marbles', hole }); const hit = hole === marbleBoard(x.seed, round).best, secs = marbleTime(MARBLES_ROWS[round]), roll = shot('roll', { round, hole });
+    yield { shot: roll, chap, grip: true, text: t('mrb_roll'), meter: meter(was), sound: 'move', ms: secs * 1000, hold: true };
+    yield { shot: shot('roll', { round, hole, home: true }), chap, grip: true, text: t(hit ? 'mrb_yes' + round : 'mrb_miss'), meter: meter(marblesSum(x.got), hit ? 1 : 0), sound: hit ? 'cheer' : 'boo', ms: hit ? 2200 : 3600 };
+  }
+  const n = x.done; if (!n) return;
+  yield { shot: shot('end', { round: MARBLES_N - 1, n }), chap: place, title: t('mrb_e' + n), text: t(`mrb_e${n}_s`, { a: MARBLES_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stellwerk ----------
