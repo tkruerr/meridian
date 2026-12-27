@@ -1,10 +1,10 @@
 // Karte „Kriegsrat“: vor jeder Kriegserklärung die Aussichten, die Risiken und bessere Wege.
 
-import { schemeBlock, shutOff, THREAT_COALITION, warOutlook } from '../sim';
+import { AMASS_REL, amassBlock, schemeBlock, shutOff, THREAT_COALITION, warOutlook } from '../sim';
 import { topicHtml } from './art';
 import { flagHtml } from './flags';
 import { t } from './i18n';
-import type { WinCtx } from './windows';
+import { signed, type WinCtx } from './windows';
 
 export function councilCard(c: WinCtx, foe: number): string {
   const { s, esc } = c, o = warOutlook(s, foe), n = { c: c.name(foe) }, me = Math.round((o.odds / (1 + o.odds)) * 100);
@@ -29,6 +29,6 @@ export function councilCard(c: WinCtx, foe: number): string {
     <div class="ringbar" role="img" aria-label="${esc(t('kc_bar', { n: me }))}"><i style="width:${me}%"></i></div>
     <p class="hint">${esc(t('kc_test', { w: o.win, l: o.lose }))}</p>`}
     <ul class="rows">${facts.map(([cls, ic, x]) => `<li class="${cls}">${c.icon(ic)}<span class="grow">${esc(x)}</span></li>`).join('')}</ul>
-    <div class="aims">${btn('warGo', c.icon('Swords'), t('declare'), t('kc_go'), 'class="war"')}${plan ? btn('warPlan', c.icon('Eye'), t('kc_plan'), t('kc_plan_s'), 'data-p="plans"') : ''}${o.easier >= 0 ? `<button data-a="warEasier" data-v="${o.easier}">${flagHtml(s.countries[o.easier])}<span>${esc(t('kc_easy', { a: c.name(o.easier) }))}<small>${esc(t('kc_easy_s'))}</small></span></button>` : ''}</div>
+    <div class="aims">${btn('warGo', c.icon('Swords'), t('declare'), t('kc_go'), 'class="war"')}${amassBlock(s, foe) ? '' : btn('amass', c.icon('Tent'), t('ams_first'), t('ams_first_s', { v: signed(AMASS_REL) }))}${plan ? btn('warPlan', c.icon('Eye'), t('kc_plan'), t('kc_plan_s'), 'data-p="plans"') : ''}${o.easier >= 0 ? `<button data-a="warEasier" data-v="${o.easier}">${flagHtml(s.countries[o.easier])}<span>${esc(t('kc_easy', { a: c.name(o.easier) }))}<small>${esc(t('kc_easy_s'))}</small></span></button>` : ''}</div>
     <button class="link" data-a="warNo">${esc(t('kc_no'))}</button></div>`;
 }
