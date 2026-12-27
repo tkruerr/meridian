@@ -46,7 +46,7 @@ export function mountMini(host: MiniHost, before: HTMLElement): () => void {
   for (const n of ['pointerup', 'pointercancel'] as const) el.addEventListener(n, () => { hold = false; });
   el.addEventListener('wheel', (e) => { e.preventDefault(); document.querySelector('#map canvas')?.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
   return () => {
-    const show = on && wide.matches && host.live();
+    const v = host.sight(), f = miniFrame(v, v.W, v.H), show = on && wide.matches && host.live() && (hold || f.w < 0.9 || f.h < 0.8); // die ganze Welt im Bild braucht keine zweite
     if (el.hidden === show) { el.hidden = !show; at = -1e9; }
     if (!show) return;
     const now = performance.now(), s = host.s();
@@ -67,7 +67,7 @@ export function mountMini(host: MiniHost, before: HTMLElement): () => void {
         }
       }
     }
-    const v = host.sight(), f = miniFrame(v, v.W, v.H), m = `${(f.x * 100).toFixed(1)}%,${(f.y * 100).toFixed(1)}%,${(f.w * 100).toFixed(1)}%,${(f.h * 100).toFixed(1)}%`;
+    const m = `${(f.x * 100).toFixed(1)}%,${(f.y * 100).toFixed(1)}%,${(f.w * 100).toFixed(1)}%,${(f.h * 100).toFixed(1)}%`;
     if (m !== last) { last = m; [box.style.left, box.style.top, box.style.width, box.style.height] = m.split(','); }
   };
 }
