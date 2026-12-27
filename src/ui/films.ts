@@ -24,7 +24,7 @@ import { giftsOf } from './gifts';
 import { flagHtml } from './flags';
 import { beachName } from './beach';
 import { battlePlace } from './clash';
-import { lang, t } from './i18n';
+import { lang, percent, t } from './i18n';
 import { loreName } from './legend';
 import { turnOf } from './turns';
 import { needText } from './third';
@@ -170,6 +170,7 @@ import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, cante
 import { type CanteenShot, foodSpot } from './canteen';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
+import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
 import { WG_EVENTS, worldgamesOpen } from '../sim/worldgames';
 import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, raceFoes, raceForm, raceMedal, racePlace, raceStart, raceTap } from '../sim/worldrace';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
@@ -2149,6 +2150,28 @@ export const golfFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (!go || !on()) return; o.run({ t: 'golf', hits: all }); const n = x.done; if (!n) return;
   yield { shot: { k: 'golf', what: 'end', seed, n }, chap: place, title: t('glf_e' + n), text: t(`glf_e${n}_s`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Versteigerung ----------
+const HALL_TIME = 9;
+export const saleFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), g = s.gavel; if (!g || !gavelOpen(s)) return; const p = s.player, own = land(s, p), lot = t('lot_' + g.lot), chap = t('gvl', { lot }), on = () => s.gavel === g && gavelOpen(s), seat = (c: number) => (c === p ? 3 : g.bids.findIndex((b) => b.c === c));
+  const shot = (more: Partial<Shot & { k: 'sale' }> = {}): Shot => ({ k: 'sale', lot: g.lot, own, seats: g.bids.map((b) => ({ land: land(s, b.c), mood: s.gavel === g ? gavelMood(s, b) : b.out ? 'out' : 'calm' })), price: o.fmt(g.price), lead: seat(g.lead), ...more });
+  let first = g.turn === 0, fast = false;
+  if (first) { let go = false; yield { shot: shot(), chap: t('aku_place', { date: o.date() }), title: lot, text: t('lot_' + g.lot + '_t'), hint: { face: castHtml('mara'), text: `${t('gvl_fx', { fx: fxText(LOTS[g.lot]) })}. ${t('aku_tip')}` }, sound: 'curtain', picks: [{ icon: 'Play', label: t('aku_in', { v: o.fmt(g.price) }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wrc_no'), go: () => {} }] }; if (!go) return; }
+  while (on()) {
+    let act: 'bid' | 'jump' | 'pass' = 'pass'; const cost = { bid: gavelCost(s, 'bid'), jump: gavelCost(s, 'jump') }, rival = g.lead >= 0 ? o.name(g.lead) : '', was = g.bids.filter((b) => !b.out), late = !first && !fast;
+    const pick = (a: 'bid' | 'jump', icon: string): Pick => ({ icon, cls: 'third', off: !!gavelBlock(s, a), label: t('gvl_do_' + a, { v: o.fmt(cost[a]) }), sub: t(gavelBlock(s, a) ? 'pe_no_gold' : `gvl_do_${a}_s`, { v: o.fmt(cost[a]) }), go: () => { act = a; } });
+    yield { shot: shot({ up: seat(g.lead), ...(late ? { count: HALL_TIME } : {}) }), chap, grip: true, hold: true, text: first ? t('aku_first', { v: o.fmt(g.price) }) : t('aku_bid', { c: rival, v: o.fmt(g.price) }), hint: undefined, sound: first ? 'notify' : undefined, ms: late ? HALL_TIME * 1000 : undefined, picks: [pick('bid', 'Hand'), pick('jump', 'ArrowUp'), { icon: 'X', cls: 'quiet', label: t('gvl_do_pass'), sub: t('gvl_do_pass_s', { n: Math.round(GAVEL_SHARE * 100) + percent(), v: o.fmt(gavelShare(s)) }), go: () => { act = 'pass'; } }] };
+    if (!on()) return; first = false; const heir = gavelHeir(s); o.run({ t: 'gavel', act });
+    if (act !== 'pass') {
+      const gone = was.filter((b) => b.out).map((b) => o.name(b.c)), won = s.gavel !== g;
+      yield { shot: shot({ price: o.fmt(cost[act]), lead: 3, up: 3 }), chap, grip: true, hold: true, text: `${t(act === 'jump' ? 'aku_jump' : 'aku_me', { v: o.fmt(cost[act]) })}${gone.length ? ' ' + t('aku_out', { c: gone.join(', ') }) : ''}`, sound: act === 'jump' ? 'triumph' : 'select', ms: gone.length ? 2600 : 1700 };
+      if (won) { yield { shot: shot({ price: o.fmt(cost[act]), lead: 3, sold: 3 }), chap, title: t('aku_won'), text: t('aku_won_s', { v: o.fmt(cost[act]), lot }) + ' ' + t('gvl_fx', { fx: fxText(LOTS[g.lot]) }) + '.', sound: 'triumph' }; return; }
+      continue;
+    }
+    if (heir < 0) return; yield { shot: shot({ lead: seat(heir), sold: seat(heir) }), chap, title: t('aku_sold'), text: t('aku_sold_s', { c: o.name(heir), v: o.fmt(g.price), n: o.fmt(g.price * GAVEL_SHARE), lot }), sound: 'cheer' }; return;
+  }
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------
