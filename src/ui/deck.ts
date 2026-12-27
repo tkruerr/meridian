@@ -9,11 +9,14 @@ export interface Card {
   title?: string;
   /** Krieg, Frieden, Ultimatum: schlägt sich sofort auf, auch gleich nach einer anderen Entscheidung. */
   urgent?: boolean;
+  /** Eine Stadt fällt gleich, eine Frist läuft ab: kommt noch vor dem übrigen Dringenden. */
+  pressing?: boolean;
 }
 
 export const SLOW_PACE = 1; // Spieltage pro Sekunde, solange eine Entscheidung offen liegt
 export const SLOW_MS = 45_000; // danach läuft das Spiel wieder normal, wer sie dann noch offen hat, liest nicht mehr
 
+export const PRESS_MS = 15_000; // so lange liegt etwa ein Kriegsziel offen, bevor eine Stadt in Gefahr es ablöst
 export const TURN_MS = 450; // so lange nimmt eine neu aufgeschlagene Karte keinen Druck an
 
 // Nach einer Entscheidung gehört die Karte der Welt kurz dem Spieler: Neue, nicht dringende Fragen warten so lange als Zeile.
@@ -47,13 +50,14 @@ export class Deck {
     const can = cards.filter((c) => c.fits && !this.later.has(c.id) && (!quiet || c.urgent || c.id === this.held) && (!rest || c.urgent || c.id === this.held || this.known.has(c.id)));
     // Was in der Ruhe dazukommt, gilt erst danach als bekannt
     this.known = new Set(cards.filter((c) => !rest && !quiet || this.known.has(c.id)).map((c) => c.id));
-    let open = can.find((c) => c.id === this.held) ?? can.find((c) => c.urgent) ?? can[0]; // Krieg und Frieden vor allem Heiteren
+    let open = can.find((c) => c.id === this.held) ?? can.find((c) => c.pressing) ?? can.find((c) => c.urgent) ?? can[0]; // Krieg und Frieden vor allem Heiteren
     // Liegt eine gewöhnliche Karte schon lange ungelesen da, darf eine dringende sie ablösen; die alte wartet dann als Zeile
     if (open && !open.urgent && !still && open.id === this.held && now - this.since >= SLOW_MS) open = can.find((c) => c.urgent) ?? open;
+    if (open && !open.pressing && !still && open.id === this.held && now - this.since >= PRESS_MS) open = can.find((c) => c.pressing) ?? open;
     if ((open?.id ?? '') !== this.held) { this.held = open?.id ?? ''; this.since = now; this.free = false; }
     if (this.held !== this.shown) { this.shown = this.held; if (open) this.turned = now; }
     const others = cards.filter((c) => c !== open);
-    return { open, waiting: [...others.filter((c) => c.urgent), ...others.filter((c) => !c.urgent)] }; // am Handy ist nur die erste Zeile zu sehen
+    return { open, waiting: [...others.filter((c) => c.pressing), ...others.filter((c) => c.urgent && !c.pressing), ...others.filter((c) => !c.urgent && !c.pressing)] }; // am Handy ist nur die erste Zeile zu sehen
   }
   /** Diese Karte nach oben: vom Spieler gewählt, oder das Spiel hält ihretwegen an. */
   show(id: string, now: number): void {
