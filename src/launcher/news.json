@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-27-lehnsherr-szene",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Post vom Lehnsherrn",
+      "en": "Post from your liege"
+    },
+    "text": {
+      "de": "Als Vasall bekommst du alberne Forderungen. Jetzt siehst du sie in Szene: Schick den Hausmeister als Koch, lauf als Huhn in der Parade mit oder sag einfach Nein. Danach zeigt eine Waage, ob der Lehnsherr strahlt oder dein Volk Mut fasst.",
+      "en": "As a vassal you receive silly demands. Now you see them as scenes: send the caretaker as a cook, join the parade as a chicken or simply say no. Afterwards two gauges show whether your liege is beaming or your people are taking heart."
+    }
+  },
+  {
+    "id": "2026-12-27-frechheiten",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": {
+      "de": "Frechheiten zum Mitspielen",
+      "en": "Play your way through the pranks"
+    },
+    "text": {
+      "de": "Hundert fremde Kühe auf deiner Wiese? Ein Ballon mit deiner Nase? Die Streiche deines Rivalen siehst du jetzt in Szene, suchst aus drei gezeichneten Kontern den passenden aus und erlebst, ob drüben gelacht oder geklatscht wird.",
+      "en": "A hundred foreign cows in your meadow? A balloon with your nose? You now see the pranks of your rival as scenes, choose one of three drawn answers and find out whether they laugh or applaud over there."
+    }
+  },
+  {
     "id": "2026-12-27-redaktion",
     "date": "2026-12-27",
     "image": "city",

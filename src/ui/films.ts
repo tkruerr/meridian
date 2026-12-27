@@ -183,6 +183,14 @@ import { BAR_WINS } from '../sim/tricks';
 import { baronNews, traits } from './baron';
 import { FINI_LEARN, finiLesson, finiOpen, finiOrder, finiRound, finiWins } from '../sim/fini';
 import { finiWords } from './fini';
+import { LIEGE_MOVE, liegeActs, liegeBlock, liegeCaught, liegeOpen } from '../sim/liege';
+import { LIEGE_ICON, liegeSub } from './liege';
+import type { OverlordShot } from './overlord';
+import type { LiegeAct } from '../sim/types';
+import { JAB_AT, JAB_BOND, JAB_HIT, JAB_MISS, JAB_TONES, jabOpen, jabRumour, jabTaste } from '../sim/jab';
+import { JAB_ICON } from './jab';
+import type { CheekShot } from './cheek';
+import type { JabTone } from '../sim/types';
 import { gazetteOpen, gazetteSides, gazetteTones } from '../sim/gazette';
 import { gazetteWords, headline } from './gazette';
 import type { NewsroomShot, Story } from './newsroom';
@@ -2325,6 +2333,30 @@ export const newsroomFilm = (o: Studio, _fresh: boolean): Film => reel((function
     }
     if (pick < 0 || s.gazette !== g || g.card !== card) return; o.run({ t: 'gazette', act: w.btns[pick].act as GazetteAct, at: w.btns[pick].at });
   }
+})(), true);
+
+// ---------- Frechheiten des Rivalen ----------
+export const cheekFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), f = s.feud, x = f?.jab; if (!f || !x || !jabOpen(s)) return; const id = x.card!, foe = f.foe, n = { c: o.name(foe), i: x.n + 1, m: JAB_AT.length, h: x.hits, n: JAB_BOND }, chap = t('chk_place', { date: o.date() }), shot = (what: CheekShot['what'], more: Partial<CheekShot> = {}): Beat['shot'] => ({ k: 'cheek', what, id, own: land(s, s.player), foe: land(s, foe), ...more }); let tone: JabTone | null = null;
+  yield { shot: shot('prank'), chap, title: t('jb', n), text: t('jb_' + id, n), sound: 'curtain' };
+  yield { shot: shot('cards', { tones: JAB_TONES }), chap, grip: true, hold: true, text: t('chk_ask', n), hint: { face: castHtml('mara'), text: t('jb_r_' + jabRumour(s)) }, sound: 'select', picks: JAB_TONES.map((a, i): Pick => ({ icon: JAB_ICON[a], cls: 'third', label: t(`jb_${id}_${a}`), sub: `${t('jb_' + a)}: ${t(x.ok === a ? 'jb_ok' : x.bad?.includes(a) ? 'jb_bad' : 'jb_new')}`, spot: scentSpot(i, 3), go: () => { tone = a; } })) };
+  if (!tone || s.feud !== f || x.card !== id) return; const a: JabTone = tone, hit = a === jabTaste(s); o.run({ t: 'jab', tone: a });
+  yield { shot: shot('reply', { tone: a }), chap: t('jb_' + a), text: t(`chk_${id}_${a}`, n), sound: a === 'firm' ? 'alarm' : a === 'joke' ? 'cheer' : 'move' };
+  yield { shot: shot('hall', { tone: a, hit, n: x.n, hits: x.hits }), chap: n.c, title: t(hit ? 'chk_hit' : 'chk_miss'), text: `${t('ev_jb_' + (hit ? 'hit' : 'miss'), n)} ${t('chk_sum', { h: x.hits, n: JAB_BOND, st: signed(hit ? JAB_HIT : JAB_MISS) })}`, sound: hit ? 'triumph' : 'boo' };
+})(), true);
+
+// ---------- Post vom Lehnsherrn ----------
+export const overlordFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), l = s.liege, me = s.countries[s.player]; if (!l || !liegeOpen(s)) return; const id = l.card!, big = id === 'free' || id === 'rise', lord = l.lord, acts = liegeActs(s), n = { c: o.name(lord), date: o.date() }, chap = t('chk_place', { date: o.date() }), shot = (what: OverlordShot['what'], more: Partial<OverlordShot> = {}): Beat['shot'] => ({ k: 'overlord', what, id, own: land(s, s.player), lord: land(s, lord), ...more }); let act: LiegeAct | null = null;
+  const pick = (a: LiegeAct, i: number): Pick => ({ icon: LIEGE_ICON[a], cls: acts.length === 3 ? 'third' : undefined, off: !!liegeBlock(s, a), label: t(big ? 'lh_' + a : `lh_${id}_${a}`), sub: liegeSub(s, o.fmt, a), spot: big ? undefined : scentSpot(i, 3), go: () => { act = a; } });
+  if (big) yield { shot: shot('big'), chap, title: t(id === 'rise' ? 'lh_rise_h' : 'lh_free', n), text: t(`lh_${id}_t`, n), sound: id === 'rise' ? 'ring' : 'cheer' };
+  else yield { shot: shot('ask'), chap, title: t('ovl_t'), text: t('lh_' + id, n), sound: 'curtain' };
+  yield { shot: big ? shot('big') : shot('cards', { acts }), chap, grip: !big || undefined, hold: true, text: t(big ? 'ovl_ask_big' : 'ovl_ask', n), sound: 'select', picks: acts.map(pick) };
+  if (!act || s.liege !== l || l.card !== id) return; const a: LiegeAct = act, caught = a === 'trick' && liegeCaught(s), was = { trust: l.trust, nerve: l.nerve }, gold = me.treasury; o.run({ t: 'liege', act: a });
+  if (big) { yield { shot: shot('end', { act: a }), chap: n.c, title: t('ovl_e_' + a), text: `${t('ev_lh_' + a, n)} ${t('ovl_' + a, n)}`, sound: a === 'rise' ? 'war' : a === 'wait' ? 'move' : a === 'talk' ? 'peace' : 'triumph' }; return; }
+  const m = LIEGE_MOVE[caught ? 'caught' : a as 'bow' | 'trick' | 'refuse'], fine = was.trust + m.trust <= 0;
+  yield { shot: shot('reply', { act: a }), chap: t('ovl_a_' + a), text: t(`ovl_${id}_${a}`, n), sound: a === 'bow' ? 'cheer' : a === 'trick' ? 'move' : 'jet' };
+  yield { shot: shot('scales', { act: a, caught, trust: [was.trust, fine ? 0 : l.trust], nerve: [was.nerve, l.nerve] }), chap: n.c, title: t(caught ? 'ovl_caught' : 'ovl_r_' + a), text: `${t('ev_lh_' + (caught ? 'caught' : a), n)} ${fine ? t('ev_lh_fine', { ...n, v: o.fmt(gold - me.treasury) }) : t('lh_row_s', { a: Math.round(l.trust), b: Math.round(l.nerve) }) + '.'}`, sound: caught || fine ? 'boo' : 'triumph' };
 })(), true);
 
 // ---------- Weltspiele: die Wettkämpfe selbst spielen ----------

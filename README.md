@@ -332,6 +332,10 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Ritas Redaktion:** Der Palastkurier lässt sich als Szene spielen (`newsroomFilm` in `src/ui/films.ts`, Bilder in `src/ui/newsroom.ts`): Fotos auf dem Tisch, Titelseiten zur Wahl, Druckmaschine und Kiosk. Jede Meldung ist ehrlich und übertrieben gezeichnet. Die Regeln bleiben in `src/sim/gazette.ts`.
 
+**Frechheiten des Rivalen:** Die Sticheleien lassen sich als Szene spielen (`cheekFilm` in `src/ui/films.ts`, Bilder in `src/ui/cheek.ts`): acht Streiche mit je drei gezeichneten Kontern, danach der Saal des Rivalen. Die Regeln bleiben in `src/sim/jab.ts`.
+
+**Post vom Lehnsherrn:** Die Forderungen an einen Vasallen lassen sich als Szene spielen (`overlordFilm` in `src/ui/films.ts`, Bilder in `src/ui/overlord.ts`): acht Forderungen mit je drei Antworten, die Balken für Vertrauen und Mut, dazu Freilassung und Aufstand. Die Regeln bleiben in `src/sim/liege.ts`.
+
 **Lazarettzüge:** Ein Abenteuer für Kriegszeiten (`src/sim/junction.ts`), frühestens ab Tag 60 und nach zehn Tagen Krieg. Zwei, drei und vier Züge fahren nacheinander über ein Gleisfeld mit drei oder sechs Weichen, und jede Weiche springt um, sobald ein Zug über sie gefahren ist. Vor der Abfahrt stellt der Spieler die Weichen so, dass jeder Zug an seinem Bahnhof ankommt. Jede Runde ist lösbar. Ohne Fehlfahrt gibt es 3 Stabilität, bei höchstens zwei 2, sonst 1. Nach der fünften übernimmt der Stellwerker.
 
 **Jahrmarkt:** Ein Abenteuer im Frieden (`src/sim/fair.ts`), frühestens ab Tag 45. An drei Buden zählt der richtige Augenblick: Hau den Lukas, Entenangeln, Dosenwerfen. Je nach Abstand gibt es bis zu drei Sterne pro Bude, ab 7 Sternen 3 Stabilität, ab 4 gibt es 2, sonst 1.
