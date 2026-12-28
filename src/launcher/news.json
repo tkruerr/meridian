@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-klavier-und-ball",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Kampagne: ein Klavier und ein Ball",
+      "en": "Campaign: a piano and a ball"
+    },
+    "text": {
+      "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
+      "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
+    }
+  },
+  {
+    "id": "2026-12-28-neues-zuerst",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Neues zuerst",
+      "en": "Campaign: new scenes first"
+    },
+    "text": {
+      "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
+      "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
+    }
+  },
+  {
     "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
     "image": "sea",
@@ -130,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-zoo-zieht-um",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Zoo zieht um, ein Wal morst und Zenzi hat den Vertrag",
+      "en": "The zoo is moving, a whale sends Morse code and Zenzi has the treaty"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Ein ganzer Zoo muss auf dem Schiff das Gleichgewicht halten, ein Wal pustet dir seine Wünsche als Morsezeichen zu, und am Hafen rennt Ziege Zenzi mit dem Staatsvertrag davon. Außerdem sausen Liebesbriefe durch die Rohrpost, und im Exil schweben Kuchen am Fallschirm in die Heimat.",
+      "en": "Five more mini-games have a second setting. A whole zoo has to keep its balance on a ship, a whale spouts its wishes at you in Morse code, and at the harbour Zenzi the goat runs off with the state treaty. Love letters also whizz through the tube post, and in exile cakes on parachutes float back home."
+    }
+  },
+  {
     "id": "2026-12-28-enden-nachlesen",
     "date": "2026-12-28",
     "image": "sea",
@@ -143,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-mitternachtsimbiss",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
+      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
+      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
+    }
+  },
+  {
     "id": "2026-12-28-zeit-knapp",
     "date": "2026-12-28",
     "image": "vote",
@@ -153,6 +205,19 @@
     "text": {
       "de": "Läuft die Frist einer Aufgabe bald ab, sagt dir die Kampagne jetzt rechtzeitig Bescheid. Bei Aufgaben, die gute Tage zählen, kommt die Meldung früher, solange du es noch schaffen kannst. Ein Klick führt direkt zur Aufgabe.",
       "en": "When a task is about to run out of time, the campaign now tells you early enough. For tasks that count good days the message comes sooner, while you can still make it. One click takes you straight to the task."
+    }
+  },
+  {
+    "id": "2026-12-28-spaghetti-ziehen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Spaghetti-Ziehen, Minigolf auf dem Mond und nur ein Klo",
+      "en": "Spaghetti pull, mini golf on the moon and only one toilet"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Zwei Küchen ziehen an der längsten Nudel der Welt, im Planetarium verschluckt ein schwarzes Loch Golfbälle, und beim Gartenfest ordnest du die Schlange vor dem einzigen Klohäuschen. Dazu kommen Eisangeln bei den Pinguinen und eine Schlittenfahrt zwischen Schneemännern.",
+      "en": "Five more mini-games have a second setting. Two kitchens pull at the longest noodle in the world, a black hole swallows golf balls at the planetarium, and at the garden party you sort out the queue for the only toilet. There is also ice fishing with the penguins and a sleigh ride among snowmen."
     }
   },
   {
@@ -1323,6 +1388,45 @@
     }
   },
   {
+    "id": "2026-12-28-laenderfenster",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Platz für Länder am Handy",
+      "en": "More room for countries on phones"
+    },
+    "text": {
+      "de": "Tippst du am Handy ein Land an, machen Einladungen Platz und wartende Fragen schrumpfen auf eine Zeile. Die Knöpfe sagen dazu, was sie bringen oder warum sie gerade nicht gehen.",
+      "en": "When you tap a country on your phone, invitations step aside and waiting questions shrink to one line. The buttons also say what they bring or why they are not available."
+    }
+  },
+  {
+    "id": "2026-12-28-gesetze",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Gesetze zeigen, was sich ändert",
+      "en": "Laws show what will change"
+    },
+    "text": {
+      "de": "Bei Steuern, Wehrform und Staatskurs steht jetzt unter jeder Wahl, wie viel Gold am Tag und wie viele Rekruten sie gegenüber heute bringt oder kostet. Das Forschungsbudget nennt Preis und Fertigstellung je Stufe.",
+      "en": "Under every choice for taxes, army type and national course you now see how much gold a day and how many recruits it brings or costs compared to today. The research budget shows the price and finishing time of each level."
+    }
+  },
+  {
+    "id": "2026-12-28-stufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was ein Ausbau wirklich bringt",
+      "en": "What an upgrade really earns"
+    },
+    "text": {
+      "de": "Im Stadtfenster steht jetzt bei Fabrik und Hafen, wie viel Gold die nächste Stufe am Tag bringt und wann sie bezahlt ist. Kaserne und Universität nennen ihren Zuwachs je Stufe.",
+      "en": "The city window now shows how much gold a day the next level of a factory or port earns and when it has paid for itself. Barracks and universities show their gain per level."
+    }
+  },
+  {
     "id": "2026-12-28-pfeile",
     "date": "2026-12-28",
     "image": "land",
@@ -1762,6 +1866,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-nachtschicht",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Nachtschicht auf der Baustelle",
+      "en": "Night shift on the building site"
+    },
+    "text": {
+      "de": "Neben jeder laufenden Baustelle leuchtet jetzt ein Mond. Ein Klick darauf kostet Gold und halbiert die übrige Bauzeit. Das hilft vor allem, wenn der Feind schon unterwegs ist und die Festung noch keine Mauern hat.",
+      "en": "A moon now shines next to every running building site. One click costs gold and halves the remaining building time. That helps most when the enemy is on the way and the fortress has no walls yet."
     }
   },
   {

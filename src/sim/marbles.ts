@@ -24,13 +24,14 @@ export const marblesSum = (got: readonly boolean[]): number => got.filter(Boolea
 export const marblesScore = (sum: number): number => (sum >= MARBLES_N ? 3 : sum >= 2 ? 2 : 1);
 export const marblesOpen = (s: GameState): boolean => !!s.marbles && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openMarbles(s: GameState, seed = (s.day * 137 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'marbles'); s.marbles = { until: s.day + MARBLES_DAYS, seed, got: [] }; s.marblesNext = s.day + MARBLES_GAP + jitter(s, 507, MARBLES_SPREAD); s.events.push({ type: 'marbles', how: 'start' });
+  began(s, 'marbles'); const kit = (s.marblesKit = s.marblesKit === 0 ? 1 : 0); // Murmel und Hamster wechseln sich ab
+  s.marbles = { ...(kit ? { kit } : {}), until: s.day + MARBLES_DAYS, seed, got: [] }; s.marblesNext = s.day + MARBLES_GAP + jitter(s, 507, MARBLES_SPREAD); s.events.push({ type: 'marbles', how: 'start', kit });
 }
 /** hole: Loch 0 bis 4, null vor der ersten Murmel abgesagt */
 export function marblesGo(s: GameState, hole: number | null): boolean {
   if (!marblesOpen(s)) return false; const x = s.marbles!; if (hole === null) { if (x.got.length) return false; delete s.marbles; return true; }
   if (!Number.isInteger(hole) || hole < 0 || hole >= MARBLES_COLS) return false; x.got.push(hole === marbleBoard(x.seed, x.got.length).best); if (x.got.length < MARBLES_N) return true;
-  const n = marblesScore(marblesSum(x.got)); x.done = n; delete s.marbles; addStab(s, s.player, MARBLES_STAB[n]); s.events.push({ type: 'marbles', how: 'done', n }); return true;
+  const n = marblesScore(marblesSum(x.got)); x.done = n; delete s.marbles; addStab(s, s.player, MARBLES_STAB[n]); s.events.push({ type: 'marbles', how: 'done', n, kit: x.kit }); return true;
 }
 export function marblesStep(s: GameState): void {
   const p = s.player;

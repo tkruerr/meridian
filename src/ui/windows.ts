@@ -57,10 +57,10 @@ import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, crewBlock, crewCost, crewsOf, CREW_MAX, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
-  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
+  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, lawShift, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
-  techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
+  techCounsel, nightBlock, nightCost, nightLeft, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
 import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
@@ -128,6 +128,8 @@ export interface WinCtx {
 
 /** Bei diesen Werten ist weniger besser. */
 const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
+/** Gold in der Kasse, wie es in der Kopfzeile steht: Angebrochene Stücke zählen erst, wenn sie voll sind. */
+export const wholeGold = (v: number): number => (v >= 10 ? Math.floor(v) : v);
 export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
@@ -161,7 +163,7 @@ function research(c: WinCtx): Paged {
   const best = techCounsel(s);
   const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)}, ${t(best.steps > 1 ? 'resPath' : 'resLeft', { n: span(best.days, true), k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
-  const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
+  const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((x, i) => cmdBtn(c, `<b>${esc(t('rb_' + i))}</b><small>${esc(x.cost ? t('rbg_cost', { v: c.fmt(Math.max(0, s.stats[p].income) * x.cost) }) : t('rbg_free'))}</small>${cur ? `<small>${esc(t('rbg_done', { n: span((cur.left / rate) * (RES_BUDGET[k.resBudget ?? 0].f / x.f), true) }))}</small>` : `<small>${esc(x.f > 1 ? t('rbg_more', { n: Math.round((x.f - 1) * 100) }) : '')}</small>`}`, { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
   const ins = insightProgress(s, p), mate = scholarMate(s);
   const cols = BRANCHES.map((b) => `<section><h3>${esc(t('br_' + b))}</h3>${TECHS.filter((x) => x.branch === b).map((x) => {
     const done = hasTech(s, p, x.id), now = cur?.id === x.id, open = x.need.every((n) => hasTech(s, p, n));
@@ -181,6 +183,11 @@ function research(c: WinCtx): Paged {
 export const B_ICON: Record<BuildingId, string> = { factory: 'Factory', barracks: 'Tent', fort: 'Castle', university: 'GraduationCap', port: 'Anchor', airbase: 'Plane' };
 const CITY_SHOW = 10;
 
+/** Was die nächste Stufe einer Fabrik oder eines Hafens an Gold bringt und wann sie bezahlt ist. Leer bei anderen Gebäuden. */
+function stepPays(c: WinCtx, i: number, b: BuildingId): string {
+  const { s } = c, p = s.player, g = s.cities![i] && buildBlock(s, p, i, b) !== 'max' ? stepGold(s, p, i, b) : 0;
+  return g > 0 ? t('stp_pays', { g: g.toLocaleString(c.lang, { maximumFractionDigits: g < 0.1 ? 3 : 2 }), p: span(buildCost(s, p, i, b) / g, true) }) : '';
+}
 function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
   const { s, esc, fmt } = c, p = s.player, x = s.cities![i];
   return BUILDINGS.map((b) => {
@@ -189,7 +196,9 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
     const cost = fmt(buildCost(s, p, i, b));
     const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
     const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ', ' + t('cost', { v: cost })}`;
-    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
+    // Was genau diese Stufe bringt: Gold, sonst Rekruten oder Forschung in Prozent
+    const gain = wide && why !== 'max' ? stepGain(s, p, b) * 100 : 0, pays = !gain ? '' : stepPays(c, i, b) || t('stp_step', { v: t('bg_' + b, { v: gain.toLocaleString(c.lang, { maximumFractionDigits: 1 }) }) });
+    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small>${pays ? `<small class="pays">${esc(pays)}</small>` : ''}</span>${dots}<em>${why === 'max' ? '✓' : c.icon('Coins') + esc(cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
     // Geht es gerade nicht, aber bald: auf die Bauliste statt eines toten Knopfs
     const soon = why && canPlan(s, i, b), n = planned(s, i, b), mark = n ? `<i class="plan">${c.icon('Hourglass')}${n}</i>` : '';
     if (soon) return cmdBtn(c, label + mark, { t: 'plan', city: i, b }, '', `${t('bq_tip', { why: t('bb_' + why) })} ${tip}`, (wide ? 'bwide' : 'bchip') + ' later' + (x.job?.b === b ? ' busy' : ''));
@@ -210,6 +219,12 @@ function lostHtml(c: WinCtx): string {
   }).join('')}</ul>${all.length > LOST_SHOW ? `<p class="hint">${esc(t('cityLostMore', { n: all.length - LOST_SHOW }))}</p>` : ''}`;
 }
 
+/** Nachtschicht neben einer laufenden Baustelle: kleiner Knopf mit Preis. */
+function nightHtml(c: WinCtx, i: number): string {
+  const { s, esc, fmt } = c, why = nightBlock(s, s.player, i);
+  if (why !== '' && why !== 'gold') return '';
+  return cmdBtn(c, `${c.icon('Moon')}<small>${esc(fmt(nightCost(s, s.player, i)))}</small>`, { t: 'night', city: i }, why ? t('bb_gold') : '', t('nsh_tip', { n: Math.floor(nightLeft(s, i) / 2), v: fmt(nightCost(s, s.player, i)) }), 'night');
+}
 function cities(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player;
   const own = citiesOf(s, p).sort((a, b) => s.cities![b].pop - s.cities![a].pop);
@@ -230,7 +245,7 @@ function cities(c: WinCtx): Paged {
     const next = i === undefined ? own.find((x) => !s.cities![x].job && !planned(s, x, b) && canPlan(s, x, b)) ?? own.find((x) => canPlan(s, x, b)) : undefined; // sonst vormerken
     const any = i ?? next ?? own.find((x) => !['max', 'coast', 'busy', 'young'].includes(buildBlock(s, p, x, b))) ?? own[0];
     const why = i === undefined && next === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
-    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><i class="gain">${esc(t('bg_' + b, { v: (stepGain(s, p, b) * 100).toLocaleString(c.lang, { maximumFractionDigits: 1 }) }))}</i><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}<span>${esc(cityName(s, any, c.lang))}</span>`}</small>`, { t: next === undefined ? 'city' : 'plan', city: any, b }, why, `${next === undefined ? '' : t('bq_tip', { why: t('bb_' + buildBlock(s, p, any, b)) }) + ' '}${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)}, ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`, next === undefined ? '' : 'later');
+    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><i class="gain">${esc(t('bg_' + b, { v: (stepGain(s, p, b) * 100).toLocaleString(c.lang, { maximumFractionDigits: 1 }) }))}</i><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}<span>${esc(cityName(s, any, c.lang))}</span>`}</small>`, { t: next === undefined ? 'city' : 'plan', city: any, b }, why, `${next === undefined ? '' : t('bq_tip', { why: t('bb_' + buildBlock(s, p, any, b)) }) + ' '}${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)}, ${[t('cost', { v: fmt(buildCost(s, p, any, b)) }), stepPays(c, any, b)].filter(Boolean).join('. ')}`, next === undefined ? '' : 'later');
   }).join('');
   const plans = (s.works ?? []).map((x, at) => `<li>${cmdBtn(c, `${c.icon(B_ICON[x.b])}<span><b>${esc(t('cityWork', { b: t('b_' + x.b), city: cityName(s, x.city, c.lang) }))}</b><small>${c.icon('Coins')}${esc(fmt(buildCost(s, p, x.city, x.b)))}</small></span>${c.icon('X')}`, { t: 'unplan', at }, '', t('bq_drop'))}</li>`).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
@@ -239,9 +254,9 @@ function cities(c: WinCtx): Paged {
   // Was gerade gebaut wird, wo und wie weit es ist
   const works = own.filter((i) => s.cities![i].job).sort((x, y) => s.cities![x].job!.done - s.cities![y].job!.done).map((i) => {
     const x = s.cities![i], b = x.job!.b, left = Math.max(0, x.job!.done - s.day), all = BUILD_DAYS + 60 * (x.b[b] ?? 0);
-    return `<li><button class="link" data-a="openCity" data-v="${i}">${c.icon(B_ICON[b])}<span><b>${esc(t('cityWork', { b: t('b_' + b), city: x[c.lang] }))}</b><i class="bar"><i style="width:${Math.round(Math.min(1, Math.max(0.02, 1 - left / all)) * 100)}%"></i></i></span><small>${esc(t('cityWorkLeft', { n: Math.max(1, left) }))}</small></button></li>`;
+    return `<li><button class="link" data-a="openCity" data-v="${i}">${c.icon(B_ICON[b])}<span><b>${esc(t('cityWork', { b: t('b_' + b), city: x[c.lang] }))}</b><i class="bar"><i style="width:${Math.round(Math.min(1, Math.max(0.02, 1 - left / all)) * 100)}%"></i></i></span><small>${x.job!.night ? c.icon('Moon') : ''}${esc(t('cityWorkLeft', { n: Math.max(1, left) }))}</small></button>${nightHtml(c, i)}</li>`;
   }).join('');
-  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}${bloomSum(c)}</p>${works ? `<ul class="works">${works}</ul>` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}${crewHtml(c)}
+  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}${bloomSum(c)}</p>${works ? `<ul class="works sites">${works}</ul>${works.includes('class="night') ? hint(c, t('nsh_hint')) : ''}` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}${crewHtml(c)}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
     ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
   return { top: '', pages: { towns, guests: tourismHtml(c), hearts: heartsHtml(c), found: foundHtml(c) } };
@@ -309,17 +324,27 @@ function trade(c: WinCtx): Paged {
 
 // ---------- Staat ----------
 
+/** Zweite Zeile einer Wahl: was sie gegenüber heute am Tag ausmacht. Leer, wenn sich weder Gold noch Rekruten ändern. */
+function shiftHtml(c: WinCtx, from: Fx, to: Fx): string {
+  const x = lawShift(c.s, c.s.player, from, to), sign = (v: number) => (v > 0 ? '+' : '−'), out: string[] = [];
+  if (Math.abs(x.gold) >= 0.005) out.push(t('lsh_gold', { v: sign(x.gold) + c.fmt(Math.abs(x.gold)) }));
+  if (Math.abs(x.men) >= 100) out.push(t('lsh_men', { v: sign(x.men) + c.fmt(Math.abs(x.men)) }));
+  if (!out.length) return '';
+  if (from.stab && x.stab) out.push(t('lsh_stab', { v: signed(x.stab) })); // sonst steht die Zahl schon in der Zeile darüber
+  const all = [x.gold, x.men, from.stab ? x.stab : 0], up = all.some((v) => v > 0), down = all.some((v) => v < 0); // gemischt: weder grün noch rot
+  return `<small class="shift ${up && down ? '' : up ? 'good' : 'bad'}">${c.esc(t('lsh', { x: out.join(', ') }))}</small>`;
+}
 function state(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
   const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
   const parts = tg.parts.length < 2 ? '' : tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
-  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
+  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small>${shiftHtml(c, table[String(k[key] ?? 0)], table[String(v)])}</span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
   const cwait = (k.nextCourse ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextCourse) }) : '';
   const cost = courseCost(s, p);
   const course = COURSE_IDS.map((id) => {
     const on = (k.course ?? 'balance') === id;
-    return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
+    return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small>${on ? '' : shiftHtml(c, COURSES[k.course ?? 'balance'], COURSES[id])}</span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
@@ -462,7 +487,7 @@ function wonders(c: WinCtx): string {
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = dayNet(s, p), days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(fmt(k.treasury) === cost ? t('wonderAlmost', { v: fmt(Math.max(1, goal - k.treasury)) }) : t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(fmt(wholeGold(k.treasury)) === cost ? t('wonderAlmost', { v: fmt(Math.max(1, goal - k.treasury)) }) : t('wonderSave', { v: cost, have: fmt(wholeGold(Math.max(0, k.treasury))) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${s.bazaar?.lot ? bazaarHtml(c) : ''}${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>${s.bazaar?.lot ? '' : bazaarHtml(c)}`;
 }
 

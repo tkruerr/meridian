@@ -23,7 +23,8 @@ export function cargoLoad(seed: number, round: number): number[] {
 }
 export const cargoOpen = (s: GameState): boolean => !!s.cargo && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCargo(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'cargo'); s.cargo = { until: s.day + CARGO_DAYS, foe, seed, round: 0, l: cargoLoad(seed, 0), n: 0 }; s.cargoNext = s.day + CARGO_GAP + jitter(s, 389, CARGO_SPREAD); s.events.push({ type: 'cargo', how: 'start', foe });
+  began(s, 'cargo'); const kit = (s.cargoKit = s.cargoKit === 0 ? 1 : 0); // Flugzeug und Zooschiff wechseln sich ab
+  s.cargo = { ...(kit ? { kit } : {}), until: s.day + CARGO_DAYS, foe, seed, round: 0, l: cargoLoad(seed, 0), n: 0 }; s.cargoNext = s.day + CARGO_GAP + jitter(s, 389, CARGO_SPREAD); s.events.push({ type: 'cargo', how: 'start', foe, kit });
 }
 export const cargoScore = (done: boolean, n: number): number => { const more = n - CARGO_BEST * CARGO_ROUNDS; return !done ? 0 : more < 2 ? 3 : more < 5 ? 2 : 1; };
 /** Plätze a und b tauschen, a = -1: der Ladetrupp macht es allein */
@@ -33,7 +34,7 @@ export function cargoGo(s: GameState, a: number, b = -1): boolean {
   const ok = (i: number): boolean => Number.isInteger(i) && i >= 0 && i < x.l.length; if (!ok(a) || !ok(b) || a === b) return false;
   x.l = cargoSwap(x.l, a, b); x.n++; if (!cargoTilt(x.l) && ++x.round < CARGO_ROUNDS) x.l = cargoLoad(x.seed, x.round);
   const done = x.round >= CARGO_ROUNDS; if (!done && x.n < CARGO_BEST * CARGO_ROUNDS + CARGO_MORE) return true;
-  const e = cargoScore(done, x.n); delete s.cargo; addStab(s, s.player, CARGO_STAB[e]); s.events.push({ type: 'cargo', how: 'done', foe: x.foe, n: Math.max(1, e) }); return true;
+  const e = cargoScore(done, x.n); delete s.cargo; addStab(s, s.player, CARGO_STAB[e]); s.events.push({ type: 'cargo', how: 'done', kit: x.kit, foe: x.foe, n: Math.max(1, e) }); return true;
 }
 export function cargoStep(s: GameState): void {
   const p = s.player;

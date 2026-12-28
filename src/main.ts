@@ -38,7 +38,7 @@ import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
 import { cardPic, filmPic, playPic } from './ui/cardpic';
-import { albumHtml, keepPicks } from './ui/sagaalbum';
+import { albumHtml, keepPicks, knownSides } from './ui/sagaalbum';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -107,7 +107,7 @@ import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, 
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
-import { CHAPTER_SCENE, END_SCENE, keepEnd, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { CHAPTER_SCENE, END_SCENE, keepEnd, seenEnds, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
 import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -167,7 +167,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
@@ -1234,7 +1234,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'sheep': key = 'ev_sheep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1248,33 +1248,33 @@ function handleEvents(evs: GameEvent[]) {
       case 'dive': key = 'ev_dive_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'capsule': key = e.how === 'done' ? (e.kept ? 'ev_capsule_kept' : 'ev_capsule_broke') : 'ev_capsule_' + e.how; cls = e.how === 'sunk' || e.how === 'done' ? 'good' : ''; break;
       case 'magic': key = 'ev_magic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'passes': key = 'ev_passes_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'atlas': key = 'ev_atlas_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'radio': key = 'ev_radio_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'radio': key = 'ev_radio_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'conga': key = 'ev_conga_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'penpal': key = e.how === 'done' ? 'ev_penpal_done' : e.kind === 'home' ? 'ev_penpal_home' : 'ev_penpal_start'; cls = e.how === 'done' ? 'good' : ''; break;
       case 'heist': key = e.how === 'start' ? 'ev_heist_start' + e.step : 'ev_heist_done' + e.n; cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'junction': case 'conga': case 'roof': case 'golf': case 'rope': case 'radio': case 'canteen': case 'geese': case 'soapbox': case 'fireworks': case 'suitcase': case 'marbles': case 'atlas': case 'passes': case 'angling': case 'tug': case 'parcel': case 'tower': case 'shadow': case 'zodiac': case 'cake': case 'magic': case 'dive': case 'movie': case 'incog': case 'prank': case 'dark': case 'barter': case 'loaf': case 'circus': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'junction': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'fair': key = 'ev_fair_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cargo': key = 'ev_cargo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cargo': key = 'ev_cargo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'soda': key = 'ev_soda_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'gourd': key = 'ev_gourd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'egg': key = 'ev_egg_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -2368,15 +2368,18 @@ function showPick(c: number) {
   const phone = sh > sw, dwarf = st.cells <= 60, w = Math.max(dwarf ? 12 : 24, st.labelW) * CELL; // Zwerge wie Luxemburg sieht man erst aus der Nähe
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
   const low = phone && sw <= 640 ? 0.24 : 0; // am Handy liegt unten der Steckbrief: Das Land soll darüber in der Mitte stehen
-  const cap = dwarf ? 1.7 : 0.9;
+  // Hohe, schmale Länder wie Norwegen oder Italien: Auch oben und unten soll nichts abgeschnitten sein
+  const rows = st.samples.filter((i) => Math.abs((((i % s.W) - st.labelX + s.W * 1.5) % s.W) - s.W / 2) <= st.labelW * 2 + 6).map((i) => Math.floor(i / s.W)).sort((a, b) => a - b), at = (q: number) => rows[Math.floor((rows.length - 1) * q)] ?? st.labelY;
+  const h = (at(0.95) - at(0.05) + 4) * CELL, room = (sh * (phone && sw <= 640 ? 0.27 : 0.62)) / h, tall = !dwarf && h > w * 1.2, y = tall ? (at(0.95) + at(0.05) + 1) / 2 : st.labelY;
+  const cap = dwarf ? 1.7 : tall ? Math.min(0.9, Math.max(world * 1.25, room)) : 0.9;
   let fit = Math.min(cap, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
   // Länder im Süden: Weit weg schlägt die Karte am unteren Rand an, und das Land bleibt halb verdeckt. Näher heran geht es, solange es ins Bild passt
-  if (low) fit = Math.max(fit, Math.min(cap, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - st.labelY * CELL), (sw * 0.95) / w));
+  if (low) fit = Math.max(fit, Math.min(dwarf ? 1.7 : 0.9, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - y * CELL), (sw * 0.95) / w));
   // Im Spiel nicht unnötig herauszoomen: Passt das Land beim jetzigen Abstand ins Bild, bleibt er
-  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 ? vp.scale.x : fit;
+  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 && (!tall || vp.scale.x <= room) ? vp.scale.x : fit;
   // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
   const [dx, dy] = phone && sw <= 640 ? [0, sh * low] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
-  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
+  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: y * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 let idleIdx = 0;
@@ -3141,6 +3144,13 @@ function callOf(id: string): [number, CallTone] | null {
   const q = kind === 'yieldAsk' ? s.yieldAsk : kind === 'leagueAsk' ? s.leagueAsk : kind === 'woo' ? s.woo : kind === 'pleaAsk' ? s.pleaAsk : null;
   return q ? [q.from, kind === 'yieldAsk' ? 'yield' : kind === 'pleaAsk' ? 'help' : 'deal'] : null;
 }
+/** Kurzer Grund am Knopf „Unabhängigkeit garantieren“, falls es gerade nicht geht. */
+function guardWhy(p: number, c: number): string {
+  if (canGuarantee(s, p, c)) return '';
+  const k = s.countries[c];
+  const why = guaranteedBy(s, p).length >= MAX_GUARANTEES ? 'full' : k.overlord >= 0 ? 'vassal' : s.stats[c].cells >= s.stats[p].cells ? 'big' : '';
+  return why && ` (${t('grw_' + why, { n: MAX_GUARANTEES })})`;
+}
 let lastCard = '';
 function cardAsFilm(c: Card | null | undefined): void {
   const id = c?.id ?? ''; if (id === lastCard) return;
@@ -3170,6 +3180,7 @@ function cardPile(): { card: string; strip: string } {
   const own = /^(council:|splask)/.test(open?.id ?? '') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, lead = !!open && open.id.startsWith('clash') && !!s.clash?.lead /* wer gerade selbst befehligt, braucht den Platz für „Angriff!“ */, max = own || lead ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open || phone ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const tiny = (phone ? innerHeight <= 740 : !flat && innerHeight <= 680) && !!open && !own; // kurzes Handy oder niedriges Fenster: Der Platz gehört den Antworten der Karte, für das Wartende reicht die Zahl
   const fun = !open && waiting.length > 0 && waiting.every((c) => c.invite); // nur Einladungen: nichts, was drängt
+  if (fun && phone && !pileAll && (selected.size > 0 || view.selectedCountry >= 0)) return { card, strip: '' }; // Einladungen eilen nicht: Am Handy gehört der Platz dem Land oder der Armee, danach stehen sie wieder da
   const brief = tiny ? 0 : fun ? Math.min(max, 2) : max, more = !open && waiting.length > brief; // ohne offene Karte klappt ein Knopf alles Wartende auf
   if (!more) pileAll = false;
   const list = waiting.slice(0, pileAll ? undefined : brief).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : c.invite ? ' class="fun"' : ''}>${icon(c.urgent ? 'Bell' : c.invite ? 'Gift' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
@@ -3616,6 +3627,7 @@ function difficulty(c: number): 'easy' | 'medium' | 'hard' {
 function beginSaga(tag: string): void {
   const n = createGame(scn, (Date.now() % 1e9) | 0, { mode: 'modern' });
   if (!startSaga(n, tag)) return;
+  n.saga!.known = knownSides(seenEnds());
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
   s = n; day.drop(); n.settings.aiSkill = skill;
   sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
@@ -4165,6 +4177,8 @@ function situationNow(): string {
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
+    const shift = nightCounsel(s);
+    if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
     const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
     if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;
@@ -4354,7 +4368,7 @@ function diploButtons(c: number): string {
       if (ans.why !== 'impossible' && ans.why !== 'vassal') allyHint = { ok: ans.ok, text: why };
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
-    else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
+    else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee') + guardWhy(p, c))}</button>`);
     if (s.countries[c].overlord < 0 && !allied(s, p, c) && s.stats[p].neighbors.includes(c) && tributeAmount(s, c) >= 1) { // Vasallen zahlen schon ihrem Herrn, und wo nichts zu holen ist, lohnt der Knopf nicht
       const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
       const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
@@ -4362,7 +4376,7 @@ function diploButtons(c: number): string {
       b.push(`<button data-a="tribute" data-v="${c}" ${say ? `data-say="${say}"` : ''} ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }).replace(/\)$/, say ? `, ${t('say_' + say)})` : ')'))}</button>`);
     }
     const wait = s.countries[p].nextImprove > s.day;
-    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)), n: REL_IMPROVE }))}</button>`);
   }
   // Handelskrieg: Einzelheiten und Ziele stehen im Handelsfenster
   const sq = squeezeBlock(s, c);

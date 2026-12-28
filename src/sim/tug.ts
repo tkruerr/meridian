@@ -21,13 +21,14 @@ export const tugBeat = (i: number): number => Math.max(1, 1.7 - 0.09 * i);
 export const tugScore = (at: number): number => (at > 1 ? 3 : at >= -1 ? 2 : 1);
 export const tugOpen = (s: GameState): boolean => !!s.tug && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.tug.foe]?.alive && !atWar(s, s.player, s.tug.foe);
 export function openTug(s: GameState, foe: number, seed = (s.day * 109 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'tug'); s.tug = { until: s.day + TUG_DAYS, foe, seed, hits: [] }; s.tugNext = s.day + TUG_GAP + jitter(s, 499, TUG_SPREAD); s.events.push({ type: 'tug', how: 'start', foe });
+  began(s, 'tug'); const kit = (s.tugKit = s.tugKit === 0 ? 1 : 0); // Festwiese und Marktplatz wechseln sich ab
+  s.tug = { ...(kit ? { kit } : {}), until: s.day + TUG_DAYS, foe, seed, hits: [] }; s.tugNext = s.day + TUG_GAP + jitter(s, 499, TUG_SPREAD); s.events.push({ type: 'tug', how: 'start', foe, kit });
 }
 /** off: Abstand vom Trommelschlag, null vor dem ersten Zug abgesagt */
 export function tugGo(s: GameState, off: number | null): boolean {
   if (!tugOpen(s)) return false; const x = s.tug!; if (off === null) { if (x.hits.length) return false; delete s.tug; return true; }
   if (!Number.isInteger(off) || Math.abs(off) > 100) return false; x.hits.push(tugHit(off)); const at = tugAt(x.seed, x.hits); if (Math.abs(at) < TUG_WIN && x.hits.length < TUG_PULLS) return true;
-  const n = tugScore(at); x.done = n; delete s.tug; addStab(s, s.player, TUG_STAB[n]); addRelation(s, s.player, x.foe, TUG_REL); s.events.push({ type: 'tug', how: 'done', foe: x.foe, n }); return true;
+  const n = tugScore(at); x.done = n; delete s.tug; addStab(s, s.player, TUG_STAB[n]); addRelation(s, s.player, x.foe, TUG_REL); s.events.push({ type: 'tug', how: 'done', foe: x.foe, n, kit: x.kit }); return true;
 }
 export function tugStep(s: GameState): void {
   const p = s.player;
