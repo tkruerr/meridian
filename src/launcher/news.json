@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-weniger-fragen",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Weniger Fragen, und Zeit zum Antworten",
+      "en": "Fewer questions, and time to answer them"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, steht jetzt die Zeit, bis du antwortest. Danach geht es von selbst weiter. Es kommen deutlich weniger Fragen, und keine läuft mehr ab, bevor du sie sehen konntest. Kleine Abenteuer unterbrechen dich nicht mehr: Sie liegen als Einladung bereit, wenn du Lust hast.",
+      "en": "While a question is open, time now stands still until you answer. Then the game carries on by itself. Far fewer questions come up, and none runs out before you could see it. Small adventures no longer interrupt you: they wait as invitations for when you feel like it."
+    }
+  },
+  {
     "id": "2026-12-28-neuer-kurs",
     "date": "2026-12-28",
     "image": "parade",
@@ -2967,7 +2980,10 @@
     "id": "2026-12-28-angriff",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Deine Armeen ziehen von selbst los", "en": "Your armies set out on their own" },
+    "title": {
+      "de": "Deine Armeen ziehen von selbst los",
+      "en": "Your armies set out on their own"
+    },
     "text": {
       "de": "Im Krieg greifen deine Armeen jetzt an, auch wenn du nichts befiehlst, und verteidigen dabei dein Land. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
       "en": "In war your armies now attack even if you give no orders, and they defend your country while doing so. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."
