@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-uhrenkeller",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Ein fünfzehntes Ende im Uhrenkeller",
+      "en": "Campaign: a fifteenth ending in the clock cellar"
+    },
+    "text": {
+      "de": "Alles schiefgegangen, und niemand hebt ab? Dann folge dem Ticken in den Keller. Unter deinem Palast läuft eine geheime Uhr, und mit der richtigen Zahl hältst du sie kurz vor Mitternacht an. Du hast genau einen Versuch.",
+      "en": "Everything went wrong and nobody picks up? Then follow the ticking to the cellar. A secret clock runs beneath your palace, and with the right number you can stop it just before midnight. You get exactly one try."
+    }
+  },
+  {
     "id": "2026-12-28-drei-daecher",
     "date": "2026-12-28",
     "image": "city",
@@ -114,6 +127,19 @@
     "text": {
       "de": "Ein neues Rätsel in Kapitel 5: Der Verräter muss auf die Minute genau am Hafen sein. Drei Züge fahren dorthin, und du kannst nur einen anhalten.",
       "en": "A new riddle in chapter 5: the traitor has to be at the harbour to the minute. Three trains go there, and you can only stop one."
+    }
+  },
+  {
+    "id": "2026-12-28-fernglas",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Schleichwege und Plauderei",
+      "en": "Secret paths and small talk"
+    },
+    "text": {
+      "de": "Willst du in einer großen Schlacht an die Flanke, suchst du erst mit dem Fernglas den freien Schleichweg. Schläft der Posten wirklich, und warum trägt der Busch Stiefel? Und kommt hoher Besuch in dein Büro, siehst du ihm jetzt an, wie es ihm geht. Ein Witz, ein Tee oder gleich zur Sache: Wer es errät, bekommt mehr Gold für ein gehaltenes Wort.",
+      "en": "If you want to hit the flank in a big battle, you first use binoculars to find the secret path that is clear. Is that guard really asleep, and why is the bush wearing boots? And when important visitors come to your office, you can now see how they are feeling. A joke, a cup of tea or straight to the point: guess right and you get more gold for keeping your word."
     }
   },
   {
@@ -1719,7 +1745,10 @@
     "id": "2026-12-28-ferne-freunde",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Weniger Kriege, in denen nie gekämpft wird", "en": "Fewer wars in which nobody ever fights" },
+    "title": {
+      "de": "Weniger Kriege, in denen nie gekämpft wird",
+      "en": "Fewer wars in which nobody ever fights"
+    },
     "text": {
       "de": "Greifst du ein Land an, dann erklären dir seine kleinen und fernen Freunde nicht mehr den Krieg, obwohl sie nie an deine Grenze kämen. Sie schicken ihm stattdessen Männer. Genauso halten es die anderen Länder untereinander, die Weltkarte wird dadurch übersichtlicher. Wer mitkämpft und wer nur Männer schickt, steht vor dem Angriff beim Land.",
       "en": "When you attack a country, its small and distant friends no longer declare war on you although they would never reach your border. They send it men instead. Other countries do the same among themselves, which makes the world map clearer. Before you attack, you can see who will fight and who will only send men."
@@ -2750,6 +2779,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-lage-themen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Vorschläge nach Themen sortiert",
+      "en": "Suggestions sorted by topic"
+    },
+    "text": {
+      "de": "Wer unter „Lage“ alles aufklappt, bekam bisher eine lange Liste. Jetzt stehen Warnungen oben, und die Vorschläge haben Überschriften: Gold und Städte, Forschung, Heer, Ausland und Dein Land.",
+      "en": "Opening everything under “Situation” used to give you one long list. Now warnings come first, and suggestions have headings: gold and cities, research, army, abroad and your country."
     }
   },
   {

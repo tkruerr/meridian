@@ -112,7 +112,7 @@ import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, seenEnds, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
 import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
-import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
+import { lineKey, groupLines, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -4377,12 +4377,14 @@ function situationNow(): string {
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
   const { list, rest } = pickLines(warFirst(richFirst(open, k.treasury, st.income), enemiesOf(s, p)), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
-  const rows = list.map((x) => {
+  const line = (x: (typeof list)[number]): string => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"${x.k === 'shielded' ? ` data-sel="${x.c}"` : ''}` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
-  }).join('');
+  };
+  // Aufgeklappt ordnen Überschriften die Vorschläge nach Themen
+  const rows = (moreSit && rest ? groupLines(list) : [{ group: null, items: list }]).map((g) => (g.group ? `<li class="grp">${esc(t('sig_' + g.group))}</li>` : '') + g.items.map(line).join('')).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2>${speed === 0 && heldDay === s.day ? goHint() : ''}<ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
 
