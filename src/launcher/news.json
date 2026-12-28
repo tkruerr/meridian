@@ -1,15 +1,28 @@
 [
   {
-    "id": "2026-12-28-gipfelabend",
+    "id": "2026-12-28-fuenf-vor-gestern",
     "date": "2026-12-28",
     "image": "city",
     "title": {
-      "de": "Der Gipfel hat Schluckauf",
-      "en": "The summit has hiccups"
+      "de": "Kampagne: Fünf vor gestern",
+      "en": "Campaign: five to yesterday"
     },
     "text": {
-      "de": "Beim Gipfeltreffen kann jetzt noch mehr schiefgehen. Eine Entenfamilie marschiert durch die Papiere, der Saugroboter verschluckt den Vertrag, dein Gast bekommt Schluckauf, oder die Spülmaschine schäumt über. Du entscheidest, wie du reagierst. Und für den gemeinsamen Abend gibt es vier neue Ziele: Sauna, Kino, Lagerfeuer und Maislabyrinth. Hör gut zu, wovon dein Gast träumt!",
-      "en": "Even more can go wrong at a summit now. A family of ducks marches through the papers, the robot vacuum swallows the treaty, your guest gets hiccups, or the dishwasher foams over. You decide how to react. And there are four new places for the evening together: sauna, cinema, campfire and corn maze. Listen closely to what your guest dreams of!"
+      "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
+      "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
+    "id": "2026-12-28-kapitel-leichter",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Kapitel mit leichteren Gegnern wiederholen",
+      "en": "Campaign: retry a chapter with easier opponents"
+    },
+    "text": {
+      "de": "Hast du die Kampagne verloren oder ist dein Land untergegangen, kannst du das letzte Kapitel jetzt auch mit leichteren Gegnern wiederholen. Deine Geschichte bis dahin bleibt, wie sie war.",
+      "en": "If you lose the campaign or your country falls, you can now also retry the last chapter with easier opponents. Your story up to that point stays as it was."
     }
   },
   {
@@ -140,6 +153,19 @@
     "text": {
       "de": "Solange die Seite mit deinem Ergebnis offen ist, steht die Zeit jetzt still. Bisher konnte ein Druck auf die Leertaste sie dahinter weiterlaufen lassen. Nach der Kampagne bekommst du außerdem einen Tipp für ein Ende, das du noch nicht kennst.",
       "en": "Time now stands still while the page with your result is open. Until now, pressing the space bar could start it again in the background. After the campaign you also get a hint about an ending you have not seen yet."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfelabend",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Gipfel hat Schluckauf",
+      "en": "The summit has hiccups"
+    },
+    "text": {
+      "de": "Beim Gipfeltreffen kann jetzt noch mehr schiefgehen. Eine Entenfamilie marschiert durch die Papiere, der Saugroboter verschluckt den Vertrag, dein Gast bekommt Schluckauf, oder die Spülmaschine schäumt über. Du entscheidest, wie du reagierst. Und für den gemeinsamen Abend gibt es vier neue Ziele: Sauna, Kino, Lagerfeuer und Maislabyrinth. Hör gut zu, wovon dein Gast träumt!",
+      "en": "Even more can go wrong at a summit now. A family of ducks marches through the papers, the robot vacuum swallows the treaty, your guest gets hiccups, or the dishwasher foams over. You decide how to react. And there are four new places for the evening together: sauna, cinema, campfire and corn maze. Listen closely to what your guest dreams of!"
     }
   },
   {
@@ -1277,7 +1303,10 @@
     "id": "2026-12-28-heimat-zurueck",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Frieden bringt die Heimat zurück", "en": "Peace brings your homeland back" },
+    "title": {
+      "de": "Frieden bringt die Heimat zurück",
+      "en": "Peace brings your homeland back"
+    },
     "text": {
       "de": "Beim Friedensschluss hat dein Außenminister bisher vergessen, nach besetzten Teilen deiner Heimat zu fragen, obwohl der Gegner sie hergegeben hätte. Jetzt fordert er sie zurück, wenn es geht auch im Tausch. Andere Länder machen es genauso.",
       "en": "When making peace, your foreign minister used to forget to ask for the occupied parts of your homeland, even when the enemy would have given them back. Now they ask for them, by way of a swap if need be. Other countries do the same."
@@ -1287,7 +1316,10 @@
     "id": "2026-12-28-eis-ist-kein-reich",
     "date": "2026-12-28",
     "image": "ice",
-    "title": { "de": "Eis ist noch kein Weltreich", "en": "Ice is not an empire" },
+    "title": {
+      "de": "Eis ist noch kein Weltreich",
+      "en": "Ice is not an empire"
+    },
     "text": {
       "de": "Wer Dänemark besiegte, bekam Grönland dazu und galt sofort als größte Gefahr der Welt. Jetzt zählt fast menschenleeres Land kaum noch: Es macht den Nachbarn wenig Angst und kostet wenig Verwaltung. Auch fremde Heere ziehen seltener ins ewige Eis.",
       "en": "Whoever defeated Denmark also got Greenland and was at once seen as the greatest danger in the world. Now land where almost nobody lives hardly counts: it scares your neighbours little and costs little to run. Foreign armies also march into the eternal ice less often."
@@ -1590,6 +1622,32 @@
     "text": {
       "de": "Im Geheimdienst siehst du jetzt bei jedem Land, wie viele Technologien du dort stehlen könntest. Und vor jedem Auftrag steht, was er in genau diesem Land bringt.",
       "en": "In the secret service you now see for every country how many technologies you could steal there. And before every mission you can read what it brings in that very country."
+    }
+  },
+  {
+    "id": "2026-12-28-reporter",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Beim Zuschauen fliegt die Kamera mit",
+      "en": "When watching, the camera flies along"
+    },
+    "text": {
+      "de": "Wähle im Hauptmenü „Nur zuschauen“ und lehn dich zurück: Die Kamera fliegt von selbst zu neuen Kriegen, Gefechten und gefallenen Hauptstädten. Schiebst du die Karte selbst, hält sie still.",
+      "en": "Choose “Just watch” in the main menu and lean back: the camera flies to new wars, battles and fallen capitals by itself. If you move the map yourself, it holds still."
+    }
+  },
+  {
+    "id": "2026-12-28-verdient",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Orden nur noch für eigene Taten",
+      "en": "Medals only for your own deeds"
+    },
+    "text": {
+      "de": "Wer mit vielen Technologien oder Verbündeten startet, bekommt dafür keinen Orden mehr geschenkt. Es zählt, was du selbst schaffst.",
+      "en": "If you start with many technologies or allies, you no longer get a medal for that as a gift. What counts is what you achieve yourself."
     }
   },
   {
@@ -2084,6 +2142,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-staedte-ordnen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ordnung in der Städteliste",
+      "en": "Sort your list of cities"
+    },
+    "text": {
+      "de": "Große Länder ordnen ihre Städte jetzt mit einem Klick: die größten, die am besten oder am wenigsten ausgebauten oder die nah an der Grenze. So findest du schnell, wo noch eine Festung fehlt oder ein Prachtbau in Reichweite ist.",
+      "en": "Large countries can now sort their cities with one click: the largest, the most or least developed, or those close to the border. That makes it easy to spot where a fortress is missing or a grand building is within reach."
     }
   },
   {

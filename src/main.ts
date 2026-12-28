@@ -3,6 +3,7 @@ import { DayLoop, MAX_BEHIND } from './ui/dayloop';
 import { mount, patch, touched } from './ui/mount';
 import { holdClicks, painted } from './ui/early';
 import { watchHtml } from './ui/watch';
+import { Reporter, WEIGHT, type Scene } from './ui/reporter';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
@@ -91,6 +92,7 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
+import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
 import { prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
@@ -171,7 +173,7 @@ import {
   CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, unitPay, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
+  ACHIEVEMENTS, markGiven, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, tideOpen, amassOpen, regainOpen, ripeOpen, givebackOpen, spoilsAny, spoilsAsk, spoilsCut, napOpen, phoenixOpen, PHOENIX_HEIR, nextOpen, dayNet, handsOpen, lastOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
@@ -441,13 +443,13 @@ let scn: Scenario;
 // Fenster der Erweiterung (Leiste links), siehe ui/windows.ts
 let win: WindowId | '' = '';
 let openCity = -1;
-let allCities = false;
+let allCities = false, cityOrder: CityOrder = 'pop';
 let startMode: StartMode = 'modern';
 let modeMenu = false; // Auswahl der Kartenansicht offen
 let lookQ = ''; // Suchtext darin
 let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte ist das Ziel
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
-const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
+const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, cityOrder, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
 view.onBlast = (kind, flight, shot) => audio.strike(kind, flight / 1000, shot);
 view.onThunder = () => { if (started) audio.thunder(); };
@@ -833,6 +835,7 @@ async function boot() {
       }
     } else if (fullDue) render();
     if (hoverDue && !day.busy) hover(...hoverDue);
+    if (s.player < 0 && started && speed > 0 && !day.busy) report(now);
     driveMap(frame);
     view.update(s, selected, day.busy, built);
     drawFinds();
@@ -1012,7 +1015,7 @@ function markJump(follow = true): void {
 ui.addEventListener('scroll', (e) => { if ((e.target as Element).classList?.contains('winbody')) markJump(); }, true);
 
 function handleEvents(evs: GameEvent[]) {
-  const p = s.player;
+  const p = s.player < 0 ? -9 : s.player; // Zuschauer: In Ereignissen heißt -1 „niemand“, das ist nicht er
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
@@ -1451,6 +1454,7 @@ function handleEvents(evs: GameEvent[]) {
       continue;
     }
     if (raw) keys = { ...keys, ...raw };
+    if (p < 0 && WEIGHT[e.type]) { const l: Note = { day: s.day, key, ids, keys, gold, cls }, spot = placeOf(e); if (spot) reporter.offer({ text: logText(l), day: s.day, weight: WEIGHT[e.type], ...spot }); }
     note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
@@ -1459,6 +1463,45 @@ function handleEvents(evs: GameEvent[]) {
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
 }
+
+const reporter = new Reporter();
+try { reporter.on = localStorage.getItem('meridian.reporter') !== '0'; } catch { /* dann eben an */ }
+/** Wo ein Ereignis zu sehen ist: die Stadt oder die Hauptstadt, bei zwei Ländern beide. */
+function placeOf(e: GameEvent): { cell: number; other?: number } | null {
+  const cap = (c: number) => s.countries[c].capital;
+  switch (e.type) {
+    case 'war': case 'peace': return { cell: cap(e.b), other: cap(e.a) };
+    case 'capital': return { cell: e.cell ?? cap(e.country) };
+    case 'eliminated': return { cell: cap(e.country) };
+    case 'annexed': return { cell: cap(e.vassal) };
+    case 'strike': return { cell: e.cell };
+    case 'revolt': case 'wonder': return { cell: cap(e.country) };
+    default: return null;
+  }
+}
+/** Zuschauen: Die Kamera fliegt zum nächsten Schauplatz. Nicht, solange jemand etwas ausgewählt oder offen hat. */
+function report(now: number): void {
+  if (gameOver || filmOpen() || selected.size || view.selectedCountry >= 0 || savesOpen || helpOpen || rankOpen || soundOpen) return;
+  const x = reporter.next(now, s.day, (): Scene | null => {
+    const a = s.armies.reduce<GameState['armies'][number] | null>((m, b) => (b.battle && (!m || b.strength > m.strength) ? b : m), null);
+    return a && s.owner[a.cell] !== NONE ? { text: t('rep_fight', { c: name(s.owner[a.cell]) }), day: s.day, weight: 0, cell: a.cell } : null;
+  });
+  if (!x) return;
+  if (x === 'world') { view.viewport.plugins.remove('animate'); view.showWorld(); render(); return; }
+  const vp = view.viewport, W = s.W, sw = vp.screenWidth, sh = vp.screenHeight, x0 = x.cell % W, y0 = Math.floor(x.cell / W);
+  let dx = 0, dy = 0, scale = sw <= 640 ? 0.8 : 1;
+  if (x.other !== undefined) { // beide Länder ins Bild, außer sie liegen auf verschiedenen Seiten der Welt
+    const ox = x.other % W - x0, oy = Math.floor(x.other / W) - y0;
+    if (Math.abs(ox) < W * 0.2) { dx = ox / 2; dy = oy / 2; scale = Math.min(scale, (sw * 0.45) / (Math.abs(ox) * CELL + 1), (sh * 0.45) / (Math.abs(oy) * CELL + 1)); }
+  }
+  scale = Math.max(scale, 1.3 * Math.max(sw / vp.worldWidth, sh / vp.worldHeight));
+  // Der Schauplatz steht in der Mitte der freien Fläche: Rechts, am Handy unten, liegt die Tafel
+  const box = ui.querySelector('.right .side')?.getBoundingClientRect(), low = sw <= 640, side = box && !low ? (sw - box.left) / 2 : 0;
+  const down = low ? (sh - (box && box.top > sh * 0.3 ? box.top : sh) - (ui.querySelector('.reporter')?.getBoundingClientRect().bottom ?? 0)) / 2 : 0;
+  vp.animate({ position: { x: (x0 + dx + 0.5) * CELL + side / scale, y: (y0 + dy + 0.5) * CELL + down / scale }, scale, time: 1600, ease: 'easeInOutSine', removeOnInterrupt: true });
+  render();
+}
+const reporterHtml = (): string => `<div class="reporter" role="status"><p>${reporter.now && reporter.on ? `<b>${esc(reporter.now.text)}</b> <small>${esc(fdate(reporter.now.day))}</small>` : esc(t(reporter.on ? 'rep_wait' : 'rep_off'))}</p><button data-a="reporter">${esc(t(reporter.on ? 'rep_stop' : 'rep_go'))}</button></div>`;
 
 /** Warum erklärt uns ein KI-Land den Krieg? Erklärt die Entscheidung im Protokoll, statt sie willkürlich wirken zu lassen. */
 function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): string {
@@ -1817,6 +1860,7 @@ function bindInput() {
   window.addEventListener('keydown', unlock, true);
   let downAt: { x: number; y: number; button: number; t: number } | null = null;
   const el = view.app.canvas;
+  el.addEventListener('wheel', () => { if (s.player < 0) reporter.touch(performance.now()); }, { passive: true });
   // Rahmenauswahl: Umschalt + Ziehen wählt alle eigenen Armeen im Rahmen.
   let box: { x: number; y: number } | null = null;
   const local = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -1825,6 +1869,7 @@ function bindInput() {
   el.addEventListener('pointerdown', (e) => {
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
     window.focus();
+    if (s.player < 0) reporter.touch(performance.now());
     downAt = { x: e.clientX, y: e.clientY, button: e.button, t: performance.now() };
     if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse' && started && s.player >= 0 && !gameOver) {
       box = local(e);
@@ -1964,7 +2009,7 @@ function bindInput() {
     if (pg !== undefined) { if (isPage(pg)) pageOf[PAGE_WIN[pg]] = pg; else delete pageOf[WINDOWS[v]]; if (a === 'win') win = ''; }
     if (b.dataset.sel) { view.selectedCountry = Number(b.dataset.sel); view.invalidate(); } // das Fenster zeigt gleich das genannte Land
     if (a === 'pick' && innerWidth <= 1000 && b.closest('.win')) win = ''; // auf kleinen Schirmen läge das Land sonst hinter dem Fenster
-    if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
+    if (b.dataset.id !== undefined) void (a === 'sagaEasy' ? actSave('load', b.dataset.id, 1) : actSave(a, b.dataset.id));
     else {
       const was = s, gold = s.countries[s.player]?.treasury ?? 0;
       act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
@@ -2107,9 +2152,9 @@ function keepChapter(ch: number): void {
 }
 const chapterRow = (): string => sagaChapters(saves.filter((e) => chapterOf(e.id)).map((e) => ({ id: e.id, ch: chapterOf(e.id), land: tagName(e.player ?? ''), flag: tagFlag(e.player ?? ''), date: fdateIso(e.gameDate) })), esc);
 /** Nach dem Ende der Kampagne: zurück zum Anfang des letzten Kapitels statt ganz von vorn. */
-function chapterAgain(gold: boolean): string {
+function chapterAgain(lost: boolean): string {
   const e = s.saga && lastChapter(saves, s);
-  return e ? `<button data-a="load" data-id="${esc(e.id)}"${gold ? ' aria-pressed="true"' : ''}>${icon('BookOpen')}${esc(t('sg_redo', { n: chapterOf(e.id) }))}</button>` : '';
+  return e ? `<button data-a="load" data-id="${esc(e.id)}"${lost ? ' aria-pressed="true"' : ''}>${icon('BookOpen')}${esc(t('sg_redo', { n: chapterOf(e.id) }))}</button>${lost && (s.settings.aiSkill ?? 1) > 0 ? `<button data-a="sagaEasy" data-id="${esc(e.id)}" title="${esc(t('skillPick'))}: ${esc(t('skill_' + ((s.settings.aiSkill ?? 1) - 1)))}">${icon('ArrowDown')}${esc(t('sg_redoEasy', { n: chapterOf(e.id) }))}</button>` : ''}` : '';
 }
 async function saveNow() {
   settle();
@@ -2162,11 +2207,12 @@ async function leap(to: number): Promise<void> {
 }
 
 let backOpen = false, backFresh = false; // Rückblick nach dem Laden, bis die Partie weitergeht
-async function actSave(a: string, id: string) {
+async function actSave(a: string, id: string, ease = 0) {
   if (a !== 'del') pendingDelete = '';
   try {
     if (a === 'load') {
       const r = chapterOf(id) ? { ...await loadChapter(store, id), older: false } : savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
+      if (chapterOf(id) && s.saga && (atResult() || gameOver)) r.state.settings.aiSkill = Math.max(0, Math.min(s.settings.aiSkill ?? 1, r.state.settings.aiSkill ?? 1) - ease); // wer es sich leichter gemacht hat, behält das beim nächsten Versuch
       adopt(r.state);
       if (r.older) pauseNote = 'sav_older';
       started = true;
@@ -2626,6 +2672,7 @@ function act(a: string, v: number) {
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
+    case 'cityOrder': cityOrder = CITY_ORDERS[v] ?? 'pop'; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; lookQ = ''; break;
     case 'lookup': if (modeMenu) modeMenu = false; else openLookup(); break;
@@ -2648,12 +2695,13 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
-      s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
+      s.player = v; campAtStart(s); markGiven(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
     case 'takeOver':
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true; tipOpen = null; // Tipps zum alten Land passen nicht mehr
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
+    case 'reporter': reporter.on = !reporter.on; reporter.now = null; reporter.touch(-Infinity); try { localStorage.setItem('meridian.reporter', reporter.on ? '1' : '0'); } catch { /* egal */ } render(); break;
+    case 'watch': s.player = -1; reporter.reset(); watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
@@ -3273,6 +3321,7 @@ function render() {
   else {
     if (hasDock()) parts.push(`<nav class="dock" aria-label="${esc(t('dock'))}">${dock()}</nav>`);
     if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx(), pageOf[win])}</div>`);
+    if (s.player < 0 && !gameOver) parts.push(reporterHtml());
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
@@ -4612,10 +4661,10 @@ function bestStats(): [value: string, label: string][] {
 /** Das Land ist gefallen oder das Exil zu Ende: dieselbe Aufteilung wie beim Sieg, mit den besten Tagen als Bilanz. */
 function overPanel(): string {
   const best = bestStats();
-  const again = s.settings.victory.type === 'challenge' || s.saga;
+  const again = s.settings.victory.type === 'challenge' || s.saga, redo = chapterAgain(true);
   return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
     <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${lessonHtml(s, overExile, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
-    <div class="row resrow"><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${chapterAgain(false)}${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
+    <div class="row resrow">${redo}<button data-a="restart"${redo ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('overRestart'))}</button>${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
 }
 function resultPanel(): string {
   const r = s.result!;
