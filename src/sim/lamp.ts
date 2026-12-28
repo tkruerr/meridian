@@ -48,7 +48,8 @@ export function lampSea(seed: number, round: number): Pick<LampJob, 'sea' | 'row
 export const lampStars = (over: number): number => (over <= 1 ? 3 : over <= 5 ? 2 : 1);
 export const lampOpen = (s: GameState): boolean => !!s.lamp && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openLamp(s: GameState, seed = s.day * 71 + (s.relSeed ?? 0)): void {
-  began(s, 'lamp'); s.lamp = { until: s.day + LAMP_DAYS, seed, round: 0, turns: 0, over: 0, ...lampSea(seed, 0) }; s.lampNext = s.day + LAMP_GAP + jitter(s, 239, LAMP_SPREAD); s.events.push({ type: 'lamp', how: 'start' });
+  began(s, 'lamp'); const kit = (s.lampKit = s.lampKit === 0 ? 1 : 0); // Leuchtturm und Theater wechseln sich ab
+  s.lamp = { ...(kit ? { kit } : {}), until: s.day + LAMP_DAYS, seed, round: 0, turns: 0, over: 0, ...lampSea(seed, 0) }; s.lampNext = s.day + LAMP_GAP + jitter(s, 239, LAMP_SPREAD); s.events.push({ type: 'lamp', how: 'start', kit });
 }
 /** at: Feld eines Spiegels; -1: die Küstenwache machen lassen */
 export function lampGo(s: GameState, at: number): boolean {
@@ -60,7 +61,7 @@ export function lampGo(s: GameState, at: number): boolean {
   x.over += x.turns - x.best; x.round++; x.turns = 0;
   if (x.round < LAMP_ROUNDS) { Object.assign(x, lampSea(x.seed, x.round)); return true; }
   const n = lampStars(x.over); delete s.lamp; addStab(s, s.player, LAMP_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + LAMP_MOOD);
-  s.events.push({ type: 'lamp', how: 'done', n });
+  s.events.push({ type: 'lamp', how: 'done', n, kit: x.kit });
   return true;
 }
 export function lampStep(s: GameState): void {
