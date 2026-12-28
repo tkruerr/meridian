@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-zaun",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Der Zaunkönig",
+      "en": "The fence king"
+    },
+    "text": {
+      "de": "Ein neues Minispiel für friedliche Tage: Du und Bäuerin Berta setzt reihum Zaunstücke auf die Grenzweide. Wer ein Feld schließt, stellt seine Tiere hinein und ist noch einmal dran. Beim zweiten Mal geht es am Strand um die besten Liegeplätze, und Familie Schmitz ist früh aufgestanden.",
+      "en": "A new mini-game for peaceful days: you and farmer Berta take turns putting up fence on the border pasture. Whoever closes a field puts their animals in it and goes again. The second time it is about the best spots on the beach, and the Schmitz family got up early."
+    }
+  },
+  {
     "id": "2026-12-28-fuenf-vor-gestern",
     "date": "2026-12-28",
     "image": "city",
@@ -1674,7 +1687,10 @@
     "id": "2026-12-28-heere-marschieren",
     "date": "2026-12-28",
     "image": "launch",
-    "title": { "de": "Die Heere der anderen stehen nicht mehr herum", "en": "Other nations' armies no longer stand around" },
+    "title": {
+      "de": "Die Heere der anderen stehen nicht mehr herum",
+      "en": "Other nations' armies no longer stand around"
+    },
     "text": {
       "de": "Bisher bekam in großen Heeren nur ein Teil der Armeen einen Marschbefehl, der Rest wartete mitten im Krieg. Jetzt ziehen deutlich mehr Verbände gemeinsam los, und deine Gegner nutzen ihre Truppen besser. Auf der Stufe Einsteiger bleiben sie so gemächlich wie bisher.",
       "en": "Until now only some armies of a large force received marching orders while the rest waited in the middle of a war. Now many more units set off together, and your opponents make better use of their troops. On the beginner level they stay as leisurely as before."
@@ -2666,6 +2682,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-viertel",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Neue Viertel für Zwergstaaten",
+      "en": "New districts for tiny states"
+    },
+    "text": {
+      "de": "Singapur, Malta oder Monaco sind zu klein für eine zweite Stadt. Dafür baust du dort jetzt die Hauptstadt um: Bankenviertel, Campus und Altstadt bringen Gold, Forschung und gute Laune.",
+      "en": "Singapore, Malta and Monaco are too small for a second city. Instead you now rebuild the capital there: a banking district, a campus and an old town bring gold, research and good cheer."
     }
   },
   {

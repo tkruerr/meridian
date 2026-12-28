@@ -351,6 +351,8 @@ import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, 
 import { congaSpot } from './conga';
 import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
 import { PONG_LATE, PONG_STAB, PONG_WIN, pongBall, pongHit, pongOpen, pongReach } from '../sim/pong';
+import { FENCE_ALL, FENCE_STAB, fenceAt, fenceMove, fenceOn, fenceOpen, fenceStart, fenceWins } from '../sim/paddock';
+import { paddockSpot, type PaddockShot } from './paddock';
 import { GRID_ROUNDS, GRID_STAB, gridBlock, gridBoard, gridFree, gridGo, gridLevel, gridMax, gridOpen, gridTip } from '../sim/gridlock';
 import { gridCarSpot, gridNose, gridCell } from './gridlock';
 import { MOSAIC_N, MOSAIC_PICS, MOSAIC_STAB, mosaicCells, mosaicOpen, mosaicPics } from '../sim/mosaic';
@@ -2994,6 +2996,30 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Zaunkönig ----------
+export const paddockFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.paddock; if (!x || !fenceOn(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('zko_place' + kit, { date: o.date() }), chap = t('zko_t' + kit), on = () => s.paddock === x && fenceOn(s); let go = false;
+  yield { shot: { k: 'paddock', kit: x.kit, what: 'scene' }, chap: place, title: chap, text: t('zko_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('zko_go' + kit), sub: t('zko_go_s' + kit, { a: FENCE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zko_no' + kit), go: () => o.run({ t: 'paddock', mine: null }) }] };
+  if (!go || !on()) return;
+  const set = new Set(fenceStart(x.seed)), own: number[] = Array(FENCE_ALL).fill(0), count = (w: number): number => own.filter((q) => q === w).length; let last: number | undefined, by = 0, line = 'zko_rule' + kit, sound: Beat['sound'] = 'notify', taps = 0, wins = 0, lost = 0;
+  const shot = (more: Partial<PaddockShot> = {}): Shot => ({ k: 'paddock', kit: x.kit, what: 'play', set: [...set], own: [...own], last, by, ...more }), meter = (delta?: number): Beat['meter'] => ({ label: t('zko_meter' + kit), v: (100 * count(1)) / FENCE_ALL, text: t('zko_of' + kit, { n: count(1), m: count(2) }), delta });
+  const put = (e: number, who: 1 | 2): number => { const w = fenceWins(set, e); set.add(e); last = e; by = who; for (const b of w) own[b] = who; return w.length; };
+  for (let turn = 1; fenceOpen(set).length; ) {
+    if (!on()) return;
+    if (turn === 1) {
+      let at = -1; yield { shot: shot(), chap, grip: true, hold: true, text: t(line), sound, meter: meter(), hint: taps < 2 ? { face: castHtml('mara'), text: t('zko_tip' + kit) } : undefined, picks: fenceOpen(set).map((e): Pick => ({ icon: '', bare: true, spot: paddockSpot(e), label: t('zko_edge' + (fenceAt(e).down ? '_v' : ''), { a: fenceAt(e).y + 1, b: fenceAt(e).x + 1 }), go: () => { at = e; } })) };
+      if (at < 0 || !on()) return; taps++; if (put(at, 1)) { line = oneOf('zko_mine', 5, wins++) + kit; sound = 'cheer'; } else { turn = 2; sound = 'select'; line = oneOf('zko_wait', 3, taps) + kit; }
+    } else {
+      yield { shot: shot(), chap, grip: true, hold: true, text: t(line), sound, meter: meter(), ms: 850 }; if (!on()) return;
+      const e = fenceMove(set, x.seed); if (put(e, 2)) { line = oneOf('zko_foe', 5, lost++) + kit; sound = 'deny'; } else { turn = 1; sound = 'click'; line = oneOf('zko_on', 6, taps) + kit; }
+    }
+  }
+  const mine = count(1); yield { shot: shot({ what: 'done' }), chap, grip: true, hold: true, text: t((mine > FENCE_ALL / 2 ? 'zko_won' : 'zko_lost') + kit, { n: mine, m: FENCE_ALL - mine }), sound: mine > FENCE_ALL / 2 ? 'cheer' : 'note0', meter: meter(), ms: 3400 };
+  if (!on()) return; o.run({ t: 'paddock', mine }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'paddock', kit: x.kit, what: 'end', n }, chap: place, title: t('zko_e' + n + kit), text: t(`zko_e${n}_s${kit}`, { a: FENCE_STAB[n], n: mine }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stau an der Grenze ----------

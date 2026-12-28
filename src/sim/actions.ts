@@ -69,6 +69,8 @@ import { setEraFocus } from './era';
 import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
+import { buildQuarter } from './quarter';
+import type { QuarterId } from './types';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
 import { nameCity } from './christen';
@@ -237,6 +239,7 @@ import { mazeGo } from './maze';
 import { pongGo } from './pong';
 import { mosaicGo } from './mosaic';
 import { gridlockGo } from './gridlock';
+import { paddockGo } from './paddock';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -450,6 +453,7 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'paddock'; mine: number | null } // eigene Felder, null abgesagt
   | { t: 'gridlock'; over: number | null; jam?: number } // Züge zu viel, null abgesagt; jam: so oft half der Schupo
   | { t: 'mosaic'; oops: number | null } // Fehlgriffe, null abgesagt
   | { t: 'pong'; a: number | null; b: number; slow?: boolean } // Endstand, null abgesagt
@@ -633,6 +637,7 @@ export type Command =
   | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
+  | { t: 'quarter'; id: QuarterId }
   | { t: 'seat'; city: number }
   | { t: 'prize' } // Forschungspreis für das laufende Fach
   | { t: 'night'; city: number } // Nachtschicht: übrige Bauzeit halbieren
@@ -746,6 +751,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'paddock': return who === s.player && paddockGo(s, cmd.mine);
     case 'gridlock': return who === s.player && gridlockGo(s, cmd.over, cmd.jam);
     case 'mosaic': return who === s.player && mosaicGo(s, cmd.oops);
     case 'pong': return who === s.player && pongGo(s, cmd.a, cmd.b, cmd.slow);
@@ -867,6 +873,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
+    case 'quarter': return who === s.player && buildQuarter(s, cmd.id);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'prize': return who === s.player && givePrize(s, who);
     case 'night': return who === s.player && nightShift(s, who, cmd.city);
