@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, clashOpen, clashSides, clashStep, createGame, FIELD_IDS, FIELDS, flankChance, reserveMen, reserveMorale, snowTime, type Army } from '../src/sim';
+import { applyCommand, TRAIL_BAD, TRAIL_GOOD, trailFree, TRAILS, clashOpen, clashSides, clashStep, createGame, FIELD_IDS, FIELDS, flankChance, reserveMen, reserveMorale, snowTime, type Army } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { neighbor } from '../src/sim/grid';
+import { clueOf, clueSafe } from '../src/ui/scout';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 function game(own = 60000, their = 50000) {
@@ -71,5 +72,17 @@ describe('Große Schlacht', () => {
       s.clash!.field = id; expect(flankChance(s) - v).toBeCloseTo(FIELDS[id].flank); expect(reserveMorale(s) - m).toBeCloseTo(FIELDS[id].morale);
       s.armies[0].morale = 0.5; const w = reserveMorale(s); applyCommand(s, p, { t: 'clash', act: 'reserve' }); expect(s.armies[0].morale).toBeCloseTo(0.5 + w);
     }
+  });
+});
+
+describe('Schleichweg zur Flanke', () => {
+  it('Der freie Weg hilft, ein bewachter schadet, und gewählt wird nur einmal', () => {
+    const { s, p } = game(), go = (n: number) => applyCommand(s, p, { t: 'clash', act: 'path', n }); expect(go(0)).toBe(false); clashStep(s); const was = flankChance(s), free = trailFree(s);
+    for (const n of [3, -2, 0.5, NaN]) expect(go(n)).toBe(false);
+    expect(go(free)).toBe(true); expect(go(free)).toBe(false); expect(flankChance(s)).toBeCloseTo(Math.min(0.85, was + TRAIL_GOOD));
+    delete s.clash!.path; go((free + 1) % TRAILS); expect(flankChance(s)).toBeCloseTo(Math.max(0.15, was - TRAIL_BAD)); delete s.clash!.path; go(-1); expect(flankChance(s)).toBeCloseTo(was); expect(applyCommand(s, p, { t: 'clash', act: 'flank' })).toBe(true);
+  });
+  it('Genau ein Weg zeigt ein harmloses Bild, und kein Bild kommt doppelt vor', () => {
+    for (let seed = 0; seed < 24; seed++) for (let f = 0; f < TRAILS; f++) { const l = Array.from({ length: TRAILS }, (_, i) => clueOf(f, i, seed)); expect(l.map(clueSafe)).toEqual(l.map((_, i) => i === f)); expect(new Set(l).size).toBe(TRAILS); }
   });
 });

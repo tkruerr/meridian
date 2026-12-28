@@ -73,7 +73,16 @@ export function flankChance(s: GameState): number {
   const x = clashSides(s, s.clash!.cell, s.clash!.foe);
   const gen = Math.max(0, ...x.mine.map((a) => (a.gen ? 1 + generalLevel(a.gen.xp) : 0)));
   const dig = x.foes.reduce((v, a) => Math.max(v, a.dig ?? 0), 0);
-  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0)));
+  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0) + (s.clash!.path === 1 ? TRAIL_GOOD : s.clash!.path === 0 ? -TRAIL_BAD : 0)));
+}
+// ---------- Der Schleichweg: nur in der Szene, vor dem Stoß in die Flanke ----------
+export const TRAILS = 3, TRAIL_GOOD = 0.12, TRAIL_BAD = 0.1;
+export const trailOpen = (s: GameState): boolean => clashOpen(s) && !s.clash!.lead && s.clash!.path === undefined;
+export const trailSeed = (s: GameState): number => (s.clash ? Math.abs(s.clash.cell * 7 + Math.floor(s.clash.until) * 3 + s.clash.foe) : 0);
+export const trailFree = (s: GameState): number => trailSeed(s) % TRAILS;
+export function scoutClash(s: GameState, n: number): boolean {
+  if (!trailOpen(s) || !Number.isInteger(n) || n < -1 || n >= TRAILS) return false;
+  s.clash!.path = n < 0 ? -1 : n === trailFree(s) ? 1 : 0; return true;
 }
 export function settleClash(s: GameState, act: ClashAct): boolean {
   if (!clashOpen(s) || s.clash!.lead) return false; // wer selbst befehligt, bleibt dabei

@@ -55,7 +55,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { ChatAct, CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { meetCall, setMuster } from './muster';
@@ -67,7 +67,7 @@ import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
 import { setEraFocus } from './era';
 import { exileAct } from './exile';
-import { answerDemand } from './faction';
+import { chatDemand, answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildQuarter } from './quarter';
 import type { QuarterId } from './types';
@@ -288,7 +288,7 @@ import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechAide, speechCalm, speechPause, speechSay, speechSkip } from './speech';
 import { summitAsk, summitHello, summitDoor, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
-import { settleClash } from './clash';
+import { scoutClash, settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
@@ -390,12 +390,14 @@ export type Command =
   | { t: 'eraFocus'; id: TitleId }
   | { t: 'exile'; act: ExileAct | 'rise' | 'quit' }
   | { t: 'demand'; yes: boolean; advance?: boolean }
+  | { t: 'chat'; act: ChatAct } // Plauderei vor einer Forderung
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'hire'; id: MinisterId | '' }
   | { t: 'fire'; post: PostId }
   | { t: 'affair'; act: AffairAct }
   | { t: 'clash'; act: ClashAct }
+  | { t: 'clash'; act: 'path'; n: number } // Schleichweg zur Flanke, -1 sucht nicht
   | { t: 'summit'; act: 'invite'; target: number }
   | { t: 'summit'; act: 'say'; id: SummitTone }
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
@@ -810,6 +812,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && (cmd.act === 'ask' ? moleAsk(s, cmd.id) : cmd.act === 'blame' ? moleBlame(s, cmd.i) : moleSkip(s));
     case 'exile':
       return exileAct(s, who, cmd.act);
+    case 'chat': return chatDemand(s, who, cmd.act);
     case 'demand':
       return answerDemand(s, who, cmd.yes, !!cmd.advance);
     case 'role':
@@ -844,7 +847,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'hire': return who === s.player && hire(s, cmd.id);
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
-    case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'clash': return who === s.player && (cmd.act === 'path' ? scoutClash(s, cmd.n) : settleClash(s, cmd.act));
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
     case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'pause' ? speechPause(s, cmd.v) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'door' ? summitDoor(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));

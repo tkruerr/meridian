@@ -9,7 +9,7 @@ import { counter } from './counters';
 import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
 import { first, grim, dire, quiet } from './pace';
-import type { BuildingId, FactionId, GameState } from './types';
+import type { ChatAct, ChatForm, BuildingId, FactionId, GameState } from './types';
 import { WONDERS } from './mods';
 import { wonderBlock } from './wonders';
 
@@ -104,13 +104,23 @@ export function demandState(s: GameState): { have: number; goal: number } | null
   const d = s.factions?.demand;
   return d ? { have: Math.min(d.goal, demandDef(d.id).now(s, s.player)), goal: d.goal } : null;
 }
-export const demandGold = (s: GameState): number => Math.max(1, s.stats[s.player].income) * KEEP_GOLD;
+export const demandGold = (s: GameState): number => Math.max(1, s.stats[s.player].income) * KEEP_GOLD * (s.factions?.demand?.chat ? 1 + CHAT_GOLD : 1);
 export const advanceGold = (s: GameState): number => demandGold(s) * ADVANCE_SHARE;
 export function factionFx(s: GameState): Fx[] {
   const m = s.factions?.mood;
   return m ? FACTIONS.flatMap((f) => (m[f] >= HAPPY ? [FACTION_FX[f].good] : m[f] <= ANGRY ? [FACTION_FX[f].bad] : [])) : [];
 }
 
+// ---------- Plauderei vor der Forderung: nur in der Szene ----------
+export const CHAT_GOLD = 0.4, CHAT_MOOD = [-3, 5] as const;
+export const CHAT_FORMS: readonly ChatForm[] = ['hum', 'rush', 'cold', 'party', 'bags', 'tired'], CHAT_ACTS: readonly ChatAct[] = ['joke', 'quick', 'tea'];
+export const chatOpen = (s: GameState): boolean => { const d = s.factions?.demand; return !!d && !d.yes && d.chat === undefined; };
+export const chatForm = (s: GameState): ChatForm => CHAT_FORMS[Math.floor(mix(Math.floor(s.factions!.demand!.until) * 5 + 3, s.player + 17 + (s.relSeed ?? 0)) * CHAT_FORMS.length)];
+export const chatWish = (x: ChatForm): ChatAct => CHAT_ACTS[CHAT_FORMS.indexOf(x) % 3];
+export function chatDemand(s: GameState, c: number, act: ChatAct): boolean {
+  if (c !== s.player || !chatOpen(s) || !CHAT_ACTS.includes(act)) return false;
+  const d = s.factions!.demand!, hit = act === chatWish(chatForm(s)) ? 1 : 0; d.chat = hit; shift(s, d.f, CHAT_MOOD[hit]); return true;
+}
 function shift(s: GameState, f: FactionId, d: number): void {
   const m = s.factions!.mood;
   m[f] = Math.max(0, Math.min(100, m[f] + d));

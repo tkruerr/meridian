@@ -22,7 +22,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, fibOf, FIB_CP, FIB_XP, type FibId, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, tuneFree, tuneOpen, TUNES, TUNE_BAD, TUNE_GOOD, STARE_NERVE, stareHit, stareOpen, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, type ChatAct, CHAT_ACTS, CHAT_GOLD, chatForm, chatOpen, chatWish, trailFree, trailOpen, TRAILS, trailSeed, TRAIL_BAD, TRAIL_GOOD, tuneFree, tuneOpen, TUNES, TUNE_BAD, TUNE_GOOD, STARE_NERVE, stareHit, stareOpen, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -421,6 +421,7 @@ import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { BLINK_WAYS } from './blink';
+import { clueOf, trailSpot, type ScoutState } from './scout';
 import { tuneSpot } from './tune';
 import { CLAP_WAYS } from './clap';
 import { pocketSpot } from './pockets';
@@ -682,14 +683,33 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     ...pinWall(CLASH_PICS, [
       { icon: 'Flag', label: t('ld_lead'), sub: t('ld_lead_s'), go: () => { o.run({ t: 'lead', act: 'start' }); } },
       pick('reserve', 'Users', men < 1000 ? t('cl_noMen') : s.countries[p].treasury < cost ? t('bb_gold') : t('cld_reserve', { n: o.fmt(men), m: Math.round(reserveMorale(s) * 100), v: o.fmt(cost) }), men < 1000 || s.countries[p].treasury < cost),
-      pick('flank', 'Swords', t('cld_flank', { v: odds }), false, 'war'), pick('pull', 'ArrowLeft', t('cld_pull')), pick('go', 'Shield', t('fb_go_s'), false, 'quiet'),
+      { ...pick('flank', 'Swords', t('cld_flank', { v: odds }), false, 'war'), go: () => { act = 'flank'; } }, pick('pull', 'ArrowLeft', t('cld_pull')), pick('go', 'Shield', t('fb_go_s'), false, 'quiet'),
     ], own, en),
   };
-  if (!act) return;
+  if (!act) return; let trail = -1; // der gewählte Schleichweg
+  if ((act as ClashAct) === 'flank') { // Drei Schleichwege, zwei Blicke durchs Fernglas: Wo liegt niemand auf der Lauer?
+    if (trailOpen(s)) {
+      const free = trailFree(s), seed = Math.floor(trailSeed(s) / TRAILS), look = (q: ScoutState): Shot => ({ ...field(), scout: q }) as Shot, where = t('swg_place'), seen: number[] = [], first = t(inTurn('swg_in', 2, s.day)); let to = -2;
+      while (seen.length < 2 && to === -2) {
+        let at = -1;
+        yield { shot: look({ what: 'map', seen }), chap: where, grip: true, text: seen.length ? t('swg_more') : first, hint: { face: otto, text: t(seen.length ? 'swg_tip1' : 'swg_tip') }, picks: [...[0, 1, 2].filter((i) => !seen.includes(i)).map((i): Pick => ({ spot: trailSpot(i), icon: 'Eye', label: t('swg_look' + i), go: () => { at = i; } })), { icon: 'X', cls: 'quiet', label: t(seen.length ? 'swg_done' : 'swg_no'), go: () => { to = seen.length ? -3 : -1; } }] };
+        if (at < 0) { if (to === -2) return; break; }
+        seen.push(at); const clue = clueOf(free, at, seed); let ok = false;
+        yield { shot: look({ what: 'look', at, clue }), chap: where, grip: true, text: t('swg_see' + at), hint: { face: otto, text: t('swg_h_' + clue) }, picks: [{ icon: 'ArrowRight', label: t('swg_ok'), go: () => { ok = true; } }] };
+        if (!ok) return;
+      }
+      if (to !== -1) {
+        let n = -1; yield { shot: look({ what: 'map', seen }), chap: where, grip: true, text: t('swg_ask'), hint: { face: otto, text: t('swg_tip2') }, picks: [0, 1, 2].map((i): Pick => ({ spot: trailSpot(i), icon: 'Swords', cls: 'war', label: t('swg_go' + i), go: () => { n = i; } })) };
+        if (n < 0) return; to = n;
+      }
+      if (clashOpen(s)) { trail = to; o.run({ t: 'clash', act: 'path', n: to }); if (to >= 0) { const good = to === free; yield { shot: look({ what: 'go', at: to, good }), chap: where, grip: true, title: t(good ? 'swg_good_t' : 'swg_bad_t'), text: t(inTurn(good ? 'swg_good' : 'swg_bad', 2, s.day)), hint: { face: '', text: t(good ? 'swg_good_s' : 'swg_bad_s', { n: Math.round(100 * (good ? TRAIL_GOOD : TRAIL_BAD)) }) }, sound: good ? 'triumph' : 'alarm', ms: 4600 }; } }
+    }
+    outcome = ''; if (clashOpen(s)) o.run({ t: 'clash', act: 'flank' });
+  }
   // Der Befehl kam zu spät: Die Schlacht war schon vorbei, während die Szene lief
   if (act !== 'go' && !outcome) { yield { shot: field(), chap, text: t('fb_gone') }; return; }
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
-  yield { shot: field(how), chap, who: you(o), text: t(inTurn('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
+  if (act !== 'flank' || trail < 0) yield { shot: field(how), chap, who: you(o), text: t(inTurn('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
   const n = turnAt('fb_x_' + how, AFIELDS, `${s.day}|${cell}`), end = n ? t(`fb_x_${how}${n}`) : t(inTurn('fb_end_' + how, 3, s.day)); // Totale oder eine Szene mittendrin (afield.ts)
   yield { shot: n ? { k: 'afield', how, n, own, other: en } : field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: end, sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
 })(), true);
@@ -1077,15 +1097,22 @@ export const advanceSub = (s: GameState, fmt: (v: number) => string): string => 
 export const demandSubs = (s: GameState): [string, string] => { const d = s.factions!.demand!; return [t('dq_yes_s', { days: demandDef(d.id).days, rival: t('fa_' + RIVAL[d.f]) }), t('dq_no_s', { n: `−${-REFUSE}` })]; };
 export const demandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), d = s.factions?.demand; if (!d || d.yes) return;
-  const face = speaker(s, d.f), view = viewFrom(s, hashName(d.id + d.f) + Math.floor(d.goal)), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
+  const CHAT_ICON: Record<ChatAct, string> = { joke: 'Star', quick: 'ArrowRight', tea: 'Heart' }, face = speaker(s, d.f), view = viewFrom(s, hashName(d.id + d.f) + Math.floor(d.goal)), chap = t('dq_place', { date: o.date() }), who: Beat['who'] = { name: face.name, sub: t('dq_w_' + d.f) }, say = t('dq_q_' + d.id), want = t('fd_' + d.id, { n: d.goal }), deal = (): string => t('dq_deal', { v: o.fmt(demandGold(s)), stab: BREAK_STAB });
   const shot = (mood: number): Shot => ({ k: 'visit', own: land(s, s.player), face, kind: DEMAND_PIC[d.id], mood, gifts: giftsOf(s), pet: petCalled(s) ? s.pet!.kind : undefined, view });
-  if (fresh) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t(inTurn('dq_in', 4, s.day)) };
+  if (fresh && !chatOpen(s)) yield { shot: shot(0), chap, title: t('dq_t', { n: face.name }), text: t(inTurn('dq_in', 4, s.day)) };
   if (s.factions?.demand !== d) return;
+  if (chatOpen(s)) { // Erst ein bisschen plaudern: Am Besuch selbst sieht man, was gerade guttut
+    const form = chatForm(s), wish = chatWish(form), pal = (hit?: boolean): Shot => ({ ...shot(hit === undefined ? (wish === 'joke' ? 0.5 : -0.2) : hit ? 0.9 : -0.6), chat: { form, hit } }) as Shot, stamp = `${s.day}|${d.id}`; let act: ChatAct | '' = '';
+    yield { shot: pal(), chap, text: `${fresh ? t(inTurn('dq_in', 4, s.day)) + ' ' : ''}${t(inTurn('pld_ask', 3, stamp), { n: face.name })}`, hint: { face: castHtml('emil'), text: t(inTurn('pld_tip', 2, stamp)) }, picks: CHAT_ACTS.map((x): Pick => ({ icon: CHAT_ICON[x], label: t('pld_' + x), go: () => { act = x; o.run({ t: 'chat', act: x }); } })) };
+    if (!act || s.factions?.demand !== d) return;
+    const hit = act === wish; yield { shot: pal(hit), chap, who, talk: true, title: t(hit ? 'pld_yes' : 'pld_no'), text: t(hit ? 'pld_r_' + form : 'pld_x_' + act), hint: { face: '', text: hit ? t('pld_good', { v: o.fmt(demandGold(s)), n: Math.round(CHAT_GOLD * 100) }) : t('pld_bad') }, sound: hit ? 'cheer' : 'loss' };
+    if (s.factions?.demand !== d) return;
+  }
   yield { shot: shot(-0.2), chap, who, talk: true, text: say };
   if (s.factions?.demand !== d) return;
   const [yes, no] = demandSubs(s); let done = -1;
   const ids = [`demand:${d.id}_yes`, `demand:${d.id === 'reserve' ? 'pact' : 'reserve'}_yes`, `demand:${d.f}_no`], pic = (what: 'one' | 'cards', id: string): Shot => ({ k: 'question', what, id, ids, own: land(s, s.player) }); // was Ja und Nein bringen, als Bild
-  yield { shot: pic('cards', ids[0]), chap, grip: true, hold: true, text: `${want} ${deal}`, picks: [{ spot: wallSpot(0, 3), icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { spot: wallSpot(1, 3), icon: 'Coins', label: t('dq_adv'), sub: advanceSub(s, o.fmt), go: () => { done = 1; o.run({ t: 'demand', yes: true, advance: true }); } }, { spot: wallSpot(2, 3), icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 2; o.run({ t: 'demand', yes: false }); } }] };
+  yield { shot: pic('cards', ids[0]), chap, grip: true, hold: true, text: `${want} ${deal()}`, picks: [{ spot: wallSpot(0, 3), icon: 'Handshake', label: t('dq_yes'), sub: yes, go: () => { done = 0; o.run({ t: 'demand', yes: true }); } }, { spot: wallSpot(1, 3), icon: 'Coins', label: t('dq_adv'), sub: advanceSub(s, o.fmt), go: () => { done = 1; o.run({ t: 'demand', yes: true, advance: true }); } }, { spot: wallSpot(2, 3), icon: 'X', cls: 'quiet', label: t('dq_no'), sub: no, go: () => { done = 2; o.run({ t: 'demand', yes: false }); } }] };
   if (done >= 0) yield { shot: pic('one', ids[done]), chap, who, talk: true, text: t(done === 1 ? 'dq_adv_say' : `dq_${done ? 'n' : 'y'}_${d.f}`), hint: done === 2 ? undefined : { face: '', text: want } };
 })(), true);
 
