@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-drei-maentel",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Drei Mäntel, ein Brief",
+      "en": "Campaign: three coats, one letter"
+    },
+    "text": {
+      "de": "Ein neues Rätsel in Kapitel 4: In einem von drei Mänteln steckt ein Brief an den Verräter, und nicht alle Zettel daran sagen die Wahrheit. Außerdem erzählt am Schluss niemand mehr mit, der in Haft sitzt.",
+      "en": "A new riddle in chapter 4: one of three coats hides a letter to the traitor, and not all the notes on them tell the truth. Also, nobody who is in custody tells part of the story at the end any more."
+    }
+  },
+  {
     "id": "2026-12-28-hamster-und-fax",
     "date": "2026-12-28",
     "image": "vote",
