@@ -1,4 +1,4 @@
-// Schneeballschlacht: Verstecke, Wertung, nur im Winter und im Frieden, übersteht das Speichern.
+// Schneeballschlacht: Verstecke, Wertung, im Winter Schnee, im Sommer Wasser, nur im Frieden, übersteht das Speichern.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
@@ -19,9 +19,9 @@ it('Mehr Treffer bringen mehr, und auch Danebenwerfen macht Freunde', () => {
   }
   expect([0, 2, 4].map(snowballScore)).toEqual([1, 2, 3]); openSnowball(s, foe, 4); go(-1); expect(s.snowball).toBeUndefined();
 });
-it('Kommt nur im Winter und im Frieden und geht nach der Frist', () => {
-  const clear = () => { delete s.asked; delete s.adventure; delete s.tales; delete s.snowballNext; }, at = (day: number) => { s.day = day; clear(); delete s.snowball; snowballStep(s); return !!s.snowball; };
-  s.wars.length = 0; const days = Array.from({ length: 146 }, (_, i) => i * 5 + 2).filter(at); expect(days.length).toBeGreaterThan(3); for (const d of days) expect([10, 11, 0, 1, 2]).toContain(new Date(Date.UTC(2026, 0, 1 + d)).getUTCMonth());
+it('Im Winter Schnee, im Sommer Wasserbomben, nur im Frieden, und geht nach der Frist', () => {
+  const clear = () => { delete s.asked; delete s.adventure; delete s.tales; delete s.snowballNext; }, at = (day: number) => { s.day = day; clear(); delete s.snowball; snowballStep(s); return !!s.snowball; }, kit = (day: number) => (at(day) ? s.snowball!.kit ?? 0 : -1);
+  s.wars.length = 0; const days = Array.from({ length: 146 }, (_, i) => i * 5 + 2).filter((d) => kit(d) === 0), hot = Array.from({ length: 146 }, (_, i) => i * 5 + 2).filter((d) => kit(d) === 1), month = (d: number) => new Date(Date.UTC(2026, 0, 1 + d)).getUTCMonth(); expect(hot.length).toBeGreaterThan(3); for (const d of hot) expect([5, 6, 7]).toContain(month(d)); expect(days.length).toBeGreaterThan(3); for (const d of days) expect([10, 11, 0, 1, 2]).toContain(new Date(Date.UTC(2026, 0, 1 + d)).getUTCMonth());
   expect(at(days[days.length - 1])).toBe(true); s.day += SNOWBALL_DAYS + 1; snowballStep(s); expect(s.snowball).toBeUndefined();
   declareWar(s, p, foe); expect(at(days[days.length - 1])).toBe(false);
 });

@@ -30,7 +30,8 @@ export function pancakeDeal(seed: number, round: number): number[] {
 }
 export const pancakeOpen = (s: GameState): boolean => !!s.pancake && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openPancake(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'pancake'); s.pancake = { until: s.day + PANCAKE_DAYS, seed, round: 0, n: 0, l: pancakeDeal(seed, 0) }; s.pancakeNext = s.day + PANCAKE_GAP + jitter(s, 419, PANCAKE_SPREAD); s.events.push({ type: 'pancake', how: 'start' });
+  began(s, 'pancake'); const kit = (s.pancakeKit = s.pancakeKit === 0 ? 1 : 0); // Pfannkuchen und Matratzen wechseln sich ab
+  s.pancake = { ...(kit ? { kit } : {}), until: s.day + PANCAKE_DAYS, seed, round: 0, n: 0, l: pancakeDeal(seed, 0) }; s.pancakeNext = s.day + PANCAKE_GAP + jitter(s, 419, PANCAKE_SPREAD); s.events.push({ type: 'pancake', how: 'start', kit });
 }
 export const pancakeScore = (done: boolean, n: number): number => { const more = n - PANCAKE_BEST; return !done ? 0 : more < 3 ? 3 : more < 8 ? 2 : 1; };
 /** Unter Platz at wenden, -1: der Koch macht es allein */
@@ -40,7 +41,7 @@ export function pancakeGo(s: GameState, at: number): boolean {
   if (!Number.isInteger(at) || at < 1 || at >= x.l.length) return false;
   x.l = pancakeFlip(x.l, at); x.n++; if (pancakeDone(x.l) && ++x.round < PANCAKE_ROUNDS) x.l = pancakeDeal(x.seed, x.round);
   const done = x.round >= PANCAKE_ROUNDS; if (!done && x.n < PANCAKE_BEST + PANCAKE_MORE) return true;
-  const n = pancakeScore(done, x.n); delete s.pancake; addStab(s, s.player, PANCAKE_STAB[n]); s.events.push({ type: 'pancake', how: 'done', n: Math.max(1, n) }); return true;
+  const n = pancakeScore(done, x.n); delete s.pancake; addStab(s, s.player, PANCAKE_STAB[n]); s.events.push({ type: 'pancake', how: 'done', n: Math.max(1, n), kit: x.kit }); return true;
 }
 export function pancakeStep(s: GameState): void {
   const p = s.player;

@@ -20,14 +20,15 @@ export const parcelSum = (got: readonly number[]): number => got.reduce((a, b) =
 export const parcelScore = (sum: number): number => (sum >= PARCEL_TOP ? 3 : sum >= PARCEL_GOOD ? 2 : 1);
 export const parcelOpen = (s: GameState): boolean => !!s.parcel && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openParcel(s: GameState, seed = (s.day * 107 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'parcel'); s.parcel = { until: s.day + PARCEL_DAYS, seed, got: [] }; s.parcelNext = s.day + PARCEL_GAP + jitter(s, 497, PARCEL_SPREAD); s.events.push({ type: 'parcel', how: 'start' });
+  began(s, 'parcel'); const kit = (s.parcelKit = s.parcelKit === 0 ? 1 : 0); // Bergdorf und Insel wechseln sich ab
+  s.parcel = { ...(kit ? { kit } : {}), until: s.day + PARCEL_DAYS, seed, got: [] }; s.parcelNext = s.day + PARCEL_GAP + jitter(s, 497, PARCEL_SPREAD); s.events.push({ type: 'parcel', how: 'start', kit });
 }
 /** at: Lage des Flugzeugs von 0 bis 1000; -1 vor dem ersten Abwurf abgesagt */
 export function parcelGo(s: GameState, at: number): boolean {
   if (!parcelOpen(s) || !Number.isInteger(at)) return false;
   const x = s.parcel!; if (at === -1) { if (x.got.length) return false; delete s.parcel; return true; } if (at < 0 || at > 1000) return false;
   x.got.push(parcelPoints(parcelOff(x.seed, x.got.length, at))); if (x.got.length < PARCEL_N) return true;
-  const n = parcelScore(parcelSum(x.got)); x.done = n; delete s.parcel; addStab(s, s.player, PARCEL_STAB[n]); s.events.push({ type: 'parcel', how: 'done', n }); return true;
+  const n = parcelScore(parcelSum(x.got)); x.done = n; delete s.parcel; addStab(s, s.player, PARCEL_STAB[n]); s.events.push({ type: 'parcel', how: 'done', n, kit: x.kit }); return true;
 }
 export function parcelStep(s: GameState): void {
   const p = s.player;

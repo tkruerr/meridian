@@ -169,6 +169,19 @@
     }
   },
   {
+    "id": "2026-12-28-entenmarsch",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Entenmarsch, Möwenalarm und eine Prinzessin, die nicht schlafen kann",
+      "en": "Duck parade, seagull alarm and a princess who cannot sleep"
+    },
+    "text": {
+      "de": "Sechs weitere Minispiele haben einen zweiten Schauplatz. Du quakst Entenküken zusammen, verteidigst den Fischmarkt gegen Möwen, balancierst zur Katze im Mastkorb und stapelst Matratzen für eine Prinzessin. Im Sommer fliegen am Strand Wasserbomben, und eine Insel wartet auf Post aus der Luft.",
+      "en": "Six more mini-games have a second setting. You quack ducklings together, defend the fish market against seagulls, walk the rope to the cat in the crow's nest and stack mattresses for a princess. In summer there are water balloons on the beach, and an island is waiting for mail from the air."
+    }
+  },
+  {
     "id": "2026-12-28-bart",
     "date": "2026-12-28",
     "image": "land",
