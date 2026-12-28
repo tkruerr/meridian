@@ -26,7 +26,8 @@ export function junctionDeal(seed: number, round: number): { sw: number[]; to: n
 }
 export const junctionOpen = (s: GameState): boolean => !!s.junction && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openJunction(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'junction'); s.junction = { until: s.day + JUNCTION_DAYS, foe, seed, round: 0, miss: 0, ...junctionDeal(seed, 0) }; s.junctionNext = s.day + JUNCTION_GAP + jitter(s, 409, JUNCTION_SPREAD); s.events.push({ type: 'junction', how: 'start', foe });
+  began(s, 'junction'); const kit = (s.junctionKit = s.junctionKit === 0 ? 1 : 0); // Lazarettzüge und Rohrpost wechseln sich ab
+  s.junction = { ...(kit ? { kit } : {}), until: s.day + JUNCTION_DAYS, foe, seed, round: 0, miss: 0, ...junctionDeal(seed, 0) }; s.junctionNext = s.day + JUNCTION_GAP + jitter(s, 409, JUNCTION_SPREAD); s.events.push({ type: 'junction', how: 'start', foe, kit });
 }
 export const junctionScore = (done: boolean, miss: number): number => (!done ? 0 : miss < 1 ? 3 : miss < 3 ? 2 : 1);
 /** Weiche at umstellen, 'go': Abfahrt, 'no': der Stellwerker macht es allein */
@@ -35,7 +36,7 @@ export function junctionGo(s: GameState, at: number | 'go' | 'no'): boolean {
   const x = s.junction!; if (at === 'no') { delete s.junction; return true; }
   if (at !== 'go') { if (!Number.isInteger(at) || at < 0 || at >= x.sw.length) return false; x.sw[at] = 1 - x.sw[at]; return true; }
   if (junctionHits(JUNCTION_PLAN[x.round][0], x.sw, x.to) === x.to.length) { if (++x.round < JUNCTION_ROUNDS) { Object.assign(x, junctionDeal(x.seed, x.round)); return true; } } else if (++x.miss < JUNCTION_MISS) return true;
-  const n = junctionScore(x.round >= JUNCTION_ROUNDS, x.miss); delete s.junction; addStab(s, s.player, JUNCTION_STAB[n]); s.events.push({ type: 'junction', how: 'done', foe: x.foe, n: Math.max(1, n) }); return true;
+  const n = junctionScore(x.round >= JUNCTION_ROUNDS, x.miss); delete s.junction; addStab(s, s.player, JUNCTION_STAB[n]); s.events.push({ type: 'junction', how: 'done', kit: x.kit, foe: x.foe, n: Math.max(1, n) }); return true;
 }
 export function junctionStep(s: GameState): void {
   const p = s.player;

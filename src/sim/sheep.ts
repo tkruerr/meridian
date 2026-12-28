@@ -55,7 +55,8 @@ export const sheepLeft = (f: SheepField, barks: readonly number[]): number => f.
 export const sheepScore = (home: number, extra: number): number => (home < SHEEP_ROUNDS ? 1 : extra <= SHEEP_FINE ? 3 : 2);
 export const sheepOpen = (s: GameState): boolean => !!s.sheep && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openSheep(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'sheep'); s.sheep = { until: s.day + SHEEP_DAYS, seed, round: 0, barks: [], home: 0, extra: 0 }; s.sheepNext = s.day + SHEEP_GAP + jitter(s, 469, SHEEP_SPREAD); s.events.push({ type: 'sheep', how: 'start' });
+  began(s, 'sheep'); const kit = (s.sheepKit = s.sheepKit === 0 ? 1 : 0); // Schafe und Pinguine wechseln sich ab
+  s.sheep = { ...(kit ? { kit } : {}), until: s.day + SHEEP_DAYS, seed, round: 0, barks: [], home: 0, extra: 0 }; s.sheepNext = s.day + SHEEP_GAP + jitter(s, 469, SHEEP_SPREAD); s.events.push({ type: 'sheep', how: 'start', kit });
 }
 /** Richtung 0 bis 3, in die alle laufen, -1: den Schäfer machen lassen */
 export function sheepGo(s: GameState, dir: number): boolean {
@@ -65,7 +66,7 @@ export function sheepGo(s: GameState, dir: number): boolean {
   const f = sheepField(x.seed, x.round), was = sheepAt(f, x.barks), at = sheepRun(f, was, dir); if (key(at) === key(was)) return false;
   x.barks.push(dir); const all = sheepIn(at); if (!all && sheepLeft(f, x.barks) > 0) return true;
   if (all) { x.home++; x.extra += x.barks.length - f.par; } x.round++; x.barks = []; if (x.round < SHEEP_ROUNDS) return true;
-  const n = sheepScore(x.home, x.extra); delete s.sheep; addStab(s, s.player, SHEEP_STAB[n]); s.events.push({ type: 'sheep', how: 'done', n }); return true;
+  const n = sheepScore(x.home, x.extra); delete s.sheep; addStab(s, s.player, SHEEP_STAB[n]); s.events.push({ type: 'sheep', how: 'done', n, kit: x.kit }); return true;
 }
 export function sheepStep(s: GameState): void {
   const p = s.player;

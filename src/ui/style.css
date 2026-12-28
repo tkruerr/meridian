@@ -522,7 +522,7 @@ body:has(.win,.saves) .log{visibility:hidden}
 .course{margin:6px 0 8px;padding:8px 10px;border-left:3px solid var(--line-2);background:rgba(255,255,255,.04)}.course.good{border-color:var(--good)}.course.bad{border-color:var(--war)}
 .course>.bar{display:block;margin-top:7px}.course>b{display:block;font-size:15px;font-weight:600}.course>small{color:var(--dim);font-size:13px}.course ul{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0;padding:0;list-style:none}
 .course li{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border:1px solid var(--line);background:var(--navy-1);font-size:13px}.course li svg.i{width:13px;height:13px;flex:none}.course li.good svg.i{color:var(--good)}.course li.bad svg.i{color:var(--war-ink)}
-.bwide small.pays{color:var(--good)}button.bwide em{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.bwide small.pays{color:var(--good)}button.opt small.shift{color:var(--ink)}button.opt small.shift.good{color:var(--good)}button.opt small.shift.bad{color:var(--war-ink)}button.bwide em{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .side .march{display:flex;align-items:flex-start;gap:8px;width:100%;margin:6px 0;padding:7px 9px;border:0;border-left:3px solid var(--gold);background:rgba(230,185,63,.1);color:var(--ink);font-size:14px;line-height:1.35;text-align:left;white-space:normal}.side .march svg.i{flex:none;width:16px;height:16px;margin-top:2px;color:var(--gold)}
 .squads{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.squads>button{display:flex;align-items:baseline;gap:6px;padding:6px 10px;min-height:36px}.squads>button b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.2}.squads>button:not([aria-pressed=true]) b{color:var(--gold)}.side .squads>button small{font-size:13px;color:inherit;opacity:.85}.squads>.alt{flex:1 1 auto;align-items:center;justify-content:center}
 .side .row.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -638,7 +638,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .yearcard .topic{object-position:50% 47%}.yearcard>b{flex:0 0 100%;font:400 21px/1.2 var(--display)}.yearcard dl.facts>div{padding-inline:7px}.yearcard dl.facts dd{white-space:nowrap;font-size:18px;letter-spacing:-.2px}.yearcard dl.facts dd small{letter-spacing:0}
 
 /* Forschungsbudget am Handy: drei gleich breite Stufen nebeneinander */
-.budget button{display:inline-flex;align-items:baseline;gap:6px}.budget button small{color:inherit;opacity:.75;font-size:13px}
+.budget button{display:inline-flex;flex-direction:column;align-items:flex-start;gap:0;line-height:1.3;padding:6px 12px}.budget button small:empty{display:none}.row.budget button[aria-pressed=true] small{opacity:.92}.budget button small{color:inherit;opacity:.75;font-size:13px}
 @media (max-width:640px){.win .row.budget{display:grid;grid-template-columns:repeat(3,1fr)}.budget .lbl{grid-column:1/-1}.budget button{flex-direction:column;align-items:center;justify-content:center;gap:0;padding:6px 4px;line-height:1.25;text-align:center}}
 
 /* Kriegsziele: Auswahl und Stand */
@@ -1087,7 +1087,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* „Später“ gehört zur Karte darüber: ohne Lücke angesetzt. */
 .offer+.pile{margin-top:-9px;border-top-color:transparent;border-radius:0 0 4px 4px}.offer:has(+.pile){border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent;box-shadow:none}
 /* Handy: Liegt eine Entscheidung offen, bleibt die Eilmeldung eine schmale Zeile, statt deren Überschrift zu verdecken. */
-@media (max-width:640px){body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin{height:58px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin .medal{zoom:.65}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>button{top:10px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 104px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin p{display:none}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}
+@media (max-width:640px){body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin{height:58px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin .medal{zoom:.65}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>button{top:10px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin p{display:none}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}
   .pile:not(:has(>button)){display:flex;align-items:center;justify-content:space-between;gap:14px}.pile:not(:has(>button))>p{flex:1 1 0}.pile:not(:has(>button))>div{flex:none;margin-left:auto}}
 /* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
 @media (min-width:641px){.win .now.order .topic{height:190px}}
@@ -1150,7 +1150,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .sound .row.films{flex-wrap:nowrap}.sound .row.films>button{flex:1 1 auto;padding-left:8px;padding-right:8px;line-height:1.2;white-space:normal}
 
 /* Handy: Wer Armeen führt, braucht die Befehlsknöpfe sofort. Die Warteliste zeigt nur ihre Zeile, das Truppenbild wird flacher */
-@media (max-width:640px){.right:has(.side .troops) .pile:not(.offer+.pile):not(:has(.pmore)):has(>button)>div{display:none}.right:has(.side .troops) .pile:has(>button){padding:4px 8px 6px}.right:has(.side .troops) .pile>button{margin-top:2px}.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
+@media (max-width:640px){.right:has(>.side) .pile:not(.offer+.pile):not(.all):has(>button)>div{display:none}.right:has(>.side) .pile:not(.all):has(>button){padding:4px 8px 6px}.right:has(>.side) .pile:not(.all)>button{margin-top:2px}.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
 
 /* Handy im Querformat: Meldung als eine Zeile, die Warteliste ohne Überschrift, damit die Karte zu sehen bleibt */
 @media (max-height:500px) and (min-width:641px){.bulletin{height:54px}.bulletin .medal{zoom:.65}.bulletin>button{top:8px}.bulletin>.more:not([hidden]){right:48px;padding:4px 8px}.bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}.bulletin:has(>.more:not([hidden]))>div{padding-right:138px}.bulletin p{display:none}.bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}.pile:not(.offer+.pile):not(:has(.pmore)):has(>button)>div{display:none}.pile:not(.offer+.pile):has(>button){padding:4px 8px 6px}.pile:not(.offer+.pile)>button{margin-top:2px}}
