@@ -1690,6 +1690,16 @@
     }
   },
   {
+    "id": "2026-12-28-ferne-freunde",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Weniger Kriege, in denen nie gekämpft wird", "en": "Fewer wars in which nobody ever fights" },
+    "text": {
+      "de": "Greifst du ein Land an, dann erklären dir seine kleinen und fernen Freunde nicht mehr den Krieg, obwohl sie nie an deine Grenze kämen. Sie schicken ihm stattdessen Männer. Wer mitkämpft und wer nur Männer schickt, steht vor dem Angriff beim Land.",
+      "en": "When you attack a country, its small and distant friends no longer declare war on you although they would never reach your border. They send it men instead. Before you attack, you can see who will fight and who will only send men."
+    }
+  },
+  {
     "id": "2026-12-28-ministerbuch",
     "date": "2026-12-28",
     "image": "vote",
