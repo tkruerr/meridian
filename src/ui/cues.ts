@@ -29,6 +29,7 @@ export function topicCue(e: GameEvent, snd: Sfx | null, p: number): Sfx | null {
   if (snd || p < 0) return snd;
   switch (e.type) {
     case 'dilemma': return 'paper';
+    case 'year': return 'bells';
     case 'allianceBroken': return e.by !== p && (e.a === p || e.b === p) ? 'loss' : null;
     case 'allianceRejected': case 'peaceRejected': return e.from === p ? 'deny' : null;
     case 'league': return e.country === p || e.by === p ? (e.phase === 'leave' || e.phase === 'end' ? 'loss' : 'seal') : null;

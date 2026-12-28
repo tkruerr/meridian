@@ -17,6 +17,7 @@ export type Sfx =
   | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'whisper' | 'paper' | 'seal' | 'shipbell' | 'signal' // Nachrichten nach Thema (cues.ts)
   | 'sting' | 'splash' | 'sizzle' | 'whistle' // Minispiele (filmCue in cues.ts)
+  | 'bells' // Jahreswechsel
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
 
@@ -53,7 +54,7 @@ export const SFX_GAP: Record<Sfx, number> = {
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
   build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   whisper: 600, paper: 400, seal: 500, shipbell: 900, signal: 700,
-  sting: 300, splash: 250, sizzle: 700, whistle: 500,
+  bells: 3000, sting: 300, splash: 250, sizzle: 700, whistle: 500,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
@@ -67,6 +68,7 @@ class AudioEngine {
   private beds: Partial<Record<keyof Scene, GainNode>> = {};
   private scene: Scene = SILENCE;
   private herd: FaunaKind | '' = '';
+  private struck = -1e9;
   private quiet = 0; // so lange schweigt die Herde nach einem Ruf
   private turn: Partial<Record<Sfx, number>> = {}; // reihum andere Fassungen
   private verb!: ConvolverNode;
@@ -278,6 +280,7 @@ class AudioEngine {
       case 'splash': this.hiss(t, 0.5, 0.2, 'bandpass', 900 * wob, 0.6, this.sfx, 0.3); this.hiss(t + 0.05, 0.35, 0.08, 'highpass', 3200, 0.6); for (let i = 0; i < 4; i++) { const f = 500 + Math.random() * 500; this.tone(f, t + 0.16 + i * 0.09 + Math.random() * 0.04, 0.07, 0.045, 'sine', this.sfx, f * 1.9, 0.006, 0.3); } break;
       case 'sizzle': for (let i = 0; i < 22; i++) this.hiss(t + Math.random() * 1.2, 0.03 + Math.random() * 0.06, 0.05 + Math.random() * 0.05, 'highpass', 4200 + Math.random() * 2500, 0.8); break;
       case 'whistle': for (const [d, l] of [[0, 0.12], [0.18, 0.42]]) { this.tone(2350 * wob, t + d, l, 0.05, 'sine', this.sfx, 2450 * wob, 0.01, 0.3); this.tone(2520 * wob, t + d, l, 0.03, 'sine', this.sfx, 2600 * wob, 0.01, 0.3); this.hiss(t + d, l, 0.02, 'bandpass', 2500, 4); } break;
+      case 'bells': for (const [i, m] of [62, 57, 65, 62].entries()) for (const [k, v] of [[0.5, 0.03], [1, 0.05], [1.19, 0.022], [2, 0.026], [3.01, 0.01]]) this.tone(n(m) * k, t + i * 0.55, 2.6 / Math.sqrt(k), v, 'sine', this.sfx, 0, 0.004, 0.5); break;
       case 'jet': this.hiss(t, 3.2, 0.34, 'lowpass', 520, 0.5, this.sfx, 0.4); this.hiss(t, 2.4, 0.08, 'bandpass', 2600, 2, this.sfx, 0.3); break;
       case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
       case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;
@@ -417,6 +420,23 @@ class AudioEngine {
       this.tone(48 + Math.random() * 22, at, 0.7, v, 'sine', this.ambient, 30, 0.01, 0.35);
       this.hiss(at, 0.5, v * 0.7, 'lowpass', 260, 0.6, this.ambient, 0.35);
     }
+  }
+
+  /** Fernschlag auf der Karte: Start, Flug (in Sekunden) und Einschlag; abgefangen nur ein heller Knall. */
+  strike(kind: 'air' | 'missile' | 'nuke', flight: number, shot: boolean): void {
+    if (this.silent() || performance.now() - this.struck < 250) return; // Salven klingen sonst wie ein einziger Lärm
+    this.struck = performance.now();
+    const t = this.ctx!.currentTime + 0.02, hit = t + flight * (shot ? 0.84 : 1), big = kind === 'nuke';
+    if (flight) {
+      this.hiss(t, flight + 0.3, kind === 'air' ? 0.16 : 0.22, 'lowpass', kind === 'air' ? 700 : 1100, 0.6, this.sfx, 0.3);
+      if (kind === 'air') this.tone(210, t, flight + 0.2, 0.05, 'sawtooth', this.lowpass(600, t, flight + 0.3), 130, flight * 0.5, 0.3);
+      else this.tone(1500, t + flight * 0.35, flight * 0.65, 0.022, 'sine', this.sfx, 620, 0.1, 0.3);
+    }
+    if (shot) { this.hiss(hit, 0.3, 0.2, 'bandpass', 2400, 0.7, this.sfx, 0.5); this.tone(900, hit, 0.12, 0.08, 'square', this.lowpass(2600, hit, 0.2), 200); return; }
+    this.tone(big ? 62 : 95, hit, big ? 2.6 : 0.8, big ? 0.6 : 0.42, 'sine', this.sfx, big ? 24 : 34, 0.004, 0.4);
+    this.hiss(hit, big ? 4.2 : 1.1, big ? 0.5 : 0.36, 'lowpass', big ? 420 : 900, 0.5, this.sfx, 0.6);
+    this.hiss(hit, 0.12, 0.2, 'bandpass', 1800, 0.6);
+    if (big) this.hiss(hit + 0.7, 5, 0.3, 'lowpass', 160, 0.6, this.sfx, 0.5); // die Druckwelle rollt nach
   }
 
   /** Donner kurz nach dem Blitz. */

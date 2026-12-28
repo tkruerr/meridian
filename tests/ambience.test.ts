@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { mix, SILENCE, type Sight } from '../src/ui/ambience';
+import { SCENES } from '../src/render/scenes';
+import { airOf, mix, SILENCE, type Sight } from '../src/ui/ambience';
 
 const calm: Sight = { scale: 5, sea: 0, rain: 0, fights: 0, green: 0, desert: 0, jungle: 0, lat: 50, season: 0, people: 0, herd: '' };
 
@@ -32,4 +33,9 @@ test('Schneewind im Norden, Grillen in warmen Ländern, Möwen nur an der Küste
   expect(mix({ ...calm, green: 1, lat: 55 }).bugs).toBe(0);
   expect(mix({ ...calm, sea: 0.5 }).gulls).toBe(1);
   expect(mix({ ...calm, sea: 1 }).gulls).toBe(0);
+});
+test('Jede Szene des Startbildschirms hat eine Umgebung, Unbekanntes bleibt still', () => {
+  for (const k of SCENES) expect(Object.values(airOf(k)).some((v) => v > 0), k).toBe(true);
+  expect(airOf('bluff')).toEqual(SILENCE);
+  expect(airOf('')).toEqual(SILENCE);
 });
