@@ -4279,6 +4279,9 @@ function situationNow(): string {
     const risk = neighborRisk(s, p);
     if (risk) {
       const v = (risk.odds >= 10 ? Math.round(risk.odds) : Math.round(risk.odds * 10) / 10).toLocaleString(lang()), lead = t('sit_risk', { c: name(risk.c), v });
+      // Dass genau dieses Land lauert, steht dann schon hier: Die Zeile über schlafende Armeen wiederholt es nicht
+      const lure = t('rs_lure', { c: name(risk.c) }) + ' ', nap = items.find((i) => i.text.startsWith(lure));
+      if (nap) { nap.text = nap.text.slice(lure.length); nap.cls = 'idle'; }
       const help = friendSteps(s, p).next().value;
       if (help) items.unshift({ cls: 'good', text: `${lead} ${t(help.act === 'woo' && help.n === 1 ? 'sit_risk_woo1' : 'sit_risk_' + help.act, { a: name(help.c), g: fmt(help.cost), n: help.n })}`, c: help.c, sign: risk.c, fix: help.cmds, k: 'risk' });
       else if (risk.armies) items.unshift({ cls: 'good', text: `${lead} ${t(risk.armies === 1 ? 'sit_risk_1' : 'sit_risk_n', { n: risk.armies })}`, raise: risk.armies, k: 'risk' });
