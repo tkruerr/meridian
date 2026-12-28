@@ -2568,6 +2568,19 @@
     }
   },
   {
+    "id": "2026-12-28-sparsam",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Schulden loswerden",
+      "en": "Getting rid of debt"
+    },
+    "text": {
+      "de": "Reicht das Gold, um einen Kredit vorzeitig abzulösen? Dann sagt dir die „Lage“, wie viele Zinsen du sparst. Und sie erinnert dich, wenn mitten im Frieden noch die Mobilmachung gilt und dein Einkommen drückt.",
+      "en": "Enough gold to pay off a loan early? The situation list now tells you how much interest you save. It also reminds you when mobilisation is still in force in the middle of peace and drags down your income."
+    }
+  },
+  {
     "id": "2026-12-28-stadtrollen-rat",
     "date": "2026-12-28",
     "image": "city",

@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -2616,7 +2616,7 @@ function act(a: string, v: number) {
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
-    case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
+    case 'titleNew': titleOpen = savesOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
     case 'chal': chalOpen = true; savesOpen = newsOpen = false; if (v === 1) requestAnimationFrame(() => ui.querySelector('.chlist')?.children[1]?.scrollIntoView({ block: 'start' })); break; // „Herausforderungen“ beginnt unter der Partie des Tages
     case 'chalOff': chalOpen = false; break;
@@ -3425,9 +3425,9 @@ function savesPanel(): string {
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${headArt('safe')}${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
+    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : items.length ? '' : `<button data-a="titleNew" aria-pressed="true">${icon('Play')}${esc(t('newGame'))}</button>`}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
-    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
+    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))} ${esc(t('noSavesHow', { x: t('import') }))}</p>`}
     <p class="hint">${esc(t('backupHint') + (touchUI() ? '' : ' ' + t('backupDrop')))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
 }
@@ -4289,6 +4289,10 @@ function situationNow(): string {
     if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
     const part = short ? null : seldom('role', () => roleCounsel(s));
     if (part) items.push({ cls: 'good', text: t('sit_role_' + part.role, { city: s.cities[part.city][lang()], v: fmt(part.cost), n: Math.round((roleFx(s, p, part.city, part.role).income ?? roleFx(s, p, part.city, part.role).research ?? 0) * 1000) / 10 }), w: 'cities', city: part.city, fix: [{ t: 'role', city: part.city, role: part.role }], k: 'role' });
+    const debt = grow ? null : seldom('repay', () => repayCounsel(s));
+    if (debt) items.push({ cls: 'good', text: t('sit_repay', { c: name(debt.to), v: fmt(debt.cost), g: fmt(debt.saved) }), c: debt.to, w: 'trade', pg: 'money', fix: [{ t: 'repay', target: debt.to }], k: 'repay' });
+    const ease = seldom('ease', () => draftCounsel(s));
+    if (ease) items.push({ cls: 'good', text: t('sit_ease', { g: fmt(ease.gold) }), w: 'state', pg: 'laws', fix: [{ t: 'draft', v: 0 }], k: 'ease' });
     const spot = seldom('found', () => foundCounsel(s));
     if (spot) items.push({ cls: 'good', text: t('sit_found', { v: fmt(spot.cost), g: fmt(spot.gain) }), w: 'cities', pg: 'found', k: 'found' });
     const fair = seldom('expo', () => expoCounsel(s));

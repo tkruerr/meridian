@@ -154,6 +154,8 @@ Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabili
 
 **Rat zu den Steuern** (`src/sim/taxtip.ts`): Ist das Volk so zufrieden, dass die Stabilität auch mit einer Stufe mehr Steuern bei mindestens 75 bliebe, zeigt „Lage“, was das am Tag bringt. Abgezogen ist schon, was weniger Stabilität und verstimmte Händler kosten. Im Krieg, während einer Forderung nach niedrigen Steuern oder wenn Volk oder Händler aufgebracht wären, gibt es den Rat nicht. Der Wirtschaftsminister geht genauso vor.
 
+**Sparsam regieren** (`src/sim/thrift.ts`): Liegt genug Gold in der Kasse und steht nichts Besseres an, schlägt „Lage“ vor, einen Kredit vorzeitig abzulösen, und nennt die gesparten Zinsen; der Wirtschaftsminister macht das von selbst. Gilt im Frieden noch die Mobilmachung, obwohl die Kasernen voll sind, steht dort auch, was die Rückkehr zur Wehrpflicht am Tag bringt.
+
 **Neu verhandeln** (`renew` in `src/sim/trade.ts`): Ist der Tagespreis für dich um mindestens 10 % besser als der Preis im Rohstoffvertrag, schließt ein Klick unter „Handel“, „Waren“ den Vertrag zum Tagespreis neu ab, wieder für ein Jahr. Das kostet 4 Punkte Beziehung, braucht Beziehungen ab 10, und ein Preis muss mindestens 90 Tage gegolten haben. „Lage“ weist darauf hin, der Wirtschaftsminister erledigt es selbst.
 
 **Rat zum Vorratslager** (`storeCounsel`): „Lage“ rät zum Verkauf, wenn das Lager mindestens halb voll ist und der Preis bei 130 % oder mehr liegt und nicht weiter steigt, und zum Auffüllen, wenn der Preis unter etwa zwei Drittel gefallen ist und nicht weiter fällt. Der Wirtschaftsminister handelt danach.
