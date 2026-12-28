@@ -22,6 +22,12 @@ export function untried(id: string, n: number): number[] {
   const got = seenPicks(), left = Array.from({ length: n }, (_, i) => i).filter((i) => !got.has(`${id}_${i}`));
   return left.length < n ? left : [];
 }
+/** Zwischenspiele, die beim nächsten Mal warten dürfen. Was noch zu einer unbekannten Szene oder einem unbekannten Ende führt, zählt nicht dazu. */
+export function knownSides(ends: readonly string[]): string[] {
+  const got = seenPicks(), seen = (id: string): boolean => !!tried(got, id, SAGA_SCENES.find((q) => q.id === id)!.opt.length);
+  const open: Record<string, boolean> = { bird: !seen('words') || !seen('perch') || !ends.includes('bird'), goat: !ends.includes('goat'), choir: !ends.includes('song') };
+  return SAGA_SCENES.filter((q) => q.during && seen(q.id) && !open[q.id]).map((q) => q.id);
+}
 /** Was davor kommt, als Hinweis auf eine Szene, die noch fehlt. */
 export function albumHint(id: string): string {
   const q = SAGA_SCENES.find((k) => k.id === id)!, task = SAGA_TASKS.find((k) => k.won === id || k.lost === id), last = SAGA_SCENES.find((k) => k.opt.some((o) => o.next === id));
