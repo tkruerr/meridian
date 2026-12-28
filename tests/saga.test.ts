@@ -2,8 +2,9 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaHide, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaHide, sagaOdds, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
+import { pleaBlock } from '../src/sim/plea';
 import { sagaStep } from '../src/sim/saga';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 
@@ -130,6 +131,13 @@ describe('Kampagne', () => {
     const goal = (opt: number) => { const { s, x } = start('POL', 'mara'); x.at = 'gift'; x.due = s.day; x.ch = 4; pick(s, opt); pick(s, 0); pick(s, 1); expect(x.at).toBe('wrong'); pick(s, 0); return sagaProgress(s)!.goal; };
     expect([goal(0), goal(1)]).toEqual([2, 1]);
   });
+  it('Der letzte Krieg bleibt ein Zweikampf: Verbündete des Gegenspielers lassen sich nicht hineinziehen, außer auf „Meister“', () => {
+    const { s, p, x } = start('TUR', 'mara'); x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 0); expect(atWar(s, p, x.foe)).toBe(true);
+    const pal = s.countries.find((c) => c.alive && c.id !== p && c.id !== x.foe && !atWar(s, c.id, x.foe))!.id;
+    s.stats[p].armyStrength = 2e5; expect([1e5, 2e5, 3e5].map((n) => { s.stats[x.foe].armyStrength = n; return sagaOdds(s); })).toEqual(['good', 'even', 'bad']);
+    s.alliances.push({ a: x.foe, b: pal, since: s.day } as GameState['alliances'][number]); s.truces = [];
+    expect(pleaBlock(s, x.foe, pal, p)).toBe('neutral'); s.settings.aiSkill = 2; const open = pleaBlock(s, x.foe, pal, p, { rel: -999, range: 1e9, odds: 0, cost: 0 }); expect(['', 'relation', 'busy']).toContain(open);
+  });
   it('Die Lüge des Doppelagenten hilft im letzten Kapitel, und Milde vor Gericht hebt später ab', () => {
     for (const [opt, way, check] of [[1, 1, 690], [2, 2, 1]] as const) {
       const { s, x } = start('POL', 'mara'); x.at = 'lie'; x.due = s.day; x.ch = 5; pick(s, opt); pick(s, way);
@@ -201,7 +209,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' ? SUSPECTS.map((m) => 'sg_pal_t_' + m) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];
