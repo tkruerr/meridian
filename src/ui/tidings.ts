@@ -1,22 +1,16 @@
 // Nachrichten, die mehr verdienen als eine Zeile (1000 breit, das Handy zeigt etwa 290 bis 710; oben liegt der Titel bis y 162, unten ab y 440 der Text):
 // Generalstreik, ausgebautes Vorkommen, eigener Stützpunkt im Ausland, Absage zum Bündnis, Ruhe nach dem Aufstand, erstes Geschenk an ein Land.
 
+import { dusk, type Flag, man, pole, poly, star } from './dusk';
 import type { Land } from './filmset';
-import { figure, type Look } from './folk';
+import { BULLETINS, type BulletinId } from './bulletins';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
-export type TidingId = 'strike' | 'mine' | 'base' | 'refuse' | 'calm' | 'gift';
+export type TidingId = 'strike' | 'mine' | 'base' | 'refuse' | 'calm' | 'gift' | BulletinId;
 /** own: eigenes Land; other: das andere darin; n: Rohstoff im Bergwerk oder welches Geschenk */
 export interface TidingShot { id: TidingId; own: Land; other?: Land; n?: number }
-const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
-const COAT = ['#b8503e', '#4e7a86', '#c49a4a', '#7a5a86', '#5a8a5e', '#a86a4a'], SKIN = ['#e4b48c', '#a8704c', '#d8a078'], HAIR = ['#4a3028', '#c8a060', '#2c2430', '#d8d4cc'];
-const man = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: COAT[i % 6], skin: SKIN[i % 3], hair: HAIR[(i * 3) % 4], i, mood: 'glad', ...o });
-const pole = (c: Ctx, flag: Flag, l: Land | undefined, x: number, y: number, h: number, w = 84): void => { line(c, '#3a2c34', 6, x, y, x, y - h); oval(c, '#e6b93f', x, y - h - 3, 6); if (l) flag(l, x + 4, y - h + 6, w, w * 0.64); };
-function dusk(c: Ctx, ground: string, low = 392): void { box(c, '#6a5c8c', -60, -60, 1120, 700, 0); glow(c, 'rgba(255,180,120,.8)', 500, 340, 430); poly(c, '#6a5a78', -60, 640, -60, 330, 130, 250, 300, 322, 470, 268, 650, 330, 830, 256, 1060, 326, 1060, 640); box(c, ground, -60, low, 1120, 260, 0); }
-const star = (c: Ctx, x: number, y: number, r: number, f: string): void => { for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 4; line(c, f, 3, x - r * Math.cos(a), y - r * Math.sin(a), x + r * Math.cos(a), y + r * Math.sin(a)); } };
-const SCENES: Record<TidingId, (c: Ctx, t: number, s: TidingShot, flag: Flag) => void> = {
+const SCENES: Record<Exclude<TidingId, BulletinId>, (c: Ctx, t: number, s: TidingShot, flag: Flag) => void> = {
   strike: (c, t) => { // Fabriktor zu, die Leute spielen Karten; der Schornstein raucht nicht
     dusk(c, '#6e6068'); box(c, '#5a4a58', 180, 236, 640, 160, 0); for (let i = 0; i < 5; i++) poly(c, '#4a3c4a', 180 + i * 128, 238, 180 + i * 128, 196, 308 + i * 128, 238); for (const x of [240, 730]) { box(c, '#7a5450', x, 128, 40, 112, 2); box(c, '#8e6a60', x - 4, 122, 48, 12, 2); } for (const x of [222, 306, 640, 724]) box(c, '#3a3042', x, 262, 58, 50, 2);
     box(c, '#33283a', 416, 254, 168, 142, 3); for (let i = 0; i < 8; i++) line(c, '#8a8494', 5, 426 + i * 21, 258, 426 + i * 21, 396); line(c, '#8a8494', 6, 418, 300, 582, 300); line(c, '#c89a48', 6, 470, 322, 530, 338); line(c, '#c89a48', 6, 530, 322, 470, 338); box(c, '#e6b93f', 484, 318, 32, 27, 4);
@@ -60,4 +54,5 @@ const SCENES: Record<TidingId, (c: Ctx, t: number, s: TidingShot, flag: Flag) =>
     else { box(c, '#2a2430', X - 62, Y - 104, 124, 96, 4); box(c, '#443c4c', X - 62, Y - 104, 124, 12, 3); box(c, '#2a2430', X - 68, Y - 62, 136, 16, 3); box(c, '#fffaf0', X - 62, Y - 60, 124, 9, 1); for (let i = 0; i < 12; i++) if (i % 7 !== 2 && i % 7 !== 6) box(c, '#1a1620', X - 55 + i * 10, Y - 60, 5, 5, 0); for (const d of [-1, 1]) box(c, '#c4523c', X - 5 + d * 0.1, Y - 104, 10, 42, 0); poly(c, '#c4523c', X - 24, Y - 118, X, Y - 104, X + 24, Y - 118, X + 24, Y - 96, X, Y - 104, X - 24, Y - 96); for (const d of [-50, 50]) oval(c, '#8a8890', X + d, Y - 4, 7); }
   },
 };
-export function drawTiding(c: Ctx, s: TidingShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; SCENES[s.id](c, t, s, flag); c.restore(); }
+const ALL = { ...SCENES, ...BULLETINS };
+export function drawTiding(c: Ctx, s: TidingShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; ALL[s.id](c, t, s, flag); c.restore(); }

@@ -1,6 +1,7 @@
 // Städte und Rohstoffe: Jede Stadt gehört, wem ihre Zelle gehört. Gebäude wirken nach Ausbaugrad des ganzen Landes
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
+import { grandStep, grandTaken } from './grand';
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
@@ -142,6 +143,7 @@ export function cityStep(s: GameState): void {
   if (!s.cities) return;
   for (let i = 0; i < s.cities.length; i++) {
     const x = s.cities[i];
+    if (x.grand) grandStep(s, i);
     if (!x.job || x.job.done > s.day) continue;
     const { b } = x.job;
     delete x.job;
@@ -162,6 +164,7 @@ export function onCityTaken(s: GameState, cell: number, from: number, by: number
   if (by === s.player) bump(s, 'cities');
   s.events.push({ type: 'cityTaken', city: i, from, by });
   roleTaken(s, i, from, by);
+  grandTaken(s, i, from, by);
   noteCapture(s, i, from, by);
 }
 export function damageCity(x: City): void {

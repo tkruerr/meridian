@@ -2,7 +2,7 @@
 // Wirkt auf fertige deutsche Texte, damit Übersetzungen weiter schlicht „von {{c}}“ schreiben können.
 
 const NAMES = {
-  f: ['Republik Zypern', 'Republik Moldau', 'Schweiz', 'Türkei', 'Ukraine', 'Mongolei', 'Slowakei', 'Elfenbeinküste', 'Westsahara', 'Vatikanstadt', 'DR Kongo', 'Dom. Republik'],
+  f: ['Republik China', 'Republik Zypern', 'Republik Moldau', 'Schweiz', 'Türkei', 'Ukraine', 'Mongolei', 'Slowakei', 'Elfenbeinküste', 'Westsahara', 'Vatikanstadt', 'DR Kongo', 'Dom. Republik'],
   m: ['Iran', 'Irak', 'Libanon', 'Südsudan', 'Sudan', 'Jemen', 'Kongo', 'Niger', 'Tschad', 'Kosovo', 'Oman', 'Senegal'],
   p: ['USA', 'Niederlande', 'Philippinen', 'Malediven', 'Seychellen', 'Komoren', 'Bahamas', 'Salomonen', 'Marshallinseln', 'VAE'],
 } as const;
@@ -29,7 +29,7 @@ const IRREGULAR: Record<string, string> = {
   ist: 'sind', war: 'waren', hat: 'haben', hatte: 'hatten', wollte: 'wollten', konnte: 'konnten', sollte: 'sollten', musste: 'mussten', wird: 'werden', wurde: 'wurden', würde: 'würden', kann: 'können', will: 'wollen', muss: 'müssen', darf: 'dürfen', soll: 'sollen', mag: 'mögen', möchte: 'möchten', weiß: 'wissen', braucht: 'brauchen',
   wirft: 'werfen', überträgt: 'übertragen', erhält: 'erhalten', hält: 'halten', behält: 'behalten', lädt: 'laden', lässt: 'lassen', verlässt: 'verlassen', überlässt: 'überlassen', entlässt: 'entlassen', fällt: 'fallen', schlägt: 'schlagen', trägt: 'tragen', gibt: 'geben', übergibt: 'übergeben', gilt: 'gelten', nimmt: 'nehmen', übernimmt: 'übernehmen', bekommt: 'bekommen', sieht: 'sehen', spricht: 'sprechen', bricht: 'brechen', tritt: 'treten', wirbt: 'werben', umwirbt: 'umwerben', greift: 'greifen', verliert: 'verlieren', garantiert: 'garantieren',
 };
-const REGULAR = new Set(('ahnt erwartet kassiert erzählt schaut baut beobachtet bittet beginnt beliefert bereitet betrachtet beugt bezahlt bietet bleibt blufft dankt deckt droht erbeutet erhebt erhöht erklärt erobert fordert führt geht gehört gliedert grenzt grollt gründet hasst holt kämpft kauft kehrt kennt kommt kontrolliert kündigt legt lehnt leidet lenkt lernt liefert liegt meldet öffnet plant protestiert rüstet sagt sammelt schickt schließt schürt senkt setzt sitzt sperrt spottet steckt steht steigt stellt stimmt sucht traut unterstützt verhandelt versammelt verstärkt verurteilt verweigert vollendet wartet weist zahlt zieht zweifelt').split(' '));
+const REGULAR = new Set(('ahnt erwartet kassiert erzählt schaut baut beobachtet bittet beginnt beliefert bereitet betrachtet beugt bezahlt bietet bleibt blufft dankt deckt droht erbeutet erhebt erhöht erklärt erobert fordert führt geht gehört gliedert grenzt grollt gründet hasst holt kämpft kauft kehrt kennt kommt kontrolliert kündigt legt lehnt leidet lenkt lernt liefert liegt meldet öffnet plant protestiert rüstet sagt sammelt schickt schließt schürt senkt setzt sitzt sperrt spottet steckt steht steigt stellt stimmt sucht traut unterstützt verhandelt versammelt verstärkt verurteilt verweigert vollendet wartet weist wischt zahlt zieht zweifelt').split(' '));
 /** Mehrzahl eines Verbs in der dritten Person, leer bei unbekannten Wörtern. */
 export function pluralVerb(v: string): string {
   if (IRREGULAR[v]) return IRREGULAR[v];
@@ -54,12 +54,15 @@ function many(all: string, start: string, tags: string, n: string, close: string
 // Zwei Länder tun etwas: „Algerien und Schweiz schließen“ → „Algerien und die Schweiz schließen“, „zwischen Polen und Iran“ → „zwischen Polen und dem Iran“
 const PAIR = '(?:schließen|führen|haben|sind|kämpfen|wollen|sitzen|teilen|bitten|legen|kichern|winken|bewerfen|vereinigen)(?!\\p{L})';
 const AND = new RegExp(`( und )${TAGS}(${NAME})(?=(?:<[^>]+>)* ${PAIR})`, 'gu');
+/** „Du und Türkei seid jetzt Verbündete“ → „Du und die Türkei seid jetzt Verbündete“ */
+const YOU = new RegExp(`((?<!\\p{L})(?:Du|du|Ihr|ihr|Wir|wir) und )${TAGS}(${NAME})${END}`, 'gu');
 const LEAD = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* und [^.!?:]*? ${PAIR})`, 'gu');
 const AMID = new RegExp(`((?:^|[^\\p{L}])zwischen [^.!?:]*? und )${TAGS}(${NAME})${END}`, 'giu');
 const NOM = { f: 'die', m: 'der', p: 'die' };
 
 export function withArticles(text: string): string {
   return text
+    .replace(YOU, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(AND, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(LEAD, (_, start: string, tags: string, n: string) => `${start}${tags}${NOM[ARTICLE_NAMES.get(n)!] === 'der' ? 'Der' : 'Die'} ${n}`)
     .replace(AMID, (all, pre: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n); return g ? `${pre}${DAT[g]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}` : all; })

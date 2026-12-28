@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-letztes-kapitel",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das letzte Kapitel gabelt sich",
+      "en": "Campaign: the final chapter branches out"
+    },
+    "text": {
+      "de": "Auf den friedlichen Wegen zum Ende der Kampagne wartet jetzt je eine neue Szene mit zwei Abzweigungen. Überzeugst du die Zweifler, oder bittest du ausgerechnet deinen Gegner herein? Zeigst du dem Zirkel, was du kannst, oder was du hast? Und wer druckt die Akten, wenn die Druckerei brennt? Dazu kommt ein zehntes Ende. Fremde Länder brechen die Geschichte nun bis zum Schluss nicht mehr mit einem Krieg ab, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
+      "en": "Each peaceful route to the end of the campaign now has a new scene with two ways forward. Do you convince the doubters, or invite your opponent of all people inside? Do you show the Circle what you can do, or what you have? And who will print the files when the printing house is on fire? There is also a tenth ending. Other countries no longer interrupt the story with a war right up to the end, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
     "id": "2026-12-28-zwoelf-masken",
     "date": "2026-12-28",
     "image": "safe",
@@ -156,6 +169,58 @@
     }
   },
   {
+    "id": "2026-12-28-nachrichten-zwei",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Ein Regenschirm für ein ganzes Land",
+      "en": "An umbrella for a whole country"
+    },
+    "text": {
+      "de": "Noch mehr Nachrichten haben jetzt ein Bild: Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage. Im leeren Tresor wohnen zwei Motten, und aus der alten Eisenkugel wird eine Kegelkugel.",
+      "en": "Even more news now comes with a picture: guarantees, completed tasks, loans and the end of a peace term. Two moths live in the empty safe, and the old iron ball becomes a bowling ball."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfel-ausgang",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Nach dem Gipfel gibt es Eis",
+      "en": "Ice cream after the summit"
+    },
+    "text": {
+      "de": "Ein Gipfeltreffen endet jetzt mit einem eigenen Bild: Eis im Park, ein Vogelnest in der Kanone, ein riesiges Sparschwein oder ein Tandem mit zwei Flaggen. Geht es schief, nimmt der Gast auch mal die Torte wieder mit.",
+      "en": "Every summit now ends with its own picture: ice cream in the park, a bird's nest in the cannon, a giant piggy bank or a tandem with two flags. If it goes wrong, the guest may well take the cake back home."
+    }
+  },
+  {
+    "id": "2026-12-28-silvester",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zwölf Trauben um Mitternacht",
+      "en": "Twelve grapes at midnight"
+    },
+    "text": {
+      "de": "Silvester sieht jetzt jedes Jahr anders aus: Feuerwerk, zwölf Trauben, ein Sprung vom Stuhl, Eisbaden mit Pinguinen oder eine Turmuhr, die um fünf vor zwölf klemmt.",
+      "en": "New Year's Eve now looks different every year: fireworks, twelve grapes, a jump off a chair, an icy swim with penguins or a tower clock stuck at five to twelve."
+    }
+  },
+  {
+    "id": "2026-12-28-reden-nachwirkung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was von deiner Rede bleibt",
+      "en": "What remains of your speech"
+    },
+    "text": {
+      "de": "Nach jeder Rede siehst du jetzt, was sie bewirkt hat: Mal steht dein Satz an der Schultafel, mal wickelt der Fischhändler Heringe darin ein. Zehn neue Bilder wechseln sich ab.",
+      "en": "After every speech you now see what it did: sometimes your line ends up on the school blackboard, sometimes the fishmonger wraps herring in it. Ten new pictures take turns."
+    }
+  },
+  {
     "id": "2026-12-28-lage-hilft",
     "date": "2026-12-28",
     "image": "shield",
@@ -270,6 +335,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-prachtbauten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Prachtbauten: deine Stadt bekommt eine Oper",
+      "en": "Grand buildings: your city gets an opera"
+    },
+    "text": {
+      "de": "Wer viel in eine Stadt steckt, darf dort einen Prachtbau errichten: Opernhaus, Börse, Sternwarte, Messepalast oder Heldentor. Jeder hilft dem ganzen Land. Aber Vorsicht, auch die Nachbarn bauen, und wer eine Stadt erobert, bekommt das Haus gleich dazu.",
+      "en": "Put a lot into one city and you may put up a grand building there: opera house, stock exchange, observatory, trade palace or heroes' gate. Each one helps the whole country. But careful, your neighbours build too, and whoever captures a city gets the building with it."
+    }
+  },
+  {
+    "id": "2026-12-28-forschungsbund",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Forschungsbund: zu zweit geht es schneller",
+      "en": "Research alliance: faster together"
+    },
+    "text": {
+      "de": "Gründe mit einem guten Freund einen Forschungsbund. Was dein Partner schon kann, lernst du viel schneller, und er lernt genauso von dir. Also wähl gut: Das klügste Land hilft dir am meisten, aber vielleicht steht es eines Tages auf der anderen Seite.",
+      "en": "Found a research alliance with a good friend. Whatever your partner already knows, you learn much faster, and they learn from you in the same way. So choose well: the smartest country helps you most, but one day it may stand on the other side."
     }
   },
   {
@@ -3193,8 +3284,8 @@
       "en": "A new game never erases the old one"
     },
     "text": {
-      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
-      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien. Ist der neueste Stand einmal beschädigt, geht es mit dem nächstälteren weiter.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept. If the latest state is ever damaged, you continue from the one before it."
     }
   },
   {
