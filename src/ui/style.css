@@ -1012,7 +1012,7 @@ body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
 body[data-coach] .bulletin{display:none}
 /* Die Stelle, um die es im Schritt geht, leuchtet */
 @keyframes beckon{50%{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px 3px rgba(230,185,63,.55)}}
-[data-coach=play] .speed [data-v="1"],[data-coach=pause] .speed [data-v="0"],[data-coach=research] .dock [data-v="0"][aria-pressed=false],[data-coach=city] .dock [data-v="1"][aria-pressed=false],[data-coach=end] .top .ask{animation:beckon 1.5s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--gold)}
+[data-coach=play] .speed [data-v="1"],[data-coach=pause] .speed [data-v="0"],[data-coach=research] .dock [data-v="0"][aria-pressed=false],[data-coach=city] .dock [data-v="1"][aria-pressed=false],[data-coach=research] .win .advice button,[data-coach=city] .win .raise.builds button:first-child,[data-coach=end] .top .ask{animation:beckon 1.5s ease-in-out infinite;box-shadow:inset 0 0 0 2px var(--gold)}
 @media (min-width:641px){.right:has(>.coach) .side{min-height:60px}}
 /* Der Berater bleibt neben dem offenen Fenster zu sehen */
 @media (min-width:641px) and (max-width:1000px){body[data-coach] .win,body[data-coach] .win[data-w]{width:calc(100% - var(--dock) - var(--side) - 38px)}}
@@ -1089,7 +1089,6 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Handy: Liegt eine Entscheidung offen, bleibt die Eilmeldung eine schmale Zeile, statt deren Überschrift zu verdecken. */
 @media (max-width:640px){body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin{height:58px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin .medal{zoom:.65}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>button{top:10px}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin p{display:none}body:has(:is(.offer:not(.fold):not(.aim),.pile)) .bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}
   .pile:not(:has(>button)){display:flex;align-items:center;justify-content:space-between;gap:14px}.pile:not(:has(>button))>p{flex:1 1 0}.pile:not(:has(>button))>div{flex:none;margin-left:auto}}
-@media (max-height:500px) and (min-width:641px){.right:has(>.side) .pile:not(.offer+.pile):not(.all):has(>button)>div{display:none}.right:has(>.side) .pile:not(.all):has(>button){padding:4px 8px 6px}.right:has(>.side) .pile:not(.all)>button{margin-top:2px}}
 @media (max-width:389px){.offer+.pile:not(:has(>button)):has(>p)>div:has(>b){flex:none}.pile:not(:has(>button)):has(>p)>div:has(>b) .ask{font-size:0;gap:0;margin:0 8px;padding:6px}.pile:not(:has(>button)):has(>p)>div>b{white-space:nowrap;flex:none}.pile:not(:has(>button)):has(>p)>div>button{flex:none;min-width:0}.pile:not(:has(>button)):has(>p)>div>.grow{display:none}}
 /* Weltordnung im Auftragsfenster: im breiten Fenster höher, sonst fehlen Köpfe und Hafen. */
 @media (min-width:641px){.win .now.order .topic{height:190px}}
@@ -1152,7 +1151,8 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .sound .row.films{flex-wrap:nowrap}.sound .row.films>button{flex:1 1 auto;padding-left:8px;padding-right:8px;line-height:1.2;white-space:normal}
 
 /* Handy: Wer Armeen führt, braucht die Befehlsknöpfe sofort. Die Warteliste zeigt nur ihre Zeile, das Truppenbild wird flacher */
-@media (max-width:640px){.right:has(>.side) .pile:not(.offer+.pile):not(.all):has(>button)>div{display:none}.right:has(>.side) .pile:not(.all):has(>button){padding:4px 8px 6px}.right:has(>.side) .pile:not(.all)>button{margin-top:2px}.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
+.pile.slim>div{display:none}.pile.slim{padding:4px 8px 6px}.pile.slim>button{margin-top:2px}
+@media (max-width:640px){.side .troops{margin:4px 0 6px}.side .troops .art{height:42px}}
 
 /* Handy im Querformat: Meldung als eine Zeile, die Warteliste ohne Überschrift, damit die Karte zu sehen bleibt */
 @media (max-height:500px) and (min-width:641px){.bulletin{height:54px}.bulletin .medal{zoom:.65}.bulletin>button{top:8px}.bulletin>.more:not([hidden]){right:48px;padding:4px 8px}.bulletin>div{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding:0 56px 0 12px;background:linear-gradient(90deg,rgba(6,13,25,.94),rgba(6,13,25,.6))}.bulletin:has(>.more:not([hidden]))>div{padding-right:138px}.bulletin p{display:none}.bulletin h2{font-size:18px;line-height:1.15;max-width:none}.bulletin .flags{flex:none}.pile:not(.offer+.pile):not(:has(.pmore)):has(>button)>div{display:none}.pile:not(.offer+.pile):has(>button){padding:4px 8px 6px}.pile:not(.offer+.pile)>button{margin-top:2px}}

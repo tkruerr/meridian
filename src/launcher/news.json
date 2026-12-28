@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-dackelbruecke",
+    "id": "2026-12-28-schnell-geschafft",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "dawn",
     "title": {
-      "de": "Dackelbrücke, Weltraumtaxi und ein Drache aus Laternen",
-      "en": "A sausage dog bridge, a space taxi and a dragon made of lanterns"
+      "de": "Kampagne: Auch wer schnell ist, verpasst nichts",
+      "en": "Campaign: being quick no longer costs you scenes"
     },
     "text": {
-      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Verschieden lange Dackel legen sich als Brücke über den Fluss, ein Taxi ohne Bremse sammelt Raumfahrer zwischen Asteroiden ein, und beim Laternenfest wird ein Drache zusammengesetzt. Im Tierheim suchen Kinder ihre Haustiere, und in der Eisdiele geht es um vier Kugeln in einer Reihe.",
-      "en": "Five more mini-games have a second setting. Sausage dogs of different lengths lie down as a bridge across the river, a taxi without brakes picks up astronauts among asteroids, and a dragon is put together at the lantern festival. At the animal shelter children look for their pets, and at the ice cream parlour it is all about four scoops in a row."
+      "de": "Papagei, Ziege und Katze kamen bisher nur, wenn eine Aufgabe länger als zwei Monate dauerte. Schaffst du sie schneller, schauen sie jetzt gleich danach vorbei.",
+      "en": "The parrot, the goat and the cat used to appear only if a task took more than two months. If you are faster than that, they now drop by right afterwards."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Wenn sich der Weg der Geschichte teilt, steht jetzt bei jeder Antwort, was danach von dir verlangt wird, zum Beispiel spionieren, Geld sparen oder Freunde gewinnen. So wählst du den Weg, der zu deinem Land passt.",
       "en": "When the story splits, each answer now tells you what will be asked of you next, such as spying, saving money or winning friends. That way you can pick the path that suits your country."
+    }
+  },
+  {
+    "id": "2026-12-28-dackelbruecke",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Dackelbrücke, Weltraumtaxi und ein Drache aus Laternen",
+      "en": "A sausage dog bridge, a space taxi and a dragon made of lanterns"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Verschieden lange Dackel legen sich als Brücke über den Fluss, ein Taxi ohne Bremse sammelt Raumfahrer zwischen Asteroiden ein, und beim Laternenfest wird ein Drache zusammengesetzt. Im Tierheim suchen Kinder ihre Haustiere, und in der Eisdiele geht es um vier Kugeln in einer Reihe.",
+      "en": "Five more mini-games have a second setting. Sausage dogs of different lengths lie down as a bridge across the river, a taxi without brakes picks up astronauts among asteroids, and a dragon is put together at the lantern festival. At the animal shelter children look for their pets, and at the ice cream parlour it is all about four scoops in a row."
     }
   },
   {
@@ -1447,6 +1460,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-vormachen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Die Berater machen es dir vor",
+      "en": "Your advisers show you how"
+    },
+    "text": {
+      "de": "In der Einführung führt „Zeig es mir“ jetzt bei fast jedem Schritt an die richtige Stelle, auch in die Fenster. Kommst du auf der Karte nicht weiter, machen die Berater den Handgriff für dich.",
+      "en": "In the introduction, “Show me” now takes you to the right place in almost every step, even inside windows. If you are stuck on the map, your advisers do it for you."
     }
   },
   {
