@@ -9,7 +9,8 @@ import { napBlock, napOpen } from './nap';
 import { doorBlock, nextCost, nextOpen } from './nextdoor';
 import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
-import { DEFAULT_PARAMS } from './ai-params';
+import { DEFAULT_PARAMS, MASTER } from './ai-params';
+import { deputyOps } from './ai-front';
 import { applyCommand, canRally, rallyCost, type Command } from './actions';
 import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
 import { spoilsCut } from './spoils';
@@ -286,7 +287,11 @@ const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair:
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
-  if (s.cities && s.day % DEPUTY_EVERY === 0) for (const area of d.on) work(s, area);
+  if (s.cities && s.day % DEPUTY_EVERY === 0) {
+    for (const area of d.on) work(s, area);
+    const foes = d.on.includes('army') ? enemiesOf(s, p) : [];
+    if (foes.length) deputyOps(s, p, foes, MASTER);
+  }
   const done: GameEvent['type'][] = [];
   for (const area of d.on) for (const [topic, picks, what, c] of asked(s, area)) {
     const hit = picks.find(([, cmd]) => cmd && applyCommand(s, p, cmd));
