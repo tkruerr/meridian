@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kapitel-leichter",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Kapitel mit leichteren Gegnern wiederholen",
+      "en": "Campaign: retry a chapter with easier opponents"
+    },
+    "text": {
+      "de": "Hast du die Kampagne verloren oder ist dein Land untergegangen, kannst du das letzte Kapitel jetzt auch mit leichteren Gegnern wiederholen. Deine Geschichte bis dahin bleibt, wie sie war.",
+      "en": "If you lose the campaign or your country falls, you can now also retry the last chapter with easier opponents. Your story up to that point stays as it was."
+    }
+  },
+  {
     "id": "2026-12-28-waschbaer-und-stuehle",
     "date": "2026-12-28",
     "image": "vote",
