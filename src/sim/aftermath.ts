@@ -45,6 +45,7 @@ export const DOZE_DAYS = 540;
 export function dozeStep(s: GameState): void {
   if (!s.cities || s.player < 0 || s.day % 30 !== 7 || !s.countries[s.player]?.alive) return;
   for (const w of s.wars.filter((x) => (x.a === s.player || x.b === s.player) && s.day - (x.hot ?? x.start) > DOZE_DAYS)) {
+    if (!s.wars.includes(w)) continue; // endete eben mit dem Krieg des Lehnsherrn
     makePeace(s, w.a, w.b);
     s.events.push({ type: 'doze', foe: w.a === s.player ? w.b : w.a });
   }

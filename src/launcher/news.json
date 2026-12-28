@@ -832,6 +832,16 @@
     }
   },
   {
+    "id": "2026-12-28-vasallen-folgen-dem-frieden",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Ein Frieden für alle Vasallen", "en": "One peace for all vassals" },
+    "text": {
+      "de": "Schließt ein Land Frieden, gilt das jetzt auch für seine Vasallen. Bisher kämpften sie oft allein weiter, manchmal monatelang und auch gegen dich. Einigst du dich mit dem Lehnsherrn, ist der ganze Krieg vorbei, und du bekommst dafür nur eine Meldung.",
+      "en": "When a country makes peace, its vassals now stop fighting too. They often used to carry on alone, sometimes for months and even against you. Settle with their overlord and the whole war is over, with just one message."
+    }
+  },
+  {
     "id": "2026-12-28-grenzen",
     "date": "2026-12-28",
     "image": "land",

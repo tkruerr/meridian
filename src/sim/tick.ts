@@ -16,7 +16,7 @@ import { aiParts, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
-import { teleportHome } from './actions';
+import { followStep, teleportHome } from './actions';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
@@ -326,7 +326,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
-  dozeStep(s); afterStep(s); yield;
+  dozeStep(s); followStep(s); afterStep(s); yield;
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s); yield;
   spyStep(s); yield;
   councilStep(s); yield;
