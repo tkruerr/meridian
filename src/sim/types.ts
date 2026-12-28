@@ -89,7 +89,7 @@ export interface Country {
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
   techs?: string[]; // erforschte Technologien
   labs?: string[]; // Durchbrüche danach (lab.ts)
-  research?: { id: string; left: number; total: number };
+  research?: { id: string; left: number; total: number; prize?: true };
   resQueue?: string[]; // vom Spieler vorgemerkte Technologien
   prints?: string[]; // gekaufte Baupläne noch nicht erforschter Technologien (blueprint.ts)
   insights?: string[]; // Technologien mit Geistesblitz (insight.ts)
