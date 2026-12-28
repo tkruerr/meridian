@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-spuren-mit-grund",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Spuren mit Begründung",
+      "en": "Campaign: leads with reasons"
+    },
+    "text": {
+      "de": "Wer hat noch mal warum ein Alibi? Unter Aufträge, Kampagne steht jetzt bei jeder entlasteten Person, welche Spur dafür spricht. Wer nachts am Hafen gesehen wurde, ist dort und bei der Verhaftung als dringend verdächtig markiert.",
+      "en": "Who had an alibi again, and why? Under Missions, Campaign, everyone who is cleared now shows the lead behind it. Anyone seen at the harbour by night is marked as the prime suspect there and when you make an arrest."
+    }
+  },
+  {
     "id": "2026-12-28-froschchor",
     "date": "2026-12-28",
     "image": "city",

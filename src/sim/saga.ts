@@ -292,7 +292,7 @@ export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'a
 function clue(s: GameState, x: Saga, who?: Suspect): void {
   const id = who ?? SUSPECTS.find((c) => c !== x.mole && !x.clear.includes(c));
   if (!id || id === x.mole || x.clear.includes(id)) return;
-  x.clear.push(id);
+  x.clear.push(id); (x.why ??= {})[id] = x.at;
   s.events.push({ type: 'saga', how: 'clue', id });
 }
 function endTruce(s: GameState, a: number, b: number): void {
