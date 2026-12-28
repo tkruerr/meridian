@@ -102,7 +102,11 @@ Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie
 
 **Geistesblitze** verbinden die Forschung mit dem Spiel: Unter jeder Technologie steht eine Bedingung, etwa zwei Fabrikstufen für die Industrie oder drei Armeen auf feindlichem Land für die Logistik. Wer sie erfüllt, spart 35 % der Forschung, auch im Voraus. Das gilt für alle Länder gleich.
 
+**Forschungsbund** (`src/sim/scholar.ts`): Mit einem Land, das dich mag (ab +30), gründest du im Forschungsfenster für 20 Tage Einkommen einen Bund. Was der Partner schon kann, erforschst du 40 % schneller, woran er gerade selbst arbeitet, 25 %, alles andere 10 %, und er lernt genauso von dir. Es gibt nur einen Bund zugleich. Er zerbricht bei Krieg oder wenn die Beziehung unter +10 fällt; austreten kostet 15 Punkte Beziehung, und der nächste ist erst nach 180 Tagen möglich.
+
 793 Städte liegen auf der Karte. Jede lässt sich mit Fabrik, Kaserne, Festung, Universität, Hafen (nur in Meeresnähe) und Flugplatz in je drei Stufen ausbauen, anfangs höchstens drei Baustellen gleichzeitig. Schnellbahnen und Automatisierung bringen je eine mehr, dazu je 15 Städte eine (höchstens drei). Festungsstädte fallen erst nach 12 Belagerungstagen je Stufe. Wird eine Stadt erobert, verliert jedes Gebäude eine Stufe.
+
+**Prachtbauten** (`src/sim/grand.ts`): In einer Stadt mit mindestens 8 Ausbaustufen lässt sich für 45 Tage Einkommen in 240 Tagen ein großes Haus errichten: Opernhaus (+5 Stabilität), Börse (+5 % Einkommen), Sternwarte (+12 % Forschung), Messepalast (+30 % Handelsgewinn) oder Heldentor (+3 % Kampfkraft und Verteidigung). Jede Art zählt je Land einmal. Ein Bau ist immer möglich, je 10 Städte einer mehr, höchstens drei; eroberte kommen dazu. Fällt die Stadt, gehört der Bau dem Eroberer, eine Baustelle ist verloren. Bots bauen nach denselben Regeln.
 
 Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabilität und Nachschub), Öl (Panzer, Schiffe, Flugzeuge), Eisen (schweres Gerät) und Seltene Erden (Forschung). Fehlt etwas, kaufst du es von einem Land mit Überschuss. Die Preise bildet der Weltmarkt (`src/sim/market.ts`): Was überall fehlt, wird teuer, was reichlich da ist, billig, und Seltene Erden werden kostbarer, je digitaler die Welt wird. Ein Vertrag hält seinen Preis ein Jahr und wird dann zum Tagespreis verlängert; vorzeitig aussteigen kostet 4 Punkte Beziehung. Im Vorratslager (`src/sim/store.ts`, drei Stufen) sammelt sich dein Überschuss an Nahrung, Öl und Eisen und deckt später einen Mangel; bei niedrigen Preisen kannst du es auffüllen, bei hohen verkaufen (70 % des Tagespreises, je Rohstoff höchstens alle 180 Tage). Handelsabkommen bringen beiden Seiten Gold und brauchen eine Beziehung ab +5.
 
@@ -386,13 +390,19 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
 
-**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
 
 **Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
 
 **Orte des Friedens:** Die Unterschrift nach einem Krieg wechselt zwischen neun Bildern (`src/ui/signing.ts`), damit sich die häufigste Szene nicht wiederholt.
 
 **Stadtgeschichten:** Eine verlorene Großstadt erzählt eine von vier kleinen Geschichten (`src/ui/citytale.ts`). Kommt dieselbe Stadt zurück, geht ihre Geschichte gut aus.
+
+**Nachwirkung der Reden:** Jede Rede endet mit einem von mehreren Bildern je Ausgang (`src/ui/ovation.ts`).
+
+**Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
+
+**Ausgang eines Gipfels:** Vier Bilder für den Erfolg (eines je Bitte), drei für das Scheitern, zwei für den höflichen Abschied (`src/ui/farewells.ts`).
 
 **Der Zoo zieht um:** Ein friedliches Abenteuer (`src/sim/raft.ts`), frühestens ab Tag 55. Räuber, Pflanzenfresser und Futter müssen über den Fluss, ins Boot passt nur einer. Unbeaufsichtigt wird genascht, dann geht es zurück vor die Fahrt. Der kürzeste Weg braucht sieben Fahrten. Ohne Missgeschick und ohne große Umwege gibt es 3 Stabilität, sonst 2 oder 1. Nach drei Missgeschicken oder 15 Fahrten hilft ein großer Kahn. Es gibt zwei Besetzungen.
 

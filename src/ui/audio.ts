@@ -164,7 +164,7 @@ class AudioEngine {
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
   /** Spielt gerade die eigene Musik einer Szene? */
-  private own(): boolean { return this.mood === 'play' || this.mood === 'tense'; }
+  private own(): boolean { return this.mood === 'play' || this.mood === 'tense' || this.mood === 'grand'; }
   private tune(m: Mood): void {
     if (m === this.mood) return;
     this.mood = m;
