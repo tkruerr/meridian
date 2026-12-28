@@ -41,9 +41,9 @@ describe('Spielhilfe', () => {
       ['research', `${pct(INSIGHT_SHARE)} der Forschung`], ['research', `${pct(PRINT_SHARE)} der Forschung`], ['research', `ab +${SCHOLAR_REL}`], ['cities', `Ab ${GRAND_LEVELS} Ausbaustufen`],
       ['fleet', `${pct(BLOCKADE_PER_FLEET)} Einkommen`], ['fleet', `höchstens ${pct(BLOCKADE_MAX)}`], ['exile', `bis zu ${year(EXILE_DAYS)} Jahre`], ['path', `Epoche dauert ${year(ERA_DAYS)} Jahre`],
       ['golden', `${word[GOLDEN_HOLD / 30]} Monate lang mindestens ${GOLDEN_AT} `], ['golden', `kostet ${GOLDEN_COST} Stabilität`], ['golden', `unter ${GOLDEN_BREAK}`], ['missions', `Alle ${year(WG_EVERY)} Jahre`],
-      ['modes', `mit ${word[SAGA_CHAPTERS]} Kapiteln und vierzehn Enden`], ['saga', `${word[SAGA_CHAPTERS]} Kapiteln`], ['saga', 'vierzehn Enden'],
+      ['modes', `mit ${word[SAGA_CHAPTERS]} Kapiteln und fünfzehn Enden`], ['saga', `${word[SAGA_CHAPTERS]} Kapiteln`], ['saga', 'fünfzehn Enden'],
     ];
-    expect(SAGA_ENDS.length, 'Kampagne: vierzehn Enden').toBe(14);
+    expect(SAGA_ENDS.length, 'Kampagne: fünfzehn Enden').toBe(15);
     expect(GOLDEN_DAYS / 360, 'Goldenes Zeitalter: anderthalb Jahre').toBe(1.5);
     expect([Object.keys(STRAITS).length, WONDERS.length], 'acht Meerengen, acht Weltwunder').toEqual([8, 8]);
     const all = (id: string) => { const x = HELP[helpIndex(id)]; return x ? [x.de[1], ...x.de[2]].join(' ') : `kein Thema ${id}`; };

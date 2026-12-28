@@ -65,7 +65,7 @@ const PIC: Record<string, string> = { judge: 'judge_mara', pal: 'pal_mara', eve:
 const RIDDLES: ReadonlySet<string> = new Set(SAGA_RIDDLES);
 /** Aufgeschlagene Szene: die eigenen Antworten mit Bild und Folge. Was noch keiner probiert hat, bleibt ein Fragezeichen. */
 function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land, esc: (x: string) => string): string {
-  const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan', row: '1, 2, 3', d0: '?', d1: '?', d2: '?', w0: '?', w1: '?', w2: '?' };
+  const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan', row: '1, 2, 3', d0: '?', d1: '?', d2: '?', w0: '?', w1: '?', w2: '?', h0: '?', h1: '?', h2: '?' };
   return `<li class="page"><ul>${q.opt.map((_, i) => { const k = `${q.id}_${i}`, after = RIDDLES.has(q.id) && i < 3 ? '' : t('sg_re_' + k); return got.has(k)
     ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${!after || after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
     : `<li class="off"><i>?</i><span><b>${esc(t('sg_al_untried'))}</b></span></li>`; }).join('')}</ul></li>`;
