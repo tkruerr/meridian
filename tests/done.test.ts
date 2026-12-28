@@ -10,6 +10,10 @@ it('nennt das Ergebnis des Befehls', () => {
   expect(doneText(s, [{ t: 'recruit' }], 3)).toBe('3 Armeen aufgestellt.');
   expect(doneText(s, [{ t: 'recruit' }], 1)).toBe('1 Armee aufgestellt.');
   expect(doneText(s, [{ t: 'deal', target: 1, r: 0, sell: false }], 1)).toBe('Einkauf läuft: 1 Einheit am Tag.');
+  expect(doneText(s, [{ t: 'deal', target: 1, r: 0, sell: true }], 1)).toBe('Verkauf läuft: 1 Einheit am Tag.');
+  expect(doneText(s, [{ t: 'pact', target: 1 }], 1, () => 'Polen')).toBe('Abkommen mit Polen unterschrieben.');
+  expect(doneText(s, [{ t: 'road', act: 'build' }], 1)).toBe('Der Abschnitt wird gebaut.');
+  expect(doneText(s, [{ t: 'city', city: 1, b: 'port' }], 1)).toBe('Die Bauarbeiten beginnen.');
   expect(doneText(s, [{ t: 'move', ids: [4], cell: 9 }], 1)).toBe('1 Armee marschiert los.');
   expect(doneText(s, [{ t: 'research', id: 'industry' }], 1)).toContain('arbeiten jetzt an');
   expect(doneText(s, [{ t: 'research', id: 'health' }], 1)).toContain('nach der laufenden Forschung');

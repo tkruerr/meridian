@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { incomeDrop, quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { pactEarn, incomeDrop, quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -4319,7 +4319,7 @@ function situationNow(): string {
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
     saving = !!grow?.days;
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
-    if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
+    if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', fix: grow.cmds, look: s.cities[site].cell, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
     const shift = nightCounsel(s);
     if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
@@ -4359,7 +4359,7 @@ function situationNow(): string {
     if (mate >= 0) items.push({ cls: 'good', text: t(scholarTop(s, p, mate) ? 'sit_scholar_top' : 'sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
     const sale = seldom('print', () => (s.day < (s.printNext ?? 0) ? null : printBuyers(s, 1)[0] ?? null));
     if (sale && sale.gold >= 8 * s.stats[p].income) items.push({ cls: 'good', text: t('sit_print', { c: name(sale.to), g: fmt(sale.gold), x: t('tech_' + sale.id) }), c: sale.to, w: 'research', pg: 'swap', k: 'print' });
-    if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
+    if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact), g: fmt(pactEarn(s, p, pact)) }), c: pact, fix: [{ t: 'pact', target: pact }], k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
   items.push(...meteorSituation(winCtx()), ...stormSituation(winCtx()), ...bazaarSituation(winCtx()), ...pirateSituation(winCtx()), ...grumSituation(winCtx()), ...gearsSituation(winCtx()));

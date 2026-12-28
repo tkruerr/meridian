@@ -1,6 +1,6 @@
 // Große Handelsroute: Abschnitt im Handelsfenster, Karte für die Forderung eines Landes und Zeile in der Lage.
 
-import { detour, giftPay, nextBlock, planBlock, roadAsk, roadCounsel, roadGold, roadOpen, roadPath, roadPay, roadShare, roadWilling, sectionState, relation, ROUTE_CLOSED, ROUTE_DAYS, ROUTE_GOAL, ROUTE_MAX, ROUTE_MIN, ROUTE_REFUSE, ROUTE_SHARE, ROUTE_YIELD, type RoadMove } from '../sim';
+import { detour, giftPay, nextBlock, planBlock, roadAsk, roadCounsel, roadGold, roadOpen, roadPath, roadPay, roadShare, roadWilling, sectionState, relation, ROUTE_CLOSED, ROUTE_DAYS, ROUTE_GOAL, ROUTE_MAX, ROUTE_MIN, ROUTE_REFUSE, ROUTE_SHARE, ROUTE_YIELD, type Command, type RoadMove } from '../sim';
 import { topicHtml } from './art';
 import { DEAL_FILM } from './dealart';
 import { lang, t } from './i18n';
@@ -56,10 +56,11 @@ export function roadCard(c: WinCtx): string {
   const { s, esc } = c, x = roadAsk(s);
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('road', 'road:ask', x)}<b>${esc(t('rd_ask'))}</b><p>${esc(t('rd_ask_t', { c: c.name(x), date: c.fdate(s.road!.ask!.until) }))}</p><button class="link" data-a="pick" data-v="${x}">${flag(c, x)}${esc(c.name(x))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.road}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_road'))}</small></span></button></div>${askRow(c)}</div>`;
 }
-export function roadSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'firms' }[] {
+export function roadSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'firms'; fix?: Command[]; k?: string }[] {
   const { s } = c, r = s.road;
   if (!r) return [];
   const n = roadOpen(s), to = c.name(r.path[r.path.length - 1]);
   if (n < r.built) return [{ cls: 'bad', text: t('sit_rd_cut', { c: c.name(r.path[n]) }), w: 'trade', pg: 'firms' }];
-  return nextBlock(s) === '' ? [{ cls: '', text: t('sit_rd_go', { c: to, n: r.path.length - r.built }), w: 'trade', pg: 'firms' }] : [];
+  const left = r.path.length - r.built;
+  return nextBlock(s) === '' ? [{ cls: 'good', text: t(left === 1 ? 'sit_rd_go1' : 'sit_rd_go', { c: to, n: left, v: c.fmt(roadPay(s)) }), w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'build' }], k: 'road' }] : [];
 }
