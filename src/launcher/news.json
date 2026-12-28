@@ -1066,6 +1066,16 @@
     }
   },
   {
+    "id": "2026-12-28-aussenminister-haelt-durch",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Der Außenminister hält durch", "en": "The foreign minister holds firm" },
+    "text": {
+      "de": "Stand ein Feind vor der Hauptstadt, zahlte der Außenminister bisher schnell Gold für einen Frieden und ließ ihm das besetzte Land, auch wenn dein Heer viel stärker war. Jetzt gibt er dem Heer in den ersten Monaten Zeit, das Land zurückzuholen. Gegen einen stärkeren Gegner sucht er weiter sofort einen Ausweg.",
+      "en": "When an enemy stood at your capital, the foreign minister used to pay gold for a quick peace and leave them the occupied land, even if your army was much stronger. Now your troops get the first months to win the land back. Against a stronger enemy, a way out is still sought at once."
+    }
+  },
+  {
     "id": "2026-12-28-heer-kommt-heim",
     "date": "2026-12-28",
     "image": "beach",
