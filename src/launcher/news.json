@@ -1550,7 +1550,10 @@
     "id": "2026-12-28-kriegsziel-vom-minister",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Dein Verteidigungsminister setzt das Kriegsziel", "en": "Your defence minister sets the war aim" },
+    "title": {
+      "de": "Dein Verteidigungsminister setzt das Kriegsziel",
+      "en": "Your defence minister sets the war aim"
+    },
     "text": {
       "de": "Beginnt ein Krieg und du nennst kein Ziel, dann entscheidet nach acht Tagen dein Verteidigungsminister. Deine Truppen kämpfen dann mit klarem Auftrag und nehmen dem Gegner mehr Land ab. Außerdem arbeiten deine Minister jetzt nacheinander statt alle auf einmal, damit läuft das Spiel flüssiger.",
       "en": "If a war begins and you name no aim, your defence minister decides after eight days. Your troops then fight with a clear mission and take more land from the enemy. Your ministers also work one after another now instead of all at once, so the game runs more smoothly."
@@ -2022,6 +2025,19 @@
     "text": {
       "de": "Steht der Feind tief in deinem Land, sagt dir Otto, welcher der drei Auswege gerade am besten passt und warum. Entscheiden darfst weiterhin du.",
       "en": "When the enemy is deep inside your country, Otto tells you which of the three ways out fits best right now and why. The decision is still yours."
+    }
+  },
+  {
+    "id": "2026-12-28-siegziel",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Dein Siegziel im Blick",
+      "en": "Your victory goal in view"
+    },
+    "text": {
+      "de": "Spielst du auf ein Siegziel, steht dein Stand am Handy jetzt oben neben dem Ländernamen. Tipp darauf, dann siehst du, was zu tun ist, wie weit du bist und wer gerade vorn liegt.",
+      "en": "If you play for a victory goal, your progress now sits next to your country’s name on phones. Tap it to see what to do, how far you are and who is ahead."
     }
   },
   {
