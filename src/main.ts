@@ -2504,6 +2504,8 @@ function act(a: string, v: number) {
       closeHelp();
       if (!go) break;
       if (typeof go === 'object') { win = go.w; pageOf[win] = go.pg; break; }
+      if (go === 'settings') { win = ''; savesOpen = rankOpen = false; soundOpen = true; renderSound(); break; }
+      if (go === 'saves') { win = ''; rankOpen = soundOpen = false; savesOpen = true; saveMsg = ''; renderSound(); break; }
       selected.clear(); win = ''; sideMin.sit = sideMin.army = false;
       if (go === 'own') { view.selectedCountry = p; view.invalidate(); } else { view.mode = 'diplomacy'; focusCountry(p); }
       break;
