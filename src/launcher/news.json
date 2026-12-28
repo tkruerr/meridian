@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-schluss-in-ruhe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Das Ende in Ruhe genießen",
+      "en": "Take your time at the end"
+    },
+    "text": {
+      "de": "Solange die Seite mit deinem Ergebnis offen ist, steht die Zeit jetzt still. Bisher konnte ein Druck auf die Leertaste sie dahinter weiterlaufen lassen. Nach der Kampagne bekommst du außerdem einen Tipp für ein Ende, das du noch nicht kennst.",
+      "en": "Time now stands still while the page with your result is open. Until now, pressing the space bar could start it again in the background. After the campaign you also get a hint about an ending you have not seen yet."
+    }
+  },
+  {
     "id": "2026-12-28-pizza-atlas-klebstoff",
     "date": "2026-12-28",
     "image": "land",

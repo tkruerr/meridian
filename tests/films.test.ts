@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
+import { endToTry, SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
@@ -377,6 +377,11 @@ it('Der Verlauf der Kampagne ist nach Kapiteln sortiert, ein Zwischenspiel zähl
   expect(parts()).toEqual([]);
   g.log = ['start', 'trace', 'trust', 'coup', 'drill', 'heir'].map((id, day) => ({ id, opt: 0, day }));
   expect(parts()).toEqual([2, 1].map((n) => `${t('sg_chapter', { n })}: ${t('sg_ch' + n)}`));
+});
+it('Der Schluss der Kampagne schlägt ein Ende vor, das noch fehlt, und Niederlagen zuletzt', () => {
+  expect(endToTry('peace', ['peace'])).toBe('seat'); expect(endToTry('goat', ['goat'])).toBe('peace'); expect(endToTry('zero', [])).toBe('peace');
+  const wins = SAGA_ENDS.filter((e) => e !== 'zero' && e !== 'call');
+  expect(endToTry('peace', wins)).toBe('call'); expect(endToTry('peace', SAGA_ENDS)).toBeUndefined();
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';

@@ -558,7 +558,9 @@ let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steh
 const holding = (): boolean => slowOn && askHolds && deck.asking();
 /** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
-const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+/** Der Schluss einer Partie liegt über der Karte: Bis „Weiterspielen“ steht die Zeit, sonst liefen dahinter Jahre vorbei und neue Szenen legten sich darüber. */
+const atResult = (): boolean => resultOpen && !!s.result && !gameOver;
+const pace = () => (holding() || inMenus() || atResult() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let arcadeOpen = false; // Abenteuer im Startbildschirm, ohne Partie
@@ -1866,7 +1868,7 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
+    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started && !atResult()) { /* wer einen Film mit der Leertaste überspringt, soll den Schluss nicht verpassen */ if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
@@ -2532,7 +2534,7 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && atResult()) { resultOpen = false; finaleEnd = ''; } if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
