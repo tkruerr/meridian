@@ -1216,7 +1216,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'tvduel': key = 'ev_tvd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); raw = { n: String(e.n ?? 0), v: (DUEL_GAIN[e.n ?? 0] > 0 ? '+' : '−') + Math.abs(DUEL_GAIN[e.n ?? 0]) }; cls = e.how === 'start' ? '' : (e.n ?? 0) > 2 ? 'good' : (e.n ?? 0) < 2 ? 'bad' : ''; break;
       case 'lander': key = 'ev_lnd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'crane': key = 'ev_crn_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); keys = { w: 'wo_' + e.wonder }; cls = e.n ? 'good' : ''; break;
-      case 'balloon': key = 'ev_air_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
+      case 'balloon': key = 'ev_air_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'photo': key = 'ev_pho_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'crest': key = 'ev_cst_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'museum': key = 'ev_mus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
@@ -1230,14 +1230,14 @@ function handleEvents(evs: GameEvent[]) {
       case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
       case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
-      case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'sheep': key = 'ev_sheep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'loaf': key = 'ev_loaf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'barter': key = 'ev_barter_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'dark': key = 'ev_dark_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1286,7 +1286,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'raft': key = 'ev_raft_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen'); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
+      case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
       case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'quest': key = 'ev_quest_' + e.how; gold = e.gold; cls = e.how === 'done' ? 'good' : ''; break;

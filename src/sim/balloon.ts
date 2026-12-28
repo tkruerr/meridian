@@ -38,19 +38,20 @@ export const airDone = (x: Pick<BalloonRace, 'me' | 'them'>): boolean => x.me[0]
 export const airStars = (x: BalloonRace): number => (x.me[0] < AIR_COLS - 1 ? 0 : x.them[0] >= AIR_COLS - 1 ? 1 : x.n <= x.par ? 3 : 2);
 export function openBalloon(s: GameState, foe: number, seed = s.day * 43 + (s.relSeed ?? 0)): void {
   began(s, 'balloon');
-  const q = airField(seed); s.balloon = { foe, until: s.day + AIR_DAYS, wind: q.wind, par: q.par, me: [0, 1], them: [0, 1], n: 0 }; s.balloonNext = s.day + AIR_GAP + jitter(s, 191, AIR_SPREAD);
-  s.events.push({ type: 'balloon', how: 'start', foe });
+  const q = airField(seed); const kit = (s.balloonKit = s.balloonKit === 0 ? 1 : 0); // Himmel und Riff wechseln sich ab
+  s.balloon = { ...(kit ? { kit } : {}), foe, until: s.day + AIR_DAYS, wind: q.wind, par: q.par, me: [0, 1], them: [0, 1], n: 0 }; s.balloonNext = s.day + AIR_GAP + jitter(s, 191, AIR_SPREAD);
+  s.events.push({ type: 'balloon', how: 'start', foe, kit });
 }
 /** row: gewünschte Höhe 0 bis 2; -1: absagen oder abbrechen */
 export function airGo(s: GameState, row: number): boolean {
   if (!airOpen(s)) return false;
   const x = s.balloon!;
-  if (row === -1) { delete s.balloon; if (x.n) s.events.push({ type: 'balloon', how: 'done', foe: x.foe, n: 0 }); return true; }
+  if (row === -1) { delete s.balloon; if (x.n) s.events.push({ type: 'balloon', how: 'done', foe: x.foe, n: 0, kit: x.kit }); return true; }
   const to = airMoves(x.wind, x.me).find((m) => m[1] === row); if (!to) return false;
   x.me = to; x.them = airRival(x.wind, x.them); x.n++;
   if (!airDone(x)) return true;
   const n = airStars(x); delete s.balloon; addStab(s, s.player, AIR_STAB[n]); addRelation(s, s.player, x.foe, AIR_REL);
-  s.events.push({ type: 'balloon', how: 'done', foe: x.foe, n });
+  s.events.push({ type: 'balloon', how: 'done', foe: x.foe, n, kit: x.kit });
   return true;
 }
 export function airStep(s: GameState): void {
