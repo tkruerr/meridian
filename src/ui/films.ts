@@ -409,7 +409,7 @@ function* cupped(o: Studio, id: CupId, g: Script): Script {
   yield { shot: { k: 'cup', own: land(s, s.player), foe: land(s, foe), w: x.w, l: x.l, how: x.how, end: x.end }, chap: t('cup_t'), title: x.end ? t('cup_e_' + x.end) : undefined, text: t(x.end ? 'cup_r_' + x.end : x.w > x.l ? 'cup_s_lead' : x.w < x.l ? 'cup_s_back' : 'cup_s_even', { c, w: x.w, l: x.l, a: CUP_STAB }), sound: x.end === 'won' ? 'triumph' : x.end ? 'cheer' : 'ring' };
 }
 const land = (s: GameState, c: number) => ({ tag: s.countries[c].tag, color: s.countries[c].color });
-const face = (s: GameState, c: number): Face => ({ name: summitName(s, c), trait: LOOK[styleOf(s, c)], level: 4 });
+export const face = (s: GameState, c: number): Face => ({ name: summitName(s, c), trait: LOOK[styleOf(s, c)], level: 4 });
 const guest = (o: Studio, c: number): Beat['who'] => ({ name: summitName(o.s(), c), sub: `${o.name(c)}, ${t('style_' + styleOf(o.s(), c))}`, flag: flagHtml(o.s().countries[c], 'big') });
 /** Standzeit eines Satzes: Tippen und in Ruhe zu Ende lesen. */
 const long = (text: string): number => 2600 + Math.round((text.length / 52) * 1000);
