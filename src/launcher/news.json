@@ -169,6 +169,16 @@
     }
   },
   {
+    "id": "2026-12-28-rednerplatz",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": { "de": "Runter vom Balkon", "en": "Down from the balcony" },
+    "text": {
+      "de": "Gesprochen wird jetzt auch auf dem Markt, vom Heuwagen, am Hafen, im Stadion, vom Dach der Straßenbahn oder im Musikpavillon. Die Möwe hat leider den Spickzettel. Und nach einer Eroberung wartet jedes Mal etwas anderes: eine riesige Badewanne, 214 Schlüssel oder eine Katze auf den Akten.",
+      "en": "Speeches now also happen at the market, on a hay wagon, at the harbour, in the stadium, on top of a tram or in the park pavilion. Sadly, the seagull has the cue cards. And every conquest now holds a different surprise: a giant bathtub, 214 keys or a cat asleep on the files."
+    }
+  },
+  {
     "id": "2026-12-28-nachrichten-zwei",
     "date": "2026-12-28",
     "image": "port",

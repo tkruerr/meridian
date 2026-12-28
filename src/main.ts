@@ -95,7 +95,7 @@ import { ASK_GAPS } from './sim/pace';
 import { answerable, CALM_MS, INVITE_MS, INVITES, keepOpen, limitOf, RUNNING } from './ui/asks';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestGrowth, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestGrowth, bestPact, grandCounsel, scholarCost, scholarCounsel, scholarGives, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
@@ -3965,6 +3965,9 @@ function situationNow(): string {
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
+    const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
+    if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
+    if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
