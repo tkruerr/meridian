@@ -51,7 +51,8 @@ import { beachHtml } from './beach';
 import { roadHtml } from './road';
 import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
-import { winInfo } from './help';
+import { helpIndex, winInfo } from './help';
+import { stabAid } from './stabaid';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
 import { plenaryHtml } from './plenary';
 import { cityThumb, cityView } from './cityview';
@@ -351,9 +352,10 @@ function state(c: WinCtx): Paged {
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small>${on ? '' : shiftHtml(c, COURSES[k.course ?? 'balance'], COURSES[id])}</span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
+  const aid = stabAid(s, p), help = aid ? `<div class="stabaid">${c.icon('Lightbulb')}<p><b>${esc(t('sth', { x: t('sp_' + aid.part) }))}</b> ${esc(t(aid.key))} <button class="link" data-a="help" data-v="${helpIndex(aid.topic)}">${esc(t('sth_more'))}</button></p></div>` : '';
   const laws = `${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c, guideHtml(c)), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: help + coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c, guideHtml(c)), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
