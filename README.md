@@ -386,7 +386,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
 
-**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
 
 **Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
 

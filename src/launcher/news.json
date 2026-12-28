@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-28-nachrichten-zwei",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": { "de": "Ein Regenschirm für ein ganzes Land", "en": "An umbrella for a whole country" },
+    "text": {
+      "de": "Noch mehr Nachrichten haben jetzt ein Bild: Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage. Im leeren Tresor wohnen zwei Motten, und aus der alten Eisenkugel wird eine Kegelkugel.",
+      "en": "Even more news now comes with a picture: guarantees, completed tasks, loans and the end of a peace term. Two moths live in the empty safe, and the old iron ball becomes a bowling ball."
+    }
+  },
+  {
     "id": "2026-12-28-gipfel-ausgang",
     "date": "2026-12-28",
     "image": "vote",

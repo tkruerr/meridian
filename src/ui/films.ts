@@ -2570,8 +2570,8 @@ export const overlordFilm = (o: Studio, _fresh: boolean): Film => reel((function
   const s = o.s(), l = s.liege, me = s.countries[s.player]; if (!l || !liegeOpen(s)) return; const id = l.card!, big = id === 'free' || id === 'rise', lord = l.lord, acts = liegeActs(s), n = { c: o.name(lord), date: o.date() }, chap = t('ovl_at' + (1 + (Math.floor(s.day) % 4)), n), shot = (what: OverlordShot['what'], more: Partial<OverlordShot> = {}): Beat['shot'] => ({ k: 'overlord', what, id, own: land(s, s.player), lord: land(s, lord), ...more }); let act: LiegeAct | null = null;
   const pick = (a: LiegeAct, i: number): Pick => ({ icon: LIEGE_ICON[a], cls: acts.length === 3 ? 'third' : undefined, off: !!liegeBlock(s, a), label: t(big ? 'lh_' + a : `lh_${id}_${a}`), sub: liegeSub(s, o.fmt, a), spot: big ? undefined : scentSpot(i, 3), go: () => { act = a; } });
   if (big) yield { shot: shot('big'), chap, title: t(id === 'rise' ? 'lh_rise_h' : 'lh_free', n), text: t(`lh_${id}_t`, n), sound: id === 'rise' ? 'ring' : 'cheer' };
-  else yield { shot: shot('ask'), chap, title: t('ovl_t'), text: t('lh_' + id, n), sound: 'curtain' };
-  yield { shot: big ? shot('big') : shot('cards', { acts }), chap, grip: !big || undefined, hold: true, text: t(big ? 'ovl_ask_big' : 'ovl_ask', n), sound: 'select', picks: acts.map(pick) };
+  else yield { shot: shot('ask'), chap, title: t('ovl_t' + (1 + (l.n % 4))), text: t('lh_' + id, n), sound: 'curtain' };
+  yield { shot: big ? shot('big') : shot('cards', { acts }), chap, grip: !big || undefined, hold: true, text: t(big ? 'ovl_ask_big' : 'ovl_ask' + (1 + (l.n % 3)), n), sound: 'select', picks: acts.map(pick) };
   if (!act || s.liege !== l || l.card !== id) return; const a: LiegeAct = act, caught = a === 'trick' && liegeCaught(s), was = { trust: l.trust, nerve: l.nerve }, gold = me.treasury; o.run({ t: 'liege', act: a });
   if (big) { yield { shot: shot('end', { act: a }), chap: n.c, title: t('ovl_e_' + a), text: `${t('ev_lh_' + a, n)} ${t('ovl_' + a, n)}`, sound: a === 'rise' ? 'war' : a === 'wait' ? 'move' : a === 'talk' ? 'peace' : 'triumph' }; return; }
   const m = LIEGE_MOVE[caught ? 'caught' : a as 'bow' | 'trick' | 'refuse'], fine = was.trust + m.trust <= 0;
@@ -3699,6 +3699,16 @@ function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?:
   if (e.type === 'base' && e.how === 'ready') return { id: 'base', other: e.host, good: true };
   if (e.type === 'allianceRejected' && e.from === p) return { id: 'refuse', other: e.to, good: false };
   if (e.type === 'revoltQuelled' && e.from === p) return { id: 'calm', good: true };
+  if (e.type === 'guarantee' && e.on && (e.of === p || e.by === p)) return { id: 'guard', other: e.of === p ? e.by : e.of, n: e.by === p ? 1 : 0, good: true };
+  if (e.type === 'mission') return { id: 'task', n: Math.floor(s.day) % 3, good: true };
+  if (e.type === 'treatyEnd' && e.on === p) return { id: 'lighter', other: e.by, good: true };
+  if (e.type === 'loan' && (e.a === p || e.b === p)) {
+    const mine = e.b === p, other = mine ? e.a : e.b;
+    if (e.how === 'new') return { id: 'loan', other, n: mine ? 0 : 1, good: true };
+    if (e.how === 'done') return { id: 'settled', other, n: mine ? 0 : 1, good: true };
+    if (e.how === 'forgive') return { id: 'waive', other, n: mine ? 0 : 1, good: true };
+    if (e.how === 'default' && !mine) return { id: 'lost', other, good: false };
+  }
   if (e.type === 'relationsImproved' && e.a === p) {
     if (gifted.from !== (s.relSeed ?? 0) || s.day < gifted.last) { gifted.from = s.relSeed ?? 0; gifted.last = -Infinity; gifted.seen.clear(); }
     if (gifted.seen.has(e.b) || s.day - gifted.last < 60) return null;
