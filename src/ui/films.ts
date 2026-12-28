@@ -182,6 +182,7 @@ import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
 import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { type LongNightId, NIGHTS } from './longnight';
 import { type DaybreakId, DAWNS } from './daybreak';
+import { type CarpetId, WAITS, WALKS } from './carpet';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
 import type { TidingId } from './tidings';
@@ -431,11 +432,12 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const table = (mood: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: Math.max(-1, Math.min(1, (mood - 5) / 45)) });
   const meter = (m: number, d?: number) => ({ label: t('su_mood'), v: m + 15, text: d === undefined ? tail(m) : `${tail(m)} (${tail(d)})`, delta: d });
   const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
-  let mood = s.summit!.mood;
+  let mood = s.summit!.mood; const spice = `${s.day}|${c}`, vary = (key: string, n = 3): string => t(inTurn(key, n, spice)); // jede Antwort hat mehrere Sätze
   if (fresh) {
     const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
     yield { shot: field, chap: place, text: t(away ? 'hlo_land' : 'fs_land', { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
-    yield { shot: field, chap: place, text: t('fs_walk'), sound: 'flash', ms: 5400 };
+    const way = turnAt('fs_walk', WALKS, spice), walk = t('fs_walk' + (way || ''));
+    yield { shot: way ? { k: 'carpet', id: `w${way}` as CarpetId, host: away ? gu : host, guest: away ? host : gu } : field, chap: place, text: walk, sound: 'flash', ms: Math.max(5400, long(walk)) };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
       const clock = { v: 0 }, hand = (what: EveningShot['what'], hit?: number): Shot => ({ k: 'evening', what, own: me, guest: f, tints, style, clock, hit }); let v = -2;
       yield { shot: hand('grip'), chap: place, tap: true, grip: true, text: t('grp_ask', { who: f.name }), hint: { face: castHtml('emil'), text: t('grp_tip_' + style) }, picks: [{ icon: 'Hand', label: t('grp_now'), sub: t('grp_now_s', { n: GRIP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'summit', act: 'grip', v }); } }, { icon: 'X', cls: 'quiet', label: t('grp_no'), go: () => { v = -1; o.run({ t: 'summit', act: 'grip', v }); } }] };
@@ -449,10 +451,10 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
         yield { chap: where, text: t(`hlo_${id}_1`, { who: f.name }), hint: { face: castHtml('emil'), text: t('hlo_tip') }, ...pinWall(SLIP_ACTS.map((x) => `hello:${id}_${x}`), SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`hlo_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'hello', id: x }); } })), land(s, s.player), land(s, c)) };
         if (!act || !s.summit) return;
         const got = s.summit.last ?? 0; mood = s.summit.mood;
-        yield { shot: yard(got > 3), chap: where, text: t(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
+        yield { shot: yard(got > 3), chap: where, text: t(inTurn(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, 2, spice), { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
       }
     }
-    yield { shot: table(mood), chap, who, talk: true, text: t((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
+    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -463,7 +465,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, ...pinWall(SLIP_ACTS.map((x) => `slip:${id}_${x}`), SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })), land(s, s.player), land(s, c)) };
       if (!act || !s.summit) return;
       const got = s.summit.last ?? 0; mood = s.summit.mood;
-      yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: t(`sl_${act}_${got > 3 ? 'good' : 'bad'}`), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
+      yield { shot: oops(got > 3 ? 0.8 : -0.5), chap, who: got > 3 && act === 'laugh' ? undefined : who, talk: act !== 'laugh', text: vary(`sl_${act}_${got > 3 ? 'good' : 'bad'}`, 2), meter: meter(mood, got), sound: got > 3 ? 'cheer' : 'loss' };
       continue;
     }
     if (tripOpen(s)) { // Der gemeinsame Abend: Der Gast verrät, wovon er träumt
@@ -484,18 +486,19 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     // Solange geredet wird, hängt der Ton als Bild an der Wand, danach die Bitten
     const pics = talk ? summitTones(s).map((x) => 'talk:' + x) : ASKS.filter((a) => askOk(s, a)).map((a) => 'ask:' + a), acts: Pick[] = [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }];
     const seen = (id: string): Shot => ({ k: 'question', what: 'one', id, own: host, foe: gu });
-    yield { chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t('su_w_' + summitWish(s)) : t('su_done'), meter: meter(m.mood), ...(pics.length ? pinWall(acts.map((_, i) => pics[i] ?? null), acts, host, gu) : { shot: table(m.mood), picks: acts }) };
+    yield { chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t(inTurn('su_w_' + summitWish(s), 3, `${spice}|${m.said.length}`)) : t('su_done'), meter: meter(m.mood), ...(pics.length ? pinWall(acts.map((_, i) => pics[i] ?? null), acts, host, gu) : { shot: table(m.mood), picks: acts }) };
     if (said) {
       const last = s.summit?.last ?? 0;
-      yield { shot: seen('talk:' + said), chap, who: you(o), text: t('fs_say_' + said, { d }), ms: 3200 };
+      yield { shot: seen('talk:' + said), chap, who: you(o), text: t(inTurn('fs_say_' + said, 3, `${spice}|${m.said.length}`), { d }), ms: 3600 };
       mood = s.summit?.mood ?? mood;
-      yield { shot: table(mood), chap, who, talk: true, text: t(`fs_re_${said}_${last >= 15 ? 'good' : last > 0 ? 'ok' : 'bad'}`), meter: meter(mood, last), sound: last >= 15 ? 'peace' : last > 0 ? undefined : 'loss' };
+      yield { shot: table(mood), chap, who, talk: true, text: t(inTurn(`fs_re_${said}_${last >= 15 ? 'good' : last > 0 ? 'ok' : 'bad'}`, 3, `${spice}|${m.said.length}`)), meter: meter(mood, last), sound: last >= 15 ? 'peace' : last > 0 ? undefined : 'loss' };
     } else if (asked) {
       // Das Ergebnis steht in den Beziehungen; der Ausgang kommt als Ereignis und wird hier gemerkt
       const ok = outcome === asked;
-      yield { shot: seen('ask:' + asked), chap, who: you(o), text: t('fs_ask_' + asked), ms: 3200 };
-      yield { shot: table(mood), chap, text: t('fs_wait', { who: f.name }), ms: 3000 };
-      yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: t(ok ? 'fs_yes' : 'fs_no'), ms: 2400 };
+      yield { shot: seen('ask:' + asked), chap, who: you(o), text: vary('fs_ask_' + asked, 2), ms: 3200 };
+      const lull = turnAt('fs_wait', WAITS, spice), hush = t('fs_wait' + (lull || ''), { who: f.name });
+      yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
+      yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
       if (ok) {
         yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
         yield { shot: { k: 'parting', id: asked as PartingId, own: host, guest: gu }, chap, text: t('fs_after_' + asked), sound: 'cheer' };
