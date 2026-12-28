@@ -8,7 +8,7 @@ import '../ui/marcellus.css';
 import './style.css';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
-import { createElement, Minus, X } from 'lucide';
+import { ChevronLeft, ChevronRight, createElement, Minus, X } from 'lucide';
 import { gfxLevel } from '../render/quality';
 import { Scene, type SceneKind } from '../render/scenes';
 import { IdbSaveStore } from '../save/store';
@@ -45,10 +45,11 @@ let tab: 'news' | 'changes' = 'news';
 let active = 0;
 let last: { id: string; game: string } | null = null;
 
+const NEWS_SHOWN = 30; // Hunderte Karten liest niemand, und sie bremsen jeden Neuaufbau; alles Übrige steht unter „Änderungen“
 const news = () => {
   // Nach einem Update kann die gemerkte Fassung älter sein als die mitgelieferte
   const m = manifest && Date.parse(manifest.builtAt) >= (Date.parse(BUILD_TIME) || 0) ? manifest.news : [];
-  return m.length ? m : parseNews(bundledNews);
+  return (m.length ? m : parseNews(bundledNews)).slice(0, NEWS_SHOWN);
 };
 
 // ---------- Anzeige ----------
@@ -139,6 +140,9 @@ function render() {
     li.append(b);
     return li;
   }));
+  $('pager').hidden = tab !== 'news';
+  $('older').title = $('older').ariaLabel = t('older');
+  $('newer').title = $('newer').ariaLabel = t('newer');
   $('changes').replaceChildren(...(changes.length ? changes.map((c) => {
     const li = el('li');
     if (isNewSince(c, prefs.since ?? BUILD_TIME)) li.append(el('em', '', t('fresh')));
@@ -146,6 +150,20 @@ function render() {
     return li;
   }) : [el('li', 'empty', t('noChanges'))]));
   renderScene();
+  renderPager();
+}
+
+/** Drei Karten weiterblättern; am Rand wird der jeweilige Pfeil blass. */
+function leaf(dir: 1 | -1) {
+  const box = $('news');
+  box.scrollBy({ left: dir * (box.clientWidth + 24), behavior: still ? 'auto' : 'smooth' });
+  clearInterval(rotation); // wer blättert, liest: nicht zurückspringen
+}
+function renderPager() {
+  const box = $('news'), n = box.children.length, w = (box.clientWidth + 24) / 3, first = Math.round(box.scrollLeft / w);
+  $<HTMLButtonElement>('newer').disabled = first <= 0;
+  $<HTMLButtonElement>('older').disabled = first + 3 >= n;
+  $('where').textContent = t('where', { a: first + 1, b: Math.min(n, first + 3), n });
 }
 
 // ---------- Szene ----------
@@ -280,6 +298,20 @@ document.querySelector('[role=tablist]')!.addEventListener('keydown', (e) => {
 $('bar').hidden = $('autoRow').hidden = !app;
 $('minimize').append(createElement(Minus));
 $('close').append(createElement(X));
+$('newer').append(createElement(ChevronLeft));
+$('older').append(createElement(ChevronRight));
+$('newer').addEventListener('click', () => leaf(-1));
+$('older').addEventListener('click', () => leaf(1));
+$('news').addEventListener('scroll', renderPager, { passive: true });
+addEventListener('resize', renderPager);
+// Das Mausrad blättert seitwärts; im schmalen Fenster stehen die Karten untereinander, dort rollt die Seite
+let wheeled = 0;
+$('news').addEventListener('wheel', (e) => {
+  const box = $('news');
+  if (e.deltaX || !e.deltaY || box.scrollWidth <= box.clientWidth) return;
+  e.preventDefault();
+  if (e.timeStamp - wheeled > 400) { wheeled = e.timeStamp; leaf(e.deltaY > 0 ? 1 : -1); } // ein Dreh blättert eine Seite, nicht zehn
+}, { passive: false });
 $('minimize').addEventListener('click', () => void getCurrentWindow().minimize());
 $('close').addEventListener('click', () => void getCurrentWindow().close());
 

@@ -610,4 +610,6 @@ Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese
 
 ## Klang und Lizenzen
 
+Die Musik richtet sich nach der Lage: Frieden, Krieg, Not (Hauptstadt belagert oder Exil) und Goldenes Zeitalter haben eigene Stücke, die sich mit kurzen Pausen abwechseln. Die Noten stehen in `src/ui/score.ts`, gespielt werden sie von `src/ui/audio.ts`.
+
 Alle Klänge werden im Code erzeugt, es gibt keine fremden Audiodateien und damit keine Lizenzpflichten. Wer später echte Aufnahmen möchte, findet gemeinfreie (CC0) Quellen bei [Kenney](https://kenney.nl/assets/interface-sounds) (UI-Klänge) und auf [OpenGameArt](https://opengameart.org/content/cc0-music-1) (CC0-Musik). Dateien dann nach `public/audio/` legen und im Service Worker mit cachen.
