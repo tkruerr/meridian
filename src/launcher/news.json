@@ -1183,6 +1183,16 @@
     }
   },
   {
+    "id": "2026-12-28-eis-ist-kein-reich",
+    "date": "2026-12-28",
+    "image": "ice",
+    "title": { "de": "Eis ist noch kein Weltreich", "en": "Ice is not an empire" },
+    "text": {
+      "de": "Wer Dänemark besiegte, bekam Grönland dazu und galt sofort als größte Gefahr der Welt. Jetzt zählt fast menschenleeres Land kaum noch: Es macht den Nachbarn wenig Angst und kostet wenig Verwaltung. Auch fremde Heere ziehen seltener ins ewige Eis.",
+      "en": "Whoever defeated Denmark also got Greenland and was at once seen as the greatest danger in the world. Now land where almost nobody lives hardly counts: it scares your neighbours little and costs little to run. Foreign armies also march into the eternal ice less often."
+    }
+  },
+  {
     "id": "2026-12-28-volle-kraft-voraus",
     "date": "2026-12-28",
     "image": "sea",

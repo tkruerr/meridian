@@ -1459,6 +1459,7 @@ export interface GameState {
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean } }; // Jahresbilanz und Losung
+  wild?: [number, number][]; // fast menschenleere Länder und was ein Feld davon für Eroberer zählt (wild.ts)
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg
   showdown?: Showdown; // laufende Machtprobe des Spielers
