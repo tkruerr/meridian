@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-vierzehn-enden",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Eine hungrige Ziege und ein Chor",
+      "en": "Campaign: a hungry goat and a choir"
+    },
+    "text": {
+      "de": "Die Geschichte hat jetzt vierzehn Enden. Zwei neue bekommst du nur, wenn du früher im Spiel freundlich warst: zu einer Ziege an der Grenze oder zu den Leuten im Schützengraben gegenüber.",
+      "en": "The story now has fourteen endings. You will only see the two new ones if you were kind earlier in the game: to a goat at the border, or to the people in the trench across from yours."
+    }
+  },
+  {
     "id": "2026-12-28-was-danach-kommt",
     "date": "2026-12-28",
     "image": "land",
@@ -1505,6 +1518,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-geldanlegen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Wohin mit dem Gold?",
+      "en": "Where to put your gold?"
+    },
+    "text": {
+      "de": "Das Fenster „Staat“ hat eine neue Seite „Haushalt“. Dort steht unter „Geld anlegen“, was dein Gold am schnellsten zurückbringt: Preis, Ertrag am Tag und wann es sich bezahlt gemacht hat. Ein Klick genügt.",
+      "en": "The “State” window has a new “Budget” page. Under “Put gold to work” it shows what pays your gold back fastest: price, gain per day and when it has paid for itself. One click is enough."
     }
   },
   {

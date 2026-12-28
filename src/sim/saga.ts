@@ -15,7 +15,7 @@ import { borderLand } from './treaty';
 import type { GameState, Saga, SagaEnd, SagaTone, Suspect } from './types';
 
 export const SUSPECTS: readonly Suspect[] = ['mara', 'emil', 'otto'];
-export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'bird', 'cat', 'call', 'zero'];
+export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'bird', 'cat', 'song', 'goat', 'call', 'zero'];
 export const SAGA_TONES: readonly SagaTone[] = ['might', 'voice', 'shade'];
 export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; // Vorschläge für die Länderwahl
 export const SAGA_CHAPTERS = 6;
@@ -79,13 +79,13 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'clock', ch: 6, who: 'voss', art: 'missile', opt: [{ tone: 'might', fx: { men: 0.2, morale: 1 }, next: 'plan' }, { tone: 'voice', fx: { threat: -10 }, next: 'pact' }, { tone: 'shade', fx: { gold: 20 }, next: 'throne' }, { fx: { stab: -10 }, next: 'light' }] },
   { id: 'plan', ch: 6, who: 'otto', art: 'tank', opt: [{ tone: 'might', fx: { men: 0.25, morale: 1 }, next: 'strike' }, { tone: 'shade', fx: { stab: -3 }, next: 'strike' }, { tone: 'voice', next: 'strike' }] },
   { id: 'chair', ch: 6, who: 'voss', art: 'salon0', opt: [{ next: 'end:master' }, { next: 'end:ash' }, { next: 'end:cat' }] },
-  { id: 'hall', ch: 6, who: 'voss', art: 'triumph', opt: [{ next: 'end:iron' }, { next: 'end:law' }] },
+  { id: 'hall', ch: 6, who: 'voss', art: 'triumph', opt: [{ next: 'end:iron' }, { next: 'end:law' }, { next: 'end:song' }] },
   { id: 'decoy', ch: 6, who: 'otto', art: 'shaft', opt: [{ tone: 'might', next: 'comb' }, { tone: 'shade', next: 'scent' }, { tone: 'voice', next: 'stand' }] },
   { id: 'door', ch: 6, who: 'voss', art: 'summit', opt: [{ next: 'end:peace' }, { next: 'end:seat' }, { next: 'end:bird' }] },
   { id: 'table', ch: 6, who: 'emil', art: 'summit', opt: [{ tone: 'voice', next: 'swing' }, { fx: { stab: -3 }, next: 'handshake' }, { tone: 'might', next: 'stand' }] },
   { id: 'price', ch: 6, who: 'voss', art: 'vault', opt: [{ tone: 'shade', next: 'proof' }, { fx: { stab: 3 }, next: 'dues' }, { tone: 'voice', fx: { stab: 3 }, next: 'echo' }] },
   { id: 'press', ch: 6, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'echo' }, { tone: 'might', fx: { stab: -3 }, next: 'stand' }, { fx: { threat: -5 }, next: 'handshake' }] },
-  { id: 'page', ch: 6, who: 'voss', art: 'letters', opt: [{ next: 'end:truth' }, { next: 'end:drawer' }] },
+  { id: 'page', ch: 6, who: 'voss', art: 'letters', opt: [{ next: 'end:truth' }, { next: 'end:drawer' }, { next: 'end:goat' }] },
   { id: 'brink', ch: 6, who: 'voss', art: 'missile', opt: [{ next: 'end:call' }, { next: 'end:call' }, { next: 'end:call' }, { next: 'end:zero' }] },
   // Zwischenspiele
   { id: 'bird', ch: 1, who: 'bird', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ fx: { stab: 2 }, next: 'back' }, { fx: { gold: 10 }, next: 'back' }, { fx: { research: 0.1 }, next: 'back' }] },
@@ -263,15 +263,17 @@ export function sagaPal(s: GameState): number {
   const ok = s.countries.filter((c) => c.alive && c.id !== p && c.id !== f && !atWar(s, p, c.id) && !atWar(s, c.id, f) && !hasTruce(s, c.id, f) && !linked(s, c.id, f) && (c.overlord < 0 || c.overlord === p) && (allied(s, p, c.id) || relation(s, p, c.id) >= FRIEND));
   return ok.sort((a, b) => near(b.id) - near(a.id) || s.stats[b.id].armyStrength - s.stats[a.id].armyStrength || a.id - b.id)[0]?.id ?? -1;
 }
-/** Warum eine Wahl nicht geht: Die ganze Wahrheit braucht einen überführten Verräter, der letzte Anruf jemanden, der abhebt. */
 /** Szenen kurz vor dem Schluss, in denen die dritte Antwort doch noch auf den Weg der Zeitung führt; ohne Akten gibt es nichts zu drucken. */
 const LATE: ReadonlySet<string> = new Set(['table', 'price', 'decoy']);
-export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'ally' | 'friend' | 'bird' | 'cat' {
+/** Warum eine Wahl nicht geht: Die ganze Wahrheit braucht einen überführten Verräter, der letzte Anruf jemanden, der abhebt. */
+export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'ally' | 'friend' | 'bird' | 'cat' | 'song' | 'goat' {
   const x = s.saga, o = sagaScene(x?.at)?.opt[opt];
   if (!x || !o) return 'proof';
   if ((o.next === 'light' || (opt === 2 && LATE.has(x.at))) && !x.found) return 'proof';
   if (o.next === 'end:bird' && !x.bird) return 'bird';
   if (o.next === 'end:cat' && !did(x, 'cat', 0)) return 'cat'; // sie muss hereingeholt worden sein
+  if (o.next === 'end:song' && !did(x, 'choir', 0)) return 'song'; // beide Seiten haben zusammen gegessen
+  if (o.next === 'end:goat' && !did(x, 'goat', 2)) return 'goat'; // sie muss geblieben sein
   if (x.at === 'plan' && opt === 2 && sagaPal(s) < 0) return 'friend';
   if (x.at === 'brink' && opt < 3 && !owes(x, opt)) return 'ally';
   const cost = -(o.fx?.gold ?? 0) * costPay(s);
