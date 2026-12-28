@@ -31,7 +31,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { POSTER_ART } from './posterart';
-import { sagaChoices, sagaFates, sagaLines, sagaTitle, sagaTold, sagaWho, taskText } from './saga';
+import { sagaChoices, sagaFates, sagaLines, sagaTitle, sagaMate, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { photoOf, snapOf } from './snaps';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
@@ -815,7 +815,7 @@ function* sagaEnding(o: Studio): Script {
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
-  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id === 'pal' ? `pal_${x.pal ?? 'mara'}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id === 'pal' ? `pal_${x.pal ?? 'mara'}` : q.id === 'eve' ? `eve_${sagaMate(x)}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
   if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : look('ch' + q.ch), chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;
@@ -879,7 +879,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     const x = said as { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null;
     if (end) yield { ...(end as Beat), hint: x?.fx ? { face: '', text: x.fx } : undefined };
     else if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 4, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 9, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 4, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 18, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
@@ -946,7 +946,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
   const mine = (how < 2 && row?.side[how]) || voice, seen = pics[how];
-  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 4, `${s.day}|${d.kind}`)) : '', t(how === 2 ? 'fq_third' : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 9, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 4, `${s.day}|${d.kind}`)) : '', t(how === 2 ? inTurn('fq_third', 5, `${s.day}|${d.kind}`) : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 18, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
