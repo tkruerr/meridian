@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-spaeter-seitenwechsel",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Den Plan noch einmal ändern",
+      "en": "Campaign: change your plan once more"
+    },
+    "text": {
+      "de": "Im letzten Kapitel kannst du es dir jetzt noch anders überlegen. An vier Stellen führt eine neue Antwort auf einen anderen Weg und damit zu anderen Enden. Um alles zu drucken, brauchst du allerdings die Akten.",
+      "en": "In the last chapter you can now change your mind. In four places a new answer leads to a different path and so to different endings. To print everything, though, you need the files."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-vorspann",
     "date": "2026-12-28",
     "image": "air",
@@ -894,6 +907,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-hilfstruppen-der-vasallen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Vasallen schicken Männer", "en": "Vassals send men" },
+    "text": {
+      "de": "Kleine oder weit entfernte Vasallen erklärten bisher jeden Krieg ihres Herrn mit, kamen aber nie an die Front. Jetzt schicken sie ihm stattdessen Männer. Hast du selbst solche Vasallen, füllt sich deine Reserve bei jedem Kriegsbeginn. Nachbarn des Feindes kämpfen weiter selbst mit.",
+      "en": "Small or distant vassals used to join every war of their overlord but never reached the front. Now they send men instead. If you have such vassals yourself, your reserve fills up whenever a war begins. Vassals bordering the enemy still fight in person."
     }
   },
   {

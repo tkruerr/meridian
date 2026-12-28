@@ -258,6 +258,13 @@ describe('Kampagne', () => {
       const l = start('POL', 'mara'); l.x.at = mid; l.x.due = l.s.day; pick(l.s, side); settle(l.s, false); expect(l.x.at).toBe('brink');
     }
   });
+  it('Kurz vor dem Schluss führt die dritte Antwort auf einen anderen Weg, gedruckt wird aber nur mit Akten', () => {
+    for (const [at, task, last] of [['table', 'stand', 'page'], ['price', 'echo', 'page'], ['press', 'handshake', 'door'], ['decoy', 'stand', 'page']] as const) {
+      const { s, p, x } = start('POL', 'mara'); x.at = at; x.due = s.day; x.ch = 6; for (let i = 0; i < 40 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(sagaBlock(s, 2), at).toBe(at === 'press' ? '' : 'proof'); x.found = true; expect(sagaBlock(s, 2)).toBe('');
+      expect(applyCommand(s, p, { t: 'saga', opt: 2 })).toBe(true); expect(x.task?.id).toBe(task); settle(s, true); expect(x.at).toBe(last);
+    }
+  });
   it('Sieg und runder Tisch lassen dir die letzte Wahl', () => {
     for (const [way, opt, end] of [[0, 0, 'iron'], [0, 1, 'law'], [1, 0, 'peace'], [1, 1, 'seat']] as const) {
       const { s, x } = start('DEU', 'mara');
