@@ -263,6 +263,13 @@ describe('Kampagne', () => {
     expect(s.events.filter((e) => e.type === 'saga' && e.how === 'mail')).toHaveLength(4); expect(x.mail![0].day).toBeGreaterThanOrEqual(90);
     const z = start('POL', 'mara'); z.x.end = 'zero'; for (let i = 0; i < 300; i++) { z.s.day++; sagaStep(z.s); } expect(z.x.mail).toBeUndefined();
   });
+  it('Zwischenspiele, die man noch nicht kennt, kommen zuerst', () => {
+    for (const mole of ['mara', 'emil', 'otto'] as const) for (const [known, want] of [[['chess', 'goat'], ['atlas']], [['atlas', 'chess'], ['goat']], [['atlas', 'chess', 'goat'], ['atlas', 'chess', 'goat']]] as const) {
+      const { s, x } = start('POL', mole); x.known = [...known]; x.at = 'coup'; x.due = s.day; pick(s, 0); x.task!.goal = 1e9;
+      for (let i = 0; i < 90 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(want).toContain(x.at);
+    }
+  });
   it('Die Pizza vor dem Schloss kann jemanden entlasten', () => {
     for (const opt of [0, 1, 2]) {
       const { s, p, x } = start('POL', 'mara'); skip(x, 'hedge'); skip(x, 'sugar'); s.countries[p].treasury = 100; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, 2);

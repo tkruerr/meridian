@@ -38,7 +38,7 @@ import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
 import { cardPic, filmPic, playPic } from './ui/cardpic';
-import { albumHtml, keepPicks } from './ui/sagaalbum';
+import { albumHtml, keepPicks, knownSides } from './ui/sagaalbum';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -107,7 +107,7 @@ import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, 
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
-import { CHAPTER_SCENE, END_SCENE, keepEnd, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { CHAPTER_SCENE, END_SCENE, keepEnd, seenEnds, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
 import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -3616,6 +3616,7 @@ function difficulty(c: number): 'easy' | 'medium' | 'hard' {
 function beginSaga(tag: string): void {
   const n = createGame(scn, (Date.now() % 1e9) | 0, { mode: 'modern' });
   if (!startSaga(n, tag)) return;
+  n.saga!.known = knownSides(seenEnds());
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
   s = n; day.drop(); n.settings.aiSkill = skill;
   sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';

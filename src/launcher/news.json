@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-neues-zuerst",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Neues zuerst",
+      "en": "Campaign: new scenes first"
+    },
+    "text": {
+      "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
+      "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
+    }
+  },
+  {
     "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
     "image": "sea",
