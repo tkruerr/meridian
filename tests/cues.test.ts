@@ -34,6 +34,9 @@ describe('Klang zum Befehl', () => {
     expect(filmCue('cake', 'cheer', true)).toBe('sting');
     expect(filmCue('cake', 'cheer', false)).toBe('cheer');
     expect(filmCue('cake', 'alarm', true)).toBe('alarm');
+    expect(filmCue('safe', 'cheer', false)).toBe('aha'); // im Tresorraum klatscht niemand
+    expect(filmCue('safe', 'boo', false)).toBe('womp');
+    expect(filmCue('kick', 'boo', false)).toBe('boo');
   });
   it('das Handy bebt nur bei Großem, nicht dauernd und nur, wenn es erlaubt ist', () => {
     const vibrate = vi.fn();

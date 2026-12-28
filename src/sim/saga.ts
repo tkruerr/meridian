@@ -251,6 +251,11 @@ function enter(s: GameState, x: Saga, id: string): void {
   else if (id === 'blast') { addStab(s, p, -6); if (x.tape) clue(s, x); }
   else if (id === 'clock') settleFoe(s, x);
 }
+/** Ottos Einschätzung vor dem letzten Krieg: Heer des Gegenspielers gegen das eigene. */
+export function sagaOdds(s: GameState): 'good' | 'even' | 'bad' {
+  const f = s.saga!.foe, r = s.stats[s.player].armyStrength / Math.max(1, gone(s, f) ? 0 : s.stats[f].armyStrength);
+  return r > 1.3 ? 'good' : r > 0.9 ? 'even' : 'bad';
+}
 function begin(s: GameState, x: Saga, id: string): void {
   const q = sagaTask(id)!;
   x.at = id; delete x.due;

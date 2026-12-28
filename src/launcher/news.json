@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-zweikampf",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Der letzte Krieg ist ein Zweikampf",
+      "en": "Campaign: the last war is a duel"
+    },
+    "text": {
+      "de": "In den Kriegen der Kampagne konnte dein Gegenspieler bisher seine Verbündeten herbeirufen, sodass plötzlich drei Länder gegen dich standen. Das passiert jetzt nur noch auf der Stufe „Meister“. Vor der letzten Entscheidung zählt außerdem einer deiner Vertrauten beide Heere und sagt dir ehrlich, was er von einem Krieg hält.",
+      "en": "In the wars of the campaign your opponent could call in allies, so you suddenly faced three countries. That now happens only on “Master” difficulty. Before the final decision one of your confidants also counts both armies and tells you honestly what he thinks of a war."
+    }
+  },
+  {
     "id": "2026-12-28-geburtstag",
     "date": "2026-12-28",
     "image": "safe",
@@ -205,6 +218,19 @@
     "text": {
       "de": "Ist dein Land besetzt, gehst du jetzt vom Dachboden aus auf Sendung. Schau dir an, wie der Störwagen von Haus zu Haus fährt, und schick deine Lieder dorthin, wo viele zuhören und er gleich nicht hält. Je mehr mitsingen, desto größer wird der Rückhalt für deine Rückkehr. Üben kannst du im Abenteuerbuch.",
       "en": "When your country is occupied, you now go on air from an attic. Watch how the jamming van moves from house to house, and send your songs where many people are listening and it is not about to stop. The more people sing along, the more support you gain for your return. You can practise in the adventure book."
+    }
+  },
+  {
+    "id": "2026-12-28-lange-naechte",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Wahlabend mit Hut und Senf",
+      "en": "Election night with hat and mustard"
+    },
+    "text": {
+      "de": "Nach einer gewonnenen Wahl passiert jetzt jedes Mal etwas anderes: Ein Reporter isst seinen Hut, die ganze Straße tanzt, oder eine Hundertvierjährige gibt Autogramme. Kommt dir ein Verbündeter zu Hilfe, rollen Käsezüge ein und Fahrräder klingeln. Und fällt deine Hauptstadt, siehst du, wie das Land trotzdem weitermacht. Zwölf neue Bilder wechseln sich mit den bisherigen ab.",
+      "en": "Winning an election now ends differently each time: a reporter eats a hat, the whole street dances, or a voter aged a hundred and four signs autographs. When an ally comes to help, trains full of cheese roll in and bicycles ring their bells. And if your capital falls, you see how the country carries on. Twelve new pictures take turns with the old ones."
     }
   },
   {
