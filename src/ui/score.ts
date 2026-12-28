@@ -4,7 +4,7 @@
 // Startbildschirm in d-Moll, im Krieg als Marsch und im Goldenen Zeitalter in D-Dur.
 import { capitalBesieged, type GameState } from '../sim';
 
-export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom' | 'play' | 'tense'; // die letzten beiden nur in Zwischensequenzen
+export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom' | 'play' | 'tense' | 'grand'; // die letzten drei nur in Zwischensequenzen
 /** Ton als MIDI-Nummer, Schlag, Länge in Schlägen. */
 export type Tune = readonly (readonly [number, number, number])[];
 export type Lead = 'flute' | 'horn' | 'strings' | 'reed' | 'pizz';
@@ -79,15 +79,22 @@ export const PIECES: Record<Mood, readonly Piece[]> = {
       tune: [[[67, 0, 1], [71, 1, 0.5], [69, 1.5, 0.5], [67, 2, 1], [74, 3, 1]], [[69, 0, 1], [66, 1, 1], [69, 2, 2]], [[71, 0, 1], [67, 1, 1], [64, 2, 2]], [[72, 0, 1], [71, 1, 0.5], [69, 1.5, 0.5], [67, 2, 2]],
         [[74, 0, 0.5], [71, 0.5, 0.5], [74, 1, 1], [71, 2, 2]], [[76, 0, 1], [72, 1, 1], [67, 2, 2]], [[74, 0, 1], [72, 1, 0.5], [71, 1.5, 0.5], [69, 2, 2]], [[67, 0, 4]]] },
   ],
+  grand: [
+    { id: 'minuet', sec: 2.1, beats: 3, lead: 'flute', pulse: 'waltz', dry: true, rounds: 3, scale: [62, 64, 66, 67, 69, 71, 73, 74, 76], // Menuett in D-Dur für Empfänge und Verhandlungen
+      chords: [[50, 57, 62, 66], [43, 55, 59, 62], [45, 52, 57, 61], [50, 57, 62, 66], [47, 54, 59, 62], [40, 52, 55, 59], [45, 52, 57, 61], [50, 57, 62, 66]],
+      tune: [[[74, 0, 1], [69, 1, 1], [66, 2, 1]], [[71, 0, 1], [69, 1, 0.5], [67, 1.5, 0.5], [71, 2, 1]], [[69, 0, 1], [73, 1, 1], [76, 2, 1]], [[74, 0, 2], [69, 2, 1]],
+        [[71, 0, 1], [74, 1, 1], [71, 2, 1]], [[67, 0, 1], [71, 1, 0.5], [69, 1.5, 0.5], [67, 2, 1]], [[69, 0, 1], [67, 1, 1], [64, 2, 1]], [[62, 0, 3]]] },
+  ],
   tense: [
     { id: 'wire', sec: 6, beats: 8, lead: 'strings', pulse: 'tick', dark: true, rounds: 2, scale: [61, 62, 64, 65, 67, 69, 70, 72, 74], // d-Moll
       chords: [[50, 57, 62, 65], [50, 57, 62, 65], [46, 53, 58, 62], [45, 52, 57, 61], [50, 57, 62, 65], [43, 50, 58, 62], [40, 52, 55, 58], [45, 52, 57, 61]] },
   ],
 };
-/** Heitere und spannende Szenen haben eigene Musik; in allen anderen läuft die der Lage leise weiter. Namen wie in Shot (filmset.ts). */
+/** Heitere, spannende und feierliche Szenen haben eigene Musik; in allen anderen läuft die der Lage leise weiter. Namen wie in Shot (filmset.ts). */
 const SCENES: Partial<Record<Mood, string>> = {
-  play: 'roof rope raft haggle geese conga canteen vitrine pet golf atlas zodiac sale penpal floats climb visitor tug train town sock soda snowball sheep salon ribbon rat race prank praline photo parcel pancake movie marbles magic loaf lion kick junction gourd four feast fair egg dog curl cup crest crane coon cogs circus cheek cake boat bike barter balloon arena angling',
-  tense: 'sneak shadow safe countdown dud heist hunt coup crisis cell plot blaze flee dark incog outage lineup cipher shred salvo caper bluff phone',
+  play: 'roof rope raft haggle geese conga canteen vitrine pet golf atlas zodiac sale penpal floats climb visitor tug train town sock soda snowball sheep salon ribbon rat race prank praline photo parcel pancake movie marbles magic loaf lion kick junction gourd four feast fair egg dog curl cup crest crane coon cogs circus cheek cake boat bike barter balloon arena angling quiz seek scent sweep premiere quest tour lander',
+  tense: 'sneak shadow safe countdown dud heist hunt coup crisis cell plot blaze flee dark incog outage lineup cipher shred salvo caper bluff phone veil fake lanes intern op',
+  grand: 'table deal hall council signing palace arrival evening album museum newyear moment overlord',
 };
 const BY_SCENE = new Map<string, Mood>(Object.entries(SCENES).flatMap(([m, l]) => l.split(' ').map((k) => [k, m as Mood] as const)));
 export const sceneMood = (shot: string): Mood | null => BY_SCENE.get(shot) ?? null;
