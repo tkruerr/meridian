@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-unterste-schublade",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Die unterste Schublade",
+      "en": "Campaign: the bottom drawer"
+    },
+    "text": {
+      "de": "Schon in Kapitel 1 wartet jetzt ein Rätsel: Dein Vorgänger hat eine Schublade mit Zahlenschloss hinterlassen. Wer die Zahlenreihe fortsetzt, findet Geld darin.",
+      "en": "There is now a riddle as early as chapter 1: your predecessor has left behind a drawer with a number lock. Continue the row of numbers and you will find money inside."
+    }
+  },
+  {
     "id": "2026-12-28-punkt-sechzehn-uhr",
     "date": "2026-12-28",
     "image": "sea",
@@ -2363,6 +2376,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-spitzenforschung",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Gemeinsam zum Durchbruch",
+      "en": "Breakthroughs together"
+    },
+    "text": {
+      "de": "Alle Technologien erforscht? Der Forschungsbund lohnt sich jetzt auch danach: Kennt dein Partner ebenfalls alles, schafft ihr neue Durchbrüche 25 % schneller. Hat er einen schon, geht es für dich noch schneller.",
+      "en": "Researched everything? The research alliance now pays off after that too: if your partner also knows it all, you make new breakthroughs 25% faster. If they already have one, it goes even faster for you."
     }
   },
   {

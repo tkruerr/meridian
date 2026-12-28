@@ -4,7 +4,7 @@
 
 import { headStart } from './insight';
 import { GRAND_IDS, GRAND_LEVELS, GRANDS, cityLevels, grandBlock, grandCities, grandCost } from './grand';
-import { scholarBlock, scholarGives, scholarPicks } from './scholar';
+import { scholarBlock, scholarGives, scholarPicks, scholarTop } from './scholar';
 import { recruitCost } from './actions';
 import { bestTarget, neighborRisk, TARGET_ODDS } from './advice';
 import { defensePower, power } from './ai-diplomacy';
@@ -163,5 +163,5 @@ export function grandCounsel(s: GameState): { city: number; id: GrandId; cost: n
 export const SCHOLAR_WORTH = 2; // so viele neue Technologien muss ein Partner mitbringen, damit ihn jemand empfiehlt
 export function scholarCounsel(s: GameState): number {
   const p = s.player, c = p < 0 || !s.countries[p]?.alive ? undefined : scholarPicks(s, 1)[0];
-  return c !== undefined && scholarBlock(s, c) === '' && scholarGives(s, c, p) >= SCHOLAR_WORTH ? c : -1;
+  return c !== undefined && scholarBlock(s, c) === '' && (scholarGives(s, c, p) >= SCHOLAR_WORTH || scholarTop(s, p, c)) ? c : -1;
 }
