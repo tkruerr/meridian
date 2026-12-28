@@ -550,7 +550,9 @@ const deck = new Deck();
 let slowOn = (() => { try { return localStorage.getItem('meridian.slow') !== '0'; } catch { return true; } })(); // Zeitlupe, solange eine Entscheidung offen liegt
 let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steht
 const holding = (): boolean => slowOn && askHolds && deck.asking();
-const pace = () => (holding() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+/** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
+const inMenus = (): boolean => started && (soundOpen || savesOpen);
+const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
@@ -2383,7 +2385,7 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
@@ -3144,7 +3146,7 @@ function renderSound() {
   const slider = (k: 'master' | 'music' | 'sfx' | 'ambient') => `<label><span>${esc(t('vol_' + k))}</span>
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
+    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}${s.player >= 0 && speed > 0 ? ' ' + esc(t('set_hold')) : ''}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(touchUI() ? t('mute').replace(/ \(.*\)$/, '') : t('mute'))}</span></label>
     ${canBuzz() ? `<label class="check"><input type="checkbox" name="buzz" ${buzzes() ? 'checked' : ''}><span>${esc(t('buzz'))}</span></label>` : ''}
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
