@@ -16,7 +16,7 @@ export function keepEnd(id: SagaEnd): void {
   try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
 }
 export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
-export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', zero: 'nuke' };
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', zero: 'nuke' };
 export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'deep', 'drop', 'air'];
 const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
 
@@ -53,7 +53,7 @@ export function sagaStart(c: SagaPick): string {
 type CastId = Exclude<AnyCast, 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia'>; // diese elf spielen in der Kampagne nicht mit
 function speaker(x: Saga): CastId {
   const who = sagaScene(x.at)!.who;
-  return who === 'mole' ? x.mole : x.at === 'pal' ? x.pal ?? 'mara' : x.at === 'decoy' && x.mole === 'otto' ? 'emil' : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
+  return who === 'mole' ? x.mole : x.at === 'pal' ? x.pal ?? 'mara' : x.at === 'decoy' && x.mole === 'otto' ? 'emil' : x.at === 'table' || x.at === 'press' ? SUSPECTS.find((id) => id !== x.mole && id !== x.blamed && id !== 'mara') ?? 'mara' : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'voss' ? 'Helena Voss' : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
@@ -63,7 +63,7 @@ const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' 
 function sceneText(c: WinCtx, x: Saga): string[] {
   const v = vars(c, x), id = x.at, key = id === 'judge' ? 'sg_judge_t_' + x.mole : id === 'pal' ? 'sg_pal_t_' + (x.pal ?? 'mara') : id === 'doubt' && x.mole === 'mara' ? 'sg_doubt_mara' : `sg_${id}_t`;
   const night = id === 'blast' && x.tail ? t(x.tail === x.mole ? 'sg_blast_out' : 'sg_blast_in', { ...v, who: suspectName(x.tail) }) : '', tone = id === 'seven' ? sagaTone(x) : undefined;
-  const pal = sagaHelper(x), extra = tone ? 'sg_seven_x_' + tone : id === 'ball' && x.voss ? 'sg_ball_v_' + x.voss : id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'judge' && x.bond === x.mole ? 'sg_judge_bond' : (id === 'wrong' || id === 'doubt') && pal ? 'sg_help' : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
+  const pal = sagaHelper(x), extra = tone ? 'sg_seven_x_' + tone : id === 'table' && (x.fate === 'peace' || x.fate === 'serves') ? 'sg_table_known' : id === 'price' && x.seven === 'spy' ? 'sg_price_seven' : id === 'page' && x.bond && x.bond !== x.mole ? 'sg_page_bond' : id === 'ball' && x.voss ? 'sg_ball_v_' + x.voss : id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'judge' && x.bond === x.mole ? 'sg_judge_bond' : (id === 'wrong' || id === 'doubt') && pal ? 'sg_help' : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
   return [t(key, v), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : [])];
 }
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
@@ -107,7 +107,7 @@ export function taskText(c: WinCtx, id: string, goal: number): string {
   return t(`sg_${id}_t`, { ...vars(c, c.s.saga!), t: goal, z: id === 'seize' ? SEIZE_STAB : LIGHT_STAB });
 }
 /** Wohin der Auftrag führt: Fenster und Seite. */
-const GO: Record<string, [string, string]> = { order: ['cities', 'towns'], arms: ['military', 'forces'], spies: ['spy', ''], stake: ['trade', 'money'], calmly: ['council', 'powers'], ring: ['military', 'forces'], hunt: ['spy', ''], throne: ['spy', ''], seat: ['trade', 'goods'], witness: ['council', 'powers'], pact: ['council', 'powers'], seize: ['state', 'laws'], light: ['state', 'laws'], war: ['military', 'plans'], strike: ['military', 'plans'], comb: ['military', 'plans'], scent: ['spy', ''] };
+const GO: Record<string, [string, string]> = { order: ['cities', 'towns'], arms: ['military', 'forces'], spies: ['spy', ''], stake: ['trade', 'money'], calmly: ['council', 'powers'], ring: ['military', 'forces'], hunt: ['spy', ''], throne: ['spy', ''], seat: ['trade', 'goods'], witness: ['council', 'powers'], pact: ['council', 'powers'], seize: ['state', 'laws'], light: ['state', 'laws'], war: ['military', 'plans'], strike: ['military', 'plans'], swing: ['council', 'powers'], handshake: ['council', 'powers'], echo: ['council', 'powers'], proof: ['spy', ''], dues: ['trade', 'money'], stand: ['state', 'laws'], comb: ['military', 'plans'], scent: ['spy', ''] };
 export function sagaSituation(c: WinCtx): { cls: string; text: string; w: 'missions'; pg: 'saga' }[] {
   const q = sagaProgress(c.s);
   return q ? [{ cls: q.left < 120 && q.have < q.goal ? 'bad' : '', text: q.goal === 1 ? taskText(c, q.id, 1) : `${taskText(c, q.id, q.goal)} ${t('sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}.`, w: 'missions', pg: 'saga' }] : [];

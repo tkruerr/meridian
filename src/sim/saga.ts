@@ -1,4 +1,4 @@
-// Kampagne „Der Nullmeridian“: eine Geschichte in sechs Kapiteln mit festen Figuren, einem Verräter und neun Enden.
+// Kampagne „Der Nullmeridian“: eine Geschichte in sechs Kapiteln mit festen Figuren, einem Verräter und zehn Enden.
 // Szenen stellen eine Wahl, Aufgaben laufen in der gewöhnlichen Partie. Auch eine verfehlte Aufgabe führt die Geschichte weiter.
 // Wer der Verräter ist, steht zu Beginn fest und wechselt von Partie zu Partie. Texte: ui/i18n-saga.ts, Anzeige: ui/saga.ts.
 
@@ -15,7 +15,7 @@ import { borderLand } from './treaty';
 import type { GameState, Saga, SagaEnd, SagaTone, Suspect } from './types';
 
 export const SUSPECTS: readonly Suspect[] = ['mara', 'emil', 'otto'];
-export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'call', 'zero'];
+export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'call', 'zero'];
 export const SAGA_TONES: readonly SagaTone[] = ['might', 'voice', 'shade'];
 export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; // Vorschläge für die Länderwahl
 export const SAGA_CHAPTERS = 6;
@@ -61,6 +61,10 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'hall', ch: 6, who: 'voss', art: 'triumph', opt: [{ next: 'end:iron' }, { next: 'end:law' }] },
   { id: 'decoy', ch: 6, who: 'otto', art: 'shaft', opt: [{ tone: 'might', next: 'comb' }, { tone: 'shade', next: 'scent' }] },
   { id: 'door', ch: 6, who: 'voss', art: 'summit', opt: [{ next: 'end:peace' }, { next: 'end:seat' }] },
+  { id: 'table', ch: 6, who: 'emil', art: 'summit', opt: [{ tone: 'voice', next: 'swing' }, { fx: { stab: -3 }, next: 'handshake' }] },
+  { id: 'price', ch: 6, who: 'voss', art: 'vault', opt: [{ tone: 'shade', next: 'proof' }, { fx: { stab: 3 }, next: 'dues' }] },
+  { id: 'press', ch: 6, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'echo' }, { tone: 'might', fx: { stab: -3 }, next: 'stand' }] },
+  { id: 'page', ch: 6, who: 'voss', art: 'letters', opt: [{ next: 'end:truth' }, { next: 'end:drawer' }] },
   { id: 'brink', ch: 6, who: 'voss', art: 'missile', opt: [{ next: 'end:call' }, { next: 'end:call' }, { next: 'end:call' }, { next: 'end:zero' }] },
 ];
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
@@ -99,15 +103,22 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'strike', ch: 6, art: 'tank', days: 1100, goal: 45, won: 'hall', lost: 'brink', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
   { id: 'comb', ch: 6, art: 'march', days: 300, goal: 60, won: 'hall', lost: 'brink', have: (s, x) => { const q = x.task!; q.held = gone(s, x.foe) || s.owner[x.seat ?? -1] === s.player ? (q.held ?? 0) + 1 : 0; return q.held; } },
   { id: 'scent', ch: 6, art: 'spy', days: 360, goal: 2, won: 'hall', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.seven === 'spy' ? 1 : 2) },
-  { id: 'pact', ch: 6, art: 'woo', days: 900, goal: 4, won: 'door', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => 4 - (x.voss === 'named' ? 1 : 0) },
-  { id: 'throne', ch: 6, art: 'hacker', days: 900, goal: 4, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => 4 - (x.voss === 'joined' ? 1 : 0) - (x.turned || x.seven === 'spy' ? 1 : 0) },
-  { id: 'light', ch: 6, art: 'paper', days: 730, goal: 240, won: 'end:truth', lost: 'brink', have: steady(LIGHT_STAB) },
+  { id: 'pact', ch: 6, art: 'woo', days: 600, goal: 2, won: 'table', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0) },
+  { id: 'swing', ch: 6, art: 'woo', days: 540, goal: 2, won: 'door', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (x.voss === 'named' ? 1 : 2) },
+  { id: 'handshake', ch: 6, art: 'summit', days: 540, goal: 30, won: 'door', lost: 'brink', have: (s, x) => (gone(s, x.foe) ? 30 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)), size: (s, x) => Math.max(10, Math.min(30, 60 - relation(s, s.player, x.foe))) },
+  { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' ? 1 : 2) },
+  { id: 'proof', ch: 6, art: 'spy', days: 540, goal: 2, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.turned || x.seven === 'spy' ? 1 : 2) },
+  { id: 'dues', ch: 6, art: 'safe', days: 480, goal: STAKE_DAYS, won: 'chair', lost: 'brink', have: saved, size: (s) => Math.max(STAKE_DAYS, saved(s) + 20) },
+  { id: 'light', ch: 6, art: 'paper', days: 480, goal: 120, won: 'press', lost: 'brink', have: steady(LIGHT_STAB) },
+  { id: 'echo', ch: 6, art: 'woo', days: 540, goal: 2, won: 'page', lost: 'brink', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
+  { id: 'stand', ch: 6, art: 'crowd', days: 480, goal: 120, won: 'page', lost: 'brink', have: steady(LIGHT_STAB) },
 ];
 export const sagaTask = (id: string | undefined): SagaTask | undefined => SAGA_TASKS.find((x) => x.id === id);
 const COUNT: Record<string, (s: GameState, x: Saga) => number> = {
-  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
+  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), proof: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
   ring: (s) => s.stats[s.player].armyStrength, hunt: helpers,
-  witness: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
+  witness: (s) => friends(s, WARY), echo: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), swing: (s) => friends(s, FRIEND),
+  calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)), handshake: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
 };
 
 // ---------- Beginn ----------
@@ -258,7 +269,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
 export function sagaProgress(s: GameState): { id: string; have: number; goal: number; left: number } | null {
   const x = s.saga, q = sagaTask(x?.task?.id);
   if (!x || !q) return null;
-  const have = x.task!.held ?? (q.id === 'seize' || q.id === 'light' || q.id === 'calmly' || q.id === 'comb' ? 0 : q.have(s, x));
+  const have = x.task!.held ?? (q.id === 'seize' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly' || q.id === 'comb' ? 0 : q.have(s, x));
   return { id: q.id, have: Math.max(0, Math.min(x.task!.goal, have)), goal: x.task!.goal, left: Math.max(0, x.task!.until - s.day) };
 }
 /** Täglich: Szenen öffnen, Aufgaben prüfen. */
