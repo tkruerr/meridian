@@ -6,6 +6,7 @@ import { audio, type Sfx } from './audio';
 import { chapShort } from './chap';
 import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
+import { filmCue } from './cues';
 import { t } from './i18n';
 import { sceneMood } from './score';
 import { snap, snapParty } from './snaps';
@@ -84,7 +85,7 @@ function show(b: Beat | null): void {
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
   audio.setFilm(true, sceneMood(b.shot.k));
-  if (b.sound) audio.play(b.sound);
+  if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum

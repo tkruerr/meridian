@@ -16,6 +16,7 @@ export type Sfx =
   | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
   | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'whisper' | 'paper' | 'seal' | 'shipbell' | 'signal' // Nachrichten nach Thema (cues.ts)
+  | 'sting' | 'splash' | 'sizzle' | 'whistle' // Minispiele (filmCue in cues.ts)
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
 
@@ -52,6 +53,7 @@ export const SFX_GAP: Record<Sfx, number> = {
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
   build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   whisper: 600, paper: 400, seal: 500, shipbell: 900, signal: 700,
+  sting: 300, splash: 250, sizzle: 700, whistle: 500,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
@@ -272,6 +274,10 @@ class AudioEngine {
       case 'seal': this.hiss(t, 0.14, 0.07, 'bandpass', 3000, 0.7); this.tone(150, t + 0.2, 0.16, 0.34, 'sine', this.sfx, 62, 0.003, 0.2); this.hiss(t + 0.2, 0.06, 0.2, 'lowpass', 900, 0.7); for (const m of [62, 69]) this.tone(n(m), t + 0.32, 0.7, 0.045, 'triangle', this.sfx, 0, 0.01, 0.5); break;
       case 'shipbell': for (const d of ver ? [0, 0.24] : [0, 0.24, 0.8, 1.04]) for (const [k, v] of [[1, 0.06], [2.01, 0.035], [2.76, 0.022], [5.4, 0.01]]) this.tone(1050 * k, t + d, 1.3 / Math.sqrt(k), v, 'sine', this.sfx, 0, 0.002, 0.4); break;
       case 'signal': [0, 0.11, 0.3].slice(0, 2 + (ver & 1)).forEach((d, i) => this.tone(i === 1 ? 1318 : 988, t + d, 0.09, 0.07, 'sine', this.sfx, 0, 0.004, 0.5)); this.hiss(t, 0.42, 0.018, 'bandpass', 2400, 1.5); break;
+      case 'sting': [[72, 76, 79], [74, 79, 83], [67, 72, 76, 79]][ver].forEach((m, i, l) => { const last = i === l.length - 1; this.tone(n(m), t + i * 0.085, last ? 0.6 : 0.16, 0.085, 'triangle', this.sfx, 0, 0.004, 0.4); if (last) this.tone(n(m + 12), t + i * 0.085, 0.5, 0.025, 'sine', this.sfx, 0, 0.004, 0.5); }); break;
+      case 'splash': this.hiss(t, 0.5, 0.2, 'bandpass', 900 * wob, 0.6, this.sfx, 0.3); this.hiss(t + 0.05, 0.35, 0.08, 'highpass', 3200, 0.6); for (let i = 0; i < 4; i++) { const f = 500 + Math.random() * 500; this.tone(f, t + 0.16 + i * 0.09 + Math.random() * 0.04, 0.07, 0.045, 'sine', this.sfx, f * 1.9, 0.006, 0.3); } break;
+      case 'sizzle': for (let i = 0; i < 22; i++) this.hiss(t + Math.random() * 1.2, 0.03 + Math.random() * 0.06, 0.05 + Math.random() * 0.05, 'highpass', 4200 + Math.random() * 2500, 0.8); break;
+      case 'whistle': for (const [d, l] of [[0, 0.12], [0.18, 0.42]]) { this.tone(2350 * wob, t + d, l, 0.05, 'sine', this.sfx, 2450 * wob, 0.01, 0.3); this.tone(2520 * wob, t + d, l, 0.03, 'sine', this.sfx, 2600 * wob, 0.01, 0.3); this.hiss(t + d, l, 0.02, 'bandpass', 2500, 4); } break;
       case 'jet': this.hiss(t, 3.2, 0.34, 'lowpass', 520, 0.5, this.sfx, 0.4); this.hiss(t, 2.4, 0.08, 'bandpass', 2600, 2, this.sfx, 0.3); break;
       case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
       case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;

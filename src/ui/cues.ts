@@ -39,6 +39,16 @@ export function topicCue(e: GameEvent, snd: Sfx | null, p: number): Sfx | null {
   }
 }
 
+const kinds = (l: string) => new Set(l.split(' '));
+const WATER = kinds('dive raft boat floe angling'), STOVE = kinds('pancake canteen feast cake loaf praline'), WHISTLE = kinds('kick race bike train junction snowball');
+/** Klang einer Einstellung im Film: Zwischenerfolge bekommen eine kurze Tonfolge statt langem Jubel, und Wasser, Herd und Sportplatz klingen nach sich selbst. short: gleich geht es weiter. */
+export function filmCue(kind: string, snd: Sfx, short: boolean): Sfx {
+  if (snd === 'cheer') return short ? 'sting' : snd;
+  if (snd === 'move') return WATER.has(kind) ? 'splash' : STOVE.has(kind) ? 'sizzle' : snd;
+  if (snd === 'notify') return WHISTLE.has(kind) ? 'whistle' : snd;
+  return snd;
+}
+
 /** Die häufigste Gattung gibt den Ton an; Infanterie, Gebirgsjäger und Geschütze marschieren. */
 export function marchCue(kinds: (UnitKind | undefined)[]): Sfx {
   const n = (k: UnitKind) => kinds.filter((x) => x === k).length, tank = n('tank'), fleet = n('fleet'), foot = kinds.length - tank - fleet;
