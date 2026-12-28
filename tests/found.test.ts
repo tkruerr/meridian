@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, buildBlock, cityAt, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
-import { FOUND_DAYS, borderGap, foundSites, foundStep, isYoung, newCityBlock, seatBlock } from '../src/sim/found';
+import { applyCommand, buildBlock, cityAt, createGame, loadGame, saveGame, stakes, tick, type GameState } from '../src/sim';
+import { charterDue, foundCounsel, foundGold, foundPay, FOUND_DAYS, borderGap, foundSites, foundStep, isYoung, newCityBlock, seatBlock } from '../src/sim/found';
 import { cellDistance } from '../src/sim/grid';
 import { openWar } from '../src/sim/diplomacy';
 import { updateStats } from '../src/sim/state';
@@ -64,4 +64,35 @@ it('Die Hauptstadt zieht nur im Frieden um', () => {
   expect(applyCommand(s, p, { t: 'seat', city: i })).toBe(true);
   expect(s.countries[p].capital).toBe(s.cities![i].cell);
   expect(seatBlock(s, cityAt(s, old))).toBe('wait');
+});
+
+it('Der Rat zur neuen Stadt braucht Frieden und übriges Gold und nennt ehrlich, was sie bringt', () => {
+  const { s, p, id } = start('DEU'), tip = foundCounsel(s)!;
+  expect(foundSites(s).some((x) => x.kind === tip.kind)).toBe(true);
+  const x = stakes(s, p).find((q) => q.id === 'found')!;
+  expect(x.cost).toBeCloseTo(foundPay(s), 6);
+  expect(x.back).toBeGreaterThan(x.cost / x.gain); // sie wächst erst
+  s.countries[p].treasury = foundPay(s) + 5 * s.stats[p].income;
+  expect(foundCounsel(s)).toBeNull();
+  s.countries[p].treasury = 5000;
+  updateStats(s);
+  const was = s.stats[p].income, gain = foundGold(s);
+  expect(applyCommand(s, p, { t: 'found', kind: tip.kind })).toBe(true);
+  expect(charterDue(s)).toBe(-1);
+  grow(s, FOUND_DAYS[2] + 30); updateStats(s);
+  expect((s.stats[p].income - was) / gain).toBeGreaterThan(0.6);
+  expect((s.stats[p].income - was) / gain).toBeLessThan(1.6);
+  expect(charterDue(s)).toBe(s.cities!.length - 1);
+  s.foundNext = 0;
+  openWar(s, p, id('FR1'));
+  expect(foundCounsel(s)).toBeNull();
+});
+it('Der Wirtschaftsminister gründet und gibt der fertigen Stadt einen Schwerpunkt', () => {
+  const { s, p } = start('DEU');
+  applyCommand(s, p, { t: 'deputy', area: 'eco', on: true });
+  for (let i = 0; i < 200 && !s.founded; i++) { tick(s); s.countries[p].treasury = 5000; }
+  expect(s.founded).toBe(1);
+  s.cities![s.cities!.length - 1].grow = FOUND_DAYS[2];
+  for (let i = 0; i < 60 && charterDue(s) >= 0; i++) tick(s);
+  expect(s.cities![s.cities!.length - 1].charter).toBe('trade');
 });
