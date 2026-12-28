@@ -70,7 +70,8 @@ class AudioEngine {
   private verb!: ConvolverNode;
   private noise!: AudioBuffer;
   private last: Partial<Record<Sfx, number>> = {};
-  private mood: Mood = 'peace';
+  private mood: Mood = 'peace'; // was gerade spielt
+  private base: Mood = 'peace'; // Lage im Spiel; nach einer Szene geht es damit weiter
   private piece: Piece = PIECES.peace[0];
   private pieceAt: Partial<Record<Mood, number>> = {}; // wo die Stimmung beim nächsten Mal weitermacht
   private take: GainNode | null = null; // das laufende Stück; beim Wechsel der Stimmung wird es ausgeblendet
@@ -143,15 +144,21 @@ class AudioEngine {
 
   onChange(f: () => void): void { this.listeners.add(f); }
 
-  setMood(m: Mood): void {
+  setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.tune(m); }
+  /** Spielt gerade die eigene Musik einer Szene? */
+  private own(): boolean { return this.mood === 'play' || this.mood === 'tense'; }
+  private tune(m: Mood): void {
     if (m === this.mood) return;
     this.mood = m;
     if (!this.ctx) return;
     this.endTake(2.5);
     this.nextChord = this.ctx.currentTime + 1;
   }
-  /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. */
-  setFilm(on: boolean): void { if (on !== this.film) { this.film = on; this.applyGains(); } }
+  /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss. */
+  setFilm(on: boolean, own: Mood | null = null): void {
+    if (own && !this.own()) this.tune(own); else if (!on) this.tune(this.base);
+    if (on !== this.film) { this.film = on; this.applyGains(); }
+  }
   private musicLevel(): number { return this.settings.music * 1.2 * (this.ctx && this.ctx.currentTime < this.hush ? 0.12 : this.film ? 0.55 : 1); }
 
   private applyGains(): void {
@@ -467,9 +474,19 @@ class AudioEngine {
   }
 
   private playChord(at: number, p: Piece, out: AudioNode): void {
-    const ctx = this.ctx!, { sec, dark } = p, beat = sec / p.beats;
+    const { sec, dark } = p, beat = sec / p.beats;
     const step = this.chordIdx++ % p.chords.length, chord = p.chords[step];
-    const dur = sec + 3, rise = Math.min(3.5, sec * 0.4); // überlappende Flächen
+    if (!p.dry) this.pad(chord, at, sec, !!dark, out);
+    // Melodie: fest oder erfunden. Erfundene lassen jeden vierten Akkord meist aus, damit die Musik Luft holt.
+    const tune = p.tune?.[step].map(([m, b, l]) => ({ m, at: b * beat, dur: l * beat + 0.35 }))
+      ?? (step % 4 !== 3 || Math.random() < 0.3 ? phrase(chord, p.scale, this.lastNote, Math.random, sec) : []);
+    for (const q of tune) { this.sing(p.lead, q.m, at + q.at, q.dur, out); this.lastNote = q.m; }
+    this.accompany(p, chord, step, at, beat, out);
+  }
+
+  /** Überlappende Flächen mit Grundton. */
+  private pad(chord: number[], at: number, sec: number, dark: boolean, out: AudioNode): void {
+    const ctx = this.ctx!, dur = sec + 3, rise = Math.min(3.5, sec * 0.4);
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
     lp.frequency.setValueAtTime(dark ? 500 : 700, at);
@@ -493,11 +510,6 @@ class AudioEngine {
       o.stop(at + dur);
     }
     this.tone(midiHz(chord[0] - 12), at, dur, 0.08, 'sine', out, 0, rise); // Grundton eine Oktave tiefer
-    // Melodie: fest oder erfunden. Erfundene lassen jeden vierten Akkord meist aus, damit die Musik Luft holt.
-    const tune = p.tune?.[step].map(([m, b, l]) => ({ m, at: b * beat, dur: l * beat + 0.35 }))
-      ?? (step % 4 !== 3 || Math.random() < 0.3 ? phrase(chord, p.scale, this.lastNote, Math.random, sec) : []);
-    for (const q of tune) { this.sing(p.lead, q.m, at + q.at, q.dur, out); this.lastNote = q.m; }
-    this.accompany(p, chord, step, at, beat, out);
   }
 
   /** Ein Ton der Melodie, weich und mit viel Hall. */
@@ -510,6 +522,9 @@ class AudioEngine {
     } else if (lead === 'strings') {
       const h = this.lowpass(1700, at, d, out);
       for (const x of [-0.07, 0, 0.06]) this.tone(midiHz(m - 12 + x), at, d + 0.5, 0.024, 'sawtooth', h, 0, Math.min(0.5, d * 0.4), 0.7);
+    } else if (lead === 'pizz') {
+      this.tone(f, at, 0.32, 0.075, 'triangle', out, 0, 0.004, 0.35);
+      this.hiss(at, 0.02, 0.02, 'bandpass', 2600, 1, out);
     } else if (lead === 'reed') {
       this.tone(f, at, d, 0.03, 'square', this.lowpass(1100, at, d, out), 0, 0.05, 0.6);
       this.tone(f, at, d, 0.022, 'sine', out, 0, 0.05, 0.6);
@@ -529,6 +544,16 @@ class AudioEngine {
         break;
       }
       case 'waltz': for (let b = 0; b < p.beats; b++) if (b % 3) for (const m of chord.slice(1)) pluck(m, at + b * beat, 0.012); else pluck(chord[b ? 1 : 0], at + b * beat, 0.04); break;
+      case 'oompah': // Bass auf eins und drei, Akkord dazwischen
+        for (let b = 0; b < p.beats; b++) if (b % 2) for (const m of chord.slice(1)) this.tone(midiHz(m), at + b * beat, 0.18, 0.022, 'triangle', out, 0, 0.004, 0.3);
+        else this.tone(midiHz(chord[b ? 1 : 0]), at + b * beat, 0.34, 0.1, 'triangle', out, 0, 0.006, 0.2);
+        break;
+      case 'tick': // Uhr und tiefe Saiten
+        for (let b = 0; b < p.beats; b++) {
+          this.tone(b % 2 ? 1560 : 1980, at + b * beat, 0.05, 0.022, 'sine', out, 0, 0.002, 0.5);
+          for (const d of b % 4 === 3 ? [0, 0.5] : [0]) this.tone(midiHz(chord[0]), at + (b + d) * beat, 0.3, 0.07, 'triangle', out, 0, 0.006, 0.4);
+        }
+        break;
       case 'timpani': this.drum(at, 0.16, 73, out); this.drum(at + 2 * beat, 0.09, 55, out); break;
       case 'drum': for (let i = 0; i < sec / 1.5; i++) this.drum(at + i * 1.5, i % 2 ? 0.1 : 0.18, 55, out); break;
       case 'heart': for (const [d, v] of [[0, 0.13], [0.32, 0.08], [sec / 2, 0.1], [sec / 2 + 0.32, 0.06]]) this.drum(at + d, v, 48, out); break;

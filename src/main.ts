@@ -1851,7 +1851,7 @@ function bindInput() {
   document.body.append(fileInput, soundPanel, tip, boxEl);
   mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
   bulletinHold(() => speed === 0 || bareOn());
-  mountCinema({ open: () => { view.app.ticker.stop(); audio.setFilm(true); }, close: () => { audio.setFilm(false); syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
+  mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;

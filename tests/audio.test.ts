@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AUDIO, SFX_GAP, audio, parseSettings } from '../src/ui/audio';
-import { PIECES, midiHz, moodFor, phrase } from '../src/ui/score';
+import { PIECES, midiHz, moodFor, phrase, sceneMood } from '../src/ui/score';
 import { SILENCE } from '../src/ui/ambience';
 import type { GameState } from '../src/sim';
 
@@ -61,6 +61,17 @@ describe('Klang', () => {
         for (const q of [bar[0], bar[bar.length - 1]]) expect(pc, `${p.id}, Takt ${i + 1}`).toContain(q[0] % 12);
       });
     }
+  });
+
+  it('Heitere und spannende Szenen haben eigene Musik, die nach dem Film wieder der Lage weicht', () => {
+    expect(sceneMood('cake')).toBe('play');
+    expect(sceneMood('coup')).toBe('tense');
+    expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst
+    const now = () => (audio as unknown as { mood: string }).mood;
+    audio.setMood('war'); audio.setFilm(true, 'play'); expect(now()).toBe('play');
+    audio.setFilm(true, 'tense'); expect(now()).toBe('play');
+    audio.setMood('peace'); expect(now()).toBe('play');
+    audio.setFilm(false); expect(now()).toBe('peace');
   });
 
   it('Die Musik folgt der Lage', () => {
