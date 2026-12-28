@@ -165,7 +165,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, adCounsel, AD_DAYS, storeCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -1317,6 +1317,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'grand': if (e.country === p || e.from === p) { key = e.from < 0 ? 'ev_grandDone' : e.country === p ? 'ev_grandWon' : 'ev_grandLost'; keys = { g: 'gr_' + e.id }; ids = { by: e.country }; raw = { city: `city:${e.city}` }; cls = e.country === p ? 'good' : 'bad'; } break;
       case 'bloom': key = 'ev_bloom'; raw = { city: `city:${e.city}`, n: fmt(e.n * 1000) }; cls = 'good'; break;
       case 'print': key = e.to === p ? 'ev_print_buy' : 'ev_print_sell'; ids = { c: e.to === p ? e.from : e.to }; keys = { x: 'tech_' + e.tech }; raw = { v: fmt(e.gold) }; cls = 'good'; break;
+      case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
@@ -1636,6 +1637,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'grand': return e.country === p ? 'triumph' : e.from === p ? 'loss' : null;
     case 'bloom': return 'notify';
     case 'print': return 'notify';
+    case 'sister': return e.how === 'on' ? 'peace' : 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
@@ -4027,6 +4029,8 @@ function situationNow(): string {
     if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;
     if (ad) items.push({ cls: 'good', text: t('sit_advert', { v: fmt(ad.cost), g: fmt(ad.gain), n: AD_DAYS }), w: 'cities', pg: 'guests', fix: [{ t: 'advert' }], k: 'advert' });
+    const pair = atPeace ? seldom('sister', () => sisterCounsel(s)) : null;
+    if (pair) items.push({ cls: 'good', text: t('sit_sister', { a: s.cities[pair.mine][lang()], b: s.cities[pair.theirs][lang()], c: name(cityOwner(s, pair.theirs)), v: fmt(sisterCost(s)) }), c: cityOwner(s, pair.theirs), w: 'cities', pg: 'guests', fix: [{ t: 'sister', mine: pair.mine, theirs: pair.theirs }], k: 'sister' });
     const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
     if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
     if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
