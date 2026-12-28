@@ -408,7 +408,9 @@ it('Beim Anschlag verrät die Szene nicht, wer der Verräter ist, und am Schluss
   const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
   g.end = 'peace'; g.found = true; g.log = [{ id: 'hamster', opt: 2, day: 1 }, { id: 'fax', opt: 1, day: 2 }, { id: 'goat', opt: 2, day: 3 }];
   for (const mole of ['mara', 'emil', 'otto'] as const) for (const blamed of [undefined, ...(['mara', 'emil', 'otto'] as const).filter((q) => q !== mole)]) {
-    g.mole = mole; g.blamed = blamed; const told = sagaFates(c).filter(([, text]) => [t('sg_fin_hamster_2'), t('sg_fin_fax_1'), t('sg_fin_goat_2')].includes(text)); expect(told).toHaveLength(3);
+    g.mole = mole; g.blamed = blamed;
+    for (const [wise, n] of [[['dial', 'week'], 0], [['dial', 'week', 'cipher'], 1]] as const) { g.wise = [...wise]; const cup = sagaFates({ ...c }).filter(([, text]) => text === t('sg_wise', { n: 3 })); expect(cup).toHaveLength(n); if (n) expect([mole, blamed]).not.toContain(cup[0][0]); } delete g.wise;
+    const told = sagaFates(c).filter(([, text]) => [t('sg_fin_hamster_2'), t('sg_fin_fax_1'), t('sg_fin_goat_2')].includes(text)); expect(told).toHaveLength(3);
     for (const [who] of told) expect([mole, blamed]).not.toContain(who);
   }
 });
@@ -584,6 +586,7 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'week', opt: 1, day: 2 }, { id: 'cipher', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
     for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['week', 6, 1], ['cipher', 3, 1], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
     const top = () => albumHtml(0, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(top()).toContain(t('sg_al_wise', { n: 0, m: SAGA_RIDDLES.length })); keepPicks({ log: [], wise: ['dial', 'dial', 'quatsch'] }); keepPicks({ log: [], wise: ['week'] }); expect([...solved()]).toEqual(['dial', 'week']); keepPicks({ log: [], wise: [...SAGA_RIDDLES] }); expect(top()).toContain(t('sg_al_wiseAll', { m: SAGA_RIDDLES.length }));
+    const two = albumHtml(1, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(two).toContain(t('sg_al_right')); expect(two).not.toContain(t('sg_al_open'));
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
   } finally { vi.unstubAllGlobals(); }

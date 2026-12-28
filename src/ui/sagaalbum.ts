@@ -58,15 +58,17 @@ function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land,
     ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${!after || after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
     : `<li class="off"><i>?</i><span><b>${esc(t('sg_al_untried'))}</b></span></li>`; }).join('')}</ul></li>`;
 }
+/** Wie viele Rätsel schon selbst gelöst sind, in einem Satz. */
+export const wiseText = (n = solved().size): string => t(n === SAGA_RIDDLES.length ? 'sg_al_wiseAll' : 'sg_al_wise', { n, m: SAGA_RIDDLES.length });
 /** open: aufgeklapptes Kapitel. page: aufgeschlagene Szene (Platz in SAGA_SCENES, ab 1) */
 export function albumHtml(open: number, page: number, own: Land, esc: (x: string) => string, icon: (n: string) => string): string {
-  const got = seenPicks(), all = albumCount(), wise = solved().size;
+  const got = seenPicks(), all = albumCount(), won = solved(), wise = won.size;
   const chapters = Array.from({ length: SAGA_CHAPTERS }, (_, i) => i + 1).map((ch) => {
     const list = SAGA_SCENES.filter((q) => q.ch === ch), have = list.filter((q) => tried(got, q.id, q.opt.length)).length;
     const tiles = ch !== open ? '' : `<ul class="storybook">${list.map((q) => { const n = tried(got, q.id, q.opt.length); return n
-      ? `<li class="got"><button data-a="sagaPage" data-v="${SAGA_SCENES.indexOf(q) + 1}" aria-expanded="${SAGA_SCENES[page - 1] === q}">${cardPic('', 'scene:' + (PIC[q.id] ?? q.id), own, own)}<b>${esc(t('sg_' + q.id))}</b><small>${esc(t('sg_al_opt', { n, m: q.opt.length }))}</small></button></li>${SAGA_SCENES[page - 1] === q ? albumPage(q, got, own, esc) : ''}`
+      ? `<li class="got"><button data-a="sagaPage" data-v="${SAGA_SCENES.indexOf(q) + 1}" aria-expanded="${SAGA_SCENES[page - 1] === q}">${cardPic('', 'scene:' + (PIC[q.id] ?? q.id), own, own)}<b>${esc(t('sg_' + q.id))}</b><small>${esc(t('sg_al_opt', { n, m: q.opt.length }))}${RIDDLES.has(q.id) ? ` · ${esc(t(won.has(q.id) ? 'sg_al_right' : 'sg_al_open'))}` : ''}</small></button></li>${SAGA_SCENES[page - 1] === q ? albumPage(q, got, own, esc) : ''}`
       : `<li><i>${icon('Lock')}</i><b>${esc(t('sg_al_none'))}</b><small>${esc(albumHint(q.id))}</small></li>`; }).join('')}</ul>`;
     return `<button data-a="sagaAlbum" data-v="${ch}" aria-expanded="${ch === open}">${icon(ch === open ? 'ArrowDown' : 'ArrowRight')}<span>${esc(`${t('sg_chapter', { n: ch })}: ${have ? t('sg_ch' + ch) : '?'}`)}</span><small>${have}/${list.length}</small></button>${tiles}`;
   }).join('');
-  return `<h3>${esc(t('sg_al'))}</h3><p class="hint">${esc(t('sg_al_t', all))} ${esc(t(wise === SAGA_RIDDLES.length ? 'sg_al_wiseAll' : 'sg_al_wise', { n: wise, m: SAGA_RIDDLES.length }))}</p><div class="albumlist">${chapters}</div>`;
+  return `<h3>${esc(t('sg_al'))}</h3><p class="hint">${esc(t('sg_al_t', all))} ${esc(wiseText(wise))}</p><div class="albumlist">${chapters}</div>`;
 }
