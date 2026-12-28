@@ -44,7 +44,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'bluff', ch: 2, who: 'marshal', art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 30, threat: -5 }, next: 'evening' }, { tone: 'might', fx: { morale: 1, stab: -4 }, next: 'war' }, { tone: 'shade', fx: { rel: 10, stab: -2 }, next: 'evening' }] },
   { id: 'raid', ch: 2, who: 'otto', art: 'need', opt: [{ fx: { men: 0.25, stab: 5 }, next: 'war' }, { tone: 'might', fx: { morale: 1, men: 0.1 }, next: 'war' }] },
   { id: 'caught', ch: 2, who: 'marshal', art: 'triumph', opt: [{ tone: 'voice', fx: { stab: 8, threat: -6 }, next: 'evening' }, { tone: 'shade', fx: { stab: -3 }, next: 'evening' }, { tone: 'might', fx: { men: 0.15, stab: -5 }, next: 'evening' }] },
-  { id: 'silence', ch: 2, who: 'mara', art: 'fallen', opt: [{ tone: 'shade', fx: { gold: 20 }, next: 'evening' }, { tone: 'voice', fx: { stab: 5, weary: -0.15 }, next: 'evening' }, { tone: 'might', fx: { gold: -5, rel: 25 }, next: 'evening' }] },
+  { id: 'silence', ch: 2, who: 'mara', art: 'fallen', opt: [{ tone: 'shade', fx: { gold: 20 }, next: 'evening' }, { tone: 'voice', fx: { stab: 5, weary: -0.15 }, next: 'evening' }, { fx: { gold: -5, rel: 25 }, next: 'evening' }] },
   { id: 'evening', ch: 2, who: 'unknown', art: 'bread', opt: [{ next: 'pal' }, { next: 'pal' }, { next: 'pal' }] },
   { id: 'pal', ch: 2, who: 'mara', art: 'patron', opt: [{ fx: { gold: -10, stab: 2 }, next: 'voss' }, { fx: { research: 0.15 }, next: 'voss' }] },
   // Kapitel 3: Die Frau ohne Land
