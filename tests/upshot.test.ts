@@ -7,7 +7,7 @@ import { LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { THIRDS } from '../src/sim/third';
 import { deFilm, enFilm } from '../src/ui/i18n-film';
-import { pulse, shiftOf, UPSHOTS, upshotOf } from '../src/ui/upshot';
+import { pulse, shiftOf, UPSHOTS, UPSHOT_ICON, upshotOf } from '../src/ui/upshot';
 
 describe('Folgen einer Entscheidung', () => {
   it('jede Szene hat zwei Texte in beiden Sprachen', () => { for (const id of UPSHOTS) for (const l of [deFilm, enFilm] as Record<string, string>[]) for (const n of [1, 2]) expect(l[`ups_${id}${n}`], id + n).toBeTruthy(); });

@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-zeichen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Entscheidungen auf einen Blick",
+      "en": "Decisions at a glance"
+    },
+    "text": {
+      "de": "Bei jeder Entscheidung zeigt ein Zeichen am Knopf, worum es geht: Gold, Rekruten, Freundschaft, Forschung oder die Stimmung im Volk.",
+      "en": "In every decision a small sign on the button shows what it is about: gold, recruits, friendship, research or the mood of the people."
+    }
+  },
+  {
     "id": "2026-12-28-spielhilfe",
     "date": "2026-12-28",
     "image": "vote",
