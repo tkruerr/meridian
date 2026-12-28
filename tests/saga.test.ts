@@ -26,6 +26,7 @@ const settle = (s: GameState, won: boolean) => {
   if (won) { s.counters ??= {}; for (const k of ['built', 'recruits', 'spy', 'trades', 'tech']) s.counters[k] = (s.counters[k] ?? 0) + 5; s.countries[s.player].stab = 80; if (q.id === 'calm' || q.id === 'handshake') { q.base = -100; } if (['witness', 'pact', 'swing', 'echo'].includes(q.id)) q.base = -50; if (q.id === 'stake' || q.id === 'dues') s.countries[s.player].treasury = 1e9; if (q.id === 'ring') q.base = 1; if (q.id === 'war') makePeace(s, s.player, x.foe); if (q.id === 'strike') s.countries[x.foe].overlord = s.player; if (q.held !== undefined || q.id === 'vow' || q.id === 'seize' || q.id === 'court' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly') q.held = 1000; }
   else s.day = q.until;
   sagaStep(s);
+  if (x.after) { x.at = x.after; delete x.after; } // das Zwischenspiel nach einem schnellen Erfolg prüft ein eigener Test
   expect(x.task?.id).not.toBe(q.id);
 };
 
@@ -262,6 +263,16 @@ describe('Kampagne', () => {
     expect(x.mail?.map((m) => m.id)).toEqual(['emil', 'marshal', 'bird', 'unknown']); expect(x.mailNext).toBeUndefined();
     expect(s.events.filter((e) => e.type === 'saga' && e.how === 'mail')).toHaveLength(4); expect(x.mail![0].day).toBeGreaterThanOrEqual(90);
     const z = start('POL', 'mara'); z.x.end = 'zero'; for (let i = 0; i < 300; i++) { z.s.day++; sagaStep(z.s); } expect(z.x.mail).toBeUndefined();
+  });
+  it('Wer eine Aufgabe schnell schafft, sieht das Zwischenspiel danach, und dann geht es weiter', () => {
+    for (const quick of [true, false]) {
+      const { s, p, x } = start('POL', 'mara'); x.at = 'coup'; x.due = s.day; x.ch = 2; pick(s, 0); expect(x.task?.id).toBe('arms');
+      if (!quick) skip(x, 'chess'), skip(x, 'goat'), skip(x, 'atlas');
+      s.counters = { ...s.counters, recruits: (s.counters?.recruits ?? 0) + 9 }; sagaStep(s); wait(s);
+      if (!quick) { expect(x.at).toBe('drill'); continue; }
+      expect(['chess', 'goat', 'atlas']).toContain(x.at); expect(x.ch).toBe(2); expect(loadGame(saveGame(s)).saga!.after).toBe('drill');
+      expect(applyCommand(s, p, { t: 'saga', opt: 2 })).toBe(true); expect([x.at, x.after]).toEqual(['drill', undefined]); wait(s); expect([x.at, x.open]).toEqual(['drill', true]);
+    }
   });
   it('Zwischenspiele, die man noch nicht kennt, kommen zuerst', () => {
     for (const mole of ['mara', 'emil', 'otto'] as const) for (const [known, want] of [[['chess', 'goat'], ['atlas']], [['atlas', 'chess'], ['goat']], [['atlas', 'chess', 'goat'], ['atlas', 'chess', 'goat']]] as const) {

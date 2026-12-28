@@ -142,7 +142,13 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   // Eins je Aufgabe, bei langen Aufgaben später ein zweites; stehen mehrere bereit, wechselt es von Partie zu Partie
   const had = x.log.filter((l) => l.day >= began(q) && sagaScene(l.id)?.during);
   if (had.length > 1 || (had[0] && s.day - had[0].day < SIDE_AGAIN)) return undefined;
-  const free = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
+  return nextSide(x, q.id);
+}
+/** Zwischenspiele, die auch nach einem schnellen Erfolg noch passen: Sie handeln nicht von der Aufgabe selbst. */
+const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'chess', 'goat', 'atlas', 'perfume', 'bill', 'statue', 'tango', 'fitting', 'lift', 'cat']);
+const LOOSE_GAP = 12;
+function nextSide(x: Saga, task: string, ok: (id: string) => boolean = () => true): SagaScene | undefined {
+  const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
@@ -354,6 +360,7 @@ function begin(s: GameState, x: Saga, id: string): void {
 }
 function go(s: GameState, x: Saga, next: string, wait = PAUSE): void {
   if (next.startsWith('end:')) { finishSaga(s, x, next.slice(4) as SagaEnd); return; }
+  if (next === 'back' && x.after) { x.at = x.after; x.due = s.day + LOOSE_GAP; delete x.after; return; }
   if (next === 'back') { if (x.task) x.at = x.task.id; return; } // die Aufgabe lief derweil weiter
   if (sagaTask(next)) { begin(s, x, next); return; }
   x.at = next; x.due = s.day + wait;
@@ -476,7 +483,7 @@ export function sagaStep(s: GameState): void {
     if (s.day < x.due || (!quiet(s) && s.day < x.due + PATIENCE)) return;
     const q = sagaScene(x.at)!;
     delete x.due;
-    if (q.ch !== x.ch) { x.ch = q.ch; s.events.push({ type: 'saga', how: 'chapter', id: String(q.ch) }); }
+    if (q.ch !== x.ch && !q.during) { x.ch = q.ch; s.events.push({ type: 'saga', how: 'chapter', id: String(q.ch) }); }
     enter(s, x, q.id);
     x.open = true;
     s.events.push({ type: 'saga', how: 'scene', id: q.id });
@@ -507,6 +514,9 @@ function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
   s.events.push({ type: 'saga', how: won ? 'won' : 'lost', id: q.id });
   // Fällt der Saal zu schnell, war er nur Kulisse, und die Suche nach Voss geht weiter
   const quick = won && q.id === 'strike' && s.day - began(x.task!) < DECOY_DAYS;
+  // Ging alles schneller als gedacht, kommt das Zwischenspiel eben danach
+  const side = won && !fighting(s) && !x.log.some((l) => l.day >= began(x.task!) && sagaScene(l.id)?.during) ? nextSide(x, q.id, (id) => LOOSE.has(id)) : undefined;
   delete x.task;
-  go(s, x, quick ? 'decoy' : won ? q.won : q.lost, 12);
+  if (side) x.after = q.won;
+  go(s, x, side ? side.id : quick ? 'decoy' : won ? q.won : q.lost, LOOSE_GAP);
 }

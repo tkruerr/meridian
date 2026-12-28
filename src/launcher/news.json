@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-schnell-geschafft",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Auch wer schnell ist, verpasst nichts",
+      "en": "Campaign: being quick no longer costs you scenes"
+    },
+    "text": {
+      "de": "Papagei, Ziege und Katze kamen bisher nur, wenn eine Aufgabe länger als zwei Monate dauerte. Schaffst du sie schneller, schauen sie jetzt gleich danach vorbei.",
+      "en": "The parrot, the goat and the cat used to appear only if a task took more than two months. If you are faster than that, they now drop by right afterwards."
+    }
+  },
+  {
     "id": "2026-12-28-spuren-mit-grund",
     "date": "2026-12-28",
     "image": "city",
