@@ -20,7 +20,7 @@ it('Kampagne', () => {
       if (d % 5 || !k.alive) continue;
       const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['spies', 'scent', 'throne', 'proof', 'hunt', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
       if (!k.research) for (const r of TECHS) if (do_({ t: 'research', id: r.id })) break;
-      while (!keep && (((q !== 'stake' && q !== 'dues') || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
+      while (!keep && ((q !== 'stake' && q !== 'dues') || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
       do_({ t: 'tax', v: q === 'light' || q === 'stand' || q === 'seize' ? 0 : 1 });
       if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
       if (q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }

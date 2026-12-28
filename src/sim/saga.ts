@@ -71,8 +71,8 @@ export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA
 
 const friends = (s: GameState, min: number): number => s.countries.filter((c) => c.alive && c.id !== s.player && !atWar(s, s.player, c.id) && (relation(s, s.player, c.id) >= min || allied(s, s.player, c.id) || c.overlord === s.player)).length;
 const gone = (s: GameState, c: number): boolean => c < 0 || !s.countries[c].alive || s.countries[c].overlord === s.player;
-/** Tage in Folge, an denen die Stabilität hoch genug ist. */
-const steady = (min: number) => (s: GameState, x: Saga): number => { const q = x.task!; q.held = (s.countries[s.player].stab ?? 60) >= min ? (q.held ?? 0) + 1 : 0; return q.held; };
+/** Tage, an denen die Stabilität hoch genug war. Ein schlechter Tag hält nur auf, er wirft nicht zurück. */
+const steady = (min: number) => (s: GameState, x: Saga): number => { const q = x.task!; q.held = (q.held ?? 0) + ((s.countries[s.player].stab ?? 60) >= min ? 1 : 0); return q.held; };
 const plus = (key: string) => (s: GameState, x: Saga): number => counter(s, key) - (x.task!.base ?? 0);
 export const SEIZE_STAB = 55, LIGHT_STAB = 62, STAKE_DAYS = 40;
 /** Wie viele Tageseinnahmen in der Kasse liegen. */
