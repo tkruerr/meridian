@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tagesordnung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Punkt vier, ein kleiner Krieg",
+      "en": "Campaign: item four, a small war"
+    },
+    "text": {
+      "de": "In Kapitel 3 erlebst du jetzt auf jedem Weg etwas anderes. Am Tisch des Zirkels stimmst du über einen Krieg gegen einen deiner Nachbarn ab, in einer Backstube triffst du deine Zeugen, und in der beschlagnahmten Fabrik entscheidest du, was dort genäht wird. Manche Antwort hilft dir erst im letzten Kapitel.",
+      "en": "In chapter 3, every path now has a scene of its own. At the Circle’s table you vote on a war against one of your neighbours, in a bakery you meet your witnesses, and in the seized factory you decide what gets sewn there. Some answers only help you in the last chapter."
+    }
+  },
+  {
     "id": "2026-12-28-ziege",
     "date": "2026-12-28",
     "image": "land",
@@ -179,6 +192,19 @@
     "text": {
       "de": "Lange Aufgaben der Kampagne werden jetzt je Kapitel höchstens einmal von einem kurzen Zwischenspiel unterbrochen. Hinter dem Vorhang sitzt der Papagei deines Vorgängers, der Marschall schickt ein Schachbrett, Helena Voss eine Rechnung, und Mara legt dir drei Masken neben das Frühstücksei. Manches davon kommt später zurück, also überleg gut, wen du dem Zoo überlässt.",
       "en": "Long campaign tasks are now interrupted by a short interlude, at most once per chapter. Your predecessor’s parrot sits behind the curtain, the Marshal sends a chessboard, Helena Voss an invoice, and Mara puts three masks beside your breakfast egg. Some of it comes back later, so think carefully about whom you give to the zoo."
+    }
+  },
+  {
+    "id": "2026-12-28-tandem",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Tandem für zwei Länder",
+      "en": "A tandem for two countries"
+    },
+    "text": {
+      "de": "Zwölf neue Szenen, wenn ein Bündnis oder ein Krieg beginnt. Freunde feiern mit zwei Kapellen, zwei Bällen und einem Spaten mit zwei Griffen. Beim Kriegsausbruch siehst du öfter, wie es den Leuten zu Hause geht.",
+      "en": "Twelve new scenes for when an alliance or a war begins. Friends celebrate with two bands, two footballs and a spade with two handles. When war breaks out, you see more often how people at home are doing."
     }
   },
   {
