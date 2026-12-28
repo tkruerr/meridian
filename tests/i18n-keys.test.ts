@@ -17,3 +17,5 @@ it('Kein Textschlüssel steht in zwei Dateien', () => {
 });
 // Meldungen werden als Text gezeigt, Auszeichnungen stünden wörtlich da.
 it('Kein Text enthält HTML', () => { for (const list of [main.de, deWorld, deFront, deBots, deSaga, deHelp, deFilm, deGuest, deTurns]) for (const [k, v] of Object.entries(list)) expect(/<\/?[a-z]/.test(v), k).toBe(false); });
+// „Neuer Orden: {{x}}.“ setzt den Punkt selbst.
+it('Beschreibungen von Erfolgen enden ohne Punkt', () => { for (const lang of ['de', 'en'] as const) { main.initI18n(); main.setLang(lang); for (const k of Object.keys({ ...main.de, ...deFront, ...deWorld })) if (/^ad_/.test(k)) expect(main.t(k), k).not.toMatch(/\.$/); } });

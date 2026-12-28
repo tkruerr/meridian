@@ -702,6 +702,19 @@
     }
   },
   {
+    "id": "2026-12-28-orte",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Schlachten am richtigen Ort",
+      "en": "Battles in the right place"
+    },
+    "text": {
+      "de": "Eine Schlacht in Österreich heißt nicht mehr nach Ljubljana. Und Liechtenstein liegt nicht mehr „über dem Meer“.",
+      "en": "A battle in Austria is no longer named after Ljubljana. And Liechtenstein is no longer “across the sea”."
+    }
+  },
+  {
     "id": "2026-12-28-ziele",
     "date": "2026-12-28",
     "image": "fort",
@@ -3962,6 +3975,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-zusagen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "text": {
+      "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
+      "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
     }
   },
   {
