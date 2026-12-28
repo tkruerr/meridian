@@ -166,6 +166,7 @@ export interface City {
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
   near?: number[]; // fremde Länder um eine Messestadt
+  expo?: number; // Tag, an dem hier eine Weltausstellung eröffnet wurde (expo.ts)
   grand?: { id: GrandId; done: number }; // Prachtbau und Tag der Fertigstellung (grand.ts)
   grow?: number; // vom Spieler gegründet: Tage gewachsen (found.ts)
   site?: SiteKind;
@@ -174,6 +175,8 @@ export interface City {
 }
 
 export type GrandId = 'opera' | 'bourse' | 'planet' | 'fair' | 'gate';
+/** Weltausstellung: Ausschreibung, Bau, Eröffnung. rivals: andere Bewerber; mine: Gebot des Spielers; guest: Der Spieler zeigt einen Pavillon. */
+export interface Expo { phase: 'bid' | 'build' | 'open'; until: number; rivals: number[]; mine?: { tier: number; gold: number }; host?: number; city?: number; guest?: true }
 /** Großauftrag: Besteller, Rohstoff, Menge, letzter Tag. */
 export interface Bulk { c: number; r: Res; n: number; until: number }
 export type StoreAct = 'build' | 'fill' | 'sell';
@@ -802,6 +805,7 @@ export type GameEvent =
   | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
+  | { type: 'expo'; how: 'call' | 'won' | 'lost' | 'host' | 'open' | 'close' | 'off'; c: number; city?: number } // Weltausstellung (expo.ts)
   | { type: 'bulk'; how: 'ask' | 'sent' | 'gift' | 'gone'; c: number; r: Res; n: number; gold: number } // Großaufträge (bulk.ts)
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
@@ -1405,6 +1409,8 @@ export interface GameState {
   patents?: Patent[]; // laufende Patente aller Länder (patent.ts)
   sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
+  expo?: Expo; // laufende Weltausstellung (expo.ts)
+  expoNext?: number; // Tag der nächsten Ausschreibung
   bulk?: Bulk; // offener Großauftrag an den Spieler (bulk.ts)
   bulkNext?: number; // Tag des nächsten Großauftrags
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)

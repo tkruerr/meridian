@@ -67,6 +67,7 @@ import { tributeStep } from './tribute';
 import { disarmed, treatyStep } from './treaty';
 import { ultimatumStep } from './ultimatum';
 import { marketStep } from './market';
+import { expoStep } from './expo';
 import { bulkStep } from './bulk';
 import { storeStep } from './store';
 import { plagueActive, worldEventStep } from './worldevents';
@@ -310,7 +311,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function* worldParts(s: GameState): Generator<void, void> {
   cityStep(s); book(s, 'build', () => workStep(s)); yield;
-  sisterStep(s); bloomStep(s); insightStep(s); yield;
+  sisterStep(s); expoStep(s); bloomStep(s); insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
   marketStep(s); storeStep(s); bulkStep(s); if (s.day % 10 === 5) tradeStep(s); yield;
