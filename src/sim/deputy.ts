@@ -26,6 +26,8 @@ import { MAIL_TASTE, mailOpen } from './post';
 import { styleOf } from './ai-style';
 import { bubbleOpen, guardCost } from './bubble';
 import { affairOpen } from './cabinet';
+import { GUEST_DAYS, guestEffect, guestGood, guestOpen } from './audience';
+import { costPay } from './dilemma-more';
 import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
@@ -94,6 +96,7 @@ import { promiseStep } from './promise';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
+export const GUEST_WAIT = 20; // so lange wartet ein Gast auf den Spieler, bevor Mara ihn empfängt
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
 export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
@@ -135,6 +138,9 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     // Forderungen: nur zusagen, was sich gleich erledigen lässt. Den Rest entscheidet der Spieler
     const vow = s.factions?.demand && !s.factions.demand.yes ? promiseStep(s) : null;
     if (vow && has(s, vow.cost)) yield ['demand', [['yes', { t: 'demand', yes: true }]], 'fd_' + vow.id];
+    // Gäste: Erst hat der Spieler Zeit. Danach empfängt Mara sie und nimmt die Antwort, die gut ausgeht; niemand geht mehr ungehört
+    const g = guestOpen(s) ? s.guest! : null;
+    if (g && s.day >= g.until - GUEST_DAYS + GUEST_WAIT) yield ['guest', (g.back === undefined ? ([0, 1] as const).filter((i) => guestGood(g.id, i) && has(s, -(guestEffect(s, i).gold ?? 0) * costPay(s))) : ([0] as const)).map((pick): Pick => [g.back === undefined ? 'said' : 'done', { t: 'guest', pick }])];
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern

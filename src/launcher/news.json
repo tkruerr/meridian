@@ -793,7 +793,7 @@
     }
   },
   {
-    "id": "2026-12-28-empfang",
+    "id": "2026-12-28-gaeste-mara",
     "date": "2026-12-28",
     "image": "parade",
     "title": {
@@ -4404,6 +4404,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-empfang",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": { "de": "Mara empfängt deine Gäste", "en": "Mara receives your guests" },
+    "text": {
+      "de": "Lässt du einen Gast im Palast warten, geht er nicht mehr ungehört nach Hause. Führt Mara das Innere, hört sie ihn nach 20 Tagen an und hilft, wenn das Gold reicht. Monate später meldet er sich wieder und erzählt, was daraus wurde.",
+      "en": "If you keep a guest waiting in the palace, they no longer go home unheard. When Mara runs home affairs, she listens to them after 20 days and helps if there is enough gold. Months later they return and tell you what came of it."
     }
   },
   {
