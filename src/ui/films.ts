@@ -811,8 +811,8 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: pic('cards', list.map((_, i) => i)), chap, grip: true, hold: true, text: fresh ? q.lines.at(-1)! : q.lines.join(' '), picks: list.map((b, i) => ({ spot: wallSpot(i, list.length), icon: '', svg: b.svg, label: b.label, sub: b.sub, off: b.off, go: () => { done = i; o.run({ t: 'saga', opt: i }); } })) };
   if (done < 0) return;
   if (x.end) { yield* sagaEnding(o); return; }
-  const next = sagaProgress(s);
-  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next && !sagaScene(q.id)?.during ? 'war' : undefined };
+  const next = sagaProgress(s), side = !!sagaScene(q.id)?.during; // ein Zwischenspiel stellt keine neue Aufgabe
+  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next && !side ? taskText(c, next.id, next.goal) : t(`sg_re_${q.id}_${done}`), hint: next && side ? { face: '', text: `${t('fe_goes')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next && !side ? 'war' : undefined };
 })(), true);
 
 // ---------- Jede andere Karte mit Bild ----------

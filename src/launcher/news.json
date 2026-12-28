@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-antworten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Deine Antworten wirken sofort",
+      "en": "Campaign: your answers land right away"
+    },
+    "text": {
+      "de": "Nach einer Antwort in der Kampagne siehst du jetzt, was gleich darauf passiert: Otto faltet die Karte viermal und steckt sie unter den Helm, vor der Besenkammer stehen vier Wachen, und vierhundert Großmütter bringen Kuchen. Über 70 kleine Momente ersetzen die drei Standardsätze von früher.",
+      "en": "After an answer in the campaign you now see what happens next: Otto folds the map four times and puts it under his helmet, four guards stand outside the broom cupboard, and four hundred grandmothers bring cake. More than 70 little moments replace the three stock sentences from before."
+    }
+  },
+  {
     "id": "2026-12-28-zweikampf",
     "date": "2026-12-28",
     "image": "duel",
