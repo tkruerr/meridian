@@ -848,6 +848,14 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .tradenet>i .flag{width:36px;height:26px;box-shadow:0 0 0 2.5px var(--gold),0 4px 12px rgba(0,0,0,.6)}
 @media (max-width:640px){.tradenet .flag{width:24px;height:17px}.tradenet>i .flag{width:28px;height:20px}}
 @media (prefers-reduced-motion:reduce){.tradenet path{animation:none!important}}
+.win ul.market{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.market li{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-top:2px solid var(--dim)}
+.market li.cheap{border-top-color:var(--good)}.market li.dear{border-top-color:var(--gold)}
+.market b{display:flex;align-items:center;gap:6px}.market strong{font-size:21px;font-variant-numeric:tabular-nums}
+.market small{color:var(--dim)}.market small.cheap{color:var(--good)}.market small.dear{color:var(--gold-2)}
+.market .kurs{height:38px}.market em{margin-top:auto;font-style:normal;font-size:13px;line-height:1.3;color:var(--gold-2)}
+@media (max-width:760px){.win ul.market{grid-template-columns:1fr 1fr}}
+.store .bar{display:block;margin:5px 0}
 .chartkey i.line.tn-buy{border-top:2px dashed #8fb7d6}.chartkey i.line.tn-sell{border-top:2px dashed #7ec89a}.chartkey i.line.tn-offer{border-top:2px dotted #cfd8e2}
 @media (min-width:641px){.win ul.rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.win ul.rows.two li:nth-child(2){border-top:0}}
 .spymap{margin:8px 0 12px}.spymap path{stroke-width:2.6}.spymap path.plan{stroke:#cfd8e2;stroke-width:1.6;stroke-dasharray:2 6;opacity:.8}

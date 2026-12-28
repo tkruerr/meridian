@@ -99,7 +99,7 @@ import { bestGrowth, bestPact, bestTarget, goAhead, shielded, friendSteps, mateD
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
-import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
+import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio, surplus } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
@@ -1297,6 +1297,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
       case 'mine': key = 'ev_mine'; keys = { what: 'res_' + e.r }; cls = 'good'; break;
+      case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
+      case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
       case 'pactSwap': key = 'ev_pactSwap'; ids = { c: e.by, h: e.out }; cls = ''; break;
       case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
       case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
@@ -1609,6 +1611,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'wonder': return e.country === p && e.done ? 'triumph' : null;
     case 'wonderLost': return e.country === p ? 'loss' : null;
     case 'mine': return 'notify';
+    case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
     case 'strike': return e.by === p ? null /* Flug und Einschlag: view.onBlast */ : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
