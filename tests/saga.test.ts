@@ -110,6 +110,12 @@ describe('Kampagne', () => {
     applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
     const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
   });
+  it('Zwei Enden gibt es nur mit Tieren: Admiral muss geblieben sein, und die Katze muss im Palast wohnen', () => {
+    const last = (at: string, make: (x: NonNullable<GameState['saga']>) => void) => { const { s, x } = start(); make(x); x.at = at; x.ch = 6; x.open = true; delete x.due; return { why: sagaBlock(s, 2), ok: applyCommand(s, s.player, { t: 'saga', opt: 2 }), end: x.end }; };
+    expect(last('door', () => {})).toEqual({ why: 'bird', ok: false, end: undefined }); expect(last('door', (x) => { x.bird = true; })).toEqual({ why: '', ok: true, end: 'bird' });
+    const cat = (opt: number) => (x: NonNullable<GameState['saga']>) => void x.log.push({ id: 'cat', opt, day: 0 });
+    expect(last('chair', cat(1))).toEqual({ why: 'cat', ok: false, end: undefined }); expect(last('chair', cat(0))).toEqual({ why: '', ok: true, end: 'cat' });
+  });
   it('Zieht sich eine Aufgabe hin, kommt nach langer Pause ein zweites Zwischenspiel, aber kein drittes', () => {
     const { s, x } = start(); x.at = 'voss'; x.due = s.day; x.ch = 3; pick(s, 0); expect(x.task!.id).toBe('seat'); const from = s.day, seen: [string, number][] = [];
     for (let i = 0; i < 590 && x.task; i++) { s.day++; delete s.asked; sagaStep(s); if (x.open) { seen.push([x.at, s.day - from]); applyCommand(s, s.player, { t: 'saga', opt: 1 }); } }

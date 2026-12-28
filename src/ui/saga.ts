@@ -18,7 +18,7 @@ export function keepEnd(id: SagaEnd): void {
   try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
 }
 export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
-export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', zero: 'nuke' };
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', bird: 'vote', cat: 'sea', zero: 'nuke' };
 export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'deep', 'drop', 'air'];
 const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
 
