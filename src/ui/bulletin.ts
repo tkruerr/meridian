@@ -2,14 +2,14 @@
 // Liegt außerhalb von #ui, damit der Neuaufbau der Oberfläche die Szene nicht unterbricht.
 
 import { Scene, type SceneKind } from '../render/scenes';
-import { enqueue, readMs } from './notices';
+import { enqueue, joinAwards, readMs } from './notices';
 
-export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Datum des Ereignisses, steht dabei, wenn die Meldung warten musste */ date?: string; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void }
+export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Kennungen der Orden auf dieser Meldung */ awards?: readonly string[]; /** Datum des Ereignisses, steht dabei, wenn die Meldung warten musste */ date?: string; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void }
 
 const el = Object.assign(document.createElement('div'), { className: 'bulletin', hidden: true });
 el.setAttribute('role', 'status');
 const queue: Bulletin[] = [];
-let raf = 0, left = 0, over = false, scene: Scene | null = null, now: Bulletin | undefined;
+let raf = 0, left = 0, full = 1, over = false, scene: Scene | null = null, now: Bulletin | undefined;
 
 export function mountBulletin(closeLabel: () => string, closeIcon: string, nextLabel: (n: number) => string, showLabel: () => string, showIcon: string): void {
   document.body.append(el);
@@ -31,11 +31,16 @@ let look = () => '', pin = '', label = () => '', more = (_n: number) => '';
 let hold = () => false;
 export const bulletinHold = (f: () => boolean) => { hold = f; };
 
+/** Baut aus mehreren Orden eine Meldung. */
+let join: ((ids: string[]) => Bulletin) | undefined;
+export const bulletinAwards = (f: (ids: string[]) => Bulletin) => { join = f; };
+const wait = (b: Bulletin): void => { if (!join || !joinAwards(queue, b, join)) enqueue(queue, b); };
+
 export function showBulletin(b: Bulletin): void {
   if (!el.hidden && b.sub && b.sub === now?.sub) { queue.unshift(b); next(); return; } // die offene Meldung ist überholt
-  if (!el.hidden && now?.late && !b.late) { const was = now; queue.unshift(b); next(); enqueue(queue, was); syncMore(); return; } // der Orden kommt danach noch einmal
+  if (!el.hidden && now?.late && !b.late) { const was = now, seen = left < full / 2; queue.unshift(b); next(); if (!seen) wait(was); syncMore(); return; } // der Orden kommt danach noch einmal, wenn er kaum zu sehen war
   if (!el.hidden && b.date) b = { ...b, text: `${b.date}: ${b.text}` }; // bis sie drankommt, ist die Zeit weitergelaufen
-  enqueue(queue, b);
+  wait(b);
   if (el.hidden) next(); else syncMore();
 }
 /** Zu diesem Thema gibt es Neueres (etwa einen Film vom Friedensschluss): die alte Meldung weg. */
@@ -72,7 +77,7 @@ function next(): void {
   x.innerHTML = el.dataset.icon ?? ''; x.setAttribute('aria-label', label());
   const cv = el.querySelector('canvas')!, k = Math.min(2, window.devicePixelRatio || 1), c = cv.getContext('2d')!;
   const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  left = total;
+  left = full = total;
   let last = 0, before = t0;
   const loop = (at: number) => {
     if (at - last < 30) { raf = requestAnimationFrame(loop); return; } // 30-mal je Sekunde reicht, auch fürs Messen

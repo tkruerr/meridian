@@ -82,6 +82,7 @@ export interface Country {
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
+  crews?: number; // angeworbene Bautrupps, je eine Baustelle mehr (crew.ts)
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
   techs?: string[]; // erforschte Technologien
@@ -396,7 +397,7 @@ export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 /** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
 export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake' | 'bird' | 'wind' | 'button' | 'band';
-export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun';
+export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun' | 'hare' | 'mail' | 'balloon' | 'corn' | 'bees' | 'wind';
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck';

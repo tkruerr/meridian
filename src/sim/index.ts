@@ -242,6 +242,7 @@ export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
+export { crewBlock, crewCost, crewCounsel, crewsOf, CREW_MAX } from './crew';
 export { bloomIncome, bloomOf, bloomRate, bloomWhy, type BloomWhy } from './bloom';
 export { cashTotals, CASH_KEYS, type CashKey } from './cashbook';
 export { canPlan, dropWork, planned, planWork, WORK_MAX, workStep } from './worklist';

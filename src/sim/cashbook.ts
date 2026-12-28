@@ -11,10 +11,10 @@ const CASH_NOISE = 0.3; // Tage Einkommen: kleinere Reste eines Tages sind Rundu
 
 /** Wofür ein Befehl Gold bewegt. Alles, was hier fehlt, ist ein Ereignis. */
 const OF: Record<Exclude<CashKey, 'mission' | 'event'>, string> = {
-  build: 'city plan grand found seat charter road wall base wonder space mine store',
+  build: 'city crew invest plan grand found seat charter road wall base wonder space mine store',
   army: 'recruit general weapon strike clash forge drill op refill rest warbond merge split fleetJob',
   trade: 'deal pact tradeUp print cancelTrade borrow lend repay claim forgive default bazaar bazaarSneak bazaarBid bazaarFuss broker gavel firm bubble',
-  world: 'improveRelations subsidize invest demandTribute answerTribute annex incite spy treaty acceptPeace offerPeace surrender summit squeeze squeezeAct squeezeAnswer lobby motion league leagueInvite leagueFund unite mediate talks proxy hearts wedge independence guarantee aid ultimatum answerUltimatum',
+  world: 'improveRelations subsidize demandTribute answerTribute annex incite spy treaty acceptPeace offerPeace surrender summit squeeze squeezeAct squeezeAnswer lobby motion league leagueInvite leagueFund unite mediate talks proxy hearts wedge independence guarantee aid ultimatum answerUltimatum',
   home: 'course rally speech campaign scholar research hire fire affair hush role muster warAim house',
 };
 const KEY = new Map<string, CashKey>(Object.entries(OF).flatMap(([k, l]) => l.split(' ').map((t) => [t, k as CashKey] as const)));

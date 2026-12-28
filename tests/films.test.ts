@@ -121,10 +121,10 @@ it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
     s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
     const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
     s.clash = { cell: a.cell, foe, until: s.day + 8 };
-    const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot;
-    if (k === 0) { expect(s.clash?.lead?.round).toBe(0); expect(end.k === 'battle' && end.act).toBeFalsy(); continue; } // selbst befehligen: Der Film endet, das Schlachtfeld übernimmt
-    expect(end.k === 'battle' && end.act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k - 1].find((x) => end.k === 'battle' && x === end.act));
-    expect(end.k === 'battle' && end.act).toBeTruthy();
+    const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot, act = end.k === 'battle' ? end.act : end.k === 'afield' ? end.how : undefined; // Totale oder Szene mittendrin
+    if (k === 0) { expect(s.clash?.lead?.round).toBe(0); expect(act).toBeFalsy(); continue; } // selbst befehligen: Der Film endet, das Schlachtfeld übernimmt
+    expect(act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k - 1].find((x) => x === act));
+    expect(act).toBeTruthy();
     expect(s.clash).toBeUndefined();
   }
 });

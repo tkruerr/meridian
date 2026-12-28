@@ -163,7 +163,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -391,7 +391,7 @@ import { DUEL_FILM, duelCard } from './ui/tvduel';
 import { DUEL_GAIN, duelOpen } from './sim/tvduel';
 import { MOLE_FILM, moleCard } from './ui/mole';
 import { moleOpen } from './sim/mole';
-import { bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin } from './ui/bulletin';
+import { bulletinAwards, bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin, type Bulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
@@ -839,16 +839,19 @@ function battleSounds() {
   audio.setMood(moodFor(s));
 }
 
+/** Eilmeldung zu neuen Orden: einer mit Beschreibung, mehrere als Liste. */
+function awardNews(ids: string[]): Bulletin {
+  const one = ids.length === 1, medals = ids.slice(0, 3).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id)!; return medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true); }).join('');
+  return { scene: 'dawn', title: one ? t('bl_achT', { x: t('a_' + ids[0]) }) : t('bl_achsT', { n: ids.length }), text: one ? t('bl_ach', { x: t('ad_' + ids[0]) }) : ids.map((id) => t('a_' + id)).join(', '), flags: medals, bad: false, late: true, awards: ids };
+}
+bulletinAwards(awardNews);
 /** Erfolge gelten über alle Spiele hinweg und liegen im Browser, nicht im Spielstand. */
 function checkAchievements() {
   if (s.player < 0 || !s.cities || achieved.size >= ACHIEVEMENTS.length) return;
   const fresh = earned(s).filter((id) => !achieved.has(id));
   if (!fresh.length) return;
-  for (const id of fresh) {
-    achieved.add(id);
-    const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false, late: true });
-  }
+  for (const id of fresh) achieved.add(id);
+  showBulletin(awardNews(fresh));
   const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
   note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
@@ -4006,6 +4009,8 @@ function situationNow(): string {
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
+    const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
+    if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
     if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
     if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });

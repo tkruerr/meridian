@@ -46,6 +46,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'pal', ch: 2, who: 'mara', art: 'patron', opt: [{ fx: { gold: -10, stab: 2 }, next: 'voss' }, { fx: { research: 0.15 }, next: 'voss' }] },
   // Kapitel 3: Die Frau ohne Land
   { id: 'voss', ch: 3, who: 'voss', art: 'yacht', opt: [{ tone: 'shade', fx: { gold: 40 }, next: 'seat' }, { tone: 'voice', fx: { stab: 3 }, next: 'witness' }, { tone: 'might', fx: { gold: 60, stab: -12, threat: 8 }, next: 'seize' }] },
+  { id: 'vote', ch: 3, who: 'voss', art: 'salon0', opt: [{ tone: 'voice', fx: { threat: -3 }, next: 'archive' }, { tone: 'shade', fx: { stab: -3 }, next: 'archive' }, { tone: 'might', fx: { men: 0.1, threat: 2 }, next: 'archive' }] },
+  { id: 'baker', ch: 3, who: 'unknown', art: 'bread', opt: [{ tone: 'voice', fx: { stab: 5 }, next: 'archive' }, { tone: 'shade', fx: { gold: -10 }, next: 'archive' }, { tone: 'might', fx: { men: 0.1, threat: 2 }, next: 'archive' }] },
+  { id: 'floor', ch: 3, who: 'unknown', art: 'factory', opt: [{ tone: 'voice', fx: { stab: 6, gold: -5 }, next: 'archive' }, { tone: 'shade', fx: { gold: 10 }, next: 'archive' }, { tone: 'might', fx: { men: 0.1, gold: 15, threat: 3 }, next: 'archive' }] },
   { id: 'archive', ch: 3, who: 'emil', art: 'boxes', opt: [{ tone: 'voice', fx: { stab: 6, threat: -5 }, next: 'cipher' }, { tone: 'shade', fx: { gold: 25 }, next: 'cipher' }, { fx: { gold: -10 }, next: 'cipher' }] },
   { id: 'cipher', ch: 3, who: 'unknown', art: 'boxes', opt: [{ next: 'ball' }, { next: 'ball' }, { next: 'ball' }, { fx: { gold: -20 }, next: 'ball' }] },
   { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }] },
@@ -97,7 +100,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
-/** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter kosten den Zirkel so viel seines Heeres. */
+/** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter und lockere Nähte kosten den Zirkel so viel seines Heeres. */
 const CASE_DAYS = 60, REST_DAYS = 40, LEAVE = 0.1;
 /** Ohne Sprit bleibt beim letzten Krieg so viel vom Heer des Zirkels liegen. */
 const SAP = 0.25;
@@ -142,6 +145,15 @@ export const sagaHide = (x: Saga): number => x.foe % 3;
 const EASE = 0.7;
 const ease = (x: Saga, n: number): number => (x.code ? Math.round(n * EASE) : n);
 
+/** Hat der Spieler in einer Szene diese Antwort gegeben? */
+const did = (x: Saga, id: string, opt: number): boolean => x.log.some((l) => l.id === id && l.opt === opt);
+/** Über welches Land der Zirkel in Kapitel 3 abstimmt: den schwächsten Nachbarn, mit dem der Spieler Frieden hat. Wer es warnt, gewinnt einen Freund. */
+export function sagaPrey(s: GameState): number {
+  const p = s.player, f = s.saga?.foe ?? -1, near = s.stats[p].neighbors, far = (c: number): number => (near.includes(c) ? 0 : 1);
+  return s.countries.filter((c) => c.alive && c.id !== p && c.id !== f && c.overlord < 0 && !atWar(s, p, c.id)).sort((a, b) => far(a.id) - far(b.id) || power(s, a.id) - power(s, b.id) || a.id - b.id)[0]?.id ?? -1;
+}
+const WARNED = 30;
+
 /** Wer jede Woche zuhört, dem glaubt das Volk am Ende schneller. */
 const calmer = (_s: GameState, x: Saga): number => Math.round(120 * (x.folk ? EASE : 1));
 
@@ -153,14 +165,14 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'bluff', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
   { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'bluff', lost: 'raid', have: plus('spy') },
   { id: 'war', ch: 2, art: 'clash', days: 1000, goal: 1, won: 'caught', lost: 'silence', have: (s, x) => (gone(s, x.foe) || !atWar(s, s.player, x.foe) ? 1 : 0) },
-  { id: 'seat', ch: 3, art: 'shake', days: 600, goal: 2, won: 'archive', lost: 'burnt', have: plus('trades') },
-  { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'archive', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
-  { id: 'seize', ch: 3, art: 'factory', days: 600, goal: 200, won: 'archive', lost: 'burnt', have: steady(SEIZE_STAB) },
+  { id: 'seat', ch: 3, art: 'shake', days: 600, goal: 2, won: 'vote', lost: 'burnt', have: plus('trades') },
+  { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'baker', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
+  { id: 'seize', ch: 3, art: 'factory', days: 600, goal: 200, won: 'floor', lost: 'burnt', have: steady(SEIZE_STAB) },
   { id: 'glue', ch: 3, art: 'boxes', days: 400, goal: 1, won: 'cipher', lost: 'ball', have: plus('tech') },
   { id: 'stake', ch: 4, art: 'safe', days: 420, goal: STAKE_DAYS, won: 'seven', lost: 'empty', have: saved, size: (s, x) => Math.max(ease(x, STAKE_DAYS), saved(s) + ease(x, 20)) },
   { id: 'calmly', ch: 4, art: 'woo', days: 480, goal: 150, won: 'seven', lost: 'empty', have: (s, x) => { const q = x.task!; q.held = fighting(s) ? 0 : (q.held ?? 0) + 1; return q.held; }, size: (_s, x) => ease(x, 150) },
   { id: 'ring', ch: 4, art: 'draftall', days: 420, goal: 15, won: 'seven', lost: 'empty', have: (s, x) => Math.round((s.stats[s.player].armyStrength / Math.max(1, x.task!.base) - 1) * 100), size: (_s, x) => ease(x, 15) },
-  { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (x.log.some((l) => l.id === 'wrong' && l.opt === 1) ? 3 : 2) - (sagaHelper(x) || x.bug ? 1 : 0) },
+  { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (did(x, 'wrong', 1) ? 3 : 2) - (sagaHelper(x) || x.bug ? 1 : 0) },
   { id: 'bait', ch: 5, art: 'spy', days: 420, goal: 2, won: 'bite', lost: 'stale', have: plus('spy') },
   { id: 'court', ch: 5, art: 'court', days: 420, goal: 100, won: 'trial', lost: 'closed', have: steady(SEIZE_STAB) },
   { id: 'strike', ch: 6, art: 'tank', days: 1100, goal: 45, won: 'hall', lost: 'brink', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
@@ -173,7 +185,7 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'proof', ch: 6, art: 'spy', days: 540, goal: 2, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.turned || x.seven === 'spy' ? 1 : 2) },
   { id: 'dues', ch: 6, art: 'safe', days: 480, goal: STAKE_DAYS, won: 'chair', lost: 'brink', have: saved, size: (s) => Math.max(STAKE_DAYS, saved(s) + 20) },
   { id: 'light', ch: 6, art: 'paper', days: 480, goal: 120, won: 'press', lost: 'brink', have: steady(LIGHT_STAB), size: calmer },
-  { id: 'echo', ch: 6, art: 'woo', days: 540, goal: 2, won: 'page', lost: 'brink', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
+  { id: 'echo', ch: 6, art: 'woo', days: 540, goal: 2, won: 'page', lost: 'brink', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0), size: (_s, x) => (did(x, 'baker', 1) ? 1 : 2) },
   { id: 'stand', ch: 6, art: 'crowd', days: 480, goal: 120, won: 'page', lost: 'brink', have: steady(LIGHT_STAB), size: calmer },
 ];
 export const sagaTask = (id: string | undefined): SagaTask | undefined => SAGA_TASKS.find((x) => x.id === id);
@@ -296,7 +308,7 @@ function begin(s: GameState, x: Saga, id: string): void {
   x.task = { id, from: s.day, until: s.day + q.days + (q.ch === 6 && x.lie === 'date' ? LIE_DAYS : 0), goal: q.size?.(s, x) ?? q.goal, base: COUNT[id]?.(s, x) ?? 0 };
   x.land = s.stats[s.player].cells;
   if (id === 'war') { sagaWar(s, x, 'me'); }
-  if (id === 'strike') { x.seat = s.countries[x.foe].capital; armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0) - (x.seven === 'spy' ? 0.1 : 0) - (x.lie === 'place' ? 0.1 : 0)); sagaWar(s, x, 'me'); }
+  if (id === 'strike') { x.seat = s.countries[x.foe].capital; armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0) - (x.seven === 'spy' ? 0.1 : 0) - (x.lie === 'place' ? 0.1 : 0)); if (did(x, 'floor', 1)) thin(s, x.foe, LEAVE); sagaWar(s, x, 'me'); }
   s.events.push({ type: 'saga', how: 'task', id });
 }
 function go(s: GameState, x: Saga, next: string, wait = PAUSE): void {
@@ -331,6 +343,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bluff' && opt === 0) { x.fate = 'peace'; endTruce(s, s.player, x.foe); s.truces.push({ a: s.player, b: x.foe, until: s.day + 1095 }); }
   else if (q.id === 'bluff' && opt === 2) { x.fate = 'sold'; clue(s, x); }
   else if (q.id === 'archive' && opt === 2) clue(s, x);
+  else if (q.id === 'vote') { const c = sagaPrey(s); if (opt === 0 && c >= 0) addRelation(s, s.player, c, WARNED); else if (opt === 1) clue(s, x); }
   else if (q.id === 'hour') { if (opt === 0) x.folk = true; else if (opt === 1) x.tape = true; } // die Zeugin hat die Stimme gehört, wie das Band
   else if (q.id === 'wreck') { if (opt === 0) x.tape = true; }
   else if (q.id === 'cipher') { if (opt === 3 || opt === sagaHide(x)) x.code = true; }
