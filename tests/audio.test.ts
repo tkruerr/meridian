@@ -73,6 +73,11 @@ describe('Klang', () => {
     expect(sceneMood('moment:p11')).toBe('grand');
     expect(sceneMood('moment:w0')).toBe(null); // Kriegsausbruch: kein Menuett
     expect(sceneMood('midnight:3')).toBe('grand');
+    expect(sceneMood('match:waldi')).toBe('play');
+    expect(sceneMood('entrance:e2')).toBe('grand');
+    expect(sceneMood('stash:h3')).toBe('tense');
+    expect(sceneMood('liftoff:o_lab')).toBe('grand');
+    expect(sceneMood('liftoff:f1')).toBe(null); // Fehlstart: kein Festakt
     expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst
     const now = () => (audio as unknown as { mood: string }).mood;
     audio.setMood('war'); audio.setFilm(true, 'play'); expect(now()).toBe('play');

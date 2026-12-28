@@ -654,7 +654,7 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
       }
       const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = r === SECRET ? undefined : RIVALS[rivalsDone()], all = fresh && !next && r !== SECRET, gold = won && total(mine) >= GOLD && noteGold(r.id); noted();
       yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [gold ? t('plg_gold', { n: total(mine) }) : tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (gold && r !== SECRET && goldCups() === SECRET_CUPS ? t('plg_secret') : fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
-      if (all) yield { shot: { k: 'champs', you: t('plg_you'), face: own }, chap: t('plg_t'), grip: true, text: t('plg_party_t') + ' ' + t('plg_champ') + ' ' + t('plg_party_s'), sound: 'triumph' };
+      if (all) yield { shot: { k: 'champs', you: t('plg_you'), face: own }, chap: t('plg_t'), grip: true, text: t('plg_party_t') + ' ' + t('plg_champ') + ' ' + t('plg_party_s'), sound: 'triumph', score: 'end' };
     }
   })();
   return { playable: true, next: () => film.next().value ?? null };
