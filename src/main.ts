@@ -105,7 +105,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { DONE_MS, doneText } from './ui/done';
+import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -2515,10 +2515,10 @@ function act(a: string, v: number) {
     case 'posterOff': closePoster(); break;
     case 'posterSave': if (poster) { const p = poster; void savePicture(p.blob, p.file).then((ok) => { p.msg = ok ? t('posterSaved') : ''; }, () => { p.msg = t('posterFail'); }).then(render); } return;
     case 'posterShare': if (poster) void sharePicture(poster.blob, poster.file).catch(() => { /* abgebrochen */ }); return;
-    case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
+    case 'ally': askLand('ally', { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
-    case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
-    case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
+    case 'unally': askLand('unally', { t: 'breakAlliance', target: v }); view.invalidate(); break;
+    case 'improve': askLand('improve', { t: 'improveRelations', target: v }); break;
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
@@ -2526,11 +2526,11 @@ function act(a: string, v: number) {
     case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); clearView(); } break; }
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); clearView(); } break; }
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); clearView(); } break; }
-    case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
+    case 'tribute': askLand('tribute', { t: 'demandTribute', target: v }); break;
     case 'clause': toggleClause(s, view.selectedCountry, v); break;
     case 'treatyFold': toggleTreaty(); requestAnimationFrame(() => document.querySelector('.side [data-a=treatyFold][aria-expanded=true]')?.scrollIntoView({ block: 'start' })); break; // gleich beim Vertrag, nicht darüber
-    case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
-    case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
+    case 'incite': askLand('incite', { t: 'incite', target: v }); break;
+    case 'subsidize': askLand('subsidize', { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
     case 'refuseTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: false }); dropOffers(v, ['tribute']); break;
     case 'build': if (PROJECTS[v]) applyCommand(s, p, { t: 'build', project: PROJECTS[v] }); break;
@@ -2552,8 +2552,8 @@ function act(a: string, v: number) {
     case 'amass': warAsk = -1; applyCommand(s, p, { t: 'amass', foe: v }); view.invalidate(); break;
     case 'warEasier': warAsk = -1; view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
-    case 'guarantee': applyCommand(s, p, { t: 'guarantee', target: v }); break;
-    case 'unguarantee': applyCommand(s, p, { t: 'revokeGuarantee', target: v }); break;
+    case 'guarantee': askLand('guarantee', { t: 'guarantee', target: v }); break;
+    case 'unguarantee': askLand('unguarantee', { t: 'revokeGuarantee', target: v }); break;
     case 'peaceGold': applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'gold' }); break;
     case 'peaceAll': for (const e of enemiesOf(s, p)) applyCommand(s, p, { t: 'offerPeace', target: e }); view.invalidate(); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); dropOffers(v, ['peace', 'vassal']); view.invalidate(); break;
@@ -2566,7 +2566,7 @@ function act(a: string, v: number) {
       applyCommand(s, p, { t: 'auto', ids, on: true, focus: v });
       ordered();
       audio.play('move');
-      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' });
+      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' }); sayAt(v, t('ev_focusAll', { c: name(v), gold: ids.length }), true);
       centerHint(v);
       break;
     }
@@ -2593,7 +2593,7 @@ function act(a: string, v: number) {
       break;
     }
     case 'merge': applyCommand(s, p, { t: 'merge', ids: [...selected] }); pruneSel(); break;
-    case 'split': for (const id of [...selected]) applyCommand(s, p, { t: 'split', id }); break;
+    case 'split': { let n = 0; for (const id of [...selected]) if (applyCommand(s, p, { t: 'split', id })) n++; sayAt(-1, t(n ? 'dn_split' : 'dn_small'), n > 0); break; }
     case 'disband': for (const id of [...selected]) applyCommand(s, p, { t: 'disband', id }); pruneSel(); break;
   }
   handleEvents(s.events.splice(0));
@@ -3633,6 +3633,7 @@ function sidePanel(): string {
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
+  if (c < 0 && list.length) out.push(landSays(-1));
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
@@ -3641,7 +3642,7 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t(s.owner[s.countries[c].capital] === s.player ? 'goneMine' : 'gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`${raiseBlock(p)}<div class="row">${s.armies.some((x) => x.owner === p) ? `<button data-a="all">${esc(t('selectAll'))}</button>` : ''}${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c));
+      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c), landSays(c));
     } else if (started) out.push(`<div class="row take"><button data-a="takeOver" data-v="${c}" aria-pressed="true">${icon('Crown')}${esc(t('wt_take', { c: name(c) }))}</button></div><p class="hint">${esc(t('wt_takeHint'))}</p>`);
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)}${percent()}</dd>` : ''}
@@ -3714,6 +3715,19 @@ function quit(text: string): void {
   sitDone = text; sitDoneTill = performance.now() + DONE_MS; render();
   window.setTimeout(() => { if (performance.now() >= sitDoneTill) { sitDone = ''; render(); } }, DONE_MS + 50);
 }
+/** Antwort des Landes am unteren Rand seines Feldes: Am Handy sieht man die Meldungen neben dem Länderfeld nicht. */
+let landDone: { c: number; text: string; good: boolean; till: number } | null = null;
+function askLand(act: AskAct, cmd: Command & { target: number }): void {
+  const p = s.player, gold = s.countries[p].treasury, ans = act === 'ally' ? allianceAnswer(s, cmd.target, p) : null, ok = applyCommand(s, p, cmd);
+  const say = answerText(act, ok, s.countries[p].treasury - gold, ans, name(cmd.target));
+  sayAt(cmd.target, say.text, say.good);
+}
+/** c = −1: Feld der gewählten Armeen */
+function sayAt(c: number, text: string, good: boolean): void {
+  const mine = landDone = { c, text, good, till: performance.now() + DONE_MS };
+  window.setTimeout(() => { if (landDone === mine) { landDone = null; render(); } }, DONE_MS + 50);
+}
+const landSays = (c: number): string => (landDone?.c === c && performance.now() < landDone.till ? `<p class="sitdone land${landDone.good ? '' : ' no'}" role="status">${icon(landDone.good ? 'Check' : 'X')}<span>${esc(landDone.text)}</span></p>` : '');
 function situation(): string {
   const html = situationHtml();
   if (!sitDone) return html;

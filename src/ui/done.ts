@@ -1,6 +1,6 @@
 // Quittung für einen Klick in der „Lage“: Die Zeile verschwindet, sobald sie erledigt ist. Hier steht kurz, was gerade passiert ist.
 
-import type { Command, GameState } from '../sim';
+import type { AllianceAnswer, Command, GameState } from '../sim';
 import { t } from './i18n';
 
 export const DONE_MS = 4500;
@@ -19,4 +19,16 @@ export function doneText(s: GameState, cmds: readonly Command[], ok: number, nam
     case 'improveRelations': return t('dn_rel', { c: name(c.target) });
     default: return t('dn_ok');
   }
+}
+
+export type AskAct = 'ally' | 'unally' | 'improve' | 'tribute' | 'guarantee' | 'unguarantee' | 'incite' | 'subsidize';
+/** Antwort eines Landes auf einen Knopf im Länderfeld. `gold`: um so viel hat sich die eigene Kasse verändert, `ans`: Stand der Bündnisfrage vor dem Klick. */
+export function answerText(act: AskAct, ok: boolean, gold: number, ans: AllianceAnswer | null, c: string): { text: string; good: boolean } {
+  if (act === 'ally' && !ok) {
+    const why = ans?.why === 'threat' ? t('dn_allyThreat') : ans?.why === 'full' ? t('dn_allyFull') : ans && !ans.ok && ans.why === 'relation' ? t('dn_allyRel', { need: ans.need }) : '';
+    return { text: [t('dn_allyNo', { c }), why].filter(Boolean).join(' '), good: false };
+  }
+  if (!ok) return { text: t('dn_no'), good: false };
+  if (act === 'tribute') return gold > 0 ? { text: t('dn_trib', { c, n: Math.round(gold) }), good: true } : { text: t('dn_tribNo', { c }), good: false };
+  return { text: t({ ally: 'dn_ally', unally: 'dn_bye', improve: 'dn_rel', guarantee: 'dn_guar', unguarantee: 'dn_guarEnd', incite: 'dn_incite', subsidize: 'dn_aid' }[act], { c }), good: true };
 }
