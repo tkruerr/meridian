@@ -335,6 +335,19 @@
     }
   },
   {
+    "id": "2026-12-28-zollpolitik",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Zollpolitik: Freihandel oder Schutzzölle?",
+      "en": "Tariff policy: free trade or protection?"
+    },
+    "text": {
+      "de": "Im Handelsfenster entscheidest du jetzt, wie offen dein Land handelt. Freihandel macht Abkommen einträglicher und Partner freundlicher, Schutzzölle stärken deine Fabriken. Auch die anderen Länder ändern ihre Zölle.",
+      "en": "In the trade window you now decide how open your country trades. Free trade makes agreements more profitable and partners friendlier, protective tariffs strengthen your factories. Other countries change their tariffs, too."
+    }
+  },
+  {
     "id": "2026-12-28-prachtbauten",
     "date": "2026-12-28",
     "image": "city",

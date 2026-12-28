@@ -1,6 +1,7 @@
 // Haushalt der KI: Sie vergleicht alle Ausbauten nach Ertrag je Goldstück und spart auf den besten,
 // statt zufällig zu bauen. Dazu Heeresgröße, Steuern, Staatskurs und Forschungsziele.
 
+import { dutyCounsel, setDuty } from './duty';
 import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TECH, PROJECT_TRADE_GAIN, UPKEEP_PER_1000_PER_DAY } from './balance';
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
 import { power } from './ai-diplomacy';
@@ -215,6 +216,8 @@ export function govern(s: GameState, id: number, enemies: number[], p: AiParams)
     else if (draft !== (c.draft ?? 0)) setDraft(s, id, draft);
   }
   c.resBudget = war ? (days > p.res2 ? 1 : 0) : days > p.res2 ? 2 : days > p.res1 ? 1 : 0;
+  // Zölle: alle drei Monate nachrechnen, jedes Land an einem anderen Tag
+  if ((s.day + id * 7) % 90 < 10 && (c.nextDuty ?? 0) <= s.day) { const d = dutyCounsel(s, id); if (d !== null) setDuty(s, id, d); }
   if ((c.nextCourse ?? 0) <= s.day && rand(s) < 0.05) {
     // Kurs nach Lage und Wesen: Kriegerische schätzen Kampfkraft, Friedliche Handel und Forschung
     let best: CourseId = c.course ?? 'balance', bv = fxValue(COURSES[best], p, c.aggression + (war ? 0.4 : 0)) + 0.02;

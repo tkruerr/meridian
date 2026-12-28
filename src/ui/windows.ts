@@ -22,6 +22,7 @@ import { grumHtml } from './grum';
 import { oracleHtml } from './oracle';
 import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
+import { dutyHtml, dutyTag } from './duty';
 import { grandPick, grandSummary, grandTag } from './grand';
 import { scholarHtml } from './scholar';
 import { electionHtml } from './election';
@@ -51,7 +52,7 @@ import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
-  lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
+  lobbyCost, mineBlock, mineCost, pactValue, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
 import { PACT_REL } from '../sim/trade';
@@ -256,7 +257,7 @@ function trade(c: WinCtx): Paged {
     return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : `, ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${block === 'enough' ? sell : grow}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
-  const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${capitalPic(s, o)}<span class="grow with">${flag(c, o)}<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
+  const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${capitalPic(s, o)}<span class="grow with">${flag(c, o)}<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${dutyTag(c, o)}</span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
   const open = pacts.length >= max ? [] : others.filter((o) => pactBlock(s, p, o) === '').sort((a, b) => s.stats[b].income - s.stats[a].income);
   // Freie Partner zuerst, dazu die besten, die für uns einem anderen kündigen würden
   const free = open.filter((o) => pactSwap(s, o) < 0), taken = open.filter((o) => pactSwap(s, o) >= 0), offers = [...free.slice(0, taken.length ? Math.max(3, 6 - taken.length) : 6), ...taken].slice(0, 6);
@@ -274,7 +275,7 @@ function trade(c: WinCtx): Paged {
   const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>${marketHtml(c)}${storeHtml(c)}
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactGain(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactGain(s, p, o))}</small>`}${swap(o)}`, { t: 'pact', target: o }, '', pactSwap(s, o) < 0 ? t('pactOffer', { c: c.name(o), v: fmt(pactGain(s, p, o)) }) : t('pactOutTip', { c: c.name(o), h: c.name(pactSwap(s, o)), v: -SWAP_HATE }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${!taken.length && pacts.length < max ? hint(c, t('pactSwapHint', { a: SWAP_REL, b: SWAP_FRIEND })) : ''}${hint(c, t('pactHint'))}
-    ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
+    ${dutyHtml(c)}${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
   return { top: '', pages: { goods, firms: firmHtml(c) + roadHtml(c), power: squeezeHtml(c) + straitHtml(c), money: bubbleHtml(c) + loanHtml(c) } };
 }
 
@@ -539,7 +540,7 @@ export function countryRows(c: WinCtx, id: number): string {
 /** Was ein Abkommen mit o am Tag ungefähr einbringt, gerechnet wie in sim/cities.ts. */
 export function pactGain(s: GameState, p: number, o: number): number {
   const base = (c: number) => Math.max(0, s.stats[c].income - (s.stats[c].tradeIncome ?? 0)), a = base(p), b = base(o);
-  return Math.min(0.06 * a, 0.02 * Math.min(a, b) + 0.01 * Math.sqrt(a * b)) * Math.max(0.2, 1 + mods(s, p).trade);
+  return pactValue(s, p, o, a, b);
 }
 /** Knöpfe der Erweiterung im Panel eines fremden Landes. */
 export function foreignButtons(c: WinCtx, id: number): string {

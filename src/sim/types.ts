@@ -95,6 +95,8 @@ export interface Country {
   draft?: number; // -1 Berufsheer, 0 Wehrpflicht, 1 Mobilmachung
   course?: CourseId; // Staatskurs
   nextCourse?: number;
+  duty?: -1 | 1; // Zollpolitik: -1 Freihandel, 1 Schutzzölle (duty.ts)
+  nextDuty?: number;
   wonders?: string[]; // fertige Weltwunder
   wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
@@ -774,6 +776,7 @@ export type GameEvent =
   | { type: 'market'; r: Res; up: boolean }
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
+  | { type: 'duty'; country: number; how: 'up' | 'down' }
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
