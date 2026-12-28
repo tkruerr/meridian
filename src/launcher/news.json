@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-was-danach-kommt",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Sehen, was danach kommt",
+      "en": "Campaign: see what comes next"
+    },
+    "text": {
+      "de": "Wenn sich der Weg der Geschichte teilt, steht jetzt bei jeder Antwort, was danach von dir verlangt wird, zum Beispiel spionieren, Geld sparen oder Freunde gewinnen. So wählst du den Weg, der zu deinem Land passt.",
+      "en": "When the story splits, each answer now tells you what will be asked of you next, such as spying, saving money or winning friends. That way you can pick the path that suits your country."
+    }
+  },
+  {
     "id": "2026-12-28-spaeter-seitenwechsel",
     "date": "2026-12-28",
     "image": "vote",
