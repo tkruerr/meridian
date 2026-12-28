@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { GameEvent, GameState } from '../src/sim';
 import { AWAY_DAYS, AWAY_MS, cardTitle, Deck, lookedAway, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
-import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
+import { addNote, enqueue, joinAwards, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
 const sub = (e: GameEvent) => subject(e, 0);
@@ -204,4 +204,14 @@ test('Eine Stadt in Gefahr löst ein ungelesenes Kriegsziel ab, aber nicht im er
   const r = d.deal([aim, peril], 16_000);
   expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['peril', ['warAim']]);
   expect(new Deck().deal([aim, peril], 0).open?.id).toBe('peril');
+});
+
+test('Wartende Orden kommen auf eine gemeinsame Meldung', () => {
+  type Q = { title: string; awards?: readonly string[] };
+  const q: Q[] = [{ title: 'Krieg' }], join = (ids: string[]): Q => ({ title: ids.join('+'), awards: ids });
+  expect(joinAwards(q, join(['a']), join)).toBe(false); // noch keiner da: ganz normal einreihen
+  q.push(join(['a']));
+  expect(joinAwards(q, join(['b', 'a']), join)).toBe(true);
+  expect(joinAwards(q, { title: 'Frieden' }, join)).toBe(false);
+  expect(q.map((x) => x.title)).toEqual(['Krieg', 'a+b']);
 });
