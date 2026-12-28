@@ -289,7 +289,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); ideasNews(s); oracleNews(s); clockStep(s); tinkerStep(s); }
+  if (s.cities) { fleetStep(s); yield; paceStep(s); deputyStep(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
