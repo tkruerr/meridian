@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-suppe",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Der Marschall ganz privat",
+      "en": "Campaign: the Marshal in private"
+    },
+    "text": {
+      "de": "In Kapitel 2 lernst du den Marschall jetzt besser kennen. Wer rüstet, hält eine Parade vor seinem Fernglas ab. Wer verhandelt, isst Suppe bei seiner Mutter. Und wer seine Agenten schickt, findet im Keller keine Raketen, sondern achtzig Meter Modelleisenbahn.",
+      "en": "In chapter 2 you now get to know the Marshal better. If you arm, you hold a parade in front of his binoculars. If you negotiate, you eat soup at his mother’s. And if you send your agents, they find no missiles in his cellar, but eighty metres of model railway."
+    }
+  },
+  {
     "id": "2026-12-28-rat",
     "date": "2026-12-28",
     "image": "vote",
