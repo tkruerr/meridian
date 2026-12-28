@@ -396,10 +396,20 @@ it('Die Figurenliste sagt, was aus Marschall, Voss, Nummer Sieben und dem Verrä
   for (const v of ['safe', 'spy', 'used'] as const) { g.seven = v; has('sg_st_seven_' + v); }
   g.found = true; g.turned = true; has('sg_st_mole_turned'); g.turned = false; has('sg_st_mole_tried'); g.mercy = true; has('sg_st_mole_mercy');
 });
-it('Nach der Verhaftung spricht in keinem Zwischenspiel mehr, wer sitzt', () => {
+it('Nach der Verhaftung spricht in keiner Szene mehr, wer sitzt', () => {
   const people = ['mara', 'emil', 'otto'] as const;
-  for (const mole of people) for (const blamed of [undefined, ...people.filter((q) => q !== mole)]) for (const q of SAGA_SCENES.filter((q) => q.during && q.ch >= 5 && q.who !== 'mole')) { // der Doppelagent darf reden
+  for (const mole of people) for (const blamed of [undefined, ...people.filter((q) => q !== mole)]) for (const q of SAGA_SCENES.filter((q) => q.ch >= 5 && q.who !== 'mole' && q.id !== 'blast')) { // der Doppelagent darf reden, und beim Anschlag ist noch niemand überführt
+    if (q.id === 'doubt' && blamed) continue; // dort wurde niemand verhaftet
     const who = speaker({ at: q.id, mole, blamed, log: [] } as unknown as Parameters<typeof speaker>[0]); expect([mole, blamed], `${q.id} ${mole}`).not.toContain(who);
+  }
+});
+it('Beim Anschlag verrät die Szene nicht, wer der Verräter ist, und am Schluss erzählt er auch nicht, was aus allem wurde', () => {
+  for (const mole of ['mara', 'emil', 'otto'] as const) expect(speaker({ at: 'blast', mole, log: [] } as unknown as Parameters<typeof speaker>[0])).toBe('otto');
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  g.end = 'peace'; g.found = true; g.log = [{ id: 'hamster', opt: 2, day: 1 }, { id: 'fax', opt: 1, day: 2 }, { id: 'goat', opt: 2, day: 3 }];
+  for (const mole of ['mara', 'emil', 'otto'] as const) for (const blamed of [undefined, ...(['mara', 'emil', 'otto'] as const).filter((q) => q !== mole)]) {
+    g.mole = mole; g.blamed = blamed; const told = sagaFates(c).filter(([, text]) => [t('sg_fin_hamster_2'), t('sg_fin_fax_1'), t('sg_fin_goat_2')].includes(text)); expect(told).toHaveLength(3);
+    for (const [who] of told) expect([mole, blamed]).not.toContain(who);
   }
 });
 it('Jede Postkarte nach der Kampagne hat ihren Text', () => {

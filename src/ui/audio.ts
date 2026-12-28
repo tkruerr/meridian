@@ -87,6 +87,7 @@ class AudioEngine {
   private since = -HOLD;
   private heat = 0; // 0 bis 1: wie viele eigene Armeen gerade kämpfen
   private film = false;
+  private solo = false;
   private hush = 0; // bis dahin tritt die Musik für Töne zurück, auf die es ankommt
   private chordIdx = 0;
   private lastNote = 67;
@@ -188,12 +189,12 @@ class AudioEngine {
     this.nextChord = this.ctx.currentTime + 1;
   }
   /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss; nur die Schlussmusik einer Partie löst sie ab. */
-  setFilm(on: boolean, own: Mood | null = null): void {
+  setFilm(on: boolean, own: Mood | null = null, solo = false): void { // solo: Der Spieler macht selbst Musik, die übrige tritt zurück
     if (on && this.wish) this.hear('');
     if (own && (!this.own() || this.closing(own))) this.tune(own); else if (!on) this.tune(this.base);
-    this.film = on; this.applyGains();
+    this.film = on; this.solo = on && solo; this.applyGains();
   }
-  private musicLevel(): number { return this.settings.music * 1.2 * (this.ctx && this.ctx.currentTime < this.hush ? 0.12 : this.film ? (this.closing() ? 0.85 : 0.55) : 1); }
+  private musicLevel(): number { return this.settings.music * 1.2 * (this.ctx && this.ctx.currentTime < this.hush ? 0.12 : this.film ? this.solo ? 0.05 : (this.closing() ? 0.85 : 0.55) : 1); }
 
   private applyGains(): void {
     if (!this.ctx) return;

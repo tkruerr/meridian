@@ -74,6 +74,16 @@ const AIR: Record<string, Partial<Scene>> = {
   'rung:u1': { wind: 0.3, birds: 0.3 }, 'rung:u2': { wind: 0.6 }, 'rung:u3': { birds: 0.5, town: 0.2 }, 'rung:d1': { birds: 0.4 }, 'rung:d2': { clock: 0.4 }, 'rung:d3': { wind: 0.4 }, 'rung:s1': { birds: 0.5 }, 'rung:s2': { clock: 0.5 }, 'rung:s3': { birds: 0.4, town: 0.2 },
   'signing:9': { wind: 0.6, crowd: 0.3 }, 'signing:10': { clock: 0.7 }, 'signing:11': { crowd: 0.35 }, 'signing:12': { wind: 0.3, crowd: 0.3 }, 'signing:13': { fire: 0.5 }, 'signing:14': { bugs: 0.3, birds: 0.3 },
   'moment:w5': { crowd: 0.25, wind: 0.3 }, 'moment:w6': { fire: 0.5 }, 'moment:w7': { clock: 0.6 }, 'moment:w8': { clock: 0.4 }, 'moment:w9': { birds: 0.5, wind: 0.3 }, 'moment:w10': { wind: 0.4, birds: 0.2 }, 'moment:a4': { crowd: 0.8 }, 'moment:a5': { fire: 0.5, crowd: 0.3 }, 'moment:a6': { birds: 0.4, town: 0.3 }, 'moment:a7': { birds: 0.7 }, 'moment:a8': { crowd: 0.5 }, 'moment:a9': { crowd: 1 }, 'moment:p6': { birds: 0.7 }, 'moment:p7': { birds: 0.4, wind: 0.4 }, 'moment:p8': { birds: 0.5 }, 'moment:p9': { birds: 0.9 }, 'moment:p10': { crowd: 0.5 }, 'moment:p11': { crowd: 0.6, fire: 0.3 },
+  'accord:a1': { crowd: 0.4 }, 'accord:a2': { crowd: 0.4 }, 'accord:a3': { birds: 0.5, wind: 0.2 }, 'accord:a4': { crowd: 0.6 }, 'accord:a5': { crowd: 0.3, clock: 0.3 },
+  'entrance:e1': { wind: 0.4, crowd: 0.4 }, 'entrance:e2': { sea: 0.7, gulls: 0.5 }, 'entrance:e3': { wind: 0.7, birds: 0.3 }, 'entrance:e4': { birds: 0.6, crowd: 0.3 }, 'entrance:e5': { town: 0.5, crowd: 0.4 },
+  'ashore:a1': { sea: 0.8, gulls: 0.5 }, 'ashore:a2': { sea: 0.8, gulls: 0.4 }, 'ashore:a3': { sea: 0.7, birds: 0.3 }, 'ashore:a4': { sea: 0.7, gulls: 0.3 }, 'ashore:u1': { town: 0.6, wind: 0.4 }, 'ashore:u2': { town: 0.8 }, 'ashore:u3': { crowd: 0.9, town: 0.5 }, 'ashore:u4': { bugs: 0.4, wind: 0.2 },
+  poll: { crowd: 0.45 }, 'poll:p1': { crowd: 0.3, clock: 0.3 }, 'poll:p3': { clock: 0.5, crowd: 0.2 }, 'poll:p5': { crowd: 0.6 },
+  'liftoff:f1': { birds: 0.5, wind: 0.2 }, 'liftoff:f2': { wind: 0.5 }, 'liftoff:f3': { wind: 0.7 }, 'liftoff:f4': { bugs: 0.4, crowd: 0.5 }, // im All (o_…) bleibt es still
+  stash: { clock: 0.5 }, 'stash:h2': { clock: 0.3 }, 'stash:h3': { sea: 0.2, clock: 0.3 },
+  'nabbed:n1': { wind: 0.5 }, 'nabbed:n2': { sea: 0.2, birds: 0.3 }, 'nabbed:n3': { wind: 0.5, birds: 0.4 }, 'nabbed:n4': { fire: 0.4, bugs: 0.5 },
+  'movein:m1': { clock: 0.5 }, 'movein:m2': { clock: 0.6 }, 'movein:m3': { clock: 0.3, birds: 0.2 }, 'movein:m4': { clock: 0.7 }, 'movein:m5': { town: 0.4, birds: 0.3 },
+  'tipoff:t1': { town: 0.5 }, 'tipoff:t2': { birds: 0.5, wind: 0.2 }, 'tipoff:t3': { birds: 0.4, wind: 0.3 }, 'tipoff:t4': { clock: 0.4, town: 0.2 }, 'tipoff:t5': { clock: 0.4 },
+  match: { crowd: 0.35 }, champs: { crowd: 1 },
 };
 export const AIR_KEYS = Object.keys(AIR);
 export function airOf(shot: string): Scene { return { ...SILENCE, ...(AIR[shot] ?? AIR[shot.split(':')[0]]) }; }

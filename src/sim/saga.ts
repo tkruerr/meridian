@@ -125,6 +125,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'clocks', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'summit', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }] },
   { id: 'draft', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }, { tone: 'shade', next: 'back' }] },
   { id: 'hamster', ch: 3, who: 'mara', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'back' }] },
+  { id: 'coats', ch: 4, who: 'unknown', during: ['stake', 'calmly', 'ring'], art: 'letters', opt: [{ next: 'back' }, { next: 'back' }, { next: 'back' }, { fx: { gold: -20 }, next: 'back' }] },
   { id: 'fax', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
@@ -152,7 +153,7 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   return nextSide(x, q.id);
 }
 /** Zwischenspiele, die auch nach einem schnellen Erfolg noch passen: Sie handeln nicht von der Aufgabe selbst. */
-const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'chess', 'goat', 'atlas', 'perfume', 'bill', 'statue', 'tango', 'fitting', 'lift', 'cat', 'fax']);
+const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'chess', 'goat', 'atlas', 'perfume', 'bill', 'statue', 'tango', 'fitting', 'lift', 'coats', 'cat', 'fax']);
 const LOOSE_GAP = 12;
 function nextSide(x: Saga, task: string, ok: (id: string) => boolean = () => true): SagaScene | undefined {
   const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
@@ -182,6 +183,11 @@ export const LIE_DAYS = 90;
 
 /** Wo das Versteck aus dem Notizbuch liegt: 0 Bank, 1 Burg, 2 Boot. Wer es findet, hat in Kapitel 4 weniger zu tun. */
 export const sagaHide = (x: Saga): number => x.foe % 3;
+/** Drei Mäntel, ein Brief. Stimmt nur ein Zettel, steht auf ihnen „hier“, „hier nicht“ und „nicht im ersten“, und der Brief steckt im zweiten. Lügt nur einer, steht dort „hier“, „hier“ und „im ersten“, und er steckt im ersten. */
+export function sagaCoats(x: Saga): { here: number; not: number; one: boolean; hit: number } {
+  const here = (x.foe + x.marshal.length) % 3, not = (here + 1 + (x.marshal.length % 2)) % 3, one = (x.foe >> 1) % 2 === 0;
+  return { here, not, one, hit: one ? not : here };
+}
 const EASE = 0.7;
 const ease = (x: Saga, n: number): number => (x.code ? Math.round(n * EASE) : n);
 
@@ -430,6 +436,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
   else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
+  else if (q.id === 'coats') { if (opt === 3 || opt === sagaCoats(x).hit) clue(s, x); }
   else if (q.id === 'pizza') { if (opt === 0) clue(s, x); } // der Lieferschein aus dem Schloss
   else if (q.id === 'statue') { if (opt === 1) clue(s, x); } // das Mikrofon im Denkmal
   else if (q.id === 'twin' && x.task) { if (opt === 0) { if (x.task.id === 'court') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } }
