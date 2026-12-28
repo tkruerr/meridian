@@ -3,7 +3,7 @@
 import { localNames } from './persons';
 import { forgeFx } from './forge';
 import { restFight } from './rest';
-import { ARMY_SIZE } from './balance';
+import { ARMY_SIZE, MERC_UPKEEP_FACTOR, UPKEEP_PER_1000_PER_DAY } from './balance';
 import { supplyRatio } from './cities';
 import { ART_VS_DIG, digCover, frontAttack, frontSpeed, frontTaken } from './front';
 import { loreAttack, loreBonus, loreCover } from './legend';
@@ -40,11 +40,13 @@ export const GENERAL_MAX_LEVEL = 5;
 export const GENERAL_COST_DAYS = 20;
 export const generalLevel = (xp: number): number => Math.min(GENERAL_MAX_LEVEL, 1 + Math.floor(Math.sqrt(xp / 25)));
 export const EXTRA_TALENT = 0.7; // zusätzliche Begabungen aus der Laufbahn wirken etwas schwächer
+/** Was eine Begabung auf dieser Stufe bringt, als Anteil (0,12 = 12 %). */
+export const talentPower = (t: GeneralTrait, level = 1, extra = false): number => TRAIT_BASE[t] * (extra ? EXTRA_TALENT : 1 + 0.25 * (level - 1));
 /** Wirkung eines Generals für die Eigenschaft t (0 ohne passenden General). */
 export function genBonus(a: Army, t: GeneralTrait): number {
   if (!a.gen) return 0;
-  if (a.gen.trait === t) return TRAIT_BASE[t] * (1 + 0.25 * (generalLevel(a.gen.xp) - 1));
-  return a.gen.extra?.includes(t) ? TRAIT_BASE[t] * EXTRA_TALENT : 0;
+  if (a.gen.trait === t) return talentPower(t, generalLevel(a.gen.xp));
+  return a.gen.extra?.includes(t) ? talentPower(t, 1, true) : 0;
 }
 
 /** Zwölf Nachnamen, die zum Land passen. */
@@ -116,4 +118,9 @@ export function speedFactor(s: GameState, a: Army, hostile: boolean): number {
   if (a.kind === 'tank' || a.kind === 'fleet') f *= 0.7 + 0.3 * supplyRatio(s, a.owner, 1);
   if (s.relief && a.kind !== 'fleet' && a.next >= 0) { const r = s.relief[a.next]; if (r && !(a.kind === 'mtn' && r === 1) && a.lore?.id !== 'scout') f *= RELIEF_SPEED[r]; }
   return Math.max(0.2, f * (a.kind === 'fleet' ? 1 : frontSpeed(a, hostile)));
+}
+
+/** Unterhalt am Tag für eine neue Truppe dieser Gattung, gerechnet wie in der Tagesabrechnung. */
+export function unitPay(s: GameState, c: number, kind: UnitKind, men: number, merc = false): number {
+  return (men / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[c].costFactor * (merc ? MERC_UPKEEP_FACTOR : 1) * UNITS[kind].upkeep * forgeFx(s, c, kind, 3) * Math.max(0.3, 1 + mods(s, c).upkeep);
 }

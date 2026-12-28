@@ -310,14 +310,14 @@ export function* tickParts(s: GameState): Generator<void, void> {
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function* worldParts(s: GameState): Generator<void, void> {
-  cityStep(s); book(s, 'build', () => workStep(s)); yield;
+  cityStep(s); book(s, 'build', () => workStep(s), 'city'); yield;
   sisterStep(s); expoStep(s); bloomStep(s); insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
   marketStep(s); storeStep(s); bulkStep(s); if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); book(s, 'event', () => ideasStep(s), 'idea'); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;
@@ -334,9 +334,9 @@ function* worldParts(s: GameState): Generator<void, void> {
   spyStep(s); yield;
   councilStep(s); yield;
   wonderStep(s); yield;
-  book(s, 'mission', () => missionStep(s)); yield;
+  book(s, 'mission', () => missionStep(s), 'done'); yield;
   paceStep(s); yield;
-  factionStep(s); yield;
+  book(s, 'home', () => factionStep(s), 'faction'); yield;
   voteStep(s); duelStep(s); yield;
   eraStep(s); yield;
   exileStep(s); fleeStep(s); radioStep(s); yield;

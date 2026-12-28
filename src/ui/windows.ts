@@ -5,6 +5,7 @@ import { dayNet } from '../sim';
 import { handsHtml } from './hands';
 import { phoenixHtml } from './phoenix';
 import { moodHtml } from './mood';
+import { gift, gifts } from './career';
 import { traitsHtml, traitsKey } from './traits';
 import { COST_FLOOR, GAIN_FLOOR } from '../sim/dilemma-more';
 import { guestsHtml } from './guest';
@@ -60,7 +61,7 @@ import {
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, lawShift, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
-  techCounsel, nightBlock, nightCost, nightLeft, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
+  techCounsel, nightBlock, nightCost, nightLeft, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay, unitPay, MERC_SIZE } from '../sim';
 import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
@@ -371,7 +372,7 @@ export function generalPicker(c: Pick<WinCtx, 's' | 'esc' | 'fmt' | 'icon'>, id:
   const { s, esc, fmt } = c, p = s.player;
   const ok = canAppoint(s, p, id), full = generalCount(s, p) >= generalSlots(s, p);
   const why = ok ? '' : full ? t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }) : t('bb_gold');
-  return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, t('gtd_' + x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(t('gtd_' + x))}</small></button>`).join('')}</div>`;
+  return `<h3>${esc(t('genAppoint', { v: fmt(generalCost(s, p)) }))}</h3><div class="raise gens">${TRAITS.map((x) => `<button ${ok ? '' : 'disabled'} title="${esc([why, gift(x)].filter(Boolean).join(' · '))}" data-cmd="${esc(JSON.stringify({ t: 'general', id, trait: x }))}">${artHtml(GEN_ART[x])}<b>${esc(t('gt_' + x))}</b><small>${esc(gift(x))}</small></button>`).join('')}</div>`;
 }
 
 /** Fehlt nur die Technologie, startet ein Tipp gleich ihre Forschung (samt Vorstufen). */
@@ -386,9 +387,9 @@ function military(c: WinCtx): Paged {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
   const units = UNIT_KINDS.map((u, i) => {
     const why = unitWhy(s, u) || (k.manpower < MIN_RECRUIT ? t('bb_men') : ''), cost = recruitCost(s, p, size, u);
-    return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small>${traitsHtml(c, u)}</span>${teach(c, UNITS[u].tech, i) ?? `<button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${why ? esc(why) : `<span>${esc(t('raise'))}<small class="price">${esc(t('cost', { v: fmt(cost) }))}</small></span>`}</button>`}</li>`;
+    return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small><small class="paytag">${esc(t('unit_pay', { v: fmt(unitPay(s, p, u, size)) }))}</small>${traitsHtml(c, u)}</span>${teach(c, UNITS[u].tech, i) ?? `<button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${why ? esc(why) : `<span>${esc(t('raise'))}<small class="price">${esc(t('cost', { v: fmt(cost) }))}</small></span>`}</button>`}</li>`;
   }).join('');
-  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('') + captiveRows(c);
+  const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc(gifts(a.gen!).join(', '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('') + captiveRows(c);
   const picked = [...c.armies].map((id) => s.armies.find((a) => a.id === id)).filter((a) => a && a.owner === p);
   const count: Record<StrikeKind, string> = { air: `${k.air ?? 0} / ${airCap(s, p)}`, missile: `${k.missiles ?? 0} / ${MISSILE_MAX}`, nuke: `${k.nukes ?? 0} / ${NUKE_MAX}` };
   const need: Record<StrikeKind, string> = { air: 'flight', missile: 'missiles', nuke: 'nuclear' };
@@ -403,7 +404,7 @@ function military(c: WinCtx): Paged {
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
   // Söldner sind keine eigene Gattung, stehen aber dort, wo man Truppen sucht
   const pay = mercCost(s, p), free = mercsAvailable(s, p), poor = k.treasury < pay;
-  const mercs = `<li>${artHtml('merc')}<span class="grow"><b>${esc(t('u_merc'))}</b> <span class="hint">${esc(t('mercsFree', { n: free, max: MERC_POOL }))}</span><small>${esc(t('mercHint'))}</small></span><button data-a="mercs" ${free < 1 || poor ? 'disabled' : ''} title="${esc(free > 0 && poor ? t('bb_gold') : '')}">${free < 1 ? esc(t('raiseFrom', { date: c.fdate(nextMercDay(s, p)) })) : `<span>${esc(t('mercHire'))}<small class="price">${esc(t('cost', { v: fmt(pay) }))}</small></span>`}</button></li>`;
+  const mercs = `<li>${artHtml('merc')}<span class="grow"><b>${esc(t('u_merc'))}</b> <span class="hint">${esc(t('mercsFree', { n: free, max: MERC_POOL }))}</span><small>${esc(t('mercHint'))}</small><small class="paytag">${esc(t('unit_pay', { v: fmt(unitPay(s, p, 'inf', MERC_SIZE, true)) }))}</small></span><button data-a="mercs" ${free < 1 || poor ? 'disabled' : ''} title="${esc(free > 0 && poor ? t('bb_gold') : '')}">${free < 1 ? esc(t('raiseFrom', { date: c.fdate(nextMercDay(s, p)) })) : `<span>${esc(t('mercHire'))}<small class="price">${esc(t('cost', { v: fmt(pay) }))}</small></span>`}</button></li>`;
   // Ohne eigene Armee gibt es nichts zu befehligen: Dann steht das Aufstellen vor den Befehlen
   const bare = bareLand(s), raise = `<h3>${esc(t('st_raise'))}</h3>${bare ? `<p class="hint bad">${esc(t(bare === 'raise' ? 'mil_bare' : 'sit_noArmy_' + bare))}</p>` : ''}${traitsKey(c)}<ul class="rows">${bare === 'men' ? mercs + units : units + mercs}</ul>`;
   const forces = `${bare ? raise : ''}${staffHtml(c)}${standingHtml(c)}${bare ? '' : raise}${hint(c, t('combined'))}

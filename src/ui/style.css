@@ -523,6 +523,7 @@ body:has(.win,.saves) .log{visibility:hidden}
 .course>.bar{display:block;margin-top:7px}.course>b{display:block;font-size:15px;font-weight:600}.course>small{color:var(--dim);font-size:13px}.course ul{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 0;padding:0;list-style:none}
 .course li{display:flex;align-items:center;gap:4px;padding:3px 8px 3px 5px;border:1px solid var(--line);background:var(--navy-1);font-size:13px}.course li svg.i{width:13px;height:13px;flex:none}.course li.good svg.i{color:var(--good)}.course li.bad svg.i{color:var(--war-ink)}
 .bwide small.pays{color:var(--good)}button.opt small.shift{color:var(--ink)}button.opt small.shift.good{color:var(--good)}button.opt small.shift.bad{color:var(--war-ink)}button.bwide em{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.win .rows .paytag{color:var(--gold-2)}
 .side .march{display:flex;align-items:flex-start;gap:8px;width:100%;margin:6px 0;padding:7px 9px;border:0;border-left:3px solid var(--gold);background:rgba(230,185,63,.1);color:var(--ink);font-size:14px;line-height:1.35;text-align:left;white-space:normal}.side .march svg.i{flex:none;width:16px;height:16px;margin-top:2px;color:var(--gold)}
 .squads{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.squads>button{display:flex;align-items:baseline;gap:6px;padding:6px 10px;min-height:36px}.squads>button b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.2}.squads>button:not([aria-pressed=true]) b{color:var(--gold)}.side .squads>button small{font-size:13px;color:inherit;opacity:.85}.squads>.alt{flex:1 1 auto;align-items:center;justify-content:center}
 .side .row.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -837,6 +838,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .bloom{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 8px;font-size:14px;color:var(--dim)}.bloom b{font-weight:600}
 .cashbook{margin:6px 0 8px;padding:6px 12px;border:1px solid var(--line);background:#0e1c34}
 .cashbook>div{display:grid;grid-template-columns:1fr minmax(72px,auto) minmax(72px,auto);gap:10px;padding:4px 0;font-size:14px}.cashbook.last>div{grid-template-columns:1fr auto}
+.cashbook small{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:-8px;color:var(--dim);font-size:12.5px}.cashbook small i{font-style:normal}
 .cashbook .head{color:var(--dim)}.cashbook .head span+span,.cashbook b{text-align:right;font-variant-numeric:tabular-nums}
 .ledger{margin:6px 0 8px;padding:10px 12px 12px;border:1px solid var(--line);background:linear-gradient(#0c1a31,#101f38)}
 .ledger .lsum{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px}.ledger .lsum b{color:var(--ink,#efe6d2);font-size:17px;font-weight:600}

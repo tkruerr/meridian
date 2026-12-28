@@ -10,7 +10,7 @@ export type { AllianceAnswer } from './diplomacy';
 export { goalProgress, goalContinent, goalYears, ranking, rankClimb, resign, type GoalProgress } from './victory';
 export { tick, tickParts, dateOf } from './tick';
 export { siegeDays } from './war';
-export { THREAT_COALITION, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, INTEGRATE_DAYS, UNREST_GARRISON } from './balance';
+export { THREAT_COALITION, MERC_SIZE, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, INTEGRATE_DAYS, UNREST_GARRISON } from './balance';
 export { saveGame, saveGameParts, loadGame } from './save';
 export { PROJECTS, canBuild, hasProject, projectCost } from './projects';
 export { canDemandTribute, tributeAmount, tributeAnswer } from './tribute';
@@ -39,7 +39,7 @@ export { RES_BUDGET, canResearch, hasTech, researchRate, techCost, techPath } fr
 export { DUTY, DUTY_DAYS, canDuty, dutyCounsel, dutyGain, dutyOf, dutyPact, pactEarn, pactValue, setDuty, type Duty } from './duty';
 export { BUILDINGS, MAX_LEVEL, BUILD_DAYS, buildSlots, SLOT_CITIES, FULL, buildBlock, buildCost, stepGain, buildJobs, citiesOf, cityAt, cityOwner, harborCell, resPrice, supplyRatio } from './cities';
 export { canRecruitKind, homePort } from './actions';
-export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCount, generalLevel, generalSlots, isFleet } from './units';
+export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCount, generalLevel, generalSlots, isFleet, talentPower, unitPay } from './units';
 export { COURSE_DAYS, POLICY_DAYS, canCourse, courseCost, stabTarget } from './realm';
 export { goodsBlock, pactBlock, pactSwap, pactUpgrade, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, surplus } from './trade';
 export { DEAL_LEAVE, dealPrice, dealUntil, MARKET_KEEP, marketLevel, marketTrend } from './market';
@@ -254,7 +254,7 @@ export { isSister, sisterBlock, sisterCost, sisterCounsel, sisterPicks, SISTER_E
 export type { Sister } from './types';
 export { crewBlock, crewCost, crewCounsel, crewsOf, CREW_MAX } from './crew';
 export { bloomIncome, bloomOf, bloomRate, bloomWhy, type BloomWhy } from './bloom';
-export { cashTotals, CASH_KEYS, type CashKey } from './cashbook';
+export { cashParts, cashTotals, CASH_KEYS, type CashKey } from './cashbook';
 export { canPlan, dropWork, planned, planWork, WORK_MAX, workStep } from './worklist';
 export * from './year';
 export * from './waraim';

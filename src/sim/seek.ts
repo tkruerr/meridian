@@ -27,7 +27,8 @@ export const seekOpen = (s: GameState): boolean => !!s.seek && s.player >= 0 && 
 /** Ist noch eine Frage frei, oder wird jetzt gezeigt? */
 export const seekAsks = (s: GameState): boolean => s.seek!.asked.length < SEEK_PLAN[s.seek!.round][1];
 export function openSeek(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'seek'); s.seek = { until: s.day + SEEK_DAYS, seed, round: 0, ok: 0, asked: [] }; s.seekNext = s.day + SEEK_GAP + jitter(s, 463, SEEK_SPREAD); s.events.push({ type: 'seek', how: 'start' });
+  began(s, 'seek'); const kit = (s.seekKit = s.seekKit === 0 ? 1 : 0); // Bahnhof und Tierheim wechseln sich ab
+  s.seek = { ...(kit ? { kit } : {}), until: s.day + SEEK_DAYS, seed, round: 0, ok: 0, asked: [] }; s.seekNext = s.day + SEEK_GAP + jitter(s, 463, SEEK_SPREAD); s.events.push({ type: 'seek', how: 'start', kit });
 }
 /** Frage nach Merkmal at, danach Person at; -1: die Bahnhofshilfe übernimmt */
 export function seekGo(s: GameState, at: number): boolean {
@@ -38,7 +39,7 @@ export function seekGo(s: GameState, at: number): boolean {
   const q = seekCrowd(x.seed, x.round); if (!seekLeft(q, x.asked).includes(at)) return false;
   if (at === q.who) x.ok++;
   x.asked = []; if (++x.round < SEEK_PLAN.length) return true;
-  const n = seekScore(x.ok); delete s.seek; addStab(s, s.player, SEEK_STAB[n]); s.events.push({ type: 'seek', how: 'done', n }); return true;
+  const n = seekScore(x.ok); delete s.seek; addStab(s, s.player, SEEK_STAB[n]); s.events.push({ type: 'seek', how: 'done', n, kit: x.kit }); return true;
 }
 export function seekStep(s: GameState): void {
   const p = s.player;

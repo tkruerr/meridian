@@ -92,7 +92,7 @@ import { pickFrost } from './frost';
 import { bridgeStep, polarAct } from './polar';
 import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
-import { book, cashKey } from './cashbook';
+import { book, cashKey, cashTag } from './cashbook';
 import { growMine } from './mine';
 import { moveBeach, steer, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
@@ -664,7 +664,7 @@ export function getPathFinder(s: GameState): PathFinder {
 
 /** Führt einen Befehl im Namen von Land `who` aus. Gibt false zurück, wenn er nicht zulässig war. */
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
-  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = who >= 0 && who === s.player ? book(s, cashKey(cmd.t), () => run(s, who, cmd)) : run(s, who, cmd);
+  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = who >= 0 && who === s.player ? book(s, cashKey(cmd.t), () => run(s, who, cmd), cashTag(s, cmd.t)) : run(s, who, cmd);
   if (ok && deed) noteDeed(s, deed);
   if (ok && who >= 0 && who === s.player) { noteCup(s, from); noteKeeps(s, from); noteAlbum(s, from); noteLuck(s, from); }
   return ok;

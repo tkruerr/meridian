@@ -13,7 +13,8 @@ export const cogStars = (miss: number): number => (miss === 0 ? 3 : miss <= 2 ? 
 export const cogOpen = (s: GameState): boolean => !!s.cogs && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const cogPay = (s: GameState, n: number): number => Math.max(0, s.stats[s.player].income) * COG_PAY[n];
 export function openCogs(s: GameState, tech: string, seed = s.day * 59 + (s.relSeed ?? 0)): void {
-  began(s, 'cogs'); s.cogs = { until: s.day + COG_DAYS, tech, seed, step: 0, miss: 0, bad: [] }; s.cogsNext = s.day + COG_GAP + jitter(s, 227, COG_SPREAD); s.events.push({ type: 'cogs', how: 'start', tech });
+  began(s, 'cogs'); const kit = (s.cogsKit = s.cogsKit === 0 ? 1 : 0); // Werkstatt und Laternenfest wechseln sich ab
+  s.cogs = { ...(kit ? { kit } : {}), until: s.day + COG_DAYS, tech, seed, step: 0, miss: 0, bad: [] }; s.cogsNext = s.day + COG_GAP + jitter(s, 227, COG_SPREAD); s.events.push({ type: 'cogs', how: 'start', tech, kit });
 }
 /** at: Rad 0 bis 5 für die nächste Achse; -1: die Werkstatt machen lassen */
 export function cogPut(s: GameState, at: number): boolean {
@@ -22,7 +23,7 @@ export function cogPut(s: GameState, at: number): boolean {
   if (!Number.isInteger(at) || at < 0 || at >= COG_R.length || l.slice(0, x.step).includes(at) || x.bad.includes(at)) return false;
   if (l[x.step] !== at) { x.miss++; x.bad.push(at); return true; }
   x.bad = []; if (++x.step < COG_N) return true;
-  const n = cogStars(x.miss); delete s.cogs; addStab(s, s.player, COG_STAB[n]); s.countries[s.player].treasury += cogPay(s, n); s.events.push({ type: 'cogs', how: 'done', tech: x.tech, n });
+  const n = cogStars(x.miss); delete s.cogs; addStab(s, s.player, COG_STAB[n]); s.countries[s.player].treasury += cogPay(s, n); s.events.push({ type: 'cogs', how: 'done', tech: x.tech, n, kit: x.kit });
   return true;
 }
 /** Läuft nach der Forschung: beginnt am Tag, an dem eine fertig wird. */
