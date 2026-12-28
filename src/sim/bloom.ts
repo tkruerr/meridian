@@ -5,6 +5,7 @@ import { supplyRatio } from './cities';
 import { isYoung } from './found';
 import { cityLevels, grandDone } from './grand';
 import { addStab } from './realm';
+import { isSister } from './sister';
 import { enemiesOf } from './state';
 import { hasTech } from './tech';
 import { NONE, type City, type GameState } from './types';
@@ -13,9 +14,9 @@ export const BLOOM_EVERY = 30, BLOOM_MAX = 2, BLOOM_MIN = 0.5; // höchstens dop
 export const BLOOM_INC = 0.25, BLOOM_CAP = 0.15; // Anteil des Wachstums, der beim Einkommen ankommt, und die Grenze dafür
 export const BLOOM_MARKS = [500, 1000, 2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000]; // Tsd. Einwohner
 export const BLOOM_STAB = 1;
-const RATE = { base: 0.003, level: 0.0015, grand: 0.005, stab: 0.0002, health: 0.004, food: 0.04, war: 0.004, held: 0.02 }, FAST = 0.04;
+const RATE = { base: 0.003, level: 0.0015, grand: 0.005, stab: 0.0002, health: 0.004, food: 0.04, war: 0.004, held: 0.02, sister: 0.005 }, FAST = 0.04;
 
-export type BloomWhy = 'base' | 'built' | 'mood' | 'health' | 'food' | 'war' | 'held';
+export type BloomWhy = 'base' | 'built' | 'mood' | 'health' | 'food' | 'war' | 'held' | 'sister';
 /** Was die Stadt im Jahr wachsen oder schrumpfen lässt, als Anteile. */
 export function bloomWhy(s: GameState, i: number, c = s.owner[s.cities![i].cell]): [BloomWhy, number][] {
   const x = s.cities![i];
@@ -25,6 +26,7 @@ export function bloomWhy(s: GameState, i: number, c = s.owner[s.cities![i].cell]
     ['built', cityLevels(x) * RATE.level + (grandDone(s, x) ? RATE.grand : 0)],
     ['mood', ((s.countries[c].stab ?? 60) - 60) * RATE.stab],
     ['health', hasTech(s, c, 'health') ? RATE.health : 0],
+    ['sister', isSister(s, i) ? RATE.sister : 0],
     ['food', (supplyRatio(s, c, 0) - 1) * RATE.food],
     ['war', enemiesOf(s, c).length ? -RATE.war : 0],
     ['held', s.core[x.cell] !== c ? -RATE.held : 0],

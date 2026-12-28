@@ -1287,6 +1287,19 @@
     }
   },
   {
+    "id": "2026-12-28-partnerstaedte",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Städte schließen Freundschaft",
+      "en": "Cities make friends"
+    },
+    "text": {
+      "de": "Bis zu drei deiner Städte können jetzt eine Partnerstadt in einem Land haben, das dich mag. Beide Städte wachsen schneller, es kommen mehr Gäste, und eure Länder verstehen sich von Jahr zu Jahr besser. Im Krieg zerbricht die Freundschaft. Du findest die Partnerstädte im Städtefenster unter „Besucher“.",
+      "en": "Up to three of your cities can now have a sister city in a country that likes you. Both cities grow faster, more guests come, and your countries get along better from year to year. War breaks the friendship. You will find sister cities in the cities window under “Visitors”."
+    }
+  },
+  {
     "id": "2026-12-28-tourismus",
     "date": "2026-12-28",
     "image": "beach",
