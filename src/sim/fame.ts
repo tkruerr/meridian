@@ -56,6 +56,7 @@ export function deedOf(s: GameState, c: Command): Deed | null {
     case 'campaign': return c.act === 'smear' ? ['sly', 2] : c.act === 'gifts' ? ['kind', 1] : c.act === 'flag' ? ['iron', 1] : null;
     case 'lostVote': return c.act === 'defy' ? ['iron', 4] : ['friend', 1];
     case 'talks': return c.act === 'sign' ? ['kind', 4] : c.act === 'press' ? ['iron', 1.5] : null;
+    case 'regain': return c.act === 'vow' || c.act === 'strike' ? ['iron', 1] : c.act === 'peace' || c.act === 'buy' ? ['kind', 2] : null;
     case 'fallen': return c.act === 'oath' ? ['iron', 2] : c.act === 'mourn' ? ['kind', 2] : null;
     case 'forge': return ['builder', 1];
     case 'convoy': return c.act === 'decoy' ? ['sly', 3] : c.act === 'escort' || c.act.startsWith('lane') ? ['iron', 1] : null;
