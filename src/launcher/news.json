@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-pizza-atlas-klebstoff",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: vierzig Pizzen und ein Park",
+      "en": "Campaign: forty pizzas and a park"
+    },
+    "text": {
+      "de": "Drei neue Szenen für die Kapitel zwei bis vier: ein Schulbuch, in dem dein Land ein Park ist, hundert Eimer geschenkter Klebstoff und eine Lieferung an die falsche Tür. Zwei deiner Antworten haben am Ende ein Nachspiel.",
+      "en": "Three new scenes for chapters two to four: a school book in which your country is a park, a hundred buckets of free glue and a delivery to the wrong door. Two of your answers come back at the very end."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-hilfe",
     "date": "2026-12-28",
     "image": "safe",
