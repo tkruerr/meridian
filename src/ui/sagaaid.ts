@@ -5,7 +5,7 @@ import { calmRemedy, purseRemedy } from '../sim/remedy';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
 
-const SPY = ['trace', 'spies', 'bait', 'throne', 'scent', 'proof', 'hunt'], CALM: Record<string, number> = { vow: SEIZE_STAB, seize: SEIZE_STAB, court: SEIZE_STAB, light: LIGHT_STAB, stand: LIGHT_STAB };
+const SPY = ['trace', 'spies', 'bait', 'throne', 'scent', 'proof', 'hunt', 'vigil'], CALM: Record<string, number> = { vow: SEIZE_STAB, seize: SEIZE_STAB, court: SEIZE_STAB, light: LIGHT_STAB, stand: LIGHT_STAB };
 const PALS: Record<string, number> = { witness: WARY, echo: WARY, hunt: WARY, pact: FRIEND, swing: FRIEND }, NEAR = 3;
 /** Die Länder, die der verlangten Beziehung am nächsten sind. */
 export function nearest(s: GameState, min: number): number[] {

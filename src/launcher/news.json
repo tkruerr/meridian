@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-drei-daecher",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Eine Nacht auf drei Dächern",
+      "en": "Campaign: a night on three roofs"
+    },
+    "text": {
+      "de": "Wer ist der Verräter? In Kapitel 4 musst du nicht mehr nur eine Wohnung beobachten lassen. Wirb erst mehr Leute an, dann schauen sie bei allen drei Vertrauten durchs Fenster. Einer übt dort heimlich Tuba.",
+      "en": "Who is the traitor? In chapter 4 you no longer have to settle for watching one flat. Recruit more people first, and they will look through the windows of all three confidants. One of them is secretly practising the tuba."
+    }
+  },
+  {
     "id": "2026-12-28-sauger-sterne-navi",
     "date": "2026-12-28",
     "image": "land",
@@ -1700,6 +1713,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-ferne-freunde",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Weniger Kriege, in denen nie gekämpft wird", "en": "Fewer wars in which nobody ever fights" },
+    "text": {
+      "de": "Greifst du ein Land an, dann erklären dir seine kleinen und fernen Freunde nicht mehr den Krieg, obwohl sie nie an deine Grenze kämen. Sie schicken ihm stattdessen Männer. Wer mitkämpft und wer nur Männer schickt, steht vor dem Angriff beim Land.",
+      "en": "When you attack a country, its small and distant friends no longer declare war on you although they would never reach your border. They send it men instead. Before you attack, you can see who will fight and who will only send men."
     }
   },
   {

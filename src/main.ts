@@ -171,7 +171,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warGivers, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, unitPay, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, markGiven, mightOf, mightRatio, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
@@ -4502,10 +4502,11 @@ function diploButtons(c: number): string {
     if (s.countries[c].overlord !== p) {
       const can = canDeclareWar(s, p, c);
       const join = can ? warJoiners(s, p, c) : [];
-      const back = heldCoreCells(s, p, c);
+      const back = heldCoreCells(s, p, c), give = can ? warGivers(s, p, c) : [];
       const tip = (join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '') + (back >= 5 ? ' ' + t('warReconquest', { n: back }) : '');
       b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : `disabled data-why="${esc(warWhy(p, c))}"`} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
       if (join.length) warHint = t('warJoin', { list: names(join) });
+      if (give.length) warHint = [warHint, t('warGive', { list: names(give) })].filter(Boolean).join(' ');
       if (can && back >= 5) hint = t('warReconquest', { n: back });
     }
     if (allied(s, p, c)) { bye = `<button data-a="unally" data-v="${c}">${icon('X')}${esc(t('breakAlliance'))}</button>`; hint = t('allianceHint'); }

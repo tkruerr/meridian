@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { createGame } from '../src/sim';
 import { declareWar, vassalize } from '../src/sim/actions';
-import { sendsMen } from '../src/sim/diplomacy';
+import { formAlliance, sendsMen, warGivers, warJoiners } from '../src/sim/diplomacy';
 import { atWar } from '../src/sim/state';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -36,6 +36,18 @@ describe('Hilfstruppen der Vasallen', () => {
     vassalize(s, cze, deu); s.stats[cze].armyStrength = 0;
     expect(sendsMen(s, cze, deu, pol)).toBe(false);
     vassalize(s, s.player, deu); expect(sendsMen(s, s.player, deu, pol)).toBe(false);
+  });
+  it('Greift der Spieler an, schicken ferne schwache Verbündete nur Männer, nahe kämpfen', () => {
+    const { s, id, deu, pol } = world('DEU'), far = id('NZ1'), near = id('CZE');
+    formAlliance(s, far, pol); formAlliance(s, near, pol); s.countries[far].manpower = 40000;
+    expect(warJoiners(s, deu, pol)).toEqual([near]); expect(warGivers(s, deu, pol)).toEqual([far]);
+    const men = s.countries[pol].manpower; declareWar(s, deu, pol);
+    expect(atWar(s, far, deu)).toBe(false); expect(atWar(s, near, deu)).toBe(true);
+    expect(s.countries[far].manpower).toBe(28000); expect(s.countries[pol].manpower).toBe(men + 12000);
+  });
+  it('Dem Spieler steht auch ein ferner Verbündeter selbst bei', () => {
+    const { s, id, deu, pol } = world('POL'), far = id('NZ1');
+    formAlliance(s, far, pol); expect(warJoiners(s, deu, pol)).toContain(far); expect(warGivers(s, deu, pol)).toEqual([]);
   });
   it('Die Meldung gibt es in beiden Sprachen', () => { for (const l of [deFront, enFront] as Record<string, string>[]) { expect(l.ev_corps).toContain('{{n}}'); expect(l.ev_corps).toContain('{{c}}'); } });
 });

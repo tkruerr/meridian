@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText, suspectName } from '../src/ui/saga';
-import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
+import { choiceFace, endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, seenTasks, untried } from '../src/ui/sagaalbum';
@@ -490,6 +490,9 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
   expect(Object.keys(SPEECH_ART).filter((k) => k.startsWith('speech:')).sort()).toEqual(want.sort());
 });
 
+it('Kampagne: Nur Antworten, die eine Person meinen, zeigen ein Gesicht', () => {
+  expect([0, 1, 2, 3].map((i) => choiceFace('trap', i))).toEqual([...SUSPECTS, undefined]); expect(choiceFace('blast', 3)).toBeUndefined(); expect(choiceFace('brink', 2)).toBeUndefined(); expect(choiceFace('coup', 0)).toBeUndefined();
+});
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
   expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat([1, 2, 3, 4].map((n) => `scene:pro${n}`), SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' || q.id === 'eve' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
