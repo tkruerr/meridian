@@ -4009,8 +4009,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'caper', more, op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
   if (e.type === 'op' && e.by === p && !e.quiet && (o.again || opFresh(s, e.op))) return reel((function* (): Script { // Operation an der Front (opscene.ts)
-    const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
-    yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
+    const more = turnAt('opx_' + e.op, 1, `${s.day}|${e.target}`) > 0, say = t('opx_' + e.op + (more ? '2' : ''), { c: e.target >= 0 ? o.name(e.target) : '' });
+    yield { shot: { k: 'op', more, op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
   const tide = tiding(s, e, o.again); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
     const { id, other = -1, n, good } = tide, stamp = `${s.day}|${id}|${other}`, w = turnAt('air_at', 2 * AIRINGS - 1, stamp), at = w % 2 ? (w + 1) / 2 : undefined, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' }) + (at ? ' ' + t(inTurn1(`air_${at}${good ? 'g' : 'b'}`, 2, stamp)) : ''); // jede zweite Meldung sieht man mit den Leuten zusammen
