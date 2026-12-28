@@ -55,6 +55,7 @@ export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [
 const HEAT_NORMAL: RGB[] = [[180, 90, 80], [208, 186, 126], [100, 150, 118]]; // niedrig, mittel, hoch
 const HEAT_CB: RGB[] = [[186, 96, 58], [212, 196, 146], [72, 118, 176]]; // Orange gegen Blau, auch bei Rot-Grün-Sehschwäche zu trennen
 export const HEAT: RGB[] = [...HEAT_NORMAL];
+const LAND_REST = [400, 66, 50]; // so lange bleibt das Gelände je Grafikstufe stehen, wenn sich nur Wellen und Wolken bewegen; in der einfachen Stufe ziehen nur noch flache Wellen
 const LAND_SCALE = 0.7; // Auflösung der Landfläche in der mittleren und einfachen Grafikstufe; Schrift und Zeichen bleiben scharf
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
@@ -470,7 +471,7 @@ export class MapView {
     if (renderer.name === 'canvas') return;
     const level = gfxLevel(), res = renderer.resolution * (level === 2 ? 1 : LAND_SCALE), w = Math.max(1, Math.ceil(screen.width)), h = Math.max(1, Math.ceil(screen.height));
     const key = `${v.x}|${v.y}|${v.scale.x}|${w}|${h}|${res}|${this.land.version}`;
-    if (key === this.landKey && (this.calm.matches || now - this.landAt < (level === 2 ? 50 : 66))) return;
+    if (key === this.landKey && (this.calm.matches || now - this.landAt < LAND_REST[level])) return;
     this.landKey = key; this.landAt = now;
     // Bei neuer Fenstergröße ein neues Bild: Nach `resize` behielte das Sprite die alte Größe, und das Gelände läge gestaucht unter Namen und Truppen
     if (!this.landTex || this.landTex.width !== w || this.landTex.height !== h || this.landTex.source.resolution !== res) {

@@ -39,6 +39,19 @@
     }
   },
   {
+    "id": "2026-12-28-fluessig",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Flüssiger auf langsamen Computern",
+      "en": "Smoother on slow computers"
+    },
+    "text": {
+      "de": "Ist dein Computer mit der Karte überfordert, wechselt das Spiel jetzt nach wenigen Sekunden von selbst auf die einfache Grafik. Bisher blieb es ausgerechnet auf den langsamsten Geräten bei der vollen. In den Einstellungen kannst du die Grafik jederzeit selbst wählen.",
+      "en": "If the map is too much for your computer, the game now switches to simple graphics by itself within seconds. Until now, the slowest devices of all were stuck on full graphics. You can choose the graphics yourself at any time in the settings."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
@@ -2915,7 +2928,10 @@
     "id": "2026-12-28-anfang",
     "date": "2026-12-28",
     "image": "dawn",
-    "title": { "de": "Jede Partie beginnt anders", "en": "Every game starts differently" },
+    "title": {
+      "de": "Jede Partie beginnt anders",
+      "en": "Every game starts differently"
+    },
     "text": {
       "de": "Zeitung, Drache, Weltreise und die anderen langen Geschichten kommen nicht mehr alle im ersten Jahr. Das Los entscheidet, welche sofort beginnen und welche später folgen. Dafür triffst du viel öfter auf seltene Abenteuer.",
       "en": "The newspaper, the dragon, the world tour and the other long stories no longer all show up in the first year. Chance decides which start right away and which follow later. In return you run into rare adventures far more often."
@@ -2925,7 +2941,10 @@
     "id": "2026-12-28-gesandter",
     "date": "2026-12-28",
     "image": "defeat",
-    "title": { "de": "Der Besiegte klopft an", "en": "The defeated come knocking" },
+    "title": {
+      "de": "Der Besiegte klopft an",
+      "en": "The defeated come knocking"
+    },
     "text": {
       "de": "Hältst du Heimatland eines anderen Volkes, steht nach einigen Monaten ein Gesandter vor der Tür. Du kannst das Land verkaufen, gegen ein Bündnis tauschen, verschenken oder behalten. So wird aus einem alten Feind vielleicht ein Freund.",
       "en": "If you hold the homeland of another people, an envoy will come to your door after a few months. You can sell the land, trade it for an alliance, give it away or keep it. An old enemy may well become a friend."
@@ -2935,7 +2954,10 @@
     "id": "2026-12-27-heimat",
     "date": "2026-12-27",
     "image": "dawn",
-    "title": { "de": "Das holen wir uns zurück!", "en": "We will take it back!" },
+    "title": {
+      "de": "Das holen wir uns zurück!",
+      "en": "We will take it back!"
+    },
     "text": {
       "de": "Hast du in einem Krieg Heimatland verloren, fragt General Otto einige Wochen später: Schwörst du, es zurückzuholen, baust du erst das Land wieder auf oder ziehst du einen Schlussstrich? Hat der Sieger später eigene Sorgen, kannst du zuschlagen oder Land zurückkaufen.",
       "en": "If you lost homeland in a war, General Otto asks a few weeks later: do you vow to take it back, rebuild the country first or let it go? If the victor has troubles of their own later on, you can strike or buy land back."
@@ -2945,7 +2967,10 @@
     "id": "2026-12-27-raten",
     "date": "2026-12-27",
     "image": "city",
-    "title": { "de": "Kleinere Raten aushandeln", "en": "Negotiate smaller instalments" },
+    "title": {
+      "de": "Kleinere Raten aushandeln",
+      "en": "Negotiate smaller instalments"
+    },
     "text": {
       "de": "Drücken dich Schulden, kann Emil jetzt mit den Geldgebern reden: halbe Raten, dafür länger und etwas teurer. Und wenn er Armeen nach Hause schickt, bleibt bei Schulden mindestens die Hälfte im Dienst.",
       "en": "If debts weigh on you, Emil can now talk to the lenders: half the instalments, but for longer and a little dearer. And when he sends armies home because of debts, at least half of them stay on duty."
