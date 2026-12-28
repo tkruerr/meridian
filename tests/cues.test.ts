@@ -7,6 +7,9 @@ describe('Klang zum Befehl', () => {
     expect(cueFor({ t: 'research' }, false)).toBe('study');
     expect(cueFor({ t: 'improveRelations' }, true)).toBe('coins');
     expect(cueFor({ t: 'tax' }, false)).toBe('click');
+    expect(cueFor({ t: 'spy' }, true)).toBe('whisper');
+    expect(cueFor({ t: 'pact' }, false)).toBe('seal');
+    expect(cueFor({ t: 'promote' }, false)).toBe('sting');
   });
   it('die häufigste Gattung gibt beim Marsch den Ton an', () => {
     expect(marchCue([undefined, 'inf', 'tank'])).toBe('march');

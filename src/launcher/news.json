@@ -195,6 +195,16 @@
     }
   },
   {
+    "id": "2026-12-28-rednerplatz",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": { "de": "Runter vom Balkon", "en": "Down from the balcony" },
+    "text": {
+      "de": "Gesprochen wird jetzt auch auf dem Markt, vom Heuwagen, am Hafen, im Stadion, vom Dach der Straßenbahn oder im Musikpavillon. Die Möwe hat leider den Spickzettel. Und nach einer Eroberung wartet jedes Mal etwas anderes: eine riesige Badewanne, 214 Schlüssel oder eine Katze auf den Akten.",
+      "en": "Speeches now also happen at the market, on a hay wagon, at the harbour, in the stadium, on top of a tram or in the park pavilion. Sadly, the seagull has the cue cards. And every conquest now holds a different surprise: a giant bathtub, 214 keys or a cat asleep on the files."
+    }
+  },
+  {
     "id": "2026-12-28-nachrichten-zwei",
     "date": "2026-12-28",
     "image": "port",
@@ -296,6 +306,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-frontblick",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Direkt zur Front",
+      "en": "Straight to the front"
+    },
+    "text": {
+      "de": "Erklärst du einen Krieg, fährt die Karte gleich dorthin, wo er beginnt: an die gemeinsame Grenze oder an die nächste Küste.",
+      "en": "When you declare war, the map moves straight to where it begins: the shared border or the nearest coast."
     }
   },
   {
@@ -3284,8 +3307,8 @@
       "en": "A new game never erases the old one"
     },
     "text": {
-      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
-      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien. Ist der neueste Stand einmal beschädigt, geht es mit dem nächstälteren weiter.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept. If the latest state is ever damaged, you continue from the one before it."
     }
   },
   {

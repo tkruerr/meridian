@@ -26,7 +26,8 @@ import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
-import { lobbyCounsel, techCounsel, voteCounsel } from './counsel';
+import { scholarCost } from './scholar';
+import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { armCounsel } from './arm';
@@ -214,12 +215,16 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
+    const grand = peace ? grandCounsel(s) : null;
+    if (grand) yield ['build', [{ t: 'grand', city: grand.city, id: grand.id }], grand.cost, 'gr_' + grand.id];
     if (loan) yield ['loan', loan.cmds, loan.cost];
   } else if (area === 'science') {
     const id = techCounsel(s)?.id, x = bestSpend(s, p, deputyOn(s, 'eco') && growPlan(s) ? ['research'] : ['research', 'project', 'wonder']);
     const lab = labOpen(s) ? bestLab(s, p, DEFAULT_PARAMS, 0.4) : undefined;
     if (lab) yield ['study', [{ t: 'research', id: lab }], 0, 'tech_' + lab];
     if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
+    const mate = scholarCounsel(s);
+    if (mate >= 0) yield ['scholar', [{ t: 'scholar', target: mate }], scholarCost(s), undefined, mate];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;

@@ -61,3 +61,16 @@ export async function loadFromSlot(store: SaveStore, id: string) {
   }
   return decodeSave(bytes);
 }
+
+/** Weiterspielen: Ist der Stand beschädigt, nimmt es den nächstälteren heilen derselben Partie (`older`). Gibt es keinen, gilt der erste Fehler. */
+export async function loadNewest(store: SaveStore, id: string) {
+  try { return { ...await loadFromSlot(store, id), older: false }; } catch (first) {
+    const all = await store.list(), bad = all.find((e) => e.id === id);
+    if (!bad || !(first instanceof SaveError) || first.code !== 'corrupt') throw first;
+    for (const e of all) {
+      if (e.id === id || e.kind === 'backup' || e.savedAt > bad.savedAt || gameOf(e) !== gameOf(bad)) continue;
+      try { return { ...await loadFromSlot(store, e.id), older: true }; } catch { /* auch dieser ist beschädigt */ }
+    }
+    throw first;
+  }
+}

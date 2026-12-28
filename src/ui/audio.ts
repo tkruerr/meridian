@@ -155,11 +155,22 @@ class AudioEngine {
   setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.follow(); }
   /** Zur Lage wechseln. Schwankt sie im Tagestakt (Belagerung ja, nein, ja), bleibt ein Stück mindestens HOLD Sekunden. */
   private follow(): void {
-    if (this.base === this.mood) return;
+    if (this.wish || this.base === this.mood) return;
     const now = this.ctx?.currentTime ?? 0;
     if (this.ctx && LAGE.has(this.base) && LAGE.has(this.mood) && now - this.since < HOLD) return; // schedule() holt es nach
     this.since = now;
     this.tune(this.base);
+  }
+  private wish = ''; // Stück, das der Spieler in den Einstellungen gewählt hat
+  get wished(): string { return this.wish; }
+  /** Ein Stück zum Anhören; '' oder das Ende des Stücks kehrt zur Musik der Lage zurück. */
+  hear(id: string): void {
+    const m = (Object.keys(PIECES) as Mood[]).find((k) => PIECES[k].some((x) => x.id === id));
+    this.wish = m ? id : '';
+    if (this.ctx) { this.endTake(1); this.nextChord = this.ctx.currentTime + 0.6; }
+    this.mood = m ?? this.base;
+    if (m) this.pieceAt[m] = PIECES[m].findIndex((x) => x.id === id);
+    for (const f of this.listeners) f();
   }
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
@@ -174,6 +185,7 @@ class AudioEngine {
   }
   /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss. */
   setFilm(on: boolean, own: Mood | null = null): void {
+    if (on && this.wish) this.hear('');
     if (own && !this.own()) this.tune(own); else if (!on) this.tune(this.base);
     if (on !== this.film) { this.film = on; this.applyGains(); }
   }
@@ -318,6 +330,23 @@ class AudioEngine {
     if (w) this.wet.set(f, w);
     // Filter nach dem Klang wieder abhängen, damit nichts liegen bleibt.
     window.setTimeout(() => f.disconnect(), (at - this.ctx!.currentTime + dur + 0.5) * 1000);
+    return f;
+  }
+
+  private shared = new WeakMap<AudioNode, Map<number, BiquadFilterNode>>();
+  /** Ein Tiefpass je Stück und Frequenz: Die Musik spielt Hunderte Töne, ein Filter für jeden kostete schwache Geräte zu viel. Er verschwindet mit dem Stück. */
+  private damp(freq: number, out: AudioNode): BiquadFilterNode {
+    let set = this.shared.get(out);
+    if (!set) this.shared.set(out, (set = new Map()));
+    let f = set.get(freq);
+    if (!f) {
+      f = this.ctx!.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = freq;
+      f.connect(out);
+      const w = this.wet.get(out);
+      if (w) this.wet.set(f, w);
+      set.set(freq, f);
+    }
     return f;
   }
 
@@ -506,11 +535,12 @@ class AudioEngine {
       const p = this.piece;
       this.playChord(this.nextChord, p, this.take!);
       this.nextChord += p.sec;
-      if (this.chordIdx < p.chords.length * p.rounds || this.mood === 'title') continue; // das Startthema läuft durch
+      if (this.chordIdx < p.chords.length * p.rounds || (this.mood === 'title' && !this.wish)) continue; // das Startthema läuft durch
       this.nextChord += BREATH;
       const old = this.take!; // klingt von selbst aus
       window.setTimeout(() => { old.disconnect(); this.wet.get(old)?.disconnect(); }, (p.sec + BREATH + 6) * 1000);
       this.take = null;
+      if (this.wish) { this.wish = ''; this.mood = this.base; for (const f of this.listeners) f(); }
     }
   }
 
@@ -558,17 +588,17 @@ class AudioEngine {
   private sing(lead: Lead, m: number, at: number, d: number, out: AudioNode): void {
     const f = midiHz(m);
     if (lead === 'horn') {
-      const h = this.lowpass(1300, at, d, out);
+      const h = this.damp(1300, out);
       for (const x of [-0.05, 0.05]) this.tone(midiHz(m - 12 + x), at, d, 0.035, 'sawtooth', h, 0, 0.09, 0.5);
       this.tone(f, at, d, 0.03, 'sine', out, 0, 0.08, 0.7);
     } else if (lead === 'strings') {
-      const h = this.lowpass(1700, at, d, out);
+      const h = this.damp(1700, out);
       for (const x of [-0.07, 0, 0.06]) this.tone(midiHz(m - 12 + x), at, d + 0.5, 0.024, 'sawtooth', h, 0, Math.min(0.5, d * 0.4), 0.7);
     } else if (lead === 'pizz') {
       this.tone(f, at, 0.32, 0.075, 'triangle', out, 0, 0.004, 0.35);
       this.hiss(at, 0.02, 0.02, 'bandpass', 2600, 1, out);
     } else if (lead === 'reed') {
-      this.tone(f, at, d, 0.03, 'square', this.lowpass(1100, at, d, out), 0, 0.05, 0.6);
+      this.tone(f, at, d, 0.03, 'square', this.damp(1100, out), 0, 0.05, 0.6);
       this.tone(f, at, d, 0.022, 'sine', out, 0, 0.05, 0.6);
     } else {
       this.tone(f, at, d, 0.055, 'sine', out, 0, 0.06, 0.8);
@@ -613,7 +643,7 @@ class AudioEngine {
         for (let b = 0; b < p.beats; b++) {
           if (b % 2 === 0) this.drum(at + b * beat, b ? 0.1 : 0.17, 60, out);
           for (const [d, v] of b % 2 ? [[0, 0.035], [0.75, 0.018]] : [[0.5, 0.02]]) this.hiss(at + (b + d) * beat, 0.09, v, 'bandpass', 1900, 0.8, out, 0.3);
-          for (const d of [0, 0.5]) this.tone(midiHz(chord[0]), at + (b + d) * beat, 0.24, d ? 0.03 : 0.045, 'sawtooth', this.lowpass(520, at + (b + d) * beat, 0.3, out), 0, 0.01, 0.2);
+          for (const d of [0, 0.5]) this.tone(midiHz(chord[0]), at + (b + d) * beat, 0.24, d ? 0.03 : 0.045, 'sawtooth', this.damp(520, out), 0, 0.01, 0.2);
         }
     }
   }

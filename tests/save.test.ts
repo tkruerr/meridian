@@ -14,6 +14,7 @@ import {
   fileNameFor,
   importFile,
   loadFromSlot,
+  loadNewest,
   migrate,
   readHeader,
   saveToSlot,
@@ -157,6 +158,21 @@ describe('IndexedDB-Slots', () => {
     tick(s); await autosave(store, s);
     expect((await store.list()).map((e) => [e.id, e.player]).sort()).toEqual([['auto-1', 'TUR'], ['auto-2', 'DEU']]);
     await expect(autosave(store, game(5, 1))).rejects.toThrow('voll');
+  });
+
+  it('ist der neueste Stand beschädigt, geht es mit dem nächstälteren derselben Partie weiter', async () => {
+    const store = freshStore(), s = game(3, 1), other = game(4, 1), wait = () => new Promise((r) => setTimeout(r, 2));
+    const hurt = async (id: string) => { const x = (await store.load(id))!; x[x.length - 50] ^= 255; await store.put((await store.get(id))!, x); };
+    await autosave(store, s); await wait(); const day = (tick(s), s.day);
+    await autosave(store, s); await wait(); tick(s);
+    const last = await autosave(store, s); await wait();
+    await saveToSlot(store, 'slot-x', other, 'andere Partie'); // die darf nie einspringen
+    expect((await loadNewest(store, last.id)).older).toBe(false);
+    await hurt(last.id);
+    const r = await loadNewest(store, last.id);
+    expect([r.older, r.state.day, r.state.game]).toEqual([true, day, s.game]);
+    for (const e of await store.list()) if (e.game === s.game && e.id !== last.id) await hurt(e.id);
+    expect(await code(loadNewest(store, last.id))).toBe('corrupt');
   });
 
   it('importiert eine Datei als neuen Slot', async () => {
