@@ -1212,7 +1212,10 @@
     "id": "2026-12-28-eis-ist-kein-reich",
     "date": "2026-12-28",
     "image": "ice",
-    "title": { "de": "Eis ist noch kein Weltreich", "en": "Ice is not an empire" },
+    "title": {
+      "de": "Eis ist noch kein Weltreich",
+      "en": "Ice is not an empire"
+    },
     "text": {
       "de": "Wer Dänemark besiegte, bekam Grönland dazu und galt sofort als größte Gefahr der Welt. Jetzt zählt fast menschenleeres Land kaum noch: Es macht den Nachbarn wenig Angst und kostet wenig Verwaltung. Auch fremde Heere ziehen seltener ins ewige Eis.",
       "en": "Whoever defeated Denmark also got Greenland and was at once seen as the greatest danger in the world. Now land where almost nobody lives hardly counts: it scares your neighbours little and costs little to run. Foreign armies also march into the eternal ice less often."
@@ -1515,6 +1518,19 @@
     "text": {
       "de": "Im Geheimdienst siehst du jetzt bei jedem Land, wie viele Technologien du dort stehlen könntest. Und vor jedem Auftrag steht, was er in genau diesem Land bringt.",
       "en": "In the secret service you now see for every country how many technologies you could steal there. And before every mission you can read what it brings in that very country."
+    }
+  },
+  {
+    "id": "2026-12-28-reporter",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Beim Zuschauen fliegt die Kamera mit",
+      "en": "When watching, the camera flies along"
+    },
+    "text": {
+      "de": "Wähle im Hauptmenü „Nur zuschauen“ und lehn dich zurück: Die Kamera fliegt von selbst zu neuen Kriegen, Gefechten und gefallenen Hauptstädten. Schiebst du die Karte selbst, hält sie still.",
+      "en": "Choose “Just watch” in the main menu and lean back: the camera flies to new wars, battles and fallen capitals by itself. If you move the map yourself, it holds still."
     }
   },
   {
