@@ -95,7 +95,7 @@ import { ASK_GAPS } from './sim/pace';
 import { answerable, CALM_MS, INVITE_MS, INVITES, keepOpen, limitOf, RUNNING } from './ui/asks';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestGrowth, bestPact, grandCounsel, scholarCost, scholarCounsel, scholarGives, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCounsel, scholarGives, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
@@ -1309,6 +1309,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
       case 'mine': key = 'ev_mine'; keys = { what: 'res_' + e.r }; cls = 'good'; break;
       case 'grand': if (e.country === p || e.from === p) { key = e.from < 0 ? 'ev_grandDone' : e.country === p ? 'ev_grandWon' : 'ev_grandLost'; keys = { g: 'gr_' + e.id }; ids = { by: e.country }; raw = { city: `city:${e.city}` }; cls = e.country === p ? 'good' : 'bad'; } break;
+      case 'print': key = e.to === p ? 'ev_print_buy' : 'ev_print_sell'; ids = { c: e.to === p ? e.from : e.to }; keys = { x: 'tech_' + e.tech }; raw = { v: fmt(e.gold) }; cls = 'good'; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
@@ -1626,6 +1627,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'wonderLost': return e.country === p ? 'loss' : null;
     case 'mine': return 'notify';
     case 'grand': return e.country === p ? 'triumph' : e.from === p ? 'loss' : null;
+    case 'print': return 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
@@ -3993,7 +3995,9 @@ function situationNow(): string {
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
     const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
     if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
-    if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
+    if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
+    const sale = seldom('print', () => (s.day < (s.printNext ?? 0) ? null : printBuyers(s, 1)[0] ?? null));
+    if (sale && sale.gold >= 8 * s.stats[p].income) items.push({ cls: 'good', text: t('sit_print', { c: name(sale.to), g: fmt(sale.gold), x: t('tech_' + sale.id) }), c: sale.to, w: 'research', pg: 'swap', k: 'print' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;

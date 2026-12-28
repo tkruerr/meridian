@@ -168,6 +168,7 @@ import { storeAct } from './store';
 import { dropWork, planWork } from './worklist';
 import { setDuty, type Duty } from './duty';
 import { buildGrand } from './grand';
+import { sellPrint } from './blueprint';
 import { scholarJoin, scholarLeave } from './scholar';
 import { tradeUp, cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
@@ -604,6 +605,7 @@ export type Command =
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
   | { t: 'store'; act: StoreAct; r?: Res }
+  | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
@@ -818,6 +820,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'polar': return who === s.player && polarAct(s, cmd.act);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'mine': return who === s.player && growMine(s, who, cmd.r);
+    case 'print': return who === s.player && (cmd.sell ? sellPrint(s, who, cmd.target, cmd.id) : sellPrint(s, cmd.target, who, cmd.id));
     case 'scholar': return who === s.player && (cmd.target < 0 ? scholarLeave(s) : scholarJoin(s, cmd.target));
     case 'grand': return buildGrand(s, who, cmd.city, cmd.id);
     case 'duty': {
