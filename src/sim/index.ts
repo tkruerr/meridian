@@ -295,6 +295,7 @@ export { RALLY_AMOUNT } from './balance';
 export { getPathFinder } from './actions';
 export { armyPower, landmass } from './ai-war';
 export * from './advice';
+export { lawShift, type LawShift } from './lawshift';
 export * from './remedy';
 export * from './mine';
 export * from './friends';

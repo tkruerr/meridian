@@ -99,7 +99,7 @@ describe('Kampagne', () => {
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
   it('Zwischenspiele unterbrechen eine Aufgabe genau einmal und führen zu ihr zurück', () => {
-    const { s, x } = start(); skip(x, 'cuckoo'); pick(s, 2);
+    const { s, x } = start(); skip(x, 'cuckoo'); skip(x, 'piano'); pick(s, 2);
     const until = x.task!.until, base = x.task!.base, days = (n: number) => { for (let i = 0; i < n && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
     days(59); expect(x.open).toBeUndefined(); days(5); expect(x.at).toBe('bird'); expect(sagaProgress(s)!.id).toBe('order');
     expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
@@ -123,7 +123,7 @@ describe('Kampagne', () => {
     expect(seen.map((q) => q[0]).sort()).toEqual(['bill', 'perfume']); expect(seen[1][1] - seen[0][1]).toBe(240);
   });
   it('Wird die Zeit knapp, mahnt die Geschichte genau einmal, bei guten Tagen früher', () => {
-    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
+    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo', 'piano']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
     expect(run(2).days).toEqual([60]); // vier Ausbauten in 540 Tagen
     expect(run(1).days).toEqual([180]); // 120 gute Tage in 480 Tagen
   });
@@ -134,7 +134,7 @@ describe('Kampagne', () => {
     expect(men()).toBeCloseTo(was * 0.9); expect(a.x.at).toBe('strike');
     const k = start('POL', 'mara'); skip(k.x, 'choir'); k.x.at = 'clock'; k.x.due = k.s.day; k.x.ch = 5; pick(k.s, 0); pick(k.s, 0); run(k.s); expect(k.x.at).toBe('spa');
     const troops = () => k.s.armies.reduce((n, q) => n + (q.owner === k.x.foe ? q.strength : 0), 0), had = troops(); applyCommand(k.s, k.p, { t: 'saga', opt: 1 }); expect(troops()).toBeCloseTo(had * 0.9); expect(k.x.at).toBe('strike');
-    const b = start('POL', 'mara'); skip(b.x, 'tulips'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
+    const b = start('POL', 'mara'); skip(b.x, 'tulips'); skip(b.x, 'match'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
     const h = start('POL', 'mara'); skip(h.x, 'poster'); skip(h.x, 'twin'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
     const e = start('POL', 'mara'); skip(e.x, 'eve'); e.x.at = 'press'; e.x.due = e.s.day; e.x.ch = 6; pick(e.s, 0); const end = e.x.task!.until; run(e.s); expect(e.x.at).toBe('draft'); applyCommand(e.s, e.p, { t: 'saga', opt: 2 }); expect(e.x.task!.until).toBe(end + 40);
     const w = start('POL', 'mara'); skip(w.x, 'suitcase'); skip(w.x, 'twin'); w.x.at = 'wrong'; w.x.due = w.s.day; w.x.ch = 5; w.x.blamed = 'emil'; pick(w.s, 1); const base = w.x.task!.base; run(w.s); expect(w.x.at).toBe('poster'); applyCommand(w.s, w.p, { t: 'saga', opt: 0 }); expect(w.x.task!.base).toBe(base - 1);

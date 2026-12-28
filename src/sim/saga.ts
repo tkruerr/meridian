@@ -113,6 +113,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'statue', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { gold: 15, threat: 1 }, next: 'back' }] },
   { id: 'lift', ch: 4, who: 'unknown', during: ['stake', 'calmly'], art: 'agent', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
   { id: 'twin', ch: 5, who: 'unknown', during: ['hunt', 'bait', 'court'], art: 'speaker', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { gold: -8, stab: 5 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
+  { id: 'piano', ch: 1, who: 'emil', during: ['order', 'trace', 'vow'], art: 'safe', opt: [{ tone: 'shade', fx: { gold: 12 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { morale: 1, gold: -3 }, next: 'back' }] },
+  { id: 'match', ch: 2, who: 'otto', during: ['war'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -4 }, next: 'back' }] },
   { id: 'atlas', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'headline', opt: [{ tone: 'voice', fx: { rel: 10 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 2, morale: 1 }, next: 'back' }] },
   { id: 'bucket', ch: 3, who: 'unknown', during: ['glue'], art: 'factory', opt: [{ tone: 'shade', fx: { research: 0.3 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 1 }, next: 'back' }] },
   { id: 'pizza', ch: 4, who: 'otto', during: ['ring'], art: 'bread', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { threat: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
@@ -423,7 +425,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if ((q.id === 'eve' || q.id === 'draft') && x.task) { if (opt === (q.id === 'eve' ? 1 : 2)) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
   else if (q.id === 'poster' && x.task) { if (opt === 0) x.task.base--; } // einer der vierhundert Anrufer hat recht
   else if (q.id === 'puzzle') { if (opt === 1) clue(s, x); else if (opt === 2 && x.task) x.task.until += CASE_DAYS; }
-  else if (q.id === 'choir' || q.id === 'spa') { if (opt === 1) thin(s, x.foe, LEAVE); }
+  else if (q.id === 'choir' || q.id === 'spa' || q.id === 'match') { if (opt === 1) thin(s, x.foe, LEAVE); }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';
   else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];

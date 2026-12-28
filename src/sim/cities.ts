@@ -236,7 +236,8 @@ export function applyWorldStats(s: GameState): void {
     if (s.pinch) f -= c.id === s.player ? s.pinch.loss : c.id === s.pinch.by ? s.pinch.back ?? 0 : 0;
     if (s.straits?.loss) f -= s.straits.loss[c.id] ?? 0; // gesperrte Meerengen (strait.ts)
     if (s.squeeze) f -= c.id === s.squeeze.foe ? s.squeeze.grip : c.id === s.player ? s.squeeze.cost : 0; // Handelskrieg
-    x.income = (base + x.cityIncome) * Math.max(0.3, f);
+    x.gross = base + x.cityIncome;
+    x.income = x.gross * Math.max(0.3, f);
     x.manpowerCap *= Math.max(0.3, 1 + m.manpower + (acc[k + 2] / cap) * FULL.barracks);
     x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0; x.toll = 0; x.road = 0;
     const kinds = x.kinds ?? {};

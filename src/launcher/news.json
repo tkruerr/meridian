@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-zoo-zieht-um",
+    "id": "2026-12-28-klavier-und-ball",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "beach",
     "title": {
-      "de": "Der Zoo zieht um, ein Wal morst und Zenzi hat den Vertrag",
-      "en": "The zoo is moving, a whale sends Morse code and Zenzi has the treaty"
+      "de": "Kampagne: ein Klavier und ein Ball",
+      "en": "Campaign: a piano and a ball"
     },
     "text": {
-      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Ein ganzer Zoo muss auf dem Schiff das Gleichgewicht halten, ein Wal pustet dir seine Wünsche als Morsezeichen zu, und am Hafen rennt Ziege Zenzi mit dem Staatsvertrag davon. Außerdem sausen Liebesbriefe durch die Rohrpost, und im Exil schweben Kuchen am Fallschirm in die Heimat.",
-      "en": "Five more mini-games have a second setting. A whole zoo has to keep its balance on a ship, a whale spouts its wishes at you in Morse code, and at the harbour Zenzi the goat runs off with the state treaty. Love letters also whizz through the tube post, and in exile cakes on parachutes float back home."
+      "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
+      "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Die Geschichte hat jetzt zwölf Enden. Zwei davon findest du nur, wenn du dich vorher um den Papagei Admiral oder die Katze Null gekümmert hast.",
       "en": "The story now has twelve endings. Two of them you will only find if you have taken care of Admiral the parrot or Zero the cat along the way."
+    }
+  },
+  {
+    "id": "2026-12-28-zoo-zieht-um",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Zoo zieht um, ein Wal morst und Zenzi hat den Vertrag",
+      "en": "The zoo is moving, a whale sends Morse code and Zenzi has the treaty"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Ein ganzer Zoo muss auf dem Schiff das Gleichgewicht halten, ein Wal pustet dir seine Wünsche als Morsezeichen zu, und am Hafen rennt Ziege Zenzi mit dem Staatsvertrag davon. Außerdem sausen Liebesbriefe durch die Rohrpost, und im Exil schweben Kuchen am Fallschirm in die Heimat.",
+      "en": "Five more mini-games have a second setting. A whole zoo has to keep its balance on a ship, a whale spouts its wishes at you in Morse code, and at the harbour Zenzi the goat runs off with the state treaty. Love letters also whizz through the tube post, and in exile cakes on parachutes float back home."
     }
   },
   {
@@ -1362,6 +1375,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-gesetze",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Gesetze zeigen, was sich ändert",
+      "en": "Laws show what will change"
+    },
+    "text": {
+      "de": "Bei Steuern, Wehrform und Staatskurs steht jetzt unter jeder Wahl, wie viel Gold am Tag und wie viele Rekruten sie gegenüber heute bringt oder kostet. Das Forschungsbudget nennt Preis und Fertigstellung je Stufe.",
+      "en": "Under every choice for taxes, army type and national course you now see how much gold a day and how many recruits it brings or costs compared to today. The research budget shows the price and finishing time of each level."
     }
   },
   {

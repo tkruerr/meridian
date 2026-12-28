@@ -211,6 +211,8 @@ export interface CountryStats {
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
   weary?: number; // davon Kriegsmüdigkeit, Gold pro Tag
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
+  gross?: number; // Einkommen aus Land und Städten vor allen Zuschlägen und Abzügen (für lawshift.ts)
+  pay?: number; // Unterhalt des Heeres vor allen Zuschlägen und Abzügen
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   asleep?: number; // Männer in der Kaserne, siehe rest.ts
   visit?: number; // Einnahmen durch Besucher (tourism.ts), im Einkommen enthalten
