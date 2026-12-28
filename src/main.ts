@@ -892,7 +892,12 @@ function bulletin(e: GameEvent, p: number): boolean {
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true, frontLine(c) ? () => focusFront(c) : undefined); }
   else if (e.type === 'capital' && e.by === p) { dropBulletin(`war:${e.country}`); show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell)); } // die Kriegserklärung ist damit überholt
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p, e.cell) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true, toCell(e.cell));
-  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; dropBulletin(`capital:${c}`, true); show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
+  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; dropBulletin(`capital:${c}`, true);
+    // Unterwerfung: Frieden und Lehnseid kommen im selben Augenblick, die Meldung nennt das Wichtigere
+    if (s.countries[p].overlord === c) show('defeat', t('bl_yield', { c: name(c) }), t('bl_yieldText'), [p, c], true);
+    else if (s.countries[c].overlord === p) show('parade', t('bl_lord', { c: name(c) }), t('bl_lordText'), [p, c], false);
+    else show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false);
+  }
   else if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('parade', t('bl_ally', { c: name(c) }), t('bl_allyText'), [p, c], false); }
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
