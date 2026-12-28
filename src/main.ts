@@ -1778,6 +1778,10 @@ function bindInput() {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
     if (e.key === 'Enter' && el.matches('[data-help]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.helplist button')?.click();
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && el.closest('.modes')) { // mit den Pfeilen durch Treffer und Kartenansichten
+      const list = [...ui.querySelectorAll<HTMLElement>('.modes input, .modes button')].filter((b) => b.offsetParent), n = list.indexOf(el);
+      list[(n + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus(); e.preventDefault(); e.stopPropagation(); return;
+    }
     if (e.key === 'Enter' && el.matches('[data-look]')) ui.querySelector<HTMLButtonElement>('.maphits button')?.click();
     if (e.key === 'Escape' && el.matches('[data-look]')) { e.stopPropagation(); modeMenu = false; render(); }
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
