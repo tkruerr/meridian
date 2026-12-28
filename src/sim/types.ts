@@ -598,7 +598,7 @@ export type GameEvent =
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
-  | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number; kit?: number }
   | { type: 'album'; gold: number }
   | { type: 'penpal'; how: 'start'; kind: PenpalKind }
   | { type: 'penpal'; how: 'done'; n: number }
@@ -608,7 +608,7 @@ export type GameEvent =
   | { type: 'praline'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'dud'; how: 'start' | 'done'; n?: number }
-  | { type: 'seek'; how: 'start' | 'done'; n?: number }
+  | { type: 'seek'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'morse'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'sheep'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -650,10 +650,10 @@ export type GameEvent =
   | { type: 'gourd'; how: 'start' | 'done'; n?: number }
   | { type: 'egg'; how: 'start' | 'done'; n?: number }
   | { type: 'curl'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'still'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
   | { type: 'exact'; act: ExileAct; n: number } // Aktion der Exilregierung, zum wievielten Mal
@@ -894,7 +894,7 @@ export interface Saga {
   fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd; mail?: { id: string; day: number }[]; mailNext?: number; known?: string[]; // known: Zwischenspiele aus früheren Partien, die neuen kommen zuerst. Post nach dem Ende: angekommen, Tag der nächsten
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
-export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+export interface CogJob { /** 1: Laternendrache */ kit?: number; until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
 /** Briefe von der Front: wovon ein Brief handelt, der offene Brief, Antworten bisher, zuletzt Geschehenes (penpal.ts) */
 export type PenpalKind = 'first' | 'calm' | 'lost' | 'won' | 'cold' | 'long' | 'home';
 export interface PenpalJob { name: string; since: number; open?: PenpalKind; until: number; next: number; gave: { kind: PenpalKind; pick: number }[]; mood?: 'lost' | 'won'; hot?: number; quick?: boolean; again?: boolean }
@@ -909,7 +909,7 @@ export interface SnowballJob { /** 1: Wasserbomben am Strand */ kit?: number; un
 /** Blindgänger: Zünder, richtige Schnitte (dud.ts) */
 export interface DudJob { until: number; seed: number; round: number; ok: number }
 /** Wo ist Oma?: Kind, gefundene Leute, gestellte Fragen (seek.ts) */
-export interface SeekJob { until: number; seed: number; round: number; ok: number; asked: number[] }
+export interface SeekJob { /** 1: Tierheim */ kit?: number; until: number; seed: number; round: number; ok: number; asked: number[] }
 /** Blinkzeichen: Wort, Buchstabe, Irrtümer (morse.ts) */
 export interface MorseJob { /** 1: der Wal im Hafen */ kit?: number; until: number; seed: number; round: number; pos: number; miss: number; oops: number }
 /** Das große Radrennen: Nachbar, Tempo je Abschnitt (bike.ts) */
@@ -999,13 +999,13 @@ export interface EggJob { until: number; seed: number; tried: number[] }
 /** Eisstockschießen: Ziele aller Würfe je Runde (curl.ts) */
 export interface CurlJob { until: number; foe: number; seed: number; rounds: number[][] }
 /** Brückenbau: Fluss, gelegte Teile, Missgeschicke (span.ts) */
-export interface SpanJob { until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
+export interface SpanJob { /** 1: Dackelbrücke */ kit?: number; until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
 /** Stille Nacht: Gegner im Krieg und verschenkte Dinge (still.ts) */
 export interface StillJob { until: number; foe: number; seed: number; picks: number[] }
 /** Durchs Packeis: Feld, Gerettete als Bits, Fahrten (floe.ts) */
-export interface FloeJob { until: number; foe: number; seed: number; at: number; got: number; moves: number }
+export interface FloeJob { /** 1: Weltraumtaxi */ kit?: number; until: number; foe: number; seed: number; at: number; got: number; moves: number }
 /** Spieleabend: Gast und Zugfolge, Spalten 0 bis 6, der Spieler fängt an (four.ts) */
-export interface FourJob { until: number; foe: number; seed: number; moves: number[]; deep?: number }
+export interface FourJob { /** 1: Eisdiele */ kit?: number; until: number; foe: number; seed: number; moves: number[]; deep?: number }
 /** Eine Frage der Schulklasse: Es geht um Land c, picks sind die drei Antworten, ok die Stelle der richtigen (quiz.ts) */
 /** Berühmte Orte, die die Klasse an die Tafel malt */
 export type SightId = 'tower' | 'pyramid' | 'bell' | 'arena' | 'wall' | 'torch' | 'mill' | 'roo' | 'taj' | 'peak' | 'arms' | 'llama' | 'onion' | 'spires';
@@ -1287,7 +1287,7 @@ export interface GameState {
   convoyNext?: number;
   feast?: Feast; feastNext?: number; feastSite?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; boatKit?: number; // Hochwasser (boat.ts)
-  cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  cogs?: CogJob; cogsNext?: number; cogsKit?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
   penpal?: PenpalJob; penpalNext?: number; penpalPast?: { name: string; n: number }; // Briefe von der Front (penpal.ts)
   heist?: HeistJob; heistNext?: number; // Die gestohlene Krone (heist.ts)
@@ -1295,7 +1295,7 @@ export interface GameState {
   praline?: PralineJob; pralineNext?: number; pralineKit?: number; // Das letzte Praliné (praline.ts)
   snowball?: SnowballJob; snowballNext?: number; // Schneeballschlacht (snowball.ts)
   dud?: DudJob; dudNext?: number; // Der Blindgänger (dud.ts)
-  seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
+  seek?: SeekJob; seekNext?: number; seekKit?: number; // Wo ist Oma? (seek.ts)
   morse?: MorseJob; morseNext?: number; morseKit?: number; // Blinkzeichen (morse.ts)
   bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
   sheep?: SheepJob; sheepNext?: number; sheepKit?: number; // Schafe auf der Landebahn (sheep.ts)
@@ -1337,10 +1337,10 @@ export interface GameState {
   gourd?: GourdJob; gourdNext?: number; // Kürbisfest (gourd.ts)
   egg?: EggJob; eggNext?: number; // Ostereier suchen (egg.ts)
   curl?: CurlJob; curlNext?: number; // Eisstockschießen im Winter (curl.ts)
-  span?: SpanJob; spanNext?: number; // Brückenbau im Krieg (span.ts)
+  span?: SpanJob; spanNext?: number; spanKit?: number; // Brückenbau im Krieg (span.ts)
   still?: StillJob; stillNext?: number; // Stille Nacht an der Front (still.ts)
-  floe?: FloeJob; floeNext?: number; // Durchs Packeis (floe.ts)
-  four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
+  floe?: FloeJob; floeNext?: number; floeKit?: number; // Durchs Packeis (floe.ts)
+  four?: FourJob; fourNext?: number; fourKit?: number; fourWon?: boolean; // Spieleabend (four.ts)
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
   radio?: RadioJob; radioNext?: number; radioKit?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
