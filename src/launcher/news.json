@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-morgen-danach",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Morgen danach",
+      "en": "The morning after"
+    },
+    "text": {
+      "de": "Verlorene Städte, befreite Städte und Friedensschlüsse enden nicht mehr immer mit demselben Bild. Der Briefträger verläuft sich zwischen neuen Schildern, Kinder malen heimlich die alte Fahne, und nach der Befreiung reicht eine Tafel durch die ganze Straße. Im Frieden siehst du jetzt auch, wovon der Text erzählt: den ersten Zug über die Grenze, den doppelten Bus oder die Spatzen in den Helmen.",
+      "en": "Lost cities, freed cities and peace treaties no longer always end on the same picture. The postman gets lost among new signs, children secretly draw the old flag, and after the liberation one table runs down the whole street. In peace you now also see what the text is about: the first train across the border, two buses at once or the sparrows in the helmets."
+    }
+  },
+  {
     "id": "2026-12-28-vorhang",
     "date": "2026-12-28",
     "image": "parade",
