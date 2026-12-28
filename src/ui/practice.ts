@@ -584,15 +584,16 @@ function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => B
 }
 /** Ein Abenteuer zum Üben; am Ende gibt es Sterne und die Frage nach einer weiteren Runde. */
 export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Math.random() * 1e6), noted: () => void = () => {}): Film {
-  let r = round(o, id, seed(), t('prc_tag')), over = false, again = false;
+  let r = round(o, id, seed(), t('prc_tag')), over = false, again = false, match: Film | null = null;
   return {
     playable: true,
     next: () => {
+      if (match) return match.next();
       if (over) { if (!again) return null; over = again = false; r = round(o, id, seed(), t('prc_tag')); }
       const b = r.next(); if (b) return b;
       over = true; const last = r.last(); if (!last) return null;
-      const n = r.score(), top = note(id, n); noted();
-      return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }] };
+      const n = r.score(), top = note(id, n), foe = n > 1 ? RIVALS[rivalsDone()] : undefined; noted(); // wer gut spielt, bekommt eine Herausforderung aus der Palastliga
+      return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }, ...(foe ? [{ icon: 'Trophy', label: t('plg_dare', { c: t('plg_n_' + foe.id) }), sub: t('plg_hint'), go: () => { match = matchFilm(o, RIVALS.indexOf(foe), undefined, noted); } }] : [])] };
     },
   };
 }

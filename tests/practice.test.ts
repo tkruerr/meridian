@@ -50,6 +50,14 @@ it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören z�
 it('stellt jedes Abenteuer in genau ein Regal', () => {
   expect(Object.values(SHELVES).flat().sort()).toEqual([...DRILL_IDS].sort());
 });
+it('Nach einer guten Übung lädt die nächste Figur der Palastliga ein, danach geht es dort weiter', () => {
+  const seen = new Set<number>();
+  for (let seed = 1; seed < 40 && seen.size < 2; seed++) {
+    const f = practiceFilm(o, 'kick', () => seed); let b = f.next(), n = 0; while (b && !end(b) && n++ < 160) { b.picks?.find((p) => !p.off)!.go(); b = f.next(); }
+    const good = (b!.title!.match(/★/g) ?? []).length > 1; seen.add(+good); expect(b!.picks).toHaveLength(good ? 3 : 2); if (good) { b!.picks![2].go(); expect(f.next()!.shot.k).toBe('match'); }
+  }
+  expect(seen.size).toBe(2);
+});
 it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Aufgeben zählt nicht', () => {
   const mean = RIVALS.map((r) => { let n = 0; for (let i = 0; i < 3000; i++) n += rivalStars(r, false, i * 7919 + 13); return n / 3000; }); for (let i = 1; i < mean.length; i++) expect(mean[i]).toBeGreaterThan(mean[i - 1]); expect(mean[0]).toBeLessThan(1); expect(mean[7]).toBeGreaterThan(2);
   for (const r of RIVALS) { const had = [...SHELVES[r.best].slice(0, 2)]; for (let i = 0; i < 60; i++) { const [a, b] = matchPicks(r, i * 1e6 + 77 * i, had); expect(SHELVES[r.best]).toContain(b); expect(SHELVES[r.best]).not.toContain(a); expect(had).not.toContain(b); } }
