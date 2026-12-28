@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-silvester",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zwölf Trauben um Mitternacht",
+      "en": "Twelve grapes at midnight"
+    },
+    "text": {
+      "de": "Silvester sieht jetzt jedes Jahr anders aus: Feuerwerk, zwölf Trauben, ein Sprung vom Stuhl, Eisbaden mit Pinguinen oder eine Turmuhr, die um fünf vor zwölf klemmt.",
+      "en": "New Year's Eve now looks different every year: fireworks, twelve grapes, a jump off a chair, an icy swim with penguins or a tower clock stuck at five to twelve."
+    }
+  },
+  {
+    "id": "2026-12-28-reden-nachwirkung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was von deiner Rede bleibt",
+      "en": "What remains of your speech"
+    },
+    "text": {
+      "de": "Nach jeder Rede siehst du jetzt, was sie bewirkt hat: Mal steht dein Satz an der Schultafel, mal wickelt der Fischhändler Heringe darin ein. Zehn neue Bilder wechseln sich ab.",
+      "en": "After every speech you now see what it did: sometimes your line ends up on the school blackboard, sometimes the fishmonger wraps herring in it. Ten new pictures take turns."
+    }
+  },
+  {
     "id": "2026-12-28-stadtgeschichten",
     "date": "2026-12-28",
     "image": "city",

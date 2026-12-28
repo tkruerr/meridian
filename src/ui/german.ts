@@ -2,7 +2,7 @@
 // Wirkt auf fertige deutsche Texte, damit Übersetzungen weiter schlicht „von {{c}}“ schreiben können.
 
 const NAMES = {
-  f: ['Republik Zypern', 'Republik Moldau', 'Schweiz', 'Türkei', 'Ukraine', 'Mongolei', 'Slowakei', 'Elfenbeinküste', 'Westsahara', 'Vatikanstadt', 'DR Kongo', 'Dom. Republik'],
+  f: ['Republik China', 'Republik Zypern', 'Republik Moldau', 'Schweiz', 'Türkei', 'Ukraine', 'Mongolei', 'Slowakei', 'Elfenbeinküste', 'Westsahara', 'Vatikanstadt', 'DR Kongo', 'Dom. Republik'],
   m: ['Iran', 'Irak', 'Libanon', 'Südsudan', 'Sudan', 'Jemen', 'Kongo', 'Niger', 'Tschad', 'Kosovo', 'Oman', 'Senegal'],
   p: ['USA', 'Niederlande', 'Philippinen', 'Malediven', 'Seychellen', 'Komoren', 'Bahamas', 'Salomonen', 'Marshallinseln', 'VAE'],
 } as const;

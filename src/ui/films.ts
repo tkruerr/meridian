@@ -173,6 +173,8 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { EXILE_ACTS } from '../sim/exile';
+import { MIDNIGHTS } from './midnight';
+import { ECHO_ID, ECHOES, type Echo } from './ovation';
 import { TALES } from './citytale';
 import { SIGNINGS } from './signing';
 import type { TidingId } from './tidings';
@@ -560,7 +562,10 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     const now = m.crowd, d = now - was;
     yield { shot: pic('one', [said]), chap, who: you(o), text: t(inTurn('sp_q_' + said, 4, s.day * 8 + m.said.length)), ms: 2800 };
     yield { shot: square(now), chap, text: t(inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length)), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
-    if (outcome === 'great' || outcome === 'good' || outcome === 'flat') yield { shot: square(outcome === 'great' ? 100 : now), chap, title: t('sp_e_' + outcome), text: t(`sp_e_${outcome}_s`, { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }), sound: outcome === 'great' ? 'cheer' : undefined };
+    if (outcome === 'great' || outcome === 'good' || outcome === 'flat') { // wie die Rede nachwirkt: jedes Mal ein anderes Bild
+      const n = Number(inTurn1(`sp_x_${outcome}_`, ECHOES[outcome] + 1, s.day).slice(`sp_x_${outcome}_`.length)), v = { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }, told = n > ECHOES[outcome];
+      yield { shot: told ? square(outcome === 'great' ? 100 : now) : { k: 'echo', id: (ECHO_ID[outcome] + n) as Echo, own: host }, chap, title: t('sp_e_' + outcome), text: told ? t(`sp_e_${outcome}_s`, v) : `${t(`sp_x_${outcome}_${n}`)} ${t(outcome === 'flat' ? 'sp_x_down' : 'sp_x_up', v)}`, sound: outcome === 'flat' ? undefined : 'cheer' };
+    }
   }
 })(), true);
 export function toneText(o: { s: () => GameState; fmt: (v: number) => string }, x: SpeechTone): string {
@@ -741,7 +746,8 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const p = s.player, own = land(s, p), night: Shot = { k: 'newyear', own }, chap = t('fj_place', { date: o.date() }), a = y.prev, b = y.now, up = a.rank - b.rank;
   const pct = (x: number, z: number) => { const v = z > 0 ? Math.round((x / z - 1) * 100) : 0; return `${tail(v)} %`; };
   if (fresh) {
-    yield { shot: night, chap, title: t('fj_title', { n: Math.round(y.start / 365) + 1 }), text: t('fj_open'), sound: 'cheer', ms: 5600 };
+    const year = Math.round(y.start / 365), n = (year - 1) % (MIDNIGHTS + 1), said = t(n > 0 ? 'fj_open' + n : 'fj_open'); // jedes Jahr ein anderer Brauch, im ersten das Feuerwerk
+    yield { shot: n > 0 ? { k: 'midnight', n, own } : night, chap, title: t('fj_title', { n: year + 1 }), text: said, sound: 'cheer', ms: Math.max(5600, long(said)) };
     yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const best = photoBeat(o, y.start - 365, 'fj_photo'), told = o.past?.(y.start - 365) ?? [];
     if (best) yield { ...best, chap }; else if (told.length) yield { shot: poster(s, 'yearend'), chap, text: `${t('fj_past')} ${told.map((x) => (/[.!?…][“”]?$/.test(x) ? x : x + '.')).join(' ')}` };
@@ -753,7 +759,7 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (fresh && y.told) yield { shot: lead(y.told.id), chap, title: t(y.told.won ? 'om_true' : 'om_false'), text: t(`om_${y.told.id}_${y.told.won ? 'won' : 'lost'}`), hint: y.told.won ? { face: '', text: t('om_pay', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) } : undefined, sound: y.told.won ? 'cheer' : undefined };
   if (omenOpen(s)) {
     let see: OmenId | '' = '';
-    if (fresh) yield { shot: lead(), chap, title: t('om_title'), text: t('om_open') };
+    if (fresh) yield { shot: lead(), chap, title: t('om_title'), text: t(oneOf('om_open', 4, Math.round(y.start / 365) - 1)) };
     if (omenOpen(s)) {
       yield { chap, text: t('om_ask'), hint: { face: castHtml('emil'), text: t('om_tip', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) }, ...pinWall(omenPicks(s).map((x) => 'lead:' + x), omenPicks(s).map((x): Pick => ({ icon: OMEN_ICON[x], label: t('om_' + x), sub: omenGoal(o, x), go: () => { see = x; o.run({ t: 'omen', id: x }); } })), own) };
       if (!see) return;
@@ -3714,9 +3720,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()); }
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
-    const at = inTurn1('sgn_', SIGNINGS + 1, s.day), n = Number(at.slice(4)), said = n > SIGNINGS ? t(inTurn('fp_sign', 4, s.day)) : t(at); // jedes Mal ein anderer Ort, zuletzt das Papier in Großaufnahme
+    const at = inTurn1('sgn_', SIGNINGS + 1, `${s.day}|${c}`), n = Number(at.slice(4)), said = n > SIGNINGS ? t(inTurn('fp_sign', 4, `${s.day}|${c}`)) : t(at); // jedes Mal ein anderer Ort, zuletzt das Papier in Großaufnahme
     yield { shot: n > SIGNINGS ? { k: 'paper', a: land(s, p), b: land(s, c) } : { k: 'signing', n, a: land(s, p), b: land(s, c) }, text: said, ms: Math.max(5000, long(said)) };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 4, s.day), { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
+    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 4, `${s.day}|${c}`), { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
     yield { shot: globe(s, p, p, true), title: t('fz'), text: t('ff_open', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
