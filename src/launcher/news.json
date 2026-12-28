@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-28-operationen-szenen",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Büsche mit Stiefeln",
+      "en": "Bushes wearing boots"
+    },
+    "text": {
+      "de": "Alle acht Operationen an der Front haben jetzt eine eigene Szene: vom Blitzvorstoß mit der Feldküche auf dem Fahrrad bis zur Täuschung mit dem Gummipanzer. Du siehst sie beim ersten Mal und später höchstens alle 120 Tage.",
+      "en": "All eight front operations now have their own scene: from the blitz with the field kitchen on a bicycle to the feint with a rubber tank. You see each one the first time and later at most every 120 days."
+    }
+  },
+  {
     "id": "2026-12-28-nachrichten-bilder",
     "date": "2026-12-28",
     "image": "dawn",
@@ -140,6 +153,19 @@
     "text": {
       "de": "Bietest du einem Land ein Bündnis an, forderst Tribut oder schickst Hilfe, steht die Antwort jetzt gleich im Feld des Landes. Sagt es nein, erfährst du auch, was noch fehlt. Am Handy war das bisher kaum zu sehen.",
       "en": "When you offer a country an alliance, demand tribute or send aid, its answer now appears right in the country's panel. If it says no, you also learn what is missing. On phones this was hard to see until now."
+    }
+  },
+  {
+    "id": "2026-12-28-blaettern",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Neuigkeiten zum Blättern",
+      "en": "News you can page through"
+    },
+    "text": {
+      "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
+      "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
     }
   },
   {

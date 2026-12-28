@@ -50,6 +50,8 @@ progress:indeterminate::-webkit-progress-bar{background:none}
 [role=tab]{position:relative;font:400 19px/1 var(--display);color:var(--dim)}
 [role=tab]:hover,[role=tab][aria-selected=true]{color:var(--ink)}
 [role=tab][aria-selected=true]::after{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--gold)}
+#pager{display:flex;align-items:center;gap:4px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}#pager[hidden]{display:none}
+#pager button{display:grid;place-items:center;width:32px;height:32px;color:var(--gold)}#pager button svg{width:20px;height:20px}#pager button:hover{color:var(--ink)}#pager button:disabled{color:var(--dim);opacity:.45;cursor:default}
 label{display:flex;align-items:center;gap:8px;cursor:pointer}
 input{accent-color:var(--gold);width:16px;height:16px;margin:0}
 
@@ -73,7 +75,7 @@ time{color:var(--dim);font-size:13.5px;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* Im Browser und auf dem Handy: untereinander statt fester Höhen */
 @media (max-width:900px){html,body{overflow:auto}main{display:block}.hero{width:auto;min-height:460px;padding-left:24px}.board{padding:0 24px 24px}.tabs{flex-wrap:wrap}#news{grid-auto-flow:row;grid-template-columns:1fr}}
-@media (max-width:900px){.card .thumb{flex:none;height:130px}}
+@media (max-width:900px){#pager{display:none}.card .thumb{flex:none;height:130px}}
 @media (min-width:901px) and (max-height:720px){.card .thumb{margin-top:6px;background-position:center 62%}}
 @media (max-width:900px){.scenes{height:460px}.scenes canvas{opacity:.5}}
 @media (min-width:901px) and (max-height:670px){.card .thumb{display:none}}

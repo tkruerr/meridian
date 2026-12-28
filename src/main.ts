@@ -179,6 +179,7 @@ import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
+import { moodFor } from './ui/score';
 import { mix, SILENCE } from './ui/ambience';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
@@ -823,7 +824,7 @@ function battleSounds() {
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
   battling = now;
-  audio.setMood(p >= 0 && s.wars.some((w) => w.a === p || w.b === p) ? 'war' : 'peace');
+  audio.setMood(moodFor(s));
 }
 
 /** Erfolge gelten über alle Spiele hinweg und liegen im Browser, nicht im Spielstand. */
@@ -1863,7 +1864,7 @@ function bindInput() {
   document.body.append(fileInput, soundPanel, tip, boxEl);
   mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
   bulletinHold(() => speed === 0 || bareOn());
-  mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
+  mountCinema({ open: () => { view.app.ticker.stop(); audio.setFilm(true); }, close: () => { audio.setFilm(false); syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
