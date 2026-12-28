@@ -627,6 +627,7 @@ export class MapView {
     if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
     const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
     this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+    this.onBlast?.(kind, flight, shot);
   }
 
   /** Nach dem Einschlag bleibt der Boden gezeichnet. flown: Der Flug war auf der Karte zu sehen. */
@@ -793,6 +794,7 @@ export class MapView {
   }
   private lit = false;
   onThunder?: () => void;
+  onBlast?: (kind: StrikeKind, flight: number, shot: boolean) => void;
   /** Was gerade im Bild ist, für den Umgebungsklang. */
   sight(s: GameState): Sight {
     const vb = this.viewport.getVisibleBounds(), scale = this.viewport.scale.x, N = 6;

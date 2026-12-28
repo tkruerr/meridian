@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-weniger-fragen",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Weniger Fragen, und Zeit zum Antworten",
+      "en": "Fewer questions, and time to answer them"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, steht jetzt die Zeit, bis du antwortest. Danach geht es von selbst weiter. Es kommen deutlich weniger Fragen, und keine läuft mehr ab, bevor du sie sehen konntest. Kleine Abenteuer unterbrechen dich nicht mehr: Sie liegen als Einladung bereit, wenn du Lust hast.",
+      "en": "While a question is open, time now stands still until you answer. Then the game carries on by itself. Far fewer questions come up, and none runs out before you could see it. Small adventures no longer interrupt you: they wait as invitations for when you feel like it."
+    }
+  },
+  {
     "id": "2026-12-28-stadtgeschichten",
     "date": "2026-12-28",
     "image": "city",
@@ -3084,7 +3097,10 @@
     "id": "2026-12-28-speichern",
     "date": "2026-12-28",
     "image": "shield",
-    "title": { "de": "Ein neues Spiel löscht nie mehr das alte", "en": "A new game never erases the old one" },
+    "title": {
+      "de": "Ein neues Spiel löscht nie mehr das alte",
+      "en": "A new game never erases the old one"
+    },
     "text": {
       "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
       "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
