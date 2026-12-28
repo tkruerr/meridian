@@ -130,6 +130,7 @@ export * from './maze';
 export * from './pong';
 export * from './mosaic';
 export * from './gridlock';
+export * from './paddock';
 export * from './roof';
 export * from './golf';
 export * from './rope';
