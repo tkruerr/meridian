@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-flugschreiber",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Drei Anfänge und ein Notizbuch",
+      "en": "Campaign: three beginnings and a notebook"
+    },
+    "text": {
+      "de": "Deine allererste Antwort in der Kampagne zählt jetzt: Du folgst heimlich der Spur bis zu einem Flugschreiber am Strand, hältst ein Versprechen an dein Volk oder bringst dein Land in Ordnung. In Kapitel 3 findest du außerdem ein Notizbuch in Geheimschrift. Wer es entziffert, hat es vor dem Maskenball leichter.",
+      "en": "Your very first answer in the campaign now matters: follow the trail in secret to a flight recorder on a beach, keep a promise to your people, or put your country in order. In chapter 3 you will also find a notebook written in code. Crack it and the run-up to the masked ball gets easier."
+    }
+  },
+  {
     "id": "2026-12-28-zweite-strophe",
     "date": "2026-12-28",
     "image": "dawn",
@@ -491,6 +504,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-schuldscheine",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Schuldscheine: Kauf dir die Schulden anderer",
+      "en": "Debts for sale: buy what others owe"
+    },
+    "text": {
+      "de": "Computerländer leihen einander jetzt Geld, oft für ihre Kriege. Du siehst, wer deinen Gegner bezahlt, und kannst Schuldscheine kaufen: Dann fließen die Raten an dich, oder du erlässt die Schuld und gewinnst einen Freund.",
+      "en": "Computer countries now lend each other money, often for their wars. You see who pays your enemy, and you can buy debts: the instalments then flow to you, or you forgive the debt and win a friend."
+    }
+  },
+  {
+    "id": "2026-12-28-zollpolitik",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Zollpolitik: Freihandel oder Schutzzölle?",
+      "en": "Tariff policy: free trade or protection?"
+    },
+    "text": {
+      "de": "Im Handelsfenster entscheidest du jetzt, wie offen dein Land handelt. Freihandel macht Abkommen einträglicher und Partner freundlicher, Schutzzölle stärken deine Fabriken. Auch die anderen Länder ändern ihre Zölle.",
+      "en": "In the trade window you now decide how open your country trades. Free trade makes agreements more profitable and partners friendlier, protective tariffs strengthen your factories. Other countries change their tariffs, too."
     }
   },
   {
