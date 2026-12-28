@@ -47,7 +47,7 @@ export interface Visit { sights: [Sight, number][]; share: number; guests: numbe
 /** Alles für die Anzeige: Sehenswertes mit Anzahl, Anteil am Einkommen, Gäste im Jahr. */
 export function visitOf(s: GameState, c: number): Visit {
   const n = tally(s), share = part(s, c, n), war = enemiesOf(s, c).length > 0;
-  return { sights: IDS.map((id, i) => [id, n[c * KINDS + i]]), share, guests: Math.sqrt(s.stats[c].pop) * share * GUESTS, mood: mood(s, c), war, full: share >= VISIT_CAP * (war ? VISIT_WAR : 1) - 1e-9 };
+  return { sights: IDS.map((id, i) => [id, n[c * KINDS + i]]), share, guests: Math.sqrt(s.stats[c].pop) * share * GUESTS, mood: mood(s, c), war, full: share >= (VISIT_CAP + expoShare(s, c)) * (war ? VISIT_WAR : 1) - 1e-9 };
 }
 const own = (s: GameState, c: number): number => Math.max(0.05, s.stats[c].income);
 export const adCost = (s: GameState, c: number): number => own(s, c) * AD_COST;
