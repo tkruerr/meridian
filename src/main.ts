@@ -3954,12 +3954,12 @@ function situationNow(): string {
     if (short.length) {
       const buy = buyRemedy(s, p), mine = buy ? null : mineRemedy(s, p), r = short.map((r) => t('res_' + r)).join(', ');
       const way = buy ? t(buy.n === 1 ? 'fix_buy1' : 'fix_buy', { n: buy.n, g: fmt(buy.cost) }) : mine ? t(mine.n === 1 ? 'fix_mine1' : 'fix_mine', { n: mine.n, g: fmt(mine.cost) }) : short.some((r) => mineBlock(s, p, r) === 'gold') ? t('fix_mineGold', { g: fmt(mineCost(s, p)) }) : t('fix_noOre');
-      items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', fix: (buy ?? mine)?.cmds });
+      items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', pg: 'goods', fix: (buy ?? mine)?.cmds });
     }
     const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
-    if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', fix: spare.cmds, k: 'spare' });
+    if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', pg: 'goods', fix: spare.cmds, k: 'spare' });
     const shed = seldom('shed', () => storeCounsel(s));
-    if (shed) items.push({ cls: 'good', text: t('sit_shed_' + shed.act, { r: t('res_' + shed.r), v: fmt(shed.gold) }), w: 'trade', fix: [{ t: 'store', act: shed.act, r: shed.r }], k: 'shed' });
+    if (shed) items.push({ cls: 'good', text: t('sit_shed_' + shed.act, { r: t('res_' + shed.r), v: fmt(shed.gold) }), w: 'trade', pg: 'goods', fix: [{ t: 'store', act: shed.act, r: shed.r }], k: 'shed' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
