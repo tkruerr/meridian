@@ -11,7 +11,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { marchDays, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -122,7 +122,7 @@ import { campaignCard, electionSituation, lostCard } from './ui/election';
 import { mediateButtons, mediateCard, mediateSituation } from './ui/mediate';
 import { fallenCard, loreCard, loreLine, loreName, loreSituation } from './ui/legend';
 import { forgeAct, forgeCard, forgeName } from './ui/forge';
-import { dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
+import { ROMAN, dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
 import { restButton, restSituation } from './ui/rest';
 import { convoyCard, convoySituation } from './ui/convoy';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
@@ -3692,6 +3692,21 @@ function troopStrip(list: GameState['armies']): string {
   return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
 }
 
+/** Nächste Stadt desselben Landes, höchstens so viele Felder entfernt. */
+function cityBy(cell: number, far: number) {
+  let best: NonNullable<GameState['cities']>[number] | undefined, d = far;
+  for (const c of s.cities ?? []) if (s.owner[c.cell] === s.owner[cell]) { const g = gap(c.cell, cell); if (g < d) { d = g; best = c; } }
+  return best;
+}
+/** Wohin die gewählten Armeen marschieren und wann sie da sind. */
+function marchLine(list: GameState['armies']): string {
+  const way = list.slice(0, 40).filter((a) => a.owner === s.player && !a.retreating && !a.rest).flatMap((a) => { const m = marchDays(s, a); return m ? [{ ...m, a }] : []; });
+  if (!way.length) return '';
+  const last = way.reduce((x, y) => (y.days > x.days ? y : x)), same = way.length === list.length && way.every((x) => gap(x.to, last.to) < 3);
+  const key = way.length === 1 ? 'mrs_one' : same ? 'mrs_all' : 'mrs_many', o = s.owner[last.to];
+  const text = t(key, { w: cityBy(last.to, 5)?.[lang()] ?? (o < s.countries.length ? name(o) : t('sea')), k: way.length, n: last.days, date: fdate(s.day + last.days) });
+  return `<button class="march" data-a="goCell" data-v="${last.to}" title="${esc(t('mrs_go'))}">${icon('Flag')}<span>${esc(text)}${way.some((x) => x.a.battle) ? ' ' + esc(t('mrs_fight')) : way.some((x) => x.hostile) ? ' ' + esc(t('mrs_foe')) : ''}</span></button>`;
+}
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
@@ -3826,8 +3841,8 @@ function sidePanel(): string {
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}${sideName()}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
-    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
+    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '', way = marchLine(list); // mit Befehl zählt das Ziel mehr als der Bedienhinweis
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}${way && !addArmies ? '' : `<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>`}${way}${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
@@ -4152,12 +4167,14 @@ function armyList(): string {
   if (!own.length) return '';
   const head = `${squads()}<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
   if (!armyListOpen) return head;
-  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', t('as_moving')] : ['', t('as_idle')];
+  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', arrives(a)] : ['', t(a.rest ? 'as_rest' : 'as_idle')];
+  const arrives = (a: (typeof own)[number]) => { const m = marchDays(s, a); return m ? t('as_until', { date: fdate(s.day + m.days) }) : t('as_moving'); };
   const rows = own.slice(0, 40).map((a) => {
     const [cls, st] = status(a);
     const o = s.owner[a.cell];
-    const where = o < s.countries.length ? name(o) : t('sea');
-    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
+    const near = o < s.countries.length ? cityBy(a.cell, 12) : undefined, squad = s.squads?.findIndex((l) => l.includes(a.id)) ?? -1;
+    const where = near ? near[lang()] : o < s.countries.length ? name(o) : t('sea');
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${squad >= 0 ? `<b class="squad">${ROMAN[squad]}</b> ` : ''}${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
   }).join('');
   return `${head}<ul class="armies">${rows}</ul>`;
 }

@@ -116,6 +116,20 @@ export function speedOf(s: GameState, a: Army): number {
   return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : trainSpeed(s, a)) * frostSpeed(s, a) * stormSpeed(s, a);
 }
 
+/** Reine Auskunft für die Anzeige: Tage bis zum Ziel, wenn nichts dazwischenkommt, und ob der Weg durch Feindesland führt. */
+export function marchDays(s: GameState, a: Army): { days: number; to: number; hostile: boolean } | null {
+  if (a.next < 0) return null;
+  const way = [a.next, ...a.path];
+  let days = 0, cell = a.cell, hostile = false;
+  for (let i = 0; i < way.length; i++) {
+    const v = speedOf(s, { ...a, cell, next: way[i], path: way.slice(i + 1) });
+    days += (i ? 1 : 1 - a.progress) / Math.max(0.01, v);
+    hostile ||= s.terrain[way[i]] !== 0 && atWar(s, a.owner, s.owner[way[i]]);
+    cell = way[i];
+  }
+  return { days: Math.max(1, Math.ceil(days)), to: cell, hostile };
+}
+
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
 // im Umkreis von GUARD_RADIUS steht. Solche Zellen können weder besetzt noch umgeklappt werden –
 // wer Land will, muss erst die Armee schlagen. Die Werte gelten für den aktuellen Spieltag.
