@@ -1404,6 +1404,16 @@
     }
   },
   {
+    "id": "2026-12-28-kabinett-besetzt-sich",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Freie Ämter besetzen sich jetzt von selbst", "en": "Vacant posts now fill themselves" },
+    "text": {
+      "de": "Hast du deinen Ministern das Land anvertraut, dann bleibt keine wichtige Karte mehr liegen. Nach zwölf Tagen ohne Antwort holen sie selbst jemanden ins Kabinett, rufen ein Goldenes Zeitalter aus, nutzen Gelegenheiten und kümmern sich um Handelssperren und Rivalen. Wer lieber selbst entscheidet, hat dafür weiterhin genug Zeit.",
+      "en": "If you have put your ministers in charge, no important card is left lying around any more. After twelve days without an answer they fill cabinet posts, proclaim golden ages, take opportunities and deal with trade bans and rivals themselves. If you prefer to decide yourself, you still have plenty of time."
+    }
+  },
+  {
     "id": "2026-12-28-aussenamt-antwortet",
     "date": "2026-12-28",
     "image": "vote",

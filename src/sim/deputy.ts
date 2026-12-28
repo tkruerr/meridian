@@ -27,7 +27,11 @@ import { ferryOpen } from './ferry';
 import { MAIL_TASTE, mailOpen } from './post';
 import { styleOf } from './ai-style';
 import { bubbleOpen, guardCost } from './bubble';
-import { affairOpen } from './cabinet';
+import { affairOpen, CAB_FIRST, candidates, openPost } from './cabinet';
+import { GOLDEN_ASK, goldenBlock, goldenOpen } from './golden';
+import { CHANCE_DAYS, chanceBlock, chanceCost, chanceOpen } from './chance';
+import { PINCH_ASK, pinchCost, pinchOpen } from './pinch';
+import { feudCost, feudOpen } from './feud';
 import { GUEST_DAYS, guestEffect, guestGood, guestOpen } from './audience';
 import { costPay } from './dilemma-more';
 import { captiveBlock, captiveOpen, payCost } from './captive';
@@ -109,7 +113,7 @@ import { enemiesOf } from './state';
 import { bestStrike, strikeVictim, weaponBlock, weaponCost } from './strikes';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, DeputyLean, GameEvent, GameState, GiantAct } from './types';
+import type { ChanceId, MinisterId, PostId, LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, DeputyLean, GameEvent, GameState, GiantAct } from './types';
 import { promiseStep } from './promise';
 import { mottoOpen } from './year';
 
@@ -117,7 +121,7 @@ export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst 
 export const GUEST_WAIT = 20; // so lange wartet ein Gast auf den Spieler, bevor Mara ihn empfängt
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, BOW_POWER = 2;
+export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, CARD_WAIT = 12, BOW_POWER = 2;
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
@@ -125,6 +129,27 @@ export const DEPUTY_KEEP: readonly number[] = [DEPUTY_RESERVE, 60, 250]; // Rüc
 export const deputyKeep = (s: GameState): number => DEPUTY_KEEP[s.deputy?.keep ?? 0] * Math.max(0.05, s.stats[s.player].income);
 const LEAN: Record<DeputyLean, number> = { even: GROW_STUDY, gold: 0, mind: 1 }; // so viel zählt eine Universität gegenüber einer Fabrik
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= deputyKeep(s);
+/** Wen Mara ins Kabinett holt, das Nützlichste zuerst: Ein leeres Amt bringt nichts, und die Karte wartet sonst jahrelang. */
+const POST_PICK: Record<PostId, { calm: readonly MinisterId[]; war: readonly MinisterId[] }> = {
+  eco: { calm: ['banker', 'scholar', 'merchant', 'planner', 'farmer'], war: ['banker', 'merchant', 'farmer', 'scholar', 'planner'] },
+  war: { calm: ['miser', 'mason', 'drill', 'admiral', 'hawk'], war: ['hawk', 'mason', 'drill', 'admiral', 'miser'] },
+  dip: { calm: ['tribune', 'trader', 'mediator', 'shadow', 'victor'], war: ['tribune', 'mediator', 'trader', 'shadow', 'victor'] },
+};
+function* palace(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
+  const post = openPost(s);
+  if (post && s.day >= (s.cabinet?.next ?? CAB_FIRST) + CARD_WAIT) {
+    const l = POST_PICK[post][enemiesOf(s, s.player).length ? 'war' : 'calm'], pick = candidates(s, post).map((x) => x.id).sort((a, b) => l.indexOf(a) - l.indexOf(b))[0];
+    yield ['cabinet', [['in', { t: 'hire', id: pick }]], 'mi_' + pick];
+  }
+  if (goldenOpen(s) && s.day >= s.golden!.ask! - GOLDEN_ASK + CARD_WAIT) yield ['golden', (['trade', 'mind', 'build', 'pride'] as const).filter((id) => goldenBlock(s, id) === '').map((id): Pick => ['on', { t: 'golden', id }])];
+}
+/** Welcher Weg bei einer Gelegenheit ohne Streit nützt; reicht das Geld nicht, kommt der zweite an die Reihe. */
+const CHANCE_PICK: Record<ChanceId, readonly (0 | 1)[]> = { land: [0], weak: [1], brain: [0, 1], arms: [1], vassal: [0, 1], invite: [1], asylum: [1], flood: [0, 1], sale: [1], games: [0, 1] };
+function* desk(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
+  if (chanceOpen(s) && s.day >= s.chance!.until - CHANCE_DAYS + CARD_WAIT) yield ['chance', [...CHANCE_PICK[s.chance!.id].filter((opt) => has(s, chanceCost(s, opt)) && chanceBlock(s, opt) === '').map((opt): Pick => ['yes', { t: 'chance', opt }]), ['no', { t: 'chance', opt: -1 }]], undefined, s.chance!.on];
+  if (pinchOpen(s) && s.day >= s.pinch!.ask! - PINCH_ASK + CARD_WAIT) yield ['pinch', (['route', 'wait'] as const).filter((act) => has(s, pinchCost(s, act))).map((act): Pick => [act, { t: 'pinch', act }]), undefined, s.pinch!.by];
+  if (feudOpen(s) && s.day >= s.feud!.since + CARD_WAIT) yield ['feud', [...(['calm', 'arm'] as const).filter((act) => has(s, feudCost(s, act))).map((act): Pick => [act, { t: 'feud', act }]), ['none', { t: 'feud', act: 'none' }]], undefined, s.feud!.foe];
+}
 /** Angebote und Forderungen fremder Länder. Erst ist der Spieler am Zug, danach antwortet das Amt: Früher blieb alles liegen und galt am Ende als
  *  abgelehnt, auch ein geschenkter Frieden. In fremde Kriege zieht das Amt nie, und Forderungen erfüllt es nur gegen eine erdrückende Übermacht. */
 function* envoys(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
@@ -171,6 +196,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (raceRival(s) >= 0) yield ['race', [...when(has(s, pushCost(s, s.player)), 'push', { t: 'race', act: 'push' }), ['none', { t: 'race', act: 'none' }]]];
     if (openingDue(s)) yield ['opening', [['people', { t: 'opening', id: 'people' }]]];
   } else if (area === 'home') {
+    yield* palace(s);
     if (s.coup) yield ['coup', coupNight(s) ? [[coupChance(s, 'radio') >= coupChance(s, 'guard') ? 'radio' : 'guard', { t: 'coup', act: coupChance(s, 'radio') >= coupChance(s, 'guard') ? 'radio' : 'guard' }]]
       : (['pay', 'medal', 'watch'] as const).filter((act) => coupBlock(s, act) === '' && has(s, coupCost(s, act))).map((act): Pick => [act, { t: 'coup', act }])];
     if (s.dilemma) yield ['dilemma', [...when(s.dilemma.kind !== 'incident' && canChoose(s, 0) && has(s, Math.max(0, dilemmaCost(s, s.dilemma))), 'done', { t: 'dilemma', opt: 0 }), ['done', { t: 'dilemma', opt: 1 }]], 'dl_' + s.dilemma.kind, s.dilemma.other];
@@ -243,6 +269,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
       yield ['showdown', [...when(d.round > 0 && !d.noDeal, 'deal', { t: 'showdown', act: 'deal' }), ...when(raise, 'raise', { t: 'showdown', act: 'raise' }), ['yield', { t: 'showdown', act: 'yield' }]], undefined, d.foe];
     }
     yield* envoys(s);
+    yield* desk(s);
     if (ferryOpen(s)) yield ['ferry', [['fee', { t: 'ferry', act: 'fee' }]], undefined, s.ferry!.who];
     // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
     const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
