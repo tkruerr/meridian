@@ -962,6 +962,19 @@
     }
   },
   {
+    "id": "2026-12-28-alles-wartende",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Beantworte Fragen in deiner Reihenfolge",
+      "en": "Answer questions in any order"
+    },
+    "text": {
+      "de": "Warten mehrere Fragen auf dich, tippst du auf „und 5 weitere“ und siehst sie alle. Such dir aus, womit du anfängst.",
+      "en": "When several questions are waiting, tap “and 5 more” to see them all and pick where to start."
+    }
+  },
+  {
     "id": "2026-12-28-vasall-sichtbar",
     "date": "2026-12-28",
     "image": "revolt",
@@ -1258,6 +1271,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-tourismus",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Die Welt kommt zu Besuch",
+      "en": "The world comes to visit"
+    },
+    "text": {
+      "de": "Prachtbauten, Weltwunder, warme Hafenstädte und Handelsabkommen locken jetzt Gäste an, und die bringen Gold mit. Im Krieg bleiben sie zu Hause. Mit Reisewerbung kommen ein halbes Jahr lang doppelt so viele. Alles dazu steht im Städtefenster auf der neuen Seite „Besucher“.",
+      "en": "Grand buildings, world wonders, warm port cities and trade agreements now attract guests, and they bring gold. During a war they stay at home. Travel advertising brings twice as many for half a year. You will find it all in the cities window on the new “Visitors” page."
     }
   },
   {

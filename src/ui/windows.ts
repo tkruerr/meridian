@@ -25,6 +25,7 @@ import { labHtml } from './lab';
 import { dutyHtml, dutyTag } from './duty';
 import { grandPick, grandSummary, grandTag } from './grand';
 import { bloomHtml, bloomSum } from './bloom';
+import { tourismHtml } from './tourism';
 import { printHtml } from './print';
 import { scholarHtml } from './scholar';
 import { electionHtml } from './election';
@@ -239,7 +240,7 @@ function cities(c: WinCtx): Paged {
   const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}${bloomSum(c)}</p>${works ? `<ul class="works">${works}</ul>` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}${crewHtml(c)}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
     ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
-  return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
+  return { top: '', pages: { towns, guests: tourismHtml(c), hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 
 /** Bautrupps anwerben: je Trupp eine Baustelle mehr. */
