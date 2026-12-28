@@ -1339,6 +1339,19 @@
     }
   },
   {
+    "id": "2026-12-28-stufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was ein Ausbau wirklich bringt",
+      "en": "What an upgrade really earns"
+    },
+    "text": {
+      "de": "Im Stadtfenster steht jetzt bei Fabrik und Hafen, wie viel Gold die nächste Stufe am Tag bringt und wann sie bezahlt ist. Kaserne und Universität nennen ihren Zuwachs je Stufe.",
+      "en": "The city window now shows how much gold a day the next level of a factory or port earns and when it has paid for itself. Barracks and universities show their gain per level."
+    }
+  },
+  {
     "id": "2026-12-28-pfeile",
     "date": "2026-12-28",
     "image": "land",
