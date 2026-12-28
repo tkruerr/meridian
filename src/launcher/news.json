@@ -2951,6 +2951,16 @@
     }
   },
   {
+    "id": "2026-12-28-angriff",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Deine Armeen ziehen von selbst los", "en": "Your armies set out on their own" },
+    "text": {
+      "de": "Erklärst du einem Land den Krieg, greifen deine Armeen jetzt an, auch wenn du nichts befiehlst. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
+      "en": "When you declare war, your armies now attack even if you give no orders. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."
+    }
+  },
+  {
     "id": "2026-12-28-beute",
     "date": "2026-12-28",
     "image": "parade",

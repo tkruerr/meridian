@@ -932,7 +932,7 @@ export interface SoapboxJob { until: number; seed: number; row: number; lane: nu
 /** Gänsealarm im Palastgarten; done nur im Film nach dem Ende (geese.ts) */
 export interface GeeseJob { until: number; seed: number; done?: number }
 /** Radio Heimat; done nur im Film nach dem Ende (radio.ts) */
-export interface RadioJob { until: number; seed: number; done?: number }
+export interface RadioJob { until: number; seed: number; nth: number; done?: number }
 /** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
 export interface CanteenJob { until: number; seed: number; done?: number }
 /** Der Drahtseilakt; done nur im Film nach dem Ende (rope.ts) */
@@ -1300,7 +1300,7 @@ export interface GameState {
   four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
-  radio?: RadioJob; radioNext?: number; // Radio Heimat im Exil (radio.ts)
+  radio?: RadioJob; radioNext?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
   raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)

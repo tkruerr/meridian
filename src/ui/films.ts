@@ -173,7 +173,7 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { RADIO_AID, RADIO_HOUSES, RADIO_ROUNDS, RADIO_SENDS, radioBest, radioHeard, radioJam, radioOpen, radioPlan } from '../sim/radio';
-import { homeSpot, RADIO_HOP } from './radio';
+import { homeSpot, RADIO_HOP, radioIntro } from './radio';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
 import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMid, golfOpen, golfRoll, type Spot } from '../sim/golf';
 import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
@@ -2327,7 +2327,7 @@ export const canteenFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 export const radioFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.radio; if (!x || !radioOpen(s)) return;
   const place = t('rho_place', { date: o.date() }), on = () => s.radio === x && radioOpen(s), all = radioPlan(x.seed), of = all.reduce((a, r) => a + r.ears.reduce((q, _, i) => q + radioBest(r, i), 0), 0), picks: number[] = []; let go = false, heard = 0;
-  yield { shot: { k: 'radio', what: 'scene', seed: x.seed }, chap: place, title: t('rho_t'), text: t('rho_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('rho_go'), sub: t('rho_go_s', { a: RADIO_AID[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rho_no'), go: () => o.run({ t: 'radio', picks: null }) }] };
+  yield { shot: { k: 'radio', what: 'scene', seed: x.seed }, chap: place, title: t('rho_t'), text: t(radioIntro(x)), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('rho_go'), sub: t('rho_go_s', { a: RADIO_AID[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rho_no'), go: () => o.run({ t: 'radio', picks: null }) }] };
   if (!go) return;
   for (let r = 0; r < RADIO_ROUNDS; r++) {
     const q = all[r], chap = `${t('rho_t')} · ${t('rho_song', { n: r + 1, m: RADIO_ROUNDS })}`, meter = (delta?: number): Beat['meter'] => ({ label: t('rho_ears'), v: (100 * heard) / of, text: String(heard), delta }); if (!on()) return;
@@ -2336,7 +2336,7 @@ export const radioFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
       let h = -1; if (!on()) return;
       yield { shot: { k: 'radio', what: 'play', seed: x.seed, r, i }, chap, grip: true, hold: true, text: t('rho_play'), meter: meter(), picks: Array.from({ length: RADIO_HOUSES }, (_, k): Pick => ({ icon: '', bare: true, key: String(k + 1), spot: homeSpot(k), label: t('rho_h', { n: k + 1, e: q.ears[i][k] }), go: () => { h = k; } })) };
       if (h < 0) return; picks.push(h); const plus = radioHeard(q, i, h), jam = h === radioJam(q, i); heard += plus;
-      yield { shot: { k: 'radio', what: 'air', seed: x.seed, r, i, pick: h }, chap, grip: true, hold: true, text: t(jam ? 'rho_jam' + (picks.length % 3) : plus === radioBest(q, i) ? 'rho_ok' + (picks.length % 3) : 'rho_few'), meter: meter(jam ? -1 : plus || undefined), sound: jam ? 'deny' : 'cheer', ms: jam ? 2300 : 1800 };
+      yield { shot: { k: 'radio', what: 'air', seed: x.seed, r, i, pick: h }, chap, grip: true, hold: true, text: t(jam ? 'rho_jam' + (picks.length % 3) : plus === radioBest(q, i) ? 'rho_ok' + (picks.length % 3) : !plus ? 'rho_few1' : picks.length % 2 ? 'rho_few0' : 'rho_few2'), meter: meter(jam ? -1 : plus || undefined), sound: jam ? 'deny' : 'cheer', ms: jam ? 2300 : 1800 };
     }
   }
   if (!on()) return; o.run({ t: 'radio', picks }); const n = x.done; if (!n) return;

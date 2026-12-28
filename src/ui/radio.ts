@@ -12,6 +12,8 @@ type Ctx = CanvasRenderingContext2D;
 export const RADIO_FILM = 168; // Platz in FILMS (main.ts)
 /** r: Runde; i: Sendung; pick: gewähltes Haus; n: Ergebnis am Ende */
 export interface RadioShot { what: 'scene' | 'watch' | 'play' | 'air' | 'end'; seed: number; r?: number; i?: number; pick?: number; n?: number }
+/** Beim ersten Mal wird der Sender gebaut, danach wechseln drei Einleitungen ab. */
+export const radioIntro = (x: { nth: number }): string => (x.nth ? 'rho_in' + (1 + ((x.nth - 1) % 3)) : 'rho_in');
 export const RADIO_HOP = 0.95; // Sekunden je Fahrt beim Zusehen
 const CX = 500, CY = 244, turn = (h: number): number => (h * Math.PI) / 3;
 const at = (h: number, a: number, b: number): [number, number] => [CX + a * Math.cos(turn(h)), CY + b * Math.sin(turn(h))];
@@ -95,5 +97,5 @@ function attic(c: Ctx, t: number): void {
 }
 export function radioCard(c: WinCtx): string {
   const { s, esc } = c, x = s.radio!;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('radio', 'play:radio')}<b>${esc(say('rho_t'))}</b><p>${esc(say('rho_in'))}</p><div class="aims"><button data-a="film" data-v="${RADIO_FILM}">${c.icon('Play')}<span>${esc(say('rho_go'))}<small>${esc(say('rho_go_s', { a: RADIO_AID[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'radio', picks: null }))}">${esc(say('rho_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('radio', 'play:radio')}<b>${esc(say('rho_t'))}</b><p>${esc(say(radioIntro(x)))}</p><div class="aims"><button data-a="film" data-v="${RADIO_FILM}">${c.icon('Play')}<span>${esc(say('rho_go'))}<small>${esc(say('rho_go_s', { a: RADIO_AID[3] }))}</small></span></button></div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'radio', picks: null }))}">${esc(say('rho_no'))}</button><small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }
