@@ -1326,6 +1326,19 @@
     }
   },
   {
+    "id": "2026-12-28-prachtwelt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Auch Großmächte bauen prächtig",
+      "en": "Great powers build grandly too"
+    },
+    "text": {
+      "de": "Bisher bauten fast nur Zwergstaaten Opernhäuser und Sternwarten. Jetzt machen auch die großen Länder eine Stadt gezielt groß und errichten dort einen Prachtbau. Eroberst du so eine Stadt, gehört er dir.",
+      "en": "Until now almost only tiny states built opera houses and observatories. Now the large countries also build up one city on purpose and put a grand building there. If you conquer such a city, the building is yours."
+    }
+  },
+  {
     "id": "2026-12-28-prachtminister",
     "date": "2026-12-28",
     "image": "city",
@@ -4462,7 +4475,10 @@
     "id": "2026-12-28-empfang",
     "date": "2026-12-28",
     "image": "city",
-    "title": { "de": "Mara empfängt deine Gäste", "en": "Mara receives your guests" },
+    "title": {
+      "de": "Mara empfängt deine Gäste",
+      "en": "Mara receives your guests"
+    },
     "text": {
       "de": "Lässt du einen Gast im Palast warten, geht er nicht mehr ungehört nach Hause. Führt Mara das Innere, hört sie ihn nach 20 Tagen an und hilft, wenn das Gold reicht. Monate später meldet er sich wieder und erzählt, was daraus wurde.",
       "en": "If you keep a guest waiting in the palace, they no longer go home unheard. When Mara runs home affairs, she listens to them after 20 days and helps if there is enough gold. Months later they return and tell you what came of it."
