@@ -181,6 +181,7 @@ import { SIGNINGS } from './signing';
 import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
 import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { type LongNightId, NIGHTS } from './longnight';
+import { type DaybreakId, DAWNS } from './daybreak';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
 import type { TidingId } from './tidings';
@@ -799,7 +800,7 @@ function* sagaEnding(o: Studio): Script {
   const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
   const end = x.end, chap = t('fe_end', { date: o.date() }), bad = end === 'zero';
   const lines = sagaLines(t(`sg_e_${end}_t`));
-  for (let i = 0; i < lines.length; i++) yield { shot: grand(s, `${end}${i * 2 < lines.length ? 1 : 2}`, x.foe), chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
+  for (let i = 0; i < lines.length; i++) yield { shot: grand(s, `${end}${i * 2 < lines.length ? 1 : 2}`, x.foe), score: bad ? 'lost' : 'end', chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
   const later: Shot = poster(s, 'newyear');
   for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
   if (!bad && s.countries[s.player]?.alive) yield* farewell(o, false);
@@ -3769,7 +3770,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
     const at = inTurn1('sgn_', SIGNINGS + 1, `${s.day}|${c}`), n = Number(at.slice(4)), said = n > SIGNINGS ? t(inTurn('fp_sign', 4, `${s.day}|${c}`)) : t(at); // jedes Mal ein anderer Ort, zuletzt das Papier in Großaufnahme
     yield { shot: n > SIGNINGS ? { k: 'paper', a: land(s, p), b: land(s, c) } : { k: 'signing', n, a: land(s, p), b: land(s, c) }, text: said, ms: Math.max(5000, long(said)) };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 7, `${s.day}|${c}`), { n: s.day - days }) : t(inTurn('fp_3', 3, `${s.day}|${c}`)), ms: 5000, sound: 'flash' };
+    const lasted = days === undefined ? 0 : s.day - days, key = lasted > 1 ? inTurn('fp_2', 7, `${s.day}|${c}`) : inTurn('fp_3', 3, `${s.day}|${c}`), end = t(key, { n: lasted }); // zum Satz gehört sein Bild, nur fp_2 und fp_3 zeigen den Händedruck
+    yield { shot: key.length > 4 ? { k: 'daybreak', id: `p${key.slice(3)}` as DaybreakId, own: land(s, p), other: land(s, c) } : { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: end, ms: Math.max(5000, long(end)), sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
     yield { shot: globe(s, p, p, true), title: t('fz'), text: t('ff_open', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
@@ -3780,12 +3782,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: grand(s, 'laststand'), text: t('ff_strike2'), ms: 4000, sound: 'battle' };
   })()); }
   if (e.type === 'finale' && e.how === 'won' && e.path) { const path = e.path, top = ranking(s).find((x) => x.id !== p)?.id ?? p; return reel((function* (): Script {
-    yield { shot: path === 'pact' ? { k: 'paper', a: land(s, p), b: land(s, top) } : grand(s, path === 'war' ? 'warwon' : 'goldwon'), text: t('ff_' + path), ms: 5400, sound: 'cheer' };
+    yield { shot: path === 'pact' ? { k: 'paper', a: land(s, p), b: land(s, top) } : grand(s, path === 'war' ? 'warwon' : 'goldwon'), score: 'end', text: t('ff_' + path), ms: 5400, sound: 'cheer' };
     yield { shot: rally(s, p, 100), text: t('ff_won'), ms: 4200, sound: 'cheer' };
     yield { shot: globe(s, p, p, true), title: t(`fz_${path}_age`), text: t('ff_last'), ms: 5400, sound: 'triumph' };
   })()); }
   if (e.type === 'victory' && e.won && s.countries[p].alive) return reel((function* (): Script {
-    yield { shot: rally(s, p, 99), text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
+    yield { shot: rally(s, p, 99), score: 'end', text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
     yield { shot: globe(s, p, p, true), title: t('fg_title'), text: t('fg_2', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
     yield* farewell(o);
   })());
@@ -3914,6 +3916,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
   if (turn) {
     const tale = e.type === 'cityTaken' && (turn.key === 'cityLost' || turn.key === 'cityBack') ? taleOf(e.city, turn.key === 'cityBack', s.day) : 0;
+    if (e.type === 'cityTaken' && (turn.key === 'cityLost' || turn.key === 'cityBack')) { // zuletzt jedes Mal ein anderer Morgen danach (daybreak.ts), 0: die bisherige Szene
+      const x = turn.key === 'cityLost' ? 'x' : 'y', n = turnAt('dy_' + x, DAWNS, `${s.day}|${e.city}`);
+      if (n) return pair(tale ? { k: 'tale', back: x === 'y', n: tale, own: land(s, p) } : turn.one, tale ? t(`tale_${x === 'y' ? 'b' : 'l'}${tale}`) : t(inTurn(`tw_${turn.key}_1`, 3, `${s.day}|${e.city}`), turn.n), { k: 'daybreak', id: `${x}${n}` as DaybreakId, own: land(s, p), other: land(s, x === 'x' ? e.by : e.from), photo: turn.two }, t(`tw_${turn.key}_t`, turn.n), t(`dy_${x}${n}`, turn.n), turn.sound, turn.first);
+    }
     if (tale) return pair({ k: 'tale', back: turn.key === 'cityBack', n: tale, own: land(s, p) }, t(`tale_${turn.key === 'cityBack' ? 'b' : 'l'}${tale}`), turn.two, t(`tw_${turn.key}_t`, turn.n), t(inTurn(`tw_${turn.key}_2`, 3, `${s.day}|${tale}`), turn.n), turn.sound, turn.first);
     const many = ['cityLost', 'cityBack', 'ally'].includes(turn.key), say = (part: 1 | 2): string => t(inTurn(`tw_${turn.key}_${part}`, many || (part === 1 && OPENERS.has(turn.key)) ? 3 : 1, `${s.day}|${Object.values(turn.n ?? {}).join('|')}`), turn.n); // was in einer Partie oft kommt, hat mehrere Sätze
     return pair(turn.one, say(1), turn.two, t(`tw_${turn.key}_t`, turn.n), say(2), turn.sound, turn.first);

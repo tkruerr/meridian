@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-morgen-danach",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Morgen danach",
+      "en": "The morning after"
+    },
+    "text": {
+      "de": "Verlorene Städte, befreite Städte und Friedensschlüsse enden nicht mehr immer mit demselben Bild. Der Briefträger verläuft sich zwischen neuen Schildern, Kinder malen heimlich die alte Fahne, und nach der Befreiung reicht eine Tafel durch die ganze Straße. Im Frieden siehst du jetzt auch, wovon der Text erzählt: den ersten Zug über die Grenze, den doppelten Bus oder die Spatzen in den Helmen.",
+      "en": "Lost cities, freed cities and peace treaties no longer always end on the same picture. The postman gets lost among new signs, children secretly draw the old flag, and after the liberation one table runs down the whole street. In peace you now also see what the text is about: the first train across the border, two buses at once or the sparrows in the helmets."
+    }
+  },
+  {
     "id": "2026-12-28-vorhang",
     "date": "2026-12-28",
     "image": "parade",
@@ -3611,6 +3624,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-flotte",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Deine Flotte legt von selbst ab", "en": "Your fleet sets sail on its own" },
+    "text": {
+      "de": "Im Krieg griffen deine Armeen schon ohne Befehl an, deine Schiffe lagen aber im Hafen. Jetzt fahren auch sie los, versenken feindliche Schiffe und blockieren feindliche Häfen. Eigene Befehle gehen immer vor. Wer das nicht will, stellt „Armeen ohne Befehl“ auf „Land verteidigen“.",
+      "en": "In war your armies already attacked without orders, but your ships stayed in port. Now they set sail too, sink enemy ships and blockade enemy ports. Your own orders always come first. If you do not want this, set “Armies without orders” to “Defend the country”."
     }
   },
   {

@@ -5,7 +5,7 @@ import { harborCell } from './cities';
 import { addRelation, addThreat } from './diplomacy';
 import { cellDistance } from './grid';
 import { meteorCrew } from './meteor';
-import { atWar } from './state';
+import { atWar, enemiesOf, standingOf } from './state';
 import { NONE, type Army, type GameState } from './types';
 
 export const BLOCKADE_INTERVAL = 5;
@@ -74,13 +74,16 @@ function aiJob(s: GameState, a: Army): void {
 /** Untätige Flotten im Krieg: erst feindliche Schiffe in der Nähe stellen, sonst einen feindlichen Hafen blockieren. */
 export function fleetStep(s: GameState): void {
   let searches = 4;
+  const sail = !!s.cities && s.player >= 0 && standingOf(s) === 'attack' && enemiesOf(s, s.player).length > 0;
   for (const a of s.armies) {
     if (a.kind !== 'fleet' || (a.id + s.day) % 5 !== 0 || a.next >= 0 || a.retreating || a.battle || (a.wait ?? 0) > s.day) continue;
-    if ((a.owner === s.player && !a.auto) || meteorCrew(s, a.id)) continue;
+    const own = a.owner === s.player && !a.auto; // ohne Befehl des Spielers: Dann gilt der Dauerbefehl wie bei den Armeen
+    if ((own && !(sail && !a.rest && a.stance !== 'hold' && !s.pirate?.hunt?.includes(a.id))) || meteorCrew(s, a.id)) continue;
     if (searches <= 0) return;
     if (a.owner !== s.player) aiJob(s, a);
     const t = a.morale < 0.6 ? -1 : fleetTarget(s, a);
     if (t < 0) {
+      if (own && a.morale >= 0.6) continue; // kein Ziel in Reichweite: Sie bleibt, wo der Spieler sie hingestellt hat
       const h = homePort(s, a.owner, a.cell);
       if (h >= 0 && cellDistance(h, a.cell, s.W) > 2) { searches--; if (!orderMove(s, a, h, 30000)) a.wait = s.day + 90; }
       continue;
@@ -88,6 +91,7 @@ export function fleetStep(s: GameState): void {
     if (cellDistance(t, a.cell, s.W) <= 1.5) continue; // blockiert schon
     searches--;
     if (!orderMove(s, a, t, 30000)) a.wait = s.day + 60;
+    else if (own) a.led = true;
   }
 }
 /** Eigener Hafen, vor dem feindliche Schiffe liegen; -1: keiner, dann bleibt die Flotte im Heimathafen. */
