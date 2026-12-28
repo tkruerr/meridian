@@ -11,6 +11,11 @@ describe('Bilder erst beim Zeigen malen', () => {
     expect(show(made.one)).toBe('<img src="blob:a">100 % <img src="blob:b">');
     expect(log.splice(0)).toEqual(['a', 'b']);
   });
+  it('lässt bei Zeitnot weitere Bilder auf ihren Platz warten', () => {
+    const slow = (id: string, ms: number) => onSight(() => { const end = performance.now() + ms; while (performance.now() < end); return id; }, () => id + '?');
+    const { made, show } = holdPics(() => `${slow('a', 60)} ${slow('b', 0)} ${onSight(() => 'c')}`);
+    expect(show(made)).toBe('a b? c');
+  });
   it('malt nach einem Fehler beim Aufbau wieder sofort', () => {
     expect(() => holdPics(() => { throw new Error('x'); })).toThrow('x');
     expect(pic('d')).toBe('<img src="blob:d">');
