@@ -18,3 +18,8 @@ it('Im Abenteuerbuch folgt ein Brief auf den anderen', () => {
   k.treasury = 1e5; for (const [pick, n] of [[0, 3], [1, 3], [2, 1]]) { openPenpal(s, 5, true); for (const kind of PENPAL_TOUR) { expect(s.penpal?.open).toBe(kind); expect(go(kind === 'home' ? 0 : pick)).toBe(true); } expect(s.penpal).toBeUndefined(); expect(s.events.at(-1)).toMatchObject({ how: 'done', n }); }
   expect(penpalScore([{ pick: 1 }, { pick: 2 }])).toBe(2);
 });
+it('Im zweiten Krieg schreibt derselbe Mensch eine neue Geschichte, im dritten ein anderer die erste', () => {
+  delete s.penpal; delete s.penpalPast; k.treasury = 1e5; const names: string[] = [], again: boolean[] = [];
+  for (let i = 0; i < 3; i++) { openPenpal(s, 4 + i); names.push(s.penpal!.name); again.push(!!s.penpal!.again); s.penpal!.open = 'home'; expect(go(0)).toBe(true); }
+  expect(again).toEqual([false, true, false]); expect(names[1]).toBe(names[0]); expect(s.penpalPast).toEqual({ name: names[2], n: 3 }); expect(loadGame(saveGame(s)).penpalPast).toEqual(s.penpalPast);
+});

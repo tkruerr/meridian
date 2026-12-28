@@ -1490,15 +1490,15 @@ function* albumBeat(o: Studio, id: AlbumId): Script {
 // ---------- Briefe von der Front ----------
 export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.penpal; if (!x || !penpalOpen(s)) return;
-  const own = `rgb(${land(s, s.player).color.join()})`, who: Beat['who'] = { name: x.name, sub: t('fpo_who') };
+  const own = `rgb(${land(s, s.player).color.join()})`, who: Beat['who'] = { name: x.name, sub: t('fpo_who') }, f = x.again ? 'fpo2_' : 'fpo_'; // zweiter Krieg: dieselbe Stimme, neue Geschichte
   while (s.penpal === x && x.open) {
-    const kind = x.open, last = x.gave.at(-1), chap = t(kind === 'home' ? 'fpo_station' : 'fpo_place', { date: o.date() }), shot = (what: PenpalShot['what'], pick?: number): Shot => ({ k: 'penpal', what, kind, own, pick, gave: [...x.gave], n: what === 'home' ? pick : undefined }), say = t('fpo_q_' + kind);
-    if (!last) yield { shot: shot('camp'), chap, title: t('fpo_t', { n: x.name }), text: t('fpo_in', { n: x.name }), sound: fresh ? 'notify' : undefined };
-    else if (kind !== 'home') yield { shot: shot('camp'), chap, who, talk: true, text: t(`fpo_re_${last.kind}${last.pick}`), sound: 'notify' };
+    const kind = x.open, last = x.gave.at(-1), chap = t(kind === 'home' ? 'fpo_station' : 'fpo_place', { date: o.date() }), shot = (what: PenpalShot['what'], pick?: number): Shot => ({ k: 'penpal', what, kind, own, pick, gave: [...x.gave], n: what === 'home' ? pick : undefined, again: x.again }), say = t(f + 'q_' + kind);
+    if (!last) yield { shot: shot('camp'), chap, title: t('fpo_t', { n: x.name }), text: t(f + 'in', { n: x.name }), sound: fresh ? 'notify' : undefined };
+    else if (kind !== 'home') yield { shot: shot('camp'), chap, who, talk: true, text: t(`${f}re_${last.kind}${last.pick}`), sound: 'notify' };
     if (s.penpal !== x) return;
     if (kind === 'home') {
       const n = penpalScore(x.gave); let ok = false;
-      yield { shot: shot('home'), chap, title: t('fpo_t_home', { n: x.name }), text: t('fpo_home', { n: x.name }), sound: 'cheer', ms: 6500 };
+      yield { shot: shot('home'), chap, title: t('fpo_t_home', { n: x.name }), text: t(f + 'home', { n: x.name }), sound: 'cheer', ms: 6500 };
       yield { shot: shot('home', 1), chap, who, talk: true, text: say };
       if (s.penpal !== x) return;
       yield { shot: shot('home', 1), chap, text: t('fpo_r' + n, { n: x.name, a: PENPAL_STAB[n] }), sound: n > 1 ? 'triumph' : undefined, picks: [{ icon: 'Heart', label: t('fpo_eat'), sub: t('fpo_eat_s', { a: PENPAL_STAB[n] }), go: () => { ok = true; o.run({ t: 'penpal', pick: 0 }); } }] };
@@ -1507,9 +1507,9 @@ export const penpalFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     const cost = penpalCost(s); let pick = -1;
     yield { shot: shot('camp'), chap, who, talk: true, text: say };
     if (s.penpal !== x) return;
-    yield { chap, text: say, ...sceneWall([0, 1, 2].map((i): Shot => ({ k: 'penpal', what: 'gift', kind, own, pick: i, gave: [...x.gave], n: 1 })), [{ icon: 'Gift', label: t(`fpo_a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`fpo_b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }]) };
+    yield { chap, text: say, ...sceneWall([0, 1, 2].map((i): Shot => ({ k: 'penpal', what: 'gift', kind, own, pick: i, gave: [...x.gave], n: 1, again: x.again })), [{ icon: 'Gift', label: t(`${f}a_${kind}`), sub: t('fpo_a_s', { v: o.fmt(cost) }), off: s.countries[s.player].treasury < cost, go: () => { pick = 0; } }, { icon: 'Heart', label: t(`${f}b_${kind}`), sub: t('fpo_b_s'), go: () => { pick = 1; } }, { icon: 'X', cls: 'quiet', label: t('fpo_c'), sub: t('fpo_c_s'), go: () => { pick = 2; } }]) };
     if (pick < 0 || s.penpal !== x) return; const gift = shot('gift', pick); o.run({ t: 'penpal', pick });
-    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `fpo_ok_${kind}${pick}` : oneOf('fpo_ok_c', 3, x.gave.length)), sound: pick < 2 ? 'cheer' : 'note0' };
+    yield { shot: gift, chap: t('fpo_desk', { date: o.date() }), text: t(pick < 2 ? `${f}ok_${kind}${pick}` : oneOf('fpo_ok_c', 3, x.gave.length)), sound: pick < 2 ? 'cheer' : 'note0' };
   }
 })(), true);
 

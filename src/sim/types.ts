@@ -850,7 +850,7 @@ export interface Saga {
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
 /** Briefe von der Front: wovon ein Brief handelt, der offene Brief, Antworten bisher, zuletzt Geschehenes (penpal.ts) */
 export type PenpalKind = 'first' | 'calm' | 'lost' | 'won' | 'cold' | 'long' | 'home';
-export interface PenpalJob { name: string; since: number; open?: PenpalKind; until: number; next: number; gave: { kind: PenpalKind; pick: number }[]; mood?: 'lost' | 'won'; hot?: number; quick?: boolean }
+export interface PenpalJob { name: string; since: number; open?: PenpalKind; until: number; next: number; gave: { kind: PenpalKind; pick: number }[]; mood?: 'lost' | 'won'; hot?: number; quick?: boolean; again?: boolean }
 /** Die gestohlene Krone: Kapitel, Tag des nächsten (0: wartet auf den Spieler), Durchsuchtes, Spuren (heist.ts) */
 export interface HeistJob { until: number; seed: number; step: number; next: number; tried: number[]; clue: boolean[]; quick?: boolean }
 /** Pfannkuchen-Frühstück: Runde, Wendungen, Stapel von oben nach unten (pancake.ts) */
@@ -1233,7 +1233,7 @@ export interface GameState {
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
-  penpal?: PenpalJob; penpalNext?: number; // Briefe von der Front (penpal.ts)
+  penpal?: PenpalJob; penpalNext?: number; penpalPast?: { name: string; n: number }; // Briefe von der Front (penpal.ts)
   heist?: HeistJob; heistNext?: number; // Die gestohlene Krone (heist.ts)
   pancake?: PancakeJob; pancakeNext?: number; // Pfannkuchen-Frühstück (pancake.ts)
   praline?: PralineJob; pralineNext?: number; // Das letzte Praliné (praline.ts)

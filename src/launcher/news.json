@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-feldpost",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Post aus der Feldküche",
+      "en": "New post from the field kitchen"
+    },
+    "text": {
+      "de": "Beginnt ein zweiter Krieg, erzählt die Stimme aus der Feldküche ihre Geschichte weiter, statt von vorn anzufangen: mit einer Topfkapelle, einer strengen Großmutter und einem sehr wichtigen Baum im Schultheater. Dazu gibt es zwölf neue Antworten von dir.",
+      "en": "When a second war begins, the voice from the field kitchen continues its story instead of starting over: with a pot band, a strict grandmother and a very important tree in the school theatre. There are twelve new answers for you to give."
+    }
+  },
+  {
     "id": "2026-12-28-handy-krieg",
     "date": "2026-12-28",
     "image": "duel",
