@@ -3,10 +3,11 @@
 import type { CourseId } from '../sim/types';
 import type { Land } from './filmset';
 import { figure, type Look } from './folk';
+import { drawNewCourse } from './newcourse';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-export interface SquareShot { id: CourseId; own: Land }
+export interface SquareShot { id: CourseId; own: Land; /** 1: zweite Szene, nicht auf dem Marktplatz (newcourse.ts) */ alt?: number }
 const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
 const COAT = ['#b8503e', '#4e7a86', '#c49a4a', '#7a5a86', '#5a8a5e', '#a86a4a'], SKIN = ['#e4b48c', '#a8704c', '#d8a078'], HAIR = ['#4a3028', '#2c2430', '#c8a060', '#d8d4cc'];
 const man = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: COAT[i % 6], skin: SKIN[i % 3], hair: HAIR[(i * 3) % 4], i, mood: 'glad', ...o });
@@ -44,4 +45,4 @@ const SCENES: Record<CourseId, (c: Ctx, t: number) => void> = {
     man(c, 640, 420, 1.35, 4, { up: 0.6, mood: 'oh' }); box(c, '#8a5e3e', 664, 390, 42, 30, 4); line(c, '#3a2620', 4, 676, 390, 676, 382, 694, 382, 694, 390); // der Reisende steht davor
   },
 };
-export function drawSquare(c: Ctx, s: SquareShot, t: number, flag: (l: Land, x: number, y: number, w: number, h: number) => void): void { c.save(); c.lineCap = c.lineJoin = 'round'; place(c, s.own, t, flag); SCENES[s.id](c, t); c.restore(); }
+export function drawSquare(c: Ctx, s: SquareShot, t: number, flag: (l: Land, x: number, y: number, w: number, h: number) => void): void { if (s.alt) { drawNewCourse(c, s.id, s.own, t, flag); return; } c.save(); c.lineCap = c.lineJoin = 'round'; place(c, s.own, t, flag); SCENES[s.id](c, t); c.restore(); }
