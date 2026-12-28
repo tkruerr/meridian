@@ -30,7 +30,7 @@ export const deWorld = {
   tu_rail: 'Eine Baustelle mehr', tu_automation: 'Eine Baustelle mehr', tu_mountain: 'Schaltet Gebirgsjäger frei', tu_artillery: 'Schaltet Artillerie frei', tu_mech: 'Schaltet Panzer frei', tu_navy: 'Schaltet Flotten frei', tu_flight: 'Schaltet Geschwader und Flugplätze frei', tu_missiles: 'Schaltet Raketen frei', tu_nuclear: 'Schaltet Atomwaffen frei', tu_moonbase: 'Gewinnt das Siegziel Wettlauf zum Mond',
   resBest: 'Empfohlen für dich', resThen: 'Danach empfohlen', resGo: 'Erforschen', resAdd: 'Vormerken', resPath: 'fertig in etwa {{n}}, {{k}} Schritte',
   resNow: 'In Arbeit: {{tech}}', resNone: 'Gerade wird nichts erforscht. Wähle eine Technologie.', resLeft: 'fertig in etwa {{n}}', resQueue: 'Danach: {{list}}',
-  resRate: '{{v}} Forschungspunkte am Tag', resBudget: 'Forschungsbudget', rb_0: 'Normal', rb_1: 'Erhöht (8 % des Einkommens)', rb_2: 'Maximal (20 % des Einkommens)', resHint: 'Ein Klick auf eine ferne Technologie merkt alle nötigen Zwischenschritte vor. Ohne Auswahl forscht dein Land an der billigsten weiter. Universitäten und Seltene Erden beschleunigen.',
+  resRate: '{{v}} Forschungspunkte am Tag', resBudget: 'Forschungsbudget', rb_0: 'Normal', rb_1: 'Erhöht', rb_2: 'Maximal', resHint: 'Ein Klick auf eine ferne Technologie merkt alle nötigen Zwischenschritte vor. Ohne Auswahl forscht dein Land an der billigsten weiter. Universitäten und Seltene Erden beschleunigen.',
   resDone: 'erforscht', resDays: 'etwa {{n}}', resKnown: '{{n}} Länder können das schon',
   // Städte
   b_factory: 'Fabrik', b_barracks: 'Kaserne', b_fort: 'Festung', b_university: 'Universität', b_port: 'Hafen', b_airbase: 'Flugplatz',
@@ -199,7 +199,7 @@ export const enWorld: typeof deWorld = {
   tu_rail: 'One more building site', tu_automation: 'One more building site', tu_mountain: 'Unlocks mountain troops', tu_artillery: 'Unlocks artillery', tu_mech: 'Unlocks tanks', tu_navy: 'Unlocks fleets', tu_flight: 'Unlocks air wings and airbases', tu_missiles: 'Unlocks missiles', tu_nuclear: 'Unlocks nuclear weapons', tu_moonbase: 'Wins the Race to the Moon goal',
   resBest: 'Recommended for you', resThen: 'Recommended next', resGo: 'Research', resAdd: 'Queue it', resPath: 'done in about {{n}}, {{k}} steps',
   resNow: 'In progress: {{tech}}', resNone: 'Nothing is being researched. Pick a technology.', resLeft: 'done in about {{n}}', resQueue: 'Next: {{list}}',
-  resRate: '{{v}} research points per day', resBudget: 'Research budget', rb_0: 'Normal', rb_1: 'Raised (8% of income)', rb_2: 'Maximum (20% of income)', resHint: 'Clicking a distant technology queues every step on the way. Without a choice your country continues with the cheapest one. Universities and rare earths speed things up.',
+  resRate: '{{v}} research points per day', resBudget: 'Research budget', rb_0: 'Normal', rb_1: 'Raised', rb_2: 'Maximum', resHint: 'Clicking a distant technology queues every step on the way. Without a choice your country continues with the cheapest one. Universities and rare earths speed things up.',
   resDone: 'researched', resDays: 'about {{n}}', resKnown: '{{n}} countries already know this',
   b_factory: 'Factory', b_barracks: 'Barracks', b_fort: 'Fortress', b_university: 'University', b_port: 'Port', b_airbase: 'Airbase',
   bg_factory: '+{{v}}% income', bg_barracks: '+{{v}}% manpower', bg_university: '+{{v}}% research', bg_port: '+{{v}}% income', bg_fort: 'holds out longer', bg_airbase: 'room for aircraft',

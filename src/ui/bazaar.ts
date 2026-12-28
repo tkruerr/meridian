@@ -4,7 +4,7 @@ import { BID_LUCK, BID_MORE, BID_SULK, BID_THANKS, SNEAK_CAUGHT, SNEAK_DAYS, sne
 import { make } from './art';
 import { t } from './i18n';
 import { box, glow, line, oval } from './slips';
-import { flag, fxText, type WinCtx } from './windows';
+import { flag, fxText, wholeGold, type WinCtx } from './windows';
 
 type Ctx = CanvasRenderingContext2D;
 const GOLD = '#ffd75e', RED = '#e0523a', BLUE = '#3f9ad6', GREEN = '#58a860', INK = '#1a2238', CREAM = '#fff3dc', WOOD = '#8a5a30', PINK = '#e88aa6';
@@ -40,7 +40,7 @@ const MOOD = { away: 'Laugh', cool: 'Moon', peek: 'Eye', purse: 'Coins' } as con
 function offer(c: WinCtx): string {
   const { s, esc, fmt } = c, l = s.bazaar!.lot!, price = bazaarPrice(s), gold = s.countries[s.player].treasury, left = Math.max(0, l.from + BAZAAR_DAYS - s.day), tomorrow = bazaarPrice(s, s.day + 1), fuss = bazaarFuss(s);
   const who = l.who.map((r, i) => { const m = bazaarMood(s, i); return `<li class="${m}">${flag(c, r.c)}<span><b>${esc(c.name(r.c))}</b><small>${c.icon(MOOD[m])}${esc(t('bza_m_' + m))}${atWar(s, s.player, r.c) ? ', ' + esc(t('bza_foe')) : ''}</small></span>${r.off === undefined ? `<button ${gold >= fuss ? `data-cmd="${esc(JSON.stringify({ t: 'bazaarFuss', i }))}"` : 'disabled'} title="${esc(t('bza_fuss_s', { n: BAZAAR_FUSS_DAYS }))}">${esc(t('bza_fuss', { v: fmt(fuss) }))}</button>` : ''}</li>`; }).join('');
-  return `<div class="bzprice"><strong>${c.icon('Coins')}${esc(fmt(price))}</strong><i><b style="width:${(100 * price) / l.top}%"></b><u style="left:${100 * BAZAAR_FLOOR}%"></u></i><small>${esc(tomorrow < price ? t('bza_fall', { v: fmt(tomorrow), n: left }) : t('bza_floor', { n: left }))}</small></div><button class="primary" ${gold >= price ? `data-cmd="${esc(JSON.stringify({ t: 'bazaar' }))}"` : 'disabled'}>${c.icon('Gift')}<span>${esc(t('bza_buy', { v: fmt(price) }))}${gold < price ? `<small>${esc(t('bza_poor', { v: fmt(gold) }))}</small>` : ''}</span></button>${who ? `<ul class="bzwho">${who}</ul>` : ''}`;
+  return `<div class="bzprice"><strong>${c.icon('Coins')}${esc(fmt(price))}</strong><i><b style="width:${(100 * price) / l.top}%"></b><u style="left:${100 * BAZAAR_FLOOR}%"></u></i><small>${esc(tomorrow < price ? t('bza_fall', { v: fmt(tomorrow), n: left }) : t('bza_floor', { n: left }))}</small></div><button class="primary" ${gold >= price ? `data-cmd="${esc(JSON.stringify({ t: 'bazaar' }))}"` : 'disabled'}>${c.icon('Gift')}<span>${esc(t('bza_buy', { v: fmt(price) }))}${gold < price ? `<small>${esc(t('bza_poor', { v: fmt(wholeGold(gold)) }))}</small>` : ''}</span></button>${who ? `<ul class="bzwho">${who}</ul>` : ''}`;
 }
 export function bazaarCard(c: WinCtx): string {
   const { s, esc } = c, l = s.bazaar!.lot!;

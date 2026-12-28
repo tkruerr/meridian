@@ -211,6 +211,8 @@ export interface CountryStats {
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
   weary?: number; // davon Kriegsmüdigkeit, Gold pro Tag
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
+  gross?: number; // Einkommen aus Land und Städten vor allen Zuschlägen und Abzügen (für lawshift.ts)
+  pay?: number; // Unterhalt des Heeres vor allen Zuschlägen und Abzügen
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   asleep?: number; // Männer in der Kaserne, siehe rest.ts
   visit?: number; // Einnahmen durch Besucher (tourism.ts), im Einkommen enthalten
@@ -607,7 +609,7 @@ export type GameEvent =
   | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'dud'; how: 'start' | 'done'; n?: number }
   | { type: 'seek'; how: 'start' | 'done'; n?: number }
-  | { type: 'morse'; how: 'start' | 'done'; n?: number }
+  | { type: 'morse'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'sheep'; how: 'start' | 'done'; n?: number }
   | { type: 'circus'; how: 'start' | 'done'; n?: number }
@@ -621,7 +623,7 @@ export type GameEvent =
   | { type: 'dive'; how: 'start' | 'done'; n?: number }
   | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
   | { type: 'magic'; how: 'start' | 'done'; n?: number }
-  | { type: 'cake'; how: 'start' | 'done'; n?: number }
+  | { type: 'cake'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
   | { type: 'shadow'; how: 'start' | 'done'; n?: number }
   | { type: 'tower'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -630,20 +632,20 @@ export type GameEvent =
   | { type: 'angling'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'passes'; how: 'start' | 'done'; n?: number }
   | { type: 'atlas'; how: 'start' | 'done'; n?: number }
-  | { type: 'marbles'; how: 'start' | 'done'; n?: number }
-  | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
-  | { type: 'fireworks'; how: 'start' | 'done'; n?: number }
+  | { type: 'marbles'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'suitcase'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'fireworks'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'soapbox'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'geese'; how: 'start' | 'done'; n?: number; kit?: number }
-  | { type: 'canteen'; how: 'start' | 'done'; n?: number }
+  | { type: 'canteen'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'rope'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'golf'; how: 'start' | 'done'; n?: number; kit?: number }
-  | { type: 'roof'; how: 'start' | 'done'; n?: number }
+  | { type: 'roof'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'conga'; how: 'start' | 'done'; n?: number; kit?: number }
-  | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number }
-  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'soda'; how: 'start' | 'done'; n?: number }
   | { type: 'gourd'; how: 'start' | 'done'; n?: number }
   | { type: 'egg'; how: 'start' | 'done'; n?: number }
@@ -655,7 +657,7 @@ export type GameEvent =
   | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
   | { type: 'exact'; act: ExileAct; n: number } // Aktion der Exilregierung, zum wievielten Mal
-  | { type: 'radio'; how: 'start' | 'done'; n?: number }
+  | { type: 'radio'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
   | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
@@ -909,7 +911,7 @@ export interface DudJob { until: number; seed: number; round: number; ok: number
 /** Wo ist Oma?: Kind, gefundene Leute, gestellte Fragen (seek.ts) */
 export interface SeekJob { until: number; seed: number; round: number; ok: number; asked: number[] }
 /** Blinkzeichen: Wort, Buchstabe, Irrtümer (morse.ts) */
-export interface MorseJob { until: number; seed: number; round: number; pos: number; miss: number; oops: number }
+export interface MorseJob { /** 1: der Wal im Hafen */ kit?: number; until: number; seed: number; round: number; pos: number; miss: number; oops: number }
 /** Das große Radrennen: Nachbar, Tempo je Abschnitt (bike.ts) */
 export interface BikeJob { until: number; foe: number; seed: number; paces: number[] }
 /** Schafe auf der Landebahn: Wiese, Beller darauf, geschaffte Wiesen und Umwege (sheep.ts) */
@@ -941,7 +943,7 @@ export interface Capsule { next: number; count: number; until?: number; vow?: nu
 /** Zaubershow: Trick und Treffer; done nur im Film nach dem Ende (magic.ts) */
 export interface MagicJob { until: number; seed: number; round: number; hits: number; done?: number }
 /** Tortenkrimi: Fall, Punkte, schon falsch beschuldigter Platz; done nur im Film nach dem Ende (cake.ts) */
-export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
+export interface CakeJob { /** 1: Kritzelkrimi im Museum */ kit?: number; until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
 /** Sternwarte: Bild, Punkte, verbundene Sterne, Fehler im Bild; done nur im Film nach dem Ende (zodiac.ts) */
 export interface ZodiacJob { until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
 /** Schattentheater: Rätsel und Treffer; done nur im Film nach dem Ende (shadow.ts) */
@@ -959,35 +961,35 @@ export interface PassesJob { until: number; seed: number; got: boolean[]; done?:
 /** Die neue Landkarte: Farbe je Land, fixes so oft übermalt; done nur im Film nach dem Ende (atlas.ts) */
 export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
 /** Murmelbahn: getroffene Bretter; done nur im Film nach dem Ende (marbles.ts) */
-export interface MarblesJob { until: number; seed: number; got: boolean[]; done?: number }
+export interface MarblesJob { /** 1: Hamster in Röhren */ kit?: number; until: number; seed: number; got: boolean[]; done?: number }
 /** Kofferpacken: Feld je Teil, outs so oft wieder herausgenommen; done nur im Film nach dem Ende (suitcase.ts) */
-export interface SuitcaseJob { until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
+export interface SuitcaseJob { /** 1: Katzen im Korb */ kit?: number; until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
 /** Kettenfeuerwerk: lit Anfänge in dieser Runde, got leuchtende Laternen je Runde; done nur im Film nach dem Ende (fireworks.ts) */
-export interface FireworksJob { until: number; seed: number; lit: number[]; got: number[]; done?: number }
+export interface FireworksJob { /** 1: ansteckendes Lachen */ kit?: number; until: number; seed: number; lit: number[]; got: number[]; done?: number }
 /** Seifenkistenrennen: nächste Reihe, Spur, Sterne und Ballen bisher; done nur im Film nach dem Ende (soapbox.ts) */
 export interface SoapboxJob { /** 1: Schlittenfahrt */ kit?: number; until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
 /** Gänsealarm im Palastgarten; done nur im Film nach dem Ende (geese.ts) */
 export interface GeeseJob { /** 1: Möwen auf dem Fischmarkt */ kit?: number; until: number; seed: number; done?: number }
 /** Radio Heimat; done nur im Film nach dem Ende (radio.ts) */
-export interface RadioJob { until: number; seed: number; nth: number; done?: number }
+export interface RadioJob { /** 1: Kuchen am Fallschirm */ kit?: number; until: number; seed: number; nth: number; done?: number }
 /** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
-export interface CanteenJob { until: number; seed: number; done?: number }
+export interface CanteenJob { /** 1: Mitternachtsimbiss für Gespenster */ kit?: number; until: number; seed: number; done?: number }
 /** Der Drahtseilakt; done nur im Film nach dem Ende (rope.ts) */
 export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; until: number; seed: number; done?: number }
 /** Minigolf; done nur im Film nach dem Ende (golf.ts) */
 export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
-export interface RoofJob { until: number; seed: number; done?: number }
+export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
 /** Polonaise auf dem Staatsball; done nur im Film nach dem Ende (conga.ts) */
 export interface CongaJob { /** 1: Entenküken im Stadtpark */ kit?: number; until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
-export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
+export interface JunctionJob { /** 1: Rohrpost mit Liebesbriefen */ kit?: number; until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
 export interface FairJob { until: number; got: number[]; seed?: number }
 /** Kristallhöhle: Runde, geöffnete Gänge, gesicherte Steine je Höhle (cave.ts) */
 export interface CaveJob { until: number; seed: number; round: number; deep: number; got: number[] }
 /** Frachtflug: Gegner, Runde, Gewichte vom Heck zur Nase, Tausche (cargo.ts) */
-export interface CargoJob { until: number; foe: number; seed: number; round: number; l: number[]; n: number }
+export interface CargoJob { /** 1: der Zoo zieht mit dem Schiff um */ kit?: number; until: number; foe: number; seed: number; round: number; l: number[]; n: number }
 /** Limonadenstand: Umgießen von Glas zu Glas (soda.ts) */
 export interface SodaJob { until: number; seed: number; log: [number, number][]; again?: boolean }
 /** Kürbisfest: gewogene Paare (gourd.ts) */
@@ -1294,7 +1296,7 @@ export interface GameState {
   snowball?: SnowballJob; snowballNext?: number; // Schneeballschlacht (snowball.ts)
   dud?: DudJob; dudNext?: number; // Der Blindgänger (dud.ts)
   seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
-  morse?: MorseJob; morseNext?: number; // Blinkzeichen (morse.ts)
+  morse?: MorseJob; morseNext?: number; morseKit?: number; // Blinkzeichen (morse.ts)
   bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
   sheep?: SheepJob; sheepNext?: number; // Schafe auf der Landebahn (sheep.ts)
   circus?: CircusJob; circusNext?: number; // Der Tierturm (circus.ts)
@@ -1308,7 +1310,7 @@ export interface GameState {
   dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
   capsule?: Capsule; // Zeitkapsel (capsule.ts)
   magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
-  cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
+  cake?: CakeJob; cakeNext?: number; cakeKit?: number; // Tortenkrimi (cake.ts)
   zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
   shadow?: ShadowJob; shadowNext?: number; // Schattentheater (shadow.ts)
   tower?: TowerJob; towerNext?: number; towerKit?: number; // Fluglotse (tower.ts)
@@ -1317,20 +1319,20 @@ export interface GameState {
   angling?: AnglingJob; anglingNext?: number; anglingKit?: number; // Wettangeln (angling.ts)
   passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
   atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
-  marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
-  suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
-  fireworks?: FireworksJob; fireworksNext?: number; // Kettenfeuerwerk (fireworks.ts)
+  marbles?: MarblesJob; marblesNext?: number; marblesKit?: number; // Murmelbahn (marbles.ts)
+  suitcase?: SuitcaseJob; suitcaseNext?: number; suitcaseKit?: number; // Kofferpacken (suitcase.ts)
+  fireworks?: FireworksJob; fireworksNext?: number; fireworksKit?: number; // Kettenfeuerwerk (fireworks.ts)
   soapbox?: SoapboxJob; soapboxNext?: number; soapboxKit?: number; // Seifenkistenrennen (soapbox.ts)
   geese?: GeeseJob; geeseNext?: number; geeseKit?: number; // Gänsealarm (geese.ts)
-  canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
+  canteen?: CanteenJob; canteenNext?: number; canteenKit?: number; // Feldküche (canteen.ts)
   rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
-  roof?: RoofJob; roofNext?: number; // Jagd über die Dächer (roof.ts)
+  roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
   conga?: CongaJob; congaNext?: number; congaKit?: number; // Polonaise (conga.ts)
-  junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
+  junction?: JunctionJob; junctionNext?: number; junctionKit?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
   cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
-  cargo?: CargoJob; cargoNext?: number; // Frachtflug im Krieg (cargo.ts)
+  cargo?: CargoJob; cargoNext?: number; cargoKit?: number; // Frachtflug im Krieg (cargo.ts)
   soda?: SodaJob; sodaNext?: number; // Limonadenstand (soda.ts)
   gourd?: GourdJob; gourdNext?: number; // Kürbisfest (gourd.ts)
   egg?: EggJob; eggNext?: number; // Ostereier suchen (egg.ts)
@@ -1341,7 +1343,7 @@ export interface GameState {
   four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
-  radio?: RadioJob; radioNext?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
+  radio?: RadioJob; radioNext?: number; radioKit?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
   raft?: RaftJob; raftNext?: number; raftCast?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)

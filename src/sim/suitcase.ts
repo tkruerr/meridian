@@ -43,9 +43,10 @@ export const suitcaseScore = (outs: number): number => (outs <= 3 ? 3 : outs <= 
 export const suitcaseOpen = (s: GameState): boolean => !!s.suitcase && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const suitcaseBegun = (s: GameState): boolean => !!s.suitcase && (s.suitcase.round > 0 || s.suitcase.outs > 0 || s.suitcase.spots.some((v) => v >= 0));
 export function openSuitcase(s: GameState, seed = (s.day * 139 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'suitcase'); s.suitcase = { until: s.day + SUITCASE_DAYS, seed, round: 0, spots: Array<number>(SUITCASE_SIZE[0].n).fill(-1), outs: 0 }; s.suitcaseNext = s.day + SUITCASE_GAP + jitter(s, 509, SUITCASE_SPREAD); s.events.push({ type: 'suitcase', how: 'start' });
+  began(s, 'suitcase'); const kit = (s.suitcaseKit = s.suitcaseKit === 0 ? 1 : 0); // Koffer und Katzenkorb wechseln sich ab
+  s.suitcase = { ...(kit ? { kit } : {}), until: s.day + SUITCASE_DAYS, seed, round: 0, spots: Array<number>(SUITCASE_SIZE[0].n).fill(-1), outs: 0 }; s.suitcaseNext = s.day + SUITCASE_GAP + jitter(s, 509, SUITCASE_SPREAD); s.events.push({ type: 'suitcase', how: 'start', kit });
 }
-const finish = (s: GameState, n: number): true => { s.suitcase!.done = n; delete s.suitcase; addStab(s, s.player, SUITCASE_STAB[n]); s.events.push({ type: 'suitcase', how: 'done', n }); return true; };
+const finish = (s: GameState, n: number): true => { const { kit } = s.suitcase!; s.suitcase!.done = n; delete s.suitcase; addStab(s, s.player, SUITCASE_STAB[n]); s.events.push({ type: 'suitcase', how: 'done', n, kit }); return true; };
 /** part: Teil, null vor dem ersten Teil abgesagt, -1 einfach zugedrückt; at: Feld des Knopfs, -1 nimmt das Teil wieder heraus */
 export function suitcaseGo(s: GameState, part: number | null, at: number): boolean {
   if (!suitcaseOpen(s)) return false; const x = s.suitcase!, m = suitcaseSet(x.seed, x.round); if (part === null) { if (suitcaseBegun(s)) return false; delete s.suitcase; return true; } if (part === -1) return finish(s, 1);

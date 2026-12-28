@@ -33,12 +33,13 @@ export function roofTrip(bars: readonly RoofBar[], p: Paws, from: number, until:
 export const roofScore = (trips: number): number => (trips === 0 ? 3 : trips < ROOF_LIVES ? 2 : 1);
 export const roofOpen = (s: GameState): boolean => !!s.roof && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openRoof(s: GameState, seed = (s.day * 179 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'roof'); s.roof = { until: s.day + ROOF_DAYS, seed }; s.roofNext = s.day + ROOF_GAP + jitter(s, 523, ROOF_SPREAD); s.events.push({ type: 'roof', how: 'start' });
+  began(s, 'roof'); const kit = (s.roofKit = s.roofKit === 0 ? 1 : 0); // Dächer und Hafen wechseln sich ab
+  s.roof = { ...(kit ? { kit } : {}), until: s.day + ROOF_DAYS, seed }; s.roofNext = s.day + ROOF_GAP + jitter(s, 523, ROOF_SPREAD); s.events.push({ type: 'roof', how: 'start', kit });
 }
 /** trips: Stolperer, null abgesagt */
 export function roofGo(s: GameState, trips: number | null): boolean {
   if (!roofOpen(s)) return false; const x = s.roof!; if (trips === null) { delete s.roof; return true; } if (!Number.isInteger(trips) || trips < 0 || trips > ROOF_LIVES) return false;
-  const n = (x.done = roofScore(trips)); delete s.roof; addStab(s, s.player, ROOF_STAB[n]); s.events.push({ type: 'roof', how: 'done', n }); return true;
+  const n = (x.done = roofScore(trips)); delete s.roof; addStab(s, s.player, ROOF_STAB[n]); s.events.push({ type: 'roof', how: 'done', n, kit: x.kit }); return true;
 }
 export function roofStep(s: GameState): void {
   const p = s.player;

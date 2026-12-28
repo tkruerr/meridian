@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-klavier-und-ball",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Kampagne: ein Klavier und ein Ball",
+      "en": "Campaign: a piano and a ball"
+    },
+    "text": {
+      "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
+      "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
+    }
+  },
+  {
     "id": "2026-12-28-neues-zuerst",
     "date": "2026-12-28",
     "image": "deep",
@@ -143,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-zoo-zieht-um",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Zoo zieht um, ein Wal morst und Zenzi hat den Vertrag",
+      "en": "The zoo is moving, a whale sends Morse code and Zenzi has the treaty"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Ein ganzer Zoo muss auf dem Schiff das Gleichgewicht halten, ein Wal pustet dir seine Wünsche als Morsezeichen zu, und am Hafen rennt Ziege Zenzi mit dem Staatsvertrag davon. Außerdem sausen Liebesbriefe durch die Rohrpost, und im Exil schweben Kuchen am Fallschirm in die Heimat.",
+      "en": "Five more mini-games have a second setting. A whole zoo has to keep its balance on a ship, a whale spouts its wishes at you in Morse code, and at the harbour Zenzi the goat runs off with the state treaty. Love letters also whizz through the tube post, and in exile cakes on parachutes float back home."
+    }
+  },
+  {
     "id": "2026-12-28-enden-nachlesen",
     "date": "2026-12-28",
     "image": "sea",
@@ -153,6 +179,19 @@
     "text": {
       "de": "Gefundene Enden kannst du jetzt im Startmenü der Kampagne mit Bild noch einmal lesen. Und wenn sich eine Aufgabe lange hinzieht, kommt nach acht Monaten ein zweites Zwischenspiel dazu.",
       "en": "You can now reread the endings you have found, with their picture, in the campaign menu. And if a task drags on, a second interlude turns up after eight months."
+    }
+  },
+  {
+    "id": "2026-12-28-mitternachtsimbiss",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
+      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
+      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
     }
   },
   {
@@ -1336,6 +1375,32 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-laenderfenster",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Platz für Länder am Handy",
+      "en": "More room for countries on phones"
+    },
+    "text": {
+      "de": "Tippst du am Handy ein Land an, machen Einladungen Platz und wartende Fragen schrumpfen auf eine Zeile. Die Knöpfe sagen dazu, was sie bringen oder warum sie gerade nicht gehen.",
+      "en": "When you tap a country on your phone, invitations step aside and waiting questions shrink to one line. The buttons also say what they bring or why they are not available."
+    }
+  },
+  {
+    "id": "2026-12-28-gesetze",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Gesetze zeigen, was sich ändert",
+      "en": "Laws show what will change"
+    },
+    "text": {
+      "de": "Bei Steuern, Wehrform und Staatskurs steht jetzt unter jeder Wahl, wie viel Gold am Tag und wie viele Rekruten sie gegenüber heute bringt oder kostet. Das Forschungsbudget nennt Preis und Fertigstellung je Stufe.",
+      "en": "Under every choice for taxes, army type and national course you now see how much gold a day and how many recruits it brings or costs compared to today. The research budget shows the price and finishing time of each level."
     }
   },
   {
