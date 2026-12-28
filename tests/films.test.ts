@@ -81,7 +81,7 @@ it('Gipfel: drei Runden, dann eine Bitte mit klarem Ausgang', () => {
     const { s, foe, o, run } = set();
     run({ t: 'summit', act: 'invite', target: foe });
     const l = play(summitFilm(o, true), (_, n) => (n < 3 ? k : 0));
-    expect(l[0].shot.k).toBe('arrival');
+    expect(['arrival', 'entrance']).toContain(l[0].shot.k); // Flugzeug oder einer der fünf anderen Auftritte
     expect(l.at(-1)!.shot.k).toBe('parting');
     expect(s.summit).toBeUndefined();
   }

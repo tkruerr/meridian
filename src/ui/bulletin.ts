@@ -4,7 +4,7 @@
 import { Scene, type SceneKind } from '../render/scenes';
 import { enqueue, joinAwards, readMs } from './notices';
 
-export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Kennungen der Orden auf dieser Meldung */ awards?: readonly string[]; /** Datum des Ereignisses, steht dabei, wenn die Meldung warten musste */ date?: string; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void }
+export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Kennungen der Orden auf dieser Meldung */ awards?: readonly string[]; /** Datum des Ereignisses, steht dabei, wenn die Meldung warten musste */ date?: string; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void; /** Aufschrift des Knopfs, wenn es nicht auf die Karte geht */ goText?: string }
 
 const el = Object.assign(document.createElement('div'), { className: 'bulletin', hidden: true });
 el.setAttribute('role', 'status');
@@ -68,7 +68,7 @@ function next(): void {
   el.querySelector('h2')!.textContent = b.title;
   el.querySelector('p')!.textContent = b.text;
   if (b.go) { // am Rechner ein eigener Knopf, auf schmalen Meldungen die Nadel am Titel
-    const g = el.querySelector('.show')!; g.innerHTML = pin; g.append(look());
+    const g = el.querySelector('.show')!; g.innerHTML = pin; g.append(b.goText ?? look());
     el.querySelector('h2')!.insertAdjacentHTML('beforeend', pin);
   }
   syncMore();

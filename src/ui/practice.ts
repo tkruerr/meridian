@@ -601,14 +601,18 @@ export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Mat
 // ---------- Fünf Abenteuer hintereinander ----------
 export const TOUR_LEN = 5;
 const TOUR_KEY = 'meridian.tour';
-/** day: Tag der letzten Tagesrunde und ihr bestes Ergebnis, top: beste Runde überhaupt, runs: beendete Runden */
-interface TourBook { day?: string; score?: number; top?: number; runs?: number }
+/** day: Tag der letzten Tagesrunde und ihr bestes Ergebnis, top: beste Runde überhaupt, runs: beendete Runden, row: Tagesrunden an aufeinanderfolgenden Tagen */
+interface TourBook { day?: string; row?: number; score?: number; top?: number; runs?: number }
 let tour: TourBook = (() => { try { return JSON.parse(localStorage.getItem(TOUR_KEY) || '{}'); } catch { return {}; } })();
 export const tourBook = (): Readonly<TourBook> => tour;
 /** Fünf verschiedene Abenteuer aus einem Zufallswert */
 export function tourIds(seed: number): DrillId[] { const l: DrillId[] = [...DRILL_IDS], out: DrillId[] = []; let h = (seed ^ 0x2f6e2b1) >>> 0; while (out.length < TOUR_LEN) { h = (Math.imul(h ^ (h >>> 15), 0x9e3779b1) + 0x6d2b79f5) >>> 0; out.push(...l.splice((h >>> 8) % l.length, 1)); } return out; }
 /** Tagesrunde: für alle am selben Datum dieselben fünf Abenteuer */
 export const tourToday = (now = new Date()): string => dayId(now);
+/** Schließt der Tag b direkt an den Tag a an? Beide enden auf JJJJ-MM-TT. */
+const follows = (a: string | undefined, b: string): boolean => { const [y, m, d] = b.slice(-10).split('-').map(Number); return !!a && a.slice(-10) === dayId(new Date(y, m - 1, d), 1).slice(-10); };
+/** Serie der Tagesrunden; sie gilt, solange die letzte von heute oder gestern ist */
+export const tourStreak = (day = tourToday()): number => (tour.day && (tour.day.slice(-10) === day.slice(-10) || follows(tour.day, day)) ? tour.row ?? 1 : 0);
 /** day: Tagesrunde dieses Datums, sonst eine zufällige Runde */
 export function tourFilm(o: Studio, seed: number, day?: string, noted: () => void = () => {}): Film {
   const ids = tourIds(seed), names = ids.map((id) => t('prc_' + id)), got: number[] = [], sum = () => got.reduce((a, b) => a + b, 0), chap = t(day ? 'tour_day' : 'tour_free'), board = (now = -1): Shot => ({ k: 'tour', names, got: [...got], now });
@@ -621,9 +625,9 @@ export function tourFilm(o: Studio, seed: number, day?: string, noted: () => voi
       const r = round(o, ids[i], (seed + i * 7919) % 1e6, mark); for (let b = r.next(); b; b = r.next()) yield b;
       got.push(r.score()); note(ids[i], got[i]); noted();
     }
-    const n = sum(), top = n > (tour.top ?? 4), again = day && tour.day === day ? tour.score ?? 0 : 0;
-    tour = { ...tour, runs: (tour.runs ?? 0) + 1, top: Math.max(n, tour.top ?? 0), ...(day ? { day, score: Math.max(n, again) } : {}) }; try { localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); } catch { /* egal */ } noted();
-    yield { shot: board(TOUR_LEN), chap, title: t('tour_sum', { n, m: TOUR_LEN * 3 }), text: t(n >= 13 ? 'tour_r3' : n >= 9 ? 'tour_r2' : n >= 5 ? 'tour_r1' : 'tour_r0') + (top ? ' ' + t('tour_top') : ''), sound: n >= 9 ? 'triumph' : 'cheer' };
+    const n = sum(), top = n > (tour.top ?? 4), again = day && tour.day === day ? tour.score ?? 0 : 0, row = day ? (tour.day === day ? tour.row ?? 1 : tourStreak(day) + 1) : 0;
+    tour = { ...tour, runs: (tour.runs ?? 0) + 1, top: Math.max(n, tour.top ?? 0), ...(day ? { day, score: Math.max(n, again), row } : {}) }; try { localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); } catch { /* egal */ } noted();
+    yield { shot: board(TOUR_LEN), chap, title: t('tour_sum', { n, m: TOUR_LEN * 3 }), text: t(n >= 13 ? 'tour_r3' : n >= 9 ? 'tour_r2' : n >= 5 ? 'tour_r1' : 'tour_r0') + (top ? ' ' + t('tour_top') : '') + (row > 1 ? ' ' + t('tour_row', { n: row }) : ''), sound: n >= 9 ? 'triumph' : 'cheer' };
   })();
   return { playable: true, next: () => film.next().value ?? null };
 }
@@ -662,8 +666,8 @@ function leagueHtml(c: WinCtx): string {
 }
 /** Knöpfe für Tagesrunde und Zufallsrunde */
 function tourHtml(c: WinCtx): string {
-  const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day));
-  return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button><button data-a="bookGo">${c.icon('Search')}<span><b>${esc(t('prc_pick'))}</b><small>${esc(t('prc_pick_s', { n: DRILL_IDS.length }))}</small></span></button></div>`;
+  const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day)), row = tourStreak(day);
+  return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small>${row > 1 ? `<small class="daysrow">${c.icon('Flame')}${esc(t('dayStreak', { n: row }))}</small>` : ''}</span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button><button data-a="bookGo">${c.icon('Search')}<span><b>${esc(t('prc_pick'))}</b><small>${esc(t('prc_pick_s', { n: DRILL_IDS.length }))}</small></span></button></div>`;
 }
 let painter: FilmSet | null = null, eye: IntersectionObserver | null = null;
 /** Bilder, die noch gemalt werden müssen; gemalt wird erst, was gleich zu sehen ist. */
@@ -694,9 +698,15 @@ function albumHtml(c: WinCtx): string {
 }
 /** Fotoalbum für die Seite „Erfolge“ */
 export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
+/** Abenteuerbuch mit Suchfeld */
+function shelfHtml(c: WinCtx, hint = true): string {
+  const { esc } = c, sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
+  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // frisch geöffnet: Das Suchfeld ist leer
+  return `<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3>${hint ? `<p class="hint">${esc(t('prc_in'))}</p>` : ''}<label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+}
+/** Abenteuer vom Startbildschirm aus, ganz ohne laufende Partie. Sterne, Tagesrunde und Palastliga zählen überall gleich. */
+export const arcadeHtml = (c: WinCtx): string => `<div class="saves arcade" role="dialog" aria-label="${c.esc(t('arc_t'))}"><h2>${c.icon('Footprints')}${c.esc(t('arc_t'))}<span class="grow"></span><button data-a="arcadeOff" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="arc"><p class="hint">${c.esc(t('arc_in'))}</p>${tourHtml(c)}${leagueHtml(c)}${shelfHtml(c, false)}</div></div>`;
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
-  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // Fenster frisch geöffnet: Das Suchfeld ist leer
-  const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}${shelfHtml(c)}`;
 }

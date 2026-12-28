@@ -1,6 +1,9 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type TipoffId, TIPOFFS } from './tipoff';
+import { type EntranceId, ENTRANCES } from './entrance';
+import { type AccordId, ACCORDS } from './accord';
 import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
@@ -440,8 +443,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
   let mood = s.summit!.mood; const spice = `${s.day}|${c}`, vary = (key: string, n = 3): string => t(inTurn(key, n, spice)); // jede Antwort hat mehrere Sätze
   if (fresh) {
-    const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
-    yield { shot: field, chap: place, text: t(away ? 'hlo_land' : 'fs_land', { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
+    const away = !!s.summit!.away, come = turnAt('ent_', ENTRANCES, spice), field: Shot = come ? { k: 'entrance', id: `e${come}` as EntranceId, tint: tints[away ? 0 : 1], guest: away ? me : f, host: away ? f : me, lands: away ? [host, gu] : [gu, host] } : away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t(come ? 'ent_place' : 'fs_place', { city: capital(o, away ? c : p), date: o.date() });
+    yield { shot: field, chap: place, text: t(come ? `ent_${away ? 'me' : 'you'}${come}` : inTurn(away ? 'hlo_land' : 'fs_land', 3, spice), { c: o.name(c), city: capital(o, c), who: f.name }), sound: come ? 'cheer' : 'jet', ms: 6000 };
     const way = turnAt('fs_walk', WALKS, spice), walk = t('fs_walk' + (way || ''));
     yield { shot: way ? { k: 'carpet', id: `w${way}` as CarpetId, host: away ? gu : host, guest: away ? host : gu } : field, chap: place, text: walk, sound: 'flash', ms: Math.max(5400, long(walk)) };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
@@ -460,7 +463,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
         yield { shot: yard(got > 3), chap: where, text: t(inTurn(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, 2, spice), { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
       }
     }
-    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
+    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -506,7 +509,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
       if (ok) {
-        yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
+        const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
+        yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
         yield { shot: { k: 'parting', id: asked as PartingId, own: host, guest: gu }, chap, text: t('fs_after_' + asked), sound: 'cheer' };
       } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
       return;
@@ -637,11 +641,12 @@ const sceneWall = (of: Shot[], picks: Pick[]): Omit<Beat, 'text'> => ({ shot: { 
 export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!plotCard(s)) return;
   const kind = s.plot!.kind && s.plot!.kind !== 'war' ? '_' + s.plot!.kind : ''; // Handelssperre oder bezahlte Aufstände statt Krieg
-  const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara');
+  const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara'), tag = `${s.plot!.day}|${p}`;
   const room = (gone?: number): Shot => ({ k: 'plot', own, foes: (s.plot?.members ?? []).slice(0, 6).map((m) => land(s, m)), gone: gone === undefined ? undefined : land(s, gone) });
   if (fresh) {
-    yield { shot: room(), chap, text: t('fv_open'), sound: 'alarm', ms: 4600 };
-    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t('fv_say' + kind, { c: o.name(p) }) };
+    const clue = turnAt('fv_open', TIPOFFS, tag), found = t('fv_open' + (clue || '')); // Jede Runde fliegt durch eine andere Spur auf (tipoff.ts)
+    yield { shot: clue ? { k: 'tipoff', id: `t${clue}` as TipoffId } : room(), chap: clue ? t('fv_clue', { date: o.date() }) : chap, text: found, sound: 'alarm', ms: Math.max(4600, long(found)) };
+    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t(inTurn('fv_say' + kind, 3, tag), { c: o.name(p) }) };
   }
   let ear = false;
   while (plotCard(s)) {
@@ -653,15 +658,15 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     };
     if (ear) { // Lauschen: Jeder am Tisch murmelt etwas, und einer Stimme fehlt die Überzeugung
       ear = false; let to = -1; const seats = hearSeats(s), odd = plotDoubter(s);
-      yield { shot: room(), chap, text: t('pz_in'), ms: 4600 };
+      yield { shot: room(), chap, text: t(inTurn('pz_in', 2, tag)), ms: 4600 };
       yield { shot: { ...room(), ear: true } as Shot, chap, grip: true, text: t('pz_ask'), hint: { face: mara, text: t('pz_tip', { d: HEAR_SOON }) }, picks: [...seats.map((m, i): Pick => ({ spot: plotSpot(i, Math.min(6, s.plot!.members.length)), icon: '', svg: flagHtml(s.countries[m], 'big'), label: o.name(m), sub: t('pz_' + plotLine(s, m)), go: () => { to = m; o.run({ t: 'plot', act: 'hear', c: m }); } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('pz_back'), go: () => {} }] };
       if (to < 0) continue;
-      if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t('pz_yes'), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } }
-      else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t('pz_no', { d: HEAR_SOON }), sound: 'alarm' };
+      if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t(inTurn('pz_yes', 2, tag)), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t(inTurn('fv_over', 2, tag)) }; return; } }
+      else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t(inTurn('pz_no', 2, tag), { d: HEAR_SOON }), sound: 'alarm' };
       continue;
     }
     if (!act || act === 'wait') return;
-    if (act === 'buy') { yield { shot: room(head), chap, text: t('fv_do_buy', { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } } else yield { shot: act === 'calm' ? rally(s, s.player, 30) : grand(s, 'bunker'), text: t('fv_do_' + act), ms: 4200 };
+    if (act === 'buy') { yield { shot: room(head), chap, text: t(inTurn('fv_do_buy', 2, tag), { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t(inTurn('fv_over', 2, tag)) }; return; } } else yield { shot: act === 'calm' ? rally(s, s.player, 30) : grand(s, 'bunker'), text: t(inTurn('fv_do_' + act, 2, tag)), ms: 4200 };
   }
 })(), true);
 
