@@ -13,6 +13,32 @@
     }
   },
   {
+    "id": "2026-12-28-nachrichten-bilder",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Ziege, Streik und Papierflieger",
+      "en": "Goats, strikes and paper planes"
+    },
+    "text": {
+      "de": "Sechs Nachrichten, die bisher nur eine Zeile waren, haben jetzt ein Bild: dein erstes Geschenk an ein Land, der Generalstreik, ein neu ausgebautes Vorkommen, der fertige Stützpunkt, eine Absage zum Bündnis und die Ruhe nach einem Aufstand.",
+      "en": "Six pieces of news that used to be a single line now have a picture: your first present to a country, the general strike, an expanded deposit, the finished base, a refused alliance and the calm after an uprising."
+    }
+  },
+  {
+    "id": "2026-12-28-agenten-szenen",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Deine Agenten berichten jetzt mit Bild",
+      "en": "Your agents now report in pictures"
+    },
+    "text": {
+      "de": "Ob Diebstahl, Sabotage, Unruhe oder Rufmord: Du siehst, wie der Einsatz ausging. Geht es gut, trägt das Plakat plötzlich Bart und Hörner. Geht es schief, ragen zwei Beine aus einem Fass. Auch fremde Agenten in deinem Land bekommen ihren Auftritt.",
+      "en": "Theft, sabotage, unrest or a smear campaign: you now see how the mission went. If it works, the poster suddenly wears a beard and horns. If it goes wrong, two legs stick out of a barrel. Foreign agents in your country get their scene too."
+    }
+  },
+  {
     "id": "2026-12-28-neuer-kurs",
     "date": "2026-12-28",
     "image": "parade",
@@ -101,6 +127,19 @@
     "text": {
       "de": "Ist dein Computer mit der Karte überfordert, wechselt das Spiel jetzt nach wenigen Sekunden von selbst auf die einfache Grafik. Bisher blieb es ausgerechnet auf den langsamsten Geräten bei der vollen. In den Einstellungen kannst du die Grafik jederzeit selbst wählen.",
       "en": "If the map is too much for your computer, the game now switches to simple graphics by itself within seconds. Until now, the slowest devices of all were stuck on full graphics. You can choose the graphics yourself at any time in the settings."
+    }
+  },
+  {
+    "id": "2026-12-28-antwort",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Länder antworten dir direkt",
+      "en": "Countries answer you directly"
+    },
+    "text": {
+      "de": "Bietest du einem Land ein Bündnis an, forderst Tribut oder schickst Hilfe, steht die Antwort jetzt gleich im Feld des Landes. Sagt es nein, erfährst du auch, was noch fehlt. Am Handy war das bisher kaum zu sehen.",
+      "en": "When you offer a country an alliance, demand tribute or send aid, its answer now appears right in the country's panel. If it says no, you also learn what is missing. On phones this was hard to see until now."
     }
   },
   {
