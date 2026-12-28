@@ -154,7 +154,7 @@ import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, ultimatumCard } from './ui/peace';
+import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, moreToGet, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
@@ -3838,6 +3838,7 @@ function situationNow(): string {
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].deal === ripe.foe) items.splice(i, 1); // derselbe Friede stünde sonst zweimal da
     items.unshift({ cls: 'good', text: `${t('ripe_' + ripe.why)} ${t(list ? 'ripe_deal' : 'ripe_plain', { c: name(ripe.foe), list })}`, c: ripe.foe, deal: ripe.foe, k: 'ripe' });
   }
   if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill', 'mediate']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '') || items[i].k?.startsWith('mail')) items.splice(i, 1); }
@@ -3982,7 +3983,9 @@ function diploButtons(c: number): string {
     if (s.armies.some((a) => a.owner === p)) b.push(`<button class="war" data-a="focusAll" data-v="${c}" title="${esc(t('focusAllHint'))}">${icon('Swords')}${esc(t('focusAll', { c: name(c) }))}</button>`);
     const shut = shutOff(s, c);
     if (shut) warHint = shutText(shut);
-    b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`, treatyButton(winCtx(), c));
+    // Wer gerade etwas herausholen kann, sieht das Verhandeln zuerst; „Frieden anbieten“ sagt, dass es dabei nichts gibt
+    const more = moreToGet(s, c), plain = `<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${more ? `<span>${esc(t('peace'))}<small>${esc(t('peaceBare'))}</small></span>` : esc(t('peace'))}</button>`;
+    b.push(...(more ? [treatyButton(winCtx(), c, true), plain] : [plain, treatyButton(winCtx(), c)]));
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);
     if (held > 0 && !s.cities) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
