@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isNewSince, mixNews, parseManifest, parseNews, planUpdate } from '../src/launcher/manifest';
 import news from '../src/launcher/news.json';
 // @ts-expect-error reines Node-Skript ohne Typen
-import { parseChanges } from '../tools/build-manifest.mjs';
+import { latestNews, parseChanges } from '../tools/build-manifest.mjs';
 
 const cur = { build: 'aaaaaaa', builtAt: '2026-12-25T10:00:00.000Z' };
 const next = { version: '0.2.0', build: 'bbbbbbb', builtAt: '2026-12-25T11:00:00.000Z' };
@@ -51,4 +51,10 @@ describe('Launcher', () => {
       { title: 'Klang verbessert', date: '2026-12-24T03:08:07.000Z', pr: 88 },
     ]);
   });
+});
+
+it('schickt nur die neuesten Meldungen mit, und zwar die, die der Launcher auch mitgeliefert zeigen würde', () => {
+  const list = latestNews(news);
+  expect(list).toHaveLength(60);
+  expect(parseNews(list).map((n) => n.id)).toEqual(parseNews(news).slice(0, 60).map((n) => n.id));
 });
