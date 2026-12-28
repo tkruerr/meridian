@@ -21,7 +21,8 @@ export function caveState(way: readonly number[], deep: number): { pot: number; 
 }
 export const caveOpen = (s: GameState): boolean => !!s.cave && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCave(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'cave'); s.cave = { until: s.day + CAVE_DAYS, seed, round: 0, deep: 1, got: [] }; s.caveNext = s.day + CAVE_GAP + jitter(s, 397, CAVE_SPREAD); s.events.push({ type: 'cave', how: 'start' });
+  began(s, 'cave'); const kit = (s.caveKit = s.caveKit === 0 ? 1 : 0); // Höhle und Palastküche wechseln sich ab
+  s.cave = { ...(kit ? { kit } : {}), until: s.day + CAVE_DAYS, seed, round: 0, deep: 1, got: [] }; s.caveNext = s.day + CAVE_GAP + jitter(s, 397, CAVE_SPREAD); s.events.push({ type: 'cave', how: 'start', kit });
 }
 export const caveSum = (got: readonly number[]): number => got.reduce((a, b) => a + b, 0);
 export const caveScore = (sum: number): number => (sum >= CAVE_TOP ? 3 : sum >= CAVE_GOOD ? 2 : 1);
@@ -32,7 +33,7 @@ export function caveGo(s: GameState, act: number): boolean {
   if (act) x.deep++;
   const q = caveState(caveWay(x.seed, x.round), x.deep); if (act && !q.bust && q.pot < CAVE_ALL) return true;
   x.got.push(q.bust ? 0 : q.pot); x.round++; x.deep = 1; if (x.round < CAVE_ROUNDS) return true;
-  const n = caveScore(caveSum(x.got)); delete s.cave; addStab(s, s.player, CAVE_STAB[n]); s.events.push({ type: 'cave', how: 'done', n }); return true;
+  const n = caveScore(caveSum(x.got)); delete s.cave; addStab(s, s.player, CAVE_STAB[n]); s.events.push({ type: 'cave', how: 'done', n, kit: x.kit }); return true;
 }
 export function caveStep(s: GameState): void {
   const p = s.player;

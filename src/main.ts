@@ -92,7 +92,7 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
-import { expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -1236,10 +1236,10 @@ function handleEvents(evs: GameEvent[]) {
       case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
       case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'sheep': key = 'ev_sheep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'loaf': key = 'ev_loaf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1253,8 +1253,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'capsule': key = e.how === 'done' ? (e.kept ? 'ev_capsule_kept' : 'ev_capsule_broke') : 'ev_capsule_' + e.how; cls = e.how === 'sunk' || e.how === 'done' ? 'good' : ''; break;
       case 'magic': key = 'ev_magic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
@@ -1277,7 +1277,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'junction': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'fair': key = 'ev_fair_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'cargo': key = 'ev_cargo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'soda': key = 'ev_soda_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'gourd': key = 'ev_gourd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -4252,6 +4252,8 @@ function situationNow(): string {
     if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
     const way = atPeace && k.treasury >= roadPay(s) + 20 * st.income ? seldom('road', () => roadCounsel(s)) : null;
     if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
+    const prize = seldom('prize', () => prizeCounsel(s));
+    if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
     const fair = seldom('expo', () => expoCounsel(s));
     if (fair) items.push({ cls: 'good', text: t('sit_expo', { date: fdate(s.expo!.until), v: fmt(fair.cost), n: Math.round(fair.chance * 100) }), w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'bid', tier: fair.tier }], k: 'expo' });
     if (pavilionBlock(s) === '' && k.treasury >= pavilionCost(s) + 10 * st.income) items.push({ cls: 'good', text: t('sit_pavilion', { city: s.cities[s.expo!.city!][lang()], date: fdate(s.expo!.until), v: fmt(pavilionCost(s)) }), c: s.expo!.host, w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'pavilion' }], k: 'pavilion' });

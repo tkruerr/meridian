@@ -1,6 +1,6 @@
 // Der Krieg kippt: Karte, solange ein Frieden noch billig ist. Otto sagt ehrlich, wie gut die Chancen beim Weiterkämpfen stehen.
 
-import { enemiesOf, foeRatio, lostShare, SUE_STAB, TIDE_ACTS, TIDE_DAYS, TIDE_FX, TIDE_NO_STAB, TIDE_PUSH_STAB, tideArmies, tideBlock, tideOdds, tidePeace, type TideAct } from '../sim';
+import { enemiesOf, foeRatio, isGive, lostShare, SUE_STAB, TIDE_ACTS, TIDE_DAYS, TIDE_FX, TIDE_NO_STAB, TIDE_PUSH_STAB, tideArmies, tideBlock, tideOdds, tidePeace, type TideAct } from '../sim';
 import { make } from './art';
 import { t } from './i18n';
 import { clauseText } from './peace';
@@ -42,7 +42,7 @@ export function tideCard(c: WinCtx): string {
   const small = (act: TideAct): string => {
     if (act === 'push') return t(n ? 'tde_s_push' : 'tde_s_push0', { n, d: TIDE_DAYS, fx: fxText(TIDE_FX), v: signed(TIDE_PUSH_STAB) });
     if (act === 'no') return t('tde_s_no', { v: signed(TIDE_NO_STAB) });
-    if (!deal?.list.length) return t('tde_s_free') + only;
+    if (!deal?.sue && !deal?.list.some(isGive)) return t(deal?.list.length ? 'tde_s_home' : 'tde_s_free') + only;
     const list = deal.list.map((q) => (deal.sue ? clauseText(c, foe, p, q) : clauseText(c, p, foe, q))).join(', ');
     return deal.sue ? t('tde_s_sue', { list, v: signed(SUE_STAB) }) + only : t('tde_s_deal', { list }) + only;
   };

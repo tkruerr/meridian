@@ -22,14 +22,15 @@ export function shadowRound(seed: number, r: number): { kind: ShadowKind; items:
 export const shadowScore = (hits: number): number => (hits >= 4 ? 3 : hits >= 2 ? 2 : 1);
 export const shadowOpen = (s: GameState): boolean => !!s.shadow && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openShadow(s: GameState, seed = (s.day * 97 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'shadow'); s.shadow = { until: s.day + SHADOW_DAYS, seed, round: 0, hits: 0 }; s.shadowNext = s.day + SHADOW_GAP + jitter(s, 493, SHADOW_SPREAD); s.events.push({ type: 'shadow', how: 'start' });
+  began(s, 'shadow'); const kit = (s.shadowKit = s.shadowKit === 0 ? 1 : 0); // Theater und Zoopraxis wechseln sich ab
+  s.shadow = { ...(kit ? { kit } : {}), until: s.day + SHADOW_DAYS, seed, round: 0, hits: 0 }; s.shadowNext = s.day + SHADOW_GAP + jitter(s, 493, SHADOW_SPREAD); s.events.push({ type: 'shadow', how: 'start', kit });
 }
 /** Ding antippen, 0 bis 3; -1 vor dem ersten Rätsel abgesagt */
 export function shadowGo(s: GameState, pick: number): boolean {
   if (!shadowOpen(s) || !Number.isInteger(pick)) return false;
   const x = s.shadow!; if (pick === -1) { if (x.round) return false; delete s.shadow; return true; } if (pick < 0 || pick > 3) return false;
   if (pick === shadowRound(x.seed, x.round).right) x.hits++; x.round++; if (x.round < SHADOW_KINDS.length) return true;
-  const n = shadowScore(x.hits); x.done = n; delete s.shadow; addStab(s, s.player, SHADOW_STAB[n]); s.events.push({ type: 'shadow', how: 'done', n }); return true;
+  const n = shadowScore(x.hits); x.done = n; delete s.shadow; addStab(s, s.player, SHADOW_STAB[n]); s.events.push({ type: 'shadow', how: 'done', n, kit: x.kit }); return true;
 }
 export function shadowStep(s: GameState): void {
   const p = s.player;

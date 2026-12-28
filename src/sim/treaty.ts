@@ -129,6 +129,10 @@ export function clauseCost(s: GameState, by: number, on: number, c: Clause): num
   return -1;
 }
 
+/** Halten beide etwa gleich viel Land des anderen, tauschen sie es zurück, statt dass jeder auf fremdem Boden sitzen bleibt. */
+export const SWAP_MAX = 2, SWAP: readonly Clause[] = ['back', 'land'];
+export const fairSwap = (s: GameState, by: number, on: number): boolean => { const a = held(s, on, by), b = held(s, by, on); return a > 0 && b > 0 && b <= a * SWAP_MAX; };
+
 /** Alle gerade möglichen Klauseln von `by` gegen `on`. */
 export function clauseOptions(s: GameState, by: number, on: number): Clause[] {
   const list: Clause[] = ['back', 'border', 'gold', 'repar', 'disarm', 'allies', 'tech', 'humble'];
@@ -264,7 +268,7 @@ export function* aiTreatyParts(s: GameState, id: number, e: number): Generator<v
   const by = v >= 0 ? id : e, on = v >= 0 ? e : id;
   // Will der Verlierer noch nicht, lohnt sich das Aufstellen der Forderungen nicht
   if (by === id && e !== s.player && treatyBudget(s, id, e) < 0) { s.events.push({ type: 'peaceRejected', from: id, to: e }); return false; }
-  const list = v > 0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.8) : v < -0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.5) : [];
+  const list = v > 0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.8) : v < -0.1 ? pickClauses(s, by, on, treatyBudget(s, by, on) * 0.5) : s.cities && fairSwap(s, by, on) && fairSwap(s, on, by) ? [...SWAP] : [];
   if (e === s.player) {
     war.lastOffer = s.day;
     war.deal = { from: id, by, list };
@@ -272,7 +276,7 @@ export function* aiTreatyParts(s: GameState, id: number, e: number): Generator<v
     return true;
   }
   // Der Verlierer lockt mit Zugeständnissen: Sie zählen für den Sieger wie eigene Punkte
-  const worth = list.reduce((n, c) => n + clauseCost(s, by, on, c), 0);
+  const worth = v < -0.1 ? list.reduce((n, c) => n + clauseCost(s, by, on, c), 0) : 0; // ein Tausch nützt beiden gleich
   if (treatyBudget(s, id, e) + (by === e ? worth : 0) < 0) { s.events.push({ type: 'peaceRejected', from: id, to: e }); return false; }
   yield;
   yield* signParts(s, by, on, list);
