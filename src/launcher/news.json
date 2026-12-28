@@ -884,6 +884,16 @@
     }
   },
   {
+    "id": "2026-12-28-hilfstruppen-der-vasallen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Vasallen schicken Männer", "en": "Vassals send men" },
+    "text": {
+      "de": "Kleine oder weit entfernte Vasallen erklärten bisher jeden Krieg ihres Herrn mit, kamen aber nie an die Front. Jetzt schicken sie ihm stattdessen Männer. Hast du selbst solche Vasallen, füllt sich deine Reserve bei jedem Kriegsbeginn. Nachbarn des Feindes kämpfen weiter selbst mit.",
+      "en": "Small or distant vassals used to join every war of their overlord but never reached the front. Now they send men instead. If you have such vassals yourself, your reserve fills up whenever a war begins. Vassals bordering the enemy still fight in person."
+    }
+  },
+  {
     "id": "2026-12-28-grossmaechte-ruesten",
     "date": "2026-12-28",
     "image": "parade",
