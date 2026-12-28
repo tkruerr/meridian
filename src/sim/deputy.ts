@@ -53,6 +53,7 @@ const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
 import { roleCounsel } from './role';
 import { taxCounsel } from './taxtip';
+import { repayCounsel } from './thrift';
 import { pactUpgrade, renewCounsel } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
@@ -360,6 +361,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     // Ein erstes Vorratslager macht sich durch Großaufträge schneller bezahlt als eine Fabrik
     if (peace && !loss && !s.store && storeBlock(s, 'build') === '') yield ['shed_build', [{ t: 'store', act: 'build' }], storeCost(s)];
     // Nichts Besseres in Sicht, alle Baustellen belegt und viel Gold übrig: ein Bautrupp mehr
+    const debt = grow || site ? null : repayCounsel(s); // Zinsen sparen, wenn sonst nichts ansteht
+    if (debt) yield ['repay', [{ t: 'repay', target: debt.to }], debt.cost, undefined, debt.to];
     const crew = peace && !grow ? crewCounsel(s, p) : null;
     if (crew) yield ['crew', [{ t: 'crew' }], crew];
     const grand = peace ? grandCounsel(s) : null;
