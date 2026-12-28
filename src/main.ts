@@ -856,7 +856,7 @@ function checkAchievements() {
   render();
 }
 
-/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“. */
+/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“, eine in Tirol nicht „bei Ljubljana“. */
 function nearestCity(cell: number, ...sides: number[]): string {
   let b = 0, d = Infinity, near = -1, nd = Infinity;
   s.cities!.forEach((x, i) => {
@@ -864,7 +864,7 @@ function nearestCity(cell: number, ...sides: number[]): string {
     if (n < d) { d = n; b = i; }
     if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
   });
-  return s.cities![near >= 0 && nd <= d * 2 + 3 ? near : b][lang()];
+  return s.cities![near >= 0 && nd <= d * 3 + 9 ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
