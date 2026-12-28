@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-unterste-schublade",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Die unterste Schublade",
+      "en": "Campaign: the bottom drawer"
+    },
+    "text": {
+      "de": "Schon in Kapitel 1 wartet jetzt ein Rätsel: Dein Vorgänger hat eine Schublade mit Zahlenschloss hinterlassen. Wer die Zahlenreihe fortsetzt, findet Geld darin.",
+      "en": "There is now a riddle as early as chapter 1: your predecessor has left behind a drawer with a number lock. Continue the row of numbers and you will find money inside."
+    }
+  },
+  {
     "id": "2026-12-28-punkt-sechzehn-uhr",
     "date": "2026-12-28",
     "image": "sea",
