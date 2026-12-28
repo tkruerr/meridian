@@ -150,7 +150,7 @@ export function summitGrip(s: GameState, v: number): boolean {
   const m = s.summit!; m.grip = v; if (v >= 0) { m.last = GRIP_GAIN[gripHit(styleOf(s, m.with), v)]; m.mood += m.last; } return true;
 }
 // ---------- Der gemeinsame Abend, nach der letzten Runde ----------
-export const TRIPS: readonly TripId[] = ['lake', 'cook', 'bowl', 'opera', 'stars', 'train'], TRIP_GOOD = 12, TRIP_BAD = 3;
+export const TRIPS: readonly TripId[] = ['lake', 'cook', 'bowl', 'opera', 'stars', 'train', 'karaoke', 'wheel', 'clay', 'sled'], TRIP_GOOD = 12, TRIP_BAD = 3;
 /** Drei Vorschläge; einen davon wünscht sich der Gast insgeheim (want). */
 export function tripPlan(s: GameState): { want: TripId; ids: TripId[] } {
   const m = s.summit!, open = TRIPS.filter((q) => !s.trips?.includes(q)), pool = open.length ? open : TRIPS, want = pool[hash(m.with + 77, m.until) % pool.length], rest = TRIPS.filter((q) => q !== want), a = hash(m.until, m.with + 5), i = a % rest.length, j = (i + 1 + ((a >>> 8) % (rest.length - 1))) % rest.length, ids = [rest[i], rest[j]];

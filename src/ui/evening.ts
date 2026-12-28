@@ -5,6 +5,7 @@ import { gripAim } from '../sim/summit';
 import type { HelloId, TripId } from '../sim/types';
 import type { Face } from './filmset';
 import { greetProp } from './greetings';
+import { OUT_BACK, OUT_FRONT } from './outings';
 import { child } from './quiz';
 import { box, ease, glow, line, oval } from './slips';
 
@@ -19,6 +20,7 @@ const shape = (c: Ctx, col: string, p: readonly number[]): void => { c.fillStyle
 const flat = (c: Ctx, col: string, y0: number, y1: number): void => { c.fillStyle = col; c.fillRect(-60, y0, 1120, y1 - y0); };
 /** Alles hinter den beiden */
 const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
+  ...OUT_BACK,
   lake: (c, t) => {
     fill(c, ['#f6a86a', '#ffd79a', '#ffeec8'], -60, 250); oval(c, '#fff3c4', 500, 176, 54); glow(c, 'rgba(255,240,190,.7)', 500, 176, 210); for (const [x, w, h] of [[80, 340, 110], [420, 380, 74], [860, 420, 128]] as const) { c.fillStyle = '#7a7a9a'; c.beginPath(); c.moveTo(x - w / 2, 250); c.quadraticCurveTo(x, 250 - h * 2, x + w / 2, 250); c.fill(); }
     for (let i = 0; i < 26; i++) { const x = -50 + i * 44, h = 26 + ((i * 37) % 30); shape(c, '#3f5a58', [x - 15, 252, x, 252 - h, x + 15, 252]); } fill(c, ['#e8a874', '#5a86a0', '#2a5270'], 250, 700); for (let i = 0; i < 26; i++) { const x = ((i * 173) % 1040) - 20 + 10 * Math.sin(t + i), y = 262 + ((i * 53) % 150); line(c, 'rgba(255,240,200,.45)', 3, x, y, x + 30 + (i % 4) * 12, y); }
@@ -47,6 +49,7 @@ const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
 };
 /** Alles vor den beiden, ab etwa y 285 */
 const FRONT: Record<TripId, (c: Ctx, t: number, good: boolean) => void> = {
+  ...OUT_FRONT,
   lake: (c, t, good) => {
     const y = 4 * Math.sin(t * 1.6); c.save(); c.translate(0, y); for (const [x, d] of [[300, -1], [700, 1]] as const) { line(c, '#5a3a24', 6, x, 300, x + d * 96, 176); line(c, 'rgba(255,255,255,.8)', 1.6, x + d * 96, 176, x + d * 100, 330 + 5 * Math.sin(t * 3)); } c.fillStyle = '#8a4a2a'; c.beginPath(); c.moveTo(214, 288); c.lineTo(786, 288); c.quadraticCurveTo(760, 392, 660, 396); c.lineTo(340, 396); c.quadraticCurveTo(240, 392, 214, 288); c.fill(); box(c, '#c87a44', 206, 280, 588, 15, 7); line(c, '#6f3a20', 4, 240, 328, 760, 328); line(c, '#6f3a20', 4, 262, 360, 738, 360); c.restore();
     for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(90,134,160,.85)'; c.beginPath(); c.ellipse(-20 + i * 130, 398 + 4 * Math.sin(t * 2 + i), 84, 13, 0, 0, 7); c.fill(); } flat(c, '#33607c', 398, 700); const x = 800, q = (t * 0.6) % 1, h = 330 - 70 * Math.sin(q * Math.PI);

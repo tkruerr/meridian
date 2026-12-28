@@ -234,6 +234,19 @@
     }
   },
   {
+    "id": "2026-12-28-erster-tag",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Der erste Kriegstag zu Hause",
+      "en": "The first day of war at home"
+    },
+    "text": {
+      "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
+      "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
     "id": "2026-12-28-empfang",
     "date": "2026-12-28",
     "image": "parade",
@@ -242,8 +255,8 @@
       "en": "Welcome, dear refrigerator!"
     },
     "text": {
-      "de": "Beim Staatsbesuch warten fünf neue Begrüßungen auf dich: ein tausendjähriger Gong, eine Ehrengarde mit Kitzeln in der Nase, ein Baum, der mit dem Teelöffel gepflanzt wird, ein Roboter, der dich verwechselt, und ein Standbild mit sehr großer Nase. Überleg dir, ob du lachst, höflich bleibst oder frech wirst. Nicht jeder Gastgeber mag dasselbe.",
-      "en": "Five new welcomes await you on state visits: a thousand-year-old gong, a guard of honour with a tickly nose, a tree to be planted with a teaspoon, a robot that takes you for somebody else, and a statue with a very large nose. Decide whether to laugh, stay polite or be cheeky. Not every host likes the same."
+      "de": "Beim Staatsbesuch warten fünf neue Begrüßungen auf dich: ein tausendjähriger Gong, eine Ehrengarde mit Kitzeln in der Nase, ein Baum, der mit dem Teelöffel gepflanzt wird, ein Roboter, der dich verwechselt, und ein Standbild mit sehr großer Nase. Überleg dir, ob du lachst, höflich bleibst oder frech wirst. Nicht jeder Gastgeber mag dasselbe. Und für den Abend nach dem Gespräch gibt es vier neue Ausflüge: Karaoke, Jahrmarkt, Töpferscheibe und Rodelbahn.",
+      "en": "Five new welcomes await you on state visits: a thousand-year-old gong, a guard of honour with a tickly nose, a tree to be planted with a teaspoon, a robot that takes you for somebody else, and a statue with a very large nose. Decide whether to laugh, stay polite or be cheeky. Not every host likes the same. And there are four new outings for the evening after the talks: karaoke, the funfair, the potter’s wheel and the sledging hill."
     }
   },
   {
