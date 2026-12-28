@@ -4,6 +4,7 @@
 // - Seite (index.html) und Weltdaten (data/*): erst Netz, sonst Cache. So kommt jedes
 //   Update beim nächsten Start sofort an, und offline läuft die zuletzt geladene Version.
 // - Gehashte Vite-Dateien (assets/*): erst Cache, sonst Netz. Ihr Inhalt ändert sich nie.
+//   Von jeder Datei bleiben zwei Fassungen liegen, sonst wüchse der Speicher mit jedem Update um Megabytes.
 // - Schriften von Google Fonts: Cache, im Hintergrund auffrischen.
 // Spielstände liegen in IndexedDB und werden hier nicht berührt.
 
@@ -15,10 +16,26 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     (async () => {
       for (const k of await caches.keys()) if (k.startsWith('meridian-') && k !== CACHE) await caches.delete(k);
+      await tidy(await caches.open(CACHE));
       await self.clients.claim();
     })(),
   );
 });
+
+/** Name einer Vite-Datei ohne ihren Hash: assets/index-DqQoM2T1.js und assets/index-B37wYiyW.js sind zwei Fassungen derselben Datei. */
+const plain = (url) => { const m = /\/assets\/(.+)-[\w-]{8}(\.\w+)$/.exec(new URL(url).pathname); return m ? m[1] + m[2] : ''; };
+
+/** Löscht alte Fassungen. Die vorletzte bleibt, falls sie noch in einem zweiten Tab läuft. */
+async function tidy(cache, only = '') {
+  const kept = new Map();
+  for (const req of (await cache.keys()).reverse()) { // Neues steht hinten
+    const name = plain(req.url);
+    if (!name || (only && name !== only)) continue;
+    const n = (kept.get(name) ?? 0) + 1;
+    kept.set(name, n);
+    if (n > 2) await cache.delete(req);
+  }
+}
 
 async function networkFirst(req, fallback = []) {
   const cache = await caches.open(CACHE);
@@ -40,7 +57,7 @@ async function cacheFirst(req) {
   const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) await cache.put(req, res.clone());
+  if (res.ok) await cache.put(req, res.clone()).then(() => tidy(cache, plain(req.url)));
   return res;
 }
 

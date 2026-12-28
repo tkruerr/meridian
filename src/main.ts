@@ -1,6 +1,7 @@
 import { NEWS, newsList } from './ui/whatsnew';
 import { DayLoop, MAX_BEHIND } from './ui/dayloop';
 import { mount, patch, touched } from './ui/mount';
+import { holdClicks, painted } from './ui/early';
 import { watchHtml } from './ui/watch';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
@@ -205,7 +206,7 @@ import { lookup } from './ui/lookup';
 import { warWhyKeys } from './ui/warwhy';
 import { filmKind, filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, radioFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { sagaIntro, petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, radioFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { LANE_FILM } from './ui/lanes';
@@ -539,7 +540,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   }
 }
 /** Läuft vor dem ersten Tag: wer du bist und wer dir im Nacken sitzt. */
-function playOpening(): void { if (filmMode === 2) playFilm(openingFilm(studio)); }
+function playOpening(): void { if (filmMode === 2) playFilm(s.saga ? sagaIntro(studio) : openingFilm(studio)); }
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
 const log: Note[] = [];
 const note = (n: Note) => addNote(log, n, performance.now());
@@ -657,15 +658,22 @@ let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
 let coachFrom = 0; // Spieltag, an dem der laufende Schritt begann
 let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
 let coachLost = false; // der letzte Marschbefehl führte nirgendwohin
+let storyWaits = false; // eine Szene der Kampagne hat sich während der Einführung geöffnet und kommt danach
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
-  introOpen = true; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
+  introOpen = true; storyWaits = false; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
   selected.clear(); win = ''; savesOpen = rankOpen = sideMin.sit = sideMin.army = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
+}
+/** Nach der Einführung: Die Szene, die solange gewartet hat, wird jetzt erzählt. */
+function tellStory(): void {
+  if (!storyWaits) return;
+  storyWaits = false;
+  if (s.saga?.open && filmMode && !gameOver) queueMicrotask(() => { if (!filmOpen()) playFilm(sagaFilm(studio, true)); });
 }
 /** Der Berater tritt zurück, damit Karten und Lage wieder zu sehen sind. Er bleibt in der Spielhilfe. */
 function leaveCoach() {
   introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
-  note({ day: s.day, key: 'ev_coachLeft', ids: {}, cls: 'good' });
+  note({ day: s.day, key: 'ev_coachLeft', ids: {}, cls: 'good' }); tellStory();
   if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(s.player);
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
@@ -737,6 +745,8 @@ const tip = Object.assign(document.createElement('div'), { className: 'tip', hid
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
 const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
 
+/** Geht es ohne Hauptmenü gleich in eine Partie (Launcher, Herausforderung noch einmal)? */
+const bootsInto = (): boolean => { try { return !!(localStorage.getItem('meridian.resume') || sessionStorage.getItem('meridian.challenge')); } catch { return false; } };
 async function boot() {
   initI18n();
   document.getElementById('map')!.after(stage.canvas);
@@ -748,6 +758,15 @@ async function boot() {
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
   s = createGame(scn, (Date.now() % 1e9) | 0);
+  // Die Karte braucht auf einem Handy über eine Sekunde: Das Menü erscheint vorher. Klicks darauf warten so lange
+  let ready = () => {};
+  if (titleOpen && !bootsInto()) {
+    applyUiScale();
+    try { saves = await store.list(); } catch { /* meldet sich gleich noch einmal */ }
+    mount(ui, [titleScreen()]);
+    ready = holdClicks(ui);
+    await painted();
+  }
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
@@ -811,6 +830,7 @@ async function boot() {
   });
   // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
   if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
+  ready();
 }
 
 /** Vor jedem Tag: Keine Frage läuft ab, bevor sie zu sehen war. Und solange eine wartet oder gerade eine beantwortet ist, kommt keine neue dazu. */
@@ -1000,6 +1020,7 @@ function handleEvents(evs: GameEvent[]) {
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   // In der Einführung sind die Karten verdeckt: Wer vorher schon die Zeit laufen ließ, macht bei der Forschung weiter. Später tritt der Berater zurück, sonst stünde das Spiel ohne sichtbaren Grund.
+  if (introOpen && evs.some((e) => e.type === 'saga' && e.how === 'scene')) storyWaits = true;
   if (autoPause && introOpen) { if (coachAt < COACH_STEPS.indexOf('research')) goCoach(COACH_STEPS.indexOf('research')); else leaveCoach(); }
   if (held) lastFull = 0; // die Karte gleich zeigen, nicht erst nach ein paar Tagen
   if (autoPause && pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
@@ -1407,7 +1428,7 @@ function handleEvents(evs: GameEvent[]) {
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
   if (evs.length) putAway(log, (x) => settled(x, s));
-  if (autoPause) { pauseNote = pauseWhy; setBare(false, ui); }
+  if (autoPause) { pauseNote = storyWaits && introOpen ? 'ev_autoPause_story' : pauseWhy; setBare(false, ui); }
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
 }
@@ -2603,7 +2624,8 @@ function act(a: string, v: number) {
     case 'coachEnd': {
       const end = COACH_STEPS[coachAt] === 'end';
       introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
-      if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); return; }
+      if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); tellStory(); return; }
+      tellStory(); if (pauseNote === 'ev_autoPause_story') pauseNote = 'ev_autoPause_dilemma';
       if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(p); // Handy: das Land lag für den Berater weiter unten und verschwände jetzt hinter der Lage
       break;
     }
