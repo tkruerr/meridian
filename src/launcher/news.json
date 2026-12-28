@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-baustellen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Baustellen für große Länder",
+      "en": "More building sites for large countries"
+    },
+    "text": {
+      "de": "Bisher durfte jedes Land nur in drei Städten zugleich bauen, ob Island oder die USA. Jetzt bringen je 15 Städte eine weitere Baustelle, dazu je eine die Schnellbahnen und die Automatisierung. Wer viel besitzt, kann sein Land endlich auch ausbauen.",
+      "en": "Until now every country could build in only three cities at once, whether Iceland or the USA. Now every 15 cities add another building site, and so do high-speed rail and automation. If you own a lot, you can finally build it up."
+    }
+  },
+  {
     "id": "2026-12-28-vorratslager",
     "date": "2026-12-28",
     "image": "fort",

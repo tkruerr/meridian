@@ -22,7 +22,8 @@ import { NONE, type BuildingId, type City, type GameState, type Res } from './ty
 export const BUILDINGS: readonly BuildingId[] = ['factory', 'barracks', 'fort', 'university', 'port', 'airbase'];
 export const MAX_LEVEL = 3;
 export const BUILD_DAYS = 120; // je Stufe 60 Tage mehr
-export const BUILD_SLOTS = 3; // so viele Städte können gleichzeitig bauen
+export const BUILD_SLOTS = 3; // so viele Städte können am Anfang gleichzeitig bauen
+export const SLOT_CITIES = 15, SLOT_SIZE_MAX = 3, SLOT_TECHS = ['rail', 'automation'] as const; // je so viele Städte und je Technologie eine Baustelle mehr
 /** Kosten je Stufe in Tagen Einkommen: `n` wird durch die Zahl der Städte geteilt, `f` ist fest. */
 const COST: Record<BuildingId, { n: number; f: number }> = {
   factory: { n: 150, f: 0 }, barracks: { n: 90, f: 0 }, university: { n: 110, f: 0 }, port: { n: 60, f: 4 }, fort: { n: 0, f: 12 }, airbase: { n: 0, f: 18 },
@@ -113,6 +114,9 @@ export function buildJobs(s: GameState, c: number): number {
   return n;
 }
 
+/** Baustellen, die ein Land zugleich betreiben kann: Große Länder und solche mit Schnellbahnen und Automatisierung schaffen mehr. */
+export const buildSlots = (s: GameState, c: number): number =>
+  BUILD_SLOTS + Math.min(SLOT_SIZE_MAX, Math.floor((s.stats[c].cityCount ?? 0) / SLOT_CITIES)) + SLOT_TECHS.filter((t) => hasTech(s, c, t)).length;
 export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war' | 'young';
 export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): BuildBlock {
   const x = s.cities?.[i];
@@ -122,7 +126,7 @@ export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): B
   if (x.job) return 'busy';
   if (b === 'port' && harborCell(s, i) < 0) return 'coast';
   if (b === 'airbase' && !hasTech(s, c, 'flight')) return 'tech';
-  if (buildJobs(s, c) >= BUILD_SLOTS) return 'slots';
+  if (buildJobs(s, c) >= buildSlots(s, c)) return 'slots';
   return s.countries[c].treasury < buildCost(s, c, i, b) ? 'gold' : '';
 }
 
