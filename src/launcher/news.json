@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-vierzehn-enden",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Eine hungrige Ziege und ein Chor",
+      "en": "Campaign: a hungry goat and a choir"
+    },
+    "text": {
+      "de": "Die Geschichte hat jetzt vierzehn Enden. Zwei neue bekommst du nur, wenn du früher im Spiel freundlich warst: zu einer Ziege an der Grenze oder zu den Leuten im Schützengraben gegenüber.",
+      "en": "The story now has fourteen endings. You will only see the two new ones if you were kind earlier in the game: to a goat at the border, or to the people in the trench across from yours."
+    }
+  },
+  {
     "id": "2026-12-28-was-danach-kommt",
     "date": "2026-12-28",
     "image": "land",
@@ -1167,6 +1180,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-armeegruppen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Armeen als Gruppe merken",
+      "en": "Save armies as a group"
+    },
+    "text": {
+      "de": "Wähle mehrere Armeen und tippe auf „Als Gruppe merken“. Danach rufst du sie mit einem Knopf wieder auf, am Rechner auch mit den Tasten 5 bis 9.",
+      "en": "Select several armies and press “Save as group”. One button then selects them again, and on a computer the keys 5 to 9 do too."
     }
   },
   {
