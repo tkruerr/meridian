@@ -43,7 +43,8 @@ export function barterMarket(seed: number, round: number): BarterMarket {
 export const barterScore = (fails: number): number => (fails ? (fails < BARTER_FAILS ? 2 : 1) : 3);
 export const barterOpen = (s: GameState): boolean => !!s.barter && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openBarter(s: GameState, seed = s.day * 89 + (s.relSeed ?? 0)): void {
-  began(s, 'barter'); s.barter = { until: s.day + BARTER_DAYS, seed, round: 0, way: [], fails: 0 }; s.barterNext = s.day + BARTER_GAP + jitter(s, 475, BARTER_SPREAD); s.events.push({ type: 'barter', how: 'start' });
+  began(s, 'barter'); const kit = (s.barterKit = s.barterKit === 0 ? 1 : 0); // Markt und Zauberturm wechseln sich ab
+  s.barter = { ...(kit ? { kit } : {}), until: s.day + BARTER_DAYS, seed, round: 0, way: [], fails: 0 }; s.barterNext = s.day + BARTER_GAP + jitter(s, 475, BARTER_SPREAD); s.events.push({ type: 'barter', how: 'start', kit });
 }
 /** Am Stand tauschen, -1: nur bummeln */
 export function barterGo(s: GameState, stall: number): boolean {
@@ -52,7 +53,7 @@ export function barterGo(s: GameState, stall: number): boolean {
   const m = barterMarket(x.seed, x.round); if (!Number.isInteger(stall) || m.stalls[stall]?.want !== barterHeld(m, x.way)) return false;
   x.way.push(stall); if (barterHeld(m, x.way) === m.to) { x.way = []; x.round++; } else if (barterStuck(m, x.way)) { x.way = []; x.fails++; }
   if (x.fails < BARTER_FAILS && x.round < BARTER_ROUNDS) return true;
-  const n = barterScore(x.fails); delete s.barter; addStab(s, s.player, BARTER_STAB[n]); s.events.push({ type: 'barter', how: 'done', n }); return true;
+  const n = barterScore(x.fails); delete s.barter; addStab(s, s.player, BARTER_STAB[n]); s.events.push({ type: 'barter', how: 'done', n, kit: x.kit }); return true;
 }
 export function barterStep(s: GameState): void {
   const p = s.player;

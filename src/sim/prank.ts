@@ -32,7 +32,8 @@ export const prankScore = (good: number): number => Math.max(1, Math.min(PRANK_C
 export const prankOpen = (s: GameState): boolean => !!s.prank && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openPrank(s: GameState, seed = s.day * 79 + (s.relSeed ?? 0)): boolean {
   const calls = prankCalls(s, seed); if (!calls.length) return false;
-  began(s, 'prank'); s.prank = { until: s.day + PRANK_DAYS, calls, round: 0, good: 0 }; s.prankNext = s.day + PRANK_GAP + jitter(s, 479, PRANK_SPREAD); s.events.push({ type: 'prank', how: 'start' }); return true;
+  began(s, 'prank'); const kit = (s.prankKit = s.prankKit === 0 ? 1 : 0); // Telefon und Maskenball wechseln sich ab
+  s.prank = { ...(kit ? { kit } : {}), until: s.day + PRANK_DAYS, calls, round: 0, good: 0 }; s.prankNext = s.day + PRANK_GAP + jitter(s, 479, PRANK_SPREAD); s.events.push({ type: 'prank', how: 'start', kit }); return true;
 }
 /** Welche Angabe im Lexikon stünde: die zuletzt gemachte */
 export const prankBook = (s: GameState): number => (s.prank && !s.prank.book ? s.prank.calls[s.prank.round]?.asked.at(-1) ?? -1 : -1);
@@ -47,7 +48,7 @@ export function prankSay(s: GameState, real: boolean): boolean {
   const x = s.prank!, call = x.calls[x.round], p = s.player; if (call.asked.length < PRANK_ASKS) return false; if (real === call.real) x.good++;
  if (call.real && s.countries[call.c].alive) addRelation(s, p, call.c, real ? PRANK_REL : PRANK_SNUB);
   if (++x.round < PRANK_CALLS) return true;
-  const n = prankScore(x.good); delete s.prank; addStab(s, p, PRANK_STAB[n]); s.events.push({ type: 'prank', how: 'done', n }); return true;
+  const n = prankScore(x.good), kit = x.kit; delete s.prank; addStab(s, p, PRANK_STAB[n]); s.events.push({ type: 'prank', how: 'done', n, kit }); return true;
 }
 export function prankNo(s: GameState): boolean { if (!prankOpen(s)) return false; delete s.prank; return true; }
 export function prankStep(s: GameState): void {
