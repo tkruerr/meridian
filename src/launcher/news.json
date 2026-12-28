@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kriegsrat",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Drei Pläne und ein Käsebrot",
+      "en": "Campaign: three plans and a cheese sandwich"
+    },
+    "text": {
+      "de": "Vor dem letzten Krieg gegen den Zirkel tagt jetzt der Kriegsrat. Du schickst alle nach vorn, mit Blasmusik und frischen Rekruten, du lässt nachts den Sprit aus den feindlichen Panzern zapfen, oder du bittest ein befreundetes Land um Hilfe. Wer unterwegs Freunde gefunden hat, steht am Ende nicht allein da.",
+      "en": "A war council now meets before the last war against the Circle. Send everyone forward with a brass band and fresh recruits, have the fuel siphoned from the enemy tanks at night, or ask a friendly country for help. If you made friends along the way, you will not stand alone at the end."
+    }
+  },
+  {
     "id": "2026-12-28-koeder",
     "date": "2026-12-28",
     "image": "vote",
@@ -598,6 +611,19 @@
     }
   },
   {
+    "id": "2026-12-28-wunder-warnung",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Weltwunder: gewarnt, bevor das Gold weg ist",
+      "en": "Wonders: warned before the gold is gone"
+    },
+    "text": {
+      "de": "Wird ein anderes Land vor dir fertig, steht das jetzt rot am Weltwunder. Und fehlt dir ein Rohstoff, den niemand verkaufen will, sagt das Handelsfenster warum.",
+      "en": "If another country will finish first, the wonder now says so in red. And if you lack a resource nobody will sell, the trade window tells you why."
+    }
+  },
+  {
     "id": "2026-12-28-unterwerfung",
     "date": "2026-12-28",
     "image": "parade",
@@ -751,6 +777,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-staedte-wachsen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Deine Städte wachsen jetzt",
+      "en": "Your cities now grow"
+    },
+    "text": {
+      "de": "Bisher blieb eine Stadt immer gleich groß. Jetzt ziehen Fabriken, Universitäten und gute Laune neue Bewohner an, und mit ihnen steigt dein Einkommen. Hunger und Krieg vertreiben sie wieder. Im Städtefenster siehst du, wie schnell eine Stadt wächst und warum. Erreicht sie eine runde Zahl, wird gefeiert.",
+      "en": "Until now a city always stayed the same size. Now factories, universities and a good mood attract new people, and your income rises with them. Hunger and war drive them away again. The cities window shows how fast a city grows and why. When it reaches a round number, it celebrates."
     }
   },
   {
@@ -3773,7 +3812,10 @@
     "id": "2026-12-28-sonderbefehle",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "General Otto nutzt Sonderbefehle", "en": "General Otto uses special orders" },
+    "title": {
+      "de": "General Otto nutzt Sonderbefehle",
+      "en": "General Otto uses special orders"
+    },
     "text": {
       "de": "Führt General Otto dein Heer, verfallen Befehlspunkte nicht mehr. Er setzt sie selbst ein: für „Bis zuletzt“, die Luftbrücke, Partisanen oder den Blitzvorstoß. In 160 Probekriegen blieb so mehr Land übrig. Neue Fragen gibt es dafür nicht.",
       "en": "When General Otto leads your army, command points no longer go to waste. He spends them himself: on a last stand, an airlift, partisans or a blitz. In 160 test wars this left you with more land. It adds no new questions."

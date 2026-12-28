@@ -155,6 +155,8 @@ export interface City {
   en: string;
   cell: number;
   pop: number; // Tsd. Einwohner
+  from?: number; // Einwohner, bevor die Stadt zu wachsen begann (bloom.ts)
+  mark?: number; // höchste gefeierte runde Einwohnerzahl
   b: Partial<Record<BuildingId, number>>; // Stufen 1…3
   job?: { b: BuildingId; done: number }; // laufender Ausbau
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
@@ -777,6 +779,7 @@ export type GameEvent =
   | { type: 'mine'; r: Res }
   | { type: 'market'; r: Res; up: boolean }
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
+  | { type: 'bloom'; city: number; n: number } // eigene Stadt erreicht n Tsd. Einwohner (bloom.ts)
   | { type: 'print'; from: number; to: number; tech: string; gold: number } // Bauplan verkauft (blueprint.ts)
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
