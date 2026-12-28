@@ -741,6 +741,19 @@
     }
   },
   {
+    "id": "2026-12-28-hilfe-versteht",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Die Hilfe versteht dich besser",
+      "en": "Help understands you better"
+    },
+    "text": {
+      "de": "Frag einfach: „Wie baue ich Soldaten?“ oder „Warum werde ich angegriffen?“ Neu ist ein Thema, das die Meldungen erklärt.",
+      "en": "Just ask: “How do I build soldiers?” or “Why am I attacked?” A new topic explains how messages work."
+    }
+  },
+  {
     "id": "2026-12-28-tablet-karte",
     "date": "2026-12-28",
     "image": "land",
