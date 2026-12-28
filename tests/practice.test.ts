@@ -62,17 +62,19 @@ it('Nach einer guten Übung lädt die nächste Figur der Palastliga ein, danach 
   }
   expect(seen.size).toBe(2);
 });
+/** Tippt immer das Erste; wer damit nicht vorankommt (Rangieren im leeren Gleis), probiert nach einer Weile alles durch */
+const tap = (b: Beat, n: number): void => { const q = b.picks?.filter((p) => !p.off); q?.[n > 150 ? (n * 7) % q.length : 0].go(); };
 it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Aufgeben zählt nicht', () => {
   const mean = RIVALS.map((r) => { let n = 0; for (let i = 0; i < 3000; i++) n += rivalStars(r, false, i * 7919 + 13); return n / 3000; }); for (let i = 1; i < mean.length; i++) expect(mean[i]).toBeGreaterThan(mean[i - 1]); expect(mean[0]).toBeLessThan(1); expect(mean[7]).toBeGreaterThan(2);
   for (const r of RIVALS) { const had = [...SHELVES[r.best].slice(0, 2)]; for (let i = 0; i < 60; i++) { const [a, b] = matchPicks(r, i * 1e6 + 77 * i, had); expect(SHELVES[r.best]).toContain(b); expect(SHELVES[r.best]).not.toContain(a); expect(had).not.toContain(b); } }
-  const was = saveGame(s), play = (i: number, stop: number) => { let k = 0, asked = 0, end: Beat | null = null, n = 0; const f = matchFilm(o, i, () => 1000 + 77777 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.picks) { if (b.shot.end) { end = b; b.picks[1].go(); } else b.picks[asked++ === stop ? 2 : asked % 2].go(); } else b.picks?.find((p) => !p.off)!.go(); } return end; };
+  const was = saveGame(s), play = (i: number, stop: number) => { let k = 0, asked = 0, end: Beat | null = null, n = 0; const f = matchFilm(o, i, () => 1000 + 77777 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.picks) { if (b.shot.end) { end = b; b.picks[1].go(); } else b.picks[asked++ === stop ? 2 : asked % 2].go(); } else tap(b, n); } return end; };
   expect(rivalsDone()).toBe(0); expect(play(0, 1)).toBeNull(); expect(rivalsDone()).toBe(0);
   let won = 0; for (let i = 0; i < 2; i++) { const e = play(i, -1); if (e?.shot.k !== 'match') throw new Error(); expect(e.shot.mine).toHaveLength(DUEL_LEN); expect(e.shot.theirs).toHaveLength(DUEL_LEN); const a = e.shot.mine.reduce((x, y) => x + y, 0), b = e.shot.theirs.reduce((x, y) => x + y, 0); expect(e.shot.end).toBe(a >= b ? 'won' : 'lost'); expect(rivalWins(RIVALS[i].id)).toBe(a >= b ? 1 : 0); if (a >= b) won++; }
   expect(rivalsDone()).toBeLessThanOrEqual(won); expect(saveGame(s)).toBe(was);
 });
 it('Palastliga: Nach dem achten Sieg gibt es die Siegerehrung, und zwar nur einmal', () => {
   for (const r of RIVALS.slice(0, 7)) while (!rivalWins(r.id)) noteRival(r.id);
-  const play = () => { let k = 0, n = 0, party = 0, won = false; const f = matchFilm(o, 7, () => 5 + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'champs') party++; if (b.shot.k === 'match' && b.shot.end) { won = b.shot.end === 'won'; b.picks!.at(-1)!.go(); } else b.picks?.find((p) => !p.off)!.go(); } return { party, won }; };
+  const play = () => { let k = 0, n = 0, party = 0, won = false; const f = matchFilm(o, 7, () => 5 + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'champs') party++; if (b.shot.k === 'match' && b.shot.end) { won = b.shot.end === 'won'; b.picks!.at(-1)!.go(); } else tap(b, n); } return { party, won }; };
   const a = play(), done = rivalsDone(); expect(a.party).toBe(a.won ? 1 : 0); expect(done).toBe(a.won ? 8 : 7); if (!a.won) noteRival('mara'); expect(rivalsDone()).toBe(8); expect(play().party).toBe(0);
 });
 it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute', () => {
@@ -83,7 +85,7 @@ it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute'
 });
 it('Palastliga: Den Goldpokal gibt es nur für einen Sieg mit vielen Sternen und je Figur einmal', () => {
   for (const r of RIVALS) while (!rivalWins(r.id)) noteRival(r.id);
-  let cups = 0; for (let g = 0; g < 12; g++) { let k = 0, n = 0; const had = rivalGold('waldi'), f = matchFilm(o, 0, () => 31 * g + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.shot.end) { const a = b.shot.mine.reduce((x, y) => x + y, 0), gold = b.shot.end === 'won' && a >= GOLD; expect(!!b.shot.gold).toBe(gold); expect(rivalGold('waldi')).toBe(had || gold); if (gold) cups++; b.picks!.at(-1)!.go(); } else if (b.shot.k === 'match' && b.picks) b.picks[1].go(); else b.picks?.find((p) => !p.off)!.go(); } }
+  let cups = 0; for (let g = 0; g < 12; g++) { let k = 0, n = 0; const had = rivalGold('waldi'), f = matchFilm(o, 0, () => 31 * g + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.shot.end) { const a = b.shot.mine.reduce((x, y) => x + y, 0), gold = b.shot.end === 'won' && a >= GOLD; expect(!!b.shot.gold).toBe(gold); expect(rivalGold('waldi')).toBe(had || gold); if (gold) cups++; b.picks!.at(-1)!.go(); } else if (b.shot.k === 'match' && b.picks) b.picks[1].go(); else tap(b, n); } }
   expect(noteGold('mara')).toBe(true); expect(noteGold('mara')).toBe(false); expect(cups).toBeLessThan(12);
 });
 it('Palastliga: Der geheime Gegner ist der stärkste und löst keine zweite Siegerehrung aus', () => {

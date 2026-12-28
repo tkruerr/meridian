@@ -127,6 +127,8 @@ export * from './fair';
 export * from './junction';
 export * from './conga';
 export * from './maze';
+export * from './pong';
+export * from './mosaic';
 export * from './roof';
 export * from './golf';
 export * from './rope';

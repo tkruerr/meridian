@@ -23,6 +23,23 @@ function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (l
 
 const raceSky = (c: Ctx, f: string): void => { c.fillStyle = '#8ec5e8'; c.fillRect(0, 0, W, H); for (const [x, y] of [[24, 14], [104, 10]] as const) for (const d of [-9, 0, 10]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + d, y - (d ? 0 : 3), 9, 6, 0, 0, 7); c.fill(); } c.fillStyle = f; c.fillRect(0, 60, W, 24); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(0, 60, W, 2); };
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  mosaic(c) {
+    box(c, '#665264', 0, 0, W, H); for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) box(c, (x + y * 3) % 3 ? '#6e5a68' : '#76626c', x * 22 - 8 + (y % 2) * 11, y * 13 - 4, 20, 11, 2); box(c, '#c8a070', 0, 50, W, 34, 0); glow(c, '#ffd890', 70, 8, 56, 0.7);
+    box(c, '#7a5e4a', 34, 10, 66, 66, 4); ['.##..', '###..', '.####', '.####', '..##.'].forEach((r, y) => [...r].forEach((q, x) => box(c, q === '#' ? ((x + y) % 2 ? '#f0c03a' : '#ffe48a') : '#d8c8a8', 38 + x * 11.8, 14 + y * 11.8, 10.6, 10.6, 1.8)));
+    for (const [x, y, f] of [[14, 70, '#f0c03a'], [22, 76, '#d8404e'], [112, 74, '#4a86c8'], [120, 68, '#ffe48a']] as const) box(c, f, x, y, 7, 6, 1.4); line(c, '#7a5030', 4, 108, 60, 120, 42); box(c, '#f0e0c0', 116, 32, 9, 11, 2);
+  },
+  windowpic(c) {
+    box(c, '#232a58', 0, 0, W, H); for (let i = 0; i < 16; i++) oval(c, '#fff4d8', (i * 37) % 132, (i * 13) % 34, 0.9, 0.9); oval(c, '#fff0c8', 114, 14, 8, 8); for (const [x, h] of [[0, 34], [18, 46], [98, 40], [116, 28]]) { box(c, '#34335f', x, 84 - h, 17, h, 1); for (let q = 0; q < 4; q++) box(c, '#e8b868', x + 3 + (q % 2) * 7, 89 - h + Math.floor(q / 2) * 9, 4, 4, 0); }
+    box(c, '#4a4260', 36, 6, 60, 78, 3); ['.#.#.', '#####', '#####', '.###.', '..#..'].forEach((r, y) => [...r].forEach((q, x) => { box(c, q === '#' ? '#ffd668' : '#262a4c', 40 + x * 10.6, 12 + y * 11.4, 8.8, 9.4, 1); })); glow(c, '#ffd668', 66, 36, 40, 0.3); box(c, '#8a6a58', 60, 72, 12, 12, 1);
+  },
+  pong(c) {
+    box(c, '#8a4a50', 0, 0, W, 46); glow(c, '#ffe2a0', 66, 6, 50, 0.8); box(c, '#c89a68', 0, 42, W, 42, 0); box(c, '#2c6a6a', 58, 20, 18, 26, 5); oval(c, '#c88a5c', 67, 12, 7.6, 8.6); oval(c, '#2a2430', 67, 6, 8, 4.4); box(c, '#e8443c', 59, 6, 16, 3, 1); for (const d of [-2.6, 2.6]) oval(c, '#1a1620', 67 + d, 12.4, 1, 1.4); line(c, '#7a2a22', 1.6, 64, 16.4, 67, 17.4, 70, 16.4); line(c, '#2c6a6a', 5, 76, 24, 86, 28); oval(c, '#3a3a48', 91, 24, 6.4, 7);
+    c.fillStyle = '#2f8a68'; c.beginPath(); c.moveTo(36, 42); c.lineTo(98, 42); c.lineTo(124, 84); c.lineTo(10, 84); c.fill(); line(c, '#fff8ec', 2, 36, 42, 98, 42); line(c, '#fff8ec', 1.6, 67, 42, 67, 84); box(c, 'rgba(255,255,255,.5)', 25, 48, 84, 9, 0); box(c, '#fff', 24, 46, 86, 2.4, 0); line(c, '#c89858', 6, 40, 84, 36, 74); oval(c, '#7a2420', 33, 66, 12, 13); oval(c, '#d8443c', 32, 65, 11.4, 12.4); oval(c, '#fff8e4', 88, 64, 5, 5);
+  },
+  grannypong(c) {
+    box(c, '#e8c8a0', 0, 0, W, 46); for (let i = 0; i < 24; i++) oval(c, '#e08a7a', 6 + (i % 8) * 18 + (Math.floor(i / 8) % 2) * 9, 7 + Math.floor(i / 8) * 14, 3, 3); box(c, '#b88a5a', 0, 42, W, 42, 0); box(c, '#b05a8a', 58, 22, 18, 24, 6); oval(c, '#ece8e4', 67, 3, 6, 5); oval(c, '#ece8e4', 67, 11, 10, 9.6); oval(c, '#f0cdb0', 67, 14, 7.6, 8.4); box(c, '#ffd36b', 58, 7, 18, 3, 1); for (const d of [-3.2, 3.2]) { c.strokeStyle = '#3a3040'; c.lineWidth = 1.2; c.beginPath(); c.arc(67 + d, 14, 2.8, 0, 7); c.stroke(); oval(c, '#1a1620', 67 + d, 14, 1, 1.3); } line(c, '#7a2a22', 1.6, 64, 18.4, 67, 19.6, 70, 18.4); line(c, '#b05a8a', 5, 76, 26, 86, 22); oval(c, '#3f8ab8', 91, 16, 6.8, 7.4);
+    c.fillStyle = '#3a78a8'; c.beginPath(); c.moveTo(36, 42); c.lineTo(98, 42); c.lineTo(124, 84); c.lineTo(10, 84); c.fill(); line(c, '#fff8ec', 2, 36, 42, 98, 42); line(c, '#fff8ec', 1.6, 67, 42, 67, 84); box(c, 'rgba(255,255,255,.5)', 25, 48, 84, 9, 0); box(c, '#fff', 24, 46, 86, 2.4, 0); line(c, '#c89858', 6, 40, 84, 36, 74); oval(c, '#7a2420', 33, 66, 12, 13); oval(c, '#d8443c', 32, 65, 11.4, 12.4); oval(c, '#fff8e4', 86, 62, 5, 5);
+  },
   maze(c) {
     box(c, '#dcc498', 0, 0, W, H); const all = (dy: number, w: number, f: string): void => { c.strokeStyle = f; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); for (const l of [[-4, 8, 136, 8], [-4, 80, 136, 80], [24, 8, 24, 32, 48, 32], [24, 80, 24, 54, 52, 54], [74, 8, 74, 30, 108, 30, 108, 56, 84, 56], [74, 80, 74, 66], [108, 80, 108, 72]]) { c.moveTo(l[0], l[1] + dy); for (let i = 2; i < l.length; i += 2) c.lineTo(l[i], l[i + 1] + dy); } c.stroke(); };
     all(3, 9, 'rgba(60,40,20,.3)'); all(1, 9, '#3f7a42'); all(-1.6, 8, '#74b862'); c.setLineDash([0.5, 6]); all(-2.6, 4, '#a8dc84'); c.setLineDash([]);

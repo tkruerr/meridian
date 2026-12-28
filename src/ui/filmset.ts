@@ -12,6 +12,9 @@ import { drawField } from './fields';
 import { drawHeckle } from './heckles';
 import { drawLead } from './lead';
 import { hideoutLive, hideoutSet } from './hideouts';
+import { jailLive, jailOf, jailSet } from './jails';
+import { stageLive, stageSet } from './stages';
+import { warLive, warSet } from './warland';
 import { doorView, pactLive, pactPlace, pactSet } from './pactplace';
 import { roomFront, roomSet } from './redrooms';
 import { drawSlip } from './slips';
@@ -60,6 +63,9 @@ import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
 import { drawConga, type CongaShot } from './conga';
 import { drawMaze, type MazeShot } from './maze';
+import { drawPong, type PongShot } from './pong';
+import { drawMosaic, type MosaicShot } from './mosaic';
+import { awayLight, awaySet } from './hideaway';
 import { drawRoof, type RoofShot } from './roof';
 import { drawGolf, type GolfShot } from './golf';
 import { drawRope, type RopeShot } from './rope';
@@ -200,11 +206,11 @@ export type Shot =
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number }
-  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
-  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
+  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number }
+  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number }
   | { k: 'plot'; at?: number; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
-  | { k: 'crisis'; own: Land; foe: Land; map: Home }
+  | { k: 'crisis'; own: Land; foe: Land; map: Home; /** 1 U-Bahn-Station, 2 Weinkeller (hideaway.ts) */ at?: number }
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
   | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
   | { k: 'ramp'; own: Land; foe: Land }
@@ -252,6 +258,8 @@ export type Shot =
   | ({ k: 'junction' } & JunctionShot)
   | ({ k: 'conga' } & CongaShot)
   | ({ k: 'maze' } & MazeShot)
+  | ({ k: 'pong' } & PongShot)
+  | ({ k: 'mosaic' } & MosaicShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
   | ({ k: 'rope' } & RopeShot)
@@ -644,6 +652,8 @@ export class FilmSet {
       case 'roof': drawRoof(c, s, t, f.b); break;
       case 'conga': drawConga(c, s, t, f.b); break;
       case 'maze': drawMaze(c, s, t, f.b); break;
+      case 'pong': drawPong(c, s, t, f.b); break;
+      case 'mosaic': drawMosaic(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
@@ -854,7 +864,8 @@ export class FilmSet {
 
   private podium(c: Ctx, s: Extract<Shot, { k: 'podium' }>, t: number, res: number): void {
     const q01 = s.crowd / 100;
-    this.layer(c, 'square' + (s.war ? 1 : 0), res, (q) => {
+    const site = s.at ?? 0; if (site) { this.layer(c, 'stage' + site, res, (q) => stageSet(q, site)); stageLive(c, site, t); }
+    else this.layer(c, 'square' + (s.war ? 1 : 0), res, (q) => {
       q.fillStyle = s.war ? grad(q, 0, 420, '#0b0d1c', '#3a1f33', '#a5452f') : grad(q, 0, 420, '#16264a', '#5b4a6b', '#e09a5c'); q.fillRect(0, 0, FW, FH);
       for (let i = 0; i < 24; i++) { q.save(); q.translate(hash(i * 1.7) * FW, 30 + 220 * hash(i + 3)); q.scale(4.6, 0.42); blob(q, i % 3 ? '#1d1a30' : '#f0a05e', 0, 0, 34 + 40 * hash(i * 2.9), 0.16); q.restore(); }
       disc(q, 500, 212, 150, '#fbe6b4', s.war ? '#d9603c' : '#f0a25e', 'rgba(120,44,30,.36)'); skyline(q, 400, 36, 70, '#241c33', '#ffd88a', 3); at(q, 500, 402, 1.16, () => parliament(q, '#1a1a30', 'rgba(255,214,150,.6)'));
@@ -882,7 +893,8 @@ export class FilmSet {
 
   /** Blick vom Feldherrnhügel: links das eigene Heer, rechts der Feind; act zeigt, was dein Befehl bewirkt. */
   private battle(c: Ctx, s: Extract<Shot, { k: 'battle' }>, t: number, b: number, res: number): void {
-    this.layer(c, 'field2', res, (q) => {
+    const site = s.at ?? 0; if (site) { this.layer(c, 'war' + site, res, (q) => warSet(q, site)); warLive(c, site, t); }
+    else this.layer(c, 'field2', res, (q) => {
       q.fillStyle = grad(q, 0, 330, '#1b1f38', '#5c3f56', '#c3664b', '#f2b06f'); q.fillRect(0, 0, FW, 340);
       for (let i = 0; i < 26; i++) { q.save(); q.translate(hash(i * 1.7) * FW, 20 + 220 * hash(i + 3)); q.scale(4.6, 0.42); blob(q, i % 3 ? '#38293f' : '#ffb98a', 0, 0, 34 + 40 * hash(i * 2.9), 0.18); q.restore(); }
       disc(q, 500, 168, 112, '#ffe9b8', '#ef8d58', 'rgba(140,60,40,.32)');
@@ -977,7 +989,7 @@ export class FilmSet {
   private crisis(c: Ctx, s: Extract<Shot, { k: 'crisis' }>, t: number, res: number): void {
     const hit = t % 3.7, shake = hit < 0.5 ? Math.sin(hit * 70) * 5 * (1 - hit / 0.5) : 0, lamp = Math.sin(t * 1.7) * 0.09 + shake * 0.02;
     c.save(); c.translate(shake * 0.5, shake);
-    this.layer(c, 'bunker', res, (q) => {
+    if (s.at) this.layer(c, 'away' + s.at, res, (q) => awaySet(q, s.at!)); else this.layer(c, 'bunker', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#1b1f22', '#33352f', '#121416'); q.fillRect(-20, -20, FW + 40, FH + 40);
       for (let y = 0; y < 6; y++) for (let x = 0; x < 9; x++) { q.fillStyle = `rgba(0,0,0,${0.06 + 0.12 * hash(x * 2.3 + y * 5.1)})`; q.fillRect(x * 126 - (y % 2) * 63, y * 76, 124, 74); }
       q.fillStyle = '#14171a'; for (const x of [150, 826]) { q.fillRect(x, 0, 24, 430); q.fillStyle = 'rgba(255,220,160,.12)'; q.fillRect(x, 0, 3, 430); q.fillStyle = '#14171a'; } q.fillRect(0, 18, FW, 20);
@@ -992,7 +1004,7 @@ export class FilmSet {
     c.strokeStyle = 'rgba(20,30,40,.28)'; for (let i = 1; i < 8; i++) limb(c, 1, 272 + i * 57, 62, 272 + i * 57, 366); for (let i = 1; i < 5; i++) limb(c, 1, 272, 62 + i * 61, 728, 62 + i * 61); c.restore();
     flag(c, s.own, 40, 96, 92, 64, t * 0.4, 0.4); flag(c, s.foe, 868, 96, 92, 64, t * 0.4 + 1, 0.4); c.strokeStyle = '#d8573c'; limb(c, 6, 872, 92, 956, 164); limb(c, 6, 956, 92, 872, 164);
     // Pendelnde Lampe
-    c.save(); c.translate(500, 0); c.rotate(lamp); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 40); c.fillStyle = '#20262b'; poly(c, -12, 38, 12, 38, 40, 62, -40, 62); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 63, 22, 7, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.1)'; poly(c, -40, 62, 40, 62, 330, 560, -330, 560); blob(c, '#ffd58c', 0, 70, 210, 0.45); c.globalCompositeOperation = 'source-over'; c.restore();
+    if (s.at) awayLight(c, s.at, t, lamp); else { c.save(); c.translate(500, 0); c.rotate(lamp); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 40); c.fillStyle = '#20262b'; poly(c, -12, 38, 12, 38, 40, 62, -40, 62); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 63, 22, 7, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.1)'; poly(c, -40, 62, 40, 62, 330, 560, -330, 560); blob(c, '#ffd58c', 0, 70, 210, 0.45); c.globalCompositeOperation = 'source-over'; c.restore(); }
     c.fillStyle = 'rgba(214,202,176,.55)'; for (let i = 0; i < 40; i++) { const q = hit / 1.9 - hash(i) * 0.3; if (q > 0 && q < 1) c.fillRect(1000 * hash(i * 3.7), 30 + 420 * q * q, 2, 3 + 5 * q); }
     for (const [x, k, f] of [[232, 1.62, 0], [330, 1.5, 0], [764, 1.66, 1]] as const) at(c, x + Math.sin(t * 0.8 + x) * 2, 524, k, () => aide(c, '#07090d', 'rgba(255,214,150,.42)'), !!f);
     // Kartentisch mit Fähnchen
@@ -1005,7 +1017,8 @@ export class FilmSet {
   /** Gefangener General: der eigene hinter Gittern, der fremde bei uns am Verhörtisch. open schiebt das Gitter auf. */
   private cell(c: Ctx, s: Extract<Shot, { k: 'cell' }>, t: number, b: number, res: number, talk: boolean): void {
     const own = s.side === 'own', free = s.open ? span(b, 0.3, 2.4) : 0;
-    this.layer(c, 'cell' + s.side, res, (q) => {
+    const site = jailOf(s.face.name); if (site) { this.layer(c, `cell${s.side}${site}`, res, (q) => jailSet(q, own, site)); jailLive(c, own, site, t); }
+    else this.layer(c, 'cell' + s.side, res, (q) => {
       q.fillStyle = own ? '#141a26' : '#1f1d20'; q.fillRect(0, 0, FW, FH);
       for (let y = 0; y < 12; y++) for (let x = 0; x < 11; x++) { const v = hash(x * 2.9 + y * 6.3), l = Math.max(0.24, 1 - Math.hypot((x * 104 - 470) / 560, (y * 44 - 200) / 360) * 0.75); q.fillStyle = own ? `rgb(${(52 + 18 * v) * l},${(64 + 20 * v) * l},${(86 + 22 * v) * l})` : `rgb(${(92 + 16 * v) * l},${(84 + 14 * v) * l},${(74 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 104 - (y % 2) * 52, y * 44, 100, 40, 5); q.fill(); }
       if (own) { q.fillStyle = grad(q, 50, 170, '#8fb0d8', '#d5e2ee'); q.fillRect(640, 46, 118, 116); blob(q, '#ffffff', 706, 94, 60, 0.7); q.strokeStyle = '#0a0e16'; for (let i = 0; i < 4; i++) limb(q, 7, 658 + i * 28, 46, 658 + i * 28, 162); q.lineWidth = 9; q.strokeRect(640, 46, 118, 116); q.fillStyle = 'rgba(190,212,240,.11)'; poly(q, 640, 162, 758, 162, 560, 560, 250, 560); q.strokeStyle = 'rgba(226,232,240,.5)'; for (let i = 0; i < 13; i++) { const x = 846 + (i % 7) * 11 + (i > 6 ? 20 : 0), y = i > 6 ? 250 : 204; if (i % 7 === 4) limb(q, 2.4, x - 44, y + 24, x - 4, y + 4); else limb(q, 2.4, x, y, x - 2, y + 27); } }
