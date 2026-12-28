@@ -234,6 +234,19 @@
     }
   },
   {
+    "id": "2026-12-28-quirl",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Im Labor qualmt es unter dem Tuch",
+      "en": "Smoke under the cloth in the lab"
+    },
+    "text": {
+      "de": "Bevor Professorin Quirl eine neue Erfindung zeigt, passiert jetzt jedes Mal etwas anderes: Kinder spicken unter das Tuch, die Laborgans sitzt in der ersten Reihe, oder drei Feuerlöscher stehen bereit.",
+      "en": "Before Professor Quirl unveils a new invention, something different now happens each time: children peek under the cloth, the lab goose takes a front-row seat, or three fire extinguishers stand by."
+    }
+  },
+  {
     "id": "2026-12-28-zweite-strophe",
     "date": "2026-12-28",
     "image": "dawn",
