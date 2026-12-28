@@ -183,6 +183,7 @@ import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { type LongNightId, NIGHTS } from './longnight';
 import { type DaybreakId, DAWNS } from './daybreak';
 import { DECREES } from './decrees';
+import { RUNGS, type RungId } from './rungs';
 import { CHEERS, type RedlineId, RINGS, SPLITS, SULKS } from './redline';
 import { type CarpetId, WAITS, WALKS } from './carpet';
 import { RALLIES } from './rally';
@@ -764,7 +765,8 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (fresh) {
     const year = Math.round(y.start / 365), n = (year - 1) % (MIDNIGHTS + 1), said = t(n > 0 ? 'fj_open' + n : 'fj_open'); // jedes Jahr ein anderer Brauch, im ersten das Feuerwerk
     yield { shot: n > 0 ? { k: 'midnight', n, own } : night, chap, title: t('fj_title', { n: year + 1 }), text: said, sound: 'cheer', ms: Math.max(5600, long(said)) };
-    yield { shot: globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
+    const way = up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', step = turnAt(way, RUNGS, `y${s.day}`); // rungs.ts, 0 ist der Globus
+    yield { shot: step ? { k: 'rung', id: `${way[3]}${step}` as RungId, own, rank: b.rank } : globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(way + (step || ''), { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const best = photoBeat(o, y.start - 365, 'fj_photo'), told = o.past?.(y.start - 365) ?? [];
     if (best) yield { ...best, chap }; else if (told.length) yield { shot: poster(s, 'yearend'), chap, text: `${t('fj_past')} ${told.map((x) => (/[.!?…][“”]?$/.test(x) ? x : x + '.')).join(' ')}` };
     const won = KEEP_IDS.filter((id) => (s.keeps?.[id] ?? -1) >= y.start - 365).sort((i, j) => s.keeps![j]! - s.keeps![i]!), names = won.slice(0, 3).map(keepName), last = names.pop();

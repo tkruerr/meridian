@@ -51,6 +51,16 @@ describe('Haltung', () => {
 });
 
 describe('Nachschub', () => {
+  it('am Strand kommt Nachschub mit dem Schiff, bis zwei feindliche Flotten davorliegen', () => {
+    const { s, p, e } = war('GB1', 'IRL'), sea = (c: number) => [1, -1, s.W, -s.W].some((k) => s.terrain[c + k] === 0);
+    const a = own(s, p).find((x) => x.kind !== 'fleet')!;
+    const spot = [...s.landCells].find((c) => s.owner[c] === e && sea(c) && c !== s.countries[e].capital)!;
+    a.cell = spot; a.next = -1; a.path = [];
+    expect(supplied(s, a)).toBe(true);
+    const at = [1, -1, s.W, -s.W].map((k) => spot + k).find((c) => s.terrain[c] === 0)!, fleet = { ...a, kind: 'fleet' as const, owner: e, cell: at, strength: 20000, retreating: false };
+    s.armies.push({ ...fleet, id: 90001 }, { ...fleet, id: 90002 });
+    expect(supplied(s, a)).toBe(false);
+  });
   it('daheim versorgt, tief im Feindesland eingekesselt und nach 40 Tagen gefangen', () => {
     const { s, p, e } = war('DEU', 'CZE');
     const a = own(s, p)[0];
