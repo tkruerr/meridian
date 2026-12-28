@@ -962,6 +962,19 @@
     }
   },
   {
+    "id": "2026-12-28-forschung-ohne-ende",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Deine Labore werden nie fertig",
+      "en": "Your labs never run out of ideas"
+    },
+    "text": {
+      "de": "In sehr langen Partien war irgendwann alles erfunden, und die Forscher saßen herum. Jetzt geht es weiter: Mit Feinschliff, neuen Patenten oder besseren Schulen holst du in jeder Runde noch ein kleines Stück heraus, so oft du willst. Jede Runde dauert etwas länger als die letzte.",
+      "en": "In very long games everything was invented at some point, and your scientists had nothing to do. Now it goes on: fine tuning, new patents or better schools give you a small gain every round, as often as you like. Each round takes a little longer than the last."
+    }
+  },
+  {
     "id": "2026-12-28-bautrupps",
     "date": "2026-12-28",
     "image": "city",
@@ -4020,7 +4033,10 @@
     "id": "2026-12-28-zusagen",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "title": {
+      "de": "Mara hält deine Versprechen",
+      "en": "Mara keeps your promises"
+    },
     "text": {
       "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
       "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
