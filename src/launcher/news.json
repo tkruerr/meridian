@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-nachrichten-bilder",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Ziege, Streik und Papierflieger",
+      "en": "Goats, strikes and paper planes"
+    },
+    "text": {
+      "de": "Sechs Nachrichten, die bisher nur eine Zeile waren, haben jetzt ein Bild: dein erstes Geschenk an ein Land, der Generalstreik, ein neu ausgebautes Vorkommen, der fertige Stützpunkt, eine Absage zum Bündnis und die Ruhe nach einem Aufstand.",
+      "en": "Six pieces of news that used to be a single line now have a picture: your first present to a country, the general strike, an expanded deposit, the finished base, a refused alliance and the calm after an uprising."
+    }
+  },
+  {
     "id": "2026-12-28-agenten-szenen",
     "date": "2026-12-28",
     "image": "defeat",
