@@ -1794,6 +1794,19 @@
     }
   },
   {
+    "id": "2026-12-28-routenrat",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Wohin mit der Handelsroute?",
+      "en": "Where should the trade route go?"
+    },
+    "text": {
+      "de": "Das Spiel schlägt dir jetzt die Handelsroute vor, die sich am meisten lohnt, mit Länge, Preis und Ertrag. Hast du die Wirtschaft abgegeben, plant und baut dein Minister sie selbst, verhandelt mit den Ländern am Weg und findet Umwege.",
+      "en": "The game now suggests the trade route that pays off best, with its length, price and income. If you have handed over the economy, your minister plans and builds it, deals with the countries along the way and finds detours."
+    }
+  },
+  {
     "id": "2026-12-28-nachtschicht",
     "date": "2026-12-28",
     "image": "moon",
