@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-zurufe",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Die Minispiele reden mit",
+      "en": "The mini-games talk back"
+    },
+    "text": {
+      "de": "In 20 Minispielen gibt es jetzt viel mehr zu lesen, und die Sätze passen besser zu dem, was gerade passiert: Die Gans rülpst nach der Rose, die Schnecke überholt dich im Labyrinth, und Waldi hechelt auf dem Dach.",
+      "en": "Twenty mini-games now have far more to say, and the lines fit what is happening: the goose burps after eating the rose, a snail overtakes you in the maze, and Waldi pants on the rooftops."
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-leichter",
     "date": "2026-12-28",
     "image": "dawn",
