@@ -556,7 +556,7 @@ const holding = (): boolean => slowOn && askHolds && deck.asking();
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
 const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
-let sagaPickOpen = false, sagaAlbum = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
@@ -2465,7 +2465,8 @@ function act(a: string, v: number) {
     case 'chalOff': chalOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
-    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; break;
+    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; sagaPage = 0; break;
+    case 'sagaPage': sagaPage = sagaPage === v ? 0 : v; break;
     case 'sagaLand': sagaTag = SAGA_TAGS[v] ?? sagaTag; break;
     case 'sagaGo': beginSaga(sagaTag); break;
     case 'challenge': beginChallenge(CHALLENGES[v]?.id); break;
@@ -3524,7 +3525,7 @@ function titleScreen(): string {
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, sagaPage, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));

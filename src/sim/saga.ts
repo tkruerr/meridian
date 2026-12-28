@@ -207,6 +207,8 @@ const COUNT: Record<string, (s: GameState, x: Saga) => number> = {
   witness: (s) => friends(s, WARY), echo: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), swing: (s) => friends(s, FRIEND),
   calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)), handshake: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
 };
+/** Aufgaben, die neue Partner zählen. */
+const WOO: ReadonlySet<string> = new Set(['witness', 'echo', 'pact', 'swing']);
 
 // ---------- Beginn ----------
 
@@ -425,6 +427,7 @@ export function sagaStep(s: GameState): void {
   }
   const q = sagaTask(x.task?.id);
   if (!q) return;
+  if (WOO.has(q.id)) x.task!.base = Math.min(x.task!.base, COUNT[q.id](s, x)); // kühlt ein alter Freund ab, zählt ein neuer trotzdem
   const have = q.have(s, x), won = have >= x.task!.goal, late = s.day >= x.task!.until;
   if (q.id === 'war') {
     const lost = !won && beaten(s, x);
