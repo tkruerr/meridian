@@ -422,7 +422,7 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
 
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
-  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
+  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' || q.id === 'eve' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
 });
 
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
