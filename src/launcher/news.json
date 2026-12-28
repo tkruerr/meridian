@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-thronhund",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Hund auf deinem Thron",
+      "en": "A dog on your throne"
+    },
+    "text": {
+      "de": "Wer einem Lehnsherrn dient, bekommt jetzt vier neue Wünsche auf den Tisch: ein Gedicht mit 84 Strophen, einen Hund mit Krone, eine fremde Uhrzeit und einen Strand für einen allein. Mitmachen, heimlich Streiche spielen oder Nein sagen, das entscheidest wie immer du.",
+      "en": "If you serve a liege, four new wishes now land on your desk: a poem with 84 verses, a dog with a crown, a foreign time of day and a beach for one. Play along, pull a secret prank or say no, that is up to you as always."
+    }
+  },
+  {
     "id": "2026-12-28-treppe",
     "date": "2026-12-28",
     "image": "vote",
@@ -621,6 +634,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-knoepfe-vorn",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was geht, steht vorn",
+      "en": "What works comes first"
+    },
+    "text": {
+      "de": "Tippst du ein Land an, siehst du zuerst, was du gerade tun kannst. Gesperrte Knöpfe rücken nach hinten.",
+      "en": "Tap a country and you first see what you can do right now. Locked buttons move to the back."
     }
   },
   {

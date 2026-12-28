@@ -15,9 +15,9 @@ function start(tag = 'CZE', by = 'DEU') {
 type Game = ReturnType<typeof start>;
 const act = (x: Game, a: LiegeAct) => applyCommand(x.s, x.p, { t: 'liege', act: a });
 function next(x: Game) { for (let i = 0; i < 400 && !liegeOpen(x.s); i++) { x.s.day++; liegeStep(x.s); } expect(liegeOpen(x.s)).toBe(true); return x.s.liege!.card!; }
-it('Forderungen kommen von selbst und wiederholen sich erst nach allen acht', () => {
+it('Forderungen kommen von selbst und wiederholen sich erst nach allen zwölf', () => {
   const x = start(), seen: string[] = [];
-  for (let i = 0; i < 8; i++) { seen.push(next(x)); x.s.liege!.trust = 50; x.s.liege!.nerve = 10; act(x, 'bow'); }
+  for (let i = 0; i < LIEGE_IDS.length; i++) { seen.push(next(x)); x.s.liege!.trust = 50; x.s.liege!.nerve = 10; act(x, 'bow'); }
   expect(new Set(seen).size).toBe(LIEGE_IDS.length);
 });
 it('Wer brav mitmacht, wird ohne Krieg frei', () => {

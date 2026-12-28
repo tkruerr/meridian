@@ -370,7 +370,7 @@ export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coa
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
-export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal';
+export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal' | 'poem' | 'dog' | 'clock' | 'beach';
 export type LiegeAct = 'bow' | 'trick' | 'refuse' | 'friend' | 'own' | 'rise' | 'talk' | 'wait';
 /** Antworten, wenn die Kriegsanleihe fällig ist (warbond.ts) */
 export type WarbondAct = 'full' | 'half' | 'late' | 'none';
