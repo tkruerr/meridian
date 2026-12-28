@@ -8,7 +8,7 @@ import { bump } from './counters';
 import { mods } from './mods';
 import { addStab } from './realm';
 import { atWar } from './state';
-import type { Army, Captive, CaptiveAct, GameState, SneakAct, SneakId } from './types';
+import type { Army, Captive, CaptiveAct, FibId, GameState, SneakAct, SneakId } from './types';
 import { generalLevel, isFleet } from './units';
 
 export const CAPTIVE_ASK = 40, CAPTIVE_GAP = 60, HERO_STAB = 6, HERO_FAIL = -4, QUIZ_CP = 25, QUIZ_XP = 0.06, QUIZ_REL = -12, FREE_REL = 20, FREE_THREAT = -4, FREE_WEARY = 0.1, HOME_REL = 6;
@@ -70,7 +70,13 @@ export function sneakMove(s: GameState, act: SneakAct): boolean {
   x.last = SNEAKS[id][act]; x.sum += x.last; x.at++;
   return x.at < SNEAK_STEPS || meetCaptive(s, 'raid');
 }
-export function meetCaptive(s: GameState, act: CaptiveAct): boolean {
+// ---------- Verhör: Der General behauptet etwas, und eines von vier Dingen aus seinen Taschen beweist das Gegenteil ----------
+export const FIBS: readonly FibId[] = ['map', 'ship', 'key', 'whistle', 'cake', 'glass', 'cards', 'clock'], FIB_CP = 45, FIB_XP = 0.1;
+export function fibOf(s: GameState): { id: FibId; ids: FibId[] } {
+  const x = s.captives!.foe!, h = (s.day * 5 + x.gen.xp * 3 + x.land * 11 + x.gen.name.length) >>> 0, at = h % FIBS.length, ids = [0, 1 + (h % 2), 3 + (h % 3), 6 + (h % 2)].map((d) => FIBS[(at + d) % FIBS.length]), turn = (h >>> 3) % 4;
+  return { id: FIBS[at], ids: [...ids.slice(turn), ...ids.slice(0, turn)] };
+}
+export function meetCaptive(s: GameState, act: CaptiveAct, item?: FibId): boolean {
   const p = s.player, h = s.captives, open = captiveOpen(s);
   if (!h || p < 0 || !s.countries[p].alive || s.exile) return false;
   if (act === 'ask') { // eine vertagte Frage wieder aufnehmen
@@ -97,8 +103,9 @@ export function meetCaptive(s: GameState, act: CaptiveAct): boolean {
   } else if (act === 'hero') addStab(s, p, HERO_STAB);
   else if (act === 'sell') { const v = sellGold(s); k.treasury += v; s.countries[c].treasury -= v; }
   else if (act === 'quiz') {
-    k.cp = Math.min(CP_MAX, (k.cp ?? CP_START) + QUIZ_CP);
-    for (const a of s.armies) if (a.owner === p) a.xp = Math.min(1, (a.xp ?? 0) + QUIZ_XP);
+    const sharp = item !== undefined && fibOf(s).id === item; // beim Flunkern ertappt: Der General erzählt mehr
+    k.cp = Math.min(CP_MAX, (k.cp ?? CP_START) + (sharp ? FIB_CP : QUIZ_CP));
+    for (const a of s.armies) if (a.owner === p) a.xp = Math.min(1, (a.xp ?? 0) + (sharp ? FIB_XP : QUIZ_XP));
     addRelation(s, p, c, QUIZ_REL);
   } else {
     addRelation(s, p, c, FREE_REL);

@@ -521,6 +521,8 @@ export type ConvoyAct = 'direct' | 'detour' | 'escort' | 'decoy' | 'home' | 'lan
 export type BubbleAct = 'buy' | 'guard' | 'sell' | 'half' | 'wait';
 export type SneakId = 'dog' | 'snore' | 'lamp' | 'cards' | 'truck' | 'creak';
 export type SneakAct = 'soft' | 'lure' | 'dash';
+/** Was der gefangene General in den Taschen hat; jedes Ding widerlegt eine Behauptung (captive.ts) */
+export type FibId = 'map' | 'ship' | 'key' | 'whistle' | 'cake' | 'glass' | 'cards' | 'clock';
 export type CaptiveAct = 'pay' | 'raid' | 'sneak' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
 /** Gefangener General: `land` hält ihn (eigener) oder ist seine Heimat (fremder); ask: Frist der offenen Karte. */
 export interface Captive { gen: General; land: number; ask?: number; sneak?: { ids: SneakId[]; at: number; sum: number; last?: number } } // sneak: der Trupp ist unterwegs
@@ -1277,7 +1279,7 @@ export interface GameState {
   doorNth?: number; // wie viele Gäste schon an der Tür standen: jedes Mal eine andere Lage
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
-  speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
+  speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct; /** wie laut der Beifall bei der Pause war, -1 ohne Pause weitergeredet */ pause?: number }; // Rede an die Nation (speech.ts)
   heckles?: number; // so viele Zwischenfälle gab es schon bei Reden
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
