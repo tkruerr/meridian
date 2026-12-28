@@ -113,6 +113,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'statue', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { gold: 15, threat: 1 }, next: 'back' }] },
   { id: 'lift', ch: 4, who: 'unknown', during: ['stake', 'calmly'], art: 'agent', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
   { id: 'twin', ch: 5, who: 'unknown', during: ['hunt', 'bait', 'court'], art: 'speaker', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { gold: -8, stab: 5 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
+  { id: 'atlas', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'headline', opt: [{ tone: 'voice', fx: { rel: 10 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 2, morale: 1 }, next: 'back' }] },
+  { id: 'bucket', ch: 3, who: 'unknown', during: ['glue'], art: 'factory', opt: [{ tone: 'shade', fx: { research: 0.3 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 1 }, next: 'back' }] },
+  { id: 'pizza', ch: 4, who: 'otto', during: ['ring'], art: 'bread', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { threat: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
   { id: 'draft', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }, { tone: 'shade', next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
@@ -397,6 +400,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
   else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
+  else if (q.id === 'pizza') { if (opt === 0) clue(s, x); } // der Lieferschein aus dem Schloss
   else if (q.id === 'statue') { if (opt === 1) clue(s, x); } // das Mikrofon im Denkmal
   else if (q.id === 'twin' && x.task) { if (opt === 0) { if (x.task.id === 'court') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } }
   else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }

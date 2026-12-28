@@ -147,7 +147,7 @@ describe('Kampagne', () => {
     }
   });
   it('In Kapitel 2 bis 4 wechselt das Zwischenspiel von Partie zu Partie, es bleibt aber bei einem je Aufgabe', () => {
-    for (const [at, opt, ids] of [['coup', 0, ['chess', 'goat']], ['voss', 0, ['bill', 'perfume', 'statue']], ['ball', 1, ['fitting', 'lift', 'tango']]] as const) {
+    for (const [at, opt, ids] of [['coup', 0, ['atlas', 'chess', 'goat']], ['voss', 0, ['bill', 'perfume', 'statue']], ['ball', 1, ['fitting', 'lift', 'tango']]] as const) {
       const seen = new Set<string>();
       for (const mole of ['mara', 'emil', 'otto'] as const) {
         const { s, p, x } = start('POL', mole); s.countries[p].treasury = 100; x.at = at; x.due = s.day; pick(s, opt); const q = x.task!; q.goal = 1e9;
@@ -249,10 +249,18 @@ describe('Kampagne', () => {
   });
   it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
     for (const opt of [1, 2]) {
-      const { s, p, x } = start('POL', 'mara'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
+      const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
       for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
       expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
+    }
+  });
+  it('Die Pizza vor dem Schloss kann jemanden entlasten', () => {
+    for (const opt of [0, 1, 2]) {
+      const { s, p, x } = start('POL', 'mara'); skip(x, 'hedge'); skip(x, 'sugar'); s.countries[p].treasury = 100; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, 2);
+      expect(x.task?.id).toBe('ring'); const clear = x.clear.length;
+      for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(x.at).toBe('pizza'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect([x.at, x.clear.length - clear]).toEqual(['ring', opt ? 0 : 1]);
     }
   });
   it('Auf jedem friedlichen Weg gabelt sich das letzte Kapitel, und beide Abzweigungen führen zur letzten Wahl', () => {
