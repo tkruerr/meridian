@@ -965,7 +965,10 @@
     "id": "2026-12-28-freiwillige-aus-der-ferne",
     "date": "2026-12-28",
     "image": "drop",
-    "title": { "de": "Freiwillige aus der Ferne", "en": "Volunteers from afar" },
+    "title": {
+      "de": "Freiwillige aus der Ferne",
+      "en": "Volunteers from afar"
+    },
     "text": {
       "de": "Ein Verbündeter am anderen Ende der Welt erklärte bisher zwar den Krieg, half dir aber kaum. Findet er keine Front, schickt er dir jetzt jeden Monat Männer und bei voller Kasse auch Gold. Männer aus dem Ausland bleiben dir erhalten, auch wenn deine Reserve schon voll ist.",
       "en": "An ally at the other end of the world used to declare war but hardly helped you. If they find no front, they now send you men every month, and gold too when their coffers are full. Men from abroad stay with you even if your reserve is already full."
@@ -1190,6 +1193,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-gefecht",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Wer gewinnt die Schlacht?",
+      "en": "Who is winning the battle?"
+    },
+    "text": {
+      "de": "Wähle eine kämpfende Armee: Du siehst, wer wohl zuerst weicht, wie viele Soldaten jede Seite am Tag verliert und woran das liegt.",
+      "en": "Select an army in battle to see who will probably give way first, how many soldiers each side loses per day, and why."
     }
   },
   {
