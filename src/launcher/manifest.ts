@@ -29,6 +29,16 @@ export function parseNews(raw: unknown): NewsItem[] {
     .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 }
 
+/** Mischt die Themen eines Tages: Nach „Kampagne: …“ kommt erst etwas anderes, sonst füllt ein Thema seitenweise die Karten. */
+export function mixNews(list: NewsItem[], gap = 3): NewsItem[] {
+  const topic = (n: NewsItem) => (n.title.de.includes(':') ? n.title.de.split(':')[0] : n.id), rest = [...list], out: NewsItem[] = [];
+  while (rest.length) {
+    const near = new Set(out.slice(1 - gap).map(topic)), i = rest.findIndex((n) => n.date !== rest[0].date || !near.has(topic(n)));
+    out.push(...rest.splice(i < 0 || rest[i].date !== rest[0].date ? 0 : i, 1));
+  }
+  return out;
+}
+
 function parseChanges(raw: unknown): Change[] {
   if (!Array.isArray(raw)) return [];
   return raw.filter((c) => c && typeof c.title === 'string' && isDate(c.date)).map((c) => ({ title: c.title, date: c.date, pr: typeof c.pr === 'number' ? c.pr : undefined }));
