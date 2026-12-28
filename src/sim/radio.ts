@@ -4,7 +4,7 @@
 import { asking, jitter } from './pace';
 import type { GameState } from './types';
 
-export const RADIO_HOUSES = 6, RADIO_ROUNDS = 3, RADIO_SENDS = 4, RADIO_FIRST = 45, RADIO_GAP = 55, RADIO_SPREAD = 20, RADIO_DAYS = 12, RADIO_QUIET = 9, RADIO_AID = [0, 2, 4, 6] as const;
+export const RADIO_HOUSES = 6, RADIO_ROUNDS = 3, RADIO_SENDS = 4, RADIO_FIRST = 45, RADIO_GAP = 48, RADIO_SPREAD = 16, RADIO_DAYS = 12, RADIO_QUIET = 9, RADIO_GUEST = 16, RADIO_AID = [0, 2, 4, 6] as const;
 /** stops: Halte des Störwagens, die ersten `shown` sieht man vorher; ears: Zuhörer je Haus (0 bis 5) für jede Sendung */
 export interface RadioRound { steps: number[]; shown: number; stops: number[]; ears: number[][] }
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x4d9, 0x9e3779b1) ^ Math.imul(b + 0x28b, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
@@ -30,7 +30,7 @@ export function radioSum(seed: number, picks: readonly number[]): { heard: numbe
 }
 export const radioOpen = (s: GameState): boolean => !!s.radio && s.player >= 0;
 export function openRadio(s: GameState, seed = (s.day * 173 + (s.relSeed ?? 0)) % 1e6): void {
-  asking(s); s.radio = { until: s.day + RADIO_DAYS, seed }; s.radioNext = s.day + RADIO_GAP + jitter(s, 523, RADIO_SPREAD); s.events.push({ type: 'radio', how: 'start' });
+  asking(s); s.radio = { until: s.day + RADIO_DAYS, seed, nth: (s.radioCount ??= 0) }; s.radioCount++; s.radioNext = s.day + RADIO_GAP + jitter(s, 523, RADIO_SPREAD); s.events.push({ type: 'radio', how: 'start' });
 }
 /** picks: das Haus jeder Sendung, null abgesagt */
 export function radioGo(s: GameState, picks: readonly number[] | null): boolean {
@@ -42,5 +42,6 @@ export function radioStep(s: GameState): void {
   if (!s.exile) { delete s.radio; delete s.radioNext; return; }
   if (s.radio) { if (s.day > s.radio.until) delete s.radio; return; }
   if (s.day < (s.radioNext ??= s.exile.from + RADIO_FIRST) || s.flee || s.dilemma || s.summit || s.showdown || s.speech || (s.asked !== undefined && s.day - s.asked < RADIO_QUIET)) return;
+  if (s.guest || (s.guests?.last !== undefined && s.day - s.guests.last < RADIO_GUEST)) return; // nicht gleich nach einem Besuch, sonst bleibt es danach umso länger still
   openRadio(s);
 }
