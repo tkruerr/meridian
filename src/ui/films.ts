@@ -31,7 +31,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { POSTER_ART } from './posterart';
-import { sagaChoices, sagaFates, sagaLines, sagaTitle, sagaMate, sagaTold, sagaWho, taskText } from './saga';
+import { sagaAfter, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaMate, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { photoOf, snapOf } from './snaps';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
@@ -827,7 +827,7 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (done < 0) return;
   if (x.end) { yield* sagaEnding(o); return; }
   const next = sagaProgress(s), side = !!sagaScene(q.id)?.during; // ein Zwischenspiel stellt keine neue Aufgabe
-  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next && !side ? taskText(c, next.id, next.goal) : t(`sg_re_${q.id}_${done}`), hint: next && side ? { face: '', text: `${t('fe_goes')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next && !side ? 'war' : undefined };
+  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next && !side ? taskText(c, next.id, next.goal) : sagaAfter(s.saga!, q.id, done), hint: next && side ? { face: '', text: `${t('fe_goes')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next && !side ? 'war' : undefined };
 })(), true);
 
 // ---------- Jede andere Karte mit Bild ----------

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -49,7 +49,7 @@ describe('Kampagne', () => {
     pick(s, 0); expect(x.fate).toBe('peace');
     off(s, 1, 0); expect(x.bond).toBe('emil');
     pick(s, 1); settle(s, true); expect(x.at).toBe('baker'); pick(s, 0); pick(s, 2); expect(x.clear).toEqual(['mara', 'otto']); book(s);
-    pick(s, 1); expect(x.ch).toBe(4); settle(s, true); pick(s, 0); expect(x.seven).toBe('safe'); pick(s, 0);
+    pick(s, 1); expect(x.ch).toBe(4); settle(s, true); expect(x.at).toBe('waltz'); pick(s, 0); pick(s, 0); expect(x.seven).toBe('safe'); pick(s, 0);
     pick(s, SUSPECTS.indexOf('emil')); expect(x.tail).toBe('emil'); expect(s.events.some((e) => e.type === 'saga' && e.how === 'hint' && e.id === 'emil')).toBe(true);
     pick(s, SUSPECTS.indexOf('emil')); expect(x.found).toBe(true);
     pick(s, 1); expect(x.task?.id).toBe('court'); settle(s, true); expect(x.at).toBe('trial'); pick(s, 0); expect(x.mercy).toBe(true); wait(s); expect(sagaBlock(s, 3)).toBe('');
@@ -79,7 +79,7 @@ describe('Kampagne', () => {
     const { s, p, x } = start('POL', 'otto');
     pick(s, 0); settle(s, true); pick(s, 0); pick(s, 0); pick(s, 0); settle(s, true);
     pick(s, 2); expect(x.fate).toBe('sold'); expect(x.clear).toEqual(['mara', 'emil']); off(s, 0, 0);
-    pick(s, 1); settle(s, true); pick(s, 0); pick(s, 0); book(s); pick(s, 0); expect(sagaProgress(s)!.goal).toBeGreaterThanOrEqual(40); settle(s, true); pick(s, 1); pick(s, 0);
+    pick(s, 1); settle(s, true); pick(s, 0); pick(s, 0); book(s); pick(s, 0); expect(sagaProgress(s)!.goal).toBeGreaterThanOrEqual(40); settle(s, true); pick(s, 2); pick(s, 1); pick(s, 0);
     pick(s, 0); pick(s, 1); expect(x.at).toBe('wrong'); pick(s, 0); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true);
     expect(x.found).toBe(true); wait(s); expect(x.at).toBe('judge'); pick(s, 1); settle(s, true); pick(s, 1);
     pick(s, 0); pick(s, 0); settle(s, false); wait(s);
@@ -161,6 +161,17 @@ describe('Kampagne', () => {
     expect([0, 1].map(echo)).toEqual([2, 1]);
     const men = (a: number) => { const { s, x } = go(2, 'floor', a); x.at = 'plan'; x.due = s.day; x.ch = 6; pick(s, 0); return s.armies.reduce((n, q) => n + (q.owner === x.foe ? q.strength : 0), 0); };
     expect(men(1)).toBeCloseTo(men(0) * 0.9, 0);
+  });
+  it('Auf dem Maskenball hat jeder Weg eine eigene Szene: Am Spieltisch verrät Nummer Vier sich, und Tanz und Kellner zahlen sich am Ende aus', () => {
+    const go = (opt: number, scene: string, answer: number, mole: Suspect = 'mara') => {
+      const g = start('POL', mole), { s, p, x } = g; s.countries[p].treasury = 1e4; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, opt); settle(s, true); wait(s); expect(x.at).toBe(scene);
+      const was = s.countries[p].treasury; expect(applyCommand(s, p, { t: 'saga', opt: answer })).toBe(true); expect(x.at).toBe('seven');
+      return { ...g, gain: s.countries[p].treasury - was };
+    };
+    const seen = new Set<boolean>(); for (const mole of ['mara', 'emil'] as const) { const g = go(0, 'poker', 0, mole), bluff = sagaBluff(g.x); seen.add(bluff); expect(g.gain > 0).toBe(bluff); expect(g.gain).not.toBe(0); } expect(seen.size).toBe(2);
+    expect(go(0, 'poker', 1).x.clear).toEqual(['emil']); expect(go(1, 'waltz', 1).x.clear).toEqual(['emil']);
+    const late = (g: ReturnType<typeof go>, way: number) => { g.x.at = 'clock'; g.x.due = g.s.day; g.x.ch = 6; pick(g.s, way); return g.x.task!.goal; };
+    expect([0, 2].map((a) => late(go(1, 'waltz', a), 1))).toEqual([1, 2]); expect([1, 2].map((a) => late(go(2, 'siege', a), 2))).toEqual([1, 2]);
   });
   it('Aus der Asche wird mit einer Forschung doch noch ein Notizbuch, und wer die Wanze foppt, jagt leichter', () => {
     for (const won of [true, false]) { const { s, x } = start('POL', 'mara'); x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); expect(x.task?.id).toBe('glue'); settle(s, won); expect(x.at).toBe(won ? 'cipher' : 'ball'); }
@@ -259,7 +270,7 @@ describe('Kampagne', () => {
       const { s, x } = start('TUR', 'mara');
       pick(s, 0); settle(s, true); pick(s, 0); pick(s, 1); pick(s, 2); settle(s, true); pick(s, 1);
       expect(atWar(s, s.player, x.foe)).toBe(true); settle(s, true); pick(s, 1); off(s, 2);
-      pick(s, 0); settle(s, true); expect(x.at).toBe('vote'); pick(s, 2); pick(s, 1); book(s); pick(s, 0); settle(s, true); pick(s, 2); pick(s, 0); pick(s, 1);
+      pick(s, 0); settle(s, true); expect(x.at).toBe('vote'); pick(s, 2); pick(s, 1); book(s); pick(s, 0); settle(s, true); pick(s, 2); pick(s, 2); pick(s, 0); pick(s, 1);
       pick(s, 0); pick(s, 0); expect(x.at).toBe('lie'); pick(s, 0); settle(s, true); pick(s, 0);
       pick(s, 2); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true); pick(s, 0); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true); pick(s, opt);
       expect(x.end).toBe(end);
@@ -277,7 +288,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

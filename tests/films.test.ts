@@ -34,7 +34,7 @@ import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
-import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
+import { AFTER, AFTER_MAX, sagaBroke, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
@@ -491,4 +491,11 @@ it('Sätze der Reihe nach: erst alle anderen, dann wieder derselbe, und derselbe
     expect(new Set(got.slice(0, 3)).size).toBe(3); expect(got[3]).toBe(got[0]);
   }
   expect(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((x) => inTurn1('zaehl', 9, x)).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'zaehl' + n));
+});
+it('Fehlt für einen Geheimdienstauftrag das Geld, nennt die Kampagne den Preis und den Grund', () => {
+  const read = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8')), s = createGame(buildScenario(read('modern'), read('modern-extras')), 3); startSaga(s, 'POL');
+  const p = s.player, x = s.saga!; x.at = 'start'; x.open = true; applyCommand(s, p, { t: 'saga', opt: 0 }); expect(x.task?.id).toBe('trace');
+  s.countries[p].treasury = 1e5; expect(sagaBroke(s)).toBe('');
+  s.countries[p].treasury = 0; s.stats[p].upkeep = 0; const poor = sagaBroke(s); s.stats[p].upkeep = s.stats[p].income;
+  expect(poor).not.toBe(''); expect(sagaBroke(s)).not.toBe(poor); expect(sagaBroke(s)).not.toContain('{{');
 });
