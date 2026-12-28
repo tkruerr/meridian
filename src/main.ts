@@ -215,7 +215,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, drillShot, pickShelf, openBook, findDrill, bookHtml, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, arcadeHtml, drillShot, pickShelf, openBook, findDrill, bookHtml, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -557,6 +557,17 @@ const inMenus = (): boolean => started && (soundOpen || savesOpen);
 const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let arcadeOpen = false; // Abenteuer im Startbildschirm, ohne Partie
+/** Land, das in den Abenteuern vom Startbildschirm aus dabei ist: das der letzten Partie, sonst eines zur Sprache */
+function arcadeLand(): number {
+  const last = saves.filter((e) => e.player).sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0]?.player, at = (tag?: string | null) => s.countries.findIndex((c) => c.tag === tag && c.alive);
+  return [last, lang() === 'de' ? 'DEU' : 'GB1'].map(at).find((i) => i >= 0) ?? Math.max(0, s.countries.findIndex((c) => c.alive));
+}
+/** Welt für diese Abenteuer: dieselbe wie im Hintergrund, nur mit einem Land für den Spieler. Gespielt wird ohnehin in einer Kopie. */
+const arcadeWorld = (): GameState => ({ ...s, player: arcadeLand() });
+const arcadeCtx = (): WinCtx => ({ ...winCtx(), s: arcadeWorld() });
+/** Wo ein Abenteuer spielt: in der laufenden Partie oder vom Startbildschirm aus */
+const stagehand = (): Studio => (started ? studio : { ...studio, s: arcadeWorld });
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
@@ -1817,7 +1828,7 @@ function bindInput() {
       if (poster) { closePoster(); render(); return; }
       if (aim) { setAim(''); render(); return; }
       if (helpOpen) { closeHelp(); render(); return; }
-      if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
+      if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || arcadeOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = arcadeOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
       if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       // Ist nichts mehr offen, öffnet Esc das Menü mit Einstellungen und dem Weg zum Startbildschirm
       const idle = !selected.size && !soundOpen && !savesOpen && !rankOpen && !resultOpen && !gameOver && !introOpen && view.selectedCountry < 0;
@@ -1851,7 +1862,7 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-drill]')) { findDrill(el.value); const box = ui.querySelector('.drillbook')!; box.innerHTML = bookHtml(winCtx()); touched(ui, box); return; } if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-drill]')) { findDrill(el.value); const box = ui.querySelector('.drillbook')!; box.innerHTML = bookHtml(started ? winCtx() : arcadeCtx()); touched(ui, box); return; } if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
@@ -2463,6 +2474,8 @@ function act(a: string, v: number) {
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
     case 'chal': chalOpen = true; savesOpen = newsOpen = false; if (v === 1) requestAnimationFrame(() => ui.querySelector('.chlist')?.children[1]?.scrollIntoView({ block: 'start' })); break; // „Herausforderungen“ beginnt unter der Partie des Tages
     case 'chalOff': chalOpen = false; break;
+    case 'arcade': arcadeOpen = true; savesOpen = newsOpen = chalOpen = false; break;
+    case 'arcadeOff': arcadeOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
     case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; sagaPage = 0; break;
@@ -2565,16 +2578,16 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
-    case 'rival': playFilm(matchFilm(studio, v, undefined, render)); return;
-    case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
+    case 'rival': playFilm(matchFilm(stagehand(), v, undefined, render)); return;
+    case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(stagehand(), day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
     case 'shelf': { pickShelf(v); const f = ui.querySelector<HTMLInputElement>('[data-drill]'); if (f) f.value = ''; break; }
     case 'bookAll': openBook(); break;
-    case 'bookGo': ui.querySelector('.win .find')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+    case 'bookGo': ui.querySelector('[data-drill]')?.closest('label')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
     case 'achAll': openAch(v); break;
     case 'snaps': pickSnaps(v); break;
     case 'snapFlip': flipSnap(v); break;
     case 'snap': { const f = snapFilm(v); if (f) playFilm(f); return; }
-    case 'drill': playFilm(practiceFilm(studio, DRILL_IDS[v] ?? 'kick', undefined, render)); return;
+    case 'drill': playFilm(practiceFilm(stagehand(), DRILL_IDS[v] ?? 'kick', undefined, render)); return;
     case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
     case 'tipOk': tipOpen = null; break;
     case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
@@ -3119,7 +3132,7 @@ function render() {
   syncTitle();
   if (!started || gameOver) setBare(false, ui);
   view.hideArmies = !started;
-  if (!started && titleOpen) parts.push(titleScreen());
+  if (!started && titleOpen) { parts.push(titleScreen()); if (arcadeOpen) parts.push(arcadeHtml(arcadeCtx())); } // eigenes Stück: So bleibt nach einem Abenteuer die Stelle in der Liste erhalten
   else parts.push(`<div class="top">${topBar()}</div>`);
   if (!started) { if (!titleOpen) parts.push(startPanel()); }
   else {
@@ -3515,7 +3528,7 @@ function beginChallenge(id: string | undefined): void {
   const n = createGame(scn, isDay(id) ? daySeed(id) : (Date.now() % 1e9) | 0, { mode: challengeDef(id)?.mode ?? 'modern' });
   if (!startChallenge(n, id)) return;
   s = n; day.drop(); n.settings.aiSkill = skill;
-  chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
+  chalOpen = arcadeOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
   started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player); playOpening();
 }
@@ -3528,9 +3541,10 @@ function waitScreen(body: string): string { return `<div class="title wait">${wo
 function titleScreen(): string {
   const last = saves.filter((e) => e.kind !== 'backup').sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
+  const half = (a: string, label: string, attr = '') => `<li class="half"><button data-a="${a}" ${attr}><b>${esc(label)}</b></button></li>`; // Nebensachen stehen zu zweit, damit das Menü auf einen Laptop passt
   return `<div class="title">${wordmark()}
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
-    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('arcade', t('arc_t'), t('arc_s', { n: DRILL_IDS.length }))}${item('watch', t('watch'), t('watchSub'))}${half('help', t('he_title'), 'data-v="-1"')}${half('saves', t('loadGame'))}${half('sound', t('sound'))}${half('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
     ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, sagaPage, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }

@@ -962,6 +962,19 @@
     }
   },
   {
+    "id": "2026-12-28-abenteuer-im-menue",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Abenteuer direkt vom Startbildschirm",
+      "en": "Adventures straight from the main menu"
+    },
+    "text": {
+      "de": "Lust auf eine schnelle Runde? Im Hauptmenü gibt es jetzt „Abenteuer“: alle 97 Minispiele, die Tagesrunde und die Palastliga, ganz ohne eine Partie zu beginnen.",
+      "en": "In the mood for a quick round? The main menu now has “Adventures”: all 97 minigames, the daily round and the Palace League, without starting a game."
+    }
+  },
+  {
     "id": "2026-12-28-abenteuer-suchen",
     "date": "2026-12-28",
     "image": "parade",
