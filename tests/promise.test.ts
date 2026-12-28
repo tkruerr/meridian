@@ -16,7 +16,8 @@ const ask = (id: string, gold: number, home = true) => {
   s.factions!.demand = { f: def.f, id, goal: def.goal(s, p), until: s.day + 45 };
   return s;
 };
-const run = (s: GameState, days: number) => { const how: string[] = []; for (let d = 0; d < days; d++) { tick(s); for (const e of s.events) if (e.type === 'demand' && e.how !== 'new') how.push(e.how); } return how; };
+/** Spielt bis zur ersten Antwort, höchstens `days` Tage: Alles danach kostet nur Zeit. */
+const run = (s: GameState, days: number) => { const how: string[] = []; for (let d = 0; d < days && !how.length; d++) { tick(s); for (const e of s.events) if (e.type === 'demand' && e.how !== 'new') how.push(e.how); } return how; };
 
 it('Einen General oder eine Kaserne sagt sie zu und liefert, solange Gold da ist', () => {
   for (const id of ['general', 'barracks']) expect(run(ask(id, 300), 250)[0]).toBe('kept');
