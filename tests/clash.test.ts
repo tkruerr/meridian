@@ -61,7 +61,7 @@ describe('Große Schlacht', () => {
   });
   it('Jeder Tag auf dem Feld ist anders und verschiebt Flanke und Moral', () => {
     const seen = new Set<string>();
-    for (let d = 0; d < 400; d += 9) {
+    for (let d = 0; d < 400; d += 3) {
       const { s } = game(); s.day += d; clashStep(s); const f = s.clash!.field!; seen.add(f);
       if (f === 'snow') expect(snowTime(s, s.clash!.cell)).toBe(true);
     }

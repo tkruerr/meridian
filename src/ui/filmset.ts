@@ -153,6 +153,7 @@ import { drawBalloon, type BalloonShot } from './balloon';
 import { drawCrane, type CraneShot } from './crane';
 import { drawLander, type LandShot } from './lander';
 import { drawEncore } from './caperb';
+import { type AfieldShot, drawAfield } from './afield';
 import { castBust } from './cast';
 import { drawUpshot, type UpshotShot } from './upshot';
 import { drawHomeward, type HomewardShot } from './homeward';
@@ -316,6 +317,7 @@ export type Shot =
   | ({ k: 'midnight' } & MidnightShot)
   | ({ k: 'parting' } & PartingShot)
   | ({ k: 'caper' } & CaperShot)
+  | ({ k: 'afield' } & AfieldShot)
   | ({ k: 'square' } & SquareShot)
   | ({ k: 'exact' } & ExactShot)
   | ({ k: 'palace' } & PalaceShot)
@@ -534,6 +536,7 @@ export class FilmSet {
       case 'firstday': drawFirstDay(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'daybreak': drawDaybreak(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'carpet': drawCarpet(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'afield': drawAfield(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
       case 'redline': drawRedline(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
       case 'rung': drawRung(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'bows': drawBows(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;

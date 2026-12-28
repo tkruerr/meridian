@@ -138,6 +138,7 @@ import { MOVIE_CASH, MOVIE_CUTS, MOVIE_SCENES, MOVIE_STAB, movieBook, movieCrowd
 import type { MovieShot } from './movie';
 import { DIVE_AIR, DIVE_DEEP, DIVE_FINDS, DIVE_STAB, diveAir, diveGoal, diveHome, diveMap, diveOpen, divePts } from '../sim/dive';
 import type { DiveShot } from './dive';
+import { AFIELDS } from './afield';
 import { freshMoment } from './moments';
 import { CAPSULE_GROW, CAPSULE_PAY, CAPSULE_RICH, CAPSULE_SORRY, CAPSULE_STAB, CAPSULE_YEARS, capsuleKept, capsuleNow, capsuleOpen } from '../sim/capsule';
 import type { CapsuleShot } from './capsule';
@@ -615,7 +616,8 @@ export const battleFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   if (act !== 'go' && !outcome) { yield { shot: field(), chap, text: t('fb_gone') }; return; }
   const how = (act === 'go' ? 'go' : outcome) as 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go';
   yield { shot: field(how), chap, who: you(o), text: t(inTurn('fb_say_' + act, 3, s.day)), ms: 3000, sound: how === 'pull' ? undefined : 'battle' };
-  yield { shot: field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: t(inTurn('fb_end_' + how, 3, s.day)), sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
+  const n = turnAt('fb_x_' + how, AFIELDS, `${s.day}|${cell}`), end = n ? t(`fb_x_${how}${n}`) : t(inTurn('fb_end_' + how, 3, s.day)); // Totale oder eine Szene mittendrin (afield.ts)
+  yield { shot: n ? { k: 'afield', how, n, own, other: en } : field(how), chap, title: how === 'go' ? undefined : t(`fb_t_${how}`), text: end, sound: how === 'flankWin' ? 'cheer' : how === 'flankLose' ? 'loss' : 'war' };
 })(), true);
 
 /** Bilderwand: je Antwort ein Bild an der Wand, angeklickt wird Bild oder Knopf. Knöpfe ohne Bild (`null`) bleiben Knöpfe. */

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tagesordnung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Punkt vier, ein kleiner Krieg",
+      "en": "Campaign: item four, a small war"
+    },
+    "text": {
+      "de": "In Kapitel 3 erlebst du jetzt auf jedem Weg etwas anderes. Am Tisch des Zirkels stimmst du über einen Krieg gegen einen deiner Nachbarn ab, in einer Backstube triffst du deine Zeugen, und in der beschlagnahmten Fabrik entscheidest du, was dort genäht wird. Manche Antwort hilft dir erst im letzten Kapitel.",
+      "en": "In chapter 3, every path now has a scene of its own. At the Circle’s table you vote on a war against one of your neighbours, in a bakery you meet your witnesses, and in the seized factory you decide what gets sewn there. Some answers only help you in the last chapter."
+    }
+  },
+  {
     "id": "2026-12-28-ziege",
     "date": "2026-12-28",
     "image": "land",
@@ -182,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-tandem",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Tandem für zwei Länder",
+      "en": "A tandem for two countries"
+    },
+    "text": {
+      "de": "Zwölf neue Szenen, wenn ein Bündnis oder ein Krieg beginnt. Freunde feiern mit zwei Kapellen, zwei Bällen und einem Spaten mit zwei Griffen. Beim Kriegsausbruch siehst du öfter, wie es den Leuten zu Hause geht.",
+      "en": "Twelve new scenes for when an alliance or a war begins. Friends celebrate with two bands, two footballs and a spade with two handles. When war breaks out, you see more often how people at home are doing."
+    }
+  },
+  {
     "id": "2026-12-28-letztes-kapitel",
     "date": "2026-12-28",
     "image": "dawn",
@@ -192,6 +218,19 @@
     "text": {
       "de": "Auf den friedlichen Wegen zum Ende der Kampagne wartet jetzt je eine neue Szene mit zwei Abzweigungen. Überzeugst du die Zweifler, oder bittest du ausgerechnet deinen Gegner herein? Zeigst du dem Zirkel, was du kannst, oder was du hast? Und wer druckt die Akten, wenn die Druckerei brennt? Dazu kommt ein zehntes Ende. Fremde Länder brechen die Geschichte nun bis zum Schluss nicht mehr mit einem Krieg ab, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
       "en": "Each peaceful route to the end of the campaign now has a new scene with two ways forward. Do you convince the doubters, or invite your opponent of all people inside? Do you show the Circle what you can do, or what you have? And who will print the files when the printing house is on fire? There is also a tenth ending. Other countries no longer interrupt the story with a war right up to the end, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
+    "id": "2026-12-28-hase",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Ein Hase auf dem Schlachtfeld",
+      "en": "A hare on the battlefield"
+    },
+    "text": {
+      "de": "In großen Schlachten passiert mehr: Sechs neue Überraschungen wie Bienen im Wäldchen oder ein verirrter Hochzeitsballon ändern, welcher Befehl sich lohnt. Danach siehst du zehn neue Szenen, vom Stadtbus voller Soldaten bis zum Panzer im Karpfenteich.",
+      "en": "More happens in great battles: six new surprises, such as bees in the wood or a honeymoon balloon gone astray, change which order pays off. Afterwards you see ten new scenes, from a city bus full of soldiers to a tank in the carp pond."
     }
   },
   {
@@ -933,6 +972,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bautrupps",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Bautrupps, mehr Baustellen",
+      "en": "More crews, more building sites"
+    },
+    "text": {
+      "de": "In langen Partien war die Kasse oft voll, aber alle Baustellen waren belegt. Jetzt wirbst du im Städtefenster bis zu vier Bautrupps an. Jeder bleibt für immer und schafft eine Baustelle mehr. „Lage“ sagt dir, wann es sich lohnt, und dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "In long games the treasury was often full while every building site was in use. Now you can hire up to four building crews in the cities window. Each one stays for good and gives you one more building site. The situation window tells you when it pays off, and your economy minister can take care of it for you."
     }
   },
   {

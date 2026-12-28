@@ -1035,8 +1035,8 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 .film button{font:inherit;color:var(--ink);cursor:pointer;background:rgba(15,27,45,.9);border:1px solid var(--line-2);border-radius:4px}
 .film button[hidden]{display:none!important}.film button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .film .tools button{display:flex;align-items:center;gap:6px;padding:5px 12px;font-size:15px;min-height:34px}.film svg.i{width:18px;height:18px;flex:none}
-.film h2{position:absolute;left:0;right:0;top:15%;padding:0 20px;margin:0;text-align:center;padding-block:26px;margin-top:-26px;background:radial-gradient(50% 60% at 50% 50%,rgba(5,9,18,.72),transparent);font:400 clamp(30px,5vw,60px)/1.1 var(--display);text-shadow:0 3px 22px #000,0 0 4px rgba(0,0,0,.7);animation:filmtitle .9s ease-out;pointer-events:none}.film h2:empty{display:none}
-@keyframes filmtitle{from{opacity:0;letter-spacing:.12em}}
+.film h2{position:absolute;left:0;right:0;top:15%;padding:0 20px;margin:0;text-align:center;padding-block:26px;margin-top:-26px;background:radial-gradient(50% 50% at 50% 50%,rgba(5,9,18,.72),transparent);font:400 clamp(30px,5vw,60px)/1.1 var(--display);text-wrap:balance;text-shadow:0 3px 22px #000,0 0 4px rgba(0,0,0,.7);animation:filmtitle .9s ease-out;pointer-events:none}.film h2:empty{display:none}
+@keyframes filmtitle{from{opacity:0;transform:scale(1.08)}}
 .film .fbox{position:absolute;left:0;right:0;bottom:0;padding:70px max(24px,calc(50% - 470px)) calc(min(7vh,60px) + 16px);background:linear-gradient(transparent,rgba(5,9,18,.3) 38px,rgba(5,9,18,.9) 70px,#050912 92%);display:grid;gap:9px;zoom:var(--uiz,1)}
 .film.silent .fbox{display:none}
 .film .who{display:flex;align-items:center;gap:10px}.film .who b{font:400 21px/1.2 var(--display);color:var(--gold-2)}.film .who small{color:var(--dim);font-size:15px}
@@ -1056,7 +1056,7 @@ button.term{display:inline;min-height:0;padding:0;background:none;border:0;borde
 /* Hochformat: Bild oben, darunter Text und Antworten */
 @media (max-width:640px) and (orientation:portrait){
   .film canvas{height:60dvh;top:44px}.film .bar{height:44px}.film .bar.low{display:none}.film .chap{left:12px;top:44px;height:30px;font-size:13.5px;padding:0 8px;margin-left:-12px;background:rgba(5,9,18,.66);right:auto}.film .tools{height:44px;right:8px}
-  .film h2{top:86px;font-size:32px}
+  .film h2{top:86px;padding-inline:10px;font-size:30px}
   .film .fbox{pointer-events:auto;top:calc((60dvh + 44px)/var(--uiz,1));padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#050912;align-content:start;overflow-y:auto;overscroll-behavior:contain;gap:8px}
   .film.asking canvas{height:32dvh}.film.asking .fbox{top:calc((32dvh + 44px)/var(--uiz,1))}
   .film.asking:not(:has(.fpicks button:nth-child(4))) canvas{height:44dvh}.film.asking:not(:has(.fpicks button:nth-child(4))) .fbox{top:calc((44dvh + 44px)/var(--uiz,1))}
