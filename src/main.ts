@@ -10,7 +10,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -3423,6 +3423,8 @@ function topBar(): string {
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
     who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
+    // Gold bezahlt im Exil jeden Schritt, der Rückhalt entscheidet über die Heimkehr
+    if (s.exile) stats = ([['Coins', fmt(c.treasury), 'gold'], ['Heart', `${Math.floor(s.exile.support)}/${EXILE_RISE}`, 'support'], ['Swords', String(s.exile.arms), 'arms']] as const).map(([i, v, k]) => `<span class="stat" title="${esc(t('sl_' + k + (k === 'gold' ? '' : '_t')))}">${icon(i)}<b>${v}</b><small>${esc(t('sl_' + k))}</small></span>`).join('');
   } else if (p >= 0) {
     const c = s.countries[p], st = s.stats[p], full = dayNet(s, p), net = full - (s.fillPay ?? 0), filling = net < 0 && full > 0, cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
     const armyBtn = c.alive && st.armies > 0
