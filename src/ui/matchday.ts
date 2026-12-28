@@ -24,6 +24,15 @@ export function rivalStars(r: Rival, home: boolean, seed: number): number {
 const KEY = 'meridian.liga';
 let wins: Record<string, number> = (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } })();
 export const rivalWins = (id: CastId): number => wins[id] ?? 0;
+/** Ab so vielen Sternen gibt es für einen Sieg den Goldpokal */
+export const GOLD = 8;
+export const rivalGold = (id: CastId): boolean => !!wins['gold_' + id];
+/** Goldpokal eintragen; wahr, wenn es der erste gegen diese Figur war */
+export function noteGold(id: CastId): boolean {
+  if (rivalGold(id)) return false; wins = { ...wins, ['gold_' + id]: 1 };
+  try { localStorage.setItem(KEY, JSON.stringify(wins)); } catch { /* egal */ }
+  return true;
+}
 /** So viele Figuren sind schon der Reihe nach geschlagen; die nächste darf herausgefordert werden. */
 export function rivalsDone(): number { let n = 0; while (n < RIVALS.length && rivalWins(RIVALS[n].id)) n++; return n; }
 /** Sieg eintragen; wahr, wenn es der erste gegen diese Figur war */
@@ -34,7 +43,7 @@ export function noteRival(id: CastId): boolean {
 }
 
 /** mine, theirs: Sterne der gespielten Runden; plus: Extrastern für das fremde Lieblingsfach; end: Schluss */
-export interface MatchShot { id: CastId; name: string; you: string; mine: number[]; theirs: number[]; plus: boolean[]; end?: 'won' | 'lost' }
+export interface MatchShot { id: CastId; name: string; you: string; mine: number[]; theirs: number[]; plus: boolean[]; end?: 'won' | 'lost'; gold?: boolean }
 export interface MatchArt { foe: (x: number, y: number, k: number) => void; own: (x: number, y: number, k: number, mood: number) => void }
 const sum = (l: readonly number[]): number => l.reduce((a, b) => a + b, 0);
 function star(c: Ctx, x: number, y: number, r: number, col: string): void { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * 0.45 : r; c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } c.closePath(); c.fill(); }
@@ -58,6 +67,9 @@ export function drawMatch(c: Ctx, s: MatchShot, t: number, b: number, art: Match
     c.fillStyle = 'rgba(255,255,255,.6)'; c.font = '700 17px sans-serif'; c.fillText(String(i + 1), 500, y);
     for (const [d, l] of [[-1, s.mine], [1, s.theirs]] as const) for (let k = 0; k < 3; k++) { const x = 500 + d * (74 - k * 24), full = i < l.length && k < Math.min(3, l[i]), q = full && fresh ? ease(b, 0.3 + k * 0.25 + (d > 0 ? 0.5 : 0), 0.6 + k * 0.25 + (d > 0 ? 0.5 : 0)) : 1; star(c, x, y, 10, 'rgba(255,255,255,.16)'); if (full && q > 0) star(c, x, y, 10 * q, '#ffcf3f'); }
     if (s.plus[i]) { const q = fresh ? ease(b, 1.2, 1.6) : 1; c.save(); c.translate(406, y - 4); c.scale(q, q); oval(c, '#e2583c', 0, 0, 13); c.fillStyle = '#fff'; c.font = '800 14px sans-serif'; c.fillText('+1', 0, 1); c.restore(); }
+  }
+  if (s.gold) { // Goldpokal auf dem Tisch
+    const q = ease(b, 1.4, 2), y = 446; if (q > 0) { glow(c, 'rgba(255,214,90,.6)', 500, y - 50, 90 * q); c.save(); c.translate(500, y); c.scale(q, q); box(c, '#4a2c1c', -30, -14, 60, 14, 3); box(c, '#d99a1c', -7, -34, 14, 22, 2); for (const d of [-1, 1]) { c.strokeStyle = '#d99a1c'; c.lineWidth = 6; c.beginPath(); c.arc(32 * d, -66, 12, 0, 7); c.stroke(); } c.fillStyle = '#f5c23a'; c.beginPath(); c.moveTo(-34, -90); c.lineTo(34, -90); c.quadraticCurveTo(31, -40, 0, -30); c.quadraticCurveTo(-31, -40, -34, -90); c.fill(); oval(c, '#ffe9a8', 0, -90, 34, 6); star(c, 0, -64, 13, '#fff3c0'); c.restore(); }
   }
   if (s.end === 'won') for (let i = 0; i < 54; i++) { const q = (t * 0.22 + i * 0.137) % 1; box(c, ['#e2583c', '#f5c23a', '#4ac0a0', '#5a9cf0'][i % 4], ((i * 97) % 1000) + 14 * Math.sin(t * 2 + i), -20 + 600 * q, 8, 12, 2); }
   c.restore();

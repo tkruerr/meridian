@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-rueckblick-kampagne",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Wo waren wir stehen geblieben?",
+      "en": "Campaign: where were we?"
+    },
+    "text": {
+      "de": "Wer einen Spielstand der Kampagne lädt, sieht im Rückblick jetzt das Kapitel, die laufende Aufgabe mit ihrem Stand und die letzten drei Wendungen der Geschichte.",
+      "en": "When you load a campaign save, the recap now shows the chapter, the current task and its progress, and the last three turns of the story."
+    }
+  },
+  {
     "id": "2026-12-28-bart",
     "date": "2026-12-28",
     "image": "land",
@@ -832,6 +845,16 @@
     }
   },
   {
+    "id": "2026-12-28-grenzen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Klare Grenzen auf der Weltkarte", "en": "Clean borders on the world map" },
+    "text": {
+      "de": "Nach vielen Kriegen zogen sich bisher schmale Streifen quer durch fremde Länder. Jetzt begradigen die Länder ihre Grenzen nach dem Frieden von selbst, und du erkennst auch nach Jahren, wem was gehört. Städte bleiben bei ihrem Land. Du selbst verlierst dabei kein einziges Feld.",
+      "en": "After many wars, narrow strips used to run right through other countries. Now countries straighten their borders after a peace by themselves, and even years later you can see who owns what. Cities stay with their country. You never lose a single field to this."
+    }
+  },
+  {
     "id": "2026-12-28-gaeste-mara",
     "date": "2026-12-28",
     "image": "parade",
@@ -998,6 +1021,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-abenteuer-im-menue",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Abenteuer direkt vom Startbildschirm",
+      "en": "Adventures straight from the main menu"
+    },
+    "text": {
+      "de": "Lust auf eine schnelle Runde? Im Hauptmenü gibt es jetzt „Abenteuer“: alle 97 Minispiele, die Tagesrunde und die Palastliga, ganz ohne eine Partie zu beginnen.",
+      "en": "In the mood for a quick round? The main menu now has “Adventures”: all 97 minigames, the daily round and the Palace League, without starting a game."
     }
   },
   {

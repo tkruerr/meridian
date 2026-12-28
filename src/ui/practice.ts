@@ -50,7 +50,7 @@ import { openCave } from '../sim/cave';
 import { openFair } from '../sim/fair';
 import { castHtml } from './cast';
 import { cupHtml } from './cup';
-import { DUEL_LEN, noteRival, rivalStars, rivalWins, rivalsDone, RIVALS, type Rival } from './matchday';
+import { DUEL_LEN, GOLD, noteGold, noteRival, rivalGold, rivalStars, rivalWins, rivalsDone, RIVALS, type Rival } from './matchday';
 import { openJunction } from '../sim/junction';
 import { openConga } from '../sim/conga';
 import { openRoof } from '../sim/roof';
@@ -638,8 +638,8 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
   const film = (function* (): Generator<Beat, void, undefined> {
     for (let again = true, first = true; again; first = false) {
       again = false; const mine: number[] = [], theirs: number[] = [], plus: boolean[] = [], had: DrillId[] = [], own = face(o.s(), o.s().player), total = (l: number[]) => l.reduce((a, b) => a + b, 0), talk = { up: 0, dn: 0 };
-      const board = (end?: 'won' | 'lost'): Shot => ({ k: 'match', id: r.id, name, you: t('plg_you'), face: own, mine: [...mine], theirs: [...theirs], plus: [...plus], end });
-      if (first) yield { shot: board(), chap, grip: true, who: { ...who, sub: t('plg_w_' + r.id) }, text: say('hi'), sound: 'curtain' };
+      const board = (end?: 'won' | 'lost'): Shot => ({ k: 'match', id: r.id, name, you: t('plg_you'), face: own, mine: [...mine], theirs: [...theirs], plus: [...plus], end, gold: end === 'won' && total(mine) >= GOLD });
+      if (first) yield { shot: board(), chap, grip: true, who: { ...who, sub: t('plg_w_' + r.id) }, text: say(rivalWins(r.id) ? 'hi2' : 'hi'), sound: 'curtain' };
       for (let n = 0; n < DUEL_LEN; n++) {
         const h = seed(), two = matchPicks(r, h, had); let at = -1;
         yield { shot: board(), grip: true, chap: `${chap} · ${t('plg_round', { n: n + 1, m: DUEL_LEN })}`, text: t('plg_pick' + n), sound: 'select', picks: [...two.map((id, k): NonNullable<Beat['picks']>[number] => ({ icon: k ? 'Star' : 'Play', label: t('prc_' + id), sub: k ? t('plg_home', { c: name }) : t(`prc_${id}_s`), go: () => { at = k; } })), { icon: 'X', cls: 'quiet', label: t('plg_stop'), go: () => {} }] };
@@ -648,8 +648,8 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
         const a = q.score(), b = rivalStars(r, at === 1, h); note(id, a); noted(); mine.push(a + at); theirs.push(b); plus.push(at === 1);
         const d = a + at - b, side = d < 0 ? 'up' : 'dn', res = t('plg_res', { a: a + at, b, c: name }); if (n < DUEL_LEN - 1) yield { shot: board(), chap, grip: true, who, text: `${res} ${d ? say(side + ((talk[side]++ % 2) + 1)) : t('plg_even')}`, sound: d < 0 ? 'notify' : 'cheer' };
       }
-      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()], all = fresh && !next; noted();
-      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
+      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()], all = fresh && !next, gold = won && total(mine) >= GOLD && noteGold(r.id); noted();
+      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [gold ? t('plg_gold', { n: total(mine) }) : tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
       if (all) yield { shot: { k: 'champs', you: t('plg_you'), face: own }, chap: t('plg_t'), grip: true, text: t('plg_party_t') + ' ' + t('plg_champ') + ' ' + t('plg_party_s'), sound: 'triumph' };
     }
   })();
@@ -657,8 +657,8 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
 }
 /** Acht Figuren in einer Reihe: geschlagen, als Nächstes dran oder noch gesperrt */
 function leagueHtml(c: WinCtx): string {
-  const { esc } = c, n = rivalsDone();
-  return `<h3>${esc(t('plg_t'))} · ${n} / ${RIVALS.length}</h3><p class="hint">${esc(t(n < RIVALS.length ? 'plg_about' : 'plg_all'))}</p><div class="rivals">${RIVALS.map((r, i) => { const name = t('plg_n_' + r.id), w = rivalWins(r.id), sub = i > n ? t('plg_lock') : w ? t('plg_won', { n: w }) : t('plg_new'); return `<button data-a="rival" data-v="${i}" class="${i < n ? 'done' : i === n ? 'on' : ''}" ${i > n ? 'disabled' : ''} aria-label="${esc(`${t('plg_dare', { c: name })}, ${sub}`)}">${castHtml(r.id)}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`; }).join('')}</div>`;
+  const { esc } = c, n = rivalsDone(), cups = RIVALS.filter((r) => rivalGold(r.id)).length;
+  return `<h3>${esc(t('plg_t'))} · ${n} / ${RIVALS.length}</h3><p class="hint">${esc(t(n < RIVALS.length ? 'plg_about' : 'plg_all') + (n ? ' ' + t(cups < RIVALS.length ? 'plg_cups' : 'plg_cups_all', { n: cups, m: RIVALS.length, k: GOLD }) : ''))}</p><div class="rivals">${RIVALS.map((r, i) => { const name = t('plg_n_' + r.id), w = rivalWins(r.id), sub = i > n ? t('plg_lock') : w ? t('plg_won', { n: w }) : t('plg_new'); return `<button data-a="rival" data-v="${i}" class="${i < n ? 'done' : i === n ? 'on' : ''}" ${i > n ? 'disabled' : ''} aria-label="${esc(`${t('plg_dare', { c: name })}, ${sub}${rivalGold(r.id) ? ', ' + t('plg_cup') : ''}`)}">${castHtml(r.id)}${rivalGold(r.id) ? `<i class="cup">${c.icon('Trophy')}</i>` : ''}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`; }).join('')}</div>`;
 }
 /** Knöpfe für Tagesrunde und Zufallsrunde */
 function tourHtml(c: WinCtx): string {
@@ -694,9 +694,15 @@ function albumHtml(c: WinCtx): string {
 }
 /** Fotoalbum für die Seite „Erfolge“ */
 export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
+/** Abenteuerbuch mit Suchfeld */
+function shelfHtml(c: WinCtx, hint = true): string {
+  const { esc } = c, sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
+  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // frisch geöffnet: Das Suchfeld ist leer
+  return `<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3>${hint ? `<p class="hint">${esc(t('prc_in'))}</p>` : ''}<label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+}
+/** Abenteuer vom Startbildschirm aus, ganz ohne laufende Partie. Sterne, Tagesrunde und Palastliga zählen überall gleich. */
+export const arcadeHtml = (c: WinCtx): string => `<div class="saves arcade" role="dialog" aria-label="${c.esc(t('arc_t'))}"><h2>${c.icon('Footprints')}${c.esc(t('arc_t'))}<span class="grow"></span><button data-a="arcadeOff" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="arc"><p class="hint">${c.esc(t('arc_in'))}</p>${tourHtml(c)}${leagueHtml(c)}${shelfHtml(c, false)}</div></div>`;
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
-  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // Fenster frisch geöffnet: Das Suchfeld ist leer
-  const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}${shelfHtml(c)}`;
 }
