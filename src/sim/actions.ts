@@ -71,6 +71,7 @@ import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
+import { patentGift } from './patent';
 import { sisterJoin, sisterLeave } from './sister';
 import { advertise } from './tourism';
 import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
@@ -606,6 +607,7 @@ export type Command =
   | { t: 'tradeUp'; out: number; by: number }
   | { t: 'crew' }
   | { t: 'advert' }
+  | { t: 'patent'; id: string } // eigenes Patent der Welt schenken
   | { t: 'sister'; mine: number; theirs: number } // theirs -1: beenden
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
@@ -1114,6 +1116,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
     case 'crew': return hireCrew(s, who);
+    case 'patent': return who === s.player && patentGift(s, who, cmd.id);
     case 'sister': return who === s.player && (cmd.theirs < 0 ? sisterLeave(s, cmd.mine) : sisterJoin(s, cmd.mine, cmd.theirs));
     case 'advert': return advertise(s, who);
     case 'plan': return who === s.player && planWork(s, cmd.city, cmd.b);
