@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-krakenzauber",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Krake zaubert, Elefanten schießen Elfmeter",
+      "en": "An octopus does magic, elephants take penalties"
+    },
+    "text": {
+      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Im Korallenriff zaubert der Krake Kallisto mit Muscheln und Tinte, in der Savanne verrät der Rüssel die Ecke beim Elfmeter, und auf der Stadtwiese landet eine fliegende Untertasse mit einer Nachricht für dich. Außerdem hat die Schulkatze Socke ein Siegerbild zerkratzt, und im Zoo wartet eine Arche mit elf Plätzen.",
+      "en": "Five more mini-games have a second setting. On the coral reef Kallisto the octopus does magic with shells and ink, on the savanna the trunk gives away the corner of a penalty, and on the town meadow a flying saucer lands with a message for you. What is more, Socks the school cat has scratched a winning picture to strips, and at the zoo an ark with eleven spaces is waiting."
+    }
+  },
+  {
     "id": "2026-12-28-was-wurde-aus",
     "date": "2026-12-28",
     "image": "safe",

@@ -23,9 +23,9 @@ export const shredPlan = (seed: number): number => mix(seed, 77) % SHRED_PLANS;
 export const shredStars = (x: Pick<ShredJob, 'n' | 'par'>): number => (x.n <= x.par + SHRED_SPARE[0] ? 3 : x.n <= x.par + SHRED_SPARE[1] ? 2 : 1);
 export const shredOpen = (s: GameState): boolean => !!s.shred && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openShred(s: GameState, seed = s.day * 43 + (s.relSeed ?? 0)): void {
-  const order = shredMix(seed); began(s, 'shred');
-  s.shred = { until: s.day + SHRED_DAYS, plan: shredPlan(seed), order, n: 0, par: shredPar(order) }; s.shredNext = s.day + SHRED_GAP + jitter(s, 191, SHRED_SPREAD);
-  s.events.push({ type: 'shred', how: 'start' });
+  const order = shredMix(seed), kit = (s.shredKit = s.shredKit === 0 ? 1 : 0); began(s, 'shred'); // Labor und Schule wechseln sich ab
+  s.shred = { ...(kit ? { kit } : {}), until: s.day + SHRED_DAYS, plan: shredPlan(seed), order, n: 0, par: shredPar(order) }; s.shredNext = s.day + SHRED_GAP + jitter(s, 191, SHRED_SPREAD);
+  s.events.push({ type: 'shred', how: 'start', kit });
 }
 /** Tauscht die Streifen an den Plätzen a und b; a = -1: liegen lassen */
 export function shredSwap(s: GameState, a: number, b: number): boolean {
@@ -37,7 +37,7 @@ export function shredSwap(s: GameState, a: number, b: number): boolean {
   if (x.order.some((v, i) => v !== i)) return true;
   const n = shredStars(x), r = s.countries[s.player].research; delete s.shred;
   if (r) r.left = Math.max(r.total * 0.02, r.left - r.total * SHRED_JUMP[n]);
-  s.events.push({ type: 'shred', how: 'done', n });
+  s.events.push({ type: 'shred', how: 'done', n, kit: x.kit });
   return true;
 }
 export function shredStep(s: GameState): void {
