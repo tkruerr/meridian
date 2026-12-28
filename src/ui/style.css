@@ -825,6 +825,9 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .track i.on::before{border-color:var(--gold)}.track i.cut::before{border-color:#e0604c}
 .track i .flag{display:block;width:26px;height:19px;margin:0;box-shadow:0 0 0 1.5px rgba(239,230,210,.55)}.track i.on .flag{box-shadow:0 0 0 1.5px var(--gold)}
 /* Staatshaushalt: Ströme aus Gold */
+.cashbook{margin:6px 0 8px;padding:6px 12px;border:1px solid var(--line);background:#0e1c34}
+.cashbook>div{display:grid;grid-template-columns:1fr minmax(72px,auto) minmax(72px,auto);gap:10px;padding:4px 0;font-size:14px}.cashbook.last>div{grid-template-columns:1fr auto}
+.cashbook .head{color:var(--dim)}.cashbook .head span+span,.cashbook b{text-align:right;font-variant-numeric:tabular-nums}
 .ledger{margin:6px 0 8px;padding:10px 12px 12px;border:1px solid var(--line);background:linear-gradient(#0c1a31,#101f38)}
 .ledger .lsum{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px}.ledger .lsum b{color:var(--ink,#efe6d2);font-size:17px;font-weight:600}
 .ledger .flows{display:grid;grid-template-columns:auto minmax(110px,1fr) auto;height:calc(var(--n)*36px);min-height:130px;margin-top:6px}

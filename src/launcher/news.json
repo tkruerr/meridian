@@ -572,6 +572,19 @@
     }
   },
   {
+    "id": "2026-12-28-kassenbuch",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Kassenbuch: Wo ist mein Gold geblieben?",
+      "en": "Cash book: where did my gold go?"
+    },
+    "text": {
+      "de": "Unter dem Staatshaushalt siehst du jetzt auch alle einmaligen Zahlungen der letzten zwölf Monate: Bauten, neue Truppen, Belohnungen, Sturmschäden und alles, was deine Minister ausgeben. Darunter stehen die letzten sechs Beträge mit Datum.",
+      "en": "Below the national budget you now also see every one-off payment of the last twelve months: buildings, new troops, rewards, storm damage and whatever your ministers spend. Underneath are the last six amounts with their dates."
+    }
+  },
+  {
     "id": "2026-12-28-bessere-partner",
     "date": "2026-12-28",
     "image": "port",
