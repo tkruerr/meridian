@@ -1271,6 +1271,32 @@
     }
   },
   {
+    "id": "2026-12-28-ausbrechen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Aus dem Kessel ausbrechen",
+      "en": "Break out of an encirclement"
+    },
+    "text": {
+      "de": "Ist eine Armee eingekesselt, schickt ein Knopf sie zum nächsten sicheren Ort. Die Ankunft in Feindesland wird jetzt genauer vorhergesagt.",
+      "en": "If an army is encircled, one button sends it to the nearest safe place. Arrival in enemy land is now predicted more accurately."
+    }
+  },
+  {
+    "id": "2026-12-28-niederlagen",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Warum ging die Schlacht verloren?",
+      "en": "Why was the battle lost?"
+    },
+    "text": {
+      "de": "Nach jeder Schlacht steht in den Meldungen, was den Ausschlag gab. Nach einer Niederlage kommt ein Rat für das nächste Mal dazu.",
+      "en": "After every battle, the messages say what decided it. After a defeat you also get advice for next time."
+    }
+  },
+  {
     "id": "2026-12-28-belagerung",
     "date": "2026-12-28",
     "image": "fort",
