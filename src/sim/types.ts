@@ -422,6 +422,7 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride' | 'hat' | 'kite' | 'bees' | 'desk';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
+export type DoorId = 'rain' | 'hat' | 'car' | 'lift' | 'spin';
 export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue' | 'camel' | 'carpet' | 'pillow' | 'snail'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled' | 'sauna' | 'cinema' | 'camp' | 'maze'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
@@ -1272,7 +1273,8 @@ export interface GameState {
   given?: string[]; // Erfolge, die das Land schon beim Start erfüllte: Dafür gibt es keinen Orden (achievements.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   bigAsk?: number; // Tag der letzten großen Entscheidung (pace.ts)
-  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct }; // Gipfeltreffen (summit.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct; /** abgelehnte Bitte, um die es an der Tür noch einmal geht */ door?: SummitAsk }; // Gipfeltreffen (summit.ts)
+  doorNth?: number; // wie viele Gäste schon an der Tür standen: jedes Mal eine andere Lage
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)

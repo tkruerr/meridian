@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, askChance, ASKS, createGame, FRIEND_REL, SLIP_ACTS, SLIPS, slipOpen, GRIP_GAIN, gripAim, gripHit, saveGame, loadGame, TRIP_BAD, TRIP_GOOD, tripOpen, tripPlan, TRIPS, HELLOS, helloOpen, openSummit,  summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
+import { applyCommand, askChance, DOOR_MIN, DOORS, doorId, doorOpen, FAIL_REL, ASKS, createGame, FRIEND_REL, SLIP_ACTS, SLIPS, slipOpen, GRIP_GAIN, gripAim, gripHit, saveGame, loadGame, TRIP_BAD, TRIP_GOOD, tripOpen, tripPlan, TRIPS, HELLOS, helloOpen, openSummit,  summitBlock, summitName, summitThird, summitTones, summitWish, tick, toneTaste, type Command } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { styleOf } from '../src/sim/ai-style';
 import { allied, relation } from '../src/sim/diplomacy';
@@ -114,4 +114,16 @@ it('Jede Panne kommt einmal, bevor sich eine wiederholt', () => {
 it('Nachbarn mit derselben Namensliste haben verschieden heißende Staatschefs', () => {
   const s = createGame(sc, 3), names = ['COL', 'VEN', 'ECU', 'PER', 'BOL', 'CHL', 'PRY', 'URY', 'ARG'].map((t) => summitName(s, s.countries.findIndex((c) => c.tag === t)));
   expect(new Set(names).size).toBe(9);
+});
+
+it('Nach einem knappen Nein hält etwas den Gast an der Tür auf, und die Geste entscheidet', () => {
+  const seen = new Set<string>(); let yes = 0, no = 0;
+  for (let i = 0; i < 40; i++) for (const x of SLIP_ACTS) {
+    const { s, p, on, run } = game(['POL', 'ITA', 'ESP', 'SWE', 'TUR'][i % 5]); s.day += i * 7; s.doorNth = i; run({ t: 'summit', act: 'invite', target: on }); s.summit!.mood = 0; const chance = askChance(s, 'friend'), rel = relation(s, p, on);
+    expect(chance).toBeGreaterThan(DOOR_MIN); expect(run({ t: 'summit', act: 'door', id: x })).toBe(false); expect(run({ t: 'summit', act: 'ask', id: 'friend' })).toBe(true); if (!doorOpen(s)) continue;
+    seen.add(doorId(s)); expect(relation(s, p, on)).toBe(rel); expect(loadGame(saveGame(s)).summit).toEqual(s.summit); expect(run({ t: 'summit', act: 'ask', id: 'friend' })).toBe(false); expect(run({ t: 'summit', act: 'say', id: 'honour' })).toBe(false); expect(tripOpen(s) || slipOpen(s)).toBe(false);
+    expect(run({ t: 'summit', act: 'door', id: x })).toBe(true); expect(s.summit).toBeUndefined(); const e = s.events.at(-1); if (e?.type === 'summit' && e.how === 'friend') { yes++; expect(relation(s, p, on)).toBeGreaterThan(rel); } else { no++; expect(relation(s, p, on)).toBe(Math.max(-100, rel - FAIL_REL)); }
+  }
+  expect(yes).toBeGreaterThan(5); expect(no).toBeGreaterThan(5); expect(seen.size).toBe(DOORS.length);
+  const { s, p, on, run } = game(); for (let d = 0; d < 60 && !doorOpen(s); d++) { delete s.summit; s.day++; openSummit(s, on, 0); s.summit!.mood = 0; run({ t: 'summit', act: 'ask', id: 'friend' }); } expect(doorOpen(s)).toBe(true); const rel = relation(s, p, on); run({ t: 'summit', act: 'leave' }); expect(s.summit).toBeUndefined(); expect(relation(s, p, on)).toBe(rel - FAIL_REL);
 });

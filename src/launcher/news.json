@@ -169,6 +169,19 @@
     }
   },
   {
+    "id": "2026-12-28-tuer",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zweite Chance an der Tür",
+      "en": "A second chance at the door"
+    },
+    "text": {
+      "de": "Sagt ein Gast beim Gipfel knapp Nein, ist noch nicht alles verloren. Draußen schüttet es, der Hut liegt noch auf dem Stuhl, oder ihr steckt gemeinsam im Aufzug fest. Eine einzige Geste entscheidet dann, ob aus dem Nein doch noch ein Ja wird. Schau genau hin, wer da vor dir steht!",
+      "en": "If a guest just about says no at a summit, all is not lost. It is pouring outside, the hat is still on the chair, or you both get stuck in the lift. A single gesture then decides whether the no turns into a yes after all. Take a good look at who is standing in front of you!"
+    }
+  },
+  {
     "id": "2026-12-28-stau",
     "date": "2026-12-28",
     "image": "port",
