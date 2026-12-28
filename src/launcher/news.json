@@ -3345,6 +3345,16 @@
     }
   },
   {
+    "id": "2026-12-28-durchhalten",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "text": {
+      "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
+      "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."
+    }
+  },
+  {
     "id": "2026-12-28-buendnis",
     "date": "2026-12-28",
     "image": "parade",
