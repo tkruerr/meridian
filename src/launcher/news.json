@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-quizshow",
+    "id": "2026-12-28-kampagne-schneller",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "safe",
     "title": {
-      "de": "Quizmaster Quizzi und das Empfangskamel",
-      "en": "Quizmaster Quizzi and the welcoming camel"
+      "de": "Kampagne: Die Geschichte geht schneller weiter",
+      "en": "Campaign: the story moves on faster"
     },
     "text": {
-      "de": "Die Fragen der Schulklasse gibt es jetzt auch als große Fernsehshow. Quizmaster Quizzi hat einen Fernseher als Kopf, und mit dem Preisgeld baust du Spielplätze. Beim Staatsbesuch warten außerdem vier neue Empfänge: ein Kamel statt der Limousine, ein Teppich, der sich selbst aufrollt, eine Kissenschlacht und das langsamste Rennen der Welt.",
-      "en": "The questions of the school class now also come as a big TV show. Quizmaster Quizzi has a television for a head, and the prize money builds playgrounds. Four new welcomes await you on state visits, too: a camel instead of a limousine, a carpet that rolls itself up, a pillow fight and the slowest race in the world."
+      "de": "Zwischen zwei Szenen vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Jetzt sind es meist 25 bis 35. Eine ganze Kampagne dauert damit etwa vier bis fünf Spieljahre statt sechs.",
+      "en": "There were almost always 55 days between two scenes, because each scene held up the next. Now it is mostly 25 to 35. A whole campaign therefore takes about four to five game years instead of six."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Wer nach dem Ende der Kampagne weiterspielt, bekommt jetzt Postkarten: von einer treuen Figur, vom Marschall und von jemandem ohne Absender. Was darauf steht, hängt davon ab, wie deine Geschichte ausging.",
       "en": "If you keep playing after the campaign ends, postcards now arrive: from a loyal friend, from the marshal and from somebody who leaves no name. What they say depends on how your story ended."
+    }
+  },
+  {
+    "id": "2026-12-28-quizshow",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Quizmaster Quizzi und das Empfangskamel",
+      "en": "Quizmaster Quizzi and the welcoming camel"
+    },
+    "text": {
+      "de": "Die Fragen der Schulklasse gibt es jetzt auch als große Fernsehshow. Quizmaster Quizzi hat einen Fernseher als Kopf, und mit dem Preisgeld baust du Spielplätze. Beim Staatsbesuch warten außerdem vier neue Empfänge: ein Kamel statt der Limousine, ein Teppich, der sich selbst aufrollt, eine Kissenschlacht und das langsamste Rennen der Welt.",
+      "en": "The questions of the school class now also come as a big TV show. Quizmaster Quizzi has a television for a head, and the prize money builds playgrounds. Four new welcomes await you on state visits, too: a camel instead of a limousine, a carpet that rolls itself up, a pillow fight and the slowest race in the world."
     }
   },
   {
@@ -1310,6 +1323,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-alles-fuer-die-heimat",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": { "de": "Deine Minister geben nicht mehr so schnell auf", "en": "Your ministers no longer give up so easily" },
+    "text": {
+      "de": "Greift dich ein stärkeres Land an, steckt der General jetzt das ganze Gold in neue Armeen, statt eine Rücklage zu hüten. Und der Außenminister bittet nicht mehr nach drei Wochen um Frieden, solange der Feind nicht mehr als doppelt so stark ist. In 72 nachgespielten Angriffen hatten die Länder nach einem Jahr im Schnitt rund ein Achtel mehr Land als mit den alten Ministern.",
+      "en": "When a stronger country attacks you, your general now puts all your gold into new armies instead of guarding a reserve. And your foreign minister no longer begs for peace after three weeks unless the enemy is more than twice as strong. In 72 replayed attacks, countries held about an eighth more land after a year than with the old ministers."
     }
   },
   {
