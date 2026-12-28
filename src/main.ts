@@ -2710,7 +2710,7 @@ function act(a: string, v: number) {
     case 'watch': s.player = -1; reporter.reset(); watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
-      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
+      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); (ui.querySelector('.paper .clauses [aria-pressed=true]') ?? ui.querySelector('.paper'))?.scrollIntoView({ block: 'center' }); return; // zum ersten gewählten Punkt
     case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); quit(doneText(s, [{ t: 'recruit' }], n)); break; }
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
