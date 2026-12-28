@@ -1,6 +1,6 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaCoats, sagaTrain, SAGA_TRAINS, POT, STAKE_LOST, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaRow, sagaDial, sagaClick, DIAL, sagaCoats, sagaTrain, SAGA_TRAINS, POT, STAKE_LOST, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
@@ -29,7 +29,7 @@ export const suspectName = (id: string): string => FIRST[id as Suspect] ?? '';
 function fullName(s: GameState, id: Suspect): string {
   return `${FIRST[id]} ${(localNames(s.countries[s.player].tag) ?? ['Lindqvist', 'Falk', 'Reuter', 'Brenner'])[SUSPECTS.indexOf(id) + 1]}`;
 }
-const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: x.at === 'plan' && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), prey: x.at === 'vote' && sagaPrey(c.s) >= 0 ? c.name(sagaPrey(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND });
+const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: x.at === 'plan' && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), prey: x.at === 'vote' && sagaPrey(c.s) >= 0 ? c.name(sagaPrey(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND, row: sagaRow(x).join(', '), d0: sagaDial(x, 0), d1: sagaDial(x, 1), d2: sagaDial(x, 2) });
 /** Überschrift einer Szene oder Aufgabe. */
 export const sagaTitle = (id: string): string => t('sg_' + id);
 /** Was der Spieler in einer Szene gewählt hat. */
@@ -89,7 +89,7 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
   return [t(key, v), ...(mask ? [mask] : []), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : []), ...(odds ? [odds] : [])];
 }
 /** Was gleich nach einer Antwort geschieht; am Spieltisch hängt es davon ab, ob Nummer Vier geblufft hat. */
-export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : id === 'coats' && opt < 3 && opt !== sagaCoats(x).hit ? 'sg_re_coats_bad' : id === 'depart' && opt < 3 && sagaTrain(x, opt) !== SAGA_TRAINS[0] ? 'sg_re_depart_bad' : `sg_re_${id}_${opt}`);
+export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : id === 'dial' && opt < 3 && !sagaClick(x, opt) ? 'sg_re_dial_bad' : id === 'coats' && opt < 3 && opt !== sagaCoats(x).hit ? 'sg_re_coats_bad' : id === 'depart' && opt < 3 && sagaTrain(x, opt) !== SAGA_TRAINS[0] ? 'sg_re_depart_bad' : `sg_re_${id}_${opt}`);
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Folgen, die nicht in Zahlen stehen: Hinweis, Hilfe bei der Aufgabe, mehr Zeit, ein kleineres Heer drüben, eine leichtere Aufgabe später. */
 const GAIN: Record<string, 'clue' | 'maybe' | 'guess' | 'step' | 'time' | 'thin' | 'later'> = { depart_0: 'guess', depart_1: 'guess', depart_2: 'guess', depart_3: 'step', coats_0: 'maybe', coats_1: 'maybe', coats_2: 'maybe', coats_3: 'clue', pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', statue_1: 'clue', pizza_0: 'clue', phone_0: 'step', twin_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', sketch_1: 'step', suitcase_1: 'time', eve_1: 'time', clocks_0: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', movers_0: 'thin', match_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
@@ -113,7 +113,7 @@ export function sagaNeeds(id: string): string[] {
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
   const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length), needs = sagaNeeds(q.id);
   return q.opt.map((o, i) => {
-    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx, GAIN[`${q.id}_${i}`] && t('sg_gain_' + GAIN[`${q.id}_${i}`], v), needs[i] && t('sg_then', { a: t('sg_need_' + needs[i]) })].filter(Boolean).join(' · ');
+    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : q.id === 'dial' && i < 3 ? t('sg_ifRight', { a: effectText({ gold: DIAL }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx, GAIN[`${q.id}_${i}`] && t('sg_gain_' + GAIN[`${q.id}_${i}`], v), needs[i] && t('sg_then', { a: t('sg_need_' + needs[i]) })].filter(Boolean).join(' · ');
     const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 ? (x.clear.includes(SUSPECTS[i]) ? t('sg_free') : q.id !== 'trap' && status(x, SUSPECTS[i]) === 'hot' ? t('sg_hot') : '') : '';
     return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, fresh.includes(i) ? t('sg_al_fresh') : '', sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
@@ -205,7 +205,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['clocks_0', 'depart_3', 'coats_3', 'hamster_2', 'fax_1', 'sketch_0', 'movers_1', 'piano_1', 'match_0', 'atlas_2', 'bucket_2', 'statue_2', 'twin_1', 'heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['clocks_0', 'dial_3', 'depart_3', 'coats_3', 'hamster_2', 'fax_1', 'sketch_0', 'movers_1', 'piano_1', 'match_0', 'atlas_2', 'bucket_2', 'statue_2', 'twin_1', 'heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
