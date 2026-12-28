@@ -378,6 +378,15 @@ it('Der Verlauf der Kampagne ist nach Kapiteln sortiert, ein Zwischenspiel zähl
   g.log = ['start', 'trace', 'trust', 'coup', 'drill', 'heir'].map((id, day) => ({ id, opt: 0, day }));
   expect(parts()).toEqual([2, 1].map((n) => `${t('sg_chapter', { n })}: ${t('sg_ch' + n)}`));
 });
+it('Die Kampagnenseite sagt, woher eine Entlastung kommt und wer am Hafen war', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const from = new Set(fs.readFileSync('src/sim/saga.ts', 'utf8').split('\n').filter((l) => /clue\(s, x/.test(l)).map((l) => /id === '(\w+)'/.exec(l)![1]));
+  expect(from.size).toBeGreaterThan(12);
+  for (const id of from) expect(t('sg_why_' + id), id).not.toBe('sg_why_' + id);
+  g.mole = 'otto'; g.clear = ['mara']; g.why = { mara: 'pizza' }; g.tail = 'otto'; const html = sagaHtml(c, () => 0);
+  expect(html).toContain(t('sg_why_pizza')); expect(html).toContain(t('sg_hot')); expect(html).toContain(t('sg_why_hot'));
+  delete g.why; expect(sagaHtml(c, () => 0)).not.toContain('sg_why');
+});
 it('Jede Postkarte nach der Kampagne hat ihren Text', () => {
   const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
   for (const id of ['mara', 'emil', 'otto', 'bird', 'unknown']) expect(mailText(c, g, id)).not.toMatch(/^sg_|\{\{/);

@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-chamaeleons",
+    "id": "2026-12-28-spuren-mit-grund",
     "date": "2026-12-28",
     "image": "city",
     "title": {
-      "de": "Geheimagenten mit Ringelschwanz und ein Schildkrötenrennen",
-      "en": "Secret agents with curly tails and a turtle race"
+      "de": "Kampagne: Spuren mit Begründung",
+      "en": "Campaign: leads with reasons"
     },
     "text": {
-      "de": "Vier weitere Minispiele haben einen zweiten Schauplatz. Drei Chamäleons verstecken sich vor einem Spionage-Papagei, und am Korallenriff reitest du auf einer Meeresschildkröte um den Pokal. Auf der alten Burg besucht das Gespenst jeden, der die schwarze Kerze auspusten muss, und nachts stapeln sich hungrige Keksmonster.",
-      "en": "Four more mini-games have a second setting. Three chameleons hide from a spy parrot, and at the coral reef you race for the cup on the back of a sea turtle. At the old castle the ghost visits whoever has to blow out the black candle, and at night hungry cookie monsters pile up."
+      "de": "Wer hat noch mal warum ein Alibi? Unter Aufträge, Kampagne steht jetzt bei jeder entlasteten Person, welche Spur dafür spricht. Wer nachts am Hafen gesehen wurde, ist dort und bei der Verhaftung als dringend verdächtig markiert.",
+      "en": "Who had an alibi again, and why? Under Missions, Campaign, everyone who is cleared now shows the lead behind it. Anyone seen at the harbour by night is marked as the prime suspect there and when you make an arrest."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Im letzten Kapitel kannst du es dir jetzt noch anders überlegen. An vier Stellen führt eine neue Antwort auf einen anderen Weg und damit zu anderen Enden. Um alles zu drucken, brauchst du allerdings die Akten.",
       "en": "In the last chapter you can now change your mind. In four places a new answer leads to a different path and so to different endings. To print everything, though, you need the files."
+    }
+  },
+  {
+    "id": "2026-12-28-chamaeleons",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Geheimagenten mit Ringelschwanz und ein Schildkrötenrennen",
+      "en": "Secret agents with curly tails and a turtle race"
+    },
+    "text": {
+      "de": "Vier weitere Minispiele haben einen zweiten Schauplatz. Drei Chamäleons verstecken sich vor einem Spionage-Papagei, und am Korallenriff reitest du auf einer Meeresschildkröte um den Pokal. Auf der alten Burg besucht das Gespenst jeden, der die schwarze Kerze auspusten muss, und nachts stapeln sich hungrige Keksmonster.",
+      "en": "Four more mini-games have a second setting. Three chameleons hide from a spy parrot, and at the coral reef you race for the cup on the back of a sea turtle. At the old castle the ghost visits whoever has to blow out the black candle, and at night hungry cookie monsters pile up."
     }
   },
   {

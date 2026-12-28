@@ -46,7 +46,7 @@ describe('Kampagne', () => {
   it('führt über Frieden und Spuren zum Verräter und zur ganzen Wahrheit', () => {
     const { s, p, x } = start('DEU', 'emil');
     pick(s, 1); settle(s, true); pick(s, 0);
-    pick(s, 0); expect(x.clear).toEqual(['mara']);
+    pick(s, 0); expect(x.clear).toEqual(['mara']); expect(x.why).toEqual({ mara: 'trust' });
     pick(s, 1); settle(s, true); expect(relation(s, p, x.foe)).toBeLessThan(0); expect(x.at).toBe('soup'); pick(s, 1);
     pick(s, 0); expect(x.fate).toBe('peace');
     off(s, 1, 0); expect(x.bond).toBe('emil');
