@@ -22,7 +22,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, fibOf, FIB_CP, FIB_XP, type FibId, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, type ChatAct, CHAT_ACTS, CHAT_GOLD, chatForm, chatOpen, chatWish, trailFree, trailOpen, TRAILS, trailSeed, TRAIL_BAD, TRAIL_GOOD, tuneFree, tuneOpen, TUNES, TUNE_BAD, TUNE_GOOD, STARE_NERVE, stareHit, stareOpen, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, PLACARD_GAIN, placardOffers, placardOpen, placardWish, type PlacardTheme, type SkyId, SKY_IDS, SKY_SHOTS, SKY_STAB, skyOpen, skyWish, type ChatAct, CHAT_ACTS, CHAT_GOLD, chatForm, chatOpen, chatWish, trailFree, trailOpen, TRAILS, trailSeed, TRAIL_BAD, TRAIL_GOOD, tuneFree, tuneOpen, TUNES, TUNE_BAD, TUNE_GOOD, STARE_NERVE, stareHit, stareOpen, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -423,6 +423,8 @@ import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
 import { BLINK_WAYS } from './blink';
+import { placardSpot, type PlacardLook, type PlacardShot } from './placard';
+import { skySpot } from './skyshow';
 import { clueOf, trailSpot, type ScoutState } from './scout';
 import { tuneSpot } from './tune';
 import { CLAP_WAYS } from './clap';
@@ -874,6 +876,16 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (fresh) {
     const year = Math.round(y.start / 365), n = (year - 1) % (MIDNIGHTS + 1), said = t(n > 0 ? 'fj_open' + n : 'fj_open'); // jedes Jahr ein anderer Brauch, im ersten das Feuerwerk
     yield { shot: n > 0 ? { k: 'midnight', n, own } : night, chap, title: t('fj_title', { n: year + 1 }), text: said, sound: 'cheer', ms: Math.max(5600, long(said)) };
+    if (skyOpen(s)) { // Dein Feuerwerk: drei Raketen, und jede malt ihr Bild in den Himmel
+      const wish = skyWish(s), fired: SkyId[] = []; let stop = false;
+      while (fired.length < SKY_SHOTS && !stop) {
+        let id: SkyId | '' = ''; const last = fired.at(-1);
+        yield { shot: { k: 'sky', fired: [...fired], wish }, chap, grip: true, hold: true, text: last ? `${t('fw_l_' + last)} ${t('fw_next' + fired.length)}` : t(oneOf('fw_ask', 3, year - 1), { x: t('fw_w_' + wish) }), sound: last ? 'cheer' : 'notify', picks: [...SKY_IDS.map((x, i): Pick => ({ icon: '', bare: true, off: fired.includes(x), spot: skySpot(i), label: t('fw_' + x), go: () => { id = x; } })), ...(fired.length ? [] : [{ icon: 'X', cls: 'quiet', label: t('fw_no'), go: () => { stop = true; } }])] };
+        if (id) fired.push(id); else if (!stop) return;
+      }
+      if (skyOpen(s)) o.run({ t: 'sky', ids: stop ? [] : fired });
+      if (!stop && y.sky) yield { shot: { k: 'sky', fired, wish, all: true }, chap, text: t(oneOf('fw_t', 3, year - 1)) + ' ' + t(y.sky > 1 ? 'fw_yes_' + wish : oneOf('fw_else', 2, year - 1), { x: t('fw_w_' + wish) }), hint: { face: '', text: t('fw_pay', { n: SKY_STAB[y.sky] }) }, sound: 'triumph', ms: 5600 };
+    }
     const way = up > 0 ? 'fj_up' : up < 0 ? 'fj_down' : 'fj_same', step = turnAt(way, RUNGS, `y${s.day}`); // rungs.ts, 0 ist der Globus
     yield { shot: step ? { k: 'rung', id: `${way[3]}${step}` as RungId, own, rank: b.rank } : globe(s, p, p, true), chap, title: `${t('yr_rank')} ${b.rank}`, text: t(way + (step || ''), { n: Math.abs(up), c: o.name(p) }), hint: { face: '', text: `${t('yr_income')} ${pct(b.income, a.income)}, ${t('yr_land')} ${pct(b.cells, a.cells)}, ${t('yr_army')} ${pct(b.army, a.army)}` } };
     const best = photoBeat(o, y.start - 365, 'fj_photo'), told = o.past?.(y.start - 365) ?? [];
@@ -2977,6 +2989,18 @@ export const campaignFilm = (o: Studio, fresh: boolean): Film => reel((function*
   const on = () => s.vote === x && campaignOn(s), chap = t('dls_at_campaign', { date: o.date() }), shot = (id: string, ids?: string[]): Beat['shot'] => ({ k: 'question', what: ids ? 'cards' : 'one', id: `campaign:${id}`, ids: ids?.map((i) => `campaign:${i}`), own: land(s, s.player) });
   const meter = (): Beat['meter'] => ({ label: t('vo_poll'), v: poll(s), text: `${range(poll(s))}${percent()}` });
   yield { shot: shot('ask'), chap, title: t('vo_title', { date: o.win?.().fdate(x.on) ?? '' }), text: `${t('vo_woos', { name: x.foe.name, f: t('fa_' + x.foe.f) })}. ${t('dls_campaign_ask')}`, meter: meter(), sound: fresh ? 'curtain' : 'notify' };
+  if (placardOpen(s)) { // Dein Wahlplakat: Bild, Pose und Spruch, und auf der Straße sieht man, was heute zählt
+    const offers = placardOffers(s), wish = placardWish(s), me = face(s, s.player), look: PlacardLook = {}, at = t('plk_place'), art = (what: PlacardShot['what'], hits?: number): Shot => ({ k: 'placard', face: me, what, wish, offers, hits, ...look }); let say: PlacardTheme | '' = '', stop = false;
+    yield { shot: art('bg'), chap: at, grip: true, hold: true, text: t('plk_bg'), hint: { face: castHtml('mara'), text: t('plk_tip') }, sound: 'select', picks: [...offers.map((x, i): Pick => ({ icon: '', bare: true, spot: placardSpot(i), label: t('plk_b_' + x), go: () => { look.bg = x; } })), { icon: 'X', cls: 'quiet', label: t('plk_no'), go: () => { stop = true; } }] };
+    if (!on() || (!look.bg && !stop)) return;
+    if (stop) o.run({ t: 'placard', bg: null });
+    else {
+      yield { shot: art('pose'), chap: at, grip: true, hold: true, text: t('plk_pose'), sound: 'click', picks: [0, 1, 2].map((i): Pick => ({ icon: '', bare: true, spot: placardSpot(i), label: t('plk_p' + i), go: () => { look.pose = i; } })) }; if (look.pose === undefined || !on()) return;
+      yield { shot: art('say'), chap: at, grip: true, hold: true, text: t('plk_say'), sound: 'click', picks: [offers[1], offers[2], offers[0]].map((x): Pick => ({ icon: 'Megaphone', label: t('plk_s_' + x), go: () => { say = x; } })) }; if (!say || !on()) return;
+      look.say = t('plk_s_' + say); o.run({ t: 'placard', bg: look.bg!, say }); const n = x.placard ?? 0, up = PLACARD_GAIN[Math.max(0, n)];
+      yield { shot: art('end', n), chap: at, text: t(n > 1 ? 'plk_r2_' + look.pose : n ? (look.bg === wish ? 'plk_r1' : 'plk_r1b') : 'plk_r0'), hint: { face: '', text: t(up ? 'plk_up' : 'plk_same', { n: up }) }, meter: meter(), sound: n > 1 ? 'triumph' : n ? 'cheer' : 'boo', ms: 5600 }; if (!on()) return;
+    }
+  }
   let skip = false;
   while (on() && x.used.length < CAMPAIGN_MOVES) {
     let act: CampaignAct | 'promise' | 'delay' | 'later' | 'none' | '' = '', f: FactionId | undefined; const left = CAMPAIGN_MOVES - x.used.length;

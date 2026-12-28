@@ -4,7 +4,7 @@ import { peek } from '../src/ui/lanes';
 import { beforeAll, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
+import { PLACARD_GAIN, placardOffers, placardWish, SKY_IDS, skyShow, skyWish, applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
 import { inTurn, inTurn1, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, sagaIntro, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
@@ -316,7 +316,7 @@ it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch',
 it('Jahreswechsel: Rückblick und Losung', () => {
   for (const k of [0, 1, 2, 3]) {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
-    s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
+    s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365, sky: 0 };
     s.keeps = k ? { quiz: s.year!.start - 5, egg: s.year!.start - 9, soda: s.year!.start - 400 } : undefined;
     const l = play(yearFilm({ ...o, past: () => ['A', 'B!', 'C.'] }, true), (b) => Math.min(k, b.picks!.length - 1));
     expect(l[2].text).toMatch(/ A\. B! C\.$/); // jeder Satz endet mit genau einem Zeichen
@@ -326,7 +326,7 @@ it('Jahreswechsel: Rückblick und Losung', () => {
 it('Jahreswechsel: Die Fotos des Jahres ersetzen die Schlagzeilen, ältere bleiben draußen', () => {
   const { s, o, foe } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 }, at = (day: number, e: GameEvent) => ({ day, e });
   s.day = 800; s.year = { prev: m, now: m, start: 800 };
-  const film = (reels: typeof s.reels) => { s.reels = reels; s.year = { prev: m, now: m, start: 800 }; return play(yearFilm({ ...o, past: () => ['A'] }, true), () => 0)[2]; };
+  const film = (reels: typeof s.reels) => { s.reels = reels; s.year = { prev: m, now: m, start: 800, sky: 0 }; return play(yearFilm({ ...o, past: () => ['A'] }, true), () => 0)[2]; };
   const gold = at(500, { type: 'golden', how: 'won' } as GameEvent), help = at(600, { type: 'callToArms', ally: foe, helps: s.player, against: 7 } as GameEvent);
   expect(film([at(100, gold.e)]).shot).toMatchObject({ id: 'poster:yearend' });
   expect(film([gold]).shot).toMatchObject({ k: 'question', what: 'one', id: 'hour:gold' });
@@ -595,4 +595,27 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('Jahreswechsel: Dein Feuerwerk aus drei Raketen, und das Kind bekommt seinen Wunsch', () => {
+  const seen = new Set<string>();
+  for (let y = 1; y < 8; y++) for (const how of ['wish', 'other', 'none'] as const) {
+    const { s, p, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 }; s.day = 365 * y; s.countries[p].stab = 50; s.year = { prev: m, now: m, start: s.day }; const wish = skyWish(s), others = SKY_IDS.filter((x) => x !== wish); seen.add(wish);
+    for (const bad of [[wish], [wish, wish, others[0]], ['x', wish, others[0]]]) expect(skyShow(s, bad as never)).toBe(false);
+    const want = how === 'wish' ? [others[0], wish, others[1]] : others.slice(0, 3); let n = 0;
+    const l = play(yearFilm(o, true), (b) => (b.shot?.k !== 'sky' ? 0 : how === 'none' ? SKY_IDS.length : SKY_IDS.filter((x) => !want.slice(0, n).includes(x)).indexOf(want[n++]))).filter((b) => b.shot?.k === 'sky');
+    expect(l).toHaveLength(how === 'none' ? 1 : 4); expect(s.year.sky).toBe(how === 'wish' ? 2 : how === 'other' ? 1 : 0); expect(skyShow(s, [])).toBe(false); expect(s.year.motto).toBeTruthy();
+  }
+  expect(seen.size).toBe(SKY_IDS.length);
+});
+
+it('Wahlplakat: Wer hinschaut und den passenden Spruch wählt, gewinnt am meisten, und gefragt wird nur einmal', () => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 60; i++) for (const hits of [0, 1, 2, -1]) {
+    const { s, p, o } = set(), v = (s.vote = { on: s.day + 60 + i, foe: { name: 'Anna Berg', f: 'people' }, plus: {}, all: 0, used: [] } as NonNullable<typeof s.vote>), l = placardOffers(s), wish = placardWish(s), bg = hits > 0 ? wish : l.find((x) => x !== wish)!, say = hits > 1 ? bg : l.find((x) => x !== bg)!; seen.add(wish);
+    expect(new Set(l).size).toBe(3); expect(applyCommand(s, p, { t: 'placard', bg: 'x' as never, say })).toBe(false); expect(applyCommand(s, p, { t: 'placard', bg })).toBe(false); let n = 0;
+    const order = [l[1], l[2], l[0]], out = play(campaignFilm(o, true), (b) => (b.shot?.k !== 'placard' ? b.picks!.filter((q) => !q.off).length - 1 : hits < 0 ? 3 : [l.indexOf(bg), i % 3, order.indexOf(say)][n++])).filter((b) => b.shot?.k === 'placard');
+    expect(out).toHaveLength(hits < 0 ? 1 : 4); expect(v.placard).toBe(hits); expect(v.all).toBeGreaterThanOrEqual(-5 + PLACARD_GAIN[Math.max(0, hits)]); expect(applyCommand(s, p, { t: 'placard', bg: null })).toBe(false);
+  }
+  expect(seen.size).toBe(6);
 });

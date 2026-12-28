@@ -8,7 +8,7 @@ import { bump } from './counters';
 import { grim } from './pace';
 import type { Fx } from './mods';
 import { ranking } from './victory';
-import type { CampaignAct, FactionId, GameState, LostAct } from './types';
+import type { CampaignAct, FactionId, GameState, LostAct, PlacardTheme } from './types';
 import { namesOf } from './units';
 
 export const VOTE_FIRST = 365 * 3, VOTE_EVERY = 365 * 4, CAMPAIGN_DAYS = 75, HOLD_DAYS = 30, CAMPAIGN_MOVES = 3;
@@ -84,6 +84,19 @@ export function campaign(s: GameState, a: CampaignAct | 'promise' | 'shut' | 'op
   else { const ok = roll(s, 1) < SMEAR_ODDS; x.all += ok ? SMEAR_GAIN : -SMEAR_GAIN; x.smear = ok ? 'hit' : 'back'; }
   x.used.push(a);
   return true;
+}
+// ---------- Dein Wahlplakat: nur in der Szene, vor dem ersten Zug ----------
+export const PLACARD_THEMES: readonly PlacardTheme[] = ['bread', 'tree', 'gear', 'book', 'boat', 'dog'], PLACARD_POSES = 3, PLACARD_GAIN = [0, 1, 3] as const;
+export const placardOpen = (s: GameState): boolean => campaignOn(s) && s.vote!.placard === undefined && !s.vote!.used.length;
+/** Drei Hintergründe zur Auswahl */
+export const placardOffers = (s: GameState): PlacardTheme[] => PLACARD_THEMES.map((x, i) => [x, roll(s, 20 + i)] as const).sort((a, b) => a[1] - b[1]).slice(0, 3).map((x) => x[0]);
+/** Woran die Leute auf der Straße gerade denken */
+export const placardWish = (s: GameState): PlacardTheme => placardOffers(s)[Math.floor(roll(s, 31) * 3)];
+/** bg null: ohne Plakat. Ein Treffer ist der Wunsch der Leute, der andere ein Spruch, der zum Bild passt */
+export function placardVote(s: GameState, bg: PlacardTheme | null, say?: PlacardTheme): boolean {
+  if (!placardOpen(s)) return false; const x = s.vote!, l = placardOffers(s); if (bg === null) { x.placard = -1; return true; }
+  if (!l.includes(bg) || !say || !l.includes(say)) return false;
+  x.placard = (bg === placardWish(s) ? 1 : 0) + (say === bg ? 1 : 0); x.all += PLACARD_GAIN[x.placard]; return true;
 }
 /** Im Krieg lässt sich die Wahl einmal um ein Jahr verschieben. */
 export const canDelay = (s: GameState): boolean => campaignOn(s) && !s.delayed && s.wars.some((w) => w.a === s.player || w.b === s.player);

@@ -4,7 +4,7 @@
 import type { Fx } from './mods';
 import { ranking } from './victory';
 import { addStab } from './realm';
-import type { GameState, MottoId, OmenId, YearMark } from './types';
+import type { GameState, MottoId, OmenId, SkyId, YearMark } from './types';
 
 export const MOTTOS: readonly MottoId[] = ['work', 'unity', 'guard', 'mind'];
 export const MOTTO_FX: Record<MottoId, Fx> = { work: { income: 0.05 }, unity: { stab: 6 }, guard: { def: 0.06, upkeep: -0.04 }, mind: { research: 0.1 } };
@@ -66,4 +66,15 @@ export function setOmen(s: GameState, id: OmenId): boolean {
   if (!omenOpen(s) || !omenPicks(s).includes(id)) return false;
   s.year!.omen = id;
   return true;
+}
+
+// Dein Feuerwerk: drei von sechs Raketen, und ein Kind wünscht sich eine davon. Nur in der Szene.
+export const SKY_IDS: readonly SkyId[] = ['heart', 'cat', 'star', 'fish', 'flower', 'duck'];
+export const SKY_SHOTS = 3, SKY_STAB = [0, 1, 3] as const;
+export const skyOpen = (s: GameState): boolean => mottoOpen(s) && s.year!.sky === undefined;
+export const skyWish = (s: GameState): SkyId => SKY_IDS[(Math.floor(s.year!.start / 365) * 5 + s.player) % SKY_IDS.length];
+/** Drei verschiedene Raketen, oder keine, wenn man nur zuschaut */
+export function skyShow(s: GameState, ids: readonly SkyId[]): boolean {
+  if (!skyOpen(s) || !Array.isArray(ids) || (ids.length && ids.length !== SKY_SHOTS) || new Set(ids).size !== ids.length || ids.some((x) => !SKY_IDS.includes(x))) return false;
+  const n = (s.year!.sky = ids.includes(skyWish(s)) ? 2 : ids.length ? 1 : 0); addStab(s, s.player, SKY_STAB[n]); return true;
 }

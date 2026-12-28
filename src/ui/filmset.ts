@@ -73,6 +73,8 @@ import { drawMosaic, type MosaicShot } from './mosaic';
 import { drawGridlock, type GridlockShot } from './gridlock';
 import { drawPaddock, type PaddockShot } from './paddock';
 import { drawOrchard, type OrchardShot } from './orchard';
+import { drawPlacard, type PlacardShot } from './placard';
+import { drawSky, type SkyShot } from './skyshow';
 import { drawAnagram, type AnagramShot } from './anagram';
 import { awayLight, awaySet } from './hideaway';
 import { drawRoof, type RoofShot } from './roof';
@@ -197,7 +199,7 @@ import { drawHunt, type HuntShot } from './hunt';
 import { drawLanes, type LaneShot } from './lanes';
 import { drawCount, type CountShot } from './countdown';
 import { drawSneak, type SneakShot } from './sneak';
-import { drawBust } from './portrait';
+import { coatOf, looksOf, drawBust } from './portrait';
 import { anew, dress, plain } from './tone';
 
 export const FW = 1000, FH = 560;
@@ -273,6 +275,8 @@ export type Shot =
   | ({ k: 'gridlock' } & GridlockShot)
   | ({ k: 'paddock' } & PaddockShot)
   | ({ k: 'orchard' } & OrchardShot)
+  | ({ k: 'placard'; face: Face } & PlacardShot)
+  | ({ k: 'sky' } & SkyShot)
   | ({ k: 'anagram' } & AnagramShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
@@ -555,6 +559,8 @@ export class FilmSet {
       case 'topic': this.topic(c, s, t, res); break;
       case 'visit': this.visit(c, s, t, res, f.talk, f.h > f.w); break;
       case 'council': this.council(c, s, t, res); break;
+      case 'sky': drawSky(c, s, t, f.still ? 9 : f.b); break;
+      case 'placard': drawPlacard(c, s, t, f.still ? 4 : f.b, { bust: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: 0 })), skin: looksOf(s.face.name)[0], coat: coatOf(s.face.name, s.face.trait) }); break;
       case 'newyear': this.newyear(c, s, t, res); break;
       case 'lanes': drawLanes(c, s, t, f.still ? 4 : f.b, f.still, (x, y, w, h) => flag(c, s.own, x, y, w, h, t)); break;
       case 'safe': drawSafe(c, s, t, f.still ? 4 : f.b); break;
