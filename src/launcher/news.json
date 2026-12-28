@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-sprechstunde",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Nummer 212, bitte",
+      "en": "Campaign: number 212, please"
+    },
+    "text": {
+      "de": "Wer dem Volk am Anfang der Kampagne die Wahrheit verspricht, eröffnet jetzt eine Sprechstunde. Vierhundert Menschen kommen, einer davon mit einem Hund, der Minister werden will. Hör allen zu, sprich nur mit der einen Zeugin oder verlange Eintritt. Was du hier entscheidest, zahlt sich erst viel später aus.",
+      "en": "If you promise the people the truth at the start of the campaign, you now hold an open hour. Four hundred people turn up, one of them with a dog that wants to be a minister. Listen to everyone, talk only to the one witness, or charge admission. What you decide here pays off much later."
+    }
+  },
+  {
     "id": "2026-12-28-kriegsrat",
     "date": "2026-12-28",
     "image": "land",
