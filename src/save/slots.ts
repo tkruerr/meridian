@@ -16,6 +16,13 @@ export async function saveToSlot(store: SaveStore, id: string, s: GameState, nam
   return entry;
 }
 
+/** Kampagne: Zu Beginn jedes Kapitels bleibt ein Stand liegen, damit man von dort ein anderes Ende suchen kann. Es gibt je Kapitel nur einen, den jüngsten.
+ *  Als Sicherungskopie taucht er weder unter „Fortsetzen“ noch in der Liste der Spielstände auf. */
+export const chapterOf = (id: string): number => Number(/^saga-(\d)$/.exec(id)?.[1] ?? 0);
+export const saveChapter = (store: SaveStore, s: GameState, ch: number) => saveToSlot(store, `saga-${ch}`, s, `Saga ${ch}`, 'backup', true);
+/** Von einem Kapitel aus beginnt eine eigene Partie: Ihre Autosaves verdrängen die der alten nicht. */
+export async function loadChapter(store: SaveStore, id: string) { const r = await loadFromSlot(store, id); delete r.state.game; return r; }
+
 const autos = async (store: SaveStore) => (await store.list()).filter((e) => e.kind === 'auto').sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 /** Stände ohne Kennung stammen aus der Zeit, als alle Partien sich drei Plätze teilten. */
 const gameOf = (e: SaveEntry) => e.game ?? `${e.scenarioId}:${e.player}`;

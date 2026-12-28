@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kapitelwahl",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Ab jedem Kapitel neu erzählen",
+      "en": "Campaign: retell it from any chapter"
+    },
+    "text": {
+      "de": "Zehn Enden, aber nicht zehnmal von vorn: Das Spiel merkt sich jetzt deinen Stand zu Beginn jedes Kapitels. Am Ende der Geschichte und im Startmenü der Kampagne wählst du ein Kapitel aus und suchst von dort einen anderen Weg. Deine übrigen Spielstände bleiben unberührt.",
+      "en": "Ten endings, but no need to start over ten times: the game now remembers where you stood at the start of each chapter. At the end of the story and in the campaign’s start menu you can pick a chapter and look for another path from there. Your other saves stay untouched."
+    }
+  },
+  {
     "id": "2026-12-28-nachspiel",
     "date": "2026-12-28",
     "image": "dawn",
@@ -192,6 +205,19 @@
     "text": {
       "de": "Sechs Nachrichten, die bisher nur eine Zeile waren, haben jetzt ein Bild: dein erstes Geschenk an ein Land, der Generalstreik, ein neu ausgebautes Vorkommen, der fertige Stützpunkt, eine Absage zum Bündnis und die Ruhe nach einem Aufstand.",
       "en": "Six pieces of news that used to be a single line now have a picture: your first present to a country, the general strike, an expanded deposit, the finished base, a refused alliance and the calm after an uprising."
+    }
+  },
+  {
+    "id": "2026-12-28-kaese-und-taube",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Käse für die Freundschaft",
+      "en": "A cheese for friendship"
+    },
+    "text": {
+      "de": "Wer um dich wirbt, denkt sich jetzt mehr aus: Ein Käse rollt vor die Tür, ein Kinderchor steckt im Paket, und das Ruderboot wird den Rest des Weges getragen. Auch die Schelte ist bunter geworden, mit einer Taube, einem Plakat und einem Spottlied, das leider alle mitsummen. Am roten Telefon gibt es neue Antworten.",
+      "en": "Countries that want to be your friend now get more creative: a cheese rolls up to your door, a children’s choir sits in a parcel, and the rowing boat is carried the rest of the way. Being scolded is more colourful too, with a pigeon, a poster and a mocking song that everybody hums. There are new answers on the red telephone."
     }
   },
   {
@@ -647,6 +673,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-kassenbuch",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Kassenbuch: Wo ist mein Gold geblieben?",
+      "en": "Cash book: where did my gold go?"
+    },
+    "text": {
+      "de": "Unter dem Staatshaushalt siehst du jetzt auch alle einmaligen Zahlungen der letzten zwölf Monate: Bauten, neue Truppen, Belohnungen, Sturmschäden und alles, was deine Minister ausgeben. Darunter stehen die letzten sechs Beträge mit Datum.",
+      "en": "Below the national budget you now also see every one-off payment of the last twelve months: buildings, new troops, rewards, storm damage and whatever your ministers spend. Underneath are the last six amounts with their dates."
     }
   },
   {
