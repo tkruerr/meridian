@@ -585,6 +585,19 @@
     }
   },
   {
+    "id": "2026-12-28-krieg-befehle",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Befehle zuerst, wenn Krieg ist",
+      "en": "Orders first when there is war"
+    },
+    "text": {
+      "de": "Tippst du deinen Gegner an, stehen Angriff und Frieden jetzt ganz oben. Die Kriegsziele kommen darunter.",
+      "en": "Tap your enemy and attack and peace are now right at the top. War aims come below."
+    }
+  },
+  {
     "id": "2026-12-28-knoepfe-vorn",
     "date": "2026-12-28",
     "image": "vote",

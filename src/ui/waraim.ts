@@ -33,7 +33,7 @@ export function warAimPanel(c: WinCtx, foe: number): string {
   }
   const open = aimOpen(s, foe);
   const credit = x?.credit ? `<p class="hint good">${esc(t('waCredit', { n: x.credit }))}</p>` : '';
-  return open ? `${credit}<div class="waraim pics"><p class="hint">${esc(t(x ? 'waMoreText' : 'waText', { n: x?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div></div>` : credit;
+  return open ? `${credit}<div class="waraim pics"><h3>${esc(t('waHead', { c: c.name(foe) }))}</h3><p class="hint">${esc(t(x ? 'waMoreText' : 'waText', { n: x?.credit ?? 0 }))}</p><div class="aims">${choices(c, foe)}</div></div>` : credit;
 }
 export function warAimSituation(c: WinCtx): { cls: string; text: string; c: number }[] {
   const { s } = c;
