@@ -754,6 +754,19 @@
     }
   },
   {
+    "id": "2026-12-28-vasall-sichtbar",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Vasall? So wirst du wieder frei",
+      "en": "A vassal? How to break free"
+    },
+    "text": {
+      "de": "Dienst du einem anderen Land, siehst du das jetzt oben neben deinem Namen. Die „Lage“ zeigt, wie weit der Weg in die Freiheit noch ist. Auch das Exil erklärt sich besser.",
+      "en": "If you serve another country, you now see it at the top next to your name. The situation panel shows how far you are from freedom. The exile explains itself better, too."
+    }
+  },
+  {
     "id": "2026-12-28-woran-es-lag",
     "date": "2026-12-28",
     "image": "defeat",
