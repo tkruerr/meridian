@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-mann-in-der-mitte",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Mann in der Mitte",
+      "en": "Campaign: the man in the middle"
+    },
+    "text": {
+      "de": "Neues Rätsel in Kapitel 2: Drei Fremde stehen vor der Bäckerei, und einer davon arbeitet für den Marschall. Die Bäckerin hat sich gemerkt, wer wo stand. Findest du den Boten?",
+      "en": "New riddle in chapter 2: three strangers are queuing outside the bakery, and one of them works for the Marshal. The baker remembers who stood where. Can you find the messenger?"
+    }
+  },
+  {
     "id": "2026-12-28-panzer-aus-pappe",
     "date": "2026-12-28",
     "image": "land",
