@@ -9,6 +9,7 @@ import { grim, quiet } from './pace';
 import { addStab } from './realm';
 import { rebuildAccessMatrix } from './state';
 import type { GameState, LiegeAct, LiegeId } from './types';
+import { addMen } from './volunteers';
 
 export const LIEGE_IDS: readonly LiegeId[] = ['cook', 'parade', 'stamp', 'birthday', 'aunt', 'flag', 'portrait', 'medal', 'poem', 'dog', 'clock', 'beach'];
 export const LIEGE_FIRST = 20, LIEGE_EVERY = 45, LIEGE_PATIENCE = 25, LIEGE_OPEN = 25, LIEGE_FULL = 100, LIEGE_TRUST = 30, LIEGE_NERVE = 10;
@@ -67,7 +68,7 @@ export function meetLiege(s: GameState, act: LiegeAct): boolean {
   } else if (act === 'rise') {
     const others = fellowRebels(s, p);
     addStab(s, p, RISE_STAB);
-    k.manpower += s.stats[p].manpowerCap * RISE_MEN;
+    addMen(k, s.stats[p].manpowerCap * RISE_MEN);
     delete s.liege;
     declareIndependence(s, p, true);
     for (const x of others) declareIndependence(s, x, true);
