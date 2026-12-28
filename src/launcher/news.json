@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-flugschreiber",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Drei Anfänge und ein Notizbuch",
+      "en": "Campaign: three beginnings and a notebook"
+    },
+    "text": {
+      "de": "Deine allererste Antwort in der Kampagne zählt jetzt: Du folgst heimlich der Spur bis zu einem Flugschreiber am Strand, hältst ein Versprechen an dein Volk oder bringst dein Land in Ordnung. In Kapitel 3 findest du außerdem ein Notizbuch in Geheimschrift. Wer es entziffert, hat es vor dem Maskenball leichter.",
+      "en": "Your very first answer in the campaign now matters: follow the trail in secret to a flight recorder on a beach, keep a promise to your people, or put your country in order. In chapter 3 you will also find a notebook written in code. Crack it and the run-up to the masked ball gets easier."
+    }
+  },
+  {
     "id": "2026-12-28-zweite-strophe",
     "date": "2026-12-28",
     "image": "dawn",
