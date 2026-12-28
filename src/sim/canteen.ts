@@ -20,12 +20,13 @@ export const canteenLeft = (g: CanteenGuest, have: readonly number[]): number[] 
 export const canteenScore = (served: number, spilt: number): number => { const n = 2 * (CANTEEN_N - served) + spilt; return n <= 3 ? 3 : n <= 9 ? 2 : 1; };
 export const canteenOpen = (s: GameState): boolean => !!s.canteen && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCanteen(s: GameState, seed = (s.day * 163 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'canteen'); s.canteen = { until: s.day + CANTEEN_DAYS, seed }; s.canteenNext = s.day + CANTEEN_GAP + jitter(s, 517, CANTEEN_SPREAD); s.events.push({ type: 'canteen', how: 'start' });
+  began(s, 'canteen'); const kit = (s.canteenKit = s.canteenKit === 0 ? 1 : 0); // Feldküche und Gespensterimbiss wechseln sich ab
+  s.canteen = { ...(kit ? { kit } : {}), until: s.day + CANTEEN_DAYS, seed }; s.canteenNext = s.day + CANTEEN_GAP + jitter(s, 517, CANTEEN_SPREAD); s.events.push({ type: 'canteen', how: 'start', kit });
 }
 /** served: satt geworden, null abgesagt; spilt: danebengegriffen */
 export function canteenGo(s: GameState, served: number | null, spilt: number): boolean {
   if (!canteenOpen(s)) return false; const x = s.canteen!; if (served === null) { delete s.canteen; return true; } if (!Number.isInteger(served) || served < 0 || served > CANTEEN_N || !Number.isInteger(spilt) || spilt < 0) return false;
-  const n = (x.done = canteenScore(served, spilt)); delete s.canteen; addStab(s, s.player, CANTEEN_STAB[n]); s.events.push({ type: 'canteen', how: 'done', n }); return true;
+  const n = (x.done = canteenScore(served, spilt)); delete s.canteen; addStab(s, s.player, CANTEEN_STAB[n]); s.events.push({ type: 'canteen', how: 'done', n, kit: x.kit }); return true;
 }
 export function canteenStep(s: GameState): void {
   const p = s.player;

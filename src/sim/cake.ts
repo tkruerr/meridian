@@ -36,7 +36,8 @@ export function cakeCase(seed: number, r: number): CakeCase {
 export const cakeScore = (pts: number): number => (pts >= 5 ? 3 : pts >= 3 ? 2 : 1);
 export const cakeOpen = (s: GameState): boolean => !!s.cake && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCake(s: GameState, seed = (s.day * 83 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'cake'); s.cake = { until: s.day + CAKE_DAYS, seed, round: 0, pts: 0 }; s.cakeNext = s.day + CAKE_GAP + jitter(s, 489, CAKE_SPREAD); s.events.push({ type: 'cake', how: 'start' });
+  began(s, 'cake'); const kit = (s.cakeKit = s.cakeKit === 0 ? 1 : 0); // Festsaal und Museum wechseln sich ab
+  s.cake = { ...(kit ? { kit } : {}), until: s.day + CAKE_DAYS, seed, round: 0, pts: 0 }; s.cakeNext = s.day + CAKE_GAP + jitter(s, 489, CAKE_SPREAD); s.events.push({ type: 'cake', how: 'start', kit });
 }
 /** Platz beschuldigen: beim ersten Mal richtig 2 Punkte, beim zweiten 1. -1 vor dem ersten Tipp abgesagt */
 export function cakeGo(s: GameState, pick: number): boolean {
@@ -46,7 +47,7 @@ export function cakeGo(s: GameState, pick: number): boolean {
   const hit = pick === cakeCase(x.seed, x.round).right; if (!hit && x.tried === undefined) { x.tried = pick; return true; }
   if (hit) x.pts += x.tried === undefined ? 2 : 1; delete x.tried; x.round++;
   if (x.round < CAKE_SIZES.length) return true;
-  const n = cakeScore(x.pts); x.done = n; delete s.cake; addStab(s, s.player, CAKE_STAB[n]); s.events.push({ type: 'cake', how: 'done', n }); return true;
+  const n = cakeScore(x.pts); x.done = n; delete s.cake; addStab(s, s.player, CAKE_STAB[n]); s.events.push({ type: 'cake', how: 'done', n, kit: x.kit }); return true;
 }
 export function cakeStep(s: GameState): void {
   const p = s.player;

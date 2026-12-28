@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-mitternachtsimbiss",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
+      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
+      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
+    }
+  },
+  {
     "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
     "image": "sea",
