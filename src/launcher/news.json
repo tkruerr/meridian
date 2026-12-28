@@ -1476,6 +1476,19 @@
     }
   },
   {
+    "id": "2026-12-28-vormachen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Die Berater machen es dir vor",
+      "en": "Your advisers show you how"
+    },
+    "text": {
+      "de": "In der Einführung führt „Zeig es mir“ jetzt bei fast jedem Schritt an die richtige Stelle, auch in die Fenster. Kommst du auf der Karte nicht weiter, machen die Berater den Handgriff für dich.",
+      "en": "In the introduction, “Show me” now takes you to the right place in almost every step, even inside windows. If you are stuck on the map, your advisers do it for you."
+    }
+  },
+  {
     "id": "2026-12-28-laenderfenster",
     "date": "2026-12-28",
     "image": "land",
