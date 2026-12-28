@@ -69,7 +69,7 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
   const pal = sagaHelper(x), extra = tone ? 'sg_seven_x_' + tone : id === 'table' && (x.fate === 'peace' || x.fate === 'serves') ? 'sg_table_known' : id === 'price' && x.seven === 'spy' ? 'sg_price_seven' : id === 'page' && x.bond && x.bond !== x.mole ? 'sg_page_bond' : id === 'ball' && x.voss ? 'sg_ball_v_' + x.voss : id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'judge' && x.bond === x.mole ? 'sg_judge_bond' : (id === 'wrong' || id === 'doubt') && pal ? 'sg_help' : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
   const mask = id === 'seven' && x.mask ? t('sg_mask_' + x.mask) : id === 'clock' && x.lie ? t('sg_lie_' + x.lie, v) : id === 'blast' && x.tape ? t('sg_blast_tape') : id === 'cipher' ? t('sg_cipher_w' + sagaHide(x)) : id === 'ball' && x.log.some((l) => l.id === 'cipher') ? t(x.code ? 'sg_ball_code' : 'sg_ball_dust') : '';
   if (id === 'hearing') return [t(key), t('sg_fact_' + sagaFact(x)), ...SUSPECTS.map((w) => `${FIRST[w]}: ${t(w === x.mole ? `sg_says_${w}_${sagaFact(x)}` : 'sg_says_' + w)}`)];
-  const odds = id === 'clock' ? t('sg_odds_' + sagaOdds(c.s)) : '';
+  const odds = id === 'clock' ? t('sg_odds_' + sagaOdds(c.s), { who: suspectName([...SUSPECTS].reverse().find((w) => w !== x.mole && w !== x.blamed)!) }) : '';
   return [t(key, v), ...(mask ? [mask] : []), ...(odds ? [odds] : []), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : [])];
 }
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
