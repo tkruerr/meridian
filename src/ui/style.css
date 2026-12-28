@@ -499,7 +499,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .saves.result>.resrow{position:sticky;bottom:0;margin:12px 0 0;padding:10px 16px 14px;background:var(--navy-1);border-top:1px solid var(--line);z-index:1}.saves.result>.resrow button{flex:1 1 auto;justify-content:center}
 @media (max-width:640px){.result dl.stats>div{padding:7px 6px 8px 8px}.result dl.stats dt{font-size:12px}.result dl.stats dd{font-size:21px}.reshead h1{font-size:38px}.result .resrow{padding:8px 10px 10px;gap:6px}.resrow button{padding:4px 10px;font-size:14px}}
 @media (max-height:560px) and (min-width:641px){.result .reshead .scene{aspect-ratio:auto;height:150px}.reshead h1{font-size:32px}}
-.top .stat .gs{display:none}@media (max-width:640px){.top .stat{flex:none}.top .stat .gl{display:none}.top .stat .gs{display:inline}}
+.top .goalmini{display:none}@media (max-width:640px){.top .stat{flex:none}.top .stats .goalstat{display:none}.top .who:has(.goalmini){padding-right:88px}.top .who:has(.goalmini)>.link:first-child{min-width:0;flex:0 1 auto}.top .who button.link.goalmini{display:flex;align-items:center;gap:5px;flex:0 0 auto;max-width:62%;min-height:32px;margin-left:auto;font:15px/1 'Barlow Semi Condensed',sans-serif;color:var(--ink)}.top .goalmini b{font-weight:600;padding:0;margin:0}.top .goalmini svg{color:var(--gold);flex:none;width:17px;height:17px}}
 
 /* Länderpanel: Kennzahlen, Beziehungsskala und Schilder zuerst, dann die Knöpfe */
 .facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:10px 0}
@@ -532,6 +532,7 @@ body:has(.win,.saves) .log{visibility:hidden}
 .mailwhen{clear:both}.mailwhen svg.i{flex:none;width:22px;height:22px;margin:0 6px;color:var(--gold-2)}
 .stabaid{display:flex;gap:10px;margin:0 0 12px}.stabaid svg.i{flex:none;width:18px;height:18px;margin-top:2px;color:var(--gold)}.stabaid p{margin:0;line-height:1.45}.stabaid .link{padding:0;font:inherit;color:var(--gold);text-decoration:underline;text-underline-offset:3px;position:relative}.stabaid .link::after{content:'';position:absolute;inset:-10px -8px}
 @media (max-height:500px){.side .paper .landmap{display:none}.side .sign .row{flex-wrap:nowrap}.side .sign .row button{flex:1 1 0;min-width:0;padding:8px 6px;font-size:14px}.side .sign .row svg{display:none}} /* Handy quer: Platz für den Vertrag selbst */
+.win .goalcard .bar{margin-top:6px}
 .win .rows .paytag{color:var(--gold-2)}.raise.lands small.gain svg.i{width:12px;height:12px;margin:0 3px 0 0;vertical-align:-1px}.raise.lands [aria-pressed=true] small.gain{right:22px}
 .side .march{display:flex;align-items:flex-start;gap:8px;width:100%;margin:6px 0;padding:7px 9px;border:0;border-left:3px solid var(--gold);background:rgba(230,185,63,.1);color:var(--ink);font-size:14px;line-height:1.35;text-align:left;white-space:normal}.side .march svg.i{flex:none;width:16px;height:16px;margin-top:2px;color:var(--gold)}
 .squads{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.squads>button{display:flex;align-items:baseline;gap:6px;padding:6px 10px;min-height:36px}.squads>button b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.2}.squads>button:not([aria-pressed=true]) b{color:var(--gold)}.side .squads>button small{font-size:13px;color:inherit;opacity:.85}.squads>.alt{flex:1 1 auto;align-items:center;justify-content:center}
