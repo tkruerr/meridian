@@ -52,6 +52,7 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { AIRINGS } from './airing';
 import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars, yardTip } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
@@ -3988,14 +3989,14 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
   const tide = tiding(s, e, o.again); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
-    const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
-    yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n }, chap: t('tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
+    const { id, other = -1, n, good } = tide, stamp = `${s.day}|${id}|${other}`, w = turnAt('air_at', 2 * AIRINGS - 1, stamp), at = w % 2 ? (w + 1) / 2 : undefined, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' }) + (at ? ' ' + t(inTurn1(`air_${at}${good ? 'g' : 'b'}`, 2, stamp)) : ''); // jede zweite Meldung sieht man mit den Leuten zusammen
+    yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n, at, good }, chap: t(at ? 'air_' + at : 'tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
   if (e.type === 'exact') return s.exile ? reel((function* (): Script { // was die Exilregierung gerade ausgelöst hat
     const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;
     yield { shot: { k: 'exact', act: e.act }, title: t('xa_' + e.act), text: say, meter: plus ? { label: t('xs_meter'), v, text: `+${plus}`, delta: plus } : undefined, sound: e.act === 'sabotage' ? 'cheer' : 'notify', ms: long(say) + 900 };
   })()) : null;
-  if ((e.type === 'exile' && e.what === 'end') || (e.type === 'eliminated' && e.country === p && !s.exile)) { const text = t('bow_5'); return reel((function* (): Script { yield { shot: { k: 'bows', page: 5, own: land(s, p) }, title: t('bow_5t'), text, ms: Math.max(5200, long(text)), sound: 'loss' }; })()); }
+  if ((e.type === 'exile' && e.what === 'end') || (e.type === 'eliminated' && e.country === p && !s.exile)) { const text = t('bow_5'); return reel((function* (): Script { yield { shot: { k: 'bows', page: 5, own: land(s, p) }, score: 'lost', title: t('bow_5t'), text, ms: Math.max(5200, long(text)), sound: 'loss' }; })()); }
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: grand(s, 'back'), text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: hour('back'), title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };

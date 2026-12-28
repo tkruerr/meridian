@@ -1,6 +1,7 @@
 // Nachrichten, die mehr verdienen als eine Zeile (1000 breit, das Handy zeigt etwa 290 bis 710; oben liegt der Titel bis y 162, unten ab y 440 der Text):
 // Generalstreik, ausgebautes Vorkommen, eigener Stützpunkt im Ausland, Absage zum Bündnis, Ruhe nach dem Aufstand, erstes Geschenk an ein Land.
 
+import { drawAiring } from './airing';
 import { dusk, type Flag, man, pole, poly, star } from './dusk';
 import type { Land } from './filmset';
 import { BULLETINS, type BulletinId } from './bulletins';
@@ -10,7 +11,7 @@ import { box, glow, line, oval } from './slips';
 type Ctx = CanvasRenderingContext2D;
 export type TidingId = 'strike' | 'mine' | 'base' | 'refuse' | 'calm' | 'gift' | BulletinId | CourierId;
 /** own: eigenes Land; other: das andere darin; n: Rohstoff im Bergwerk oder welches Geschenk */
-export interface TidingShot { id: TidingId; own: Land; other?: Land; n?: number }
+export interface TidingShot { id: TidingId; own: Land; other?: Land; n?: number; at?: number; good?: boolean } // at: wo die Leute die Meldung sehen (airing.ts), sonst bildfüllend
 const SCENES: Record<Exclude<TidingId, BulletinId | CourierId>, (c: Ctx, t: number, s: TidingShot, flag: Flag) => void> = {
   strike: (c, t) => { // Fabriktor zu, die Leute spielen Karten; der Schornstein raucht nicht
     dusk(c, '#6e6068'); box(c, '#5a4a58', 180, 236, 640, 160, 0); for (let i = 0; i < 5; i++) poly(c, '#4a3c4a', 180 + i * 128, 238, 180 + i * 128, 196, 308 + i * 128, 238); for (const x of [240, 730]) { box(c, '#7a5450', x, 128, 40, 112, 2); box(c, '#8e6a60', x - 4, 122, 48, 12, 2); } for (const x of [222, 306, 640, 724]) box(c, '#3a3042', x, 262, 58, 50, 2);
@@ -56,4 +57,4 @@ const SCENES: Record<Exclude<TidingId, BulletinId | CourierId>, (c: Ctx, t: numb
   },
 };
 const ALL = { ...SCENES, ...BULLETINS, ...COURIERS };
-export function drawTiding(c: Ctx, s: TidingShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; ALL[s.id](c, t, s, flag); c.restore(); }
+export function drawTiding(c: Ctx, s: TidingShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; const pic = () => ALL[s.id](c, t, s, flag); if (s.at) drawAiring(c, s.at, !!s.good, t, pic); else pic(); c.restore(); }

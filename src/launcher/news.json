@@ -234,6 +234,19 @@
     }
   },
   {
+    "id": "2026-12-28-wohnzimmer",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Oma schaut Nachrichten",
+      "en": "Grandma watches the news"
+    },
+    "text": {
+      "de": "Bei vielen Nachrichten siehst du jetzt auch, wer sie sieht: die Familie im Wohnzimmer, Leute vor dem Schaufenster, der ganze Kinosaal oder die Besatzung der Raumstation. Gute Nachrichten feiern sie mit dir.",
+      "en": "With many news stories you now also see who is watching: the family in the living room, people outside a shop window, a whole cinema or the crew of the space station. When the news is good, they celebrate with you."
+    }
+  },
+  {
     "id": "2026-12-28-zweikampf",
     "date": "2026-12-28",
     "image": "duel",
@@ -920,6 +933,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-vasall-sichtbar",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Vasall? So wirst du wieder frei",
+      "en": "A vassal? How to break free"
+    },
+    "text": {
+      "de": "Dienst du einem anderen Land, siehst du das jetzt oben neben deinem Namen. Die „Lage“ zeigt, wie weit der Weg in die Freiheit noch ist. Auch das Exil erklärt sich besser.",
+      "en": "If you serve another country, you now see it at the top next to your name. The situation panel shows how far you are from freedom. The exile explains itself better, too."
     }
   },
   {
@@ -4300,6 +4326,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-kurs",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Fremde Heere halten Kurs", "en": "Foreign armies stay on course" },
+    "text": {
+      "de": "Heere anderer Länder kehrten bisher oft mitten auf dem Meer um, manchmal mehrmals. Jetzt fahren sie dorthin, wohin sie wollten. Und wer nicht klar stärker ist, schickt seine Soldaten nicht mehr um die halbe Welt.",
+      "en": "Armies of other countries often turned around in the middle of the sea, sometimes several times. Now they go where they meant to go. And those who are not clearly stronger no longer send their soldiers halfway around the world."
     }
   },
   {
