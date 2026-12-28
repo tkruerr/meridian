@@ -8,7 +8,7 @@ import { signed, type WinCtx } from './windows';
 
 const ICON: Record<BubbleAct, string> = { buy: 'Coins', guard: 'Shield', sell: 'Download', half: 'Scale', wait: 'Eye' };
 /** Kursverlauf seit dem Start als Linie; die gestrichelte Linie ist der Startkurs. */
-function chart(line: number[], label: string): string {
+export function chart(line: number[], label: string): string {
   const W = 300, H = 70, hi = Math.max(1.2, ...line), lo = Math.min(0.9, ...line), x = (i: number) => (line.length < 2 ? 0 : (i / (line.length - 1)) * W), y = (v: number) => H - 4 - ((v - lo) / (hi - lo)) * (H - 8);
   const pts = line.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   return `<svg class="kurs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label}"><line x1="0" x2="${W}" y1="${y(1)}" y2="${y(1)}"/><polygon points="0,${H} ${pts} ${W},${H}"/><polyline points="${pts}"/></svg>`;

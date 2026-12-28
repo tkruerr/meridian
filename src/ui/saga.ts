@@ -1,6 +1,6 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, SAGA_CHAPTERS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, SAGA_CHAPTERS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
@@ -16,8 +16,8 @@ export function keepEnd(id: SagaEnd): void {
   try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
 }
 export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
-export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', iron: 'parade', master: 'deep', ash: 'sea', truth: 'vote', zero: 'nuke' };
-export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'drop', 'air'];
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', zero: 'nuke' };
+export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'deep', 'drop', 'air'];
 const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
 
 // ---------- Namen ----------
@@ -51,17 +51,20 @@ export function sagaStart(c: SagaPick): string {
 
 // ---------- Szene ----------
 type CastId = Exclude<AnyCast, 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia'>; // diese elf spielen in der Kampagne nicht mit
-function speaker(x: Saga): Exclude<CastId, 'unknown'> {
+function speaker(x: Saga): CastId {
   const who = sagaScene(x.at)!.who;
-  return who === 'mole' ? x.mole : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
+  return who === 'mole' ? x.mole : x.at === 'pal' ? x.pal ?? 'mara' : x.at === 'decoy' && x.mole === 'otto' ? 'emil' : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
 }
-const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'voss' ? 'Helena Voss' : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
+const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'voss' ? 'Helena Voss' : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
+/** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
+const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t(x.at === 'evening' ? 'sg_r_free' : 'sg_r_note') : castRole(c, x, id));
 /** Text einer Szene samt Zusätzen, die von früheren Entscheidungen abhängen. */
 function sceneText(c: WinCtx, x: Saga): string[] {
-  const v = vars(c, x), id = x.at, key = id === 'judge' ? 'sg_judge_t_' + x.mole : id === 'doubt' && x.mole === 'mara' ? 'sg_doubt_mara' : `sg_${id}_t`;
-  const extra = id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
-  return [t(key, v), ...(extra ? [t(extra, v)] : [])];
+  const v = vars(c, x), id = x.at, key = id === 'judge' ? 'sg_judge_t_' + x.mole : id === 'pal' ? 'sg_pal_t_' + (x.pal ?? 'mara') : id === 'doubt' && x.mole === 'mara' ? 'sg_doubt_mara' : `sg_${id}_t`;
+  const night = id === 'blast' && x.tail ? t(x.tail === x.mole ? 'sg_blast_out' : 'sg_blast_in', { ...v, who: suspectName(x.tail) }) : '', tone = id === 'seven' ? sagaTone(x) : undefined;
+  const pal = sagaHelper(x), extra = tone ? 'sg_seven_x_' + tone : id === 'ball' && x.voss ? 'sg_ball_v_' + x.voss : id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'judge' && x.bond === x.mole ? 'sg_judge_bond' : (id === 'wrong' || id === 'doubt') && pal ? 'sg_help' : id === 'clock' && x.voss ? 'sg_clock_v_' + x.voss : '';
+  return [t(key, v), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : [])];
 }
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
@@ -69,15 +72,15 @@ export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: strin
   const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x);
   return q.opt.map((o, i) => {
     const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
-    const mark = q.id === 'blast' && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
-    return { label: t(`sg_${q.id}_${i}`, v), sub: [mark, sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || (q.id === 'blast' && i < 3) ? castHtml(SUSPECTS[i]) : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
+    const mark = (q.id === 'blast' || q.id === 'trap') && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
+    return { label: t(`sg_${q.id}_${i}`, v), sub: [mark, sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || (q.id === 'blast' && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
 }
 export function sagaCard(c: WinCtx): string {
   const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x);
   const btns = sagaChoices(c).map((o, i) => `<button data-cmd="${esc(JSON.stringify({ t: 'saga', opt: i }))}" ${o.off ? 'disabled' : ''}>${o.svg}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('');
   return `<div class="offer dilemma sagacard" role="dialog"><div class="sagapic">${artHtml(q.art).replace('class="art"', 'class="topic"')}<span class="chap">${esc(`${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`)}</span></div>
-    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(castRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}<button class="link" data-a="film" data-v="9">${esc(t('fm_watch'))}</button></div>`;
+    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(sceneRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}<button class="link" data-a="film" data-v="9">${esc(t('fm_watch'))}</button></div>`;
 }
 /** Teilt einen Szenentext in Untertitel: nur an Satzenden außerhalb wörtlicher Rede, je Stück bis etwa 150 Zeichen. */
 export function sagaLines(text: string, max = 150): string[] {
@@ -95,7 +98,7 @@ export interface SagaTold { id: string; ch: number; first: boolean; art: string;
 /** Die offene Szene für den Film; first: Sie eröffnet ein Kapitel. */
 export function sagaTold(c: WinCtx): SagaTold {
   const x = c.s.saga!, q = sagaScene(x.at)!, who = speaker(x);
-  return { id: q.id, ch: q.ch, first: !x.log.some((l) => sagaScene(l.id)?.ch === q.ch), art: q.art, foe: x.foe, name: castName(c, x, who), role: who === 'marshal' ? c.name(x.foe) : castRole(c, x, who), face: castHtml(who, 'big'), lines: sceneText(c, x).flatMap((p) => sagaLines(p)) };
+  return { id: q.id, ch: q.ch, first: !x.log.some((l) => sagaScene(l.id)?.ch === q.ch), art: q.art, foe: x.foe, name: castName(c, x, who), role: who === 'marshal' ? c.name(x.foe) : sceneRole(c, x, who), face: castHtml(who, 'big'), lines: sceneText(c, x).flatMap((p) => sagaLines(p)) };
 }
 
 // ---------- Fenster „Aufträge“, Seite „Kampagne“ ----------
@@ -104,14 +107,14 @@ export function taskText(c: WinCtx, id: string, goal: number): string {
   return t(`sg_${id}_t`, { ...vars(c, c.s.saga!), t: goal, z: id === 'seize' ? SEIZE_STAB : LIGHT_STAB });
 }
 /** Wohin der Auftrag führt: Fenster und Seite. */
-const GO: Record<string, [string, string]> = { order: ['cities', 'towns'], arms: ['military', 'forces'], spies: ['spy', ''], throne: ['spy', ''], seat: ['trade', 'goods'], witness: ['council', 'powers'], pact: ['council', 'powers'], seize: ['state', 'laws'], light: ['state', 'laws'], war: ['military', 'plans'], strike: ['military', 'plans'] };
+const GO: Record<string, [string, string]> = { order: ['cities', 'towns'], arms: ['military', 'forces'], spies: ['spy', ''], stake: ['trade', 'money'], calmly: ['council', 'powers'], ring: ['military', 'forces'], hunt: ['spy', ''], throne: ['spy', ''], seat: ['trade', 'goods'], witness: ['council', 'powers'], pact: ['council', 'powers'], seize: ['state', 'laws'], light: ['state', 'laws'], war: ['military', 'plans'], strike: ['military', 'plans'], comb: ['military', 'plans'], scent: ['spy', ''] };
 export function sagaSituation(c: WinCtx): { cls: string; text: string; w: 'missions'; pg: 'saga' }[] {
   const q = sagaProgress(c.s);
   return q ? [{ cls: q.left < 120 && q.have < q.goal ? 'bad' : '', text: q.goal === 1 ? taskText(c, q.id, 1) : `${taskText(c, q.id, q.goal)} ${t('sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}.`, w: 'missions', pg: 'saga' }] : [];
 }
 function status(x: Saga, id: Suspect): string {
   if (x.found && id === x.mole) return 'guilty';
-  if (x.blamed === id && !x.found) return 'jailed';
+  if (x.blamed === id && id !== x.mole) return 'jailed';
   return x.clear.includes(id) || x.found ? 'free' : 'open';
 }
 export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
@@ -124,9 +127,9 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
     ? `<div class="now pic">${artHtml('newyear')}<b>${esc(t('sg_e_' + x.end))}</b><span class="hint">${esc(t(`sg_e_${x.end}_t`))}</span></div>`
     : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t('sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span></div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}`
     : `<p class="hint">${esc(t('sg_next'))}</p>`;
-  const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : true);
-  const cast = (['mara', 'emil', 'otto', 'marshal', 'voss'] as const).map((id) => {
-    const seen = met(id), st = id === 'marshal' || id === 'voss' ? '' : status(x, id);
+  const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : id === 'seven' ? !!x.seven || x.at === 'seven' : true);
+  const cast = (['mara', 'emil', 'otto', 'marshal', 'voss', 'seven'] as const).map((id) => {
+    const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' ? '' : status(x, id);
     return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed) ? `<em>${esc(t('sg_' + st))}</em>` : ''}</span></li>`;
   }).join('');
   const log = [...x.log].reverse().map((l) => {
@@ -141,8 +144,9 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
   const mole = x.found ? t(x.turned ? 'sg_m_turned' : 'sg_m_tried', { who: suspectName(x.mole) }) : t('sg_m_away', { who: suspectName(x.mole) });
-  const wrong = x.blamed && !x.found ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
-  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : [])];
+  const wrong = x.blamed && x.blamed !== x.mole ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
+  const tone = x.end === 'zero' ? undefined : sagaTone(x), pal = SUSPECTS.find((id) => id !== x.mole && id !== x.blamed); // wer dir treu blieb, sagt, wie man sich an dich erinnert
+  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
 }
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
 export function sagaEpilogue(c: WinCtx): string {

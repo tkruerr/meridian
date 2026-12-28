@@ -154,7 +154,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -163,6 +163,7 @@ import { foundLeague, answerLeague, fundLeague, joinLeague, quitLeague, setFocus
 import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
+import { storeAct } from './store';
 import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
@@ -270,7 +271,7 @@ import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { startNation } from './nation';
-import { answerSaga } from './saga';
+import { SAGA_CHAPTERS, answerSaga } from './saga';
 import { answerPlea, plea } from './plea';
 import { askCover } from './cover';
 import { answerYield, surrender } from './surrender';
@@ -591,6 +592,7 @@ export type Command =
   | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
   | { t: 'mine'; r: Res }
+  | { t: 'store'; act: StoreAct; r?: Res }
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
   | { t: 'base'; city: number; on: boolean }
@@ -802,6 +804,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'polar': return who === s.player && polarAct(s, cmd.act);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'mine': return who === s.player && growMine(s, who, cmd.r);
+    case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'seat': return who === s.player && moveSeat(s, cmd.city);
@@ -1109,9 +1112,10 @@ export { hasTruce };
 
 /** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
 export const SPARE_DAYS = 3 * 365;
-/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt. */
+/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt.
+ * In der Kampagne gilt das außer auf „Meister“ bis zum letzten Kapitel und im Zweikampf mit dem Zirkel, damit kein fremder Krieg die Geschichte abbricht. */
 export const spared = (s: GameState, c: number): boolean =>
-  c === s.player && s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge' && !counter(s, 'declared');
+  c === s.player && !counter(s, 'declared') && ((s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge') || (!!s.saga && !s.saga.end && (s.saga.ch < SAGA_CHAPTERS || s.saga.task?.id === 'strike') && s.settings.aiSkill !== 2));
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&
