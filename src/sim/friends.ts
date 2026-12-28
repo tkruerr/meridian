@@ -12,7 +12,7 @@ import { shieldCost, shieldOffers, shieldsOf } from './shield';
 import { enemiesOf, findWar } from './state';
 import { pickClauses, treatyBudget, treatyRest } from './treaty';
 import type { GameState } from './types';
-import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe } from './ways';
+import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe, helpersOf, sideRatio } from './ways';
 
 export const WOO_VISITS = 4; // mehr Besuche dauern zu lange, um noch zu schützen
 export const SUE_LOST = 0.1; // ab so viel verlorenem Kernland bittet der Außenminister um Frieden
@@ -49,6 +49,12 @@ export function* friendSteps(s: GameState, p: number): Generator<FriendStep> {
 export interface PeaceStep { act: 'peace' | 'plea' | 'sue'; c: number; cmds: Command[] }
 /** Was der Außenminister in einem Krieg tut, der schlecht läuft oder den man nicht gewinnen kann. */
 const FIRM = 0.9, FIRM_DAYS = 365, STALE_DAYS = 240, REAP_LONG = 540, REAP_WEARY = 0.35, HELP_DAYS = 120, OWN_WAR = 60;
+/** Kämpfen Verbündete mit uns und reicht es zusammen? Dann zahlt niemand für einen Frieden: Früher gab der General nach drei Wochen
+ *  ein Viertel des Landes her, während die Hilfe schon an der Grenze stand. Gemessen in 20 Kriegen: Durchhalten war nie schlechter und fünfmal viel besser. */
+export const BACKED_RATIO = 2, BACKED_LOST = 0.5;
+export function backed(s: GameState): boolean {
+  return lostShare(s) < BACKED_LOST && helpersOf(s).length > 0 && sideRatio(s) <= BACKED_RATIO;
+}
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
@@ -63,7 +69,7 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   if (!foes.length || (!bad && foeRatio(s) < 1.5)) return;
   // Wer noch stärker ist und kaum Land verloren hat, hat den Krieg nicht verloren: Er bezahlt nicht für den Frieden, und einen
   // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
-  const firm = foeRatio(s) < FIRM && lostShare(s) < (foeRatio(s) < STRONG ? STRONG_LOST : SUE_LOST) && !capitalBesieged(s, p);
+  const held = backed(s), firm = held || foeRatio(s) < FIRM && lostShare(s) < (foeRatio(s) < STRONG ? STRONG_LOST : SUE_LOST) && !capitalBesieged(s, p);
   for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
     const list = cheapPeace(s, e);
     const w = findWar(s, p, e)!;
@@ -75,6 +81,6 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') yield { act: 'plea', c: a, cmds: [{ t: 'plea', target: a, foe: e }] };
   // Lieber früh Gold und Waffen geben als später das ganze Land verlieren
   const worst = worstFoe(s);
-  if (worst < 0 || !(lostShare(s) >= SUE_LOST || capitalBesieged(s, p)) || foeRatio(s) < 1.2 || sueBlock(s, worst) !== '') return;
+  if (held || worst < 0 || !(lostShare(s) >= SUE_LOST || capitalBesieged(s, p)) || foeRatio(s) < 1.2 || sueBlock(s, worst) !== '') return;
   for (const kind of ['gold', 'arms', 'land'] as const) if (sueList(s, worst, kind)) yield { act: 'sue', c: worst, cmds: [{ t: 'sue', target: worst, kind }] };
 }

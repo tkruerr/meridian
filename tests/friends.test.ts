@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { FRIEND_NEAR } from '../src/sim/advice';
+import { declareWar } from '../src/sim/actions';
 import { power } from '../src/sim/ai-diplomacy';
+import { openWar } from '../src/sim/diplomacy';
+import { updateStats } from '../src/sim/state';
+import { helpersOf, sideRatio } from '../src/sim/ways';
 import { allianceAnswer, alliesOf, applyCommand, canAlly, cellDistance, createGame, defensePower, friendSteps, neighborRisk, peaceSteps, relation, shieldsOf, tick, wooTarget } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -67,4 +71,21 @@ it('empfiehlt als Schutz zuerst ein nahes Land, nicht eines am anderen Ende der 
   }
   expect(seen).toBeGreaterThan(3);
   expect(far).toBeLessThan(seen / 4);
+});
+it('Kämpfen Verbündete mit, zahlt niemand für einen Frieden: Er wartet auf ihre Hilfe', () => {
+  const { s, p } = start('GRC'), id = (t: string) => s.countries.findIndex((c) => c.tag === t), foe = id('TUR');
+  for (let d = 0; d < 30; d++) tick(s);
+  expect(declareWar(s, foe, p)).toBe(true);
+  s.day += 40;
+  const home = [...s.owner.keys()].filter((c) => s.owner[c] === p && s.core[c] === p && c !== s.countries[p].capital);
+  for (const c of home.slice(0, Math.floor(home.length * 0.32))) s.owner[c] = foe;
+  s.ownerVersion++; updateStats(s);
+  const paid = () => [...peaceSteps(s)].filter((x) => x.act === 'sue' || (x.act === 'peace' && x.cmds.some((c) => c.t === 'treaty' && c.list.length))).length;
+  expect(helpersOf(s)).toEqual([]);
+  expect(paid()).toBeGreaterThan(0);
+  const alone = sideRatio(s);
+  openWar(s, id('ITA'), foe);
+  expect(helpersOf(s)).toEqual([id('ITA')]);
+  expect(sideRatio(s)).toBeLessThan(alone);
+  expect(paid()).toBe(0);
 });

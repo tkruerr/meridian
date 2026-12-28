@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-zweite-strophe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Die zweite Strophe",
+      "en": "Campaign: the second verse"
+    },
+    "text": {
+      "de": "Auch die Kriege der Kampagne haben jetzt stille Momente. An der Front singen beide Seiten dasselbe Lied, ein Brief an eine Großmutter landet auf dem falschen Schreibtisch, Otto baut ein Schloss aus Würfelzucker, und auf der Jagd nach dem Verräter wartet in Schließfach 31 ein Koffer. Deine Antwort bringt dir mehr Zeit, einen Helfer oder ein schwächeres Heer gegenüber.",
+      "en": "The wars of the campaign now have quiet moments, too. At the front both sides sing the same song, a letter to a grandmother lands on the wrong desk, Otto builds a castle out of sugar cubes, and during the hunt for the traitor a suitcase is waiting in locker 31. Your answer can win you more time, a helper or a weaker army on the other side."
+    }
+  },
+  {
+    "id": "2026-12-28-verhoer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Wer hat zu viel gesagt?",
+      "en": "Campaign: who said too much?"
+    },
+    "text": {
+      "de": "Nach dem Anschlag kannst du Mara, Emil und Otto die ganze Nacht verhören. Lies das Protokoll genau: Nur der Verräter erwähnt etwas, das nicht in der Zeitung stand. Hast du ihn überführt, geht es weiter. Als Doppelagent erzählt er dem Zirkel eine Lüge deiner Wahl, und jede hilft dir im letzten Kapitel anders. Vor Gericht entscheidest du, ob er Milde verdient.",
+      "en": "After the attack you can question Mara, Emil and Otto all night long. Read the record closely: only the traitor mentions something that was not in the newspaper. Once you have caught them, the story goes on. As a double agent they tell the Circle a lie of your choice, and each one helps you in a different way in the final chapter. In court you decide whether they deserve mercy."
+    }
+  },
+  {
     "id": "2026-12-28-papagei",
     "date": "2026-12-28",
     "image": "safe",
@@ -179,6 +205,32 @@
     "text": {
       "de": "Bei großen Schlachten, Kriegszielen und der Kriegsbilanz siehst du am Handy jetzt alle Antworten auf einen Blick. Wenn du selbst befehligst, liegt das ganze Schlachtfeld samt „Angriff!“ im Bild. Kommt weiter unten noch etwas, zeigt es ein kleiner goldener Pfeil.",
       "en": "In big battles, war goals and the war report, all answers now fit on your phone at a glance. When you take command yourself, you see the whole battlefield and the attack button. If there is more further down, a small golden arrow tells you."
+    }
+  },
+  {
+    "id": "2026-12-28-empfang",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Willkommen, lieber Kühlschrank!",
+      "en": "Welcome, dear refrigerator!"
+    },
+    "text": {
+      "de": "Beim Staatsbesuch warten fünf neue Begrüßungen auf dich: ein tausendjähriger Gong, eine Ehrengarde mit Kitzeln in der Nase, ein Baum, der mit dem Teelöffel gepflanzt wird, ein Roboter, der dich verwechselt, und ein Standbild mit sehr großer Nase. Überleg dir, ob du lachst, höflich bleibst oder frech wirst. Nicht jeder Gastgeber mag dasselbe.",
+      "en": "Five new welcomes await you on state visits: a thousand-year-old gong, a guard of honour with a tickly nose, a tree to be planted with a teaspoon, a robot that takes you for somebody else, and a statue with a very large nose. Decide whether to laugh, stay polite or be cheeky. Not every host likes the same."
+    }
+  },
+  {
+    "id": "2026-12-28-folgen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Folgen, die jedes Mal anders klingen",
+      "en": "Consequences that sound new every time"
+    },
+    "text": {
+      "de": "Was deine Entscheidungen im Land auslösen, wird jetzt viel abwechslungsreicher erzählt: Der Chor übt in der leeren Schatzkammer, und die Zöllner spielen Karten um Gummibärchen. Nach einem Friedensschluss erfährst du wieder, wie lange der Krieg gedauert hat. Beim Pfannkuchen-Frühstück sind die Pfannkuchen dicker und auf dem Handy leichter zu treffen. Wer sich in einer Übung freikauft, bekommt dafür keine Sterne mehr.",
+      "en": "What your decisions set off in the country is now told with far more variety: the choir rehearses in the empty treasury, and the customs officers play cards for gummy bears. After making peace you learn again how long the war lasted. The pancakes at the pancake breakfast are thicker and easier to hit on a phone. Buying your way out of a practice round no longer earns stars."
     }
   },
   {
@@ -3364,6 +3416,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-durchhalten",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "text": {
+      "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
+      "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."
     }
   },
   {

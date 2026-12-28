@@ -4,6 +4,7 @@
 import { gripAim } from '../sim/summit';
 import type { HelloId, TripId } from '../sim/types';
 import type { Face } from './filmset';
+import { greetProp } from './greetings';
 import { child } from './quiz';
 import { box, ease, glow, line, oval } from './slips';
 
@@ -107,6 +108,7 @@ function hello(c: Ctx, s: EveningShot, t: number, bust: BustFn): void {
   else if (id === 'goat') { const nod = 5 * Math.sin(t * 2.6); c.save(); c.translate(508, 322); c.scale(0.92, 0.92); oval(c, '#f4f0e6', 14, -26, 66, 38); for (const d of [-26, -8, 38, 56]) line(c, '#e2dccc', 11, d, -6, d, 34); line(c, '#f4f0e6', 15, 74, -42, 86, -60 + nod); oval(c, '#f4f0e6', -52, -66 + nod, 25, 29, 0.3); for (const d of [-1, 1]) { c.strokeStyle = '#8a7a64'; c.lineWidth = 8; c.beginPath(); c.arc(-50 + d * 24, -98 + nod, 19, d < 0 ? 0.2 : 1.6, d < 0 ? 1.6 + 1.8 : 3.0, false); c.stroke(); oval(c, '#e2dccc', -52 + d * 30, -74 + nod, 13, 6, d * 0.4); } for (const d of [-9, 9]) { oval(c, '#ffd36b', -55 + d, -72 + nod, 6, 5); box(c, INKY, -59 + d, -73.5 + nod, 8, 3, 1); } oval(c, '#e8b8a8', -58, -52 + nod, 12, 8); shape(c, '#d8d0be', [-66, -44 + nod, -48, -44 + nod, -58, -18 + nod]); box(c, CREAM, -98, -58 + nod, 38, 27, 2); for (let i = 0; i < 3; i++) line(c, '#8a90a6', 2, -93, -51 + i * 7 + nod, -68, -51 + i * 7 + nod); shape(c, col, [-34, -44, -6, -58, -6, -30]); shape(c, col, [22, -44, -6, -58, -6, -30]); oval(c, '#ffd36b', -6, -44, 7); c.restore(); }
   else if (id === 'choir') { for (let i = 0; i < 5; i++) child(c, 340 + i * 80, 346 + (i % 2) * 6, 1.1, i + 1, t + i, 'oh'); for (let i = 0; i < 8; i++) { const u = (t * 0.32 + i / 8) % 1, x = 320 + ((i * 131) % 370) + 16 * Math.sin(t * 3 + i), y = 240 - 200 * u; c.globalAlpha = Math.sin(u * Math.PI); c.save(); c.translate(x, y); c.rotate(0.5 * Math.sin(t * 4 + i)); const f = ['#23303c', col, '#c8301f'][i % 3]; oval(c, f, 0, 0, 10, 7, -0.4); line(c, f, 4, 8, -3, 8, -34); line(c, f, 5, 8, -34, 20, -24); c.restore(); } c.globalAlpha = 1; }
   else if (id === 'dance') for (let i = 0; i < 3; i++) { const x = 266 + i * 234 + 14 * Math.sin(t * 2.5 + i), y = 326 - 16 * Math.abs(Math.sin(t * 5 + i)); child(c, x, y, 1.15, i + 2, t + i, 'glad'); line(c, col, 5, x + 24, y - 78, x + 50 + 8 * Math.sin(t * 7 + i), y - 104); shape(c, '#ffd36b', [x + 24, y - 80, x + 56, y - 120 + 6 * Math.sin(t * 7 + i), x + 62, y - 88]); }
+  else greetProp(c, id, t, col, good);
   if (good) for (let i = 0; i < 26; i++) { const u = (t * 0.3 + i * 0.137) % 1; box(c, [col, '#f0c04a', '#fff6e2', '#2f9a8a'][i % 4], 210 + ((i * 97) % 580), -10 + 330 * u, 8, 11, 2); }
 }
 export function drawEvening(c: Ctx, s: EveningShot, t: number, b: number, bust: BustFn): void {
