@@ -543,6 +543,7 @@ export type GameEvent =
   | { type: 'follow'; foes: number[] }
   | { type: 'volunteers'; by: number; men: number; foe: number }
   | { type: 'corps'; men: number; foe: number }
+  | { type: 'homeStay'; ally: number; foe: number; far: boolean } // ein Bündnis, dem der Spieler nicht folgt: zu fern oder aussichtslos
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }
   | { type: 'capital'; country: number; by: number; /** wo sie lag: Beim Anzeigen ist sie schon verlegt */ cell?: number }

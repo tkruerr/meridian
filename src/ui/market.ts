@@ -1,6 +1,6 @@
 // Weltmarkt im Handelsfenster: je Rohstoff der Preis, wohin er läuft und was das für dich heißt; dazu die Preise laufender Verträge.
 
-import { BULK_GIFT, BULK_REL, bulkBlock, bulkPay, DEAL_LEAVE, dealPrice, dealUntil, fillCost, MARKET_KEEP, marketLevel, marketTrend, resPrice, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse, surplus, type GameState, type Res, type Trade } from '../sim';
+import { BULK_GIFT, BULK_REL, bulkBlock, bulkPay, DEAL_LEAVE, dealPrice, dealUntil, fillCost, MARKET_KEEP, marketLevel, marketTrend, RENEW_GAP, RENEW_REL, renewDeal, resPrice, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse, surplus, type GameState, type Res, type Trade } from '../sim';
 import { chart } from './bubble';
 import { lang, percent, span, t } from './i18n';
 import { bar, cmdBtn, flag, hint, signed, type WinCtx } from './windows';
@@ -32,6 +32,13 @@ export function dealNote(c: WinCtx, list: readonly Trade[], sell: boolean): stri
   const { s, esc } = c, mean = list.reduce((a, x) => a + dealPrice(s, x), 0) / list.length, now = resPrice(s, list[0].r), until = Math.min(...list.map((x) => dealUntil(s, x)));
   const off = now ? Math.round((mean / now - 1) * 100) : 0, good = sell ? off > 0 : off < 0;
   return `<small>${esc(t('mk_deal', { v: cash(mean), date: c.fdate(until) }))}${Math.abs(off) < 10 ? '' : ` <span class="${good ? 'good' : 'bad'}">${esc(t(off > 0 ? 'mk_over' : 'mk_under', { n: Math.abs(off) }))}</span>`}</small>`;
+}
+/** „Neu verhandeln“ neben dem Kündigen, solange der Tagespreis besser wäre. */
+export function renewBtn(c: WinCtx, o: number, r: number, end: string): string {
+  const { s, esc } = c, x = renewDeal(s, s.player, o, r);
+  if (x.why === 'none' || x.why === 'price') return end;
+  const why = x.why === 'soon' ? t('rnw_soon', { n: RENEW_GAP }) : x.why ? t('rnw_cold', { n: RENEW_REL }) : '';
+  return `<span class="duo">${cmdBtn(c, `<span>${esc(t('rnw'))}<small class="good">${esc(t('lsh_gold', { v: '+' + cash(x.gain) }))}</small></span>`, { t: 'renew', target: o, r }, why, t('rnw_tip', { v: cash(resPrice(s, r)), n: -DEAL_LEAVE }))}${end}</span>`;
 }
 export const leaveTip = (): string => t('mk_leave', { n: -DEAL_LEAVE });
 

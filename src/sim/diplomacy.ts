@@ -281,18 +281,18 @@ function corps(s: GameState, lord: number, foe: number): void {
   if (lord === s.player && men >= 1000) s.events.push({ type: 'corps', men, foe });
 }
 /** Wer weiter weg ist und nicht zu den stärksten Heeren zählt, kann in fremden Kriegen nichts ausrichten und bleibt zu Hause: Sonst wird aus
- *  einem Angriff mehrerer Länder ein Krieg jeder gegen jeden. Bündnisse des Spielers, Vasallen und Lehnsherren gelten immer. */
+ *  einem Angriff mehrerer Länder ein Krieg jeder gegen jeden. Dem Spieler stehen alle bei, Vasallen und Lehnsherren gelten immer; für seine Partner gilt dasselbe wie für Bots. */
 export const JOIN_NEAR = 120, JOIN_BIG = 12;
 export function tooFar(s: GameState, j: number, a: number, b: number): boolean {
-  if (!s.cities || s.player < 0 || [j, a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
+  if (!s.cities || s.player < 0 || [a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
   const near = (x: number): boolean => s.stats[j].neighbors.includes(x) || cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) <= JOIN_NEAR;
   return !near(a) && !near(b) && s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length >= JOIN_BIG;
 }
-/** Ein Bot zieht nicht für einen anderen in einen Krieg, in dem er nur untergeht: wenn sein Heer neben dem des Angreifers kaum zählt oder er schon
- *  gegen mehrere kämpft. Bündnisse des Spielers, Vasallen und Lehnsherren gelten immer. */
+/** Niemand zieht für einen anderen in einen Krieg, in dem er nur untergeht: wenn sein Heer neben dem des Angreifers kaum zählt oder er schon
+ *  gegen mehrere kämpft. Dem Spieler stehen alle bei, Vasallen und Lehnsherren gelten immer; für seine Partner gilt dasselbe wie für Bots. */
 export const JOIN_PART = 0.12, JOIN_BUSY = 2;
 export function tooWeak(s: GameState, j: number, a: number, b: number): boolean {
-  if (!s.cities || [j, a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
+  if (!s.cities || [a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
   return s.stats[j].armyStrength < JOIN_PART * s.stats[a].armyStrength || s.wars.filter((w) => w.a === j || w.b === j).length >= JOIN_BUSY;
 }
 export const FRIEND_OUT = 50; // ab dieser Beziehung zieht niemand für einen Dritten gegen den Spieler in den Krieg
@@ -347,6 +347,9 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
     s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
   }
   if (s.cities && !alone) { corps(s, a, b); corps(s, b, a); }
+  // Der Spieler erfährt, warum er diesmal nicht mitzieht; wer doch helfen will, erklärt dem Angreifer selbst den Krieg
+  const p = s.player;
+  if (!alone && p >= 0 && p !== a && !helpers.includes(p) && defendersOf(s, b).includes(p) && mayJoin(s, p, a)) s.events.push({ type: 'homeStay', ally: b, foe: a, far: tooFar(s, p, a, b) });
   for (const j of vassalsOf(s, a)) {
     if (!mayJoin(s, j, b) || sendsMen(s, j, a, b)) continue;
     openWar(s, j, b).help = a;

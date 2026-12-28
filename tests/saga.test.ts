@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -141,9 +141,9 @@ describe('Kampagne', () => {
     const k = start('POL', 'mara'); skip(k.x, 'choir'); k.x.at = 'clock'; k.x.due = k.s.day; k.x.ch = 5; pick(k.s, 0); pick(k.s, 0); run(k.s); expect(k.x.at).toBe('spa');
     const troops = () => k.s.armies.reduce((n, q) => n + (q.owner === k.x.foe ? q.strength : 0), 0), had = troops(); applyCommand(k.s, k.p, { t: 'saga', opt: 1 }); expect(troops()).toBeCloseTo(had * 0.9); expect(k.x.at).toBe('strike');
     const b = start('POL', 'mara'); skip(b.x, 'tulips'); skip(b.x, 'match'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
-    const h = start('POL', 'mara'); skip(h.x, 'poster'); skip(h.x, 'twin'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
+    const h = start('POL', 'mara'); skip(h.x, 'poster'); skip(h.x, 'twin'); skip(h.x, 'depart'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
     const e = start('POL', 'mara'); skip(e.x, 'eve'); skip(e.x, 'clocks'); e.x.at = 'press'; e.x.due = e.s.day; e.x.ch = 6; pick(e.s, 0); const end = e.x.task!.until; run(e.s); expect(e.x.at).toBe('draft'); applyCommand(e.s, e.p, { t: 'saga', opt: 2 }); expect(e.x.task!.until).toBe(end + 40);
-    const w = start('POL', 'mara'); skip(w.x, 'suitcase'); skip(w.x, 'twin'); w.x.at = 'wrong'; w.x.due = w.s.day; w.x.ch = 5; w.x.blamed = 'emil'; pick(w.s, 1); const base = w.x.task!.base; run(w.s); expect(w.x.at).toBe('poster'); applyCommand(w.s, w.p, { t: 'saga', opt: 0 }); expect(w.x.task!.base).toBe(base - 1);
+    const w = start('POL', 'mara'); skip(w.x, 'suitcase'); skip(w.x, 'twin'); skip(w.x, 'depart'); w.x.at = 'wrong'; w.x.due = w.s.day; w.x.ch = 5; w.x.blamed = 'emil'; pick(w.s, 1); const base = w.x.task!.base; run(w.s); expect(w.x.at).toBe('poster'); applyCommand(w.s, w.p, { t: 'saga', opt: 0 }); expect(w.x.task!.base).toBe(base - 1);
   });
   it('In der letzten langen Aufgabe kommt noch einmal ein ruhiger Moment, und Schlaf bringt Zeit', () => {
     for (const [at, side] of [['table', 0], ['table', 1], ['price', 0], ['price', 1], ['press', 0], ['press', 1], ['decoy', 0], ['decoy', 1]] as const) {
@@ -252,6 +252,14 @@ describe('Kampagne', () => {
       const c = start('POL', 'mara'); skip(c.x, 'twin'); skip(c.x, 'sketch'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
+  });
+  it('Genau ein Zug kommt Punkt 16 Uhr an, und nur er hilft bei der Jagd', () => {
+    const gleis = new Set<number>();
+    for (let foe = 0; foe < 3; foe++) {
+      const { s, p, x } = start('POL', 'mara'); x.foe = foe; const hit = [0, 1, 2].filter((i) => { const [at, run] = sagaTrain(x, i); return at + run === SAGA_ARRIVE; }); expect(hit).toHaveLength(1); gleis.add(hit[0]);
+      for (let opt = 0; opt < 4; opt++) { x.ch = 5; x.at = 'depart'; x.open = true; x.task = { id: 'hunt', base: 3, from: s.day, until: s.day + 300, goal: 2 }; s.countries[p].treasury = 500; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect([x.at, x.task.base]).toEqual(['hunt', opt === 3 || opt === hit[0] ? 2 : 3]); }
+    }
+    expect(gleis.size).toBe(3);
   });
   it('Die drei Mäntel lassen sich immer durch Nachdenken lösen, und nur der richtige bringt einen Hinweis', () => {
     const seen = new Set<string>();
