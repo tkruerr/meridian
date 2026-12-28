@@ -179,7 +179,7 @@ import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz, topicCue } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
 import { moodFor } from './ui/score';
-import { mix, SILENCE } from './ui/ambience';
+import { airOf, mix } from './ui/ambience';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
@@ -199,7 +199,7 @@ import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty,
 import { MapKeys, mapKey } from './ui/mapkeys';
 import { lookup } from './ui/lookup';
 import { warWhyKeys } from './ui/warwhy';
-import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
+import { filmKind, filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
 import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, radioFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
@@ -440,12 +440,13 @@ let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte i
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
 const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
+view.onBlast = (kind, flight, shot) => audio.strike(kind, flight / 1000, shot);
 view.onThunder = () => { if (started) audio.thunder(); };
 // Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
 window.setInterval(() => {
   if (document.hidden) return;
   const q = started && !filmOpen() ? view.sight(s) : null;
-  audio.setScene(q ? mix(q) : SILENCE, q?.herd);
+  audio.setScene(q ? mix(q) : airOf(filmOpen() ? filmKind() : stage.kind), q?.herd);
 }, 700);
 const day = new DayLoop(); // rechnet Spieltage in kleinen Teilen
 let inLoop = false, fullDue = false; // Meldungen aus der Spielschleife zeichnen die Oberfläche höchstens einmal je Bild
@@ -1587,7 +1588,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'mine': return 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
-    case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
+    case 'strike': return e.by === p ? null /* Flug und Einschlag: view.onBlast */ : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'ambush': return e.by === p ? 'triumph' : 'alarm';
     case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;

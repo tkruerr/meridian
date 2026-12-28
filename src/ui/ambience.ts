@@ -31,3 +31,14 @@ export function mix({ scale, sea, rain, fights, green, desert, jungle, lat, seas
     gulls: 4 * clamp(sea) * (1 - clamp(sea)) * (1 - cold) * calm, // Küste, nicht offenes Meer
   };
 }
+
+/** Umgebung zu gezeichneten Szenen auf dem Startbildschirm und in Filmen. Namen wie in SceneKind (scenes.ts) und Shot (filmset.ts). */
+const AIR: Record<string, Partial<Scene>> = {
+  land: { wind: 0.4, birds: 0.5 }, sea: { sea: 0.8, gulls: 0.4 }, air: { wind: 1 }, winter: { snow: 0.9 }, beach: { sea: 0.9, front: 0.4 }, shield: { wind: 0.4, bugs: 0.5 }, desert: { wind: 0.8 },
+  deep: { sea: 0.45 }, drop: { wind: 0.9 }, strait: { sea: 0.7, gulls: 0.7 }, fort: { wind: 0.5, front: 0.3 },
+  dawn: { birds: 0.9 }, nuke: { wind: 0.7, front: 0.8 }, parade: { town: 0.8 }, defeat: { wind: 0.7, rain: 0.4 }, flood: { rain: 1, sea: 0.5 }, revolt: { town: 1 }, vote: { town: 0.6 }, city: { town: 0.7, birds: 0.3 }, ice: { snow: 1 },
+  battle: { front: 0.9 }, visit: { birds: 0.3 }, dive: { sea: 0.5 }, raft: { sea: 0.7 }, boat: { sea: 0.7, gulls: 0.4 }, angling: { sea: 0.4, birds: 0.6 }, floe: { snow: 0.6, sea: 0.4 }, dog: { birds: 0.3, wind: 0.3 },
+  sheep: { birds: 0.6 }, geese: { birds: 0.6 }, bike: { birds: 0.6, wind: 0.2 }, golf: { birds: 0.8 }, balloon: { wind: 0.6, birds: 0.3 }, climb: { wind: 0.9 }, rope: { wind: 0.6 }, roof: { wind: 0.4, town: 0.5 }, snowball: { snow: 0.4 }, curl: { snow: 0.3 },
+  cave: { jungle: 0.2 }, lion: { bugs: 0.7, birds: 0.2 }, hunt: { jungle: 0.8, bugs: 0.4 }, photo: { bugs: 0.5, birds: 0.4 }, lamp: { sea: 0.8, wind: 0.5 }, bridge: { wind: 0.4, birds: 0.2 }, flee: { bugs: 0.4, wind: 0.3 }, homeward: { wind: 0.4 },
+};
+export function airOf(shot: string): Scene { return { ...SILENCE, ...AIR[shot] }; }
