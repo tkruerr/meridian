@@ -4,7 +4,7 @@
 import { asking, quiet } from './pace';
 import type { GameState, TvDuel } from './types';
 
-export const DUEL_JABS = 14, DUEL_ROUNDS = 5, DUEL_PICKS = 3, DUEL_BEFORE = 14, DUEL_GAIN = [-3, -1, 1, 3, 4, 6] as const;
+export const DUEL_JABS = 24, DUEL_ROUNDS = 5, DUEL_PICKS = 3, DUEL_BEFORE = 14, DUEL_GAIN = [-3, -1, 1, 3, 4, 6] as const;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x2b9, 0x9e3779b1) ^ Math.imul(b + 0x8d1, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const draw = (pool: number[], seed: number, k: number): number => pool.splice(Math.floor(frac(seed, k) * pool.length), 1)[0];
 export const duelOpen = (s: GameState): boolean => !!s.vote?.tv && !s.vote.lost && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
