@@ -1,6 +1,6 @@
 // Speichern und Laden als JSON. Typisierte Arrays werden als Base64 abgelegt.
 
-import { SAVE_VERSION, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { SAVE_VERSION, rebuildAccessMatrix, rebuildWarMatrix, sharedLand, updateGeography, updateStats } from './state';
 import type { GameState } from './types';
 
 const TYPED = ['terrain', 'landCells', 'owner', 'core', 'pop', 'cellIncome', 'relations'] as const;
@@ -67,7 +67,7 @@ export function loadGame(json: string): GameState {
   if (o.version !== SAVE_VERSION) throw new Error(`Spielstand-Version ${o.version} wird nicht unterstützt`);
   const s = {
     ...o,
-    terrain: new Uint8Array(fromB64(o.terrain)),
+    terrain: sharedLand(new Uint8Array(fromB64(o.terrain)), o.W),
     landCells: new Int32Array(fromB64(o.landCells)),
     owner: new Uint16Array(fromB64(o.owner)),
     core: new Uint16Array(fromB64(o.core)),
