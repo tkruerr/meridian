@@ -18,7 +18,7 @@ import type { GameState, War } from './types';
 
 export const NEUTRAL_AWE = 1.25; // Angreifer scheuen den Ruf, Neutrale zu überfallen
 const AI_GUARANTEES = 2; // KI-Länder halten sich mit Garantien zurück, damit sich Kriege nicht weltweit verketten
-const PLAYER_OFFER_PERIOD = 360; // Bündnisangebote an den Spieler höchstens einmal im Jahr je Land
+export const ALLY_ASK_GAP = 270, ALLY_ASK_FIRST = 100, ALLY_ASK_REST = 8; // Tage zwischen zwei Bündnisangeboten an den Spieler, erster Tag dafür, Ruhe nach einer anderen Frage
 
 export function power(s: GameState, c: number): number {
   return (s.stats[c].armyStrength - (s.stats[c].asleep ?? 0) * (1 - REST_SEEN) + s.countries[c].manpower * 0.3) * combatTech(s, c);
@@ -238,9 +238,11 @@ export function seekAlliance(s: GameState, id: number, foe = -1): void {
   }
   if (best < 0) return;
   if (best === s.player) {
-    if ((s.day + id) % PLAYER_OFFER_PERIOD < 5 && aiAcceptsAlliance(s, id, best)) {
-      s.events.push({ type: 'allianceOffer', from: id, to: best });
-    }
+    // Früher ging das nur an fünf Tagen im Jahr: Bots schlossen je Partie Hunderte Bündnisse, der Spieler bekam in acht Jahren keine drei Angebote
+    const last = s.allyAsk;
+    if (s.day < (last ? last.at + ALLY_ASK_GAP : ALLY_ASK_FIRST) || last?.by === id || (s.asked !== undefined && s.day - s.asked < ALLY_ASK_REST) || !aiAcceptsAlliance(s, id, best)) return;
+    s.allyAsk = { by: id, foe: threat, at: s.day };
+    s.events.push({ type: 'allianceOffer', from: id, to: best });
     return;
   }
   if (aiAcceptsAlliance(s, best, id) && aiAcceptsAlliance(s, id, best)) formAlliance(s, id, best);
