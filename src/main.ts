@@ -867,7 +867,7 @@ function nearestCity(cell: number, ...sides: number[]): string {
     if (n < d) { d = n; b = i; }
     if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
   });
-  return s.cities![near >= 0 && nd <= d * 3 + 9 ? near : b][lang()];
+  return s.cities![near >= 0 && nd <= Math.max(d * 2 + 3, Math.min(d * 3 + 9, 15)) ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
