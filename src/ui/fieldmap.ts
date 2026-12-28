@@ -2,6 +2,7 @@
 
 import { beachArmies, beachGuard, foundSites, isYoung, type GameState, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
+import { onSight } from './lazypic';
 import { type Post } from './staff';
 import { atWar, enemiesOf } from '../sim';
 import { BLUE, cellsFrame, edge, INK, label, labelHalf, PW, RED, sheet, WIDE, type Ctx } from './planmap';
@@ -9,12 +10,12 @@ import { BLUE, cellsFrame, edge, INK, label, labelHalf, PW, RED, sheet, WIDE, ty
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
 const cache = new Map<string, string>();
 function keep(key: string, draw: () => HTMLCanvasElement): string {
-  const old = cache.get(key);
-  if (old) return old;
-  const url = draw().toDataURL('image/jpeg', 0.94);
-  if (cache.size > 7) cache.delete(cache.keys().next().value!);
-  cache.set(key, url);
-  return url;
+  return cache.get(key) ?? onSight(() => {
+    const url = draw().toDataURL('image/jpeg', 0.94);
+    if (cache.size > 7) cache.delete(cache.keys().next().value!);
+    cache.set(key, url);
+    return url;
+  });
 }
 /** Pfeil mit dem Stift, leicht gebogen, von a nach b. */
 function pen(g: Ctx, a: [number, number], b: [number, number], w: number, col: string, dash: boolean): void {

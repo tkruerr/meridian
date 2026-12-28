@@ -1,6 +1,7 @@
 // Kleine Bilder für die Fenster: Truppen, Fernwaffen und Weltwunder, gezeichnet aus denselben Silhouetten wie der Startbildschirm.
 // Jedes Bild entsteht beim ersten Zeigen und bleibt dann im Speicher.
 
+import { onSight } from './lazypic';
 import { PLAY_ART } from './art-play';
 import { drake, drakeEgg } from '../render/drake';
 import { person, at, blob, hedgehog, howitzer, jet, limb, poly, Scene, soldier, tank, warship, type Ctx, type SceneKind } from '../render/scenes';
@@ -1011,13 +1012,19 @@ function paint(w: number, h: number, k: number, draw: (c: Ctx) => void): HTMLCan
 }
 /** solid: Bild ohne durchsichtige Stellen. Es wird als JPEG gepackt, der Rest als PNG; beides geht vier- bis fünfmal so schnell wie WebP. */
 export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, solid = false): string {
-  let url = cache.get(key);
-  if (!url) {
+  return cache.get(key) ?? onSight(() => {
+    const old = cache.get(key); // dasselbe Bild kann auf einer Seite mehrmals stehen
+    if (old) return old;
     // kurze Blob-Adresse statt langer Daten-URL: Fenster bauen ihr HTML oft neu auf
-    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/png', 0.92).split(','), raw = atob(data);
-    cache.set(key, (url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }))));
-  }
-  return url;
+    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/png', 0.92).split(','), raw = atob(data), url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }));
+    cache.set(key, url);
+    return url;
+  }, () => {
+    const old = cache.get(key), blank = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'/%3E#${encodeURIComponent(key)}`;
+    if (old) return old;
+    later(key, w, h, k, draw, (u) => { for (const e of document.images) if (e.getAttribute('src') === blank) e.src = u; }, solid);
+    return blank;
+  });
 }
 /** Dasselbe auf Vorrat: Das Packen (rund drei Viertel der Zeit) läuft im Browser neben dem Spiel her. */
 function bake(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: () => void): void {
@@ -1027,9 +1034,9 @@ function bake(key: string, w: number, h: number, k: number, draw: (c: Ctx) => vo
 /** Schon gemaltes Bild oder leer; `later` malt es kurz danach in kleinen Häppchen und meldet die Adresse. Stockt das Bild ohnehin, werden die Häppchen größer. */
 export const ready = (key: string): string => cache.get(key) ?? '';
 const queue = new Map<string, () => void>();
-export function later(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: (url: string) => void): void {
+export function later(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: (url: string) => void, solid = true): void {
   if (cache.has(key) || queue.has(key)) return;
-  queue.set(key, () => done(make(key, w, h, k, draw, true))); if (queue.size > 1) return;
+  queue.set(key, () => done(make(key, w, h, k, draw, solid))); if (queue.size > 1) return;
   let last = performance.now();
   const step = (): void => { const t0 = performance.now(), end = t0 + Math.min(120, (t0 - last) * 0.3); do { const [id, f] = queue.entries().next().value!; try { f(); } finally { queue.delete(id); } } while (queue.size && performance.now() < end); last = performance.now(); if (queue.size) setTimeout(step, 20); };
   setTimeout(step, 20);

@@ -2,6 +2,7 @@
 
 import { NONE, type GameState } from '../sim';
 import { cellDistance } from '../sim/grid';
+import { onSight } from './lazypic';
 import { t } from './i18n';
 
 export const PW = 720;
@@ -80,7 +81,8 @@ export function label(g: Ctx, name: string, x: number, y: number, size = 26): vo
 const landCache = new Map<string, string>(), REDRAW_MS = 3000;
 let recent = { key: '', at: 0, url: '' };
 /** Karte zu Friedensvertrag und Kriegsbericht: Land, das du bekommst oder abgibst, mit den Städten darin. */
-export function landMap(s: GameState, foe: number, gain: number[], loss: number[], lang: 'de' | 'en'): string {
+export const landMap = (s: GameState, foe: number, gain: number[], loss: number[], lang: 'de' | 'en'): string => onSight(() => paintLand(s, foe, gain, loss, lang));
+function paintLand(s: GameState, foe: number, gain: number[], loss: number[], lang: 'de' | 'en'): string {
   const key = [s.scenarioId, s.player, foe, s.ownerVersion, lang, gain.length, loss.length, gain.reduce((a, c) => (a * 31 + c) >>> 0, 7), loss.reduce((a, c) => (a * 31 + c) >>> 0, 7)].join('|');
   const old = landCache.get(key);
   if (old) return old;
@@ -111,7 +113,8 @@ export function landMap(s: GameState, foe: number, gain: number[], loss: number[
 }
 
 let last = { key: '', url: '' };
-export function planMap(s: GameState, foe: number, name: string): string {
+export const planMap = (s: GameState, foe: number, name: string): string => onSight(() => paintPlan(s, foe, name));
+function paintPlan(s: GameState, foe: number, name: string): string {
   const x = s.scheme?.foe === foe ? s.scheme : undefined, target = s.countries[foe].capital;
   const key = [s.scenarioId, s.player, foe, target, s.ownerVersion, name, x?.done.join(), !!x?.out, !!x?.hit].join('|');
   if (last.key === key) return last.url;

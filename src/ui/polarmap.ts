@@ -1,5 +1,6 @@
 // Karte der Südpol-Expedition: das echte Eis von oben, die Längengrade laufen am Pol zusammen, zwei Spuren führen dorthin.
 
+import { onSight } from './lazypic';
 import { type GameState } from '../sim';
 
 export const PMW = 640, PMH = 270;
@@ -19,7 +20,8 @@ export function trail(me: boolean, from: number, to: number): string {
   return 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L');
 }
 let last = { key: '', url: '' };
-export function iceMap(s: GameState): string {
+export const iceMap = (s: GameState): string => onSight(() => paintIce(s));
+function paintIce(s: GameState): string {
   const key = `${s.scenarioId}|${s.W}`;
   if (last.key === key) return last.url;
   const q = 2, W = PMW, H = PMH, make = (w: number, h: number) => Object.assign(document.createElement('canvas'), { width: w, height: h });
