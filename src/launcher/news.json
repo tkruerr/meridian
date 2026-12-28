@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-verhoer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Wer hat zu viel gesagt?",
+      "en": "Campaign: who said too much?"
+    },
+    "text": {
+      "de": "Nach dem Anschlag kannst du Mara, Emil und Otto die ganze Nacht verhören. Lies das Protokoll genau: Nur der Verräter erwähnt etwas, das nicht in der Zeitung stand. Hast du ihn überführt, geht es weiter. Als Doppelagent erzählt er dem Zirkel eine Lüge deiner Wahl, und jede hilft dir im letzten Kapitel anders. Vor Gericht entscheidest du, ob er Milde verdient.",
+      "en": "After the attack you can question Mara, Emil and Otto all night long. Read the record closely: only the traitor mentions something that was not in the newspaper. Once you have caught them, the story goes on. As a double agent they tell the Circle a lie of your choice, and each one helps you in a different way in the final chapter. In court you decide whether they deserve mercy."
+    }
+  },
+  {
     "id": "2026-12-28-papagei",
     "date": "2026-12-28",
     "image": "safe",
@@ -348,6 +361,32 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-orden-warten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Erst der Krieg, dann der Orden",
+      "en": "War news first, medals later"
+    },
+    "text": {
+      "de": "Fällt eine Hauptstadt, erfährst du es sofort. Orden warten jetzt, bis die wichtigen Nachrichten gezeigt sind.",
+      "en": "When a capital falls, you hear about it right away. Medals now wait until the important news has been shown."
+    }
+  },
+  {
+    "id": "2026-12-28-eilmeldung",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Eilmeldung antippen, Ort sehen",
+      "en": "Tap the breaking news, see the place"
+    },
+    "text": {
+      "de": "Greift dich jemand an oder fällt eine Hauptstadt, bringt dich ein Klick auf die Eilmeldung direkt dorthin. Außerdem nennt sie jetzt immer die richtige Stadt.",
+      "en": "If someone attacks you or a capital falls, one click on the breaking news takes you right there. It also always names the right city now."
     }
   },
   {

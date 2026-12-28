@@ -34,7 +34,7 @@ import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
-import { sagaLines } from '../src/ui/saga';
+import { sagaFact, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -328,6 +328,16 @@ it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   } }
   const { o, g } = start();
   for (const end of SAGA_ENDS) for (const who of SUSPECTS) { g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
+});
+it('Ein Verhör der Kampagne lässt sich lösen: Nur eine Aussage kennt das geheime Detail', () => {
+  const secret = [/Brücke/, /vier/, /Geige|Musiker|Noten/], x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true);
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, seen = new Set<number>();
+  g.at = 'hearing';
+  for (const mole of SUSPECTS) for (const m of ['Jan', 'Igor', 'Pavel']) {
+    g.mole = mole; g.marshal = m; const n = sagaFact(g), l = sceneText(c, g); seen.add(n);
+    expect(l).toHaveLength(5); expect(l[1]).toMatch(secret[n]); expect(l.slice(2).map((q) => secret[n].test(q))).toEqual(SUSPECTS.map((w) => w === mole));
+  }
+  expect(seen.size).toBe(3);
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';

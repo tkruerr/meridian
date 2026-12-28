@@ -52,8 +52,11 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'empty', ch: 4, who: 'otto', art: 'fallen', opt: [{ fx: { gold: -10, research: 0.2 }, next: 'trap' }, { tone: 'voice', fx: { stab: 5 }, next: 'trap' }] },
   { id: 'trap', ch: 4, who: 'unknown', art: 'letters', opt: [{ next: 'blast' }, { next: 'blast' }, { next: 'blast' }] },
   // Kapitel 5: Verrat
-  { id: 'blast', ch: 5, who: 'otto', art: 'riot', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -4 }, next: 'doubt' }] },
-  { id: 'judge', ch: 5, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'clock' }, { tone: 'voice', fx: { stab: 8 }, next: 'clock' }] },
+  { id: 'blast', ch: 5, who: 'otto', art: 'riot', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -3 }, next: 'hearing' }] },
+  { id: 'hearing', ch: 5, who: 'unknown', art: 'agent', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -4 }, next: 'doubt' }] },
+  { id: 'judge', ch: 5, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'lie' }, { tone: 'voice', fx: { stab: 5 }, next: 'trial' }] },
+  { id: 'lie', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'might', next: 'clock' }, { tone: 'voice', next: 'clock' }, { tone: 'shade', next: 'clock' }] },
+  { id: 'trial', ch: 5, who: 'mole', art: 'court', opt: [{ fx: { stab: -3 }, next: 'clock' }, { fx: { stab: 4 }, next: 'clock' }] },
   { id: 'wrong', ch: 5, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'hunt' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'hunt' }] },
   { id: 'doubt', ch: 5, who: 'mara', art: 'agent', opt: [{ fx: { gold: -15 }, next: 'hunt' }, { fx: { stab: -6, men: 0.1 }, next: 'hunt' }] },
   // Kapitel 6: Die Nullstunde
@@ -76,10 +79,11 @@ export const SAGA_SCENES: readonly SagaScene[] = [
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
+const began = (q: NonNullable<Saga['task']>): number => q.from ?? q.until - (sagaTask(q.id)?.days ?? 0); // ältere Spielstände kennen nur die Frist
 /** Das Zwischenspiel, das jetzt an der Reihe ist: jedes nur einmal, nie im Krieg, und der Papagei spricht nur, wenn er noch da ist. */
 function sideScene(s: GameState, x: Saga): SagaScene | undefined {
-  const q = x.task!, days = sagaTask(q.id)?.days ?? 0;
-  const run = s.day - (q.until - days);
+  const q = x.task!;
+  const run = s.day - began(q);
   if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || fighting(s) || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
   return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && (k.id !== 'words' || x.bird));
 }
@@ -102,6 +106,8 @@ export const sagaHelper = (x: Saga): Suspect | undefined => (x.bond && x.bond !=
 const DECOY_DAYS = 150;
 /** So viele Tage darf im letzten Krieg die eigene Hauptstadt verloren sein, bevor er als verloren gilt. */
 const DOWN_DAYS = 45;
+/** Glaubt der Zirkel an ein falsches Datum, bleibt im letzten Kapitel für jede Aufgabe so viel mehr Zeit. */
+export const LIE_DAYS = 90;
 
 export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
@@ -122,7 +128,7 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'pact', ch: 6, art: 'woo', days: 600, goal: 2, won: 'table', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0) },
   { id: 'swing', ch: 6, art: 'woo', days: 540, goal: 2, won: 'door', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (x.voss === 'named' ? 1 : 2) },
   { id: 'handshake', ch: 6, art: 'summit', days: 540, goal: 30, won: 'door', lost: 'brink', have: (s, x) => (gone(s, x.foe) ? 30 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)), size: (s, x) => Math.max(10, Math.min(30, 60 - relation(s, s.player, x.foe))) },
-  { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' ? 1 : 2) },
+  { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' || x.lie === 'weak' ? 1 : 2) },
   { id: 'proof', ch: 6, art: 'spy', days: 540, goal: 2, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.turned || x.seven === 'spy' ? 1 : 2) },
   { id: 'dues', ch: 6, art: 'safe', days: 480, goal: STAKE_DAYS, won: 'chair', lost: 'brink', have: saved, size: (s) => Math.max(STAKE_DAYS, saved(s) + 20) },
   { id: 'light', ch: 6, art: 'paper', days: 480, goal: 120, won: 'press', lost: 'brink', have: steady(LIGHT_STAB) },
@@ -168,7 +174,7 @@ export function startSaga(s: GameState, tag: string): boolean {
 
 export const sagaOpen = (s: GameState): boolean => !!s.saga?.open && !s.result && !s.exile && s.player >= 0 && s.countries[s.player].alive;
 /** Wen kann man in letzter Minute anrufen? 0 der Marschall, 1 Nummer Sieben, 2 der Doppelagent: Es hebt nur ab, wen man früher gut behandelt hat. */
-const owes = (x: Saga, i: number): boolean => (i === 0 ? x.fate === 'peace' || x.fate === 'talked' || x.fate === 'serves' : i === 1 ? x.seven === 'safe' || x.seven === 'spy' : !!x.turned);
+const owes = (x: Saga, i: number): boolean => (i === 0 ? x.fate === 'peace' || x.fate === 'talked' || x.fate === 'serves' : i === 1 ? x.seven === 'safe' || x.seven === 'spy' : !!x.turned || !!x.mercy);
 /** Warum eine Wahl nicht geht: Die ganze Wahrheit braucht einen überführten Verräter, der letzte Anruf jemanden, der abhebt. */
 export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'ally' {
   const x = s.saga, o = sagaScene(x?.at)?.opt[opt];
@@ -231,10 +237,10 @@ function enter(s: GameState, x: Saga, id: string): void {
 function begin(s: GameState, x: Saga, id: string): void {
   const q = sagaTask(id)!;
   x.at = id; delete x.due;
-  x.task = { id, until: s.day + q.days, goal: q.size?.(s, x) ?? q.goal, base: COUNT[id]?.(s, x) ?? 0 };
+  x.task = { id, from: s.day, until: s.day + q.days + (q.ch === 6 && x.lie === 'date' ? LIE_DAYS : 0), goal: q.size?.(s, x) ?? q.goal, base: COUNT[id]?.(s, x) ?? 0 };
   x.land = s.stats[s.player].cells;
   if (id === 'war') { sagaWar(s, x, 'me'); }
-  if (id === 'strike') { x.seat = s.countries[x.foe].capital; armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0) - (x.seven === 'spy' ? 0.1 : 0)); sagaWar(s, x, 'me'); }
+  if (id === 'strike') { x.seat = s.countries[x.foe].capital; armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0) - (x.seven === 'spy' ? 0.1 : 0) - (x.lie === 'place' ? 0.1 : 0)); sagaWar(s, x, 'me'); }
   s.events.push({ type: 'saga', how: 'task', id });
 }
 function go(s: GameState, x: Saga, next: string, wait = PAUSE): void {
@@ -279,8 +285,10 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';
   else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];
-  else if (q.id === 'blast' && opt < 3) { x.blamed = SUSPECTS[opt]; if (x.blamed === x.mole) x.found = true; else next = 'wrong'; }
+  else if ((q.id === 'blast' || q.id === 'hearing') && opt < 3) { x.blamed = SUSPECTS[opt]; if (x.blamed === x.mole) x.found = true; else next = 'wrong'; }
   else if (q.id === 'judge') x.turned = opt === 0;
+  else if (q.id === 'lie') x.lie = (['place', 'date', 'weak'] as const)[opt];
+  else if (q.id === 'trial') { if (opt === 0) x.mercy = true; }
   s.events.push({ type: 'saga', how: 'pick', id: q.id, opt });
   go(s, x, next);
   return true;
@@ -334,7 +342,7 @@ function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
   if (q.id === 'hunt' && won) x.found = true;
   s.events.push({ type: 'saga', how: won ? 'won' : 'lost', id: q.id });
   // Fällt der Saal zu schnell, war er nur Kulisse, und die Suche nach Voss geht weiter
-  const quick = won && q.id === 'strike' && s.day - (x.task!.until - q.days) < DECOY_DAYS;
+  const quick = won && q.id === 'strike' && s.day - began(x.task!) < DECOY_DAYS;
   delete x.task;
   go(s, x, quick ? 'decoy' : won ? q.won : q.lost, 12);
 }
