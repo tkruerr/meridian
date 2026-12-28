@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_AUDIO, SFX_GAP, audio, parseSettings } from '../src/ui/audio';
 import { PIECES, midiHz, moodFor, phrase, sceneMood } from '../src/ui/score';
 import { SILENCE } from '../src/ui/ambience';
+import { initI18n, setLang, t } from '../src/ui/i18n';
 import type { GameState } from '../src/sim';
 
 describe('Klang', () => {
@@ -86,6 +87,9 @@ describe('Klang', () => {
     audio.setFilm(true); expect(audio.wished).toBe(''); expect(now()).toBe('golden'); audio.setFilm(false);
     audio.hear('gibt es nicht'); expect(audio.wished).toBe('');
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
+    initI18n();
+    for (const lang of ['de', 'en'] as const) { setLang(lang); for (const p of all) expect(t('mu_' + p.id), p.id).not.toBe('mu_' + p.id); }
+    setLang('de');
   });
 
   it('Die Musik folgt der Lage', () => {
