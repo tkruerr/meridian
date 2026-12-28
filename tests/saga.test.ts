@@ -99,7 +99,7 @@ describe('Kampagne', () => {
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
   it('Zwischenspiele unterbrechen eine Aufgabe genau einmal und führen zu ihr zurück', () => {
-    const { s, x } = start(); pick(s, 2);
+    const { s, x } = start(); skip(x, 'cuckoo'); pick(s, 2);
     const until = x.task!.until, base = x.task!.base, days = (n: number) => { for (let i = 0; i < n && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
     days(59); expect(x.open).toBeUndefined(); days(5); expect(x.at).toBe('bird'); expect(sagaProgress(s)!.id).toBe('order');
     expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
@@ -218,7 +218,8 @@ describe('Kampagne', () => {
   });
   it('Ein Anruf von Voss zählt für den Köder, und nur ein behaltener Papagei sagt vor Gericht aus', () => {
     const run = (s: GameState) => { s.countries[s.player].stab = 40; for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
-    const a = start('POL', 'mara'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
+    const o = start('POL', 'mara'); skip(o.x, 'phone'); o.x.at = 'lie'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 0); run(o.s); expect(o.x.at).toBe('trophy'); applyCommand(o.s, o.p, { t: 'saga', opt: 0 }); expect([o.x.at, sagaProgress(o.s)!.have]).toEqual(['bait', 1]);
+    const a = start('POL', 'mara'); skip(a.x, 'trophy'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
     for (const bird of [true, false]) {
       const c = start('POL', 'mara'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }

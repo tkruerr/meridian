@@ -87,7 +87,7 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
 export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : `sg_re_${id}_${opt}`);
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Folgen, die nicht in Zahlen stehen: Hinweis, Hilfe bei der Aufgabe, mehr Zeit, ein kleineres Heer drüben, eine leichtere Aufgabe später. */
-const GAIN: Record<string, 'clue' | 'step' | 'time' | 'thin' | 'later'> = { bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', phone_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', suitcase_1: 'time', eve_1: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
+const GAIN: Record<string, 'clue' | 'step' | 'time' | 'thin' | 'later'> = { pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', phone_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', suitcase_1: 'time', eve_1: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
 /** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
   const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length);
@@ -162,7 +162,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
