@@ -39,7 +39,7 @@ export function waysHtml(c: WinCtx, offers: readonly number[] = []): string {
   plea: for (const a of alliesOf(s, p)) for (const e of foes) if (spoilsAny(s, a, e)) { way('HeartHandshake', t('wy_plea', { a: c.name(a) }), t('wy_plea_s', { c: c.name(e), n: PLEA_COST }), cmd({ t: 'spoils', act: 'ask', target: a, foe: e })); break plea; }
   const lord = foes.find((e) => yieldBlock(s, p, e) === '');
   if (lord !== undefined) way('Crown', t('wy_yield', { c: c.name(lord) }), t('wy_yield_s'), `data-a="pick" data-v="${lord}"`);
-  const lost = Math.round(lostShare(s) * 100), r = foeRatio(s), facts = [r >= 1.2 ? t('wy_ratio', { v: (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10).toLocaleString(c.lang) }) : '', lost ? t('wy_lost', { n: lost }) : ''].filter(Boolean).join(' ');
+  const lost = Math.round(lostShare(s) * 100), r = foeRatio(s), facts = [r >= 50 ? t('wy_bare') : r >= 1.2 ? t('wy_ratio', { v: (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10).toLocaleString(c.lang) }) : '', lost ? t('wy_lost', { n: lost }) : ''].filter(Boolean).join(' ');
   const note = sue === 'early' ? 'early' : seen.size && greedyFoe(s, worst) ? 'greedy' : out.length ? '' : 'none';
   return `<h3>${esc(t('wy'))}</h3>${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${out.length ? `<div class="ways">${out.join('')}</div>` : ''}${note ? `<p class="hint">${esc(t('wy_' + note, { c: c.name(worst) }))}</p>` : ''}`;
 }
