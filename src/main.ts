@@ -104,7 +104,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst } from './ui/lines';
+import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -3872,7 +3872,7 @@ function situationNow(): string {
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(richFirst(open, k.treasury, st.income), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
+  const { list, rest } = pickLines(warFirst(richFirst(open, k.treasury, st.income), enemiesOf(s, p)), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
   const rows = list.map((x) => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
