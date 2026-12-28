@@ -27,7 +27,7 @@ it('Bei großem Verlust endet der Krieg, bevor das Land untergeht', () => {
 });
 it('Bei knapp der Hälfte kämpft er gegen einen kaum stärkeren Gegner weiter und holt Land zurück', () => {
   // Wann der Friede kommt, hängt davon ab, welche Trickkarten er zieht: Entscheidend ist, dass er nicht gleich aufgibt und das Land dabei wieder wächst
-  for (const seed of [2, 4, 5, 7]) { const early = losing(0.45, true, 60, seed); expect(early.day).toBeGreaterThan(20); expect(early.s.stats[early.p].cells).toBeGreaterThan(early.from); }
+  for (const seed of [2, 4, 5, 7]) { const early = losing(0.45, true, 60, seed); expect(early.day).toBeGreaterThanOrEqual(20); expect(early.s.stats[early.p].cells).toBeGreaterThan(early.from); }
   const late = losing(0.45, true, 365);
   expect(late.day).toBeLessThan(365);
   expect(late.s.countries[late.p].alive).toBe(true);

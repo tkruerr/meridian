@@ -131,6 +131,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'depart', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ next: 'back' }, { next: 'back' }, { next: 'back' }, { fx: { gold: -20 }, next: 'back' }] },
   { id: 'coats', ch: 4, who: 'unknown', during: ['stake', 'calmly', 'ring'], art: 'letters', opt: [{ next: 'back' }, { next: 'back' }, { next: 'back' }, { fx: { gold: -20 }, next: 'back' }] },
   { id: 'fax', ch: 6, who: 'emil', during: ['muster', 'pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
+  { id: 'week', ch: 6, who: 'emil', during: ['muster', 'pact', 'throne', 'light'], art: 'letters', opt: [{ next: 'back' }, { next: 'back' }, { next: 'back' }, { fx: { gold: -15 }, next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
 ];
@@ -189,6 +190,14 @@ export const LIE_DAYS = 90;
 
 /** Wo das Versteck aus dem Notizbuch liegt: 0 Bank, 1 Burg, 2 Boot. Wer es findet, hat in Kapitel 4 weniger zu tun. */
 export const sagaHide = (x: Saga): number => x.foe % 3;
+/** Der Zirkel trifft sich in n Tagen: Auf welchen Wochentag fällt das? 0 ist Montag; angeboten werden der richtige Tag und seine beiden Nachbarn. */
+export function sagaWeek(x: Saga): { from: number; n: number; days: number[]; hit: number } {
+  const from = x.foe % 7, n = [10, 16, 25, 100][(x.foe + x.marshal.length) % 4], turn = (x.foe >> 1) % 3, days = [0, 1, 2].map((i) => (from + n + [0, 1, 6][(i + turn) % 3]) % 7);
+  return { from, n, days, hit: (3 - turn) % 3 };
+}
+/** Die Rätsel der Kampagne. Die vierte Antwort ist überall der sichere Umweg und zählt nicht als gelöst. */
+export const SAGA_RIDDLES = ['dial', 'queue', 'cipher', 'coats', 'depart', 'week'] as const;
+export const sagaRight = (x: Saga, id: string, opt: number): boolean => opt < 3 && (id === 'dial' ? sagaClick(x, opt) : id === 'queue' ? opt === sagaQueue(x).hit : id === 'cipher' ? opt === sagaHide(x) : id === 'coats' ? opt === sagaCoats(x).hit : id === 'depart' ? sagaTrain(x, opt) === SAGA_TRAINS[0] : id === 'week' && opt === sagaWeek(x).hit);
 /** Drei Männer vor der Bäckerei, der mittlere ist der Bote: a steht vor b, und der dritte Satz verrät, wo c steht. */
 export function sagaQueue(x: Saga): { a: number; b: number; c: number; kind: number; hit: number } {
   const a = x.foe % 3, b = (a + 1 + (x.marshal.length % 2)) % 3, c = 3 - a - b, kind = Math.floor(x.foe / 3) % 3;
@@ -433,6 +442,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   if (o.tone) x.tone[o.tone]++;
   x.log.push({ id: q.id, opt, day: s.day });
   delete x.open;
+  if (sagaRight(x, q.id, opt)) (x.wise ??= []).push(q.id);
   let next = o.next;
   const pal = (q.id === 'plan' || q.id === 'parade') && opt === 2 ? sagaPal(s) : -1; // vor dem Krieg bestimmt, denn der verschiebt Beziehungen
   if (q.id === 'trust') { const who = SUSPECTS[opt]; x.trusted = who; if (who === x.mole) x.leak = true; else clue(s, x, who); }
@@ -458,6 +468,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
   else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
   else if (q.id === 'coats') { if (opt === 3 || opt === sagaCoats(x).hit) clue(s, x); }
+  else if (q.id === 'week' && x.task) { if (opt === 3 || opt === sagaWeek(x).hit) x.task.until += REST_DAYS; }
   else if (q.id === 'queue') { if (opt === 3 || opt === sagaQueue(x).hit) thin(s, x.foe, CAUGHT); }
   else if (q.id === 'dial') { if (opt < 3 && sagaClick(x, opt)) applyEffect(s, { gold: DIAL }, x.foe); }
   else if (q.id === 'depart' && x.task) { if (opt === 3 || sagaTrain(x, opt) === SAGA_TRAINS[0]) x.task.base--; } // sein Helfer steigt nicht schnell genug aus
