@@ -98,8 +98,6 @@ export function phrase(chord: number[], scale: number[], from: number, rnd: () =
   });
 }
 
-/** Der Begrenzer hebt leise Klänge von sich aus an; das wird hier wieder ausgeglichen. */
-const LIMIT_EVEN = 0.65;
 class AudioEngine {
   settings: AudioSettings;
   private ctx: AudioContext | null = null;
@@ -110,8 +108,6 @@ class AudioEngine {
   private beds: Partial<Record<keyof Scene, GainNode>> = {};
   private scene: Scene = SILENCE;
   private verb!: ConvolverNode;
-  /** Zugang zum Hall je Gruppe: Er folgt demselben Regler, sonst klänge ein auf null gestellter Effekt im Hall weiter. */
-  private sends = new WeakMap<AudioNode, GainNode>();
   private noise!: AudioBuffer;
   private last: Partial<Record<Sfx, number>> = {};
   private mood: Mood = 'peace';
@@ -140,11 +136,7 @@ class AudioEngine {
     this.sfx.connect(this.master);
     this.ambient = ctx.createGain();
     this.ambient.connect(this.master);
-    // Fallen viele Klänge zusammen, fängt ein Begrenzer die Spitzen ab, statt dass es kratzt
-    const limit = ctx.createDynamicsCompressor(), even = ctx.createGain();
-    limit.threshold.value = -9; limit.knee.value = 6; limit.ratio.value = 16; limit.attack.value = 0.002; limit.release.value = 0.18;
-    even.gain.value = LIMIT_EVEN;
-    this.master.connect(limit).connect(even).connect(ctx.destination);
+    this.master.connect(ctx.destination);
     // Hall: kurz abklingendes Rauschen als Impulsantwort.
     this.verb = ctx.createConvolver();
     const len = Math.floor(ctx.sampleRate * 2.4);
@@ -157,7 +149,6 @@ class AudioEngine {
     const wet = ctx.createGain();
     wet.gain.value = 0.35;
     this.verb.connect(wet).connect(this.master);
-    for (const bus of [this.music, this.sfx, this.ambient]) { const g = ctx.createGain(); g.connect(this.verb); this.sends.set(bus, g); }
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const nd = this.noise.getChannelData(0);
     for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
@@ -189,7 +180,6 @@ class AudioEngine {
     this.music.gain.setTargetAtTime(st.music * 1.2, t, 0.3);
     this.sfx.gain.setTargetAtTime(st.sfx, t, 0.05);
     this.ambient.gain.setTargetAtTime(st.ambient, t, 0.1);
-    for (const [bus, v, slow] of [[this.music, st.music / DEFAULT_AUDIO.music, 0.3], [this.sfx, st.sfx / DEFAULT_AUDIO.sfx, 0.05], [this.ambient, st.ambient / DEFAULT_AUDIO.ambient, 0.1]] as const) this.sends.get(bus)!.gain.setTargetAtTime(v, t, slow);
   }
 
   private silent(): boolean {
@@ -209,7 +199,7 @@ class AudioEngine {
     g.gain.exponentialRampToValueAtTime(vol, at + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     o.connect(g).connect(out);
-    if (verb) { const s = ctx.createGain(); s.gain.value = verb; g.connect(s).connect(this.sends.get(out) ?? this.verb); }
+    if (verb) { const s = ctx.createGain(); s.gain.value = verb; g.connect(s).connect(this.verb); }
     o.start(at);
     o.stop(at + dur + 0.05);
   }
@@ -226,7 +216,7 @@ class AudioEngine {
     g.gain.setValueAtTime(vol, at);
     g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
     src.connect(f).connect(g).connect(out);
-    if (verb) { const s = ctx.createGain(); s.gain.value = verb; g.connect(s).connect(this.sends.get(out) ?? this.verb); }
+    if (verb) { const s = ctx.createGain(); s.gain.value = verb; g.connect(s).connect(this.verb); }
     src.start(at, Math.random() * 0.5);
     src.stop(at + dur + 0.05);
   }
@@ -294,7 +284,6 @@ class AudioEngine {
     f.type = 'lowpass';
     f.frequency.value = freq;
     f.connect(out);
-    const send = this.sends.get(out); if (send) this.sends.set(f, send);
     // Filter nach dem Klang wieder abhängen, damit nichts liegen bleibt.
     window.setTimeout(() => f.disconnect(), (at - this.ctx!.currentTime + dur + 0.5) * 1000);
     return f;
@@ -392,7 +381,7 @@ class AudioEngine {
     g.connect(this.music);
     const send = ctx.createGain();
     send.gain.value = 0.6;
-    g.connect(send).connect(this.sends.get(this.music)!);
+    g.connect(send).connect(this.verb);
     for (const m of chord) {
       for (const det of [-6, 6]) {
         const o = ctx.createOscillator();

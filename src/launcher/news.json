@@ -78,16 +78,16 @@
     }
   },
   {
-    "id": "2026-12-28-tonregler",
+    "id": "2026-12-28-blaettern",
     "date": "2026-12-28",
-    "image": "parade",
+    "image": "moon",
     "title": {
-      "de": "Tonregler wirken ganz",
-      "en": "Volume sliders work fully"
+      "de": "Neuigkeiten zum Blättern",
+      "en": "News you can page through"
     },
     "text": {
-      "de": "Stellst du Effekte, Musik oder Umgebung leiser, wird jetzt auch ihr Nachhall leiser. Bisher klang er weiter. Und wenn vieles zugleich passiert, kratzt der Ton nicht mehr.",
-      "en": "When you turn down effects, music or ambience, their echo now gets quieter too. Until now it kept ringing. And when a lot happens at once, the sound no longer crackles."
+      "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
+      "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
     }
   },
   {
