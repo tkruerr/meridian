@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-spielhilfe",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Die Spielhilfe versteht dich besser",
+      "en": "The game guide understands you better"
+    },
+    "text": {
+      "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
+      "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
