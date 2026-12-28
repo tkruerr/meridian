@@ -213,7 +213,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, drillShot, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, drillShot, pickShelf, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -2560,6 +2560,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
+    case 'rival': playFilm(matchFilm(studio, v, undefined, render)); return;
     case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
     case 'shelf': pickShelf(v); break;
     case 'snaps': pickSnaps(v); break;
