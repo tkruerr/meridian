@@ -6,6 +6,7 @@
 import { boss } from './cheek';
 import { coin, envoy } from './climb';
 import { pole, say, tank, type Draw } from './dealart';
+import { GREET_SLIPS } from './greetings';
 import { folk, hop, lawn, out, poly, wall } from './intern';
 import { palace, print, sky } from './newsroom';
 import { drawPet } from './pet';
@@ -43,6 +44,7 @@ const redPhone = (c: Ctx, x: number, y: number, k: number, t: number): void => {
 const kids = (c: Ctx, t: number, up: number, x = 120): void => { for (let i = 0; i < 5; i++) folk(c, x + i * 18, 122, 0.36, i, { up, oh: Math.sin(t * 5 + i) > -0.4 }); };
 
 export const SLIP_ART: Record<string, Draw> = {
+  ...GREET_SLIPS,
   'slip:coffee_laugh': (c, t) => { pair(c, 0.7, false, 0.7); flat(c, 142, 94, '#b88850'); cup(c, 158, 94); haha(c, t); for (const d of [-4, 4]) line(c, 'rgba(255,255,255,.9)', 1.6, 142 + d, 86, 142 + d + 3 * Math.sin(t * 3 + d), 72); },
   'slip:coffee_polite': (c, t) => { pair(c, 0.4); flat(c, 142, 94, '#d8b484'); box(c, '#ffffff', 126 + 3 * Math.sin(t * 2), 70, 21, 15, 2); line(c, '#d0d8e8', 1.4, 128, 77, 145, 77); heart(c, 142, 44, 1.2); },
   'slip:coffee_bold': (c, t) => { hall(c); c.save(); c.translate(148, 70); c.rotate(-0.06); box(c, '#d8b484', -34, -42, 68, 84, 1); oval(c, '#9c6c3c', 12, -10, 18, 14); oval(c, '#9c6c3c', -12, 8, 10, 8); for (let i = 0; i < 4; i++) box(c, '#8c6c4c', -26, -32 + i * 8, 34, 2, 0); line(c, '#2c4c9c', 3, -22, 30, -12, 20, -6, 32, 4, 20, 12, 30, 24, 24); c.restore(); pen(c, 186 + 2 * Math.sin(t * 4), 84, -2.2, 1.6); boss(c, 92, 120, 0.6, 0.6); },
