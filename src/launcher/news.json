@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-gipfelabend",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Gipfel hat Schluckauf",
+      "en": "The summit has hiccups"
+    },
+    "text": {
+      "de": "Beim Gipfeltreffen kann jetzt noch mehr schiefgehen. Eine Entenfamilie marschiert durch die Papiere, der Saugroboter verschluckt den Vertrag, dein Gast bekommt Schluckauf, oder die Spülmaschine schäumt über. Du entscheidest, wie du reagierst. Und für den gemeinsamen Abend gibt es vier neue Ziele: Sauna, Kino, Lagerfeuer und Maislabyrinth. Hör gut zu, wovon dein Gast träumt!",
+      "en": "Even more can go wrong at a summit now. A family of ducks marches through the papers, the robot vacuum swallows the treaty, your guest gets hiccups, or the dishwasher foams over. You decide how to react. And there are four new places for the evening together: sauna, cinema, campfire and corn maze. Listen closely to what your guest dreams of!"
+    }
+  },
+  {
     "id": "2026-12-28-waschbaer-und-stuehle",
     "date": "2026-12-28",
     "image": "vote",
