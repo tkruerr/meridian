@@ -173,6 +173,8 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { EXILE_ACTS } from '../sim/exile';
+import { TALES } from './citytale';
+import { SIGNINGS } from './signing';
 import type { TidingId } from './tidings';
 import { RADIO_AID, RADIO_HOUSES, RADIO_ROUNDS, RADIO_SENDS, radioBest, radioHeard, radioJam, radioOpen, radioPlan } from '../sim/radio';
 import { homeSpot, RADIO_HOP, radioIntro } from './radio';
@@ -3666,6 +3668,19 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
 /** Bilder zu Weltereignissen. */
+/** Welche kleine Geschichte eine Stadt beim Verlust erzählt (0: die alte Szene). Kommt sie zurück, geht dieselbe Geschichte gut aus. */
+const taleAt = new Map<number, number>();
+function taleOf(city: number, back: boolean, day: number): number {
+  const old = back ? taleAt.get(city) : undefined, n = old ?? Number(inTurn1(back ? 'tale_b' : 'tale_l', TALES + 1, `${day}|${city}`).slice(6)) % (TALES + 1);
+  if (back) taleAt.delete(city); else taleAt.set(city, n); return n;
+}
+/** Eine Operation zeigt ihr Bild beim ersten Mal und dann höchstens alle 120 Tage */
+const opSeen = { game: 0, day: new Map<string, number>() };
+function opFresh(s: GameState, op: string): boolean {
+  if (opSeen.game !== (s.relSeed ?? 0)) { opSeen.game = s.relSeed ?? 0; opSeen.day.clear(); }
+  const last = opSeen.day.get(op); if (last !== undefined && s.day >= last && s.day - last < 120) return false;
+  opSeen.day.set(op, s.day); return true;
+}
 /** Kleine Nachrichten, die ein eigenes Bild bekommen; Geschenke nur beim ersten Mal je Land und höchstens alle 60 Tage */
 const gifted = { from: 0, last: -Infinity, seen: new Set<number>() };
 function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?: number; good: boolean } | null {
@@ -3699,7 +3714,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()); }
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
-    yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t(inTurn('fp_sign', 4, s.day)), ms: 5000 };
+    const at = inTurn1('sgn_', SIGNINGS + 1, s.day), n = Number(at.slice(4)), said = n > SIGNINGS ? t(inTurn('fp_sign', 4, s.day)) : t(at); // jedes Mal ein anderer Ort, zuletzt das Papier in Großaufnahme
+    yield { shot: n > SIGNINGS ? { k: 'paper', a: land(s, p), b: land(s, c) } : { k: 'signing', n, a: land(s, p), b: land(s, c) }, text: said, ms: Math.max(5000, long(said)) };
     yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 4, s.day), { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
@@ -3839,6 +3855,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
   if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
   if (turn) {
+    const tale = e.type === 'cityTaken' && (turn.key === 'cityLost' || turn.key === 'cityBack') ? taleOf(e.city, turn.key === 'cityBack', s.day) : 0;
+    if (tale) return pair({ k: 'tale', back: turn.key === 'cityBack', n: tale, own: land(s, p) }, t(`tale_${turn.key === 'cityBack' ? 'b' : 'l'}${tale}`), turn.two, t(`tw_${turn.key}_t`, turn.n), t(inTurn(`tw_${turn.key}_2`, 3, `${s.day}|${tale}`), turn.n), turn.sound, turn.first);
     const n = ['cityLost', 'cityBack', 'ally'].includes(turn.key) ? 3 : 1, say = (part: 1 | 2): string => t(inTurn(`tw_${turn.key}_${part}`, n, `${s.day}|${Object.values(turn.n ?? {}).join('|')}`), turn.n); // was in einer Partie oft kommt, hat mehrere Sätze
     return pair(turn.one, say(1), turn.two, t(`tw_${turn.key}_t`, turn.n), say(2), turn.sound, turn.first);
   }
@@ -3881,6 +3899,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'spy' && (e.by === p || e.target === p)) return reel((function* (): Script { // wie der Einsatz ausging; wer uns erfolgreich bestohlen hat, bleibt unbekannt
     const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
     yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
+  })());
+  if (e.type === 'op' && e.by === p && opFresh(s, e.op)) return reel((function* (): Script { // Operation an der Front (opscene.ts)
+    const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
+    yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
   const tide = tiding(s, e); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
     const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
