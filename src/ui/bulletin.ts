@@ -39,10 +39,10 @@ export function showBulletin(b: Bulletin): void {
   if (el.hidden) next(); else syncMore();
 }
 /** Zu diesem Thema gibt es Neueres (etwa einen Film vom Friedensschluss): die alte Meldung weg. */
-export function dropBulletin(sub: string): void {
+export function dropBulletin(sub: string, waiting = false): void { // waiting: nur, was noch nicht zu sehen ist
   if (!sub) return;
   for (let i = queue.length - 1; i >= 0; i--) if (queue[i].sub === sub) queue.splice(i, 1);
-  if (!el.hidden && now?.sub === sub) next(); else syncMore();
+  if (!waiting && !el.hidden && now?.sub === sub) next(); else syncMore();
 }
 export function clearBulletins(): void { queue.length = 0; next(); }
 

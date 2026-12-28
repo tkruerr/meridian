@@ -377,6 +377,19 @@
     }
   },
   {
+    "id": "2026-12-28-tipp-passt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Tipps kommen zur rechten Zeit",
+      "en": "Tips arrive at the right time"
+    },
+    "text": {
+      "de": "Nach dem Frieden erklärt dir niemand mehr, wie Krieg geht. Überholte Tipps und Eilmeldungen verschwinden von selbst.",
+      "en": "Once peace is signed, nobody explains war to you any more. Outdated tips and breaking news go away by themselves."
+    }
+  },
+  {
     "id": "2026-12-28-orden-warten",
     "date": "2026-12-28",
     "image": "parade",
