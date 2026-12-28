@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-28-blinzeln",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Wer zuerst blinzelt",
+      "en": "Who blinks first"
+    },
+    "text": {
+      "de": "Am roten Telefon starrt dich dein Rivale jetzt aus nächster Nähe an. Ruf „Geblinzelt!“, sobald dort beide Augen zufallen, aber lass dich vom Zwinkern nicht hereinlegen. Und stehen nachts Panzer vor deinem Palast, suchst du im Radiokeller den einen Sender, auf dem der Oberst nicht dazwischenbrüllt.",
+      "en": "On the red telephone your rival now stares at you from very close up. Call “Blinked!” as soon as both eyes over there fall shut, but don’t be fooled by a wink. And when tanks stand outside your palace at night, you search the radio cellar for the one station the colonel is not bellowing over."
+    }
+  },
+  {
     "id": "2026-12-28-obst",
     "date": "2026-12-28",
     "image": "beach",
@@ -1708,8 +1721,8 @@
     "image": "land",
     "title": { "de": "Weniger Kriege, in denen nie gekämpft wird", "en": "Fewer wars in which nobody ever fights" },
     "text": {
-      "de": "Greifst du ein Land an, dann erklären dir seine kleinen und fernen Freunde nicht mehr den Krieg, obwohl sie nie an deine Grenze kämen. Sie schicken ihm stattdessen Männer. Wer mitkämpft und wer nur Männer schickt, steht vor dem Angriff beim Land.",
-      "en": "When you attack a country, its small and distant friends no longer declare war on you although they would never reach your border. They send it men instead. Before you attack, you can see who will fight and who will only send men."
+      "de": "Greifst du ein Land an, dann erklären dir seine kleinen und fernen Freunde nicht mehr den Krieg, obwohl sie nie an deine Grenze kämen. Sie schicken ihm stattdessen Männer. Genauso halten es die anderen Länder untereinander, die Weltkarte wird dadurch übersichtlicher. Wer mitkämpft und wer nur Männer schickt, steht vor dem Angriff beim Land.",
+      "en": "When you attack a country, its small and distant friends no longer declare war on you although they would never reach your border. They send it men instead. Other countries do the same among themselves, which makes the world map clearer. Before you attack, you can see who will fight and who will only send men."
     }
   },
   {

@@ -9,6 +9,7 @@ import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
 import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim';
 import { drawField } from './fields';
+import { drawBlink, type BlinkState } from './blink';
 import { clapLoud, drawClap, type ClapState } from './clap';
 import { drawPockets, type PocketShot } from './pockets';
 import { drawHeckle } from './heckles';
@@ -210,7 +211,7 @@ export type Shot =
   | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId; at?: number }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
-  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number }
+  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number; blink?: BlinkState }
   | ({ k: 'pockets' } & PocketShot)
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number; clap?: ClapState }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number }
@@ -540,7 +541,7 @@ export class FilmSet {
       case 'table': this.table(c, s, t, res, f.talk); break;
       case 'deal': this.deal(c, s, t, res); break;
       case 'leave': this.leave(c, s, t, res); break;
-      case 'phone': this.phone(c, s, t, res, f.talk); break;
+      case 'phone': if (s.blink) drawBlink(c, s.blink, s.face.name, t, f.b); else this.phone(c, s, t, res, f.talk); break;
       case 'podium': this.podium(c, s.clap && s.clap.hit === undefined ? { ...s, crowd: 100 * clapLoud(s.clap.way, f.b) } : s, t, res); if (s.clap) drawClap(c, s.clap, t, f.b); break;
       case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;

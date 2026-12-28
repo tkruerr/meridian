@@ -534,7 +534,7 @@ export type SqueezeAnswer = 'bear' | 'aid' | 'let' | 'buy' | 'warn';
 export interface Squeeze { foe: number; aim: SqueezeAim; since: number; p: number; helpers: number[]; grip: number; cost: number; hit?: boolean; hurt?: boolean; leak?: number; ask?: { kind: 'hit' | 'leak'; until: number } }
 export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
-export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
+export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean; /** Blickduell: wie weit die Augen beim Tippen zu waren, -1 weggesehen */ stare?: number }
 /** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
 export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number; slow?: boolean /* schon einmal gestreckt */; seized?: boolean /* Zahlung eingestellt, der Geldgeber pfändet */ }
 export interface Truce {
@@ -1238,7 +1238,7 @@ export interface GameState {
   schemeNext?: number;
   upset?: { foe: number; since: number; v: number; sus: number; guards: number; doing?: { id: UpsetStep; until: number; v: number; sus: number }; ask?: number; out?: number; won?: number }; // Umsturz (upset.ts)
   upsetNext?: number;
-  coup?: { until: number; v: number; done: CoupAct[]; seen?: boolean; night?: boolean }; // Putsch (coup.ts)
+  coup?: { until: number; v: number; done: CoupAct[]; seen?: boolean; night?: boolean; /** Radiokeller: 1 freien Sender gefunden, 0 gestört, -1 nicht gesucht */ tune?: number }; // Putsch (coup.ts)
   coupNext?: number;
   grudge?: number; // Tage, die das Militär schon murrt
   junta?: number; // bis zu diesem Tag regiert ein Militärrat mit

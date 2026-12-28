@@ -104,6 +104,15 @@ export function showdownAct(s: GameState, act: ShowdownAct): boolean {
   else end(s, d, 'won');
   return true;
 }
+// ---------- Blickduell: Wer zuerst blinzelt ----------
+export const STARE_SHUT = 0.8, STARE_NEAR = 0.45, STARE_NERVE = [4, -5, -14] as const;
+export const stareHit = (v: number): 0 | 1 | 2 => (v >= STARE_SHUT ? 2 : v >= STARE_NEAR ? 1 : 0);
+/** Nur in der Szene, ab der zweiten Runde und nur einmal je Machtprobe */
+export const stareOpen = (s: GameState): boolean => !!s.showdown && s.showdown.round > 0 && s.showdown.stare === undefined;
+export function showdownStare(s: GameState, v: number): boolean {
+  if (!stareOpen(s) || !(v === -1 || (v >= 0 && v <= 1))) return false;
+  const d = s.showdown!; d.stare = v; if (v >= 0) d.nerve += STARE_NERVE[stareHit(v)]; return true;
+}
 const RIVAL_NEAR = 0.03; // Chile ringt nicht mit Tschechien
 const THIRD_NEAR = 0.15; // um Ruanda streitet Schweden nicht
 /** Rivale für die nächste Machtprobe: Nachbar oder Land vergleichbarer Stärke, kein Freund. */
