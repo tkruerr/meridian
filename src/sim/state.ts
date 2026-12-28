@@ -187,9 +187,9 @@ export function rebuildWarMatrix(s: GameState): void {
 }
 
 /** Durchmarschrecht: Verbündete sowie Lehnsherr und Vasall dürfen das Land des anderen betreten. */
-/** Was Armeen des Spielers ohne eigenen Befehl im Krieg tun. Hat er nichts gewählt: Wer selbst angegriffen hat, greift an, sonst wird verteidigt.
- *  Früher warteten sie immer daheim, und wer Krieg erklärte, verlor gegen Schwächere Land (40 Probekriege: −7 % statt +31 %). */
-export const standingOf = (s: GameState): StandingId => s.standing ?? (s.cities && s.wars.some((w) => w.a === s.player) ? 'attack' : 'guard');
+/** Was Armeen des Spielers ohne eigenen Befehl im Krieg tun. Hat er nichts gewählt, greifen sie an: Das schließt die Verteidigung ein. Als sie nur
+ *  daheim warteten, verloren sie auch gegen Schwächere Land (je 40 Probekriege: als Angreifer −7 % statt +31 %, überfallen −5 % statt +37 %). */
+export const standingOf = (s: GameState): StandingId => s.standing ?? (s.cities ? 'attack' : 'guard');
 export function hasAccess(s: GameState, a: number, b: number): boolean {
   if (a === NONE || b === NONE || a === b) return false;
   return s.accessMatrix[a * s.countries.length + b] === 1;

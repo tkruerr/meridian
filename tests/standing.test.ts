@@ -63,20 +63,16 @@ it('ein überlegenes Heer, das nur verteidigt, bekommt den Angriff vorgeschlagen
   s.player = id('TUR');
   for (let d = 0; d < 10; d++) tick(s);
   expect(goAhead(s)).toBeNull(); // Frieden
+  s.standing = 'guard';
   applyCommand(s, id('LBN'), { t: 'declareWar', target: s.player });
   s.stats[id('LBN')].armyStrength = s.stats[s.player].armyStrength / 2;
   expect(goAhead(s)).toMatchObject({ c: id('LBN') });
   s.standing = 'near'; expect(goAhead(s)).toBeNull(); // führt von Hand
-  delete s.standing; s.stats[id('LBN')].armyStrength = s.stats[s.player].armyStrength;
+  s.standing = 'guard'; s.stats[id('LBN')].armyStrength = s.stats[s.player].armyStrength;
   expect(goAhead(s)).toBeNull(); // zu knapp
 });
-it('Ohne eigene Wahl: Wer Krieg erklärt, greift an, wer überfallen wird, verteidigt', () => {
-  for (const mine of [true, false]) {
-    const s = createGame(scn, 2), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('TUR')), foe = id('LBN');
-    for (let d = 0; d < 10; d++) tick(s);
-    expect(standingOf(s)).toBe('guard');
-    expect(applyCommand(s, mine ? p : foe, { t: 'declareWar', target: mine ? foe : p })).toBe(true);
-    expect(standingOf(s)).toBe(mine ? 'attack' : 'guard');
-    if (mine) { expect(applyCommand(s, p, { t: 'standing', mode: 'guard' })).toBe(true); expect(standingOf(s)).toBe('guard'); }
-  }
+it('Ohne eigene Wahl greifen sie an, und die eigene Wahl geht vor', () => {
+  const s = war('guard'); expect(standingOf(s)).toBe('guard');
+  delete s.standing; expect(standingOf(s)).toBe('attack'); expect(goAhead(s)).toBeNull();
+  expect(applyCommand(s, s.player, { t: 'standing', mode: 'guard' })).toBe(true); expect(standingOf(loadGame(saveGame(s)))).toBe('guard');
 });
