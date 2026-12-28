@@ -22,6 +22,7 @@ import { openSalvo } from '../sim/salvo';
 import { openShred } from '../sim/shred';
 import { openCoon } from '../sim/coon';
 import { snapsHtml } from './snaps';
+import { peekHtml } from './peek';
 import { vitrineHtml } from './vitrine';
 import { ALBUM_IDS, ALBUM_STAB, albumHave } from '../sim/album';
 import { luckHtml } from './luck';
@@ -733,7 +734,7 @@ function albumHtml(c: WinCtx): string {
   return `<h3>${esc(t('ja_t'))} · ${n} / ${ALBUM_IDS.length}</h3><div class="album">${ALBUM_IDS.map((id) => `<figure class="${have.includes(id) ? 'on' : ''}">${have.includes(id) ? `<img alt="" ${thumb(s, id)}>` : '<i aria-hidden="true">?</i>'}<figcaption><b>${esc(t('ja_' + id))}</b><small>${esc(have.includes(id) ? c.fdate(s.album!.got[id]!) : t('ja_when_' + id))}</small></figcaption></figure>`).join('')}</div><p class="hint">${esc(t('ja_hint', { a: ALBUM_STAB }))}</p>`;
 }
 /** Fotoalbum für die Seite „Erfolge“ */
-export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
+export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic)) + peekHtml(c.esc);
 /** Abenteuerbuch mit Suchfeld */
 function shelfHtml(c: WinCtx, hint = true): string {
   const { esc } = c, sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);

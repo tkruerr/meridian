@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-zaungast",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zaungäste",
+      "en": "Peeping guests"
+    },
+    "text": {
+      "de": "Beim Zuschauen lugt jetzt manchmal ein Tier vom Bildrand in die Szene, vom Igel bis zum Pinguin. Tippe es schnell an, dann zieht es ins Fotoalbum auf der Seite „Erfolge“ ein. Der Film läuft einfach weiter. Findest du alle zwölf?",
+      "en": "Sometimes an animal now peeps into a scene from the edge of the picture, from a hedgehog to a penguin. Tap it quickly and it moves into the photo album on the achievements page. The scene simply carries on. Can you find all twelve?"
+    }
+  },
+  {
     "id": "2026-12-28-unterste-schublade",
     "date": "2026-12-28",
     "image": "safe",
