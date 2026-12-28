@@ -156,6 +156,7 @@ export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
   de: string;
   en: string;
+  was?: { de: string; en: string }; // ursprünglicher Name einer umbenannten Stadt (christen.ts)
   cell: number;
   pop: number; // Tsd. Einwohner
   from?: number; // Einwohner, bevor die Stadt zu wachsen begann (bloom.ts)

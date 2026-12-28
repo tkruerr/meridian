@@ -1,5 +1,6 @@
 // Stadtansicht im Städtefenster: wächst mit Einwohnern und Bauten, gleiche Stadt sieht immer gleich aus.
 
+import { bornName } from '../sim';
 import { at, blob, jet, limb, poly, soldier, tank, type Ctx } from '../render/scenes';
 import type { BuildingId, City } from '../sim';
 import { landmarkOn } from '../render/landmarks';
@@ -65,7 +66,7 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   }
   // Schnee bis an die Kante, an der Küste bleibt die Kaimauer als dunkler Streifen frei
   if (snow) { const ice = g.createLinearGradient(0, G, 0, H); ice.addColorStop(0, SNOW); ice.addColorStop(1, '#7f8fae'); g.fillStyle = ice; poly(g, 0, H, 0, G, coastal ? shore - 9 : shore, G, coastal ? shore - 3 : shore, H); }
-  const hill = city.de === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
+  const hill = bornName(city) === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
   if (hill) { g.fillStyle = '#5d6f6a'; poly(g, 150, G, 214, G - 44, 238, G - 82, 424, G - 82, 448, G - 44, 514, G); g.fillStyle = 'rgba(255,240,205,.14)'; poly(g, 238, G - 82, 424, G - 82, 430, G - 73, 232, G - 73); }
   // Innenstadt mit erleuchteten Fenstern
   const n = 5 + Math.round(big * 11), x0 = 330 - n * 8.5;

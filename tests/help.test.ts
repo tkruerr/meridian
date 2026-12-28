@@ -15,6 +15,7 @@ import { GRAND_LEVELS } from '../src/sim/grand';
 import { INSIGHT_SHARE, PRINT_SHARE } from '../src/sim/insight';
 import { WONDERS } from '../src/sim/mods';
 import { BLOCKADE_MAX, BLOCKADE_PER_FLEET } from '../src/sim/navy';
+import { SAGA_CHAPTERS, SAGA_ENDS } from '../src/sim/saga';
 import { SCHOLAR_REL } from '../src/sim/scholar';
 import { SPY_DAYS } from '../src/sim/spy';
 import { STRAITS } from '../src/sim/strait';
@@ -40,7 +41,9 @@ describe('Spielhilfe', () => {
       ['research', `${pct(INSIGHT_SHARE)} der Forschung`], ['research', `${pct(PRINT_SHARE)} der Forschung`], ['research', `ab +${SCHOLAR_REL}`], ['cities', `Ab ${GRAND_LEVELS} Ausbaustufen`],
       ['fleet', `${pct(BLOCKADE_PER_FLEET)} Einkommen`], ['fleet', `höchstens ${pct(BLOCKADE_MAX)}`], ['exile', `bis zu ${year(EXILE_DAYS)} Jahre`], ['path', `Epoche dauert ${year(ERA_DAYS)} Jahre`],
       ['golden', `${word[GOLDEN_HOLD / 30]} Monate lang mindestens ${GOLDEN_AT} `], ['golden', `kostet ${GOLDEN_COST} Stabilität`], ['golden', `unter ${GOLDEN_BREAK}`], ['missions', `Alle ${year(WG_EVERY)} Jahre`],
+      ['modes', `mit ${word[SAGA_CHAPTERS]} Kapiteln und vierzehn Enden`], ['saga', `${word[SAGA_CHAPTERS]} Kapiteln`], ['saga', 'vierzehn Enden'],
     ];
+    expect(SAGA_ENDS.length, 'Kampagne: vierzehn Enden').toBe(14);
     expect(GOLDEN_DAYS / 360, 'Goldenes Zeitalter: anderthalb Jahre').toBe(1.5);
     expect([Object.keys(STRAITS).length, WONDERS.length], 'acht Meerengen, acht Weltwunder').toEqual([8, 8]);
     const all = (id: string) => { const x = HELP[helpIndex(id)]; return x ? [x.de[1], ...x.de[2]].join(' ') : `kein Thema ${id}`; };
@@ -63,6 +66,7 @@ describe('Spielhilfe', () => {
   it('kennt das Thema jeder Karte', () => {
     for (const x of CARD_TOPICS) expect(helpIndex(x), x).toBeGreaterThanOrEqual(0);
     expect(cardTopic('neuesAbenteuer', true)).toBe(helpIndex('play')); // auch ohne eigenen Eintrag
+    expect(cardTopic('saga')).toBe(helpIndex('saga'));
     expect(cardTopic('unbekannt')).toBe(-1);
     expect(cardTopic('need', true)).toBe(helpIndex('losing'));
   });

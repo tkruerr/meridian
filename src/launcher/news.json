@@ -1,28 +1,15 @@
 [
   {
-    "id": "2026-12-28-galaabend",
+    "id": "2026-12-28-kampagne-hilfe",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "safe",
     "title": {
-      "de": "Galaabend, Schaum-Alarm und eine Elefantin auf der Flucht",
-      "en": "Gala night, foam alert and an elephant on the run"
+      "de": "Kampagne: Hilfe, wenn du sie brauchst",
+      "en": "Campaign: help when you need it"
     },
     "text": {
-      "de": "Viele Minispiele haben jetzt ein Gegenstück. Du lenkst das Rampenlicht im Theater, fährst in der Hitzewelle den Eiswagen, drehst Wasserrohre für einen durstigen Elefanten und schickst Bello in den Schneesturm. Aus dem Zoo büxen auch ein Pinguin und eine Elefantin aus, und am Schreibtisch stibitzt mal ein Äffchen, mal eine Elster.",
-      "en": "Many mini-games now have a counterpart. You guide the limelight at the theatre, drive the ice cream van in a heatwave, turn water pipes for a thirsty elephant and send Bello into a snowstorm. A penguin and an elephant now escape from the zoo too, and at your desk the thief may be a little monkey or a magpie."
-    }
-  },
-  {
-    "id": "2026-12-28-bankett-schiff",
-    "date": "2026-12-28",
-    "image": "sea",
-    "title": {
-      "de": "Staatsbankett auf hoher See",
-      "en": "State banquet on the high seas"
-    },
-    "text": {
-      "de": "Das Bankett findet jetzt auch im Schlossgarten und auf dem Staatsschiff statt, und wer sich dort streitet, wirft mit Krabben. Gipfel, rotes Telefon und Weltrichter haben ebenfalls neue Orte.",
-      "en": "The banquet now also takes place in the palace garden and on the state ship, where quarrelling guests throw shrimps. Summits, the red telephone and the world judge have new settings too."
+      "de": "Die Kampagne hat jetzt ein eigenes Hilfethema: was du gerade tun musst, was bei Zeitablauf passiert und warum eine Antwort gesperrt ist. Der Verlauf deiner Geschichte ist jetzt nach Kapiteln geordnet.",
+      "en": "The campaign now has its own help topic: what to do right now, what happens when time runs out and why an answer is locked. The record of your story is now sorted by chapter."
     }
   },
   {
@@ -166,6 +153,32 @@
     "text": {
       "de": "Drei neue Zwischenspiele: Eine Kuckucksuhr schlägt dreizehn, Ottos getarnte Soldaten geraten an einen sehr gründlichen Gärtner, und dein Doppelagent wird zum Spion des Monats gekürt.",
       "en": "Three new interludes: a cuckoo clock strikes thirteen, Otto’s camouflaged soldiers run into a very thorough gardener, and your double agent is named spy of the month."
+    }
+  },
+  {
+    "id": "2026-12-28-galaabend",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Galaabend, Schaum-Alarm und eine Elefantin auf der Flucht",
+      "en": "Gala night, foam alert and an elephant on the run"
+    },
+    "text": {
+      "de": "Viele Minispiele haben jetzt ein Gegenstück. Du lenkst das Rampenlicht im Theater, fährst in der Hitzewelle den Eiswagen, drehst Wasserrohre für einen durstigen Elefanten und schickst Bello in den Schneesturm. Aus dem Zoo büxen auch ein Pinguin und eine Elefantin aus, und am Schreibtisch stibitzt mal ein Äffchen, mal eine Elster.",
+      "en": "Many mini-games now have a counterpart. You guide the limelight at the theatre, drive the ice cream van in a heatwave, turn water pipes for a thirsty elephant and send Bello into a snowstorm. A penguin and an elephant now escape from the zoo too, and at your desk the thief may be a little monkey or a magpie."
+    }
+  },
+  {
+    "id": "2026-12-28-bankett-schiff",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Staatsbankett auf hoher See",
+      "en": "State banquet on the high seas"
+    },
+    "text": {
+      "de": "Das Bankett findet jetzt auch im Schlossgarten und auf dem Staatsschiff statt, und wer sich dort streitet, wirft mit Krabben. Gipfel, rotes Telefon und Weltrichter haben ebenfalls neue Orte.",
+      "en": "The banquet now also takes place in the palace garden and on the state ship, where quarrelling guests throw shrimps. Summits, the red telephone and the world judge have new settings too."
     }
   },
   {
@@ -1001,6 +1014,16 @@
     }
   },
   {
+    "id": "2026-12-28-heer-kommt-heim",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": { "de": "Das Heer kommt nach Hause", "en": "The army comes home" },
+    "text": {
+      "de": "Nach einem Krieg auf einer fernen Insel blieb dein Heer bisher dort stehen, und zu Hause marschierte der Nachbar ein. Führt dein Armeeminister die Truppen, holt er sie jetzt zurück und lässt nur eine Armee als Besatzung da. Bei fernen Kriegen bleibt eine Wache daheim. Armeen mit dem Befehl „Halten“ rührt er nicht an.",
+      "en": "After a war on a distant island, your army used to stay there while a neighbour marched into your homeland. If your army minister leads the troops, they are now brought back and only one army stays as a garrison. For distant wars, a guard remains at home. Armies ordered to hold are left alone."
+    }
+  },
+  {
     "id": "2026-12-28-freiwillige-aus-der-ferne",
     "date": "2026-12-28",
     "image": "drop",
@@ -1232,6 +1255,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-belagerung",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Belagerungen auf einen Blick",
+      "en": "Sieges at a glance"
+    },
+    "text": {
+      "de": "Belagernde Armeen zeigen, wann die Stadt fällt. Steht noch ein Verteidiger in der Nähe, sagt das Spiel es dir.",
+      "en": "Besieging armies show when the city will fall. If a defender is still nearby, the game tells you."
     }
   },
   {
@@ -1622,6 +1658,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-stadtnamen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Deine Stadt, dein Name",
+      "en": "Your city, your name"
+    },
+    "text": {
+      "de": "Ab jetzt darfst du deine Städte umbenennen, auch frisch gegründete und eroberte. Der neue Name steht auf der Karte, in den Meldungen und in den Filmen. Gefällt er dir nicht mehr, bringt ein Klick den alten zurück.",
+      "en": "You can now rename your cities, including newly founded and conquered ones. The new name appears on the map, in messages and in films. If you change your mind, one click brings the old one back."
     }
   },
   {

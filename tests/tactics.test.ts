@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, createGame, siegeDays, tick } from '../src/sim';
 import { bestGuard, bestStrike, siegeLeft } from '../src/ui/tactics';
+import { rebuildWarMatrix } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Angriffe und Hilfe lassen sich ausführen', () => {
@@ -35,6 +36,7 @@ it('Angriffe und Hilfe lassen sich ausführen', () => {
 it('Schätzt, wann die belagerte Hauptstadt fällt', () => {
   const scn = buildScenario(read('modern'), read('modern-extras')), s = createGame(scn, 3), id = (x: string) => s.countries.findIndex((c) => c.tag === x), p = (s.player = id('DEU')), e = id('POL');
   s.wars.push({ a: e, b: p, start: 0 } as (typeof s.wars)[number]);
+  rebuildWarMatrix(s);
   const a = s.armies.find((x) => x.owner === e && (x.kind ?? 'inf') === 'inf')!;
   a.cell = s.countries[p].capital + 1;
   expect(siegeLeft(s, p)).toBe(-1); // steht davor, belagert noch nicht
