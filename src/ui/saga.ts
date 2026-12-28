@@ -53,12 +53,13 @@ export function sagaStart(c: SagaPick): string {
 type CastId = Exclude<AnyCast, 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia'>; // diese elf spielen in der Kampagne nicht mit
 function speaker(x: Saga): CastId {
   const who = sagaScene(x.at)!.who;
-  return who === 'mole' ? x.mole : x.at === 'pal' ? x.pal ?? 'mara' : x.at === 'decoy' && x.mole === 'otto' ? 'emil' : x.at === 'table' || x.at === 'press' ? SUSPECTS.find((id) => id !== x.mole && id !== x.blamed && id !== 'mara') ?? 'mara' : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
+  return who === 'mole' ? x.mole : x.at === 'pal' ? x.pal ?? 'mara' : x.at === 'decoy' && x.mole === 'otto' ? 'emil' : x.at === 'table' || x.at === 'press' || x.at === 'choir' ? SUSPECTS.find((id) => id !== x.mole && id !== x.blamed && id !== 'mara') ?? 'mara' : x.at === 'doubt' && x.mole === 'mara' ? 'otto' : who;
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' && x.at === 'hearing' ? t('sg_logName') : id === 'voss' ? 'Helena Voss' : id === 'bird' ? t('sg_birdName') : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
+const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', post: 'post', suitcase: 'locker' };
 /** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
-const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t(x.at === 'hearing' ? 'sg_r_log' : x.at === 'evening' ? 'sg_r_free' : 'sg_r_note') : castRole(c, x, id));
+const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t('sg_r_' + (NOTE[x.at] ?? 'note')) : castRole(c, x, id));
 /** Welches Detail des Anschlags nur der Verräter kennen kann, wechselt von Partie zu Partie. */
 export const sagaFact = (x: Saga): number => (x.foe + x.marshal.length) % 3;
 /** Text einer Szene samt Zusätzen, die von früheren Entscheidungen abhängen. */

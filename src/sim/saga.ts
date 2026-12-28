@@ -75,16 +75,22 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'chess', ch: 2, who: 'marshal', during: ['arms', 'calm', 'spies'], art: 'letters', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { stab: 2, rel: -3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, rel: -6 }, next: 'back' }] },
   { id: 'bill', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -3 }, next: 'back' }, { tone: 'might', fx: { gold: 15, threat: 3 }, next: 'back' }] },
   { id: 'fitting', ch: 4, who: 'mara', during: ['stake', 'calmly'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.05 }, next: 'back' }, { tone: 'voice', fx: { stab: 2 }, next: 'back' }, { tone: 'shade', fx: { gold: 5 }, next: 'back' }] },
+  { id: 'post', ch: 2, who: 'unknown', during: ['war'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }] },
+  { id: 'sugar', ch: 4, who: 'otto', during: ['ring'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.1 }, next: 'back' }, { tone: 'shade', fx: { gold: -5, threat: -3 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }] },
+  { id: 'suitcase', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ next: 'back' }, { next: 'back' }] },
+  { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
+/** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter kosten den Zirkel so viel seines Heeres. */
+const CASE_DAYS = 60, LEAVE = 0.1;
 const began = (q: NonNullable<Saga['task']>): number => q.from ?? q.until - (sagaTask(q.id)?.days ?? 0); // ältere Spielstände kennen nur die Frist
-/** Das Zwischenspiel, das jetzt an der Reihe ist: jedes nur einmal, nie im Krieg, und der Papagei spricht nur, wenn er noch da ist. */
+/** Das Zwischenspiel, das jetzt an der Reihe ist: jedes nur einmal, im Krieg nur in den Kriegen der Geschichte, und der Papagei spricht nur, wenn er noch da ist. */
 function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
-  if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || fighting(s) || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
+  if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
   return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && (k.id !== 'words' || x.bird));
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
@@ -282,6 +288,8 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bird') { if (opt === 0) x.bird = true; }
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
+  else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }
+  else if (q.id === 'choir') { if (opt === 1) for (const a of s.armies) if (a.owner === x.foe) a.strength *= 1 - LEAVE; }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';
   else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];
@@ -300,6 +308,10 @@ export function sagaProgress(s: GameState): { id: string; have: number; goal: nu
   if (!x || !q) return null;
   const have = x.task!.held ?? (q.id === 'seize' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly' || q.id === 'comb' ? 0 : q.have(s, x));
   return { id: q.id, have: Math.max(0, Math.min(x.task!.goal, have)), goal: x.task!.goal, left: Math.max(0, x.task!.until - s.day) };
+}
+function interlude(s: GameState, x: Saga): void {
+  const side = sideScene(s, x);
+  if (side) { x.at = side.id; x.open = true; s.events.push({ type: 'saga', how: 'scene', id: side.id }); }
 }
 /** Täglich: Szenen öffnen, Aufgaben prüfen. */
 export function sagaStep(s: GameState): void {
@@ -324,7 +336,7 @@ export function sagaStep(s: GameState): void {
   const have = q.have(s, x), won = have >= x.task!.goal, late = s.day >= x.task!.until;
   if (q.id === 'war') {
     const lost = !won && beaten(s, x);
-    if (!won && !late && !lost) return;
+    if (!won && !late && !lost) { interlude(s, x); return; }
     // Ein Frieden zählt nur als Sieg, wenn das eigene Land gehalten hat; dauert der Krieg zu lang oder geht er verloren, beendet ihn der Zirkel
     if (!won) for (const w of [...s.wars]) if ((w.a === p || w.b === p) && (w.a === x.foe || w.b === x.foe || lost)) makePeace(s, w.a, w.b);
     settle(s, x, q, won && (gone(s, x.foe) || s.stats[p].cells >= 0.97 * (x.land ?? 0)));
@@ -333,8 +345,7 @@ export function sagaStep(s: GameState): void {
   else if (won || late) settle(s, x, q, won);
   else {
     delete x.task!.down;
-    const side = sideScene(s, x);
-    if (side) { x.at = side.id; x.open = true; s.events.push({ type: 'saga', how: 'scene', id: side.id }); }
+    interlude(s, x);
   }
 }
 function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
