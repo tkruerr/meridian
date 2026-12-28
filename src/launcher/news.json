@@ -871,6 +871,16 @@
     }
   },
   {
+    "id": "2026-12-28-grossmaechte-ruesten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Großmächte rüsten auf", "en": "Great powers arm up" },
+    "text": {
+      "de": "Reiche Länder wie China, Indien und die USA saßen in späten Jahren auf vollen Kassen und alter Infanterie. Jetzt stellen sie größere Heere auf und ersetzen im Frieden alte Verbände durch Panzer, Artillerie und Gebirgsjäger. Wer die Welt erobern will, trifft am Ende auf stärkere Gegner.",
+      "en": "In late years, rich countries such as China, India and the US used to sit on full coffers and old infantry. Now they raise larger armies and replace old units with tanks, artillery and mountain troops in peacetime. If you want to conquer the world, you will face stronger opponents at the end."
+    }
+  },
+  {
     "id": "2026-12-28-vasallen-folgen-dem-frieden",
     "date": "2026-12-28",
     "image": "parade",
