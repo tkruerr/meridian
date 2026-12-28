@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-sauna",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Frieden schließen im Riesenrad",
+      "en": "Making peace on the Ferris wheel"
+    },
+    "text": {
+      "de": "20 neue Szenen: Der Frieden beginnt mit einer Meise im Kanonenrohr, und unterschrieben wird auch in der Sauna oder im Kindergarten. Agenten tarnen sich jetzt als Zimmerpflanze und enden schon mal als Paket.",
+      "en": "20 new scenes: peace starts with a bird nesting in a cannon, and treaties are now also signed in the sauna or at the kindergarten. Agents disguise themselves as potted plants and sometimes end up as a parcel."
+    }
+  },
+  {
     "id": "2026-12-28-pfoten",
     "date": "2026-12-28",
     "image": "city",
