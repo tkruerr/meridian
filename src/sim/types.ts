@@ -400,7 +400,7 @@ export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue'; // Empfang beim Staatsbesuch
-export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train'; // Der gemeinsame Abend beim Gipfel
+export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
@@ -1363,6 +1363,7 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
+  works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest

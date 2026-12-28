@@ -179,6 +179,7 @@ import { ECHO_ID, ECHOES, type Echo } from './ovation';
 import { TALES } from './citytale';
 import { SIGNINGS } from './signing';
 import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
+import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
 import type { TidingId } from './tidings';
@@ -421,7 +422,7 @@ export const openingFilm = (o: Studio): Film => reel((function* (): Script {
 })());
 
 // ---------- Gipfel ----------
-const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront' };
+const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront', karaoke: 'Music', wheel: 'FerrisWheel', clay: 'Palette', sled: 'Snowflake' };
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().summit) return;
   const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), chap = t('fs_hall', { date: o.date() });
@@ -3753,8 +3754,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
     const g = globe(s, e.a, e.b), m = moment('w', c);
     yield { shot: m.shot, text: m.say, ms: long(m.say), sound: 'alarm' };
-    yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };
-    yield { shot: { k: 'scene', kind: o.warScene(e.a, e.b) }, text: t('fw_line'), ms: 3600, sound: 'battle' };
+    yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(inTurn(e.a === p ? 'fw_us' : 'fw_them', 4, `${s.day}|${c}`), { c: o.name(c) }), ms: 5200, sound: 'war' };
+    const n = turnAt('fdy_', FIRST_DAYS, `${s.day}|${c}`), say = t(n ? 'fdy_' + n : 'fw_line'); // zu Hause oder an der Front (firstday.ts)
+    yield { shot: n ? { k: 'firstday', id: `f${n}` as FirstDayId, own: land(s, p) } : { k: 'scene', kind: o.warScene(e.a, e.b) }, text: say, ms: Math.max(3600, long(say)), sound: n ? 'notify' : 'battle' };
   })()); }
   // Als Dauer zählt nur der Kriegsbeginn, denn der Friede selbst steht auch schon in der Chronik
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => x.key.startsWith('ev_war') && ((x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c))).at(-1)?.day; return reel((function* (): Script {
@@ -3787,7 +3789,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'leave', guest: land(s, p) }, title: t('fx_title'), text: t('fx_2'), ms: 5600 };
   })());
   if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; return reel((function* (): Script {
-    yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t('fa_1', { c: o.name(c) }), ms: 5000 };
+    yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t(inTurn('fa_1', 3, `${s.day}|${c}`), { c: o.name(c) }), ms: 5000 };
     const m = moment('a', c), say = `${m.say} ${t('fa_2')}`; yield { shot: m.shot, title: t('fa_pact', { c: o.name(c) }), text: say, ms: long(say), sound: 'cheer' };
   })()); }
   if (e.type === 'vassalized' && (e.overlord === p || e.vassal === p)) { const c = e.vassal === p ? e.overlord : e.vassal, up = e.overlord === p; return reel((function* (): Script {
@@ -3800,7 +3802,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'capital' && e.country === p) return reel((function* (): Script {
     yield { shot: grand(s, 'retreat', e.by), title: t('fc_1', { city: capital(o, p, e.cell) }), text: t('fc_us'), ms: 5000, sound: 'alarm' };
-    yield { shot: hour('fled'), text: t('fc_us2'), ms: 3400 };
+    yield { shot: hour('fled'), text: t(inTurn('fc_us2', 3, s.day)), ms: 4200 };
   })());
   if (e.type === 'space' && (e.how === 'first' || e.how === 'second')) { const i = Math.min(3, e.stage), id = ['sat', 'human', 'lab', 'moon'][i]; return reel((function* (): Script {
     yield { shot: grand(s, 'count'), text: t('fr_1'), ms: 2800, sound: 'jet' };
@@ -3849,7 +3851,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: won ? hour('world') : grand(s, 'toolate'), chap: t('fe_live', { date: o.date() }), title: t('cr_' + kind), text: t(won ? 'fe_cr_won' : 'fe_cr_lost'), ms: 5400, sound: won ? 'triumph' : 'loss' };
   })()); }
   if (e.type === 'worldEvent' && e.on) { const cont = e.continent ? t('cont_' + e.continent) : '', pic = (n: 1 | 2): Shot => (poster(s, e.kind + n)); return `poster:${e.kind}1` in POSTER_ART ? reel((function* (): Script {
-    yield { shot: extra(t('ev_world_' + e.kind, { cont }).split(':')[0], pic(1)), chap: t('fe_live', { date: o.date() }), text: t('fe_news'), ms: 4200, sound: 'flash' };
+    yield { shot: extra(t('ev_world_' + e.kind, { cont }).split(':')[0], pic(1)), chap: t('fe_live', { date: o.date() }), text: t(inTurn('fe_news', 4, `${s.day}|${e.kind}`)), ms: 4200, sound: 'flash' };
     yield { shot: pic(2), chap: t('fe_live', { date: o.date() }), text: t('ev_world_' + e.kind, { cont }), ms: 6600 };
   })()) : null; }
   if (e.type === 'ambition' && e.phase === 'won' && e.id) return reel((function* (): Script {
@@ -3861,7 +3863,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: hour(e.what === 'legacy' && e.place > 1 ? (e.place > 2 ? 'cup3' : 'cup2') : 'cup1'), title: e.what === 'legacy' ? t('bl_era', { id: t('er_' + e.id) }) : t('bl_title', { id: t('er_' + e.id) }), text: e.what === 'legacy' ? t('bl_eraText', { n: e.place }) : t('bl_titleText'), ms: 5600, sound: 'triumph' };
   })());
   if (e.type === 'rival' && e.on && e.to === p && s.day > 30 && s.stats[p].neighbors.includes(e.from)) return reel((function* (): Script {
-    yield { shot: rally(s, e.from, 70, true), text: t('fe_ri1', { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
+    yield { shot: rally(s, e.from, 70, true), text: t(inTurn('fe_ri', 4, `${s.day}|${e.from}`).replace(/^fe_ri$/, 'fe_ri4'), { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
     yield { shot: hour('rival', e.from), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
   })());
   // Zwei Einstellungen: erst was man sieht, dann was es bedeutet

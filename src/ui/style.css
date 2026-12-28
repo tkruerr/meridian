@@ -1281,6 +1281,7 @@ body:has(.saves.result) .right{visibility:hidden}
 .cold .sides>div{padding:7px 10px;border-left:4px solid #5698de;background:var(--navy-2)}.cold .sides>div+div{border-color:#ce544a}.cold .sides+button{margin:0 0 10px}
 .pile>button:not(.now){border-left-color:var(--line)}.pile>button:not(.now) svg.i:first-child{color:var(--dim)}.pile>button.now{font-weight:600}
 .waraim.pics .aims button>svg{flex:none;align-self:center;margin:0 33px}@media (max-height:500px) and (min-width:641px){.right .waraim.pics .aims button>svg{margin:0 23px}}.gohint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--gold-2)}.gohint span{flex:1 1 150px}.gohint button{flex:none;border-color:var(--gold);color:var(--gold-2)}
+.win button.later{border-style:dashed}.win button .plan{display:inline-flex;align-items:center;gap:2px;font-style:normal;font-size:11px;color:var(--gold)}.win button .plan svg{width:12px;height:12px}.win ul.plans button{border-style:dashed}.win ul.plans small{display:flex;align-items:center;gap:4px}.win ul.plans small svg{width:13px;height:13px;position:static}.win ul.plans button>svg:last-child{color:var(--dim)}
 .win ul.works{list-style:none;margin:4px 0 12px;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.win ul.works button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;text-align:left;text-decoration:none;color:var(--ink);background:var(--navy-2);border:1px solid var(--line)}.works button>span{flex:1;min-width:0}.works b{font-weight:500}.works svg{color:var(--gold);flex:none}.works small{flex:none;color:var(--dim)}.works .bar{height:5px;margin-top:5px}.works .bar>i{display:block;height:100%;background:var(--gold)}
 .win button small.price{display:block;font-size:13px;color:var(--gold-2)}.win button:disabled small.price{color:inherit}
 .side .exhead~.hint,.side .exhead~.war{margin-top:9px}.side .exhead~.hint{margin-bottom:9px}.side .exhead~.war+.hint{margin-top:5px}
@@ -1326,6 +1327,9 @@ html.noredgreen{--good:#7cc7f7}
 .raise .few small{right:4px;white-space:normal;line-height:1.15}.raise .few b{bottom:36px}
 .sitdone{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:7px 10px;border:1px solid var(--good);border-radius:4px;background:#1a3a2c80;color:var(--good);font-size:14px;line-height:1.35}.sitdone svg.i{flex:none;width:17px;height:17px;margin-top:1px}
 .sitdone.land{position:sticky;bottom:-10px;z-index:4;margin:10px 0 0;background:#16352a;box-shadow:0 -8px 18px #0a1422b0}.sitdone.no{border-color:var(--gold);color:var(--gold-2);background:#2c2716}
+/* Kleines Handy: Die Eilmeldung wartet, bis die Frage beantwortet ist, sonst läge sie auf deren Überschrift. Solange steht ihre Uhr */
+@media (max-width:640px) and (max-height:699px){body:has(.right .offer:not(.fold)) .bulletin{visibility:hidden}.right .storm .pirports{gap:4px;margin:4px 0}.right .storm .pirports li{padding:0 4px 0 9px}.right .storm .pirports li>span{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.right .storm .pirports .pin{min-height:36px;padding:4px 12px}}
+@media (max-width:375px){.top .stats{gap:0;justify-content:space-between}.top .stat{padding:2px 3px;gap:0 4px;font-size:14px}}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
