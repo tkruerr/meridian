@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-hamster-und-fax",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Ein Hamster und ein Fax",
+      "en": "Campaign: a hamster and a fax"
+    },
+    "text": {
+      "de": "Zwei neue Szenen: Ein Hamster hat sich ein Nest aus deinen Geheimakten gebaut, und der Zirkel bestellt sein Abendessen aus Versehen bei dir.",
+      "en": "Two new scenes: a hamster has built his nest out of your secret files, and the Circle orders its dinner from you by mistake."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-schneller",
     "date": "2026-12-28",
     "image": "safe",

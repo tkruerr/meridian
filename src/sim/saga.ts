@@ -124,6 +124,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'pizza', ch: 4, who: 'otto', during: ['ring'], art: 'bread', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { threat: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
   { id: 'clocks', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'summit', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }] },
   { id: 'draft', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }, { tone: 'shade', next: 'back' }] },
+  { id: 'hamster', ch: 3, who: 'mara', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'back' }] },
+  { id: 'fax', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
 ];
@@ -150,7 +152,7 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   return nextSide(x, q.id);
 }
 /** Zwischenspiele, die auch nach einem schnellen Erfolg noch passen: Sie handeln nicht von der Aufgabe selbst. */
-const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'chess', 'goat', 'atlas', 'perfume', 'bill', 'statue', 'tango', 'fitting', 'lift', 'cat']);
+const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'chess', 'goat', 'atlas', 'perfume', 'bill', 'statue', 'tango', 'fitting', 'lift', 'cat', 'fax']);
 const LOOSE_GAP = 12;
 function nextSide(x: Saga, task: string, ok: (id: string) => boolean = () => true): SagaScene | undefined {
   const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
