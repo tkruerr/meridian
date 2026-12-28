@@ -66,6 +66,7 @@ describe('Klang', () => {
   it('Heitere und spannende Szenen haben eigene Musik, die nach dem Film wieder der Lage weicht', () => {
     expect(sceneMood('cake')).toBe('play');
     expect(sceneMood('coup')).toBe('tense');
+    expect(sceneMood('table')).toBe('grand');
     expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst
     const now = () => (audio as unknown as { mood: string }).mood;
     audio.setMood('war'); audio.setFilm(true, 'play'); expect(now()).toBe('play');

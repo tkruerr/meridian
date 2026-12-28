@@ -5,6 +5,7 @@ import { mods, stability } from './mods';
 import { bestLab, startLab } from './lab';
 import { LAB_BY_ID, TECHS, TECH_BY_ID, TIER_COST } from './techtree';
 import { rand } from './rng';
+import { scholarBoost, scholarStep } from './scholar';
 import { pickTech } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
@@ -16,13 +17,13 @@ export const RES_BUDGET = [{ cost: 0, f: 1 }, { cost: 0.08, f: 1.4 }, { cost: 0.
 
 export const hasTech = (s: GameState, c: number, id: string): boolean => !!s.countries[c]?.techs?.includes(id);
 
-/** Forschungspunkte je Tag. */
-export function researchRate(s: GameState, c: number): number {
+/** Forschungspunkte je Tag, ohne Angabe für das laufende Fach. */
+export function researchRate(s: GameState, c: number, id = s.countries[c].research?.id): number {
   const k = s.countries[c], st = s.stats[c];
   const base = 0.5 + 0.35 * Math.log10(1 + k.dev) + 0.4 * Math.log10(1 + Math.max(0, st.income));
   const rare = Math.min(0.24, 0.04 * (st.sup?.[3] ?? 0));
   const world = s.worldEvent?.kind === 'breakthrough' ? 0.5 : 0;
-  return base * Math.max(0.2, 1 + mods(s, c).research + uniShare(s, c) * 0.6 + rare + world) * RES_BUDGET[k.resBudget ?? 0].f * (0.7 + 0.005 * stability(s, c));
+  return base * Math.max(0.2, 1 + mods(s, c).research + uniShare(s, c) * 0.6 + rare + world) * RES_BUDGET[k.resBudget ?? 0].f * (0.7 + 0.005 * stability(s, c)) * (1 + scholarBoost(s, c, id));
 }
 
 const uni = new WeakMap<GameState, Float64Array>();
@@ -91,6 +92,7 @@ export function grantTech(s: GameState, c: number, id: string): void {
 }
 
 export function researchStep(s: GameState): void {
+  scholarStep(s);
   for (const k of s.countries) {
     if (!k.alive) continue;
     if (!k.research) {

@@ -154,7 +154,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -164,6 +164,8 @@ import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
 import { storeAct } from './store';
+import { buildGrand } from './grand';
+import { scholarJoin, scholarLeave } from './scholar';
 import { cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
@@ -592,7 +594,9 @@ export type Command =
   | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
   | { t: 'mine'; r: Res }
+  | { t: 'grand'; city: number; id: GrandId }
   | { t: 'store'; act: StoreAct; r?: Res }
+  | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
   | { t: 'base'; city: number; on: boolean }
@@ -804,6 +808,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'polar': return who === s.player && polarAct(s, cmd.act);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'mine': return who === s.player && growMine(s, who, cmd.r);
+    case 'scholar': return who === s.player && (cmd.target < 0 ? scholarLeave(s) : scholarJoin(s, cmd.target));
+    case 'grand': return buildGrand(s, who, cmd.city, cmd.id);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
