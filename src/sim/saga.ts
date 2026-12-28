@@ -163,7 +163,8 @@ const WARNED = 30;
 const FOOLED = 0.15;
 /** Blufft Nummer Vier am Spieltisch? Das wechselt von Partie zu Partie, und Maras Hinweis verrät es. */
 export const sagaBluff = (x: Saga): boolean => (x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % 2 === 0;
-const POT = 40, STAKE_LOST = -20;
+/** Einsatz am Spieltisch in Tageseinnahmen: so viel gewinnt, so viel verliert, wer alles setzt. */
+export const POT = 40, STAKE_LOST = -20;
 
 /** Wer jede Woche zuhört, dem glaubt das Volk am Ende schneller. */
 const calmer = (_s: GameState, x: Saga): number => Math.round(120 * (x.folk ? EASE : 1));

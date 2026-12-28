@@ -1,12 +1,13 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, POT, STAKE_LOST, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
 import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
 import { sagaAid } from './sagaaid';
+import { albumCount } from './sagaalbum';
 import { effectText, type WinCtx } from './windows';
 
 const KEY = 'meridian.saga';
@@ -35,7 +36,7 @@ export const sagaTitle = (id: string): string => t('sg_' + id);
 export const sagaPick = (c: WinCtx, id: string, opt: number): string => t(id === 'brink' && opt === 2 && c.s.saga!.mercy ? 'sg_brink_cell' : `sg_${id}_${opt}`, vars(c, c.s.saga!));
 
 // ---------- Startbildschirm ----------
-export interface SagaPick { esc: (x: string) => string; icon: (n: string) => string; flag: (tag: string) => string; country: (tag: string) => string; tags: string[]; tag: string; skill: number; chapters: string }
+export interface SagaPick { esc: (x: string) => string; icon: (n: string) => string; flag: (tag: string) => string; country: (tag: string) => string; tags: string[]; tag: string; skill: number; chapters: string; album: string }
 /** Kapitel, von denen aus sich die Geschichte neu erzählen lässt. */
 export function sagaChapters(list: { id: string; ch: number; land: string; flag: string; date: string }[], esc: (x: string) => string): string {
   if (!list.length) return '';
@@ -52,7 +53,7 @@ export function sagaStart(c: SagaPick): string {
     <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">${esc(t('sg_choose'))}</option>${more}</select></label>
     <h3>${esc(t('skillPick'))}</h3><div class="row skills">${skills}</div><p class="hint">${esc(t('skillDesc_' + c.skill))}</p>
     <button class="begin" data-a="sagaGo" aria-pressed="true">${c.icon('Play')}${esc(t('sg_go'))}</button>
-    <p class="hint">${esc(t('sg_how'))}</p>${c.chapters}<h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul></div>`;
+    <p class="hint">${esc(t('sg_how'))}</p>${c.chapters}<h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul>${c.album}</div>`;
 }
 
 // ---------- Szene ----------
@@ -89,7 +90,7 @@ export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
   const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x);
   return q.opt.map((o, i) => {
-    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
+    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
     const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
     return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
@@ -172,5 +173,5 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
 export function sagaEpilogue(c: WinCtx): string {
   const x = c.s.saga!, esc = c.esc;
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}</p></div>`;
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))} ${esc(t('sg_al_t', albumCount()))}</p></div>`;
 }

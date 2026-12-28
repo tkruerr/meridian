@@ -37,6 +37,7 @@ import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
+import { albumCount, albumHint, keepPicks, seenPicks } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -503,4 +504,14 @@ it('Der Rat zur Aufgabe sagt, woran es hakt, und hilft mit einem Klick', () => {
   const pals = at('voss', 1), ids = nearest(s, 25); expect(x.task?.id).toBe('witness'); expect(ids.length).toBe(3); for (const i of ids) expect(pals).toContain(`data-a="improve" data-v="${i}"`);
   expect(at('coup', 1)).toContain(`data-v="${x.foe}"`);
   for (const text of [poor, army, low, pals, sagaAid(c)]) { expect(text).not.toContain('{{'); expect(text).not.toMatch(/sg_|sp_|NaN|undefined/); }
+});
+it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden den Weg', () => {
+  const box = new Map<string, string>(); vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) });
+  try {
+    expect(albumCount()).toMatchObject({ n: 0, a: 0 });
+    keepPicks({ log: [{ id: 'coup', opt: 0, day: 1 }, { id: 'gibtesnicht', opt: 0, day: 2 }] as never }); keepPicks({ log: [{ id: 'coup', opt: 1, day: 1 }, { id: 'coup', opt: 0, day: 9 }] as never });
+    expect([...seenPicks()].sort()).toEqual(['coup_0', 'coup_1']); expect(albumCount()).toMatchObject({ n: 1, a: 2 });
+    for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
+    for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
+  } finally { vi.unstubAllGlobals(); }
 });
