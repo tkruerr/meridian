@@ -16,6 +16,7 @@ describe('Spielhilfe', () => {
   });
   it('verweist nur auf Themen und Seiten, die es gibt', () => {
     expect(new Set(HELP.map((x) => x.id)).size).toBe(HELP.length);
+    expect(new Set(HELP.map((x) => x.art)).size, 'jedes Thema hat sein eigenes Bild').toBe(HELP.length);
     for (const x of HELP) {
       for (const y of x.see) expect(helpIndex(y), `${x.id} > ${y}`).toBeGreaterThanOrEqual(0);
       if (typeof x.go === 'object' && x.go.pg) expect(PAGE_WIN[x.go.pg], x.id).toBe(x.go.w);

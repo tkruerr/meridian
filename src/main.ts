@@ -194,6 +194,7 @@ import { landTrend } from './ui/trend';
 import { drawFresh, headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
+import { UPSHOT_ICON, upshotSet } from './ui/upshot';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
@@ -2685,8 +2686,9 @@ function dilemmaCard(): string {
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
+  const sign = upshotSet(d.kind, [dilemmaEffects(d, 0), dilemmaEffects(d, 1)], d.other >= 0).map((x, i) => icon((x ? UPSHOT_ICON[x] : i ? 'X' : 'Check') as keyof typeof ICONS));
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind, 'case:' + d.kind, d.other)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
-    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}>${sign[0]}<span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1">${sign[1]}<span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
 }
 
 /** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
