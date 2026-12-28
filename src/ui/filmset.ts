@@ -128,6 +128,7 @@ import { drawEcho, type EchoShot } from './ovation';
 import { drawTale, type TaleShot } from './citytale';
 import { drawSigning, type SigningShot } from './signing';
 import { drawOp, type OpShot } from './opscene';
+import { drawVerdict, type VerdictShot } from './verdict';
 import { type ConquestShot, drawConquest } from './conquest';
 import { drawRally, type RallyShot } from './rally';
 import { drawTiding, type TidingShot } from './tidings';
@@ -291,6 +292,7 @@ export type Shot =
   | ({ k: 'radio' } & RadioShot)
   | ({ k: 'tiding' } & TidingShot)
   | ({ k: 'rally' } & RallyShot)
+  | ({ k: 'verdict' } & VerdictShot)
   | ({ k: 'conquest' } & ConquestShot)
   | ({ k: 'op' } & OpShot)
   | ({ k: 'signing' } & SigningShot)
@@ -514,6 +516,7 @@ export class FilmSet {
       case 'signing': drawSigning(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'op': drawOp(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'conquest': drawConquest(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'verdict': drawVerdict(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'rally': drawRally(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'tiding': drawTiding(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'radio': drawRadio(c, s, t, f.still ? 3 : f.b); break;

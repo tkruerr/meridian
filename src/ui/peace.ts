@@ -6,6 +6,8 @@ import { voyageLine } from './voyage';
 import { thiefLine } from './thief';
 import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, EAGER_DAYS, stillConfident, stillEager, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
+import { alliesOf } from '../sim/diplomacy';
+import { MAX_ALLIANCES } from '../sim/balance';
 import { flagHtml } from './flags';
 import { bestTerms } from './harvest';
 import { t } from './i18n';
@@ -128,6 +130,11 @@ export function offerStand(c: WinCtx, from: number): string {
   // Bei mehreren Kriegen zugleich zählt für dieses Angebot, was gegen dieses Land gewonnen oder verloren ist
   const one = (w.a === s.player ? 1 : -1) * (w.takenA - w.takenB), here = enemiesOf(s, s.player).length > 1 && one !== d ? t(one ? (one > 0 ? 'ofHereUp' : 'ofHereDown') : 'ofHere0', { c: c.name(from), n: fmt(Math.abs(one)) }) + ' ' : '';
   return `<p class="hint">${esc(here)}${esc(`${d ? t((d > 0 ? 'ofUp' : 'ofDown') + (Math.abs(d) === 1 ? '1' : ''), { n: fmt(Math.abs(d)) }) : t('ofEven')} ${t('ofNo')}`)}</p>`;
+}
+/** Warum ein Land ein Bündnis anbietet und was es bedeutet. */
+export function allyFear(c: WinCtx): string {
+  const { s, esc, fmt } = c, x = s.allyAsk!, n = alliesOf(s, s.player).length;
+  return `<p>${esc(t('allyw_foe', { c: c.name(x.foe), n: fmt(Math.round(s.stats[x.by].armyStrength)) }))}</p><p class="hint">${esc(t('allyw_deal'))} ${esc(t('allyw_room', { k: n, m: MAX_ALLIANCES }))}</p>`;
 }
 /** Karte zu einem Angebot oder Ultimatum, wenn Land den Besitzer wechselt. */
 function dealMap(c: WinCtx, by: number, on: number, list: readonly Clause[], back: number[] = []): string {

@@ -5,7 +5,7 @@ import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
   ADVANCE_BACK, advanceGold, BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
-  guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
+  guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, sagaScene, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
@@ -180,6 +180,7 @@ import { TALES } from './citytale';
 import { SIGNINGS } from './signing';
 import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
 import { RALLIES } from './rally';
+import { NOES, type VerdictId } from './verdict';
 import type { TidingId } from './tidings';
 import { RADIO_AID, RADIO_HOUSES, RADIO_ROUNDS, RADIO_SENDS, radioBest, radioHeard, radioJam, radioOpen, radioPlan } from '../sim/radio';
 import { homeSpot, RADIO_HOP, radioIntro } from './radio';
@@ -384,7 +385,7 @@ import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/ca
 import { tripSpot, type EveningShot } from './evening';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
-export interface Studio { press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
+export interface Studio { again?: boolean; /* noch einmal aus dem Album: keine Sperre für Wiederholungen */ press?: (a: string, v: number) => void; /* Knopf einer Karte, der kein Befehl ist */ win?: () => WinCtx; past?: (from: number) => string[]; /* wichtigste eigene Ereignisse seit diesem Tag */ heard?: (c: Command) => string; /* führt den Befehl aus und nennt die Meldung, die daraus wurde */ s: () => GameState; name: (c: number) => string; run: (c: Command) => void; fmt: (v: number) => string; date: () => string; warScene: (by: number, on: number) => SceneKind }
 type Script = Generator<Beat, void>;
 const reel = (g: Script, playable = false): Film => ({ next: () => g.next().value ?? null, playable });
 export const SP_ICON: Record<SpeechTone, string> = { fire: 'Flame', truth: 'Scale', hope: 'Star', unity: 'Users' };
@@ -810,7 +811,7 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   if (done < 0) return;
   if (x.end) { yield* sagaEnding(o); return; }
   const next = sagaProgress(s);
-  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next ? 'war' : undefined };
+  yield { shot: pic('one', [done]), chap, title: list[done].label, text: next ? taskText(c, next.id, next.goal) : t(`fe_on${1 + (hashName(q.id + done) % 3)}`), hint: next ? { face: '', text: `${t('fe_task')}: ${sagaTitle(next.id)}, ${t('sg_left', { n: next.left })}` } : undefined, sound: next && !sagaScene(q.id)?.during ? 'war' : undefined };
 })(), true);
 
 // ---------- Jede andere Karte mit Bild ----------
@@ -3702,7 +3703,14 @@ function opFresh(s: GameState, op: string): boolean {
 }
 /** Kleine Nachrichten, die ein eigenes Bild bekommen; Geschenke nur beim ersten Mal je Land und höchstens alle 60 Tage */
 const gifted = { from: 0, last: -Infinity, seen: new Set<number>() };
-function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?: number; good: boolean } | null {
+/** Post und Besuch: jede Art höchstens alle 60 Tage, sonst wäre bei vielen Nachbarn ständig jemand da */
+const courier = { game: 0, day: new Map<string, number>() };
+function courierFresh(s: GameState, id: string): boolean {
+  if (courier.game !== (s.relSeed ?? 0)) { courier.game = s.relSeed ?? 0; courier.day.clear(); }
+  const last = courier.day.get(id); if (last !== undefined && s.day > last && s.day - last < 60) return false;
+  courier.day.set(id, s.day); return true;
+}
+function tiding(s: GameState, e: GameEvent, again = false): { id: TidingId; other?: number; n?: number; good: boolean } | null {
   const p = s.player;
   if (e.type === 'strikeHome' && e.country === p) return { id: 'strike', good: false };
   if (e.type === 'mine') return { id: 'mine', n: e.r, good: true };
@@ -3710,6 +3718,11 @@ function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?:
   if (e.type === 'allianceRejected' && e.from === p) return { id: 'refuse', other: e.to, good: false };
   if (e.type === 'revoltQuelled' && e.from === p) return { id: 'calm', good: true };
   if (e.type === 'guarantee' && e.on && (e.of === p || e.by === p)) return { id: 'guard', other: e.of === p ? e.by : e.of, n: e.by === p ? 1 : 0, good: true };
+  if (e.type === 'envoy' && e.to === p) return again || courierFresh(s, e.good ? 'hail' : 'scold') ? { id: e.good ? 'hail' : 'scold', other: e.from, n: turnAt(e.good ? 'tid_hail' : 'tid_scold', e.good ? 2 : 1, `${s.day}|${e.from}`), good: e.good } : null;
+  if (e.type === 'tribute' && (e.from === p || e.to === p)) { const n = e.from === p ? 0 : 1, id = e.paid ? 'due' : 'nodue'; return again || courierFresh(s, id + n) ? { id, other: n ? e.from : e.to, n, good: e.paid === !n } : null; }
+  if (e.type === 'subsidy' && (e.by === p || e.to === p)) { const n = e.to === p ? 1 : 0; return again || courierFresh(s, 'aid' + n) ? { id: 'aid', other: n ? e.by : e.to, n, good: true } : null; }
+  if (e.type === 'incited' && (e.by === p || e.target === p)) { const n = e.by === p ? 0 : 1; return again || courierFresh(s, 'stir' + n) ? { id: 'stir', other: n ? e.by : e.target, n, good: !n } : null; }
+  if (e.type === 'neutral' && e.on && e.country === p) return { id: 'neutral', good: true };
   if (e.type === 'mission') return { id: 'task', n: Math.floor(s.day) % 3, good: true };
   if (e.type === 'treatyEnd' && e.on === p) return { id: 'lighter', other: e.by, good: true };
   if (e.type === 'loan' && (e.a === p || e.b === p)) {
@@ -3720,6 +3733,7 @@ function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?:
     if (e.how === 'default' && !mine) return { id: 'lost', other, good: false };
   }
   if (e.type === 'relationsImproved' && e.a === p) {
+    if (again) return { id: 'gift', other: e.b, n: gifted.seen.has(e.b) ? [...gifted.seen].indexOf(e.b) % 4 : e.b % 4, good: true };
     if (gifted.from !== (s.relSeed ?? 0) || s.day < gifted.last) { gifted.from = s.relSeed ?? 0; gifted.last = -Infinity; gifted.seen.clear(); }
     if (gifted.seen.has(e.b) || s.day - gifted.last < 60) return null;
     const n = gifted.seen.size % 4; gifted.seen.add(e.b); gifted.last = s.day; return { id: 'gift', other: e.b, n, good: true };
@@ -3814,7 +3828,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'resolution' && (e.target < 0 || s.countries[e.target].alive)) { const m = motionName(e.kind, e.target, o.name), us = e.target === p && e.kind === 'sanction', chap = t('fe_council', { date: o.date() }), shot: Shot = { k: 'council', yes: e.yes, labels: [t('fe_yes'), t('fe_no')] }; return reel((function* (): Script {
     yield { shot, chap, text: `${t(us ? 'fe_vote_us' : 'fe_vote')} ${m}.`, ms: 5600, sound: 'flash' };
-    yield { shot, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: t(us ? (e.passed ? 'fe_us_bad' : 'fe_us_ok') : e.passed ? 'fe_passed_s' : 'fe_failed_s'), ms: 4800, sound: us && e.passed ? 'loss' : 'cheer' };
+    const n = turnAt('vd_no', NOES - 1, `${s.day}|${e.kind}|${e.target}`) + 1, say = us ? t(e.passed ? 'fe_us_bad' : 'fe_us_ok') : t(e.passed ? 'vd_' + e.kind : 'vd_no' + n, { c: e.target >= 0 ? o.name(e.target) : '' }); // was sich jetzt ändert (verdict.ts)
+    yield { shot: { k: 'verdict', id: e.passed ? e.kind : `no${us ? 3 : n}` as VerdictId, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: say, ms: Math.max(4800, long(say)), sound: us && e.passed ? 'loss' : 'cheer' };
   })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
     yield { shot: grand(s, 'riot', e.country), text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
@@ -3853,7 +3868,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: two, title, text, ms: long(text), sound };
   })());
   const stand = (war = false): Shot => rally(s, p, 94, war);
-  if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) return pair(e.how === 'seat' ? stand() : poster(s, e.how === 'new' ? 'camp' : 'train'), t('fv_found_' + e.how), e.how === 'done' ? poster(s, 'skycity') : grand(s, e.how === 'seat' ? 'smile' : 'cranesoff'), t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), 'triumph');
+  if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) return pair(e.how === 'seat' ? { k: 'tiding', id: 'move', own: land(s, p) } : poster(s, e.how === 'new' ? 'camp' : 'train'), t('fv_found_' + e.how), e.how === 'done' ? poster(s, 'skycity') : grand(s, e.how === 'seat' ? 'smile' : 'cranesoff'), t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), 'triumph');
   if (e.type === 'strait' && (e.how === 'got' || e.how === 'lost' || e.how === 'shut')) return pair(grand(s, 'strait_' + e.how, e.by), t('fv_strait_' + e.how), e.how === 'got' || e.by < 0 ? poster(s, 'canal') : globe(s, e.by, p), t('sz_' + e.id), t('bl_sz_' + e.how, { c: e.by >= 0 ? o.name(e.by) : '' }), e.how === 'got' ? 'cheer' : 'loss');
   if (e.type === 'tech' && e.country === p && !s.cogs && PREMIERES[e.tech]) { const n = s.countries[p].techs?.length ?? 0, shot = (what: 'veil' | 'show'): Shot => ({ k: 'premiere', what, id: e.tech, own: land(s, p) }); return pair(shot('veil'), t(e.tech === 'nuclear' ? 'prm_in_x' : 'prm_in' + (n % 4)), shot('show'), t('tech_' + e.tech), t('prm_' + e.tech), e.tech === 'nuclear' ? 'war' : 'cheer', 'curtain'); }
   if (e.type === 'coal' && e.how === 'broken') return pair(globe(s, p, p, true), t('fv_coal'), hour('apart'), t('bl_coal'), t('bl_coal_s'), 'triumph');
@@ -3931,11 +3946,11 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
     yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
-  if (e.type === 'op' && e.by === p && opFresh(s, e.op)) return reel((function* (): Script { // Operation an der Front (opscene.ts)
+  if (e.type === 'op' && e.by === p && (o.again || opFresh(s, e.op))) return reel((function* (): Script { // Operation an der Front (opscene.ts)
     const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
     yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
-  const tide = tiding(s, e); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
+  const tide = tiding(s, e, o.again); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
     const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
     yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n }, chap: t('tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());

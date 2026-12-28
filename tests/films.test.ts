@@ -342,6 +342,8 @@ it('Gesehene Filme lassen sich später mit dem Datum von damals noch einmal anse
   play(keepReel(s, e, shortFilm(o, e)!)); expect(s.reels).toMatchObject([{ day: 77, e }]); expect(s.reels![0].title).toBeTruthy();
   s.day = 200; const seen: (number | undefined)[] = []; const f = rerun(o, 0, (d) => { seen.push(d); return String(d); })!; expect(play(f).length).toBeGreaterThan(0); expect(seen.every((d) => d === 77)).toBe(true);
   expect(loadGame(saveGame(s)).reels).toEqual(s.reels);
+  // Was nur alle paar Wochen läuft, bleibt im Album trotzdem jedes Mal zu sehen
+  for (const x of [{ type: 'relationsImproved', a: s.player, b: 3 }, { type: 'envoy', from: 3, to: s.player, good: true }, { type: 'op', by: s.player, op: 'barrage', target: 3 }] as unknown as GameEvent[]) { keepReel(s, x, shortFilm(o, x)!); s.day += 9; for (let i = 0; i < 2; i++) expect(rerun(o, s.reels!.length - 1, String), x.type).not.toBeNull(); expect(shortFilm(o, x), x.type).toBeNull(); }
   for (let i = 0; i < 40; i++) keepReel(s, e, shortFilm(o, e)!); expect(s.reels).toHaveLength(REELS_MAX); expect(rerun(o, 99, String)).toBeNull();
 });
 it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => {
