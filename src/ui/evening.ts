@@ -2,7 +2,8 @@
 // Gastes). 1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, sonst 290 bis 710; unter y 380 liegt am Rechner der Text.
 
 import { gripAim } from '../sim/summit';
-import type { HelloId, TripId } from '../sim/types';
+import type { DoorId, HelloId, TripId } from '../sim/types';
+import { drawDoorstep } from './doorstep';
 import type { Face } from './filmset';
 import { greetProp } from './greetings';
 import { OUT_BACK, OUT_FRONT } from './outings';
@@ -13,7 +14,7 @@ import { box, ease, glow, line, oval } from './slips';
 type Ctx = CanvasRenderingContext2D;
 type BustFn = (f: Face, x: number, y: number, k: number, mood: number, shut?: boolean) => void;
 /** what: Nadel läuft, Händedruck sitzt (hit 0 bis 2), Postkarten, der Abend selbst */
-export interface EveningShot { what: 'grip' | 'shake' | 'cards' | 'trip' | 'hello'; hello?: HelloId; own: Face; guest: Face; tints: readonly [string, string]; style?: string; way?: number; clock?: { v: number }; hit?: number; ids?: readonly TripId[]; id?: TripId; good?: boolean }
+export interface EveningShot { what: 'grip' | 'shake' | 'cards' | 'trip' | 'hello' | 'door'; hello?: HelloId; door?: DoorId; own: Face; guest: Face; tints: readonly [string, string]; style?: string; way?: number; clock?: { v: number }; hit?: number; ids?: readonly TripId[]; id?: TripId; good?: boolean }
 const CARD_W = 178, CARD_H = 124, cardX = (i: number): number => 217 + i * 194;
 export const tripSpot = (i: number): [number, number, number, number] => [cardX(i), 196, CARD_W, CARD_H];
 const fill = (c: Ctx, stops: string[], y0: number, y1: number): void => { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((q, i) => g.addColorStop(i / (stops.length - 1), q)); c.fillStyle = g; c.fillRect(-60, y0, 1120, y1 - y0); };
@@ -141,7 +142,8 @@ function toast(c: Ctx, s: EveningShot, t: number, b: number, v: number, done: bo
 }
 export function drawEvening(c: Ctx, s: EveningShot, t: number, b: number, bust: BustFn): void {
   c.save(); c.lineCap = c.lineJoin = 'round';
-  if (s.what === 'hello') hello(c, s, t, bust);
+  if (s.what === 'door') drawDoorstep(c, s, t, b, bust);
+  else if (s.what === 'hello') hello(c, s, t, bust);
   else if (s.what === 'trip') trip(c, s.id!, s, t, bust);
   else if (s.what === 'cards') {
     fill(c, ['#2a1c38', '#5a3a4c', '#8a5a4a'], -60, 700); for (let i = 0; i < 24; i++) oval(c, `rgba(255,220,150,${0.10 + 0.08 * Math.sin(t + i)})`, (i * 211) % 1000, (i * 97) % 400, 14 + (i % 4) * 8); bust(s.guest, 500, 60, 1.75, 0.3); fill(c, ['#6b3d28', '#2f1812'], 184, 700); box(c, 'rgba(255,214,150,.45)', -60, 183, 1120, 3, 0);

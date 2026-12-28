@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-sauger-sterne-navi",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Saugroboter, Horoskop und ein Drive-in",
+      "en": "Campaign: robot vacuum, horoscope and a drive-in"
+    },
+    "text": {
+      "de": "Drei neue Szenen: Der Saugroboter hat Beweise gefressen. Helena Voss glaubt an Sterne, und du darfst ihr Horoskop schreiben. Und vierzig Panzer stehen wegen des Navis in der Schlange am Drive-in.",
+      "en": "Three new scenes: the robot vacuum has eaten evidence. Helena Voss believes in the stars, and you get to write her horoscope. And thanks to the satnav, forty tanks are queueing at a drive-in."
+    }
+  },
+  {
     "id": "2026-12-28-album-aufgaben",
     "date": "2026-12-28",
     "image": "safe",
@@ -153,6 +166,19 @@
     "text": {
       "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
       "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
+    "id": "2026-12-28-tuer",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zweite Chance an der Tür",
+      "en": "A second chance at the door"
+    },
+    "text": {
+      "de": "Sagt ein Gast beim Gipfel knapp Nein, ist noch nicht alles verloren. Draußen schüttet es, der Hut liegt noch auf dem Stuhl, oder ihr steckt gemeinsam im Aufzug fest. Eine einzige Geste entscheidet dann, ob aus dem Nein doch noch ein Ja wird. Schau genau hin, wer da vor dir steht!",
+      "en": "If a guest just about says no at a summit, all is not lost. It is pouring outside, the hat is still on the chair, or you both get stuck in the lift. A single gesture then decides whether the no turns into a yes after all. Take a good look at who is standing in front of you!"
     }
   },
   {
@@ -1661,7 +1687,10 @@
     "id": "2026-12-28-heere-marschieren",
     "date": "2026-12-28",
     "image": "launch",
-    "title": { "de": "Die Heere der anderen stehen nicht mehr herum", "en": "Other nations' armies no longer stand around" },
+    "title": {
+      "de": "Die Heere der anderen stehen nicht mehr herum",
+      "en": "Other nations' armies no longer stand around"
+    },
     "text": {
       "de": "Bisher bekam in großen Heeren nur ein Teil der Armeen einen Marschbefehl, der Rest wartete mitten im Krieg. Jetzt ziehen deutlich mehr Verbände gemeinsam los, und deine Gegner nutzen ihre Truppen besser. Auf der Stufe Einsteiger bleiben sie so gemächlich wie bisher.",
       "en": "Until now only some armies of a large force received marching orders while the rest waited in the middle of a war. Now many more units set off together, and your opponents make better use of their troops. On the beginner level they stay as leisurely as before."
@@ -2653,6 +2682,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-viertel",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Neue Viertel für Zwergstaaten",
+      "en": "New districts for tiny states"
+    },
+    "text": {
+      "de": "Singapur, Malta oder Monaco sind zu klein für eine zweite Stadt. Dafür baust du dort jetzt die Hauptstadt um: Bankenviertel, Campus und Altstadt bringen Gold, Forschung und gute Laune.",
+      "en": "Singapore, Malta and Monaco are too small for a second city. Instead you now rebuild the capital there: a banking district, a campus and an old town bring gold, research and good cheer."
     }
   },
   {

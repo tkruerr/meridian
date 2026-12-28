@@ -135,10 +135,10 @@ describe('Kampagne', () => {
   });
   it('Auch in den Kriegen der Geschichte und bei der Jagd kommt ein Zwischenspiel, und die Antwort wirkt', () => {
     const run = (s: GameState) => { for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
-    const a = start('POL', 'mara'); skip(a.x, 'spa'); skip(a.x, 'movers'); a.x.at = 'clock'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); pick(a.s, 0); run(a.s); expect(a.x.at).toBe('choir');
+    const a = start('POL', 'mara'); skip(a.x, 'spa'); skip(a.x, 'movers'); skip(a.x, 'detour'); a.x.at = 'clock'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); pick(a.s, 0); run(a.s); expect(a.x.at).toBe('choir');
     const men = () => a.s.armies.reduce((n, q) => n + (q.owner === a.x.foe ? q.strength : 0), 0), was = men(); applyCommand(a.s, a.p, { t: 'saga', opt: 1 });
     expect(men()).toBeCloseTo(was * 0.9); expect(a.x.at).toBe('strike');
-    const k = start('POL', 'mara'); skip(k.x, 'choir'); k.x.at = 'clock'; k.x.due = k.s.day; k.x.ch = 5; pick(k.s, 0); pick(k.s, 0); run(k.s); expect(k.x.at).toBe('spa');
+    const k = start('POL', 'mara'); skip(k.x, 'choir'); skip(k.x, 'detour'); k.x.at = 'clock'; k.x.due = k.s.day; k.x.ch = 5; pick(k.s, 0); pick(k.s, 0); run(k.s); expect(k.x.at).toBe('spa');
     const troops = () => k.s.armies.reduce((n, q) => n + (q.owner === k.x.foe ? q.strength : 0), 0), had = troops(); applyCommand(k.s, k.p, { t: 'saga', opt: 1 }); expect(troops()).toBeCloseTo(had * 0.9); expect(k.x.at).toBe('strike');
     const b = start('POL', 'mara'); skip(b.x, 'tulips'); skip(b.x, 'match'); skip(b.x, 'icing'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
     const h = start('POL', 'mara'); skip(h.x, 'poster'); skip(h.x, 'twin'); skip(h.x, 'depart'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
@@ -246,8 +246,8 @@ describe('Kampagne', () => {
   });
   it('Ein Anruf von Voss zählt für den Köder, und nur ein behaltener Papagei sagt vor Gericht aus', () => {
     const run = (s: GameState) => { s.countries[s.player].stab = 40; for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
-    const o = start('POL', 'mara'); skip(o.x, 'phone'); skip(o.x, 'twin'); o.x.at = 'lie'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 0); run(o.s); expect(o.x.at).toBe('trophy'); applyCommand(o.s, o.p, { t: 'saga', opt: 0 }); expect([o.x.at, sagaProgress(o.s)!.have]).toEqual(['bait', 1]);
-    const a = start('POL', 'mara'); skip(a.x, 'trophy'); skip(a.x, 'twin'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
+    const o = start('POL', 'mara'); skip(o.x, 'phone'); skip(o.x, 'twin'); skip(o.x, 'stars'); o.x.at = 'lie'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 0); run(o.s); expect(o.x.at).toBe('trophy'); applyCommand(o.s, o.p, { t: 'saga', opt: 0 }); expect([o.x.at, sagaProgress(o.s)!.have]).toEqual(['bait', 1]);
+    const a = start('POL', 'mara'); skip(a.x, 'trophy'); skip(a.x, 'twin'); skip(a.x, 'stars'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
     for (const bird of [true, false]) {
       const c = start('POL', 'mara'); skip(c.x, 'twin'); skip(c.x, 'sketch'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
@@ -318,10 +318,18 @@ describe('Kampagne', () => {
   });
   it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
     for (const opt of [1, 2]) {
-      const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); skip(x, 'hamster'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
+      const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); skip(x, 'hamster'); skip(x, 'robot'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
       for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
       expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
+    }
+  });
+  it('Der Saugroboter schenkt Zeit, das Horoskop zählt als Auftrag, und das Navi schickt einen Teil des Zirkels baden', () => {
+    for (const [at, task, opt] of [['robot', 'glue', 0], ['stars', 'bait', 0], ['detour', 'strike', 1]] as const) for (const hit of [true, false]) {
+      const { s, p, x } = start('POL', 'mara'), q = sagaTask(task)!; s.countries[p].treasury = 100; x.ch = q.ch; x.at = at; x.open = true; x.task = { id: task, base: 3, from: s.day, until: s.day + q.days, goal: q.goal };
+      const until = x.task.until, men = () => s.armies.filter((a) => a.owner === x.foe).reduce((n, a) => n + a.strength, 0), had = men(); expect(had).toBeGreaterThan(0);
+      expect(applyCommand(s, p, { t: 'saga', opt: hit ? opt : 2 })).toBe(true); expect(x.at).toBe(task);
+      expect([x.task!.until - until, 3 - x.task!.base, Math.round(100 * men() / had)]).toEqual([hit && at === 'robot' ? 60 : 0, hit && at === 'stars' ? 1 : 0, hit && at === 'detour' ? 90 : 100]);
     }
   });
   it('Die verstellten Uhren schenken 40 Tage', () => {

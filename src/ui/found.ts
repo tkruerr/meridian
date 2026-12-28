@@ -1,17 +1,27 @@
 // Neue Städte und Umzug der Hauptstadt: Abschnitte im Städtefenster.
 
-import { borderGap, CHARTER_IDS, FOUND_DAYS, FOUND_GAIN, FOUND_MAX, FOUND_STAB, foundName, foundPay, foundSites, foundStage, isYoung, newCityBlock, seatBlock, seatPay, SEAT_GAP, SEAT_STAB, type City, type CityCharter, type SiteKind } from '../sim';
+import { borderGap, CHARTER_IDS, FOUND_DAYS, FOUND_GAIN, FOUND_MAX, FOUND_STAB, foundName, foundPay, foundSites, foundStage, isYoung, newCityBlock, QUARTERS, QUARTER_DAYS, QUARTER_IDS, quarterBlock, quarterStage, foundGold, seatBlock, seatPay, SEAT_GAP, SEAT_STAB, type City, type CityCharter, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
 import { topicHtml } from './art';
 import { foundMap } from './fieldmap';
 import { t } from './i18n';
 import { townHtml } from './town';
-import { signed, type WinCtx } from './windows';
+import { bar, fxHtml, signed, type WinCtx } from './windows';
 
 const KM = 40, ICON: Record<SiteKind | CityCharter, string> = { mine: 'Factory', port: 'Anchor', heart: 'Landmark', near: 'House', trade: 'Coins', science: 'GraduationCap', fortress: 'Castle' };
 const near = (c: WinCtx, cell: number): City | undefined => c.s.cities!.filter((x) => c.s.owner[x.cell] === c.s.player).sort((a, b) => cellDistance(a.cell, cell, c.s.W) - cellDistance(b.cell, cell, c.s.W))[0];
+const Q_ICON = { bank: 'Coins', campus: 'GraduationCap', old: 'Landmark' };
+/** Kein Platz für eine Stadt: neue Viertel in der Hauptstadt. */
+function quarterHtml(c: WinCtx): string {
+  const { s, esc } = c, k = s.countries[s.player], q = k.quarter, why = quarterBlock(s), last = QUARTER_DAYS.length;
+  const now = q ? `<p>${esc(t('qu_now', { q: t('qu_' + q.id), n: quarterStage(q.grow) + 1, m: last, d: QUARTER_DAYS[quarterStage(q.grow)] - q.grow }))}</p>${bar(q.grow / QUARTER_DAYS[last - 1], 'ok')}${(k.stab ?? 60) < FOUND_STAB ? `<p class="hint">${esc(t('nc_stall', { s: FOUND_STAB }))}</p>` : ''}` : '';
+  const list = QUARTER_IDS.map((id) => { const has = k.quarters?.includes(id); return `<button data-cmd="${esc(JSON.stringify({ t: 'quarter', id }))}" ${has || why ? 'disabled' : ''}>${c.icon(has ? 'Check' : Q_ICON[id])}<span>${esc(t('qu_' + id))}<small>${esc(t(`qu_${id}_s`))}</small><small>${fxHtml(QUARTERS[id], c)}</small></span></button>`; }).join('');
+  const no = why === 'gold' || why === 'war' || why === 'full' ? `<p class="hint">${esc(t('qu_no_' + why, { v: c.fmt(foundPay(s)) }))}</p>` : '';
+  return `<section class="cold waraim">${topicHtml('found')}<h3>${esc(t('qu', { n: k.quarters?.length ?? 0, max: QUARTER_IDS.length }))}</h3><p class="hint">${esc(t('qu_t', { v: c.fmt(foundPay(s)), g: c.fmt(foundGold(s)) }))}</p>${now}${no}<div class="aims">${list}</div></section>`;
+}
 export function foundHtml(c: WinCtx): string {
-  const { s, esc } = c, why = newCityBlock(s);
+  const { s, esc } = c, why = newCityBlock(s), me = s.countries[s.player];
+  if (why === 'space' || me?.quarter) return quarterHtml(c);
   if (why === 'none' || (why === 'full' && !s.founded)) return '';
   const n = { v: c.fmt(foundPay(s)), y: FOUND_DAYS[2] / 360, p: Math.round(FOUND_GAIN * 300), date: c.fdate(s.foundNext ?? 0), max: FOUND_MAX, name: s.cities ? foundName(s)[c.lang] : '' };
   const sites = why === '' || why === 'gold' ? foundSites(s).map((x) => {
