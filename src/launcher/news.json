@@ -1612,6 +1612,19 @@
     }
   },
   {
+    "id": "2026-12-28-staerker",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Karte: Wer ist stärker?",
+      "en": "New map: who is stronger?"
+    },
+    "text": {
+      "de": "Eine neue Kartenansicht zeigt auf einen Blick, wen du besiegen könntest: Grüne Länder sind schwächer als du, rote sind stärker. Alle, die ihnen helfen würden, sind mitgezählt.",
+      "en": "A new map view shows at a glance whom you could beat: green countries are weaker than you, red ones are stronger. Everyone who would help them is counted in."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
