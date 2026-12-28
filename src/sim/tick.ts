@@ -66,6 +66,7 @@ import { tributeStep } from './tribute';
 import { disarmed, treatyStep } from './treaty';
 import { ultimatumStep } from './ultimatum';
 import { marketStep } from './market';
+import { bulkStep } from './bulk';
 import { storeStep } from './store';
 import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
@@ -311,7 +312,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   sisterStep(s); bloomStep(s); insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
-  marketStep(s); storeStep(s); if (s.day % 10 === 5) tradeStep(s); yield;
+  marketStep(s); storeStep(s); bulkStep(s); if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
   feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;

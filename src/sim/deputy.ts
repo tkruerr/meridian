@@ -6,7 +6,8 @@
 import { crewCounsel } from './crew';
 import { adCounsel } from './tourism';
 import { sisterCost, sisterCounsel } from './sister';
-import { storeCounsel } from './store';
+import { bulkBlock } from './bulk';
+import { storeCounsel, storeHas, storeUse, STORE_WARN } from './store';
 import { handsFeast, handsOpen } from './hands';
 import { phoenixBlock, phoenixOpen } from './phoenix';
 import { napBlock, napOpen } from './nap';
@@ -242,6 +243,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     const sell = sellRemedy(s, p, 1); // eine Einheit bleibt als Reserve, falls der Bedarf wächst
     if (sell) yield ['sell', sell.cmds, 0];
+    // Braucht das Land den Rohstoff gerade selbst, muss nach der Lieferung ein Monat Vorrat bleiben
+    if (bulkBlock(s) === '' && storeHas(s, s.bulk!.r) - s.bulk!.n >= STORE_WARN * storeUse(s, s.bulk!.r)) yield ['bulk', [{ t: 'bulk', gift: false }], 0, undefined, s.bulk!.c];
     const shed = storeCounsel(s);
     if (shed && !(loss && shed.act === 'fill')) yield ['shed_' + shed.act, [{ t: 'store', act: shed.act, r: shed.r }], shed.act === 'fill' ? shed.gold : 0, 'res_' + shed.r];
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
