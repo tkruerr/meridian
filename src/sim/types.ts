@@ -167,6 +167,7 @@ export interface Trade {
   b: number; // Käufer
   r: Res | -1; // -1: Handelsabkommen
   since: number;
+  p?: number; // vereinbarter Preis am Tag, gilt ein Jahr (market.ts)
 }
 
 export interface General { name: string; trait: GeneralTrait; xp: number; extra?: GeneralTrait[]; picks?: number } // xp in Kampftagen; extra, picks: Laufbahn (career.ts)
@@ -766,6 +767,7 @@ export type GameEvent =
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
+  | { type: 'market'; r: Res; up: boolean }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
@@ -1356,6 +1358,7 @@ export interface GameState {
   cities?: City[];
   deposits?: [number, number][];
   trades?: Trade[];
+  market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
   loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };

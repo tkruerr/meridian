@@ -11,6 +11,7 @@ import { wallRent } from './wall';
 import { straitIncome } from './strait';
 import { bump } from './counters';
 import { cellDistance } from './grid';
+import { dealPrice, resPrice } from './market';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
 import { roleTaken } from './role';
@@ -27,7 +28,6 @@ const COST: Record<BuildingId, { n: number; f: number }> = {
 };
 export const FULL: Record<'factory' | 'port' | 'barracks', number> = { factory: 0.3, port: 0.15, barracks: 0.4 };
 
-export const RES_PRICE = 0.12; // Gold je Einheit und Tag
 export const FOOD_DIV = 6;
 export const IRON_DIV = 3; // Fabriken: ein Drittel der Wurzel aller Stufen, sonst bräuchte die Welt ein Vielfaches ihrer Förderung
 
@@ -166,9 +166,7 @@ export function damageCity(x: City): void {
 /** Bedarf an Nahrung: wächst mit der Wurzel der Einwohnerzahl, Kleinstaaten versorgen sich selbst. */
 export const foodNeed = (pop: number): number => Math.floor(Math.sqrt(pop / 1e6) / FOOD_DIV);
 
-export function resPrice(s: GameState, r: number): number {
-  return RES_PRICE * (r === 1 && s.worldEvent?.kind === 'oilshock' ? 2 : r === 0 && s.worldEvent?.kind === 'drought' ? 2 : 1);
-}
+export { resPrice };
 
 /** Versorgungsgrad 0…1 eines Rohstoffs (1 = genug), Stand des letzten Wirtschaftstags. */
 export function supplyRatio(s: GameState, c: number, r: Res): number {
@@ -247,7 +245,7 @@ export function applyWorldStats(s: GameState): void {
       A.tradeIncome! += Math.min(0.06 * A.income, g) * Math.max(0.2, 1 + mods(s, t.a).trade);
       B.tradeIncome! += Math.min(0.06 * B.income, g) * Math.max(0.2, 1 + mods(s, t.b).trade);
     } else {
-      const p = resPrice(s, t.r);
+      const p = dealPrice(s, t);
       A.tradeIncome! += p; A.sup![t.r]--;
       B.tradeCost! += p; B.sup![t.r]++;
     }

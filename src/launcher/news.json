@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-weltmarkt",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Weltmarkt: Preise steigen und fallen",
+      "en": "World market: prices rise and fall"
+    },
+    "text": {
+      "de": "Nahrung, Öl, Eisen und Seltene Erden haben jetzt schwankende Preise. Wird etwas überall knapp, wird es teuer. Verträge halten ihren Preis ein Jahr lang fest: Wer billig einkauft, ist fein raus, wenn die Ölkrise kommt. Kurven im Handelsfenster zeigen, wohin es geht.",
+      "en": "Food, oil, iron and rare earths now have changing prices. When something runs short everywhere, it gets expensive. Contracts lock their price for a year, so buying cheap pays off when an oil crisis hits. Charts in the trade window show where prices are heading."
+    }
+  },
+  {
     "id": "2026-12-28-exil-szenen",
     "date": "2026-12-28",
     "image": "revolt",
