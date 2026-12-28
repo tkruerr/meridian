@@ -54,12 +54,15 @@ function many(all: string, start: string, tags: string, n: string, close: string
 // Zwei Länder tun etwas: „Algerien und Schweiz schließen“ → „Algerien und die Schweiz schließen“, „zwischen Polen und Iran“ → „zwischen Polen und dem Iran“
 const PAIR = '(?:schließen|führen|haben|sind|kämpfen|wollen|sitzen|teilen|bitten|legen|kichern|winken|bewerfen|vereinigen)(?!\\p{L})';
 const AND = new RegExp(`( und )${TAGS}(${NAME})(?=(?:<[^>]+>)* ${PAIR})`, 'gu');
+/** „Du und Türkei seid jetzt Verbündete“ → „Du und die Türkei seid jetzt Verbündete“ */
+const YOU = new RegExp(`((?<!\\p{L})(?:Du|du|Ihr|ihr|Wir|wir) und )${TAGS}(${NAME})${END}`, 'gu');
 const LEAD = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* und [^.!?:]*? ${PAIR})`, 'gu');
 const AMID = new RegExp(`((?:^|[^\\p{L}])zwischen [^.!?:]*? und )${TAGS}(${NAME})${END}`, 'giu');
 const NOM = { f: 'die', m: 'der', p: 'die' };
 
 export function withArticles(text: string): string {
   return text
+    .replace(YOU, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(AND, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
     .replace(LEAD, (_, start: string, tags: string, n: string) => `${start}${tags}${NOM[ARTICLE_NAMES.get(n)!] === 'der' ? 'Der' : 'Die'} ${n}`)
     .replace(AMID, (all, pre: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n); return g ? `${pre}${DAT[g]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}` : all; })

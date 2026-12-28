@@ -122,6 +122,7 @@ import { drawFlee, type FleeShot } from './flee';
 import { drawExact, type ExactShot } from './exact';
 import { drawSquare, type SquareShot } from './square';
 import { drawCaper, type CaperShot } from './caper';
+import { drawParting, type PartingShot } from './farewells';
 import { drawMidnight, type MidnightShot } from './midnight';
 import { drawEcho, type EchoShot } from './ovation';
 import { drawTale, type TaleShot } from './citytale';
@@ -292,6 +293,7 @@ export type Shot =
   | ({ k: 'tale' } & TaleShot)
   | ({ k: 'echo' } & EchoShot)
   | ({ k: 'midnight' } & MidnightShot)
+  | ({ k: 'parting' } & PartingShot)
   | ({ k: 'caper' } & CaperShot)
   | ({ k: 'square' } & SquareShot)
   | ({ k: 'exact' } & ExactShot)
@@ -501,6 +503,7 @@ export class FilmSet {
       case 'exact': drawExact(c, s, t); break;
       case 'square': drawSquare(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'caper': drawCaper(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4)); break;
+      case 'parting': drawParting(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'midnight': drawMidnight(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'echo': drawEcho(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'tale': drawTale(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;

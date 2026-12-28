@@ -173,6 +173,7 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { EXILE_ACTS } from '../sim/exile';
+import { FAILS, PARTINGS, type PartingId } from './farewells';
 import { MIDNIGHTS } from './midnight';
 import { ECHO_ID, ECHOES, type Echo } from './ovation';
 import { TALES } from './citytale';
@@ -488,10 +489,12 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: seen('ask:' + asked), chap, who: you(o), text: t('fs_ask_' + asked), ms: 3200 };
       yield { shot: table(mood), chap, text: t('fs_wait', { who: f.name }), ms: 3000 };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: t(ok ? 'fs_yes' : 'fs_no'), ms: 2400 };
-      if (ok) yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
-      else yield { shot: { k: 'leave', guest: gu }, title: t('fs_t_no'), text: t('fs_out'), sound: 'loss' };
+      if (ok) {
+        yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
+        yield { shot: { k: 'parting', id: asked as PartingId, own: host, guest: gu }, chap, text: t('fs_after_' + asked), sound: 'cheer' };
+      } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
       return;
-    } else if (left) { yield { shot: { k: 'leave', guest: gu }, text: t('fs_leave'), ms: 4000 }; return; }
+    } else if (left) { const n = Number(inTurn1('fs_bye', PARTINGS, `${s.day}|${c}`).slice(6)); yield { shot: { k: 'parting', id: `bye${n}` as PartingId, own: host, guest: gu }, text: t('fs_bye' + n), ms: 5200 }; return; }
     else return;
   }
 })(), true);
