@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { incomeDrop, quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -955,7 +955,7 @@ function warScene(by: number, on: number): SceneKind {
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
-  const toCell = (cell?: number) => (cell === undefined ? undefined : () => centerOn(cell, 1.4));
+  const toCell = (cell?: number) => (cell === undefined ? undefined : () => showCell(cell));
   if (p < 0) return false;
   if (e.type === 'keep' && e.mark && filmMode === 2 && filmOpen()) { const g = s, wait = (): void => { if (s === g) { if (filmOpen()) setTimeout(wait, 400); else bulletin(e, p); } }; setTimeout(wait, 400); return false; } // Besuchertag erst nach dem laufenden Abenteuer
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = stale(s, e) ? null : shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
@@ -2391,12 +2391,22 @@ function clearView() {
   if (innerWidth <= 1000) win = ''; // auf kleinen Schirmen verdeckt das Fenster die Karte
   if (matchMedia('(max-width:640px)').matches) deck.postponeAll(openCards().map((c) => c.id));
 }
+/** Am Computer liegt die freie Karte zwischen Menüleiste oder Fenster links und den Tafeln rechts: So weit rückt die Mitte. */
+function freeShift(): number {
+  const edge = (q: string) => ui.querySelector(q)?.getBoundingClientRect(), left = ((win && edge('.win')) || edge('.dock'))?.right ?? 0, right = edge('.right')?.left ?? innerWidth;
+  return right - left > 240 ? (innerWidth - right - left) / 2 : 0;
+}
+/** „Auf der Karte zeigen“: heranholen, Platz schaffen und den Ort einige Sekunden lang einkreisen. */
+function showCell(cell: number, zoom = 1.4) {
+  if (innerWidth < 1800) win = ''; // daneben bliebe kaum Karte frei
+  clearView(); centerOn(cell, zoom); view.pointAt(cell);
+}
 /** zoom: mindestens so nah heran */
 function centerOn(cell: number, zoom = 0) {
   const vp = view.viewport, near = Math.max(zoom, coachZoom(cell));
   // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, in der Einführung oben der Berater, quer am Handy rechts.
   const z = Math.max(near, vp.scale.x), up = matchMedia('(max-width:640px)').matches;
-  const down = up ? (vp.screenHeight * (introOpen ? -0.06 : 0.14)) / z : 0, side = !up && innerWidth <= 1000 && innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0;
+  const down = up ? (vp.screenHeight * (introOpen ? -0.06 : 0.14)) / z : 0, side = up ? 0 : innerWidth <= 1000 ? (innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0) : freeShift() / z;
   vp.animate({ position: { x: (cell % s.W + 0.5) * CELL + side, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
@@ -2692,7 +2702,7 @@ function act(a: string, v: number) {
     case 'goalGo': win = 'missions'; pageOf.missions = s.settings.victory.type === 'campaign' ? 'saga' : 'aims'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.goalcard')?.scrollIntoView({ block: 'center' }); return;
     case 'budget': win = 'state'; pageOf.state = 'purse'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
-    case 'goCell': centerOn(v); clearView(); break;
+    case 'goCell': showCell(v); break;
     case 'breakOut': {
       let went = 0;
       for (const a of s.armies) if (selected.has(a.id) && a.owner === p && a.cut && !a.retreating) {
@@ -2703,9 +2713,9 @@ function act(a: string, v: number) {
       if (!went) { note({ day: s.day, key: 'brk_none', ids: {}, cls: 'bad' }); logOpen = true; logWorld = false; }
       break;
     }
-    case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
+    case 'goCity': showCell(s.cities![v].cell); break;
     case 'moreSit': moreSit = !moreSit; break;
-    case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
+    case 'look': win = ''; showCell(v); break;
     case 'nameCity': askCityName(s, v, esc, (name) => { if (applyCommand(s, s.player, { t: 'cityName', city: v, name })) { view.invalidate(); render(); } }); return;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
@@ -2715,7 +2725,7 @@ function act(a: string, v: number) {
     case 'modeMenu': modeMenu = !modeMenu; lookQ = ''; break;
     case 'lookup': if (modeMenu) modeMenu = false; else openLookup(); break;
     case 'lookLand': modeMenu = false; clearView(); view.selectedCountry = v; foldForLand(); view.invalidate(); showPick(v); break;
-    case 'lookCity': modeMenu = false; view.markTarget(s.cities![v].cell); centerOn(s.cities![v].cell); clearView(); break;
+    case 'lookCity': modeMenu = false; showCell(s.cities![v].cell); break;
     case 'bare': showBare(); break;
     case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
     case 'mapMode':
@@ -4311,6 +4321,8 @@ function situationNow(): string {
     if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
     const deal = seldom('renew', () => renewCounsel(s));
     if (deal && deal.gain > 0.01 * st.income) items.push({ cls: 'good', text: t('sit_renew', { r: t('res_' + deal.r), g: fmt(deal.gain) }), c: deal.c, w: 'trade', pg: 'goods', fix: [{ t: 'renew', target: deal.c, r: deal.r }], k: 'renew' });
+    const drop = seldom('drop', () => incomeDrop(s));
+    if (drop) items.push({ cls: 'bad', text: t('sit_drop', { n: Math.round(drop.part * 100), why: t('ish_' + drop.why) }), w: 'state', pg: 'purse', k: 'drop' });
     const levy = seldom('levy', () => taxCounsel(s));
     if (levy) items.push({ cls: 'good', text: t('sit_levy', { g: fmt(levy.gold), v: levy.stab }), w: 'state', pg: 'laws', fix: [{ t: 'tax', v: levy.v }], k: 'levy' });
     const turn = seldom('course', () => courseCounsel(s));
