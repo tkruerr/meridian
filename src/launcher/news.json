@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-koeder",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Der Köder und der Prozess",
+      "en": "Campaign: the bait and the trial"
+    },
+    "text": {
+      "de": "Den Verräter zu finden ist nicht mehr das Ende von Kapitel 5. Machst du ihn zum Doppelagenten, muss dein Geheimdienst echte Spuren legen, sonst durchschaut Helena Voss deine Lüge. Stellst du ihn vor Gericht, muss das Land ruhig bleiben, bis der letzte Zeuge gehört ist. Mit dabei: ein Anruf im falschen Moment, ein Papagei im Zeugenstand und sehr viele Tomaten.",
+      "en": "Finding the traitor is no longer the end of chapter 5. Turn them into a double agent and your intelligence service has to lay real tracks, or Helena Voss will see through your lie. Put them on trial and the country has to stay calm until the last witness has been heard. Also featuring: a phone call at the wrong moment, a parrot on the witness stand and a great many tomatoes."
+    }
+  },
+  {
     "id": "2026-12-28-kapitelwahl",
     "date": "2026-12-28",
     "image": "safe",
