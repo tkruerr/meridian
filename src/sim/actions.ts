@@ -71,6 +71,7 @@ import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
+import { sisterJoin, sisterLeave } from './sister';
 import { advertise } from './tourism';
 import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
@@ -605,6 +606,7 @@ export type Command =
   | { t: 'tradeUp'; out: number; by: number }
   | { t: 'crew' }
   | { t: 'advert' }
+  | { t: 'sister'; mine: number; theirs: number } // theirs -1: beenden
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
@@ -1112,6 +1114,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
     case 'crew': return hireCrew(s, who);
+    case 'sister': return who === s.player && (cmd.theirs < 0 ? sisterLeave(s, cmd.mine) : sisterJoin(s, cmd.mine, cmd.theirs));
     case 'advert': return advertise(s, who);
     case 'plan': return who === s.player && planWork(s, cmd.city, cmd.b);
     case 'unplan': return who === s.player && dropWork(s, cmd.at);

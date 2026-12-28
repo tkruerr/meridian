@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-bart",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Der Bart steht dir",
+      "en": "Campaign: the beard suits you"
+    },
+    "text": {
+      "de": "Fünf Szenen haben eine dritte Antwort bekommen. Du kannst den falschen Bart aus dem Schließfach selbst tragen, den Papagei ins Kreuzverhör schicken, Kuchen verschenken, Voss frech antworten oder alle Grenzen schließen.",
+      "en": "Five scenes have a third answer now. Wear the false beard from the locker yourself, let the parrot be cross-examined, send cake, write Voss a cheeky reply or close all the borders."
+    }
+  },
+  {
+    "id": "2026-12-28-schwan",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Gefreite ist ein Schwan",
+      "en": "Campaign: the private is a swan"
+    },
+    "text": {
+      "de": "Drei neue Zwischenspiele: Eine Kuckucksuhr schlägt dreizehn, Ottos getarnte Soldaten geraten an einen sehr gründlichen Gärtner, und dein Doppelagent wird zum Spion des Monats gekürt.",
+      "en": "Three new interludes: a cuckoo clock strikes thirteen, Otto’s camouflaged soldiers run into a very thorough gardener, and your double agent is named spy of the month."
+    }
+  },
+  {
+    "id": "2026-12-28-bademantel",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Kampagne: Bademantel statt Tarnanzug",
+      "en": "Campaign: bathrobes instead of camouflage"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele im letzten Kapitel: Deine Fallschirmjäger landen im Kurhotel des Gegners und möchten verlängern. Und für die Nullstunde liegen drei Reden bereit, eine davon besteht aus einem einzigen Wort.",
+      "en": "Two new interludes in the last chapter: your paratroopers land in the enemy’s spa hotel and would like to extend their stay. And there are three speeches ready for the zero hour, one of them just a single word long."
+    }
+  },
+  {
     "id": "2026-12-28-was-es-bringt",
     "date": "2026-12-28",
     "image": "vote",
@@ -793,7 +832,7 @@
     }
   },
   {
-    "id": "2026-12-28-empfang",
+    "id": "2026-12-28-gaeste-mara",
     "date": "2026-12-28",
     "image": "parade",
     "title": {
@@ -1297,6 +1336,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-prachtminister",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Minister denken größer",
+      "en": "Ministers think bigger"
+    },
+    "text": {
+      "de": "In großen Ländern bauten Minister alle Städte gleichmäßig aus, und so wurde keine groß genug für einen Prachtbau. Jetzt machen sie eine Stadt gezielt groß, bis Oper oder Börse hineinpassen. Auch die Tipps unter „Lage“ helfen dir dabei. Der Minister fürs Äußere sucht außerdem selbst nach Partnerstädten.",
+      "en": "In large countries ministers developed all cities evenly, so none grew big enough for a grand building. Now they build up one city on purpose until an opera house or stock exchange fits. The tips in the situation window help you with this too. Your foreign minister also looks for sister cities on their own."
+    }
+  },
+  {
+    "id": "2026-12-28-partnerstaedte",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Städte schließen Freundschaft",
+      "en": "Cities make friends"
+    },
+    "text": {
+      "de": "Bis zu drei deiner Städte können jetzt eine Partnerstadt in einem Land haben, das dich mag. Beide Städte wachsen schneller, es kommen mehr Gäste, und eure Länder verstehen sich von Jahr zu Jahr besser. Im Krieg zerbricht die Freundschaft. Du findest die Partnerstädte im Städtefenster unter „Besucher“.",
+      "en": "Up to three of your cities can now have a sister city in a country that likes you. Both cities grow faster, more guests come, and your countries get along better from year to year. War breaks the friendship. You will find sister cities in the cities window under “Visitors”."
     }
   },
   {
@@ -4404,6 +4469,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-empfang",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": { "de": "Mara empfängt deine Gäste", "en": "Mara receives your guests" },
+    "text": {
+      "de": "Lässt du einen Gast im Palast warten, geht er nicht mehr ungehört nach Hause. Führt Mara das Innere, hört sie ihn nach 20 Tagen an und hilft, wenn das Gold reicht. Monate später meldet er sich wieder und erzählt, was daraus wurde.",
+      "en": "If you keep a guest waiting in the palace, they no longer go home unheard. When Mara runs home affairs, she listens to them after 20 days and helps if there is enough gold. Months later they return and tell you what came of it."
     }
   },
   {

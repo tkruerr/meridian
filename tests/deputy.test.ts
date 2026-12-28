@@ -91,7 +91,7 @@ it('Das Außenamt nimmt die Gebühr an der Meerenge und beantwortet liegen gebli
   expect(s.mail!.list[0].ans).toBeUndefined();
   s.day += 21; deputyStep(s);
   expect(s.mail!.list[0].ans).toBeDefined();
-  expect(s.deputy!.log.map((x) => x.topic)).toEqual(['mail', 'ferry']);
+  expect(s.deputy!.log.map((x) => x.topic).filter((x) => x !== 'work')).toEqual(['mail', 'ferry']); // ohne den Alltag, etwa eine Partnerstadt
 });
 it('Die Minister kennen Prachtbau und Forschungsbund', () => {
   const { s, p } = start(), i = citiesOf(s, p)[0], f = s.countries.find((c) => c.alive && c.id !== p)!.id;
