@@ -4108,6 +4108,16 @@
     }
   },
   {
+    "id": "2026-12-28-kurs",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Fremde Heere halten Kurs", "en": "Foreign armies stay on course" },
+    "text": {
+      "de": "Heere anderer Länder kehrten bisher oft mitten auf dem Meer um, manchmal mehrmals. Jetzt fahren sie dorthin, wohin sie wollten. Und wer nicht klar stärker ist, schickt seine Soldaten nicht mehr um die halbe Welt.",
+      "en": "Armies of other countries often turned around in the middle of the sea, sometimes several times. Now they go where they meant to go. And those who are not clearly stronger no longer send their soldiers halfway around the world."
+    }
+  },
+  {
     "id": "2026-12-28-angebote",
     "date": "2026-12-28",
     "image": "vote",
