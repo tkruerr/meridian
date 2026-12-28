@@ -91,7 +91,7 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
-import { roadCounsel, roadPay } from './sim';
+import { expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -1379,6 +1379,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
+      case 'expo': key = 'ev_expo_' + e.how; ids = { c: e.c }; raw = { city: e.city === undefined ? '' : s.cities![e.city][lang()] }; cls = e.how === 'won' || (e.c === s.player && e.how === 'open') ? 'good' : e.how === 'off' && e.c === s.player ? 'bad' : ''; break;
       case 'bulk': key = 'ev_bulk_' + e.how; ids = { c: e.c }; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.gold) }; cls = e.how === 'gone' ? '' : 'good'; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
       case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
@@ -1701,6 +1702,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'sister': return e.how === 'on' ? 'peace' : 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
+    case 'expo': return e.how === 'won' || e.how === 'open' ? 'triumph' : e.how === 'off' && e.c === s.player ? 'alarm' : 'notify';
     case 'bulk': return e.how === 'gone' ? null : 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
@@ -4182,6 +4184,9 @@ function situationNow(): string {
     if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
     const way = atPeace && k.treasury >= roadPay(s) + 20 * st.income ? seldom('road', () => roadCounsel(s)) : null;
     if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
+    const fair = seldom('expo', () => expoCounsel(s));
+    if (fair) items.push({ cls: 'good', text: t('sit_expo', { date: fdate(s.expo!.until), v: fmt(fair.cost), n: Math.round(fair.chance * 100) }), w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'bid', tier: fair.tier }], k: 'expo' });
+    if (pavilionBlock(s) === '' && k.treasury >= pavilionCost(s) + 10 * st.income) items.push({ cls: 'good', text: t('sit_pavilion', { city: s.cities[s.expo!.city!][lang()], date: fdate(s.expo!.until), v: fmt(pavilionCost(s)) }), c: s.expo!.host, w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'pavilion' }], k: 'pavilion' });
     const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
     if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;
