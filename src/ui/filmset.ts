@@ -152,6 +152,7 @@ import { drawPhoto, type PhotoShot } from './photo';
 import { drawBalloon, type BalloonShot } from './balloon';
 import { drawCrane, type CraneShot } from './crane';
 import { drawLander, type LandShot } from './lander';
+import { drawEncore } from './caperb';
 import { castBust } from './cast';
 import { drawUpshot, type UpshotShot } from './upshot';
 import { drawHomeward, type HomewardShot } from './homeward';
@@ -522,7 +523,7 @@ export class FilmSet {
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
       case 'exact': drawExact(c, s, t); break;
       case 'square': drawSquare(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
-      case 'caper': drawCaper(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4)); break;
+      case 'caper': (s.more ? drawEncore : drawCaper)(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4)); break;
       case 'parting': drawParting(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'midnight': drawMidnight(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'echo': drawEcho(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;

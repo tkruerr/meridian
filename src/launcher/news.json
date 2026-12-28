@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-sauna",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Frieden schließen im Riesenrad",
+      "en": "Making peace on the Ferris wheel"
+    },
+    "text": {
+      "de": "20 neue Szenen: Der Frieden beginnt mit einer Meise im Kanonenrohr, und unterschrieben wird auch in der Sauna oder im Kindergarten. Agenten tarnen sich jetzt als Zimmerpflanze und enden schon mal als Paket.",
+      "en": "20 new scenes: peace starts with a bird nesting in a cannon, and treaties are now also signed in the sauna or at the kindergarten. Agents disguise themselves as potted plants and sometimes end up as a parcel."
+    }
+  },
+  {
     "id": "2026-12-28-pfoten",
     "date": "2026-12-28",
     "image": "city",
@@ -3949,6 +3962,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-zusagen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "text": {
+      "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
+      "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
     }
   },
   {

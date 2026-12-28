@@ -8,13 +8,13 @@ import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
-export interface CaperShot { op: SpyOp; ok: boolean; at: Land }
+export interface CaperShot { op: SpyOp; ok: boolean; at: Land; /** zweite Fassung aus caperb.ts */ more?: boolean }
 const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
 const COAT = ['#b8503e', '#4e7a86', '#c49a4a', '#7a5a86', '#5a8a5e', '#a86a4a'], SKIN = ['#e4b48c', '#a8704c', '#d8a078'], HAIR = ['#4a3028', '#c8a060', '#2c2430', '#d8d4cc'];
 const man = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: COAT[i % 6], skin: SKIN[i % 3], hair: HAIR[(i * 3) % 4], i, mood: 'glad', ...o });
-const guard = (c: Ctx, x: number, y: number, k: number, o: Partial<Look> = {}): void => man(c, x, y, k, 0, { coat: '#5c6650', hat: '#4a5240', mood: 'oh', ...o });
+export const guard = (c: Ctx, x: number, y: number, k: number, o: Partial<Look> = {}): void => man(c, x, y, k, 0, { coat: '#5c6650', hat: '#4a5240', mood: 'oh', ...o });
 /** Der Agent: Trenchcoat, breiter Hut, Sonnenbrille */
-function agent(c: Ctx, x: number, y: number, k: number, up: number, mood: 'glad' | 'oh'): void {
+export function agent(c: Ctx, x: number, y: number, k: number, up: number, mood: 'glad' | 'oh'): void {
   figure(c, x, y, k, { coat: '#b89a6a', skin: SKIN[0], hair: '#3a2a28', up, mood, i: 0 }); c.save(); c.translate(x, y); c.scale(k, k); poly(c, '#a88a5c', -10, -36, 10, -36, 13, -14, 2, -16, 0, -30, -2, -16, -13, -14); line(c, '#6a5238', 3, -10.5, -44, 10.5, -44);
   oval(c, '#4a3a34', 0, -87, 18, 4.4); poly(c, '#4a3a34', -11, -87, -9, -100, 9, -100, 11, -87); line(c, '#b8503e', 3, -10.6, -89.5, 10.6, -89.5); for (const d of [-4, 4]) oval(c, '#1a1620', d, -79.5, 3.4, 2.7); line(c, '#1a1620', 1.4, -4, -80, 4, -80); c.restore();
 }

@@ -86,6 +86,7 @@ import { bestStrike, strikeVictim, weaponBlock, weaponCost } from './strikes';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
 import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import { promiseStep } from './promise';
 import { mottoOpen } from './year';
 
 export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst der Spieler am Zug
@@ -127,6 +128,9 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (s.dilemma) yield ['dilemma', [...when(s.dilemma.kind !== 'incident' && canChoose(s, 0) && has(s, Math.max(0, dilemmaCost(s, s.dilemma))), 'done', { t: 'dilemma', opt: 0 }), ['done', { t: 'dilemma', opt: 1 }]], 'dl_' + s.dilemma.kind, s.dilemma.other];
     if (campaignOn(s) && !s.vote!.shut) yield ['vote', [...(['tour', 'gifts'] as const).flatMap((act) => when(!s.vote!.used.includes(act) && has(s, campaignCost(s, act)), act, { t: 'campaign', act })), ['', { t: 'campaign', act: 'shut' }]]];
     if (lostOpen(s)) yield ['vote', [['coal', { t: 'lostVote', act: 'coal' }]]];
+    // Forderungen: nur zusagen, was sich gleich erledigen lässt. Den Rest entscheidet der Spieler
+    const vow = s.factions?.demand && !s.factions.demand.yes ? promiseStep(s) : null;
+    if (vow && has(s, vow.cost)) yield ['demand', [['yes', { t: 'demand', yes: true }]], 'fd_' + vow.id];
     if (affairOpen(s)) yield ['affair', [['back', { t: 'affair', act: 'back' }]]];
     if (mottoOpen(s)) { const low = (s.countries[s.player].stab ?? 60) < 55; yield ['motto', (low ? (['unity', 'work'] as const) : (['work', 'mind'] as const)).map((id): Pick => [id, { t: 'motto', id }])]; }
     // Fini: ihre größte Stärke weiter fördern
@@ -244,6 +248,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (plan && plan.id === k.research?.id && plan.days >= PRINT_LONG) yield ['print', [{ t: 'print', target: plan.from, id: plan.id, sell: false }], plan.gold, 'tech_' + plan.id, plan.from];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
+    const vow = !loss && s.factions?.demand?.yes ? promiseStep(s) : null;
+    if (vow) yield ['vow', vow.cmds, vow.cost, 'fd_' + vow.id];
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
     if (calm) yield ['calm', calm.cmds, calm.cost];
     // Die Richtung gibt der Spieler vor; erst danach führt der Minister den nationalen Weg weiter
