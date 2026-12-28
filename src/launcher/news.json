@@ -416,6 +416,19 @@
     }
   },
   {
+    "id": "2026-12-28-kleines-handy",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Platz auf kleinen Handys",
+      "en": "More room on small phones"
+    },
+    "text": {
+      "de": "Eilmeldungen verdecken auf kleinen Handys keine Fragen mehr. Sie warten, bis du geantwortet hast.",
+      "en": "On small phones, breaking news no longer covers questions. It waits until you have answered."
+    }
+  },
+  {
     "id": "2026-12-28-quer-antworten",
     "date": "2026-12-28",
     "image": "vote",
