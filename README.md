@@ -114,6 +114,8 @@ Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie
 
 **Bauliste** (`src/sim/worklist.ts`): Sind alle Baustellen belegt, fehlt Gold oder baut die Stadt gerade, setzt ein Klick den Ausbau auf eine Liste mit bis zu 12 Punkten. Sobald es geht, beginnt der nächste Punkt von selbst, bezahlt wird erst dann. Geht eine Stadt verloren, fallen ihre Punkte weg.
 
+**Bautrupps** (`src/sim/crew.ts`): Für 15 Tage Einkommen wirbt ein Land dauerhaft einen Trupp an und hat damit eine Baustelle mehr, höchstens vier. Jeder weitere kostet 15 Tage mehr als der vorige. Mehr Baustellen als Städte gibt es nicht. „Lage“ weist darauf hin, wenn alle Baustellen belegt sind und danach noch 120 Tage Einkommen in der Kasse lägen; der Wirtschaftsminister und Bots werben dann von selbst an.
+
 **Prachtbauten** (`src/sim/grand.ts`): In einer Stadt mit mindestens 8 Ausbaustufen lässt sich für 45 Tage Einkommen in 240 Tagen ein großes Haus errichten: Opernhaus (+5 Stabilität), Börse (+5 % Einkommen), Sternwarte (+12 % Forschung), Messepalast (+30 % Handelsgewinn) oder Heldentor (+3 % Kampfkraft und Verteidigung). Jede Art zählt je Land einmal. Ein Bau ist immer möglich, je 10 Städte einer mehr, höchstens drei; eroberte kommen dazu. Fällt die Stadt, gehört der Bau dem Eroberer, eine Baustelle ist verloren. Bots bauen nach denselben Regeln. Das Fenster „Lage“ weist auf eine bereite Stadt und auf einen lohnenden Forschungsbund hin; hast du Wirtschaft oder Forschung abgegeben, erledigen das die Minister.
 
 Hinter jedem Handelsabkommen steht, was es am Tag bringt. Sind alle Plätze belegt und würde ein anderer Partner mindestens ein Viertel mehr bringen, tauscht ein Klick das schwächste Abkommen aus. Abkommen mit Verbündeten schlägt das Spiel dafür nicht vor.

@@ -117,9 +117,9 @@ export function buildJobs(s: GameState, c: number): number {
   return n;
 }
 
-/** Baustellen, die ein Land zugleich betreiben kann: Große Länder und solche mit Schnellbahnen und Automatisierung schaffen mehr. */
+/** Baustellen, die ein Land zugleich betreiben kann: Große Länder und solche mit Schnellbahnen und Automatisierung schaffen mehr, dazu kommen angeworbene Bautrupps. */
 export const buildSlots = (s: GameState, c: number): number =>
-  BUILD_SLOTS + Math.min(SLOT_SIZE_MAX, Math.floor((s.stats[c].cityCount ?? 0) / SLOT_CITIES)) + SLOT_TECHS.filter((t) => hasTech(s, c, t)).length;
+  BUILD_SLOTS + Math.min(SLOT_SIZE_MAX, Math.floor((s.stats[c].cityCount ?? 0) / SLOT_CITIES)) + SLOT_TECHS.filter((t) => hasTech(s, c, t)).length + (s.countries[c].crews ?? 0);
 export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war' | 'young';
 export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): BuildBlock {
   const x = s.cities?.[i];

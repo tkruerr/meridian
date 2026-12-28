@@ -70,6 +70,7 @@ import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
+import { hireCrew } from './crew';
 import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setOmen, setMotto } from './year';
@@ -601,6 +602,7 @@ export type Command =
   | { t: 'grand'; city: number; id: GrandId }
   | { t: 'duty'; v: Duty }
   | { t: 'tradeUp'; out: number; by: number }
+  | { t: 'crew' }
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
@@ -1107,6 +1109,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
+    case 'crew': return hireCrew(s, who);
     case 'plan': return who === s.player && planWork(s, cmd.city, cmd.b);
     case 'unplan': return who === s.player && dropWork(s, cmd.at);
     case 'claim':

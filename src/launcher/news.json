@@ -819,6 +819,19 @@
     }
   },
   {
+    "id": "2026-12-28-bautrupps",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Bautrupps, mehr Baustellen",
+      "en": "More crews, more building sites"
+    },
+    "text": {
+      "de": "In langen Partien war die Kasse oft voll, aber alle Baustellen waren belegt. Jetzt wirbst du im Städtefenster bis zu vier Bautrupps an. Jeder bleibt für immer und schafft eine Baustelle mehr. „Lage“ sagt dir, wann es sich lohnt, und dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "In long games the treasury was often full while every building site was in use. Now you can hire up to four building crews in the cities window. Each one stays for good and gives you one more building site. The situation window tells you when it pays off, and your economy minister can take care of it for you."
+    }
+  },
+  {
     "id": "2026-12-28-ueberschuss",
     "date": "2026-12-28",
     "image": "port",
@@ -3864,7 +3877,10 @@
     "id": "2026-12-28-strand",
     "date": "2026-12-28",
     "image": "beach",
-    "title": { "de": "Am Strand sitzt niemand mehr im Kessel", "en": "Nobody is cut off on the beach any more" },
+    "title": {
+      "de": "Am Strand sitzt niemand mehr im Kessel",
+      "en": "Nobody is cut off on the beach any more"
+    },
     "text": {
       "de": "Landete deine Armee auf einer Insel und belagerte dort eine Hafenstadt, hieß es oft: „Wir sitzen im Kessel!“ Jetzt bringen Schiffe den Nachschub direkt an den Strand. Erst feindliche Flotten vor der Küste sperren ihn. So kommt diese Frage bei Landungen kaum noch.",
       "en": "When your army landed on an island and besieged a port there, you often heard that it was cut off. Now ships bring supplies straight to the beach. Only enemy fleets off the coast can block them. So this question hardly ever comes up in landings any more."

@@ -82,6 +82,7 @@ export interface Country {
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
+  crews?: number; // angeworbene Bautrupps, je eine Baustelle mehr (crew.ts)
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
   techs?: string[]; // erforschte Technologien
