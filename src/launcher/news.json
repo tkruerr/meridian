@@ -676,6 +676,19 @@
     }
   },
   {
+    "id": "2026-12-28-tablet-karte",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Karte auf dem Tablet",
+      "en": "More map on tablets"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, wird die große Meldung am Tablet zu einem schmalen Streifen. So siehst du, was auf der Karte los ist.",
+      "en": "While a question is open, the big announcement shrinks to a slim strip on tablets, so you can see what is happening on the map."
+    }
+  },
+  {
     "id": "2026-12-28-orden",
     "date": "2026-12-28",
     "image": "parade",
@@ -3968,7 +3981,10 @@
     "id": "2026-12-28-zusagen",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "title": {
+      "de": "Mara hält deine Versprechen",
+      "en": "Mara keeps your promises"
+    },
     "text": {
       "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
       "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
