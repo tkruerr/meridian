@@ -88,11 +88,27 @@ export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Folgen, die nicht in Zahlen stehen: Hinweis, Hilfe bei der Aufgabe, mehr Zeit, ein kleineres Heer drüben, eine leichtere Aufgabe später. */
 const GAIN: Record<string, 'clue' | 'step' | 'time' | 'thin' | 'later'> = { pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', phone_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', suitcase_1: 'time', eve_1: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
+/** Was eine Aufgabe verlangt, in einem Wort: Danach lässt sich ein Weg wählen, der zum eigenen Land passt. */
+export const SAGA_NEEDS: Record<string, 'build' | 'spy' | 'calm' | 'army' | 'gift' | 'war' | 'trade' | 'friends' | 'tech' | 'gold' | 'peace'> = {
+  order: 'build', trace: 'spy', vow: 'calm', arms: 'army', calm: 'gift', spies: 'spy', war: 'war', seat: 'trade', witness: 'friends', seize: 'calm', glue: 'tech', stake: 'gold', calmly: 'peace', ring: 'army', hunt: 'spy', bait: 'spy', court: 'calm',
+  strike: 'war', comb: 'war', scent: 'spy', pact: 'friends', swing: 'friends', handshake: 'gift', throne: 'spy', proof: 'spy', dues: 'gold', light: 'calm', echo: 'friends', stand: 'calm',
+};
+/** Die Aufgabe, zu der ein Schritt sicher führt, auch über eine Szene hinweg, in der alle Antworten gleich weitergehen. */
+function leadsTo(next: string, deep = 0): string {
+  if (sagaTask(next)) return next;
+  const q = deep < 4 ? sagaScene(next) : undefined;
+  return q && q.opt.every((o) => o.next === q.opt[0].next) ? leadsTo(q.opt[0].next, deep + 1) : '';
+}
+/** Je Antwort, was danach verlangt wird; leer, wenn alle Antworten dasselbe verlangen. */
+export function sagaNeeds(id: string): string[] {
+  const all = sagaScene(id)!.opt.map((o) => SAGA_NEEDS[leadsTo(o.next)] ?? '');
+  return new Set(all).size > 1 ? all : all.map(() => '');
+}
 /** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
-  const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length);
+  const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length), needs = sagaNeeds(q.id);
   return q.opt.map((o, i) => {
-    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx, GAIN[`${q.id}_${i}`] && t('sg_gain_' + GAIN[`${q.id}_${i}`], v)].filter(Boolean).join(' · ');
+    const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx, GAIN[`${q.id}_${i}`] && t('sg_gain_' + GAIN[`${q.id}_${i}`], v), needs[i] && t('sg_then', { a: t('sg_need_' + needs[i]) })].filter(Boolean).join(' · ');
     const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
     return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, fresh.includes(i) ? t('sg_al_fresh') : '', sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });

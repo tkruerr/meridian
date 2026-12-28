@@ -243,6 +243,7 @@ export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challeng
 export * from './loan';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
 export { adBlock, adCost, adCounsel, adGain, adRuns, advertise, AD_DAYS, AD_GAIN, BEACH_MAX, PACT_MAX, SIGHTS, visitOf, VISIT_CAP, type Sight } from './tourism';
+export { licence, patentOf, patentRace, unknownYet, PATENT_DAYS, PATENT_FEE, PATENT_GIFT, PATENT_TOP } from './patent';
 export { isSister, sisterBlock, sisterCost, sisterCounsel, sisterPicks, SISTER_EVERY, SISTER_MAX, SISTER_REL } from './sister';
 export type { Sister } from './types';
 export { crewBlock, crewCost, crewCounsel, crewsOf, CREW_MAX } from './crew';

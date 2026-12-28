@@ -10,6 +10,7 @@ import { pickTech } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
 import { headStart } from './insight';
+import { patentClaim, patentStep } from './patent';
 import type { GameState } from './types';
 
 /** Anteil des Einkommens und Tempo je Budgetstufe. */
@@ -93,6 +94,7 @@ export function grantTech(s: GameState, c: number, id: string): void {
 }
 
 export function researchStep(s: GameState): void {
+  patentStep(s);
   scholarStep(s);
   for (const k of s.countries) {
     if (!k.alive) continue;
@@ -104,7 +106,7 @@ export function researchStep(s: GameState): void {
       if (!k.research) continue;
     }
     k.research.left -= researchRate(s, k.id);
-    if (k.research.left <= 0) grantTech(s, k.id, k.research.id);
+    if (k.research.left <= 0) { patentClaim(s, k.id, k.research.id); grantTech(s, k.id, k.research.id); }
   }
 }
 

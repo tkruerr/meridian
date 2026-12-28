@@ -136,7 +136,9 @@ import { drawLongNight, type LongNightShot } from './longnight';
 import { type BowsShot, drawBows } from './bows';
 import { drawRung, type RungShot } from './rungs';
 import { drawRedline, type RedlineShot } from './redline';
+import { type AshoreShot, drawAshore } from './ashore';
 import { type CarpetShot, drawCarpet } from './carpet';
+import { drawPoll, type PollShot } from './poll';
 import { drawLift, type LiftShot } from './liftoff';
 import { drawStash, type StashShot } from './stash';
 import { drawNabbed, type NabbedShot } from './nabbed';
@@ -319,6 +321,8 @@ export type Shot =
   | ({ k: 'rung' } & RungShot)
   | ({ k: 'redline' } & RedlineShot)
   | ({ k: 'carpet' } & CarpetShot)
+  | ({ k: 'ashore' } & AshoreShot)
+  | ({ k: 'poll' } & PollShot)
   | ({ k: 'liftoff' } & LiftShot)
   | ({ k: 'stash' } & StashShot)
   | ({ k: 'nabbed'; face: Face; land: Land } & NabbedShot)
@@ -651,6 +655,8 @@ export class FilmSet {
       case 'nabbed': { const w = (t + 1.4) % 4.1; drawNabbed(c, s, t, f.still ? 5 : f.b, { bust: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })), flag: (x, y, wd, h) => flag(c, s.land, x, y, wd, h, t * 0.6 + x, 0.5) }); break; }
       case 'stash': drawStash(c, s, t, f.still ? 5 : f.b); break;
       case 'liftoff': drawLift(c, s, t, f.still ? 5 : f.b); break;
+      case 'poll': drawPoll(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)) }); break;
+      case 'ashore': drawAshore(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)), flag: (x, y, w, h) => flag(c, s.land, x, y, w, h, t * 0.6 + x, 0.5) }); break;
       case 'match': { const w = (t + 1.4) % 4.1; drawMatch(c, s, t, f.still ? 4 : f.b, { foe: (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, s.id)), own: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'praline': { const w = (t + 1.4) % 4.1; drawPraline(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'snowball': { const w = (t + 1.4) % 4.1; drawSnowball(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }

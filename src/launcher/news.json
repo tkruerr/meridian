@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-was-danach-kommt",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Sehen, was danach kommt",
+      "en": "Campaign: see what comes next"
+    },
+    "text": {
+      "de": "Wenn sich der Weg der Geschichte teilt, steht jetzt bei jeder Antwort, was danach von dir verlangt wird, zum Beispiel spionieren, Geld sparen oder Freunde gewinnen. So wählst du den Weg, der zu deinem Land passt.",
+      "en": "When the story splits, each answer now tells you what will be asked of you next, such as spying, saving money or winning friends. That way you can pick the path that suits your country."
+    }
+  },
+  {
     "id": "2026-12-28-spaeter-seitenwechsel",
     "date": "2026-12-28",
     "image": "vote",
@@ -1492,6 +1505,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-patente",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Patente: Wer zuerst erfindet, verdient",
+      "en": "Patents: be first and earn"
+    },
+    "text": {
+      "de": "Erforschst du etwas als erstes Land der Welt, gehört dir drei Jahre lang das Patent. Wer es dir nachmacht, zahlt Lizenz. Das Forschungsfenster zeigt, wer mit dir um die Wette forscht. Oder du schenkst deine Erfindung der ganzen Welt und wirst beliebter.",
+      "en": "Research something before anyone else in the world and the patent is yours for three years. Whoever follows pays a licence. The research window shows who is racing you. Or give your invention to the whole world and become more popular."
     }
   },
   {

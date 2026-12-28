@@ -1353,6 +1353,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'grand': if (e.country === p || e.from === p) { key = e.from < 0 ? 'ev_grandDone' : e.country === p ? 'ev_grandWon' : 'ev_grandLost'; keys = { g: 'gr_' + e.id }; ids = { by: e.country }; raw = { city: `city:${e.city}` }; cls = e.country === p ? 'good' : 'bad'; } break;
       case 'bloom': key = 'ev_bloom'; raw = { city: `city:${e.city}`, n: fmt(e.n * 1000) }; cls = 'good'; break;
       case 'print': key = e.to === p ? 'ev_print_buy' : 'ev_print_sell'; ids = { c: e.to === p ? e.from : e.to }; keys = { x: 'tech_' + e.tech }; raw = { v: fmt(e.gold) }; cls = 'good'; break;
+      case 'patent': key = 'ev_patent_' + e.how; ids = { c: e.by }; keys = { x: 'tech_' + e.tech }; raw = { g: fmt(e.gold) }; cls = e.how === 'mine' || e.how === 'free' ? 'good' : ''; break;
       case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
@@ -1673,6 +1674,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'grand': return e.country === p ? 'triumph' : e.from === p ? 'loss' : null;
     case 'bloom': return 'notify';
     case 'print': return 'notify';
+    case 'patent': return e.how === 'paid' ? null : 'notify';
     case 'sister': return e.how === 'on' ? 'peace' : 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
