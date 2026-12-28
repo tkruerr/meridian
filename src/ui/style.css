@@ -503,7 +503,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .side h3.more{margin:16px 0 2px;min-height:0}
 .side .row+h3,.side .hint+h3{margin-top:12px}.side .row.seg+.hint,.side .row.deal+.hint{margin-top:8px}.side .row.deal>button{hyphens:auto;hyphenate-limit-chars:12 5 4;overflow-wrap:break-word}
 /* Stadtrollen: Bild links, Text rechts */
-.rolepick .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.rolepick .row{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
 .rolepick button.opt:has(.art){flex-direction:row;align-items:stretch}.rolepick button.opt .art{width:84px;height:auto;min-height:62px;flex:none;object-position:50% 50%}
 /* Offenes Fenster liegt über dem Protokoll: nicht halb verdeckt daneben stehen lassen */
 body:has(.win,.saves) .log{visibility:hidden}

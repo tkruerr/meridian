@@ -156,12 +156,14 @@ export interface City {
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
   near?: number[]; // fremde Länder um eine Messestadt
+  grand?: { id: GrandId; done: number }; // Prachtbau und Tag der Fertigstellung (grand.ts)
   grow?: number; // vom Spieler gegründet: Tage gewachsen (found.ts)
   site?: SiteKind;
   charter?: CityCharter;
   plan?: number[]; // vom Spieler gezeichneter Stadtkern (town.ts)
 }
 
+export type GrandId = 'opera' | 'bourse' | 'planet' | 'fair' | 'gate';
 export type StoreAct = 'build' | 'fill' | 'sell';
 export interface Trade {
   a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
@@ -770,6 +772,7 @@ export type GameEvent =
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
   | { type: 'market'; r: Res; up: boolean }
+  | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }

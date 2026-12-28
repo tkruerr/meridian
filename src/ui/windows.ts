@@ -22,6 +22,7 @@ import { grumHtml } from './grum';
 import { oracleHtml } from './oracle';
 import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
+import { grandPick, grandSummary, grandTag } from './grand';
 import { scholarHtml } from './scholar';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
@@ -207,7 +208,7 @@ function cities(c: WinCtx): Paged {
     const x = s.cities![i];
     const cap = s.countries[p].capital === x.cell;
     return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && own.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ', ' + esc(t('cityCapital')) : ''}</span></button>
-      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
+      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}${grandTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? grandPick(c, i) + rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
   };
   const list = c.allCities ? own : own.slice(0, CITY_SHOW);
   for (const i of own) if (s.cities![i].grow !== undefined && !s.cities![i].charter && !list.includes(i)) list.push(i); // eigene Gründungen immer zeigen
@@ -229,7 +230,7 @@ function cities(c: WinCtx): Paged {
   }).join('');
   const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>${works ? `<ul class="works">${works}</ul>` : ''}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
+    ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
   return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 

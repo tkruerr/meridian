@@ -48,6 +48,7 @@ import { cabinetFx } from './cabinet';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
 import { eachRoleFx } from './role';
+import { eachGrandFx } from './grand';
 import { LAB_BY_ID, TECH_BY_ID } from './techtree';
 import type { CourseId, GameState, LeagueFocus } from './types';
 
@@ -200,6 +201,7 @@ export function refreshMods(s: GameState): void {
   if (s.grum) for (const [c, fx] of grumFx(s)) add(list[c], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
+  if (s.cities) eachGrandFx(s, (c, fx) => add(list![c], fx));
 }
 
 function add(m: Mods, fx: Fx | undefined | null): void {
