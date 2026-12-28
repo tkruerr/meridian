@@ -3975,8 +3975,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })()); }
   if (e.type === 'course' && e.country === p) return reel((function* (): Script { const say = t('cq_' + e.course); yield { shot: { k: 'square', id: e.course, own: land(s, p) }, chap: t('cq_chap', { date: o.date() }), title: t('c_' + e.course), text: say, sound: 'notify', ms: long(say) + 900 }; })());
   if (e.type === 'spy' && (e.by === p || e.target === p)) return reel((function* (): Script { // wie der Einsatz ausging; wer uns erfolgreich bestohlen hat, bleibt unbekannt
-    const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
-    yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
+    const own = e.by === p, id = `cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, more = turnAt(id, 1, `${s.day}|${e.by}|${e.target}`) > 0, say = t(id + (more ? '2' : ''), { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
+    yield { shot: { k: 'caper', more, op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
   if (e.type === 'op' && e.by === p && !e.quiet && (o.again || opFresh(s, e.op))) return reel((function* (): Script { // Operation an der Front (opscene.ts)
     const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
