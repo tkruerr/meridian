@@ -16,8 +16,8 @@ import type { GameState, RegainAct } from './types';
 export const REGAIN_ACTS: readonly RegainAct[] = ['vow', 'grow', 'peace'];
 /** Die Gelegenheit: Der Sieger führt anderswo Krieg oder ist schwächer geworden. Nach langer Ruhe lässt er wenigstens mit sich handeln. */
 export const RIPE_ACTS: readonly RegainAct[] = ['strike', 'buy', 'later'];
-export const RIPE_FIRST = 120, RIPE_REST = 240, RIPE_OPEN = 25, RIPE_CALM = 500, RIPE_ODDS = 0.9, RIPE_CELLS = 10, RIPE_PRICE = 4;
-export const REGAIN_WAIT = 20, REGAIN_LATE = 120, REGAIN_OPEN = 30, REGAIN_CELLS = 5, REGAIN_SHARE = 0.5, REGAIN_MOST = 20;
+export const RIPE_FIRST = 120, RIPE_REST = 240, RIPE_OPEN = 25, RIPE_CALM = 500, RIPE_ODDS = 0.9, RIPE_CELLS = 7, RIPE_PRICE = 7;
+export const REGAIN_WAIT = 20, REGAIN_LATE = 120, REGAIN_OPEN = 30, REGAIN_CELLS = 5, REGAIN_SHARE = 0.6, REGAIN_MOST = 25;
 export const REGAIN_YEARS = 5, REGAIN_VOW_REL = -15, REGAIN_WON_STAB = 12, REGAIN_WON_WEARY = 0.3, REGAIN_LOST_STAB = -8;
 export const REGAIN_GROW_DAYS = 365, REGAIN_PEACE_STAB = 6, REGAIN_PEACE_WEARY = 0.3, REGAIN_PEACE_REL = 30, REGAIN_PEACE_THREAT = -10;
 export const REGAIN_VOW_FX: Fx = { regen: 0.4, upkeep: -0.12, dmg: 0.1 }, REGAIN_GROW_FX: Fx = { income: 0.08 };

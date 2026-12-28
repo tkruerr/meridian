@@ -78,6 +78,7 @@ export const ACHIEVEMENTS = [
   C('artthief', 'star', 1, (s) => counter(s, 'bazaarLoot')),
   C('stormaid', 'star', 3, (s) => counter(s, 'stormAid')),
   C('turned', 'swords', 1, (s) => counter(s, 'turned')),
+  C('gaveback', 'heart', 1, (s) => counter(s, 'gaveback')),
   C('regained', 'flag', 1, (s) => counter(s, 'regained')),
   C('tide', 'medal', 1, (s) => counter(s, 'tide')),
   C('nap', 'medal', 1, (s) => counter(s, 'nap')),

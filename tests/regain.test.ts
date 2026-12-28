@@ -33,7 +33,7 @@ it('Der Schwur: mehr Rekruten, und wer das Land zurückholt, wird gefeiert', () 
   const regen = mods(s, p).regen;
   expect(applyCommand(s, p, { t: 'regain', act: 'vow' })).toBe(true);
   expect(regainVow(s)).toBe(true); expect(mods(s, p).regen).toBeGreaterThan(regen);
-  expect(regainHave(s)).toEqual({ have: 0, goal: 10 });
+  expect(regainHave(s)).toEqual({ have: 0, goal: 12 });
   for (const i of cells) s.owner[i] = p;
   updateStats(s); const before = s.countries[p].stab ?? 60; let won = false;
   for (let i = 0; i < 4 && !won; i++) { tick(s); won = s.events.some((e) => e.type === 'regain' && e.how === 'won'); }
@@ -73,7 +73,7 @@ it('Die Gelegenheit: Führt der Sieger anderswo Krieg, kann man zuschlagen oder 
   expect(ripeOpen(s)).toBe(true); expect(s.regain!.busy).toBe(true); expect(ripeOpen(loadGame(saveGame(s)))).toBe(true);
   const t = structuredClone(s);
   const land = ripeLand(s), gold = s.countries[p].treasury, cost = ripeCost(s);
-  expect(land).toHaveLength(10);
+  expect(land).toHaveLength(7);
   expect(applyCommand(s, p, { t: 'regain', act: 'buy' })).toBe(true);
   expect(land.every((i) => s.owner[i] === p)).toBe(true); expect(s.countries[p].treasury).toBeCloseTo(gold - cost); expect(ripeOpen(s)).toBe(false);
   expect(applyCommand(t, p, { t: 'regain', act: 'strike' })).toBe(true); expect(atWar(t, p, foe)).toBe(true);
