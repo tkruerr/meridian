@@ -830,6 +830,7 @@ function battleSounds() {
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
   battling = now;
+  audio.setHeat(now.size);
   audio.setMood(moodFor(s));
 }
 
