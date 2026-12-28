@@ -253,6 +253,13 @@ describe('Kampagne', () => {
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
   });
+  it('Wer vor dem Anschlag erst Leute anwirbt, entlastet sicher jemanden, und der Kletterer findet auch den Zweiten', () => {
+    for (const [won, opt, n] of [[true, 0, 1], [true, 1, 2], [false, 0, 0]] as const) {
+      const { s, x } = start('POL', 'mara'); x.at = 'trap'; x.due = s.day; x.ch = 4; wait(s); expect(sagaBlock(s, 3)).toBe(''); pick(s, 3); expect(x.task?.id).toBe('vigil'); expect(x.tail).toBeUndefined();
+      settle(s, won); expect(x.at).toBe(won ? 'roofs' : 'blast'); if (won) pick(s, opt); expect(x.clear).toHaveLength(n); expect(x.clear).not.toContain('mara'); wait(s); expect(x.at).toBe('blast');
+    }
+    const { s, x } = start('POL', 'mara'); x.clear = ['emil', 'otto']; x.at = 'trap'; x.due = s.day; x.ch = 4; wait(s); expect(sagaBlock(s, 3)).toBe('known'); expect(sagaBlock(s, 0)).toBe('');
+  });
   it('Ein Manöver vor dem letzten Krieg verkleinert das Heer des Zirkels nur, wenn genug Armeen dazukommen', () => {
     const men = (s: { armies: { owner: number; strength: number }[] }, foe: number) => s.armies.reduce((n, a) => n + (a.owner === foe ? a.strength : 0), 0);
     for (const won of [true, false]) {
