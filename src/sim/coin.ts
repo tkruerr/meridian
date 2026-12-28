@@ -16,7 +16,8 @@ export function coinLeft(x: Pick<CoinJob, 'round' | 'log'>): number[] {
 }
 export const coinOpen = (s: GameState): boolean => !!s.coin && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCoin(s: GameState, seed = s.day * 83 + (s.relSeed ?? 0)): void {
-  began(s, 'coin'); s.coin = { until: s.day + COIN_DAYS, seed, round: 0, right: 0, log: [] }; s.coinNext = s.day + COIN_GAP + jitter(s, 263, COIN_SPREAD); s.events.push({ type: 'coin', how: 'start' });
+  began(s, 'coin'); const kit = (s.coinKit = s.coinKit === 0 ? 1 : 0); // Münzen und Eier wechseln sich ab
+  s.coin = { ...(kit ? { kit } : {}), until: s.day + COIN_DAYS, seed, round: 0, right: 0, log: [] }; s.coinNext = s.day + COIN_GAP + jitter(s, 263, COIN_SPREAD); s.events.push({ type: 'coin', how: 'start', kit });
 }
 /** l und r: wiegen; pick: diese Münze ist es, -1 überlässt die Sache der Bank */
 export function coinGo(s: GameState, a: { l?: number[]; r?: number[]; pick?: number }): boolean {
@@ -31,7 +32,7 @@ export function coinGo(s: GameState, a: { l?: number[]; r?: number[]; pick?: num
   if (a.pick === fake) x.right++;
   if (++x.round < COIN_BAGS.length) { x.log = []; return true; }
   const k = x.right; delete s.coin; addStab(s, s.player, COIN_STAB[k]); if (k === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + COIN_MOOD);
-  s.events.push({ type: 'coin', how: 'done', n: Math.max(1, k) });
+  s.events.push({ type: 'coin', how: 'done', n: Math.max(1, k), kit: x.kit });
   return true;
 }
 export function coinStep(s: GameState): void {
