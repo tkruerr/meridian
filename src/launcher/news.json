@@ -2886,6 +2886,16 @@
     }
   },
   {
+    "id": "2026-12-27-raten",
+    "date": "2026-12-27",
+    "image": "city",
+    "title": { "de": "Kleinere Raten aushandeln", "en": "Negotiate smaller instalments" },
+    "text": {
+      "de": "Drücken dich Schulden, kann Emil jetzt mit den Geldgebern reden: halbe Raten, dafür länger und etwas teurer. Und wenn er Armeen nach Hause schickt, bleibt bei Schulden mindestens die Hälfte im Dienst.",
+      "en": "If debts weigh on you, Emil can now talk to the lenders: half the instalments, but for longer and a little dearer. And when he sends armies home because of debts, at least half of them stay on duty."
+    }
+  },
+  {
     "id": "2026-12-27-klamm",
     "date": "2026-12-27",
     "image": "city",
