@@ -1041,6 +1041,8 @@ export const artHtml = (id: string): string => (ART[id] ? `<img class="art" alt=
 let fresh: ((art: string, id: string, foe: number) => string) | null = null;
 /** main.ts hängt hier die gemalten Karten ein (cardpic.ts): Zeichnungen aus dealart.ts mit den Flaggen der Partie */
 export const drawFresh = (f: typeof fresh): void => { fresh = f; };
+/** Gibt es ein Bild genau dieses Namens? Kacheln übersetzen keine Themenwörter wie `topicHtml`. */
+export const hasArt = (id: string): boolean => id in ART;
 /** Breites Bild über einer Entscheidung, sonst das gleichnamige Bild. pic: dieselbe Zeichnung wie im Film dazu, foe: Land darin */
 export const topicHtml = (kind: string, pic?: string, foe = -1): string => (pic && fresh?.(TOPIC[kind] ?? kind, pic, foe)) || wideArt(TOPIC[kind] ?? kind);
 /** Zeichner und Maße des Bildes zu einer Entscheidung, für die Zwischensequenz. */
