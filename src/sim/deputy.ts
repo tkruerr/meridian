@@ -28,6 +28,7 @@ import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { scholarCost } from './scholar';
 import { dutyCounsel, dutyOf } from './duty';
+import { pactUpgrade } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
@@ -214,6 +215,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
+    const up = pactUpgrade(s, p, true); // Dritte verdrängt er nicht
+    if (up && up.gain > 0.02 * st.income) yield ['tradeUp', [{ t: 'tradeUp', out: up.out, by: up.by }], 0, undefined, up.by];
     // Zölle senkt er, wenn es sich klar lohnt; Schutzzölle verärgern Partner und bleiben deine Sache
     const duty = dutyCounsel(s, p, 0.03);
     if (duty !== null && duty < dutyOf(s, p)) yield ['duty', [{ t: 'duty', v: duty }], 0, 'du_' + duty];

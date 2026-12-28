@@ -1,7 +1,8 @@
 // Handel: Abkommen (beide verdienen) und Rohstoffverträge (eine Einheit je Vertrag gegen Gold am Tag).
 
 import { bump } from './counters';
-import { addRelation, relation } from './diplomacy';
+import { addRelation, linked, relation } from './diplomacy';
+import { pactEarn } from './duty';
 import { DEAL_LEAVE, dealPrice, resPrice } from './market';
 import { mods } from './mods';
 import { atWar, updateStats } from './state';
@@ -36,13 +37,34 @@ export function pactSwap(s: GameState, b: number): number {
   const weak = list.map((t) => (t.a === b ? t.b : t.a)).filter((c) => c !== p).sort((x, y) => s.stats[x].income - s.stats[y].income || x - y)[0];
   return weak === undefined || (s.stats[p].income <= s.stats[weak].income && relation(s, p, b) < SWAP_FRIEND) ? -1 : weak;
 }
-export function pactBlock(s: GameState, a: number, b: number): TradeBlock {
+/** `room`: so tun, als hätte `a` noch Platz. */
+export function pactBlock(s: GameState, a: number, b: number, room = false): TradeBlock {
   if (a === b || !s.countries[a]?.alive || !s.countries[b]?.alive || atWar(s, a, b)) return 'war';
   if (sanctioned(s, a) || sanctioned(s, b) || cutOff(s, a, b)) return 'sanction';
   if (pactsOf(s, a).some((t) => t.a === b || t.b === b)) return 'have';
-  if (pactsOf(s, a).length >= pactSlots(s, a)) return 'slots';
+  if (!room && pactsOf(s, a).length >= pactSlots(s, a)) return 'slots';
   if (pactsOf(s, b).length >= pactSlots(s, b) && (a !== s.player || pactSwap(s, b) < 0)) return 'slotsOther';
   return relation(s, a, b) < PACT_REL ? 'relation' : '';
+}
+export const UPGRADE_MORE = 1.25, UPGRADE_MIN = 0.01; // so viel mehr muss der neue Partner bringen, und mindestens diesen Anteil am Einkommen
+/** Alle Plätze belegt: Lohnt es sich, das schwächste Abkommen (nicht mit Verbündeten) gegen ein besseres zu tauschen? `gentle`: ohne dass der neue Partner dafür jemand anderem kündigt. */
+export function pactUpgrade(s: GameState, c: number, gentle = false): { out: number; by: number; gain: number } | null {
+  const list = pactsOf(s, c);
+  if (!s.countries[c]?.alive || !list.length || list.length < pactSlots(s, c)) return null;
+  const out = list.map((x) => (x.a === c ? x.b : x.a)).filter((o) => !linked(s, c, o)).map((o) => ({ o, v: pactEarn(s, c, o) })).sort((x, y) => x.v - y.v || x.o - y.o)[0];
+  if (!out) return null;
+  let by = -1, top = Math.max(out.v * UPGRADE_MORE, out.v + UPGRADE_MIN * s.stats[c].income);
+  for (const x of s.countries) {
+    if (!x.alive || x.id === c) continue;
+    const v = pactEarn(s, c, x.id);
+    if (v > top && pactBlock(s, c, x.id, true) === '' && (!gentle || pactSwap(s, x.id) < 0)) { top = v; by = x.id; }
+  }
+  return by < 0 ? null : { out: out.o, by, gain: top - out.v };
+}
+/** Ein Abkommen kündigen und dafür ein anderes schließen, in einem Schritt. */
+export function tradeUp(s: GameState, c: number, out: number, by: number): boolean {
+  if (!pactsOf(s, c).some((x) => x.a === out || x.b === out) || pactBlock(s, c, by, true) !== '') return false;
+  return cancelTrade(s, c, out, -1) && makePact(s, c, by);
 }
 /** Verkauft `a` eine Einheit von r an `b`? `need`: der Käufer muss sie wirklich brauchen (KI als Käufer). */
 export function goodsBlock(s: GameState, a: number, b: number, r: number, need: boolean): TradeBlock {
