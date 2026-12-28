@@ -57,7 +57,7 @@ import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, crewBlock, crewCost, crewsOf, CREW_MAX, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
-  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
+  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, lawShift, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
@@ -316,17 +316,27 @@ function trade(c: WinCtx): Paged {
 
 // ---------- Staat ----------
 
+/** Zweite Zeile einer Wahl: was sie gegenüber heute am Tag ausmacht. Leer, wenn sich weder Gold noch Rekruten ändern. */
+function shiftHtml(c: WinCtx, from: Fx, to: Fx): string {
+  const x = lawShift(c.s, c.s.player, from, to), sign = (v: number) => (v > 0 ? '+' : '−'), out: string[] = [];
+  if (Math.abs(x.gold) >= 0.005) out.push(t('lsh_gold', { v: sign(x.gold) + c.fmt(Math.abs(x.gold)) }));
+  if (Math.abs(x.men) >= 100) out.push(t('lsh_men', { v: sign(x.men) + c.fmt(Math.abs(x.men)) }));
+  if (!out.length) return '';
+  if (from.stab && x.stab) out.push(t('lsh_stab', { v: signed(x.stab) })); // sonst steht die Zahl schon in der Zeile darüber
+  const all = [x.gold, x.men, from.stab ? x.stab : 0], up = all.some((v) => v > 0), down = all.some((v) => v < 0); // gemischt: weder grün noch rot
+  return `<small class="shift ${up && down ? '' : up ? 'good' : 'bad'}">${c.esc(t('lsh', { x: out.join(', ') }))}</small>`;
+}
 function state(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const now = Math.round(k.stab ?? 60), tg = stabTarget(s, p);
   const wait = (k.nextPolicy ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextPolicy) }) : '';
   const parts = tg.parts.length < 2 ? '' : tg.parts.map((x) => `<span class="fx ${x.v > 0 ? 'good' : 'bad'}">${esc(t('sp_' + x.key))} ${signed(x.v)}</span>`).join(' ');
-  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small></span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
+  const policy = (key: 'tax' | 'draft', table: Record<string, Fx>) => `<h3>${esc(t(key))}</h3><div class="row">${[-1, 0, 1].map((v) => cmdBtn(c, `${planHtml(`${key}_${v}`)}<span><b>${esc(t(`${key}_${v}`))}</b><small>${esc(fxText(table[String(v)]) || t('fxNone'))}</small>${shiftHtml(c, table[String(k[key] ?? 0)], table[String(v)])}</span>`, { t: key, v } as Command, (k[key] ?? 0) === v ? '' : wait, '', 'opt', (k[key] ?? 0) === v)).join('')}</div>`;
   const cwait = (k.nextCourse ?? 0) > s.day ? t('policyWait', { date: c.fdate(k.nextCourse) }) : '';
   const cost = courseCost(s, p);
   const course = COURSE_IDS.map((id) => {
     const on = (k.course ?? 'balance') === id;
-    return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small></span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
+    return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small>${on ? '' : shiftHtml(c, COURSES[k.course ?? 'balance'], COURSES[id])}</span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}

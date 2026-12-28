@@ -1313,6 +1313,19 @@
     }
   },
   {
+    "id": "2026-12-28-gesetze",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Gesetze zeigen, was sich ändert",
+      "en": "Laws show what will change"
+    },
+    "text": {
+      "de": "Bei Steuern, Wehrform und Staatskurs steht jetzt unter jeder Wahl, wie viel Gold am Tag und wie viele Rekruten sie gegenüber heute bringt oder kostet.",
+      "en": "Under every choice for taxes, army type and national course you now see how much gold a day and how many recruits it brings or costs compared to today."
+    }
+  },
+  {
     "id": "2026-12-28-stufen",
     "date": "2026-12-28",
     "image": "city",

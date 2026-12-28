@@ -371,6 +371,7 @@ export function updateStats(s: GameState): void {
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
     x.income *= worldIncomeFactor(s, c.id);
     if (c.air) x.upkeep += c.air * 20 * UPKEEP_PER_1000_PER_DAY * c.costFactor;
+    x.pay = x.upkeep;
     x.upkeep *= Math.max(0.3, 1 + mods(s, c.id).upkeep);
   }
   applyWorldStats(s);
