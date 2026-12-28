@@ -120,6 +120,37 @@ export function cancelTrade(s: GameState, who: number, other: number, r: number)
   return true;
 }
 
+export const RENEW_REL = 10, RENEW_GAP = 90, RENEW_MIN = 0.1; // so gut müssen die Beziehungen sein; so lange muss ein Preis stehen; so viel besser muss der Tagespreis sein
+export type RenewBlock = '' | 'none' | 'price' | 'soon' | 'relation';
+/** Verträge über denselben Rohstoff mit demselben Land zum Tagespreis neu abschließen: Geht das, und was bringt es am Tag? */
+export function renewDeal(s: GameState, who: number, other: number, r: number): { why: RenewBlock; gain: number; list: Trade[] } {
+  const all = r < 0 ? [] : (s.trades ?? []).filter((t) => t.r === r && ((t.a === who && t.b === other) || (t.b === who && t.a === other))), now = r < 0 ? 0 : resPrice(s, r);
+  const worth = (t: Trade): number => (t.a === who ? now - dealPrice(s, t) : dealPrice(s, t) - now);
+  const good = all.filter((t) => worth(t) >= RENEW_MIN * now), list = good.filter((t) => s.day - t.since >= RENEW_GAP);
+  const why = !all.length ? 'none' : !good.length ? 'price' : !list.length ? 'soon' : relation(s, who, other) < RENEW_REL ? 'relation' : '';
+  return { why, gain: (list.length ? list : good).reduce((n, t) => n + worth(t), 0), list };
+}
+/** Der neue Preis gilt wieder ein Jahr. Der Partner verliert dabei und nimmt es etwas übel. */
+export function renew(s: GameState, who: number, other: number, r: number): boolean {
+  const x = renewDeal(s, who, other, r);
+  if (x.why) return false;
+  for (const t of x.list) { t.p = resPrice(s, r); t.since = s.day; }
+  addRelation(s, who, other, DEAL_LEAVE);
+  updateStats(s);
+  return true;
+}
+/** Der Vertrag, bei dem Neuverhandeln am meisten bringt. */
+export function renewCounsel(s: GameState): { c: number; r: Res; gain: number } | null {
+  const p = s.player;
+  let best: { c: number; r: Res; gain: number } | null = null;
+  for (const t of s.trades ?? []) {
+    if (t.r < 0 || (t.a !== p && t.b !== p)) continue;
+    const c = t.a === p ? t.b : t.a, x = renewDeal(s, p, c, t.r);
+    if (!x.why && x.gain > (best?.gain ?? 0)) best = { c, r: t.r as Res, gain: x.gain };
+  }
+  return best;
+}
+
 /** Alle 10 Tage: hinfällige Verträge enden (Krieg, Untergang, Zerwürfnis, Sanktionen, kein Überschuss mehr). */
 export function tradeStep(s: GameState): void {
   if (!s.trades?.length) return;
