@@ -116,6 +116,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
+/** Zieht sich eine Aufgabe hin, folgt so viele Tage nach dem ersten Zwischenspiel noch eins. */
+const SIDE_AGAIN = 240;
 /** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter und lockere Nähte kosten den Zirkel so viel seines Heeres. */
 const CASE_DAYS = 60, REST_DAYS = 40, LEAVE = 0.1;
 /** Ohne Sprit bleibt beim letzten Krieg so viel vom Heer des Zirkels liegen. */
@@ -129,8 +131,9 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
   if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike' && q.id !== 'comb') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
-  // Je Aufgabe höchstens eins; stehen mehrere bereit, wechselt es von Partie zu Partie
-  if (x.log.some((l) => l.day >= began(q) && sagaScene(l.id)?.during)) return undefined;
+  // Eins je Aufgabe, bei langen Aufgaben später ein zweites; stehen mehrere bereit, wechselt es von Partie zu Partie
+  const had = x.log.filter((l) => l.day >= began(q) && sagaScene(l.id)?.during);
+  if (had.length > 1 || (had[0] && s.day - had[0].day < SIDE_AGAIN)) return undefined;
   const list = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
