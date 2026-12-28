@@ -35,7 +35,8 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
+import { SAGA_NEEDS, sagaNeeds } from '../src/ui/saga';
+import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
@@ -249,6 +250,12 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   for (let stage = 0; stage < 4; stage++) play(shortFilm(o, { type: 'space', how: 'first', stage } as GameEvent)!);
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);
+});
+it('Kampagne: Teilt sich der Weg, sagt jede Antwort, was danach verlangt wird', () => {
+  expect(Object.keys(SAGA_NEEDS).sort()).toEqual(SAGA_TASKS.map((q) => q.id).sort());
+  expect(sagaNeeds('start')).toEqual(['spy', 'calm', 'build']); expect(sagaNeeds('clock').slice(0, 4)).toEqual(['war', 'friends', 'spy', 'calm']);
+  expect(sagaNeeds('judge')).toEqual(['spy', 'calm']); expect(sagaNeeds('trust')).toEqual(['', '', '']); expect(sagaNeeds('door').every((n) => !n)).toBe(true);
+  for (const n of Object.values(SAGA_NEEDS)) expect(t('sg_need_' + n)).not.toBe('sg_need_' + n);
 });
 it('Kampagne: der Vorspann zeigt die Nacht vor dem Anfang, mit deiner Hauptstadt', () => {
   const { s, o } = set(); expect(startSaga(s, 'DEU')).toBe(true);
