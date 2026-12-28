@@ -284,6 +284,7 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type NextAct = 'take' | 'wing' | 'home' | 'no';
+export type RegainAct = 'vow' | 'grow' | 'peace' | 'strike' | 'buy' | 'later';
 export type AmassAct = 'go' | 'wait' | 'off';
 export type TideAct = 'peace' | 'push' | 'no';
 export type NapAct = 'card' | 'gold' | 'raid' | 'no';
@@ -684,6 +685,7 @@ export type GameEvent =
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
   | { type: 'nextdoor'; how: 'start' | NextAct | 'safe' | 'thanks' | 'fight'; v: number; foe: number; n: number }
   | { type: 'amass'; how: 'start' | 'saw' | 'ready' | AmassAct; foe: number; n: number }
+  | { type: 'regain'; how: 'start' | 'chance' | 'won' | 'lost' | RegainAct; foe: number; n: number }
   | { type: 'tide'; how: 'start' | 'won' | TideAct; foe: number; n: number }
   | { type: 'nap'; how: 'start' | 'fail' | NapAct; foe: number; n: number }
   | { type: 'phoenix'; how: 'start' | 'go' | 'won' | 'late'; plan?: PhoenixPlan }
@@ -1166,6 +1168,7 @@ export interface GameState {
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
+  regain?: { foe: number; from: number; ask?: number; grown?: number; goal?: number; land?: number[]; until?: number; chance?: number; busy?: boolean; next?: number }; // Verlorenes Land zurückholen (regain.ts)
   amass?: { foe: number; day: number; ids: number[]; auto?: number[]; seen?: boolean; until?: number; again?: number }; // Erst aufmarschieren (amass.ts)
   tide?: { next: number; foe?: number; until?: number; fx?: number; hope?: number }; // Der Krieg kippt (tide.ts)
   nap?: { next: number; foe?: number; until?: number; had?: number; day?: number; raid?: number; on?: number }; // Der vergessene Krieg (nap.ts)

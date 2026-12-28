@@ -2899,6 +2899,16 @@
     }
   },
   {
+    "id": "2026-12-27-heimat",
+    "date": "2026-12-27",
+    "image": "dawn",
+    "title": { "de": "Das holen wir uns zurück!", "en": "We will take it back!" },
+    "text": {
+      "de": "Hast du in einem Krieg Heimatland verloren, fragt General Otto einige Wochen später: Schwörst du, es zurückzuholen, baust du erst das Land wieder auf oder ziehst du einen Schlussstrich? Hat der Sieger später eigene Sorgen, kannst du zuschlagen oder Land zurückkaufen.",
+      "en": "If you lost homeland in a war, General Otto asks a few weeks later: do you vow to take it back, rebuild the country first or let it go? If the victor has troubles of their own later on, you can strike or buy land back."
+    }
+  },
+  {
     "id": "2026-12-27-raten",
     "date": "2026-12-27",
     "image": "city",

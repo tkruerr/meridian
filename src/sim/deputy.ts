@@ -12,6 +12,7 @@ import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
 import { applyCommand, canRally, rallyCost, type Command } from './actions';
 import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
+import { regainOpen, ripeBlock, ripeOpen } from './regain';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
 import { answerGold, answerOpen, answersFor } from './answer';
 import { ferryOpen } from './ferry';
@@ -146,6 +147,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (worldgamesOpen(s)) yield ['worldgames', (['back', 'coach', 'steady', 'safe', 'done'] as WorldgamesAct[]).filter((act) => worldgamesActs(s).includes(act) && !worldgamesBlock(s, act) && has(s, worldgamesCost(s, act))).map((act): Pick => [act, { t: 'worldgames', act }])];
     // Rangliste: feiern oder forschen, nicht wetten, und Wettschulden nur zahlen, wenn Gold übrig ist
     if (ladderOpen(s)) yield ['ladder', (s.ladder!.card === 'top' ? (['brains', 'fund'] as LadderAct[]) : s.ladder!.card === 'ask' ? (['no'] as LadderAct[]) : [...(has(s, s.ladder!.bet?.lose ?? 0) ? (['pay'] as LadderAct[]) : []), 'silly' as LadderAct]).filter((act) => !ladderBlock(s, act)).map((act): Pick => [act, { t: 'ladder', act }])];
+    if (ripeOpen(s)) yield ['regain', [...when(!ripeBlock(s, 'buy'), 'buy', { t: 'regain', act: 'buy' }), ['later', { t: 'regain', act: 'later' }]]];
+    if (regainOpen(s)) yield ['regain', [...when(!s.regain!.grown, 'grow', { t: 'regain', act: 'grow' }), ['peace', { t: 'regain', act: 'peace' }]]];
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
   } else if (area === 'abroad') {
     const gear = gearAdvice(s);
