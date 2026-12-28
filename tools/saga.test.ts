@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, sagaScene, spyCost, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
+import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, calmRemedy, LIGHT_STAB, SEIZE_STAB, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, sagaScene, spyCost, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Kampagne', () => {
@@ -22,7 +22,8 @@ it('Kampagne', () => {
       const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['trace', 'spies', 'scent', 'throne', 'proof', 'hunt', 'bait', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
       if (!k.research) for (const r of TECHS) if (do_({ t: 'research', id: r.id })) break;
       while (!keep && ((q !== 'stake' && q !== 'dues') || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
-      do_({ t: 'tax', v: q === 'light' || q === 'stand' || q === 'seize' || q === 'vow' || q === 'court' ? 0 : 1 });
+      const calm = q === 'light' || q === 'stand' ? LIGHT_STAB : q === 'seize' || q === 'vow' || q === 'court' ? SEIZE_STAB : 0, soothe = calm ? calmRemedy(s, p, calm) : null;
+      if (calm) soothe?.cmds.forEach(do_); else do_({ t: 'tax', v: 1 }); // drückt bei Unruhe den Knopf, den die Seite „Kampagne“ anbietet
       if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
       if (q === 'trace' || q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt' || q === 'bait') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
       if (keep && st.upkeep > 0.7 * st.income && k.treasury < spyCost(s, p)) { const a = s.armies.find((a) => a.owner === p); if (a) do_({ t: 'disband', id: a.id }); } // der Rat aus dem Fenster „Kampagne“
