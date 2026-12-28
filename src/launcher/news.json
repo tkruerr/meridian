@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-elf-kilo-kuchen",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Elf Kilo Kuchen",
+      "en": "Campaign: eleven kilos of cake"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele: Brennt dir in Kapitel 3 das Archiv ab, puzzeln vierzig Leute den Speiseplan der Kantine zusammen. Und während des Prozesses in Kapitel 5 kann jemand einen Kuchen abgeben, der für einen Kuchen viel zu schwer ist.",
+      "en": "Two new interludes: if the archive burns down in chapter 3, forty people piece together the canteen menu. And during the trial in chapter 5 somebody may hand in a cake that is far too heavy for a cake."
+    }
+  },
+  {
     "id": "2026-12-28-katze-null",
     "date": "2026-12-28",
     "image": "city",
