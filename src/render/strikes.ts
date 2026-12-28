@@ -4,7 +4,7 @@
 import type { Graphics, Texture } from 'pixi.js';
 import type { StrikeKind } from '../sim';
 
-export interface Blast { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean; flag?: number; tag?: string; big?: boolean }
+export interface Blast { x: number; y: number; t: number; kind?: StrikeKind; fx?: number; fy?: number; flight?: number; shot?: boolean; flag?: number; tag?: string; big?: boolean; point?: boolean }
 const INK = 0x0b1624, IVORY = 0xf4efe3, GOLD = 0xe6b93f, FIRE = 0xee4a2c, FLAME = 0xffb060, SMOKE = 0x20242c;
 const SHOT_AT = 0.84; // so weit kommt ein abgefangenes Geschoss
 const noise = (n: number) => Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;

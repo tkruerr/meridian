@@ -86,6 +86,7 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const POINT_TIME = 5000; // so lange umkreist der Ring einen gezeigten Ort
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
@@ -1283,6 +1284,13 @@ export class MapView {
     this.marks.push({ x: ((cell % W) + 0.5) * CELL, y: (Math.floor(cell / W) + 0.5) * CELL, t: performance.now() });
   }
 
+  /** „Auf der Karte zeigen“: Ein goldener Ring umkreist den Ort einige Sekunden. Es gibt immer nur einen. */
+  pointAt(cell: number): void {
+    const [x, y] = center(cell, this.worldW);
+    this.marks = this.marks.filter((q) => !q.point);
+    this.marks.push({ x, y, t: performance.now(), point: true });
+  }
+
   /** Eine Stadt wechselt im Krieg den Besitzer: Seine Fahne steigt auf. Hauptstädte bekommen eine größere. */
   markFlag(s: GameState, cell: number, by: number, big = false): void {
     const [x, y] = center(cell, s.W);
@@ -1294,10 +1302,16 @@ export class MapView {
   beacons: readonly { cell: number; army?: number }[] = [];
   /** Wie Gefechte eigener Armeen stehen: Pfeil neben dem Schild. */
   courses: ReadonlyMap<number, 'good' | 'bad'> = new Map();
+  /** Goldener Ring mit laufender Welle, r in Bildpunkten. */
+  private ring(x: number, y: number, r: number, alpha: number, now: number): void {
+    const g = this.markG, scale = this.viewport.scale.x, k = (now / 1500) % 1;
+    g.circle(x, y, r / scale).stroke({ color: 0x09111d, width: 6 / scale, alpha: 0.5 * alpha }).circle(x, y, r / scale).stroke({ color: GOLD, width: 3 / scale, alpha });
+    if (!calmMotion.matches) g.circle(x, y, (r + 26 * k) / scale).stroke({ color: GOLD, width: 2.5 / scale, alpha: (1 - k) * alpha });
+  }
   private drawMarks(s: GameState): void {
     if (!this.marks.length && !this.beacons.length && !this.markG.visible) return;
     const now = performance.now();
-    this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : 600));
+    this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : q.point ? POINT_TIME : 600));
     const g = this.markG;
     g.clear();
     g.visible = this.marks.length > 0 || this.beacons.length > 0;
@@ -1305,14 +1319,12 @@ export class MapView {
     for (const b of this.beacons) {
       const a = b.army === undefined ? undefined : s.armies.find((q) => q.id === b.army); // das Schild einer Armee steht neben ihrer Stadt
       const [x, y] = a ? armySpot(s, a, scale) : center(b.cell, this.worldW), r = Math.max(27, a ? armyRadius(a.strength, scale) * scale * 2.3 : 0);
-      g.circle(x, y, r / scale).stroke({ color: 0x09111d, width: 6 / scale, alpha: 0.5 }).circle(x, y, r / scale).stroke({ color: GOLD, width: 3 / scale });
-      if (calmMotion.matches) continue;
-      const k = (now / 1500) % 1;
-      g.circle(x, y, (r + 26 * k) / scale).stroke({ color: GOLD, width: 2.5 / scale, alpha: 1 - k });
+      this.ring(x, y, r, 1, now);
     }
     for (const q of this.marks) {
       if (q.flag !== undefined) { drawRaise(g, q, now - q.t, 1 / scale, Math.min(1.5, 0.75 + scale * 0.3), q.tag ? cloth(q.tag) : undefined); continue; }
       if (q.kind) { drawStrike(g, q, now - q.t, 1 / scale, Math.min(1.6, 0.7 + scale * 0.4)); continue; }
+      if (q.point) { this.ring(q.x, q.y, 34, Math.min(1, (POINT_TIME - now + q.t) / 600), now); continue; }
       const k = (now - q.t) / 600;
       g.circle(q.x, q.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
     }
