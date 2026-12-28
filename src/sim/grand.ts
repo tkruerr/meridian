@@ -13,7 +13,11 @@ export const cityLevels = (x: City): number => { let n = 0; for (const k in x.b)
 export const grandDone = (s: GameState, x: City): boolean => !!x.grand && x.grand.done <= s.day;
 export const grandSlots = (s: GameState, c: number): number => Math.min(GRAND_MAX, 1 + Math.floor((s.stats[c].cityCount ?? 0) / GRAND_PER));
 export const grandCost = (s: GameState, c: number): number => Math.max(0.5, s.stats[c].income * GRAND_COST);
-export const grandCities = (s: GameState, c: number): number[] => (s.cities ?? []).flatMap((x, i) => (x.grand && s.owner[x.cell] === c ? [i] : []));
+export function grandCities(s: GameState, c: number): number[] {
+  const out: number[] = [], l = s.cities ?? []; // schlichte Schleife: Jedes Land fragt das beim Planen seiner Ausgaben mehrmals
+  for (let i = 0; i < l.length; i++) if (l[i].grand && s.owner[l[i].cell] === c) out.push(i);
+  return out;
+}
 
 export type GrandBlock = '' | 'war' | 'here' | 'levels' | 'have' | 'full' | 'gold';
 export function grandBlock(s: GameState, c: number, i: number, id: GrandId, own = grandCities(s, c)): GrandBlock {
