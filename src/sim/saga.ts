@@ -106,6 +106,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'poster', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ fx: { gold: -10 }, next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }] },
   { id: 'puzzle', ch: 3, who: 'emil', during: ['glue'], art: 'boxes', opt: [{ tone: 'voice', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'shade', fx: { stab: -2 }, next: 'back' }, { tone: 'might', fx: { stab: -3 }, next: 'back' }] },
   { id: 'file', ch: 5, who: 'emil', during: ['court'], art: 'cake', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -5, gold: -5 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'back' }] },
+  { id: 'cuckoo', ch: 1, who: 'mara', during: ['order', 'trace', 'vow'], art: 'letters', opt: [{ tone: 'shade', fx: { research: 0.1 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
+  { id: 'hedge', ch: 4, who: 'otto', during: ['ring'], art: 'bridge', opt: [{ tone: 'shade', fx: { threat: -3 }, next: 'back' }, { tone: 'voice', fx: { gold: -5, stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
+  { id: 'trophy', ch: 5, who: 'mole', during: ['bait'], art: 'triumph', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
   { id: 'spa', ch: 6, who: 'emil', during: ['strike'], art: 'draftall', opt: [{ tone: 'voice', fx: { stab: 2, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'draft', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }, { tone: 'shade', next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
@@ -381,7 +384,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bird') { if (opt !== 1) x.bird = true; }
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
-  else if (q.id === 'phone' && x.task) { if (opt === 0) x.task.base--; }
+  else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
   else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
   else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-schwan",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Gefreite ist ein Schwan",
+      "en": "Campaign: the private is a swan"
+    },
+    "text": {
+      "de": "Drei neue Zwischenspiele: Eine Kuckucksuhr schlägt dreizehn, Ottos getarnte Soldaten geraten an einen sehr gründlichen Gärtner, und dein Doppelagent wird zum Spion des Monats gekürt.",
+      "en": "Three new interludes: a cuckoo clock strikes thirteen, Otto’s camouflaged soldiers run into a very thorough gardener, and your double agent is named spy of the month."
+    }
+  },
+  {
     "id": "2026-12-28-bademantel",
     "date": "2026-12-28",
     "image": "air",
