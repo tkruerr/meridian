@@ -32,7 +32,8 @@ export const darkDone = (g: DarkTown, taps: readonly number[]): boolean => !dark
 export const darkScore = (fails: number): number => (fails ? (fails < DARK_FAILS ? 2 : 1) : 3);
 export const darkOpen = (s: GameState): boolean => !!s.dark && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openDark(s: GameState, seed = s.day * 83 + (s.relSeed ?? 0)): void {
-  began(s, 'dark'); s.dark = { until: s.day + DARK_DAYS, seed, round: 0, taps: [], fails: 0 }; s.darkNext = s.day + DARK_GAP + jitter(s, 477, DARK_SPREAD); s.events.push({ type: 'dark', how: 'start' });
+  began(s, 'dark'); const kit = (s.darkKit = s.darkKit === 0 ? 1 : 0); // Dorf und Froschteich wechseln sich ab
+  s.dark = { ...(kit ? { kit } : {}), until: s.day + DARK_DAYS, seed, round: 0, taps: [], fails: 0 }; s.darkNext = s.day + DARK_GAP + jitter(s, 477, DARK_SPREAD); s.events.push({ type: 'dark', how: 'start', kit });
 }
 /** An ein Haus klopfen, -1: anderen überlassen */
 export function darkGo(s: GameState, house: number): boolean {
@@ -41,7 +42,7 @@ export function darkGo(s: GameState, house: number): boolean {
   const g = darkTown(x.seed, x.round); if (!Number.isInteger(house) || house < 0 || house >= g.lit.length) return false;
   x.taps.push(house); if (darkDone(g, x.taps)) { x.taps = []; x.round++; } else if (x.taps.length >= g.knocks) { x.taps = []; x.fails++; }
   if (x.fails < DARK_FAILS && x.round < DARK_ROUNDS) return true;
-  const n = darkScore(x.fails); delete s.dark; addStab(s, s.player, DARK_STAB[n]); s.events.push({ type: 'dark', how: 'done', n }); return true;
+  const n = darkScore(x.fails); delete s.dark; addStab(s, s.player, DARK_STAB[n]); s.events.push({ type: 'dark', how: 'done', n, kit: x.kit }); return true;
 }
 export function darkStep(s: GameState): void {
   const p = s.player;

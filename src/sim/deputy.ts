@@ -7,7 +7,7 @@ import { crewCounsel } from './crew';
 import { adCounsel } from './tourism';
 import { sisterCost, sisterCounsel } from './sister';
 import { bulkBlock, bulkPay } from './bulk';
-import { fillCost, storeBlock, storeCost, storeCounsel, storeHas, storeUse, STORE_WARN } from './store';
+import { fillCost, storeBlock, storeCost, storeCounsel, storeHas, storeRoom, storeUse, STORE_WARN } from './store';
 import { handsFeast, handsOpen } from './hands';
 import { phoenixBlock, phoenixOpen } from './phoenix';
 import { napBlock, napOpen } from './nap';
@@ -36,6 +36,7 @@ import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { printOffers } from './blueprint';
 import { nightCounsel } from './nightshift';
+import { detour, giftPay, nextBlock, roadAsk, roadCounsel, roadPay } from './road';
 import { sparkCounsel } from './spark';
 import { scholarCost } from './scholar';
 
@@ -125,6 +126,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     // Kriegsanleihe: zahlen, wenn es passt, sonst um Geduld bitten
     if (warbondOpen(s)) yield ['warbond', (['full', 'late', 'half', 'none'] as WarbondAct[]).filter((act) => !warbondBlock(s, act) && has(s, warbondCost(s, act))).map((act): Pick => [act, { t: 'warbond', act }])];
     if (dryOpen(s)) yield ['dry', DRY_ACTS.filter((act) => act !== 'wait' && !dryBlock(s, act)).map((act): Pick => [act, { t: 'dry', act }])];
+    if (roadAsk(s) >= 0) yield ['road', [...when(has(s, giftPay(s)), 'gift', { t: 'road', act: 'gift' }), ['share', { t: 'road', act: 'share' }]], undefined, roadAsk(s)];
     if (answerOpen(s)) yield ['answer', answersFor(s).filter((a) => has(s, answerGold(s, a))).map((a): Pick => ['done', { t: 'answer', id: a.id }])];
   } else if (area === 'science') {
     if (spaceOpen(s)) {
@@ -239,6 +241,8 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
 /** Worauf der Wirtschaftsminister hinarbeitet; im Krieg geht alles Gold ans Heer. */
 const growPlan = (s: GameState): Growth | null => enemiesOf(s, s.player).length ? null : bestGrowth(s, s.player, deputyKeep(s), LEAN[s.deputy?.lean ?? 'even']);
 type Job = [act: string, cmds: Command[], cost: number, what?: string, c?: number];
+/** Was die Ware wert ist, die für den Großauftrag noch fehlt. Aufgefüllt wird immer das ganze Lager, der Rest bleibt als Vorrat. */
+const bulkGap = (s: GameState): number => { const { r, n } = s.bulk!, has = storeHas(s, r); return (fillCost(s, r) * Math.max(0, n - has)) / Math.max(1, storeRoom(s) - has); };
 /** Der Alltag eines Bereichs: Was ein Minister von sich aus anpackt, das Dringende zuerst. */
 function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   const p = s.player, k = s.countries[p], st = s.stats[p], loss = k.treasury < 0 || st.upkeep >= 0.85 * st.income, peace = !enemiesOf(s, p).length;
@@ -251,7 +255,7 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     // Braucht das Land den Rohstoff gerade selbst, muss nach der Lieferung ein Monat Vorrat bleiben
     if (bulkBlock(s) === '' && storeHas(s, s.bulk!.r) - s.bulk!.n >= STORE_WARN * storeUse(s, s.bulk!.r)) yield ['bulk', [{ t: 'bulk', gift: false }], 0, undefined, s.bulk!.c];
     // Fehlt für den Auftrag Ware und ist sie billig, kauft er sie dazu
-    else if (bulkBlock(s) === 'short' && storeBlock(s, 'fill', s.bulk!.r) === '' && fillCost(s, s.bulk!.r) <= bulkPay(s) / 2) yield ['shed_fill', [{ t: 'store', act: 'fill', r: s.bulk!.r }], fillCost(s, s.bulk!.r), 'res_' + s.bulk!.r];
+    else if (bulkBlock(s) === 'short' && storeBlock(s, 'fill', s.bulk!.r) === '' && bulkGap(s) <= bulkPay(s) / 2) yield ['shed_fill', [{ t: 'store', act: 'fill', r: s.bulk!.r }], fillCost(s, s.bulk!.r), 'res_' + s.bulk!.r];
     const shift = nightCounsel(s); // im Krieg wird an Festungen auch nachts gebaut
     if (shift) yield ['night', [{ t: 'night', city: shift.city }], shift.cost];
     const shed = storeCounsel(s);
@@ -266,6 +270,15 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const ad = peace ? adCounsel(s, p) : null;
     if (ad) yield ['advert', [{ t: 'advert' }], ad.cost];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
+    // Die Handelsroute bringt je Goldstück mehr als jeder Ausbau
+    if (!loss) {
+      const r = s.road, why = nextBlock(s), far = peace && !r ? roadCounsel(s) : null;
+      if (far && has(s, roadPay(s))) yield ['road_plan', [{ t: 'road', act: 'plan', to: far.to }], 0, undefined, far.to];
+      // Für einen offenen Großauftrag bleibt das Gold für die fehlende Ware liegen
+      const save = s.bulk && bulkBlock(s) === 'short' && bulkGap(s) <= bulkPay(s) / 2 ? fillCost(s, s.bulk.r) : 0;
+      if (r && why === '' && has(s, roadPay(s) + save)) yield ['road_build', [{ t: 'road', act: 'build' }], roadPay(s), undefined, r.path[r.built]];
+      if (r && detour(s)) yield ['road_detour', [{ t: 'road', act: 'detour' }], 0, undefined, r.path[r.path.length - 1]];
+    }
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
     // Ein erstes Vorratslager macht sich durch Großaufträge schneller bezahlt als eine Fabrik
     if (peace && !loss && !s.store && storeBlock(s, 'build') === '') yield ['shed_build', [{ t: 'store', act: 'build' }], storeCost(s)];

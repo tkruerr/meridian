@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-froschchor",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Maskenball, Froschchor und eine verhexte Ministerin",
+      "en": "A masked ball, a frog choir and a bewitched minister"
+    },
+    "text": {
+      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Auf dem Maskenball behaupten zwei Kinder unter einem Mantel, sie regieren ein Land. Unter dem Fenster der schlafenden Botschafterin quakt ein Froschchor, im Zauberturm sitzt die Ministerin als Frosch im Kessel, ein grauer Schulhof wird kunterbunt, und Pinguine schlittern übers Glatteis.",
+      "en": "Five more mini-games have a second setting. At the masked ball two children under one coat claim to govern a country. A frog choir croaks under the window of the sleeping ambassador, in the wizard’s tower the minister sits in a cauldron as a frog, a grey schoolyard turns colourful, and penguins slither across the ice."
+    }
+  },
+  {
     "id": "2026-12-28-klavier-und-ball",
     "date": "2026-12-28",
     "image": "beach",
@@ -1131,6 +1144,16 @@
     }
   },
   {
+    "id": "2026-12-28-aussenminister-haelt-durch",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Der Außenminister hält durch", "en": "The foreign minister holds firm" },
+    "text": {
+      "de": "Stand ein Feind vor der Hauptstadt, zahlte der Außenminister bisher schnell Gold für einen Frieden und ließ ihm das besetzte Land, auch wenn dein Heer viel stärker war. Jetzt gibt er dem Heer in den ersten Monaten Zeit, das Land zurückzuholen. Gegen einen stärkeren Gegner sucht er weiter sofort einen Ausweg.",
+      "en": "When an enemy stood at your capital, the foreign minister used to pay gold for a quick peace and leave them the occupied land, even if your army was much stronger. Now your troops get the first months to win the land back. Against a stronger enemy, a way out is still sought at once."
+    }
+  },
+  {
     "id": "2026-12-28-heer-kommt-heim",
     "date": "2026-12-28",
     "image": "beach",
@@ -1869,6 +1892,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-routenrat",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Wohin mit der Handelsroute?",
+      "en": "Where should the trade route go?"
+    },
+    "text": {
+      "de": "Das Spiel schlägt dir jetzt die Handelsroute vor, die sich am meisten lohnt, mit Länge, Preis und Ertrag. Hast du die Wirtschaft abgegeben, plant und baut dein Minister sie selbst, verhandelt mit den Ländern am Weg und findet Umwege.",
+      "en": "The game now suggests the trade route that pays off best, with its length, price and income. If you have handed over the economy, your minister plans and builds it, deals with the countries along the way and finds detours."
     }
   },
   {

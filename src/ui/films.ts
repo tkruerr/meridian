@@ -1772,22 +1772,22 @@ export const bikeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'bik
 // ---------- Schafe auf der Landebahn ----------
 export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.sheep; if (!x || !sheepOpen(s)) return;
-  const place = t('shp_place', { date: o.date() }), on = () => s.sheep === x && sheepOpen(s), shot = (what: SheepShot['what'], more: Partial<SheepShot> = {}): Shot => ({ k: 'sheep', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('shp_place' + kit, { date: o.date() }), on = () => s.sheep === x && sheepOpen(s), shot = (what: SheepShot['what'], more: Partial<SheepShot> = {}): Shot => ({ k: 'sheep', kit: x.kit, what, ...more });
   if (!x.round && !x.barks.length) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('shp_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('shp_go'), sub: t('shp_go_s', { a: SHEEP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shp_no'), go: () => o.run({ t: 'sheep', dir: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('shp_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('shp_go' + kit), sub: t('shp_go_s' + kit, { a: SHEEP_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shp_no' + kit), go: () => o.run({ t: 'sheep', dir: -1 }) }] };
     if (!go) return;
   }
   let from: number[] | undefined, last: number | undefined, n = 1;
   while (on()) {
-    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part', { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()), way = x.barks.length >= f.par ? sheepSolve(f, at) : null; let dir = -1;
-    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t(last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4))} ${t(left === 1 ? 'shp_last' : 'shp_left', { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip') } : advice('emil', way?.length ? t('shp_d' + way[0]) : ''), picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
+    const r = x.round, f = sheepField(x.seed, r), at = sheepAt(f, x.barks), left = sheepLeft(f, x.barks), chap = `${place}, ${t('shp_part' + kit, { n: r + 1, m: SHEEP_ROUNDS })}`, next = [0, 1, 2, 3].map((d) => sheepRun(f, at, d)), can = next.map((q) => q.join() !== at.join()), way = x.barks.length >= f.par ? sheepSolve(f, at) : null; let dir = -1;
+    yield { shot: shot('field', { field: f, at, from, dir: last, can }), chap, sound: last === undefined ? undefined : from!.some((v, i) => v >= 0 && at[i] < 0) ? 'ring' : 'move', text: `${t((last === undefined ? 'shp_ask' + r : 'shp_say' + (x.barks.length % 4)) + kit)} ${t((left === 1 ? 'shp_last' : 'shp_left') + kit, { n: left })}`, hint: last === undefined && !r ? { face: castHtml('emil'), text: t('shp_tip' + kit) } : advice('emil', way?.length ? t('shp_d' + way[0]) : ''), picks: can.map((ok, d): Pick => ({ icon: '', bare: true, off: !ok, spot: sheepSpot(d), label: t('shp_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
     const to = next[dir], home = sheepIn(to), over = home || left < 2, extra = x.extra + (home ? x.barks.length + 1 - f.par : 0); n = sheepScore(x.home + (home ? 1 : 0), extra); o.run({ t: 'sheep', dir }); from = at; last = dir;
-    if (over) { yield { shot: shot('field', { field: f, at: to, from: at, dir }), chap, text: t(home ? 'shp_home' : 'shp_tired'), sound: home ? 'cheer' : 'deny', ms: 3200 }; from = last = undefined; }
+    if (over) { yield { shot: shot('field', { field: f, at: to, from: at, dir }), chap, text: t((home ? 'shp_home' : 'shp_tired') + kit), sound: home ? 'cheer' : 'deny', ms: 3200 }; from = last = undefined; }
   }
   if (s.sheep === x || x.round < SHEEP_ROUNDS) return;
-  yield { shot: shot('end', { n }), chap: place, title: t('shp_sum' + n), text: t('shp_r' + n, { a: SHEEP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('shp_sum' + n + kit), text: t('shp_r' + n + kit, { a: SHEEP_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Der Tierturm ----------
@@ -1815,68 +1815,68 @@ export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 // ---------- Brot für alle ----------
 export const loafFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.loaf; if (!x || !loafOpen(s)) return;
-  const place = t('lof_place', { date: o.date() }), on = () => s.loaf === x && loafOpen(s), shot = (what: LoafShot['what'], more: Partial<LoafShot> = {}): Shot => ({ k: 'loaf', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('lof_place' + kit, { date: o.date() }), on = () => s.loaf === x && loafOpen(s), shot = (what: LoafShot['what'], more: Partial<LoafShot> = {}): Shot => ({ k: 'loaf', kit: x.kit, what, ...more });
   if (!x.round && !x.backs && x.path.length < 2) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('lof_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('lof_go'), sub: t('lof_go_s', { a: LOAF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lof_no'), go: () => o.run({ t: 'loaf', cell: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('lof_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('lof_go' + kit), sub: t('lof_go_s' + kit, { a: LOAF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('lof_no' + kit), go: () => o.run({ t: 'loaf', cell: -1 }) }] };
     if (!go) return;
   }
   let was: number[] | undefined, lost = false;
   while (on()) {
-    const r = x.round, g = loafTown(x.seed, r), path = [...x.path], next = loafNext(g, path), back = x.backs < LOAF_BACKS ? path.slice(0, -1) : [], left = g.homes.length + 1 - path.length, chap = `${place}, ${t('lof_part', { n: r + 1, m: LOAF_ROUNDS })}`; let cell = -1;
-    const tip = x.backs > LOAF_FINE ? loafTip(g, path) : -1, undo = x.backs > LOAF_FINE && tip < 0 && back.length ? loafUndo(g, path) : 0, d = tip - path[path.length - 1], rat = tip >= 0 ? t('swp_d' + (d === 1 ? 1 : d === -1 ? 3 : d > 0 ? 2 : 0)) : undo ? t(undo === 1 ? 'lof_undo1' : 'lof_undo', { n: undo }) : '';
-    const turned = !!was && was.length > path.length, text = path.length < 2 && !turned ? t('lof_ask' + r) : !next.length ? t('lof_dead', { n: LOAF_BACKS - x.backs }) : turned ? t(back.length || x.backs < LOAF_BACKS ? 'lof_turn' : 'lof_turn0', { n: LOAF_BACKS - x.backs }) : t(left === 1 ? 'lof_one' : 'lof_left', { n: left });
-    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned && !rat ? { face: castHtml('mara'), text: t('lof_tip') } : advice('mara', rat), picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
+    const r = x.round, g = loafTown(x.seed, r), path = [...x.path], next = loafNext(g, path), back = x.backs < LOAF_BACKS ? path.slice(0, -1) : [], left = g.homes.length + 1 - path.length, chap = `${place}, ${t('lof_part' + kit, { n: r + 1, m: LOAF_ROUNDS })}`; let cell = -1;
+    const tip = x.backs > LOAF_FINE ? loafTip(g, path) : -1, undo = x.backs > LOAF_FINE && tip < 0 && back.length ? loafUndo(g, path) : 0, d = tip - path[path.length - 1], rat = tip >= 0 ? t('swp_d' + (d === 1 ? 1 : d === -1 ? 3 : d > 0 ? 2 : 0)) : undo ? t((undo === 1 ? 'lof_undo1' : 'lof_undo') + kit, { n: undo }) : '';
+    const turned = !!was && was.length > path.length, text = path.length < 2 && !turned ? t('lof_ask' + r + kit) : !next.length ? t('lof_dead' + kit, { n: LOAF_BACKS - x.backs }) : turned ? t((back.length || x.backs < LOAF_BACKS ? 'lof_turn' : 'lof_turn0') + kit, { n: LOAF_BACKS - x.backs }) : t((left === 1 ? 'lof_one' : 'lof_left') + kit, { n: left });
+    yield { shot: shot('town', { town: g, path, was, next }), chap, grip: true, sound: was ? (turned ? 'deny' : 'move') : undefined, text, hint: path.length < 2 && !r && !turned && !rat ? { face: castHtml('mara'), text: t('lof_tip' + kit) } : advice('mara', rat), picks: [...next.map((c) => [c, 'lof_to'] as const), ...back.map((c) => [c, 'lof_back'] as const)].map(([c, l]): Pick => ({ icon: '', bare: true, spot: loafSpot(g, c), label: t(l + kit, { x: (c % g.w) + 1, y: Math.floor(c / g.w) + 1 }), go: () => { cell = c; } })) };
     if (cell < 0 || !on()) return;
     const to = loafDrive(g, path, cell)!, all = loafAll(g, to), turn = to.length < path.length ? 1 : 0; lost = loafStuck(g, to, x.backs + turn); o.run({ t: 'loaf', cell }); was = path;
-    if (all || lost) { yield { shot: shot('town', { town: g, path: to, was: path }), chap, grip: true, text: t(all ? 'lof_all' + r : 'lof_lost'), sound: all ? 'cheer' : 'deny', ms: 3600 }; was = undefined; }
+    if (all || lost) { yield { shot: shot('town', { town: g, path: to, was: path }), chap, grip: true, text: t((all ? 'lof_all' + r : 'lof_lost') + kit), sound: all ? 'cheer' : 'deny', ms: 3600 }; was = undefined; }
   }
   if (s.loaf === x || (!lost && x.round < LOAF_ROUNDS)) return; const n = loafScore(x.round, x.backs);
-  yield { shot: shot('end', { n }), chap: place, title: t('lof_sum' + n), text: t('lof_r' + n, { a: LOAF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('lof_sum' + n + kit), text: t('lof_r' + n + kit, { a: LOAF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Der Tauschmarkt ----------
 export const barterFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.barter; if (!x || !barterOpen(s)) return;
-  const place = t('tsm_place', { date: o.date() }), on = () => s.barter === x && barterOpen(s), shot = (what: BarterShot['what'], more: Partial<BarterShot> = {}): Shot => ({ k: 'barter', what, ...more }), it = (i: number): string => t('tsm_i' + i);
+  const kit = x.kit ? '_1' : '', place = t('tsm_place' + kit, { date: o.date() }), on = () => s.barter === x && barterOpen(s), shot = (what: BarterShot['what'], more: Partial<BarterShot> = {}): Shot => ({ k: 'barter', kit: x.kit, what, ...more }), it = (i: number): string => t('tsm_i' + i + kit);
   if (!x.round && !x.fails && !x.way.length) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('tsm_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tsm_go'), sub: t('tsm_go_s', { a: BARTER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tsm_no'), go: () => o.run({ t: 'barter', stall: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('tsm_in' + kit), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tsm_go' + kit), sub: t('tsm_go_s' + kit, { a: BARTER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tsm_no' + kit), go: () => o.run({ t: 'barter', stall: -1 }) }] };
     if (!go) return;
   }
   let add = false;
   while (on()) {
-    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part', { n: r + 1, m: BARTER_ROUNDS })}`, tip = x.fails > (was.length ? 1 : 0) ? barterWays(market, was)[0]?.[was.length] : undefined; let pick = -1;
-    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t(left > 1 ? 'tsm_next' : 'tsm_last', { a: it(held), n: left }) : t(x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip') } : advice('mara', tip === undefined ? '' : t('tsm_pick', { a: it(market.stalls[tip].want), b: it(market.stalls[tip].give) })), picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick', { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
+    const market = barterMarket(x.seed, x.round), r = x.round, was = [...x.way], held = barterHeld(market, was), left = market.steps - was.length, chap = `${place}, ${t('tsm_part' + kit, { n: r + 1, m: BARTER_ROUNDS })}`, tip = x.fails > (was.length ? 1 : 0) ? barterWays(market, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('market', { market, way: was, add }), chap, grip: true, sound: add ? 'recruit' : undefined, text: was.length ? t((left > 1 ? 'tsm_next' : 'tsm_last') + kit, { a: it(held), n: left }) : t((x.fails ? 'tsm_again' + x.fails : 'tsm_ask' + r) + kit, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('mara'), text: t('tsm_tip' + kit) } : advice('mara', tip === undefined ? '' : t('tsm_pick' + kit, { a: it(market.stalls[tip].want), b: it(market.stalls[tip].give) })), picks: market.stalls.map((q, i): Pick => ({ icon: '', bare: true, off: q.want !== held, spot: barterSpot(i, market.stalls.length), label: t('tsm_pick' + kit, { a: it(q.want), b: it(q.give) }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const way = [...was, pick], done = barterHeld(market, way) === market.to, sad = barterStuck(market, way); o.run({ t: 'barter', stall: pick }); add = !done && !sad;
-    if (sad) yield { shot: shot('market', { market, way, add: true, sad: true }), chap, grip: true, text: t(way.length >= market.steps ? 'tsm_late' : 'tsm_dead', { a: it(barterHeld(market, way)) }), sound: 'deny', ms: 4200 };
-    else if (done) yield { shot: shot('market', { market, way, add: true, done: true }), chap, grip: true, text: t('tsm_up' + r), sound: 'cheer', ms: 4400 };
+    if (sad) yield { shot: shot('market', { market, way, add: true, sad: true }), chap, grip: true, text: t((way.length >= market.steps ? 'tsm_late' : 'tsm_dead') + kit, { a: it(barterHeld(market, way)) }), sound: 'deny', ms: 4200 };
+    else if (done) yield { shot: shot('market', { market, way, add: true, done: true }), chap, grip: true, text: t('tsm_up' + r + kit), sound: 'cheer', ms: 4400 };
   }
   if (s.barter === x || (x.round < BARTER_ROUNDS && x.fails < BARTER_FAILS)) return; const n = barterScore(x.fails);
-  yield { shot: shot('end', { n }), chap: place, title: t('tsm_sum' + n), text: t('tsm_r' + n, { a: BARTER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('tsm_sum' + n + kit), text: t('tsm_r' + n + kit, { a: BARTER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Licht aus! ----------
 export const darkFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.dark; if (!x || !darkOpen(s)) return;
-  const place = t('drk_place', { date: o.date() }), on = () => s.dark === x && darkOpen(s), shot = (what: DarkShot['what'], more: Partial<DarkShot> = {}): Shot => ({ k: 'dark', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('drk_place' + kit, { date: o.date() }), on = () => s.dark === x && darkOpen(s), shot = (what: DarkShot['what'], more: Partial<DarkShot> = {}): Shot => ({ k: 'dark', kit: x.kit, what, ...more });
   if (!x.round && !x.fails && !x.taps.length) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('drk_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Play', label: t('drk_go'), sub: t('drk_go_s', { a: DARK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('drk_no'), go: () => o.run({ t: 'dark', house: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('drk_in' + kit), sound: fresh ? (x.kit ? 'notify' : 'alarm') : undefined, picks: [{ icon: 'Play', label: t('drk_go' + kit), sub: t('drk_go_s' + kit, { a: DARK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('drk_no' + kit), go: () => o.run({ t: 'dark', house: -1 }) }] };
     if (!go) return;
   }
   let add = false;
   while (on()) {
-    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part', { n: r + 1, m: DARK_ROUNDS })}`, rest = darkLeft(town, was), label = (i: number): string => t(lit[i] ? 'drk_lit' : 'drk_off', { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), tip = x.fails > (was.length ? 1 : 0) && rest.length <= left ? rest[0] : undefined; let pick = -1;
-    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t(left > 1 ? 'drk_next' : 'drk_last', { a: t(lamps > 1 ? 'drk_many' : 'drk_one', { n: lamps }), n: left }) : t(x.fails ? 'drk_again' + x.fails : 'drk_ask' + r, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip') } : advice('emil', tip === undefined ? '' : label(tip)), picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: label(i), go: () => { pick = i; } })) };
+    const town = darkTown(x.seed, x.round), r = x.round, was = [...x.taps], lit = darkLit(town, was), left = town.knocks - was.length, lamps = lit.filter(Boolean).length, chap = `${place}, ${t('drk_part' + kit, { n: r + 1, m: DARK_ROUNDS })}`, rest = darkLeft(town, was), label = (i: number): string => t((lit[i] ? 'drk_lit' : 'drk_off') + kit, { x: (i % town.w) + 1, y: Math.floor(i / town.w) + 1 }), tip = x.fails > (was.length ? 1 : 0) && rest.length <= left ? rest[0] : undefined; let pick = -1;
+    yield { shot: shot('town', { town, taps: was, add }), chap, grip: true, sound: add ? 'select' : undefined, text: was.length ? t((left > 1 ? 'drk_next' : 'drk_last') + kit, { a: t((lamps > 1 ? 'drk_many' : 'drk_one') + kit, { n: lamps }), n: left }) : t((x.fails ? 'drk_again' + x.fails : 'drk_ask' + r) + kit, { n: left }), hint: !was.length && !r && !x.fails ? { face: castHtml('emil'), text: t('drk_tip' + kit) } : advice('emil', tip === undefined ? '' : label(tip)), picks: town.lit.map((_, i): Pick => ({ icon: '', bare: true, spot: darkSpot(town, i), label: label(i), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const taps = [...was, pick], done = darkDone(town, taps), late = !done && taps.length >= town.knocks; o.run({ t: 'dark', house: pick }); add = !done && !late;
-    if (late) yield { shot: shot('town', { town, taps, add: true, late: true }), chap, grip: true, text: t(x.fails < DARK_FAILS ? 'drk_late' : 'drk_late3'), sound: 'alarm', ms: 4200 };
-    else if (done) yield { shot: shot('town', { town, taps, add: true, done: true }), chap, grip: true, text: t('drk_up' + r), sound: 'cheer', ms: 4400 };
+    if (late) yield { shot: shot('town', { town, taps, add: true, late: true }), chap, grip: true, text: t((x.fails < DARK_FAILS ? 'drk_late' : 'drk_late3') + kit), sound: 'alarm', ms: 4200 };
+    else if (done) yield { shot: shot('town', { town, taps, add: true, done: true }), chap, grip: true, text: t('drk_up' + r + kit), sound: 'cheer', ms: 4400 };
   }
   if (s.dark === x || (x.round < DARK_ROUNDS && x.fails < DARK_FAILS)) return; const n = darkScore(x.fails);
-  yield { shot: shot('end', { n }), chap: place, title: t('drk_sum' + n), text: t('drk_r' + n, { a: DARK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('drk_sum' + n + kit), text: t('drk_r' + n + kit, { a: DARK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Das Palasttier ----------
@@ -1909,33 +1909,33 @@ export const petFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
 // ---------- Wer ist da? ----------
 export const prankFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.prank; if (!x || !prankOpen(s)) return;
-  const place = t('prk_place', { date: o.date() }), on = () => s.prank === x && prankOpen(s), shot = (what: PrankShot['what'], more: Partial<PrankShot> = {}): Shot => ({ k: 'prank', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('prk_place' + kit, { date: o.date() }), on = () => s.prank === x && prankOpen(s), shot = (what: PrankShot['what'], more: Partial<PrankShot> = {}): Shot => ({ k: 'prank', kit: x.kit, what, ...more });
   const fact = (i: number, c: number): string => (i === 0 ? capital(o, c) : i === 1 ? o.name(c) : t('cont_' + s.countries[c].continent));
   if (!x.round && !x.calls[0].asked.length) {
     let go = false;
-    yield { shot: shot('start', { own: land(s, s.player) }), chap: place, text: t('prk_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('prk_go'), sub: t('prk_go_s', { a: PRANK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('prk_no'), go: () => o.run({ t: 'prank', act: 'no' }) }] };
+    yield { shot: shot('start', { own: land(s, s.player) }), chap: place, text: t('prk_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('prk_go' + kit), sub: t('prk_go_s', { a: PRANK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('prk_no' + kit), go: () => o.run({ t: 'prank', act: 'no' }) }] };
     if (!go) return;
   }
   while (on()) {
-    const r = x.round, q = x.calls[r], n = o.name(q.c), f = face(s, q.c), l = land(s, q.c), chap = `${place}, ${t('prk_part', { n: r + 1, m: PRANK_CALLS })}`, who: Beat['who'] = { name: `${f.name}?`, sub: n, flag: flagHtml(s.countries[q.c], 'big') };
-    const notes = (): PrankNote[] => q.asked.map((i) => ({ i, text: fact(i, q.says[i]), ok: q.checked === i ? q.says[i] === q.truth[i] : undefined })); let text = t('prk_hi' + r, { n: f.name, c: n }), fresher = -1, sound: Beat['sound'] = 'notify', real: boolean | undefined;
+    const r = x.round, q = x.calls[r], n = o.name(q.c), f = face(s, q.c), l = land(s, q.c), chap = `${place}, ${t('prk_part' + kit, { n: r + 1, m: PRANK_CALLS })}`, who: Beat['who'] = { name: `${f.name}?`, sub: n, flag: flagHtml(s.countries[q.c], 'big') };
+    const notes = (): PrankNote[] => q.asked.map((i) => ({ i, text: fact(i, q.says[i]), ok: q.checked === i ? q.says[i] === q.truth[i] : undefined })); let text = t('prk_hi' + r + kit, { n: f.name, c: n }), fresher = -1, sound: Beat['sound'] = 'notify', real: boolean | undefined;
     while (on() && x.round === r) {
       let act: 'ask' | 'book' | undefined, i = -1; const picks: Pick[] = [];
-      if (q.asked.length < PRANK_ASKS) for (let j = 0; j < PRANK_FACTS; j++) if (!q.asked.includes(j)) picks.push({ icon: ['Landmark', 'MapPin', 'Earth'][j], label: t('prk_q' + j), go: () => { act = 'ask'; i = j; } });
-      if (q.asked.length === PRANK_ASKS) picks.push({ icon: 'Check', label: t('prk_real'), sub: t('prk_real_s'), go: () => { real = true; } }, { icon: 'X', label: t('prk_fake'), sub: t('prk_fake_s'), go: () => { real = false; } });
+      if (q.asked.length < PRANK_ASKS) for (let j = 0; j < PRANK_FACTS; j++) if (!q.asked.includes(j)) picks.push({ icon: ['Landmark', 'MapPin', 'Earth'][j], label: t('prk_q' + j + kit), go: () => { act = 'ask'; i = j; } });
+      if (q.asked.length === PRANK_ASKS) picks.push({ icon: 'Check', label: t('prk_real' + kit), sub: t('prk_real_s'), go: () => { real = true; } }, { icon: 'X', label: t('prk_fake'), sub: t('prk_fake_s'), go: () => { real = false; } });
       if (prankBook(s) >= 0 && q.asked.length) picks.push({ icon: 'BookOpen', cls: 'quiet', label: t('prk_book'), sub: t('prk_book_s'), go: () => { act = 'book'; } });
-      yield { shot: shot('call', { land: l, notes: notes(), fresh: fresher }), chap, who, talk: true, text, sound, hint: !r && !q.asked.length ? { face: castHtml('mara'), text: t('prk_tip') } : undefined, picks };
+      yield { shot: shot('call', { land: l, who: r + q.c, notes: notes(), fresh: fresher }), chap, who, talk: true, text, sound, hint: !r && !q.asked.length ? { face: castHtml('mara'), text: t('prk_tip') } : undefined, picks };
       if (!on() || (act === undefined && real === undefined)) return;
-      if (act === 'ask') { o.run({ t: 'prank', act, i }); fresher = q.asked.length - 1; text = t(`prk_a${i}_${r}`, { x: fact(i, q.says[i]) }); sound = 'recruit'; }
+      if (act === 'ask') { o.run({ t: 'prank', act, i }); fresher = q.asked.length - 1; text = t(`prk_a${i}_${r}${kit}`, { x: fact(i, q.says[i]) }); sound = 'recruit'; }
       else if (act === 'book') { o.run({ t: 'prank', act }); fresher = -1; const k = q.checked!, ok = q.says[k] === q.truth[k]; text = t(ok ? 'prk_b_ok' : 'prk_b_bad', { x: fact(k, q.says[k]) }); sound = ok ? 'recruit' : 'deny'; }
       else o.run({ t: 'prank', act: real ? 'real' : 'fake' });
     }
     if (real === undefined) return;
     const right = real === q.real, lie = q.asked.find((i) => q.says[i] !== q.truth[i]) ?? 0, seen = q.asked.map((i): PrankNote => ({ i, text: fact(i, q.says[i]), ok: q.says[i] === q.truth[i] }));
-    yield { shot: q.real ? shot('real', { land: l, face: f, notes: seen, n: right ? 1 : 0 }) : shot('fake', { land: l, notes: seen, who: r + q.c }), chap, text: q.real ? t(right ? 'prk_r_ok' : 'prk_r_bad', { n: f.name, c: n }) : `${t((right ? 'prk_f_ok' : 'prk_f_bad') + ((r + q.c) % 3))} ${t('prk_lie' + lie, { c: n, x: fact(lie, q.truth[lie]) })}`, sound: right ? 'cheer' : 'deny' };
+    yield { shot: q.real ? shot('real', { land: l, who: r + q.c, face: f, notes: seen, n: right ? 1 : 0 }) : shot('fake', { land: l, notes: seen, who: r + q.c }), chap, text: q.real ? t((right ? 'prk_r_ok' : 'prk_r_bad') + kit, { n: f.name, c: n }) : `${t((right ? 'prk_f_ok' : 'prk_f_bad') + ((r + q.c) % 3) + kit)} ${t('prk_lie' + lie, { c: n, x: fact(lie, q.truth[lie]) })}`, sound: right ? 'cheer' : 'deny' };
   }
   if (s.prank === x || x.round < PRANK_CALLS) return; const n = prankScore(x.good);
-  yield { shot: shot('end', { n }), chap: place, title: t('prk_sum' + n), text: t('prk_e' + n, { a: PRANK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('prk_sum' + n + kit), text: t('prk_e' + n + kit, { a: PRANK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Inkognito ----------
