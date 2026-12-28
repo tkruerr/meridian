@@ -23,7 +23,8 @@ export function morseSheet(seed: number, round: number): MorseSheet {
 export const morseScore = (miss: number): number => (!miss ? 3 : miss < 3 ? 2 : 1);
 export const morseOpen = (s: GameState): boolean => !!s.morse && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openMorse(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'morse'); s.morse = { until: s.day + MORSE_DAYS, seed, round: 0, pos: 0, miss: 0, oops: 0 }; s.morseNext = s.day + MORSE_GAP + jitter(s, 465, MORSE_SPREAD); s.events.push({ type: 'morse', how: 'start' });
+  began(s, 'morse'); const kit = (s.morseKit = s.morseKit === 0 ? 1 : 0); // Berghütte und Wal wechseln sich ab
+  s.morse = { ...(kit ? { kit } : {}), until: s.day + MORSE_DAYS, seed, round: 0, pos: 0, miss: 0, oops: 0 }; s.morseNext = s.day + MORSE_GAP + jitter(s, 465, MORSE_SPREAD); s.events.push({ type: 'morse', how: 'start', kit });
 }
 /** Zeichen at der Tabelle für den Buchstaben, der gerade blinkt; -1: die Funker übernehmen */
 export function morseGo(s: GameState, at: number): boolean {
@@ -33,7 +34,7 @@ export function morseGo(s: GameState, at: number): boolean {
   const q = morseSheet(x.seed, x.round); if (q.table[at] !== q.word[x.pos]) { x.miss++; if (++x.oops < MORSE_HELP) return true; }
   x.oops = 0; if (++x.pos < q.word.length) return true;
   x.pos = 0; if (++x.round < MORSE_WORDS.length) return true;
-  const n = morseScore(x.miss); delete s.morse; addStab(s, s.player, MORSE_STAB[n]); s.events.push({ type: 'morse', how: 'done', n }); return true;
+  const n = morseScore(x.miss); delete s.morse; addStab(s, s.player, MORSE_STAB[n]); s.events.push({ type: 'morse', how: 'done', n, kit: x.kit }); return true;
 }
 export function morseStep(s: GameState): void {
   const p = s.player;

@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-zoo-zieht-um",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Zoo zieht um, ein Wal morst und Zenzi hat den Vertrag",
+      "en": "The zoo is moving, a whale sends Morse code and Zenzi has the treaty"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Ein ganzer Zoo muss auf dem Schiff das Gleichgewicht halten, ein Wal pustet dir seine Wünsche als Morsezeichen zu, und am Hafen rennt Ziege Zenzi mit dem Staatsvertrag davon. Außerdem sausen Liebesbriefe durch die Rohrpost, und im Exil schweben Kuchen am Fallschirm in die Heimat.",
+      "en": "Five more mini-games have a second setting. A whole zoo has to keep its balance on a ship, a whale spouts its wishes at you in Morse code, and at the harbour Zenzi the goat runs off with the state treaty. Love letters also whizz through the tube post, and in exile cakes on parachutes float back home."
+    }
+  },
+  {
     "id": "2026-12-28-enden-nachlesen",
     "date": "2026-12-28",
     "image": "sea",
