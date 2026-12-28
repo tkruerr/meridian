@@ -7,6 +7,7 @@ import { book, CASH_CMDS, CASH_LAST, CASH_MONTH, CASH_MONTHS, closeDay, openDay 
 import { dayNet } from '../src/sim/flows';
 import { cashName } from '../src/ui/cashname';
 import { t } from '../src/ui/i18n';
+import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -88,5 +89,5 @@ it('Alte Spielstände ohne Namen zeigen weiter den Bereich', () => {
   expect(cashName('event', 'dl_farm')).toBe(t('dl_farm'));
 });
 it('Alle Befehle, die einem Bereich zugeordnet sind, haben auf Deutsch und Englisch einen Namen', () => {
-  for (const l of ['en', 'de']) expect([...CASH_CMDS, 'done', 'idea', 'faction'].filter((x) => t(`kbt_${x}`, { lng: l }) === `kbt_${x}`)).toEqual([]);
+  for (const l of [deFront, enFront]) expect([...CASH_CMDS, 'done', 'idea', 'faction'].filter((x) => !(`kbt_${x}` in l))).toEqual([]);
 });
