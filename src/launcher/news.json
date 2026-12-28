@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-koeder",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Der Köder und der Prozess",
+      "en": "Campaign: the bait and the trial"
+    },
+    "text": {
+      "de": "Den Verräter zu finden ist nicht mehr das Ende von Kapitel 5. Machst du ihn zum Doppelagenten, muss dein Geheimdienst echte Spuren legen, sonst durchschaut Helena Voss deine Lüge. Stellst du ihn vor Gericht, muss das Land ruhig bleiben, bis der letzte Zeuge gehört ist. Mit dabei: ein Anruf im falschen Moment, ein Papagei im Zeugenstand und sehr viele Tomaten.",
+      "en": "Finding the traitor is no longer the end of chapter 5. Turn them into a double agent and your intelligence service has to lay real tracks, or Helena Voss will see through your lie. Put them on trial and the country has to stay calm until the last witness has been heard. Also featuring: a phone call at the wrong moment, a parrot on the witness stand and a great many tomatoes."
+    }
+  },
+  {
     "id": "2026-12-28-kapitelwahl",
     "date": "2026-12-28",
     "image": "safe",
@@ -205,6 +218,19 @@
     "text": {
       "de": "Alle acht Operationen an der Front haben jetzt eine eigene Szene: vom Blitzvorstoß mit der Feldküche auf dem Fahrrad bis zur Täuschung mit dem Gummipanzer. Du siehst sie beim ersten Mal und später höchstens alle 120 Tage.",
       "en": "All eight front operations now have their own scene: from the blitz with the field kitchen on a bicycle to the feint with a rubber tank. You see each one the first time and later at most every 120 days."
+    }
+  },
+  {
+    "id": "2026-12-28-kegeln-im-zollhaus",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kegeln im Zollhaus",
+      "en": "Bowling at the customs house"
+    },
+    "text": {
+      "de": "Beschließt der Weltrat etwas, siehst du jetzt öfter ein anderes Bild davon, was sich ändert. Bei freiem Handel kegeln die Zöllner mit den Stempeln, nach der Abrüstung zieht ein Panzer den Pflug, und bei Sanktionen schläft die Katze im leeren Regal.",
+      "en": "When the world council decides something, you now see different pictures of what changes. With free trade the customs officers go bowling with their stamps, after disarmament a tank pulls a plough, and under sanctions the cat sleeps on the empty shelf."
     }
   },
   {
@@ -699,6 +725,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bauplaene",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Baupläne: Wissen kaufen und verkaufen",
+      "en": "Blueprints: buy and sell knowledge"
+    },
+    "text": {
+      "de": "Unter Forschung, Wissen teilen kaufst du jetzt von befreundeten Ländern Baupläne. Damit hast du 40 % einer Technologie schon hinter dir. Und wer mehr weiß als andere, macht daraus Gold: Alle drei Monate kannst du selbst einen Plan verkaufen. Aber überleg gut, an wen, denn das Land holt damit auf.",
+      "en": "Under Research, Share knowledge you can now buy blueprints from friendly countries. One takes care of 40% of a technology. And if you know more than others, turn it into gold: every three months you can sell a blueprint yourself. Think about who gets it, though, because it helps that country catch up."
     }
   },
   {
@@ -3702,6 +3741,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-sonderbefehle",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "General Otto nutzt Sonderbefehle", "en": "General Otto uses special orders" },
+    "text": {
+      "de": "Führt General Otto dein Heer, verfallen Befehlspunkte nicht mehr. Er setzt sie selbst ein: für „Bis zuletzt“, die Luftbrücke, Partisanen oder den Blitzvorstoß. In 160 Probekriegen blieb so mehr Land übrig. Neue Fragen gibt es dafür nicht.",
+      "en": "When General Otto leads your army, command points no longer go to waste. He spends them himself: on a last stand, an airlift, partisans or a blitz. In 160 test wars this left you with more land. It adds no new questions."
     }
   },
   {

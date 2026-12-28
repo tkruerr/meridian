@@ -182,6 +182,7 @@ import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
 import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { type LongNightId, NIGHTS } from './longnight';
 import { type DaybreakId, DAWNS } from './daybreak';
+import { DECREES } from './decrees';
 import { type CarpetId, WAITS, WALKS } from './carpet';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
@@ -3844,9 +3845,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: grand(s, 'after'), title: t('bl_nuke', { c: o.name(e.on) }), text: t('fk_after'), ms: 5600, sound: 'battle' };
   })());
   if (e.type === 'resolution' && (e.target < 0 || s.countries[e.target].alive)) { const m = motionName(e.kind, e.target, o.name), us = e.target === p && e.kind === 'sanction', chap = t('fe_council', { date: o.date() }), shot: Shot = { k: 'council', yes: e.yes, labels: [t('fe_yes'), t('fe_no')] }; return reel((function* (): Script {
-    yield { shot, chap, text: `${t(inTurn(us ? 'fe_vote_us' : 'fe_vote', 3, s.day))} ${m}.`, ms: 5600, sound: 'flash' };
-    const n = turnAt('vd_no', NOES - 1, `${s.day}|${e.kind}|${e.target}`) + 1, say = us ? t(e.passed ? 'fe_us_bad' : 'fe_us_ok') : t(e.passed ? 'vd_' + e.kind : 'vd_no' + n, { c: e.target >= 0 ? o.name(e.target) : '' }); // was sich jetzt ändert (verdict.ts)
-    yield { shot: { k: 'verdict', id: e.passed ? e.kind : `no${us ? 3 : n}` as VerdictId, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: say, ms: Math.max(4800, long(say)), sound: us && e.passed ? 'loss' : 'cheer' };
+    yield { shot, chap, text: `${t(inTurn(us ? 'fe_vote_us' : 'fe_vote', us ? 3 : 5, s.day))} ${m}.`, ms: 5600, sound: 'flash' };
+    const n = turnAt('vd_no', NOES - 1, `${s.day}|${e.kind}|${e.target}`) + 1, alt = e.passed && !us ? turnAt('vd_' + e.kind, DECREES[e.kind].length, `${s.day}|${e.target}`) : 0, say = us ? t(e.passed ? 'fe_us_bad' : 'fe_us_ok') : t(e.passed ? 'vd_' + e.kind + (alt || '') : 'vd_no' + n, { c: e.target >= 0 ? o.name(e.target) : '' }); // was sich jetzt ändert (verdict.ts)
+    yield { shot: { k: 'verdict', id: e.passed ? e.kind : `no${us ? 3 : n}` as VerdictId, alt, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: say, ms: Math.max(4800, long(say)), sound: us && e.passed ? 'loss' : 'cheer' };
   })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
     yield { shot: grand(s, 'riot', e.country), text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
@@ -3970,7 +3971,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
     yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
-  if (e.type === 'op' && e.by === p && (o.again || opFresh(s, e.op))) return reel((function* (): Script { // Operation an der Front (opscene.ts)
+  if (e.type === 'op' && e.by === p && !e.quiet && (o.again || opFresh(s, e.op))) return reel((function* (): Script { // Operation an der Front (opscene.ts)
     const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
     yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());

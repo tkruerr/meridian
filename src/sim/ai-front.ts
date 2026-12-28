@@ -9,8 +9,8 @@ import { atWar } from './state';
 import { isFleet } from './units';
 import type { Army, GameState, OpId } from './types';
 
-/** Haltung passend zur Lage jeder Armee aus `list`. Gibt die engste laufende Schlacht zurück. */
-export function stances(s: GameState, id: number, list: Army[], p: AiParams): { cell: number; ratio: number } | null {
+/** Haltung passend zur Lage jeder Armee aus `list` (nur mit `set`). Gibt die engste laufende Schlacht zurück. */
+export function stances(s: GameState, id: number, list: Army[], p: AiParams, set = true): { cell: number; ratio: number } | null {
   const foes = s.armies.filter((a) => !isFleet(a) && !a.retreating && atWar(s, id, a.owner));
   const mine = s.armies.filter((a) => a.owner === id && !isFleet(a) && !a.retreating).map((a) => ({ a, pow: armyPower(s, a) })), theirs = foes.map((a) => ({ a, pow: armyPower(s, a) }));
   const near = (l: typeof mine, c: number, r: number) => { let v = 0; for (const x of l) if (cellDistance(x.a.cell, c, s.W) <= r) v += x.pow; return v; };
@@ -19,6 +19,7 @@ export function stances(s: GameState, id: number, list: Army[], p: AiParams): { 
     if (a.retreating) continue;
     const foe = near(theirs, a.cell, 4), us = foe > 0 ? near(mine, a.cell, 3) : 0;
     if (a.battle && (!hot || Math.abs(Math.log(us / Math.max(1, foe))) < Math.abs(Math.log(hot.ratio)))) hot = { cell: a.cell, ratio: Math.max(0.01, us / Math.max(1, foe)) };
+    if (!set) continue;
     if (a.next < 0 && !a.battle) a.stance = 'hold'; // steht: eingraben
     else if (foe === 0 && !a.cut) a.stance = 'mobile'; // freie Bahn: schnell vorrücken
     else if (us > foe * p.assaultAt && a.morale > 0.45 && !a.cut) a.stance = 'assault';
@@ -32,8 +33,10 @@ export function stances(s: GameState, id: number, list: Army[], p: AiParams): { 
 export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams): void {
   const own = s.armies.filter((a) => a.owner === id && !isFleet(a));
   if (!enemies.length) { for (const a of own) if (a.stance) delete a.stance; return; }
-  const hot = stances(s, id, own, p);
-
+  frontOps(s, id, own, enemies, p, stances(s, id, own, p));
+}
+/** Höchstens eine Operation, wenn die Befehlspunkte reichen. */
+function frontOps(s: GameState, id: number, own: Army[], enemies: number[], p: AiParams, hot: { cell: number; ratio: number } | null): void {
   const cp = cpOf(s, id);
   if (cp < p.cpKeep) return;
   const ids = (l: Army[]) => l.map((a) => a.id);
@@ -53,6 +56,12 @@ export function aiFront(s: GameState, id: number, enemies: number[], p: AiParams
   if (go('regroup', worn(own))) return;
   const march = own.filter((a) => a.next >= 0 && !a.battle && a.morale > 0.8 && !a.cut && atWar(s, id, s.owner[a.next]));
   if (cp > p.cpKeep + 15 && men(march) > 0.4 * all) go('blitz', march);
+}
+/** Der Heeresberater des Spielers führt Operationen wie ein Bot. `quiet`: Seine Befehle spielen keinen Film ab. */
+export function deputyOps(s: GameState, id: number, enemies: number[], p: AiParams): void {
+  const own = s.armies.filter((a) => a.owner === id && !isFleet(a)), from = s.events.length;
+  frontOps(s, id, own, enemies, p, stances(s, id, own, p, false));
+  for (const e of s.events.slice(from)) if (e.type === 'op') e.quiet = true;
 }
 const go2 = (s: GameState, id: number, e: number): boolean => opBlock(s, id, 'partisans', [], e) === '' && startOp(s, id, 'partisans', [], e);
 /** Wer steht und einen Feind in der Nähe, aber noch nicht neben sich hat, legt sich auf die Lauer: höchstens zwei Armeen. */

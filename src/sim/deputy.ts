@@ -9,7 +9,8 @@ import { napBlock, napOpen } from './nap';
 import { doorBlock, nextCost, nextOpen } from './nextdoor';
 import { courtCost, courtOpen } from './courted';
 import { bestLab, labOpen } from './lab';
-import { DEFAULT_PARAMS } from './ai-params';
+import { DEFAULT_PARAMS, MASTER } from './ai-params';
+import { deputyOps } from './ai-front';
 import { applyCommand, canRally, rallyCost, type Command } from './actions';
 import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
 import { spoilsCut } from './spoils';
@@ -26,7 +27,10 @@ import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
+import { printOffers } from './blueprint';
 import { scholarCost } from './scholar';
+
+const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
 import { dutyCounsel, dutyOf } from './duty';
 import { pactUpgrade } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
@@ -234,6 +238,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
     const mate = scholarCounsel(s);
     if (mate >= 0) yield ['scholar', [{ t: 'scholar', target: mate }], scholarCost(s), undefined, mate];
+    const plan = printOffers(s, 1)[0];
+    if (plan && plan.id === k.research?.id && plan.days >= PRINT_LONG) yield ['print', [{ t: 'print', target: plan.from, id: plan.id, sell: false }], plan.gold, 'tech_' + plan.id, plan.from];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;
@@ -286,7 +292,11 @@ const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair:
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
-  if (s.cities && s.day % DEPUTY_EVERY === 0) for (const area of d.on) work(s, area);
+  if (s.cities && s.day % DEPUTY_EVERY === 0) {
+    for (const area of d.on) work(s, area);
+    const foes = d.on.includes('army') ? enemiesOf(s, p) : [];
+    if (foes.length) deputyOps(s, p, foes, MASTER);
+  }
   const done: GameEvent['type'][] = [];
   for (const area of d.on) for (const [topic, picks, what, c] of asked(s, area)) {
     const hit = picks.find(([, cmd]) => cmd && applyCommand(s, p, cmd));

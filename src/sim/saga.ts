@@ -57,8 +57,11 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   // Kapitel 5: Verrat
   { id: 'blast', ch: 5, who: 'otto', art: 'riot', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -3 }, next: 'hearing' }] },
   { id: 'hearing', ch: 5, who: 'unknown', art: 'agent', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -4 }, next: 'doubt' }] },
-  { id: 'judge', ch: 5, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'lie' }, { tone: 'voice', fx: { stab: 5 }, next: 'trial' }] },
-  { id: 'lie', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'might', next: 'clock' }, { tone: 'voice', next: 'clock' }, { tone: 'shade', next: 'clock' }] },
+  { id: 'judge', ch: 5, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'lie' }, { tone: 'voice', fx: { stab: 5 }, next: 'court' }] },
+  { id: 'lie', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'might', next: 'bait' }, { tone: 'voice', next: 'bait' }, { tone: 'shade', next: 'bait' }] },
+  { id: 'bite', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'shade', fx: { gold: 30, threat: 4 }, next: 'clock' }, { tone: 'voice', fx: { research: 0.2 }, next: 'clock' }] },
+  { id: 'stale', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'voice', fx: { gold: -10, stab: 4 }, next: 'clock' }, { tone: 'might', fx: { men: 0.1, stab: -3 }, next: 'clock' }] },
+  { id: 'closed', ch: 5, who: 'emil', art: 'riot', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'trial' }, { tone: 'might', fx: { stab: -5, men: 0.1 }, next: 'clock' }] },
   { id: 'trial', ch: 5, who: 'mole', art: 'court', opt: [{ fx: { stab: -3 }, next: 'clock' }, { fx: { stab: 4 }, next: 'clock' }] },
   { id: 'wrong', ch: 5, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'hunt' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'hunt' }] },
   { id: 'doubt', ch: 5, who: 'mara', art: 'agent', opt: [{ fx: { gold: -15 }, next: 'hunt' }, { fx: { stab: -6, men: 0.1 }, next: 'hunt' }] },
@@ -81,6 +84,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'post', ch: 2, who: 'unknown', during: ['war'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }] },
   { id: 'sugar', ch: 4, who: 'otto', during: ['ring'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.1 }, next: 'back' }, { tone: 'shade', fx: { gold: -5, threat: -3 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }] },
   { id: 'suitcase', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ next: 'back' }, { next: 'back' }] },
+  { id: 'phone', ch: 5, who: 'voss', during: ['bait'], art: 'agent', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, threat: 3 }, next: 'back' }] },
+  { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
   { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
 ];
@@ -94,7 +99,7 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
   if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
-  return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && (k.id !== 'words' || x.bird));
+  return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
 
@@ -139,6 +144,8 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'calmly', ch: 4, art: 'woo', days: 480, goal: 150, won: 'seven', lost: 'empty', have: (s, x) => { const q = x.task!; q.held = fighting(s) ? 0 : (q.held ?? 0) + 1; return q.held; }, size: (_s, x) => ease(x, 150) },
   { id: 'ring', ch: 4, art: 'draftall', days: 420, goal: 15, won: 'seven', lost: 'empty', have: (s, x) => Math.round((s.stats[s.player].armyStrength / Math.max(1, x.task!.base) - 1) * 100), size: (_s, x) => ease(x, 15) },
   { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (x.log.some((l) => l.id === 'wrong' && l.opt === 1) ? 3 : 2) - (sagaHelper(x) || x.bug ? 1 : 0) },
+  { id: 'bait', ch: 5, art: 'spy', days: 420, goal: 2, won: 'bite', lost: 'stale', have: plus('spy') },
+  { id: 'court', ch: 5, art: 'court', days: 420, goal: 100, won: 'trial', lost: 'closed', have: steady(SEIZE_STAB) },
   { id: 'strike', ch: 6, art: 'tank', days: 1100, goal: 45, won: 'hall', lost: 'brink', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
   { id: 'comb', ch: 6, art: 'march', days: 300, goal: 60, won: 'hall', lost: 'brink', have: (s, x) => { const q = x.task!; q.held = gone(s, x.foe) || s.owner[x.seat ?? -1] === s.player ? (q.held ?? 0) + 1 : 0; return q.held; } },
   { id: 'scent', ch: 6, art: 'spy', days: 360, goal: 2, won: 'hall', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.seven === 'spy' ? 1 : 2) },
@@ -154,7 +161,7 @@ export const SAGA_TASKS: readonly SagaTask[] = [
 ];
 export const sagaTask = (id: string | undefined): SagaTask | undefined => SAGA_TASKS.find((x) => x.id === id);
 const COUNT: Record<string, (s: GameState, x: Saga) => number> = {
-  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), trace: (s) => counter(s, 'spy'), glue: (s) => counter(s, 'tech'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), proof: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
+  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), trace: (s) => counter(s, 'spy'), glue: (s) => counter(s, 'tech'), spies: (s) => counter(s, 'spy'), bait: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), proof: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
   ring: (s) => s.stats[s.player].armyStrength, hunt: helpers,
   witness: (s) => friends(s, WARY), echo: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), swing: (s) => friends(s, FRIEND),
   calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)), handshake: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
@@ -307,6 +314,9 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bird') { if (opt === 0) x.bird = true; }
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
+  else if (q.id === 'phone' && x.task) { if (opt === 0) x.task.base--; }
+  else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
+  else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }
   else if (q.id === 'choir') { if (opt === 1) for (const a of s.armies) if (a.owner === x.foe) a.strength *= 1 - LEAVE; }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
@@ -321,11 +331,13 @@ export function answerSaga(s: GameState, opt: number): boolean {
   return true;
 }
 
+/** Aufgaben, die gute Tage zählen. */
+export const SAGA_DAYS: ReadonlySet<string> = new Set(['vow', 'seize', 'calmly', 'court', 'comb', 'light', 'stand']);
 /** Stand der laufenden Aufgabe für die Anzeige; verändert nichts. */
 export function sagaProgress(s: GameState): { id: string; have: number; goal: number; left: number } | null {
   const x = s.saga, q = sagaTask(x?.task?.id);
   if (!x || !q) return null;
-  const have = x.task!.held ?? (q.id === 'vow' || q.id === 'seize' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly' || q.id === 'comb' ? 0 : q.have(s, x));
+  const have = x.task!.held ?? (SAGA_DAYS.has(q.id) ? 0 : q.have(s, x));
   return { id: q.id, have: Math.max(0, Math.min(x.task!.goal, have)), goal: x.task!.goal, left: Math.max(0, x.task!.until - s.day) };
 }
 function interlude(s: GameState, x: Saga): void {
@@ -370,6 +382,7 @@ export function sagaStep(s: GameState): void {
 function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
   x.log.push({ id: q.id, opt: won ? 0 : 1, day: s.day });
   if (q.id === 'hunt' && won) x.found = true;
+  if (q.id === 'bait' && !won) delete x.lie; // Voss hat die Lüge durchschaut
   s.events.push({ type: 'saga', how: won ? 'won' : 'lost', id: q.id });
   // Fällt der Saal zu schnell, war er nur Kulisse, und die Suche nach Voss geht weiter
   const quick = won && q.id === 'strike' && s.day - began(x.task!) < DECOY_DAYS;
