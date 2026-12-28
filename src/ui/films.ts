@@ -198,6 +198,7 @@ import { DECREES } from './decrees';
 import { RUNGS, type RungId } from './rungs';
 import { CHEERS, type RedlineId, RINGS, SPLITS, SULKS } from './redline';
 import { type CarpetId, WAITS, WALKS } from './carpet';
+import { TALK_OWN, TALK_SAYS } from './talkart';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
 import type { TidingId } from './tidings';
@@ -208,6 +209,7 @@ import { GOLF_HOLES, GOLF_MAX, GOLF_STAB, golfAim, golfForce, golfGreens, golfMi
 import { GAVEL_SHARE, gavelBlock, gavelCost, gavelHeir, gavelMood, gavelOpen, gavelShare, LOTS } from '../sim/gavel';
 import { JDG_HEAR, JDG_REL, JDG_SHAME, judgeActs, judgeFalse, judgeGold, judgeOpen, judgeSays } from '../sim/judge';
 import { COURT_TALK } from './court';
+import { judgeWord } from './judge';
 import { TH_GO, thiefActs, thiefBlock, thiefOpen, thiefView, cityView } from '../sim/thief';
 import { plotSpot, type Postcard, scentSpot, sceneSpot, wallSpot } from './scent';
 import { thiefWords } from './thief';
@@ -475,7 +477,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
         yield { shot: yard(got > 3), chap: where, text: t(inTurn(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, 2, spice), { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
       }
     }
-    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
+    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -507,23 +509,24 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     // Solange geredet wird, hängt der Ton als Bild an der Wand, danach die Bitten
     const pics = talk ? summitTones(s).map((x) => 'talk:' + x) : ASKS.filter((a) => askOk(s, a)).map((a) => 'ask:' + a), acts: Pick[] = [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }];
     const seen = (id: string): Shot => ({ k: 'question', what: 'one', id, own: host, foe: gu });
-    yield { chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t(inTurn('su_w_' + summitWish(s), 3, `${spice}|${m.said.length}`)) : t('su_done'), meter: meter(m.mood), ...(pics.length ? pinWall(acts.map((_, i) => pics[i] ?? null), acts, host, gu) : { shot: table(m.mood), picks: acts }) };
+    yield { chap: talk ? `${chap} · ${t('su_round', { n: m.said.length + 1, m: SUMMIT_TALKS })}` : chap, who, talk: true, text: talk ? t(inTurn('su_w_' + summitWish(s), 6, `${spice}|${m.said.length}`)) : t('su_done'), meter: meter(m.mood), ...(pics.length ? pinWall(acts.map((_, i) => pics[i] ?? null), acts, host, gu) : { shot: table(m.mood), picks: acts }) };
     if (said) {
       const last = s.summit?.last ?? 0;
-      yield { shot: seen('talk:' + said), chap, who: you(o), text: t(inTurn('fs_say_' + said, 3, `${spice}|${m.said.length}`), { d }), ms: 3600 };
+      const nth = turnAt('fs_say_' + said, TALK_SAYS - 1, `${spice}|${m.said.length}`), words = t(`fs_say_${said}${nth || ''}`, { d }); // ab TALK_OWN gehört zum Satz ein eigenes Bild
+      yield { shot: seen(`talk:${said}${nth >= TALK_OWN ? nth : ''}`), chap, who: you(o), text: words, ms: Math.max(3600, long(words)) };
       mood = s.summit?.mood ?? mood;
-      yield { shot: table(mood), chap, who, talk: true, text: t(inTurn(`fs_re_${said}_${last >= 15 ? 'good' : last > 0 ? 'ok' : 'bad'}`, 3, `${spice}|${m.said.length}`)), meter: meter(mood, last), sound: last >= 15 ? 'peace' : last > 0 ? undefined : 'loss' };
+      yield { shot: table(mood), chap, who, talk: true, text: t(inTurn(`fs_re_${said}_${last >= 15 ? 'good' : last > 0 ? 'ok' : 'bad'}`, TALK_SAYS, `${spice}|${m.said.length}`)), meter: meter(mood, last), sound: last >= 15 ? 'peace' : last > 0 ? undefined : 'loss' };
     } else if (asked) {
       // Das Ergebnis steht in den Beziehungen; der Ausgang kommt als Ereignis und wird hier gemerkt
       const ok = outcome === asked;
-      yield { shot: seen('ask:' + asked), chap, who: you(o), text: vary('fs_ask_' + asked, 2), ms: 3200 };
+      const nth = turnAt('fs_ask_' + asked, 2, spice); yield { shot: seen(`ask:${asked}${nth > 1 ? nth : ''}`), chap, who: you(o), text: t(`fs_ask_${asked}${nth || ''}`), ms: 3200 }; // Satz 2 hat ein eigenes Bild
       const lull = turnAt('fs_wait', WAITS, spice), hush = t('fs_wait' + (lull || ''), { who: f.name });
       yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
       if (ok) {
         const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
         yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
-        yield { shot: { k: 'parting', id: asked as PartingId, own: host, guest: gu }, chap, text: t('fs_after_' + asked), sound: 'cheer' };
+        const then = inTurn('fs_after_' + asked, 2, spice); yield { shot: { k: 'parting', id: then.slice(9) as PartingId, own: host, guest: gu }, chap, text: t(then), sound: 'cheer' };
       } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
       return;
     } else if (left) { const n = Number(inTurn1('fs_bye', PARTINGS, `${s.day}|${c}`).slice(6)); yield { shot: { k: 'parting', id: `bye${n}` as PartingId, own: host, guest: gu }, text: t('fs_bye' + n), ms: 5200 }; return; }
@@ -2482,7 +2485,7 @@ export const courtFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
   const s = o.s(), j = s.judge; if (!j || !judgeOpen(s)) return; const ids = [j.a!, j.b!], lands = ids.map((c) => land(s, c)), names = { a: o.name(ids[0]), b: o.name(ids[1]), st: JDG_SHAME }, place = t('crt_place', { date: o.date() }), chap = t('jdg_h' + j.topic), on = () => s.judge === j && judgeOpen(s);
   const shot = (what: (Shot & { k: 'court' })['what'], more: Partial<Shot & { k: 'court' }> = {}): Shot => ({ k: 'court', what, a: lands[0], b: lands[1], topic: j.topic!, ...more }), whose = (v: string) => t('jdg_v_' + v, { c: v === 'kinA' ? names.a : names.b }), later: Pick = { icon: 'X', cls: 'quiet', label: t('crt_later'), go: () => {} };
   if (j.card === 'end') {
-    yield { shot: shot('truth', { side: j.verdict as 0 | 1 | 2, glad: j.out === 'right' }), chap: place, title: t('jdg_end_h'), text: `${t('jdg_true', { c: o.name(ids[j.truth!]) })} ${t('jdg_out_' + j.out!, names)}${j.caught ? ' ' + t('jdg_caught', names) : ''}`, sound: j.out === 'right' ? 'triumph' : j.out === 'wrong' ? 'loss' : 'cheer', picks: [{ icon: 'Check', cls: 'third', label: t('jdg_ok'), sub: t('jdg_ok_s'), go: () => o.run({ t: 'judge', act: 'ok' }) }] }; return;
+    yield { shot: shot('truth', { side: j.verdict as 0 | 1 | 2, glad: j.out === 'right' }), chap: place, title: t('jdg_end_h'), text: `${t('jdg_true' + j.topic, { c: o.name(ids[j.truth!]) })} ${t('jdg_out_' + j.out!, names)}${j.caught ? ' ' + t('jdg_caught', names) : ''}`, sound: j.out === 'right' ? 'triumph' : j.out === 'wrong' ? 'loss' : 'cheer', picks: [{ icon: 'Check', cls: 'third', label: t('jdg_ok'), sub: t('jdg_ok_s'), go: () => o.run({ t: 'judge', act: 'ok' }) }] }; return;
   }
   let go = false; yield { shot: shot('scene'), chap: place, title: chap, text: t('jdg_t' + j.topic), hint: { face: castHtml('mara'), text: t('crt_tip') }, sound: 'curtain', picks: [{ icon: 'Play', label: t('crt_open'), sub: `${names.a} ${t('jdg_vs')} ${names.b}`, go: () => { go = true; } }, later] }; if (!go) return;
   while (on() && j.heard!.length < JDG_HEAR) {
@@ -2490,7 +2493,7 @@ export const courtFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
     yield { shot: shot('bench', { who: free.map((x) => x.v) }), chap, grip: true, hold: true, text: t('jdg_ask', { n: JDG_HEAR - j.heard!.length }), picks: [...free.map((x, i): Pick => ({ icon: 'Megaphone', cls: 'third', label: whose(x.v), spot: [500 + (i - (n - 1) / 2) * 146 - 70, 140, 140, 220], go: () => { at = x.i; } })), { icon: 'Scale', cls: 'quiet', label: t('crt_enough'), go: () => { skip = true; } }] };
     if (!on()) return; if (skip) break; if (at < 0) return; o.run({ t: 'judge', act: 'hear', at }); if (!j.heard!.includes(at)) return;
     const says = judgeSays(s, at), one = { v: j.voices![at], says, false: judgeFalse(s, at), salt: j.n * 7 + at * 3 + j.truth! };
-    let again = true, times = 0; while (again) { again = false; const more = times++ < 1; yield { shot: shot('speak', { one }), chap, grip: true, hold: true, text: `${t(`jdg_q${(at + j.n) % 4}`, { c: o.name(ids[says]) })}`, hint: { face: castHtml('mara'), text: t('crt_watch') }, sound: 'voice', ms: COURT_TALK * 1000 }; if (!on()) return;
+    let again = true, times = 0; while (again) { again = false; const more = times++ < 1; yield { shot: shot('speak', { one }), chap, grip: true, hold: true, text: t(judgeWord(one.v, j.n), { c: o.name(ids[says]) }), hint: { face: castHtml('mara'), text: t('crt_watch') }, sound: 'voice', ms: COURT_TALK * 1000 }; if (!on()) return;
       yield { shot: shot('verdict', { heard: j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })) }), chap, grip: true, hold: true, text: t('crt_what', { v: whose(one.v), c: o.name(ids[says]) }), picks: [{ icon: 'Check', cls: 'third', label: t('crt_next'), go: () => {} }, ...(more ? [{ icon: 'RefreshCw', label: t('crt_again'), sub: t('crt_again_s'), go: () => { again = true; } }] : [])] }; if (!on()) return; }
   }
   if (!on()) return; const heard = j.heard!.map((i) => ({ v: j.voices![i], says: judgeSays(s, i) })); let act: 'a' | 'b' | 'split' | 'take' | null = null;
@@ -3726,7 +3729,7 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { shot: last, chap, text: t('mol_who'), hint: { face: mara, text: left.length > 1 ? t('mol_tip_open') : moleStakes(o) }, picks: names.map((x, i): Pick => ({ icon: 'Search', spot: personSpot(i), off: !left.includes(i), label: x, sub: suspectText(s, i), go: () => { hit = i; o.run({ t: 'mole', act: 'blame', i }); } })) };
   if (hit < 0) return;
   const good = hit === who;
-  yield { shot: { ...last, pick: hit, good } as Shot, chap, who: { name: names[hit] }, talk: true, text: t(good ? 'mol_yes' : 'mol_wrong'), sound: good ? 'flash' : 'boo' };
+  yield { shot: { ...last, pick: hit, good } as Shot, chap, who: { name: names[hit] }, talk: true, text: t((good ? 'mol_yes_' : 'mol_no_') + m.roles[hit]), sound: good ? 'flash' : 'boo' };
   yield { shot: { ...last, pick: who, good: true } as Shot, chap, title: t(good ? 'mol_yes_t' : 'mol_wrong_t'), text: t(good ? 'mol_yes_s' : 'mol_wrong_s', { c: o.name(m.by), r: names[who] }), sound: good ? 'cheer' : 'loss' };
 })(), true);
 

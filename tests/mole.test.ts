@@ -32,7 +32,7 @@ it('Richtig bringt Gold und Ruhe, falsch und Wegsehen kosten', () => {
 });
 it('Kommt von allein, aber nur, wenn uns jemand grollt', () => {
   s.relations.fill(20); delete s.moleNext; delete s.asked; delete s.adventure; s.day = MOLE_FIRST; expect(moleFoe(s)).toBe(-1); moleStep(s); expect(s.mole).toBeUndefined();
-  s.relations[p * s.countries.length + foe] = -30; moleStep(s); expect(s.mole?.by).toBe(foe); expect(s.mole!.until).toBe(s.day + MOLE_DAYS); expect(MOLE_ROLES).toHaveLength(6);
+  s.relations[p * s.countries.length + foe] = -30; moleStep(s); expect(s.mole?.by).toBe(foe); expect(s.mole!.until).toBe(s.day + MOLE_DAYS); expect(MOLE_ROLES).toHaveLength(10);
 });
 it('Die Szene lässt sich mit klugen Fragen gewinnen und mit falschem Tipp verlieren', () => {
   const o: Studio = { s: () => s, name: (c) => s.countries[c].tag, run: (c) => { run(c); }, fmt: (v) => String(Math.round(v)), date: () => '1.1.', warScene: () => 'inf' as never };

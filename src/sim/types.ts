@@ -173,6 +173,8 @@ export interface City {
 }
 
 export type GrandId = 'opera' | 'bourse' | 'planet' | 'fair' | 'gate';
+/** Großauftrag: Besteller, Rohstoff, Menge, letzter Tag. */
+export interface Bulk { c: number; r: Res; n: number; until: number }
 export type StoreAct = 'build' | 'fill' | 'sell';
 export interface Trade {
   a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
@@ -388,7 +390,7 @@ export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 's
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 /** Sticheleien des Widersachers (jab.ts) */
-export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake';
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign';
 export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
@@ -433,7 +435,7 @@ export interface Feast { until: number; guests: number[]; wishes: FeastWish[] }
 /** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
 export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
-export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
+export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat' | 'band' | 'pane' | 'mail' | 'comb';
 export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
 export type MailTone = 'friend' | 'even' | 'foe';
 export type MailAnswer = 'warm' | 'cool' | 'cheeky';
@@ -796,6 +798,7 @@ export type GameEvent =
   | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
+  | { type: 'bulk'; how: 'ask' | 'sent' | 'gift' | 'gone'; c: number; r: Res; n: number; gold: number } // Großaufträge (bulk.ts)
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
@@ -1396,6 +1399,8 @@ export interface GameState {
   patents?: Patent[]; // laufende Patente aller Länder (patent.ts)
   sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
+  bulk?: Bulk; // offener Großauftrag an den Spieler (bulk.ts)
+  bulkNext?: number; // Tag des nächsten Großauftrags
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
   loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold

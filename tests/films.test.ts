@@ -451,7 +451,7 @@ it('Palasttier: für jede Antwort gibt es ein Bild', () => {
 });
 
 it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () => {
-  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.map((x) => 'talk:' + x), ASKS.map((x) => 'ask:' + x), ['raise', 'last', 'deal', 'scout', 'yield'].map((x) => 'dare:' + x));
+  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.flatMap((x) => ['', 3, 4].map((n) => `talk:${x}${n}`)), ASKS.flatMap((x) => ['ask:' + x, `ask:${x}2`]), ['raise', 'last', 'deal', 'scout', 'yield'].map((x) => 'dare:' + x));
   expect(Object.keys(SLIP_ART).sort()).toEqual(want.sort());
 });
 
