@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-rueckblick-kampagne",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Wo waren wir stehen geblieben?",
+      "en": "Campaign: where were we?"
+    },
+    "text": {
+      "de": "Wer einen Spielstand der Kampagne lädt, sieht im Rückblick jetzt das Kapitel, die laufende Aufgabe mit ihrem Stand und die letzten drei Wendungen der Geschichte.",
+      "en": "When you load a campaign save, the recap now shows the chapter, the current task and its progress, and the last three turns of the story."
+    }
+  },
+  {
     "id": "2026-12-28-bart",
     "date": "2026-12-28",
     "image": "land",
@@ -829,6 +842,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-grenzen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Klare Grenzen auf der Weltkarte", "en": "Clean borders on the world map" },
+    "text": {
+      "de": "Nach vielen Kriegen zogen sich bisher schmale Streifen quer durch fremde Länder. Jetzt begradigen die Länder ihre Grenzen nach dem Frieden von selbst, und du erkennst auch nach Jahren, wem was gehört. Städte bleiben bei ihrem Land. Du selbst verlierst dabei kein einziges Feld.",
+      "en": "After many wars, narrow strips used to run right through other countries. Now countries straighten their borders after a peace by themselves, and even years later you can see who owns what. Cities stay with their country. You never lose a single field to this."
     }
   },
   {

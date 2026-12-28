@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { createGame } from '../src/sim';
+import { createGame, startSaga } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { backLines, worthBack } from '../src/ui/comeback';
+import { sagaRecap } from '../src/ui/saga';
 import { initI18n, setLang } from '../src/ui/i18n';
 import type { WinCtx } from '../src/ui/windows';
 
@@ -24,4 +25,16 @@ it('Zeigt Krieg, Forschung und nur dann etwas, wenn es etwas zu erzählen gibt',
   expect(text()).toContain('POL');
   s.player = -1;
   expect(worthBack(s)).toBe(false);
+});
+
+it('In der Kampagne erzählt der Rückblick Kapitel, Aufgabe und die letzten Wendungen', () => {
+  initI18n(); setLang('de');
+  const s = createGame(buildScenario(read('modern'), read('modern-extras')), 4), c = { s, name: (i: number) => s.countries[i].tag, fmt: String } as unknown as WinCtx;
+  expect(sagaRecap(c)).toBeUndefined();
+  startSaga(s, 'DEU'); const x = s.saga!; s.day = 400; x.ch = 2; delete x.open; delete x.due;
+  x.log = [{ id: 'start', opt: 2, day: 5 }, { id: 'order', opt: 0, day: 200 }, { id: 'heir', opt: 0, day: 210 }, { id: 'arms', opt: 1, day: 390 }];
+  const r = sagaRecap(c)!; expect(r.now).toMatch(/^Kapitel 2: Der Marschall\. /);
+  expect(r.past.map((l) => [l.day, l.cls])).toEqual([[390, 'bad'], [210, ''], [200, 'good']]); expect(r.past.map((l) => l.text).join()).not.toMatch(/sg_|\{\{/);
+  x.open = true; expect(sagaRecap(c)!.now).toContain('Entscheidung');
+  x.end = 'peace'; expect(sagaRecap(c)).toBeUndefined();
 });

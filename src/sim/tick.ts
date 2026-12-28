@@ -223,6 +223,7 @@ import { penpalStep } from './penpal';
 import { fleeStep } from './flee';
 import { radioStep } from './radio';
 import { cogStep } from './cogs';
+import { borderStep } from './border';
 import { landStep } from './lander';
 import { duelStep } from './tvduel';
 import { speechStep } from './speech';
@@ -272,6 +273,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s); yield;
   if (s.day % FLIP_INTERVAL === 0) flipStep(s); yield;
   if (s.cities) corridorStep(s); yield;
+  borderStep(s); yield;
   expelStep(s); yield;
   remnantStep(s); yield;
   updateStats(s); yield;
