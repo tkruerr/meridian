@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-wie-es-ausging",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Jede Szene sagt, wie die Aufgabe ausging",
+      "en": "Campaign: every scene tells you how the task went"
+    },
+    "text": {
+      "de": "Geschafft oder gescheitert? Das steht jetzt ganz oben auf der nächsten Szene, zusammen mit dem Grund. So weißt du sofort, warum der Marschall um vier Uhr früh vor der Tür steht.",
+      "en": "Done or failed? The next scene now says so at the very top, along with the reason. That way you know at once why the Marshal is at the door at four in the morning."
+    }
+  },
+  {
     "id": "2026-12-28-uhrenkeller",
     "date": "2026-12-28",
     "image": "deep",

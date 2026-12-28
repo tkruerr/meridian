@@ -44,7 +44,7 @@ import { turnOf } from './turns';
 import { needText } from './third';
 import { effectText, fxText, motionName, signed, type WinCtx } from './windows';
 import { POSTER_ART } from './posterart';
-import { sagaAfter, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaMate, sagaTold, sagaWho, taskText } from './saga';
+import { sagaAfter, sagaChoices, sagaFates, sagaLines, sagaTitle, sagaMate, sagaResult, sagaTold, sagaWho, taskText } from './saga';
 import { OMEN_ICON, omenGoal } from './year';
 import { photoOf, snapOf } from './snaps';
 import { lineupOf, MOLE_ICON, personSpot, moleSaid, moleStakes, suspectName, suspectText, type Lineup } from './mole';
@@ -896,6 +896,7 @@ export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
   const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id === 'pal' ? `pal_${x.pal ?? 'mara'}` : q.id === 'eve' ? `eve_${sagaMate(x)}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
   if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : look('ch' + q.ch), chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
+  const was = fresh ? sagaResult(c, x) : undefined; if (was) yield { shot, chap, title: was.head, text: was.text, sound: was.won ? 'cheer' : 'loss' };
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;
   let done = -1; const list = sagaChoices(c);

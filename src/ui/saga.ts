@@ -122,11 +122,16 @@ export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: strin
     return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, fresh.includes(i) ? t('sg_al_fresh') : '', sub].filter(Boolean).join(' · '), svg: choiceFace(q.id, i) ? castHtml(choiceFace(q.id, i)!) : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
 }
+/** Steht die Szene am Ende einer Aufgabe, sagt sie zuerst, wie es ausging. Zwischenspiele dazwischen zählen nicht. */
+export function sagaResult(c: WinCtx, x: Saga): { won: boolean; head: string; text: string } | undefined {
+  const l = x.log.filter((k) => !sagaScene(k.id)?.during).at(-1), q = sagaTask(l?.id), won = !l?.opt;
+  return q && x.at === (won ? q.won : q.lost) ? { won, head: t(won ? 'ev_sg_won' : 'ev_sg_lost', { x: sagaTitle(q.id) }), text: t(`sg_${q.id}_${won ? 'won' : 'lost'}`, vars(c, x)) } : undefined;
+}
 export function sagaCard(c: WinCtx): string {
-  const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x);
+  const { s, esc } = c, x = s.saga!, q = sagaScene(x.at)!, who = speaker(x), done = sagaResult(c, x);
   const btns = sagaChoices(c).map((o, i) => `<button data-cmd="${esc(JSON.stringify({ t: 'saga', opt: i }))}" ${o.off ? 'disabled' : ''}>${o.svg}<span>${esc(o.label)}${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</span></button>`).join('');
   return `<div class="offer dilemma sagacard" role="dialog"><div class="sagapic">${artHtml(q.art).replace('class="art"', 'class="topic"')}<span class="chap">${esc(`${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`)}</span></div>
-    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(sceneRole(c, x, who))}</small></span></div><b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}<button class="link" data-a="film" data-v="9">${esc(t('fm_watch'))}</button></div>`;
+    <div class="speaker">${castHtml(who)}<span><b>${esc(castName(c, x, who))}</b><small>${esc(sceneRole(c, x, who))}</small></span></div>${done ? `<p class="deed${done.won ? ' won' : ''}">${c.icon(done.won ? 'Check' : 'X')}<span><b>${esc(done.head)}</b> ${esc(done.text)}</span></p>` : ''}<b>${esc(t('sg_' + q.id))}</b>${sceneText(c, x).map((p) => `<p>${esc(p)}</p>`).join('')}${btns}<button class="link" data-a="film" data-v="9">${esc(t('fm_watch'))}</button></div>`;
 }
 /** Teilt einen Szenentext in Untertitel: nur an Satzenden außerhalb wörtlicher Rede, je Stück bis etwa 150 Zeichen. */
 export function sagaLines(text: string, max = 150): string[] {

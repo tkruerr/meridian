@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText, suspectName } from '../src/ui/saga';
-import { choiceFace, endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
+import { choiceFace, sagaResult, endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, seenTasks, untried } from '../src/ui/sagaalbum';
@@ -490,6 +490,14 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
   expect(Object.keys(SPEECH_ART).filter((k) => k.startsWith('speech:')).sort()).toEqual(want.sort());
 });
 
+it('Kampagne: Nach jeder Aufgabe sagt die nächste Szene zuerst, wie sie ausging', () => {
+  const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true); const g = x.s.saga!, win = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, o = { ...x.o, win: () => win };
+  for (const q of SAGA_TASKS) for (const opt of [0, 1]) {
+    g.at = opt ? q.lost : q.won; g.ch = q.ch; g.open = true; g.log = [{ id: q.id, opt, day: 1 }, { id: 'goat', opt: 0, day: 2 }]; // ein Zwischenspiel danach ändert nichts
+    const r = sagaResult(win, g)!; expect(r.won).toBe(!opt); expect(r.head + r.text).not.toMatch(/sg_|\{\{/); expect(play(sagaFilm(o, true), () => 0)[0].text ?? '').not.toBe('');
+  }
+  g.at = 'trust'; g.log = [{ id: 'order', opt: 0, day: 1 }, { id: 'heir', opt: 0, day: 2 }]; expect(sagaResult(win, g)).toBeUndefined();
+});
 it('Kampagne: Nur Antworten, die eine Person meinen, zeigen ein Gesicht', () => {
   expect([0, 1, 2, 3].map((i) => choiceFace('trap', i))).toEqual([...SUSPECTS, undefined]); expect(choiceFace('blast', 3)).toBeUndefined(); expect(choiceFace('brink', 2)).toBeUndefined(); expect(choiceFace('coup', 0)).toBeUndefined();
 });
