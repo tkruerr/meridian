@@ -46,7 +46,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'caught', ch: 2, who: 'marshal', art: 'triumph', opt: [{ tone: 'voice', fx: { stab: 8, threat: -6 }, next: 'evening' }, { tone: 'shade', fx: { stab: -3 }, next: 'evening' }, { tone: 'might', fx: { men: 0.15, stab: -5 }, next: 'evening' }] },
   { id: 'silence', ch: 2, who: 'mara', art: 'fallen', opt: [{ tone: 'shade', fx: { gold: 20 }, next: 'evening' }, { tone: 'voice', fx: { stab: 5, weary: -0.15 }, next: 'evening' }, { fx: { gold: -5, rel: 25 }, next: 'evening' }] },
   { id: 'evening', ch: 2, who: 'unknown', art: 'bread', opt: [{ next: 'pal' }, { next: 'pal' }, { next: 'pal' }] },
-  { id: 'pal', ch: 2, who: 'mara', art: 'patron', opt: [{ fx: { gold: -10, stab: 2 }, next: 'voss' }, { fx: { research: 0.15 }, next: 'voss' }] },
+  { id: 'pal', ch: 2, who: 'mara', art: 'patron', opt: [{ fx: { gold: -10, stab: 2 }, next: 'voss' }, { fx: { research: 0.15 }, next: 'voss' }, { fx: { gold: -5, stab: 3 }, next: 'voss' }] },
   // Kapitel 3: Die Frau ohne Land
   { id: 'voss', ch: 3, who: 'voss', art: 'yacht', opt: [{ tone: 'shade', fx: { gold: 40 }, next: 'seat' }, { tone: 'voice', fx: { stab: 3 }, next: 'witness' }, { tone: 'might', fx: { gold: 60, stab: -12, threat: 8 }, next: 'seize' }] },
   { id: 'vote', ch: 3, who: 'voss', art: 'salon0', opt: [{ tone: 'voice', fx: { threat: -3 }, next: 'archive' }, { tone: 'shade', fx: { stab: -3 }, next: 'archive' }, { tone: 'might', fx: { men: 0.1, threat: 2 }, next: 'archive' }] },
@@ -54,7 +54,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'floor', ch: 3, who: 'unknown', art: 'factory', opt: [{ tone: 'voice', fx: { stab: 6, gold: -5 }, next: 'archive' }, { tone: 'shade', fx: { gold: 10 }, next: 'archive' }, { tone: 'might', fx: { men: 0.1, gold: 15, threat: 3 }, next: 'archive' }] },
   { id: 'archive', ch: 3, who: 'emil', art: 'boxes', opt: [{ tone: 'voice', fx: { stab: 6, threat: -5 }, next: 'cipher' }, { tone: 'shade', fx: { gold: 25 }, next: 'cipher' }, { fx: { gold: -10 }, next: 'cipher' }] },
   { id: 'cipher', ch: 3, who: 'unknown', art: 'boxes', opt: [{ next: 'ball' }, { next: 'ball' }, { next: 'ball' }, { fx: { gold: -20 }, next: 'ball' }] },
-  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }] },
+  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }, { tone: 'voice', fx: { stab: 3, threat: -3 }, next: 'ball' }] },
   // Kapitel 4: Zwölf Masken
   { id: 'ball', ch: 4, who: 'voss', art: 'salon0', opt: [{ tone: 'shade', fx: { gold: -5 }, next: 'stake' }, { tone: 'voice', fx: { stab: 3, threat: -3 }, next: 'calmly' }, { tone: 'might', fx: { men: 0.15, threat: 4 }, next: 'ring' }] },
   { id: 'poker', ch: 4, who: 'mara', art: 'salon0', opt: [{ tone: 'might', next: 'seven' }, { tone: 'shade', fx: { gold: -5 }, next: 'seven' }, { tone: 'voice', fx: { stab: 4 }, next: 'seven' }] },
@@ -73,7 +73,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'stale', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'voice', fx: { gold: -10, stab: 4 }, next: 'clock' }, { tone: 'might', fx: { men: 0.1, stab: -3 }, next: 'clock' }, { tone: 'shade', fx: { stab: 3, threat: 3 }, next: 'clock' }] },
   { id: 'closed', ch: 5, who: 'emil', art: 'riot', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'trial' }, { tone: 'might', fx: { stab: -5, men: 0.1 }, next: 'clock' }, { fx: { gold: -15, stab: 3 }, next: 'trial' }] },
   { id: 'trial', ch: 5, who: 'mole', art: 'court', opt: [{ fx: { stab: -3 }, next: 'clock' }, { fx: { stab: 4 }, next: 'clock' }, { tone: 'shade', fx: { research: 0.2, stab: -2 }, next: 'clock' }] },
-  { id: 'wrong', ch: 5, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'hunt' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'hunt' }] },
+  { id: 'wrong', ch: 5, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'hunt' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'hunt' }, { tone: 'might', fx: { men: 0.1, stab: -6 }, next: 'hunt' }] },
   { id: 'doubt', ch: 5, who: 'mara', art: 'agent', opt: [{ fx: { gold: -15 }, next: 'hunt' }, { fx: { stab: -6, men: 0.1 }, next: 'hunt' }, { tone: 'voice', fx: { stab: 4, threat: 5 }, next: 'hunt' }] },
   // Kapitel 6: Die Nullstunde
   { id: 'clock', ch: 6, who: 'voss', art: 'missile', opt: [{ tone: 'might', fx: { men: 0.2, morale: 1 }, next: 'plan' }, { tone: 'voice', fx: { threat: -10 }, next: 'pact' }, { tone: 'shade', fx: { gold: 20 }, next: 'throne' }, { fx: { stab: -10 }, next: 'light' }] },
@@ -97,9 +97,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'fitting', ch: 4, who: 'mara', during: ['stake', 'calmly'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.05 }, next: 'back' }, { tone: 'voice', fx: { stab: 2 }, next: 'back' }, { tone: 'shade', fx: { gold: 5 }, next: 'back' }] },
   { id: 'post', ch: 2, who: 'unknown', during: ['war'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }] },
   { id: 'sugar', ch: 4, who: 'otto', during: ['ring'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.1 }, next: 'back' }, { tone: 'shade', fx: { gold: -5, threat: -3 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }] },
-  { id: 'suitcase', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ next: 'back' }, { next: 'back' }] },
+  { id: 'suitcase', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ next: 'back' }, { next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
   { id: 'phone', ch: 5, who: 'voss', during: ['bait'], art: 'agent', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, threat: 3 }, next: 'back' }] },
-  { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
+  { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -5 }, next: 'back' }] },
   { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
   { id: 'eve', ch: 6, who: 'mara', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
   { id: 'tulips', ch: 2, who: 'unknown', during: ['war'], art: 'tank', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
@@ -387,7 +387,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
   else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
   else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
-  else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }
+  else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else if (opt === 1) x.task.until += CASE_DAYS; }
   else if ((q.id === 'eve' || q.id === 'draft') && x.task) { if (opt === (q.id === 'eve' ? 1 : 2)) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
   else if (q.id === 'poster' && x.task) { if (opt === 0) x.task.base--; } // einer der vierhundert Anrufer hat recht
   else if (q.id === 'puzzle') { if (opt === 1) clue(s, x); else if (opt === 2 && x.task) x.task.until += CASE_DAYS; }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-bart",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Der Bart steht dir",
+      "en": "Campaign: the beard suits you"
+    },
+    "text": {
+      "de": "Fünf Szenen haben eine dritte Antwort bekommen. Du kannst den falschen Bart aus dem Schließfach selbst tragen, den Papagei ins Kreuzverhör schicken, Kuchen verschenken, Voss frech antworten oder alle Grenzen schließen.",
+      "en": "Five scenes have a third answer now. Wear the false beard from the locker yourself, let the parrot be cross-examined, send cake, write Voss a cheeky reply or close all the borders."
+    }
+  },
+  {
     "id": "2026-12-28-schwan",
     "date": "2026-12-28",
     "image": "city",
