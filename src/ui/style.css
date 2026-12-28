@@ -575,6 +575,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 /* Lage und Protokoll: Zeichen oder Flagge vor jeder Zeile */
 .side ul.sit li{display:flex;gap:9px;align-items:flex-start;padding:5px 0 5px 9px}.side ul.sit li>button.link{display:flex;gap:9px;align-items:flex-start;width:100%;line-height:1.35}.side ul.sit li>button.link:hover{color:var(--gold-2)}
 .side ul.sit svg.i{flex:none;width:17px;height:17px;margin:1px 2px 0;color:var(--dim)}.side ul.sit li.good svg.i{color:var(--good)}.side ul.sit li.bad svg.i{color:var(--war)}.side ul.sit .flag{margin-top:2px}
+.side ul.sit li.grp{display:block;border:0;padding:8px 0 0;margin:0;color:var(--gold-2);font-size:13px;font-weight:600}
 
 /* Rangliste: Treppchen für die ersten drei, darunter Zeilen mit Kennzahlen */
 .podiumbox{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end;margin:8px 0 6px}
