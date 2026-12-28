@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-dritte-antwort",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Sieben neue Antworten",
+      "en": "Campaign: seven new answers"
+    },
+    "text": {
+      "de": "Wo du in der Kampagne bisher nur zwischen zwei Antworten wählen konntest, gibt es jetzt oft eine dritte. Lass die Köche zweier Armeen gemeinsam kochen, gib einem Reporter für einen Tag dein Amt oder warte im Dunkeln, wer seine Maske abholt.",
+      "en": "Where the campaign used to offer only two answers, there is now often a third. Have the cooks of two armies make dinner together, let a reporter govern for a day, or wait in the dark to see who comes back for a mask."
+    }
+  },
+  {
+    "id": "2026-12-28-album",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das Album der Geschichte",
+      "en": "Campaign: the story album"
+    },
+    "text": {
+      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen.",
+      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding."
+    }
+  },
+  {
     "id": "2026-12-28-suppe",
     "date": "2026-12-28",
     "image": "land",
