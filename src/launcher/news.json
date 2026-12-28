@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-punkt-sechzehn-uhr",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Punkt 16 Uhr am Hafen",
+      "en": "Campaign: four o’clock sharp at the harbour"
+    },
+    "text": {
+      "de": "Ein neues Rätsel in Kapitel 5: Der Verräter muss auf die Minute genau am Hafen sein. Drei Züge fahren dorthin, und du kannst nur einen anhalten.",
+      "en": "A new riddle in chapter 5: the traitor has to be at the harbour to the minute. Three trains go there, and you can only stop one."
+    }
+  },
+  {
     "id": "2026-12-28-drei-maentel",
     "date": "2026-12-28",
     "image": "sea",
