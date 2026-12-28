@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-fensterpause",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "In Ruhe einstellen",
+      "en": "Settings in peace"
+    },
+    "text": {
+      "de": "Solange die Einstellungen oder die Spielstände offen sind, steht die Zeit. Danach läuft sie im gewählten Tempo weiter.",
+      "en": "Time stands still while the settings or saved games are open. Afterwards it goes on at your chosen speed."
+    }
+  },
+  {
     "id": "2026-12-28-zeichen",
     "date": "2026-12-28",
     "image": "city",
