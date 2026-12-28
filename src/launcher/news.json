@@ -1313,6 +1313,16 @@
     }
   },
   {
+    "id": "2026-12-28-alles-fuer-die-heimat",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": { "de": "Deine Minister geben nicht mehr so schnell auf", "en": "Your ministers no longer give up so easily" },
+    "text": {
+      "de": "Greift dich ein stärkeres Land an, steckt der General jetzt das ganze Gold in neue Armeen, statt eine Rücklage zu hüten. Und der Außenminister bittet nicht mehr nach drei Wochen um Frieden, solange der Feind nicht mehr als doppelt so stark ist. In 72 nachgespielten Angriffen hatten die Länder nach einem Jahr im Schnitt rund ein Achtel mehr Land als mit den alten Ministern.",
+      "en": "When a stronger country attacks you, your general now puts all your gold into new armies instead of guarding a reserve. And your foreign minister no longer begs for peace after three weeks unless the enemy is more than twice as strong. In 72 replayed attacks, countries held about an eighth more land after a year than with the old ministers."
+    }
+  },
+  {
     "id": "2026-12-28-heimat-zurueck",
     "date": "2026-12-28",
     "image": "parade",

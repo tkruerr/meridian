@@ -55,9 +55,10 @@ export const BACKED_RATIO = 2, BACKED_LOST = 0.5;
 export function backed(s: GameState): boolean {
   return lostShare(s) < BACKED_LOST && helpersOf(s).length > 0 && sideRatio(s) <= BACKED_RATIO;
 }
-/** Wer deutlich stärker ist, holt sich verlorenes Land in den ersten Monaten meist zurück: Ein Friede gäbe es für immer her, auch wenn gerade
- *  jemand vor der Hauptstadt steht. Gemessen in 288 Kriegen: Durchhalten war dreizehnmal besser und zweimal schlechter. */
-export const HOPE_RATIO = 0.8, HOPE_LOST = 0.35, HOPE_DAYS = 150, HOPE_FREE = 0.02;
+/** Solange der Feind nicht doppelt so stark ist, holt man verlorenes Land in den ersten Monaten oft zurück: Ein Friede gäbe es für immer her, auch
+ *  wenn gerade jemand vor der Hauptstadt steht. Zusammen mit der freigegebenen Kriegskasse (muster.ts) gemessen in 72 Angriffen über je ein Jahr:
+ *  nach dem alten Verhalten gleich viel Land wie zuvor, so rund ein Achtel mehr. */
+export const HOPE_RATIO = 2, HOPE_LOST = 0.6, HOPE_DAYS = 150, HOPE_FREE = 0.02;
 const hopeful = (s: GameState, start: number): boolean => foeRatio(s) < HOPE_RATIO && lostShare(s) < HOPE_LOST && s.day - start < HOPE_DAYS;
 /** Der billigste Frieden; bliebe dabei Heimat beim Gegner, lieber einer, der sie zurückbringt. */
 const homely = (s: GameState, foe: number): Clause[] | null => { const l = cheapPeace(s, foe); return l && !l.includes('back') && !l.some(isGive) ? homePeace(s, foe) ?? l : l; };
@@ -90,6 +91,6 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') yield { act: 'plea', c: a, cmds: [{ t: 'plea', target: a, foe: e }] };
   // Lieber früh Gold und Waffen geben als später das ganze Land verlieren
   const worst = worstFoe(s);
-  if (held || worst < 0 || !(lostShare(s) >= SUE_LOST || capitalBesieged(s, p)) || foeRatio(s) < 1.2 || sueBlock(s, worst) !== '') return;
+  if (held || worst < 0 || hopeful(s, findWar(s, p, worst)?.start ?? s.day) || !(lostShare(s) >= SUE_LOST || capitalBesieged(s, p)) || foeRatio(s) < 1.2 || sueBlock(s, worst) !== '') return;
   for (const kind of ['gold', 'arms', 'land'] as const) if (sueList(s, worst, kind)) yield { act: 'sue', c: worst, cmds: [{ t: 'sue', target: worst, kind }] };
 }

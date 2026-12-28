@@ -76,7 +76,7 @@ it('Kämpfen Verbündete mit, zahlt niemand für einen Frieden: Er wartet auf ih
   const { s, p } = start('GRC'), id = (t: string) => s.countries.findIndex((c) => c.tag === t), foe = id('TUR');
   for (let d = 0; d < 30; d++) tick(s);
   expect(declareWar(s, foe, p)).toBe(true);
-  s.day += 40;
+  s.day += 200;
   const home = [...s.owner.keys()].filter((c) => s.owner[c] === p && s.core[c] === p && c !== s.countries[p].capital);
   for (const c of home.slice(0, Math.floor(home.length * 0.32))) s.owner[c] = foe;
   s.ownerVersion++; updateStats(s);
@@ -101,5 +101,5 @@ it('Wer klar stärker ist, gibt in den ersten Monaten kein Land her, auch wenn e
   };
   expect(steps(20, 9000)).toEqual([]);
   expect(steps(200, 9000).length).toBe(1); // nach Monaten ohne Wende
-  expect(steps(20, 60000).length).toBeGreaterThan(0); // gegen einen Stärkeren sucht er weiter sofort einen Ausweg
+  expect(steps(20, 300000).length).toBeGreaterThan(0); // gegen einen weit Stärkeren sucht er weiter sofort einen Ausweg
 });
