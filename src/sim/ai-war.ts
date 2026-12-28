@@ -23,6 +23,7 @@ import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
 import { atWar, enemiesOf, findWar, hasAccess, hasTruce, isCore } from './state';
+import { cellWeight } from './wild';
 import { NONE, type Army, type GameState, type WarMotive } from './types';
 import { isFleet, unit } from './units';
 
@@ -153,6 +154,7 @@ const exposed = (s: GameState, id: number): boolean => {
   const home = landmass(s, s.countries[id].capital), mine = power(s, id);
   return s.stats[id].neighbors.some((n) => s.countries[n]?.alive && !linked(s, id, n) && power(s, n) > EXPOSED * mine && landmass(s, s.countries[n].capital) === home);
 };
+const WILD_LURE = 0.15; // leeres Land lockt kaum ein Heer an
 const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   for (const _ of commandParts(s, id, enemies, p, only, focus)) { /* ohne Pause weiter */ }
@@ -302,7 +304,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       if (cell === cap) continue;
       tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wCity * (s.core[cell] === id ? 2 : 1), kind: 'land' });
     }
-    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : 1), kind: 'land' });
+    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : Math.max(WILD_LURE, cellWeight(s, s.core[cell]))), kind: 'land' });
   }
 
   // Gemeinsames Ziel mit dem Spieler: Dorthin zieht alles, was daheim nicht gebraucht wird

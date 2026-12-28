@@ -37,6 +37,7 @@ import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
+import { cellWeight, noteWild } from './wild';
 import { NONE as NO_ONE, type GameState, type League, type War } from './types';
 import { ruleDrift, ruleOf, RULES } from './vassal';
 import { addMen } from './volunteers';
@@ -387,24 +388,25 @@ export function diplomacyStep(s: GameState): void {
  * gemessen an der eigenen Größe. Netto gerechnet, damit hin und her wechselnde Frontzellen nicht zählen.
  */
 function threatStep(s: GameState): void {
-  const foreign = new Int32Array(s.countries.length);
-  const held = new Int32Array(s.countries.length); // auch Kerngebiet untergegangener Länder
+  noteWild(s);
+  const foreign = new Float64Array(s.countries.length), weight = s.countries.map((c) => cellWeight(s, c.id));
+  const held = new Float64Array(s.countries.length); // auch Kerngebiet untergegangener Länder
   const { landCells, owner, core } = s, NO = NONE, alive = Uint8Array.from(s.countries, (c) => (c.alive ? 1 : 0));
   for (let k = 0; k < landCells.length; k++) {
     const i = landCells[k], o = owner[i], c = core[i];
     if (c === o || o === NO || c === NO) continue;
-    held[o]++;
-    foreign[o] += alive[c];
+    held[o] += weight[c];
+    foreign[o] += alive[c] * weight[c];
   }
   for (const c of s.countries) {
-    const now = foreign[c.id];
+    const now = Math.round(foreign[c.id]);
     const gain = c.foreignCells >= 0 ? now - c.foreignCells : 0;
     c.foreignCells = now;
     if (gain > 0 && c.alive) addThreat(s, c.id, ((THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain)) * Math.max(0.2, 1 + mods(s, c.id).threat));
     // Wer Erobertes wieder verliert, wirkt weniger bedrohlich: so endet eine Koalition, wenn sie ihr Ziel erreicht.
     // Gezählt wird alles gehaltene fremde Kerngebiet, damit der Untergang eines Landes nicht als Verlust gilt.
-    const loss = c.heldForeign !== undefined ? c.heldForeign - held[c.id] : 0;
-    c.heldForeign = held[c.id];
+    const loss = c.heldForeign !== undefined ? c.heldForeign - Math.round(held[c.id]) : 0;
+    c.heldForeign = Math.round(held[c.id]);
     if (loss > 0 && c.alive && c.threat > 0) addThreat(s, c.id, -(THREAT_LOSS_FACTOR * THREAT_GROWTH * loss) / Math.max(50, s.stats[c.id].cells + loss));
   }
 }
