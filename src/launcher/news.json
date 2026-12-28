@@ -3380,6 +3380,16 @@
     }
   },
   {
+    "id": "2026-12-28-luftwaffe",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": { "de": "General Otto fliegt jetzt Luftangriffe", "en": "General Otto now flies air strikes" },
+    "text": {
+      "de": "Führt General Otto dein Heer, schickt er im Krieg deine Flugzeuge los, sobald sie bereit sind, und feuert Raketen auf große Heere. Ist die Kasse voll, kauft er beides nach. Atomwaffen rührt er nie an. Dazu ist der Kriegsrat jetzt an 258 neuen Probekriegen geeicht.",
+      "en": "When General Otto leads your army, he sends your aircraft into war as soon as they are ready and fires missiles at large armies. When the treasury is full, he buys more of both. He never touches nuclear weapons. The war council is now also calibrated on 258 new test wars."
+    }
+  },
+  {
     "id": "2026-12-28-durchhalten",
     "date": "2026-12-28",
     "image": "shield",

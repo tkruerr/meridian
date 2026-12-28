@@ -76,6 +76,7 @@ import { shortArmies } from './muster';
 import { coupBlock, coupChance, coupCost, coupNight } from './coup';
 import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
 import { enemiesOf } from './state';
+import { bestStrike, strikeVictim, weaponBlock, weaponCost } from './strikes';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
 import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
@@ -85,6 +86,7 @@ export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst 
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
 export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
+export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
@@ -241,10 +243,15 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
   } else {
     // Höchste Not und niemand im Außenamt: Dann handelt der General den Frieden aus, statt das Land untergehen zu lassen
     if (!deputyOn(s, 'abroad') && lostShare(s) >= LAST_STAND) for (const x of peaceSteps(s)) if (x.act !== 'plea') yield [x.act, x.cmds, 0, undefined, x.c];
+    // Flugzeuge und Raketen nutzt der General wie jedes andere Land. Atomwaffen rührt er nie an
+    const hit = peace ? null : bestStrike(s, p, enemiesOf(s, p));
+    if (hit) yield [hit.kind, [{ t: 'strike', kind: hit.kind, cell: hit.cell }], 0, undefined, strikeVictim(s, p, hit.cell)];
     const n = shortArmies(s) || (neighborRisk(s, p)?.armies ?? 0), purse = loss ? purseRemedy(s, p) : null, arm = armCounsel(s);
     if (n) yield ['raise', Array.from({ length: n }, (): Command => ({ t: 'recruit' })), 0];
     else if (arm) yield ['raise', arm.cmds, arm.cost];
     else if (purse?.id === 'rest') yield ['rest', purse.cmds, 0];
+    // Ist das Heer versorgt und die Kasse voll, kauft er Geschwader und für den Krieg Raketen
+    else if (!loss) for (const kind of ['air', 'missile'] as const) if ((kind === 'air' || !peace) && k.treasury > (peace ? WING_PEACE : WING_WAR) * weaponCost(s, p, kind) && weaponBlock(s, p, kind) === '') yield ['wing_' + kind, [{ t: 'weapon', kind }], weaponCost(s, p, kind)];
   }
   // Ist der Alltag erledigt, arbeitet jeder Bereich am Reichsziel mit
   const goal = peace && !loss ? ambitionStride(s) : null;
