@@ -48,7 +48,7 @@ export function foundSites(s: GameState): Site[] {
   take('mine', free.filter((i) => dep.has(i)), (i) => dep.get(i)! * 3 + far[i] - away(i), (i) => dep.get(i)!);
   take('port', free.filter((i) => touch(i, 1, (c) => s.terrain[c] === 0)), (i) => far[i] + rich(i) - away(i));
   take('heart', free.filter((i) => !touch(i, INLAND, (c) => s.terrain[c] === 0 || s.owner[c] !== p)), (i) => far[i] * 1.5 + rich(i) - away(i));
-  if (!list.length) take('near', own, (i) => far[i] * 1.5 + rich(i) - away(i));
+  if (!list.length) { const gap = (i: number): number => Math.min(...homes.map((c) => cellDistance(c, i, W))); take('near', own, (i) => rich(i) - 2 * gap(i)); }
   cache.set(s, { key, list });
   return list;
 }

@@ -34,6 +34,7 @@ it('Kleine Länder bauen vor den Toren einer Stadt, große weiter mit Abstand', 
     expect(list.map((x) => x.kind)).toEqual(['near']);
     expect(s.owner[list[0].cell]).toBe(p);
     for (const c of s.cities!) expect(cellDistance(c.cell, list[0].cell, s.W)).toBeGreaterThan(1);
+    expect(Math.min(...s.cities!.filter((c) => s.owner[c.cell] === p).map((c) => cellDistance(c.cell, list[0].cell, s.W)))).toBeLessThan(5);
     expect(foundCounsel(s)!.kind).toBe('near');
     expect(applyCommand(s, p, { t: 'found', kind: 'near' })).toBe(true);
     const c = s.cities![s.cities!.length - 1];
