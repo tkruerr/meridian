@@ -10,7 +10,7 @@ const MUST: Record<Must, 1> = {
   ownerVersion: 1, warVersion: 1,
 };
 // Dazu gehört zur Welt, was alle Länder betrifft. Alles Übrige ist Sache des Spielers (Regierung, Vorhaben, Fragen, Chronik) und geht mit ihm.
-const WORLD = ['leagues', 'guarantees', 'straits', 'spaceWinner', 'relSeed', 'relief', 'settled', 'cities', 'deposits', 'trades', 'council', 'resolutions', 'era', 'calm', 'tributeDemands', 'crisis',
+const WORLD = ['leagues', 'guarantees', 'straits', 'spaceWinner', 'relSeed', 'relief', 'settled', 'cities', 'deposits', 'trades', 'market', 'council', 'resolutions', 'era', 'calm', 'tributeDemands', 'crisis',
   'lastCrisis', 'worldEvent', 'treaties', 'ultimata', 'claims', 'replay', 'heartsWorld', 'cold'] as const satisfies readonly (keyof GameState)[];
 /** Termine (…Next, next…) bleiben, sonst stünde alles auf einmal an. */
 const stays = (k: string): boolean => k in MUST || (WORLD as readonly string[]).includes(k) || /Next$|^next/.test(k);

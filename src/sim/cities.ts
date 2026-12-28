@@ -8,9 +8,11 @@ import { baseRent } from './base';
 import { isYoung } from './found';
 import { roadIncome } from './road';
 import { wallRent } from './wall';
+import { storeRelease } from './store';
 import { straitIncome } from './strait';
 import { bump } from './counters';
 import { cellDistance } from './grid';
+import { dealPrice, resPrice } from './market';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
 import { roleTaken } from './role';
@@ -20,14 +22,14 @@ import { NONE, type BuildingId, type City, type GameState, type Res } from './ty
 export const BUILDINGS: readonly BuildingId[] = ['factory', 'barracks', 'fort', 'university', 'port', 'airbase'];
 export const MAX_LEVEL = 3;
 export const BUILD_DAYS = 120; // je Stufe 60 Tage mehr
-export const BUILD_SLOTS = 3; // so viele Städte können gleichzeitig bauen
+export const BUILD_SLOTS = 3; // so viele Städte können am Anfang gleichzeitig bauen
+export const SLOT_CITIES = 15, SLOT_SIZE_MAX = 3, SLOT_TECHS = ['rail', 'automation'] as const; // je so viele Städte und je Technologie eine Baustelle mehr
 /** Kosten je Stufe in Tagen Einkommen: `n` wird durch die Zahl der Städte geteilt, `f` ist fest. */
 const COST: Record<BuildingId, { n: number; f: number }> = {
   factory: { n: 150, f: 0 }, barracks: { n: 90, f: 0 }, university: { n: 110, f: 0 }, port: { n: 60, f: 4 }, fort: { n: 0, f: 12 }, airbase: { n: 0, f: 18 },
 };
 export const FULL: Record<'factory' | 'port' | 'barracks', number> = { factory: 0.3, port: 0.15, barracks: 0.4 };
 
-export const RES_PRICE = 0.12; // Gold je Einheit und Tag
 export const FOOD_DIV = 6;
 export const IRON_DIV = 3; // Fabriken: ein Drittel der Wurzel aller Stufen, sonst bräuchte die Welt ein Vielfaches ihrer Förderung
 
@@ -112,6 +114,9 @@ export function buildJobs(s: GameState, c: number): number {
   return n;
 }
 
+/** Baustellen, die ein Land zugleich betreiben kann: Große Länder und solche mit Schnellbahnen und Automatisierung schaffen mehr. */
+export const buildSlots = (s: GameState, c: number): number =>
+  BUILD_SLOTS + Math.min(SLOT_SIZE_MAX, Math.floor((s.stats[c].cityCount ?? 0) / SLOT_CITIES)) + SLOT_TECHS.filter((t) => hasTech(s, c, t)).length;
 export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war' | 'young';
 export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): BuildBlock {
   const x = s.cities?.[i];
@@ -121,7 +126,7 @@ export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): B
   if (x.job) return 'busy';
   if (b === 'port' && harborCell(s, i) < 0) return 'coast';
   if (b === 'airbase' && !hasTech(s, c, 'flight')) return 'tech';
-  if (buildJobs(s, c) >= BUILD_SLOTS) return 'slots';
+  if (buildJobs(s, c) >= buildSlots(s, c)) return 'slots';
   return s.countries[c].treasury < buildCost(s, c, i, b) ? 'gold' : '';
 }
 
@@ -166,9 +171,7 @@ export function damageCity(x: City): void {
 /** Bedarf an Nahrung: wächst mit der Wurzel der Einwohnerzahl, Kleinstaaten versorgen sich selbst. */
 export const foodNeed = (pop: number): number => Math.floor(Math.sqrt(pop / 1e6) / FOOD_DIV);
 
-export function resPrice(s: GameState, r: number): number {
-  return RES_PRICE * (r === 1 && s.worldEvent?.kind === 'oilshock' ? 2 : r === 0 && s.worldEvent?.kind === 'drought' ? 2 : 1);
-}
+export { resPrice };
 
 /** Versorgungsgrad 0…1 eines Rohstoffs (1 = genug), Stand des letzten Wirtschaftstags. */
 export function supplyRatio(s: GameState, c: number, r: Res): number {
@@ -247,11 +250,12 @@ export function applyWorldStats(s: GameState): void {
       A.tradeIncome! += Math.min(0.06 * A.income, g) * Math.max(0.2, 1 + mods(s, t.a).trade);
       B.tradeIncome! += Math.min(0.06 * B.income, g) * Math.max(0.2, 1 + mods(s, t.b).trade);
     } else {
-      const p = resPrice(s, t.r);
+      const p = dealPrice(s, t);
       A.tradeIncome! += p; A.sup![t.r]--;
       B.tradeCost! += p; B.sup![t.r]++;
     }
   }
+  storeRelease(s);
   if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
   const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
   for (const c of s.countries) {
