@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type AshoreId, LANDINGS, UPROARS } from './ashore';
 import { type PollId, POLLS } from './poll';
 import { FLOPS, type LiftId } from './liftoff';
 import { type StashId, STASHES } from './stash';
@@ -3863,10 +3864,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     if (how !== 'lost') yield { shot: n ? long1('v', n) : rally(s, p, how === 'strong' ? 98 : 62), text: say, ms: Math.max(3800, long(say)) };
   })()); }
   if (e.type === 'beach' && e.how === 'hit') return reel((function* (): Script {
-    const boat: Shot = { k: 'ramp', own: land(s, p), foe: land(s, e.foe) };
-    yield { shot: boat, text: t('fb_boat'), ms: 3200, sound: 'jet' };
-    yield { shot: boat, text: t('fb_ramp', { c: o.name(e.foe) }), ms: 4600, sound: 'battle' };
-    yield { shot: grand(s, 'beach'), title: t('fb_beach'), text: t('fb_beach_s'), ms: 4400, sound: 'war' };
+    const boat: Shot = { k: 'ramp', own: land(s, p), foe: land(s, e.foe) }, tag = `${s.day}|${e.foe}`, n = turnAt('ash_a', LANDINGS, tag), say = n ? `${t('ash_a' + n)} ${t('ash_hold')}` : t('fb_beach_s'); // Jede Landung endet mit einem anderen Bild (ashore.ts)
+    yield { shot: boat, text: t(inTurn('fb_boat', 3, tag)), ms: 3200, sound: 'jet' };
+    yield { shot: boat, text: t(inTurn('fb_ramp', 3, tag), { c: o.name(e.foe) }), ms: 4600, sound: 'battle' };
+    yield { shot: n ? { k: 'ashore', id: `a${n}` as AshoreId, land: land(s, p) } : grand(s, 'beach'), title: t('fb_beach'), text: say, ms: Math.max(4400, long(say)), sound: 'war' };
   })());
   if (e.type === 'polar' && (e.how === 'pole' || e.how === 'second')) { const how = e.how; return reel((function* (): Script {
     yield { shot: grand(s, 'southpole'), text: t('fi_1'), ms: 4200 };
@@ -3882,8 +3883,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'verdict', id: e.passed ? e.kind : `no${us ? 3 : n}` as VerdictId, alt, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: say, ms: Math.max(4800, long(say)), sound: us && e.passed ? 'loss' : 'cheer' };
   })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
-    yield { shot: grand(s, 'riot', e.country), text: t('fe_rv1'), ms: 4000, sound: 'alarm' };
-    yield { shot: hour('rise', e.country), title: t('fe_rv_t', { c: o.name(e.country) }), text: t('fe_rv2', { c: o.name(e.country) }), ms: 5400, sound: 'war' };
+    const n = turnAt('ash_u', UPROARS, `${s.day}|${e.country}`), say = t(n ? 'ash_u' + n : 'fe_rv1');
+    yield { shot: n ? { k: 'ashore', id: `u${n}` as AshoreId, land: land(s, e.country) } : grand(s, 'riot', e.country), text: say, ms: Math.max(4000, long(say)), sound: 'alarm' };
+    yield { shot: hour('rise', e.country), title: t('fe_rv_t', { c: o.name(e.country) }), text: t(inTurn('fe_rv2_', 3, `${s.day}|${e.country}`).replace(/2_$/, '2'), { c: o.name(e.country) }), ms: 5400, sound: 'war' };
   })());
   if (e.type === 'eliminated' && e.by === p && e.country !== p) return reel((function* (): Script {
     const n = turnAt('cqs_e', EXITS, `${s.day}|${e.country}`), m = turnAt('cqs_m', MAPS, `${s.day}|${e.country}`), one = t(n ? 'cqs_e' + n : 'fe_el1', { c: o.name(e.country) }), two = t(m ? 'cqs_m' + m : 'fe_el2');
@@ -3910,7 +3912,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   })());
   if (e.type === 'rival' && e.on && e.to === p && s.day > 30 && s.stats[p].neighbors.includes(e.from)) return reel((function* (): Script {
     yield { shot: rally(s, e.from, 70, true), text: t(inTurn('fe_ri', 4, `${s.day}|${e.from}`).replace(/^fe_ri$/, 'fe_ri4'), { c: o.name(e.from) }), ms: 5000, sound: 'alarm' };
-    yield { shot: hour('rival', e.from), title: t('bl_rival', { c: o.name(e.from) }), text: t('bl_rivalText'), ms: 5800 };
+    yield { shot: hour('rival', e.from), title: t('bl_rival', { c: o.name(e.from) }), text: t(inTurn('bl_rivalText', 3, `${s.day}|${e.from}`)), ms: 5800 };
   })());
   // Zwei Einstellungen: erst was man sieht, dann was es bedeutet
   const pair = (one: Shot, say: string, two: Shot, title: string, text: string, sound: Beat['sound'], first?: Beat['sound']): Film => reel((function* (): Script {
