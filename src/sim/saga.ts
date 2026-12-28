@@ -109,6 +109,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'cuckoo', ch: 1, who: 'mara', during: ['order', 'trace', 'vow'], art: 'letters', opt: [{ tone: 'shade', fx: { research: 0.1 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
   { id: 'hedge', ch: 4, who: 'otto', during: ['ring'], art: 'bridge', opt: [{ tone: 'shade', fx: { threat: -3 }, next: 'back' }, { tone: 'voice', fx: { gold: -5, stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
   { id: 'trophy', ch: 5, who: 'mole', during: ['bait'], art: 'triumph', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }] },
+  { id: 'sketch', ch: 5, who: 'emil', during: ['court'], art: 'court', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { gold: 12 }, next: 'back' }] },
+  { id: 'movers', ch: 6, who: 'emil', during: ['strike'], art: 'gold', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { gold: 20 }, next: 'back' }] },
   { id: 'spa', ch: 6, who: 'emil', during: ['strike'], art: 'draftall', opt: [{ tone: 'voice', fx: { stab: 2, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'statue', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { gold: 15, threat: 1 }, next: 'back' }] },
   { id: 'lift', ch: 4, who: 'unknown', during: ['stake', 'calmly'], art: 'agent', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
@@ -426,13 +428,13 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'pizza') { if (opt === 0) clue(s, x); } // der Lieferschein aus dem Schloss
   else if (q.id === 'statue') { if (opt === 1) clue(s, x); } // das Mikrofon im Denkmal
   else if (q.id === 'twin' && x.task) { if (opt === 0) { if (x.task.id === 'court') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } }
-  else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
+  else if ((q.id === 'perch' || q.id === 'sketch') && x.task) { if (opt === (q.id === 'perch' ? 0 : 1)) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
   else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else if (opt === 1) x.task.until += CASE_DAYS; }
   else if ((q.id === 'eve' || q.id === 'draft') && x.task) { if (opt === (q.id === 'eve' ? 1 : 2)) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
   else if (q.id === 'poster' && x.task) { if (opt === 0) x.task.base--; } // einer der vierhundert Anrufer hat recht
   else if (q.id === 'puzzle') { if (opt === 1) clue(s, x); else if (opt === 2 && x.task) x.task.until += CASE_DAYS; }
-  else if (q.id === 'choir' || q.id === 'spa' || q.id === 'match') { if (opt === 1) thin(s, x.foe, LEAVE); }
+  else if (q.id === 'choir' || q.id === 'spa' || q.id === 'match' || q.id === 'movers') { if (opt === (q.id === 'movers' ? 0 : 1)) thin(s, x.foe, LEAVE); }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';
   else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];

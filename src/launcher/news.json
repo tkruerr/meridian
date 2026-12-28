@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-waschbaer-und-stuehle",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: ein Waschbär vor Gericht",
+      "en": "Campaign: a raccoon in court"
+    },
+    "text": {
+      "de": "Zwei neue Szenen für die letzten beiden Kapitel: ein Zeichner, der im Gericht alle als Tiere malt, und drei Möbelwagen mit goldenen Stühlen, die sich an der Front verfahren haben.",
+      "en": "Two new scenes for the last two chapters: an artist who draws everyone in court as an animal, and three removal vans full of golden chairs that got lost at the front."
+    }
+  },
+  {
     "id": "2026-12-28-was-wurde-aus",
     "date": "2026-12-28",
     "image": "safe",
