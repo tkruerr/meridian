@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-rat",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Guter Rat bei jeder Aufgabe",
+      "en": "Campaign: good advice for every task"
+    },
+    "text": {
+      "de": "Unter „Aufträge“ steht jetzt, woran es bei deiner Aufgabe gerade hakt, und ein Klick hilft gleich weiter. Suchst du Partner, siehst du die drei Länder, die am nächsten dran sind. Fehlt Stabilität, steht dort, was am stärksten drückt. Und reicht das Geld für den Geheimdienst nicht, erfährst du, warum.",
+      "en": "The “Missions” window now tells you what is holding up your current task, and one click helps right away. If you are looking for partners, you see the three countries that are closest. If stability is too low, you see the biggest drag. And if there is no money for a spy mission, you learn why."
+    }
+  },
+  {
     "id": "2026-12-28-maskenball",
     "date": "2026-12-28",
     "image": "dawn",

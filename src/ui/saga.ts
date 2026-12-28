@@ -1,11 +1,12 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, spyCost, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
 import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
+import { sagaAid } from './sagaaid';
 import { effectText, type WinCtx } from './windows';
 
 const KEY = 'meridian.saga';
@@ -129,11 +130,6 @@ export function sagaSituation(c: WinCtx): { cls: string; text: string; w: 'missi
   const q = sagaProgress(c.s);
   return q ? [{ cls: q.left < 120 && q.have < q.goal ? 'bad' : '', text: q.goal === 1 ? taskText(c, q.id, 1) : `${taskText(c, q.id, q.goal)} ${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}.`, w: 'missions', pg: 'saga' }] : [];
 }
-/** Fehlt für einen Geheimdienstauftrag das Geld, sagt die Kampagne, was er kostet und woran es liegt. */
-export function sagaBroke(s: GameState): string {
-  const q = sagaProgress(s), st = s.stats[s.player], cost = spyCost(s, s.player);
-  return q && GO[q.id]?.[0] === 'spy' && s.countries[s.player].treasury < cost ? t(st.upkeep > 0.7 * st.income ? 'sg_brokeArmy' : 'sg_broke', { v: Math.ceil(cost) }) : '';
-}
 function status(x: Saga, id: Suspect): string {
   if (x.found && id === x.mole) return 'guilty';
   if (x.blamed === id && id !== x.mole) return 'jailed';
@@ -147,7 +143,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
   const go = q && GO[q.id];
   const now = x.end
     ? `<div class="now pic">${artHtml('newyear')}<b>${esc(t('sg_e_' + x.end))}</b><span class="hint">${esc(t(`sg_e_${x.end}_t`))}</span></div>`
-    : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span>${sagaBroke(s) ? `<span class="hint">${esc(sagaBroke(s))}</span>` : ''}</div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}`
+    : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span></div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}${sagaAid(c)}`
     : `<p class="hint">${esc(t('sg_next'))}</p>`;
   const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : id === 'seven' ? !!x.seven || x.at === 'seven' : true);
   const cast = (['mara', 'emil', 'otto', 'marshal', 'voss', 'seven', ...(x.bird ? ['bird' as const] : [])] as const).map((id) => {
