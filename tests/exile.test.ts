@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, EXILE_DAYS, loadGame, occupier, saveGame, tick, type GameState } from '../src/sim';
+import { applyCommand, atWar, createGame, earned, EXILE_DAYS, loadGame, occupier, saveGame, tick, type GameState } from '../src/sim';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -57,3 +57,10 @@ it('Aufgeben oder Fristablauf beendet das Spiel, beim Ziel Überleben gibt es ke
   expect(fallen({ type: 'survival', years: 10 }).s.result?.won).toBe(false);
 });
 it('Texte in beiden Sprachen', () => { expect(Object.keys(enFront).sort()).toEqual(Object.keys(deFront).sort()); });
+it('Im Exil gibt es keinen Orden für volle Kassen', () => {
+  const { s, p } = fallen();
+  s.day = 500; s.countries[p].treasury = 1e6;
+  expect(earned(s)).toEqual([]);
+  s.countries[p].alive = true;
+  expect(earned(s)).toContain('rich');
+});

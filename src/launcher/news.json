@@ -442,6 +442,19 @@
     }
   },
   {
+    "id": "2026-12-28-exil-kopf",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Im Exil den Überblick behalten",
+      "en": "Keeping track in exile"
+    },
+    "text": {
+      "de": "Ist dein Land besetzt, stehen Gold, Rückhalt und geschmuggelte Armeen jetzt immer oben. So siehst du, wie nah die Heimkehr ist.",
+      "en": "When your country is occupied, gold, support and smuggled armies are now always at the top. You can see how close your return is."
+    }
+  },
+  {
     "id": "2026-12-28-englisch-daten",
     "date": "2026-12-28",
     "image": "parade",
