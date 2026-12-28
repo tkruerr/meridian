@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-zwerg",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Zehn neue Fundstücke auf der Karte",
+      "en": "Ten new finds on the map"
+    },
+    "text": {
+      "de": "In deinem Land gibt es mehr zu entdecken, vom reisenden Gartenzwerg über das Klavier im Feld bis zum Kapitän auf der Riesenschildkröte. Fundstücke tauchen etwas öfter auf, und nach zehn und zwanzig verschiedenen gibt es Gold extra. Einfach auf der Karte antippen.",
+      "en": "There is more to discover in your country, from a travelling garden gnome and a piano in a field to a captain riding a giant turtle. Finds turn up a little more often, and you get extra gold after ten and twenty different ones. Just tap them on the map."
+    }
+  },
+  {
     "id": "2026-12-28-tandem",
     "date": "2026-12-28",
     "image": "parade",

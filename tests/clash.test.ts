@@ -60,9 +60,9 @@ describe('Große Schlacht', () => {
     expect(b.s.armies[0].strength).toBe(60000);
   });
   it('Jeder Tag auf dem Feld ist anders und verschiebt Flanke und Moral', () => {
-    const seen = new Set<string>();
+    const seen = new Set<string>(), { s } = game(), day = s.day; // eine Welt für alle Tage, eine neue kostet viel Zeit
     for (let d = 0; d < 400; d += 3) {
-      const { s } = game(); s.day += d; clashStep(s); const f = s.clash!.field!; seen.add(f);
+      s.day = day + d; delete s.clash; delete s.clashNext; clashStep(s); const f = s.clash!.field!; seen.add(f);
       if (f === 'snow') expect(snowTime(s, s.clash!.cell)).toBe(true);
     }
     expect([...seen].sort()).toEqual([...FIELD_IDS].sort());
