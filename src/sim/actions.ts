@@ -70,7 +70,7 @@ import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
-import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
+import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, type ShowdownAct } from './showdown';
 import { setOmen, setMotto } from './year';
 import { promote } from './career';
@@ -164,6 +164,7 @@ import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
 import { storeAct } from './store';
+import { setDuty, type Duty } from './duty';
 import { buildGrand } from './grand';
 import { scholarJoin, scholarLeave } from './scholar';
 import { cancelTrade, makeDeal, makePact } from './trade';
@@ -595,6 +596,8 @@ export type Command =
   | { t: 'found'; kind: SiteKind }
   | { t: 'mine'; r: Res }
   | { t: 'grand'; city: number; id: GrandId }
+  | { t: 'duty'; v: Duty }
+  | { t: 'claim'; from: number; of: number }
   | { t: 'store'; act: StoreAct; r?: Res }
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
@@ -810,6 +813,11 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'mine': return who === s.player && growMine(s, who, cmd.r);
     case 'scholar': return who === s.player && (cmd.target < 0 ? scholarLeave(s) : scholarJoin(s, cmd.target));
     case 'grand': return buildGrand(s, who, cmd.city, cmd.id);
+    case 'duty': {
+      const ok = setDuty(s, who, cmd.v);
+      if (ok) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
+      return ok;
+    }
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
@@ -1089,6 +1097,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
+    case 'claim':
+      return who === s.player && buyClaim(s, cmd.from, cmd.of);
     case 'repay':
       return repay(s, who, cmd.target);
     case 'default':

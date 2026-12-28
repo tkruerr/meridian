@@ -2,6 +2,7 @@
 // Disziplin lohnt der Schwerpunkt der Epoche, wie stimmt man im Weltrat zum eigenen Vorteil, und welche Forschung bringt am meisten?
 // Alles nur gelesen und ohne Zufall: Die Vorschläge ändern am Spielstand nichts.
 
+import { hasInsight, INSIGHT_SHARE } from './insight';
 import { GRAND_IDS, GRAND_LEVELS, GRANDS, cityLevels, grandBlock, grandCities, grandCost } from './grand';
 import { scholarBlock, scholarGives, scholarPicks } from './scholar';
 import { recruitCost } from './actions';
@@ -144,8 +145,10 @@ export function techCounsel(s: GameState): { id: string; steps: number; days: nu
   if (!goal) return null;
   const path = techPath(s, p, goal).filter((x) => x !== k.research?.id), fx: Fx = {};
   for (const x of path) for (const [key, v] of Object.entries(TECH_BY_ID[x].fx) as [keyof Fx, number][]) fx[key] = (fx[key] ?? 0) + v;
-  const points = path.reduce((n, x) => n + techCost(s, x), k.research?.left ?? 0);
-  return { id: goal, steps: path.length, days: Math.ceil(points / Math.max(0.01, researchRate(s, p))), fx };
+  // Jeder Schritt mit seinem eigenen Tempo: Forschungsbund und Geistesblitz helfen nicht bei allem gleich
+  const time = (points: number, x?: string): number => points / Math.max(0.01, researchRate(s, p, x));
+  const days = path.reduce((n, x) => n + time(techCost(s, x) * (hasInsight(s, p, x) ? 1 - INSIGHT_SHARE : 1), x), k.research ? time(k.research.left) : 0);
+  return { id: goal, steps: path.length, days: Math.ceil(days), fx };
 }
 /** Prachtbau, der jetzt geht: die größte Stadt, die weit genug ist, und die Art, die am meisten bringt. */
 export function grandCounsel(s: GameState): { city: number; id: GrandId; cost: number } | null {

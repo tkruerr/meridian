@@ -95,6 +95,9 @@ export interface Country {
   draft?: number; // -1 Berufsheer, 0 Wehrpflicht, 1 Mobilmachung
   course?: CourseId; // Staatskurs
   nextCourse?: number;
+  duty?: -1 | 1; // Zollpolitik: -1 Freihandel, 1 Schutzzölle (duty.ts)
+  nextDuty?: number;
+  badDebt?: number; // hat einen Kredit platzen lassen: bis zu diesem Tag leiht ihm kein Computerland mehr
   wonders?: string[]; // fertige Weltwunder
   wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
@@ -396,7 +399,7 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
-export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir'; // Empfang beim Staatsbesuch
+export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
@@ -563,7 +566,7 @@ export type GameEvent =
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
-  | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
+  | { type: 'loan'; how: 'claim' | 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
@@ -774,6 +777,7 @@ export type GameEvent =
   | { type: 'market'; r: Res; up: boolean }
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
+  | { type: 'duty'; country: number; how: 'up' | 'down' }
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }

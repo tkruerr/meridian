@@ -10,7 +10,7 @@ import { enemiesOf, findWar, updateStats } from './state';
 import { signTreaty, type Clause } from './treaty';
 import type { GameState, TideAct } from './types';
 import { isFleet } from './units';
-import { cheapPeace, foeRatio, lostShare, sue, sueBlock, sueList, worstFoe, type SueKind } from './ways';
+import { cheapPeace, foeRatio, lostShare, sideRatio, sue, sueBlock, sueList, worstFoe, type SueKind } from './ways';
 
 export const TIDE_ACTS: readonly TideAct[] = ['peace', 'push', 'no'];
 export const TIDE_LOST = 0.08, TIDE_RATIO = 1.1, TIDE_AGE = 12, TIDE_OPEN = 20, TIDE_REST = 120, TIDE_GAP = 8;
@@ -29,7 +29,7 @@ export function tidePeace(s: GameState, foe: number): { list: Clause[]; sue?: Su
   for (const kind of ['gold', 'arms', 'land'] as const) { const l = sueList(s, foe, kind); if (l) return { list: l, sue: kind }; }
   return null;
 }
-export const tideOdds = (s: GameState): 'good' | 'hard' | 'bad' => { const r = foeRatio(s); return r <= TIDE_GOOD ? 'good' : r <= TIDE_HARD ? 'hard' : 'bad'; };
+export const tideOdds = (s: GameState): 'good' | 'hard' | 'bad' => { const r = sideRatio(s); return r <= TIDE_GOOD ? 'good' : r <= TIDE_HARD ? 'hard' : 'bad'; };
 export const tideArmies = (s: GameState): number => Math.min(TIDE_MEN, musterRoom(s));
 const troops = (s: GameState): GameState['armies'] => s.armies.filter((a) => a.owner === s.player && !isFleet(a));
 export const tideBlock = (s: GameState, act: TideAct): '' | 'none' | 'men' => (!tideOpen(s) || (act === 'peace' && !tidePeace(s, s.tide!.foe!)) ? 'none' : act === 'push' && !troops(s).length && !tideArmies(s) ? 'men' : '');

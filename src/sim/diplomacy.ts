@@ -5,6 +5,7 @@
 // Bedrohung (0 … 100) je Land steigt durch Eroberung und Kriegserklärungen und lässt Nachbarn
 // zusammenrücken: erst Bündnisse, ab THREAT_COALITION auch gemeinsame Kriege (siehe ai-diplomacy.ts).
 
+import { dutyMood } from './duty';
 import { crestCall } from './crest';
 import {
   THREAT_LOSS_FACTOR,
@@ -444,6 +445,9 @@ function relationsStep(s: GameState): void {
   for (const c of s.countries) tie(c.id, c.overlord);
   for (const x of s.alliances) tie(x.a, x.b);
   for (const l of s.leagues ?? []) for (const a of l.members) for (const b of l.members) tie(a, b);
+  // Zölle zwischen Handelspartnern (duty.ts)
+  const mood = new Map<number, number>();
+  for (const t of s.trades ?? []) if (t.r < 0) { const v = dutyMood(s, t.a, t.b); if (v) mood.set(Math.min(t.a, t.b) * n + Math.max(t.a, t.b), v); }
   const p = s.player;
   // Drift: Partner Richtung +50, alle anderen Richtung 0
   for (let a = 0; a < n; a++) {
@@ -456,7 +460,7 @@ function relationsStep(s: GameState): void {
       if (v0 >= 0) v = ruleDrift(r, ruleOf(s, v0));
       else if (link[a * n + b] === 1) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
       else {
-        const base = bases[a * n + b] + (s.pals && ((a === p && s.pals.includes(b)) || (b === p && s.pals.includes(a))) ? PAL_REL : 0);
+        const base = bases[a * n + b] + (mood.get(a * n + b) ?? 0) + (s.pals && ((a === p && s.pals.includes(b)) || (b === p && s.pals.includes(a))) ? PAL_REL : 0);
         if (r > base) v = Math.max(base, r - REL_DECAY);
         else if (r < base) v = Math.min(base, r + REL_DECAY);
       }
