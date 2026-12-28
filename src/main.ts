@@ -91,6 +91,7 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
+import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
 import { prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
@@ -441,13 +442,13 @@ let scn: Scenario;
 // Fenster der Erweiterung (Leiste links), siehe ui/windows.ts
 let win: WindowId | '' = '';
 let openCity = -1;
-let allCities = false;
+let allCities = false, cityOrder: CityOrder = 'pop';
 let startMode: StartMode = 'modern';
 let modeMenu = false; // Auswahl der Kartenansicht offen
 let lookQ = ''; // Suchtext darin
 let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte ist das Ziel
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
-const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
+const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, cityOrder, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
 view.onBlast = (kind, flight, shot) => audio.strike(kind, flight / 1000, shot);
 view.onThunder = () => { if (started) audio.thunder(); };
@@ -2626,6 +2627,7 @@ function act(a: string, v: number) {
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
+    case 'cityOrder': cityOrder = CITY_ORDERS[v] ?? 'pop'; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
     case 'modeMenu': modeMenu = !modeMenu; lookQ = ''; break;
     case 'lookup': if (modeMenu) modeMenu = false; else openLookup(); break;
