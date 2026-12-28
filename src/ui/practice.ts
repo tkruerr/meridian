@@ -400,7 +400,7 @@ const DRILLS: Record<DrillId, Drill> = {
   },
   fair: {
     film: fairFilm, pic: () => ({ k: 'fair', what: 'gate' }),
-    set: (s) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openFair(s); return (e) => { const x = e.find((q) => q.type === 'fair' && q.how === 'done'); return x?.type === 'fair' ? x.n ?? 0 : 0; }; },
+    set: (s, _f, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openFair(s, n); return (e) => { const x = e.find((q) => q.type === 'fair' && q.how === 'done'); return x?.type === 'fair' ? x.n ?? 0 : 0; }; },
   },
   cave: {
     film: caveFilm, pic: () => ({ k: 'cave', what: 'end', n: 1 }),

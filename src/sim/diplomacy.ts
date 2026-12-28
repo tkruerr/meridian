@@ -39,6 +39,7 @@ import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
 import { NONE as NO_ONE, type GameState, type League, type War } from './types';
 import { ruleDrift, ruleOf, RULES } from './vassal';
+import { addMen } from './volunteers';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
@@ -275,7 +276,7 @@ function corps(s: GameState, lord: number, foe: number): void {
     const n = Math.floor(Math.max(0, s.countries[j].manpower) * CORPS_MEN);
     s.countries[j].manpower -= n; men += n;
   }
-  s.countries[lord].manpower += men;
+  addMen(s.countries[lord], men);
   if (lord === s.player && men >= 1000) s.events.push({ type: 'corps', men, foe });
 }
 /** Wer weiter weg ist und nicht zu den stärksten Heeren zählt, kann in fremden Kriegen nichts ausrichten und bleibt zu Hause: Sonst wird aus

@@ -15,6 +15,7 @@ export const INCOG_MEETS: readonly IncogMeet[] = [
   M('bake', 0, [1, 1], [3, 3], [0, -1]), M('ball', 1, [1, 1], [2, 2], [0, -1]), M('bus', 2, [1, 1], [3, 3], [0, -1]), M('hair', 2, [1, 1], [2, 2], [0, -1]),
   M('apple', 0, [2, 2], [3, 3], [0, 0]), M('sing', 2, [1, 1], [3, 2], [0, -1]), M('work', 1, [1, 1], [2, 2], [0, -1]), M('weed', 0, [1, 1], [2, 2], [0, -1]),
   M('cop', 2, [1, 2], [2, 3], [0, 0]), M('dog', 1, [2, 1], [3, 3], [0, 0]), M('cafe', 2, [1, 1], [3, 3], [0, -1]), M('bust', 1, [1, 1], [3, 2], [0, -1]),
+  M('paint', 0, [1, 1], [3, 3], [0, -1]), M('tyre', 0, [2, 2], [3, 3], [0, 0]), M('duck', 1, [1, 1], [3, 3], [0, -1]), M('kite', 1, [2, 1], [3, 3], [0, 0]), M('chess', 2, [1, 1], [2, 2], [0, -1]), M('queue', 2, [1, 1], [3, 2], [0, -1]),
 ];
 export const INCOG_STOPS = 5, INCOG_FULL = 6, INCOG_LOOKS = 3, INCOG_HELP = 1, INCOG_FIRST = 30, INCOG_GAP = 470, INCOG_SPREAD = 150, INCOG_DAYS = 12, INCOG_STAB = [0, 1, 2, 4] as const;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x6b3, 0x9e3779b1) ^ Math.imul(b + 0x2d9, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };

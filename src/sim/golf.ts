@@ -10,13 +10,17 @@ export const GOLF_HOLES = 3, GOLF_MAX = 4, GOLF_BALL = 7, GOLF_CUP = 17, GOLF_BO
 const DRAG = 190, LONG = 1050, SOFT = 270, TURN = 0.7, SWING = 0.27, PULSE = 2.6, EPS = 1 / 240;
 export type Spot = readonly [number, number];
 /** Eine Bahn: Abschlag, Loch, Steine (x, y, r), Wände (x, y, Breite, Höhe), Teich (Ellipse) und Wegpunkte, auf die der Pfeil zielt, wenn das Loch verdeckt ist */
-export interface Green { id: 'stone' | 'pond' | 'mill' | 'hedge' | 'maze'; tee: Spot; cup: Spot; stones: readonly (readonly [number, number, number])[]; walls: readonly (readonly [number, number, number, number])[]; pond?: readonly [number, number, number, number]; via: readonly Spot[] }
+export interface Green { id: 'stone' | 'pond' | 'mill' | 'hedge' | 'maze' | 'dogs' | 'tower' | 'pins' | 'shoe'; tee: Spot; cup: Spot; stones: readonly (readonly [number, number, number])[]; walls: readonly (readonly [number, number, number, number])[]; pond?: readonly [number, number, number, number]; via: readonly Spot[] }
 const GREENS: readonly Green[] = [
   { id: 'stone', tee: [272, 224], cup: [712, 170], stones: [[430, 214, 25], [566, 262, 25], [610, 136, 22]], walls: [], via: [[430, 150], [430, 290]] },
   { id: 'pond', tee: [272, 296], cup: [712, 280], stones: [], walls: [], pond: [490, 290, 96, 50], via: [[490, 170]] },
   { id: 'mill', tee: [272, 296], cup: [706, 166], stones: [], walls: [[466, 96, 60, 96], [466, 256, 60, 96]], via: [[496, 224]] },
   { id: 'hedge', tee: [272, 150], cup: [708, 150], stones: [], walls: [[478, 96, 32, 160]], via: [[494, 306]] },
   { id: 'maze', tee: [272, 150], cup: [728, 282], stones: [], walls: [[400, 96, 28, 118], [570, 234, 28, 118]], via: [[414, 288], [584, 160]] },
+  { id: 'dogs', tee: [272, 200], cup: [712, 262], stones: [[404, 206, 29], [512, 292, 31], [600, 172, 29]], walls: [], via: [[404, 290], [512, 210]] },
+  { id: 'tower', tee: [272, 150], cup: [708, 262], stones: [[520, 178, 28], [520, 276, 28]], walls: [[506, 96, 28, 82], [506, 276, 28, 76]], via: [[520, 227]] },
+  { id: 'pins', tee: [272, 224], cup: [724, 224], stones: [[500, 224, 10], [536, 204, 10], [536, 244, 10], [572, 184, 10], [572, 224, 10], [572, 264, 10], [608, 164, 10], [608, 204, 10], [608, 244, 10], [608, 284, 10]], walls: [], via: [[560, 130], [560, 318]] },
+  { id: 'shoe', tee: [272, 280], cup: [636, 224], stones: [], walls: [[566, 148, 22, 152], [566, 148, 110, 22], [566, 278, 110, 22]], via: [[700, 122], [736, 210]] },
 ];
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3b1, 0x9e3779b1) ^ Math.imul(b + 0x6d7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };
 /** Die Bahnen einer Runde: drei verschiedene, manche gespiegelt */
