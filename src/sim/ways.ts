@@ -22,6 +22,13 @@ export function foeRatio(s: GameState): number {
   const p = s.player, v = (c: number) => s.stats[c].armyStrength * combatTech(s, c);
   return enemiesOf(s, p).reduce((n, e) => n + v(e), 0) / Math.max(1, v(p));
 }
+/** Wer kämpft gerade mit uns gegen dieselben Feinde? */
+export const helpersOf = (s: GameState): number[] => [...new Set(enemiesOf(s, s.player).flatMap((e) => enemiesOf(s, e)))].filter((x) => x !== s.player);
+/** Wie foeRatio, aber die Mitstreiter zählen auf unserer Seite. */
+export function sideRatio(s: GameState): number {
+  const v = (l: readonly number[]) => l.reduce((n, c) => n + s.stats[c].armyStrength * combatTech(s, c), 0);
+  return v(enemiesOf(s, s.player)) / Math.max(1, v([s.player, ...helpersOf(s)]));
+}
 export const STRONG = 0.5, STRONG_LOST = 0.35;
 /** Läuft es schlecht? Dann zeigt die Oberfläche die Auswege statt der Vorschläge für den Frieden. */
 export function inTrouble(s: GameState): boolean {

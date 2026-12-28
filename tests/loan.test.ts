@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, debtsOf, loadGame, loanBlock, loanLeft, loanRate, loanSum, saveGame, tick } from '../src/sim';
 import { addRelation, relation } from '../src/sim/diplomacy';
+import { botBorrow, CLAIM_SHAKY, claimBlock, claimCost, claims, defaultLoan, LOAN_BAN } from '../src/sim/loan';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -58,4 +59,38 @@ it('Wer verleiht, bekommt Raten, und ein Angriff auf den Geldgeber gilt als Ausf
 });
 it('Texte in beiden Sprachen', () => {
   for (const k of Object.keys(deFront).filter((x) => /^(lo[A-Z]|ev_loan)/.test(x))) expect((enFront as Record<string, string>)[k], k).toBeTruthy();
+});
+it('Computerländer leihen einander im Krieg, wer platzen lässt, bekommt nichts mehr', () => {
+  const { s, p, f } = setup(), b = s.countries.find((c) => c.alive && c.id !== p && c.id !== f)!.id;
+  for (const c of s.countries) if (c.id !== f) c.treasury = 0;
+  s.stats[f].income = 1;
+  addRelation(s, f, b, 40 - relation(s, f, b));
+  const gold = s.countries[f].treasury, sum = loanSum(s, b, 0);
+  expect(botBorrow(s, b, true)).toBe(true);
+  expect(s.countries[b].treasury).toBeCloseTo(sum);
+  expect(s.countries[f].treasury).toBeCloseTo(gold - sum);
+  expect(botBorrow(s, b, true)).toBe(false); // einer reicht
+  defaultLoan(s, b, f);
+  addRelation(s, f, b, 90);
+  s.countries[b].treasury = 0;
+  expect(botBorrow(s, b, true)).toBe(false);
+  s.day += LOAN_BAN + 1;
+  expect(botBorrow(s, b, true)).toBe(true);
+});
+it('Einen Schuldschein kaufen lenkt die Raten um, wacklige sind billiger', () => {
+  const { s, p, f } = setup(), b = s.countries.find((c) => c.alive && c.id !== p && c.id !== f)!.id;
+  s.loans = [{ a: f, b, sum: 100, rate: 0.2, pay: 120 / 730, left: 730 }];
+  s.countries[p].treasury = 0; s.countries[b].treasury = 1e4; s.wars = [];
+  const full = claimCost(s, s.loans[0]);
+  expect(claimBlock(s, f, b)).toBe('gold');
+  s.countries[b].treasury = 0;
+  expect(claimCost(s, s.loans[0])).toBeCloseTo(full * CLAIM_SHAKY);
+  s.countries[p].treasury = 500;
+  const lender = s.countries[f].treasury;
+  expect(applyCommand(s, f, { t: 'claim', from: f, of: b })).toBe(false); // nur der Spieler
+  expect(applyCommand(s, p, { t: 'claim', from: f, of: b })).toBe(true);
+  expect(s.countries[p].treasury).toBeCloseTo(500 - full * CLAIM_SHAKY);
+  expect(s.countries[f].treasury).toBeCloseTo(lender + full * CLAIM_SHAKY);
+  expect(debtsOf(s, b)[0].a).toBe(p);
+  expect(claims(s)).toHaveLength(0);
 });

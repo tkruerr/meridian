@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-flugschreiber",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Drei Anfänge und ein Notizbuch",
+      "en": "Campaign: three beginnings and a notebook"
+    },
+    "text": {
+      "de": "Deine allererste Antwort in der Kampagne zählt jetzt: Du folgst heimlich der Spur bis zu einem Flugschreiber am Strand, hältst ein Versprechen an dein Volk oder bringst dein Land in Ordnung. In Kapitel 3 findest du außerdem ein Notizbuch in Geheimschrift. Wer es entziffert, hat es vor dem Maskenball leichter.",
+      "en": "Your very first answer in the campaign now matters: follow the trail in secret to a flight recorder on a beach, keep a promise to your people, or put your country in order. In chapter 3 you will also find a notebook written in code. Crack it and the run-up to the masked ball gets easier."
+    }
+  },
+  {
     "id": "2026-12-28-zweite-strophe",
     "date": "2026-12-28",
     "image": "dawn",
@@ -208,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-empfang",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Willkommen, lieber Kühlschrank!",
+      "en": "Welcome, dear refrigerator!"
+    },
+    "text": {
+      "de": "Beim Staatsbesuch warten fünf neue Begrüßungen auf dich: ein tausendjähriger Gong, eine Ehrengarde mit Kitzeln in der Nase, ein Baum, der mit dem Teelöffel gepflanzt wird, ein Roboter, der dich verwechselt, und ein Standbild mit sehr großer Nase. Überleg dir, ob du lachst, höflich bleibst oder frech wirst. Nicht jeder Gastgeber mag dasselbe.",
+      "en": "Five new welcomes await you on state visits: a thousand-year-old gong, a guard of honour with a tickly nose, a tree to be planted with a teaspoon, a robot that takes you for somebody else, and a statue with a very large nose. Decide whether to laugh, stay polite or be cheeky. Not every host likes the same."
+    }
+  },
+  {
     "id": "2026-12-28-folgen",
     "date": "2026-12-28",
     "image": "parade",
@@ -364,6 +390,19 @@
     }
   },
   {
+    "id": "2026-12-28-tipp-passt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Tipps kommen zur rechten Zeit",
+      "en": "Tips arrive at the right time"
+    },
+    "text": {
+      "de": "Nach dem Frieden erklärt dir niemand mehr, wie Krieg geht. Überholte Tipps und Eilmeldungen verschwinden von selbst.",
+      "en": "Once peace is signed, nobody explains war to you any more. Outdated tips and breaking news go away by themselves."
+    }
+  },
+  {
     "id": "2026-12-28-orden-warten",
     "date": "2026-12-28",
     "image": "parade",
@@ -439,6 +478,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-schuldscheine",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Schuldscheine: Kauf dir die Schulden anderer",
+      "en": "Debts for sale: buy what others owe"
+    },
+    "text": {
+      "de": "Computerländer leihen einander jetzt Geld, oft für ihre Kriege. Du siehst, wer deinen Gegner bezahlt, und kannst Schuldscheine kaufen: Dann fließen die Raten an dich, oder du erlässt die Schuld und gewinnst einen Freund.",
+      "en": "Computer countries now lend each other money, often for their wars. You see who pays your enemy, and you can buy debts: the instalments then flow to you, or you forgive the debt and win a friend."
+    }
+  },
+  {
+    "id": "2026-12-28-zollpolitik",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Zollpolitik: Freihandel oder Schutzzölle?",
+      "en": "Tariff policy: free trade or protection?"
+    },
+    "text": {
+      "de": "Im Handelsfenster entscheidest du jetzt, wie offen dein Land handelt. Freihandel macht Abkommen einträglicher und Partner freundlicher, Schutzzölle stärken deine Fabriken. Auch die anderen Länder ändern ihre Zölle.",
+      "en": "In the trade window you now decide how open your country trades. Free trade makes agreements more profitable and partners friendlier, protective tariffs strengthen your factories. Other countries change their tariffs, too."
     }
   },
   {
@@ -3377,6 +3442,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-durchhalten",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "text": {
+      "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
+      "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."
     }
   },
   {

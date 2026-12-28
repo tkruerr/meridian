@@ -1,6 +1,6 @@
 // Kredite im Fenster „Handel“: Gold leihen, verleihen, zurückzahlen.
 
-import { DEFAULT_REL, DEFAULT_STAB, LOAN_BAN, LOAN_MAX, LOAN_SIZES, creditsOf, debtsOf, loanBlock, loanLeft, loanPayoff, loanRate, loanSum, type Loan } from '../sim';
+import { DEFAULT_REL, DEFAULT_STAB, LOAN_BAN, LOAN_MAX, LOAN_SIZES, claimCost, claims, creditsOf, debtsOf, loanBlock, loanLeft, loanPayoff, loanRate, loanSum, shaky, type Loan } from '../sim';
 import { t } from './i18n';
 import { bar, capitalPic, cmdBtn, flag, type WinCtx } from './windows';
 
@@ -23,6 +23,8 @@ export function loanHtml(c: WinCtx): string {
   const why = ban ? t('loBan', { date: c.fdate(s.loanBan!) }) : debts.length >= LOAN_MAX ? t('loMax', { n: LOAN_MAX }) : t('loNone');
   const needy = others.map((o) => ({ o, i: [2, 1, 0].find((i) => loanBlock(s, p, o, i) === '') })).filter((x) => x.i !== undefined).sort((a, b) => loanSum(s, b.o, b.i!) - loanSum(s, a.o, a.i!)).slice(0, 4);
   const lend = needy.map(({ o, i }) => { const r = loanRate(s, p, o, i!); return cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<span><b>${esc(t('loLend', { c: c.name(o), v: fmt(loanSum(s, o, i!)) }))}</b><small>${esc(t('loLendSub', { v: fmt(loanSum(s, o, i!) * (1 + r)), r: pct(r) }))}</small></span>`, { t: 'lend', target: o, size: i! }, '', '', 'opt'); }).join('');
+  const buy = claims(s).slice(0, 4).map((l) => { const v = claimCost(s, l); return `<li>${flag(c, l.b)}<span class="grow"><b>${esc(t('loBuyRow', { c: c.name(l.b) }))}</b><small>${esc(t('loBuySub', { a: c.name(l.a), n: l.left, v: fmt(loanLeft(l)) }))}${shaky(s, l.b) ? ` <b class="bad">${esc(t('loShaky'))}</b>` : ''}</small></span>${cmdBtn(c, esc(t('loBuyFor', { v: fmt(v) })), { t: 'claim', from: l.a, of: l.b }, gold < v ? t('bb_gold') : '')}</li>`; }).join('');
   return `<h3>${esc(t('loTitle'))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}${offers ? `<div class="row loans">${offers}</div>` : `<p class="hint">${esc(why)}</p>`}<p class="hint">${esc(t('loHint'))}</p>
-    <h3>${esc(t('loOut'))}</h3>${theirs ? `<ul class="rows">${theirs}</ul>` : ''}${lend ? `<div class="row loans">${lend}</div>` : `<p class="hint">${esc(t('loNoNeed'))}</p>`}<p class="hint">${esc(t('loOutHint'))}</p>`;
+    <h3>${esc(t('loOut'))}</h3>${theirs ? `<ul class="rows">${theirs}</ul>` : ''}${lend ? `<div class="row loans">${lend}</div>` : `<p class="hint">${esc(t('loNoNeed'))}</p>`}<p class="hint">${esc(t('loOutHint'))}</p>
+    <h3>${esc(t('loBuy'))}</h3>${buy ? `<ul class="rows claims">${buy}</ul>` : `<p class="hint">${esc(t('loBuyNone'))}</p>`}<p class="hint">${esc(t('loBuyHint'))}</p>`;
 }

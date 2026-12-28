@@ -1,6 +1,7 @@
 // Städte und Rohstoffe: Jede Stadt gehört, wem ihre Zelle gehört. Gebäude wirken nach Ausbaugrad des ganzen Landes
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
+import { DUTY, dutyOf, pactValue } from './duty';
 import { grandStep, grandTaken } from './grand';
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
@@ -220,8 +221,9 @@ export function applyWorldStats(s: GameState): void {
     uni[c.id] = acc[k + 3] / cap;
     const base = x.income;
     const port = (acc[k + 4] / cap) * FULL.port * (s.worldEvent?.kind === 'pirates' ? 0 : 1);
-    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port);
-    let f = 1 + m.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
+    const duty = DUTY[dutyOf(s, c.id)];
+    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port) * (1 + duty.city);
+    let f = 1 + m.income + duty.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
     if (sanctioned.has(c.id)) f -= 0.12;
     if (s.slump) f -= slumpLoss(s, c.id);
     if (s.pinch) f -= c.id === s.player ? s.pinch.loss : c.id === s.pinch.by ? s.pinch.back ?? 0 : 0;
@@ -248,14 +250,12 @@ export function applyWorldStats(s: GameState): void {
     const A = s.stats[t.a], B = s.stats[t.b];
     if (t.r < 0) {
       // Handelsabkommen: beide verdienen am kleineren der beiden Märkte, höchstens 6 % des eigenen Einkommens
-      const small = Math.min(A.income, B.income);
-      const g = 0.02 * small + 0.01 * Math.sqrt(Math.max(0, A.income * B.income));
-      A.tradeIncome! += Math.min(0.06 * A.income, g) * Math.max(0.2, 1 + mods(s, t.a).trade);
-      B.tradeIncome! += Math.min(0.06 * B.income, g) * Math.max(0.2, 1 + mods(s, t.b).trade);
+      A.tradeIncome! += pactValue(s, t.a, t.b, A.income, B.income);
+      B.tradeIncome! += pactValue(s, t.b, t.a, B.income, A.income);
     } else {
       const p = dealPrice(s, t);
       A.tradeIncome! += p; A.sup![t.r]--;
-      B.tradeCost! += p; B.sup![t.r]++;
+      B.tradeCost! += p * (1 + DUTY[dutyOf(s, t.b)].goods); B.sup![t.r]++;
     }
   }
   storeRelease(s);

@@ -18,12 +18,12 @@ it('Kampagne', () => {
       if (x.open) { const n = x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'brink' ? 0 : way; do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
       if (s.exile) { do_({ t: 'exile', act: 'rise' }) || do_({ t: 'exile', act: 'cells' }) || do_({ t: 'exile', act: 'appeal' }); continue; }
       if (d % 5 || !k.alive) continue;
-      const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['spies', 'scent', 'throne', 'proof', 'hunt', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
+      const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['trace', 'spies', 'scent', 'throne', 'proof', 'hunt', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
       if (!k.research) for (const r of TECHS) if (do_({ t: 'research', id: r.id })) break;
       while (!keep && ((q !== 'stake' && q !== 'dues') || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
-      do_({ t: 'tax', v: q === 'light' || q === 'stand' || q === 'seize' ? 0 : 1 });
+      do_({ t: 'tax', v: q === 'light' || q === 'stand' || q === 'seize' || q === 'vow' ? 0 : 1 });
       if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
-      if (q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
+      if (q === 'trace' || q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
       if (q === 'calm' || q === 'handshake') do_({ t: 'improveRelations', target: x.foe });
       if (q === 'witness' || q === 'pact' || q === 'swing' || q === 'echo' || q === 'hunt') { const c = s.countries.filter((c) => c.alive && c.id !== p && relation(s, p, c.id) < 40).sort((a, b) => relation(s, p, b.id) - relation(s, p, a.id))[0]; if (c) do_({ t: 'improveRelations', target: c.id }); }
       if (q === 'seat') for (const c of s.countries) if (c.id !== p && c.alive && do_({ t: 'pact', target: c.id })) break;
