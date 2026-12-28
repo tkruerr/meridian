@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-badewanne",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Das rote Telefon in der Badewanne",
+      "en": "The red telephone in the bathtub"
+    },
+    "text": {
+      "de": "Die Machtprobe am Telefon erwischt dich jetzt auch in der Badewanne oder um drei Uhr nachts. Gewinnst du, tanzen Otto und Mara auf dem Kartentisch. Gibst du nach, isst Emil den Siegeskuchen allein. Und beim Kompromiss gibt es ein Eis mit zwei Löffeln.",
+      "en": "A showdown on the phone can now catch you in the bathtub or at three in the morning. If you win, Otto and Mara dance on the map table. If you back down, Emil eats the victory cake alone. And a compromise means one sundae with two spoons."
+    }
+  },
+  {
     "id": "2026-12-28-gipfel-gespraeche",
     "date": "2026-12-28",
     "image": "vote",
