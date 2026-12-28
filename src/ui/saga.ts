@@ -1,6 +1,6 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaRow, sagaDial, sagaClick, sagaQueue, sagaWeek, sagaRight, DIAL, sagaCoats, sagaTrain, SAGA_TRAINS, POT, STAKE_LOST, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaRow, sagaDial, sagaClick, sagaQueue, sagaBells, sagaWeek, sagaRight, DIAL, sagaCoats, sagaTrain, SAGA_TRAINS, POT, STAKE_LOST, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
@@ -18,7 +18,7 @@ export function keepEnd(id: SagaEnd): void {
   try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
 }
 export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
-export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', bird: 'vote', cat: 'sea', song: 'dawn', goat: 'vote', zero: 'nuke' };
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', bird: 'vote', cat: 'sea', song: 'dawn', goat: 'vote', tick: 'city', zero: 'nuke' };
 export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'deep', 'drop', 'air'];
 const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
 
@@ -29,7 +29,7 @@ export const suspectName = (id: string): string => FIRST[id as Suspect] ?? '';
 function fullName(s: GameState, id: Suspect): string {
   return `${FIRST[id]} ${(localNames(s.countries[s.player].tag) ?? ['Lindqvist', 'Falk', 'Reuter', 'Brenner'])[SUSPECTS.indexOf(id) + 1]}`;
 }
-const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: (x.at === 'plan' || x.at === 'parade') && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), prey: x.at === 'vote' && sagaPrey(c.s) >= 0 ? c.name(sagaPrey(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND, row: sagaRow(x).join(', '), d0: sagaDial(x, 0), d1: sagaDial(x, 1), d2: sagaDial(x, 2), n: sagaWeek(x).n, from: t('sg_day_' + sagaWeek(x).from), w0: t('sg_day_' + sagaWeek(x).days[0]), w1: t('sg_day_' + sagaWeek(x).days[1]), w2: t('sg_day_' + sagaWeek(x).days[2]) });
+const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: (x.at === 'plan' || x.at === 'parade') && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), prey: x.at === 'vote' && sagaPrey(c.s) >= 0 ? c.name(sagaPrey(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND, row: sagaRow(x).join(', '), d0: sagaDial(x, 0), d1: sagaDial(x, 1), d2: sagaDial(x, 2), n: sagaWeek(x).n, from: t('sg_day_' + sagaWeek(x).from), w0: t('sg_day_' + sagaWeek(x).days[0]), w1: t('sg_day_' + sagaWeek(x).days[1]), w2: t('sg_day_' + sagaWeek(x).days[2]), a: sagaBells(x).heard, b: sagaBells(x).more, h0: sagaBells(x).nums[0], h1: sagaBells(x).nums[1], h2: sagaBells(x).nums[2] });
 /** Überschrift einer Szene oder Aufgabe. */
 export const sagaTitle = (id: string): string => t('sg_' + id);
 /** Was der Spieler in einer Szene gewählt hat. */
@@ -71,7 +71,7 @@ export function speaker(x: Saga): CastId {
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' && x.at === 'hearing' ? t('sg_logName') : id === 'voss' ? 'Helena Voss' : id === 'bird' ? t('sg_birdName') : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
-const NOTE: Record<string, string> = { roofs: 'roof', hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', tulips: 'garden', poster: 'phoneline', baker: 'oven', floor: 'shift', lift: 'cabin', coats: 'laundry', depart: 'basket', bucket: 'van', twin: 'evening' };
+const NOTE: Record<string, string> = { bells: 'cellar', roofs: 'roof', hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', tulips: 'garden', poster: 'phoneline', baker: 'oven', floor: 'shift', lift: 'cabin', coats: 'laundry', depart: 'basket', bucket: 'van', twin: 'evening' };
 /** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
 const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t('sg_r_' + (NOTE[x.at] ?? 'note')) : castRole(c, x, id));
 /** Welches Detail des Anschlags nur der Verräter kennen kann, wechselt von Partie zu Partie. */
@@ -90,7 +90,7 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
   return [t(key, v), ...(mask ? [mask] : []), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : []), ...(odds ? [odds] : [])];
 }
 /** Was gleich nach einer Antwort geschieht; am Spieltisch hängt es davon ab, ob Nummer Vier geblufft hat. */
-export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : id === 'dial' && opt < 3 && !sagaClick(x, opt) ? 'sg_re_dial_bad' : (id === 'queue' || id === 'week') && opt < 3 && !sagaRight(x, id, opt) ? `sg_re_${id}_bad` : id === 'coats' && opt < 3 && opt !== sagaCoats(x).hit ? 'sg_re_coats_bad' : id === 'depart' && opt < 3 && sagaTrain(x, opt) !== SAGA_TRAINS[0] ? 'sg_re_depart_bad' : `sg_re_${id}_${opt}`);
+export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : id === 'dial' && opt < 3 && !sagaClick(x, opt) ? 'sg_re_dial_bad' : (id === 'queue' || id === 'week' || id === 'bells') && opt < 3 && !sagaRight(x, id, opt) ? `sg_re_${id}_bad` : id === 'coats' && opt < 3 && opt !== sagaCoats(x).hit ? 'sg_re_coats_bad' : id === 'depart' && opt < 3 && sagaTrain(x, opt) !== SAGA_TRAINS[0] ? 'sg_re_depart_bad' : `sg_re_${id}_${opt}`);
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Folgen, die nicht in Zahlen stehen: Hinweis, Hilfe bei der Aufgabe, mehr Zeit, ein kleineres Heer drüben, eine leichtere Aufgabe später. */
 const GAIN: Record<string, 'clue' | 'maybe' | 'guess' | 'step' | 'time' | 'thin' | 'later' | 'ifThin' | 'ifTime'> = { roofs_1: 'clue', robot_0: 'time', stars_0: 'step', detour_1: 'thin', icing_1: 'thin', paint_0: 'time', week_0: 'ifTime', week_1: 'ifTime', week_2: 'ifTime', week_3: 'time', queue_0: 'ifThin', queue_1: 'ifThin', queue_2: 'ifThin', queue_3: 'thin', parade_1: 'thin', depart_0: 'guess', depart_1: 'guess', depart_2: 'guess', depart_3: 'step', coats_0: 'maybe', coats_1: 'maybe', coats_2: 'maybe', coats_3: 'clue', pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', statue_1: 'clue', pizza_0: 'clue', phone_0: 'step', twin_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', sketch_1: 'step', suitcase_1: 'time', eve_1: 'time', clocks_0: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', movers_0: 'thin', match_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
@@ -225,7 +225,7 @@ export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; fac
 /** Ein Ende, das noch fehlt, als Anreiz für die nächste Partie: das nächste in der Reihe, die beiden Niederlagen zuletzt. */
 export function endToTry(now: SagaEnd, seen: readonly string[]): SagaEnd | undefined {
   const at = SAGA_ENDS.indexOf(now), list = [...SAGA_ENDS.slice(at + 1), ...SAGA_ENDS.slice(0, at)].filter((e) => !seen.includes(e));
-  return list.find((e) => e !== 'zero' && e !== 'call') ?? list[0];
+  return list.find((e) => e !== 'zero' && e !== 'call' && e !== 'tick') ?? list[0];
 }
 export function sagaEpilogue(c: WinCtx): string {
   const x = c.s.saga!, esc = c.esc, next = endToTry(x.end!, seenEnds());

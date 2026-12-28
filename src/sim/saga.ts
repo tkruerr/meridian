@@ -15,7 +15,7 @@ import { borderLand } from './treaty';
 import type { GameState, Saga, SagaEnd, SagaTone, Suspect } from './types';
 
 export const SUSPECTS: readonly Suspect[] = ['mara', 'emil', 'otto'];
-export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'bird', 'cat', 'song', 'goat', 'call', 'zero'];
+export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'bird', 'cat', 'song', 'goat', 'tick', 'call', 'zero'];
 export const SAGA_TONES: readonly SagaTone[] = ['might', 'voice', 'shade'];
 export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; // Vorschläge für die Länderwahl
 export const SAGA_CHAPTERS = 6;
@@ -90,7 +90,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'price', ch: 6, who: 'voss', art: 'vault', opt: [{ tone: 'shade', next: 'proof' }, { fx: { stab: 3 }, next: 'dues' }, { tone: 'voice', fx: { stab: 3 }, next: 'echo' }] },
   { id: 'press', ch: 6, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'echo' }, { tone: 'might', fx: { stab: -3 }, next: 'stand' }, { fx: { threat: -5 }, next: 'handshake' }] },
   { id: 'page', ch: 6, who: 'voss', art: 'letters', opt: [{ next: 'end:truth' }, { next: 'end:drawer' }, { next: 'end:goat' }] },
-  { id: 'brink', ch: 6, who: 'voss', art: 'missile', opt: [{ next: 'end:call' }, { next: 'end:call' }, { next: 'end:call' }, { next: 'end:zero' }] },
+  { id: 'brink', ch: 6, who: 'voss', art: 'missile', opt: [{ next: 'end:call' }, { next: 'end:call' }, { next: 'end:call' }, { next: 'bells' }] },
+  { id: 'bells', ch: 6, who: 'unknown', art: 'missile', opt: [{ next: 'end:tick' }, { next: 'end:tick' }, { next: 'end:tick' }, { next: 'end:zero' }] },
   // Zwischenspiele
   { id: 'bird', ch: 1, who: 'bird', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ fx: { stab: 2 }, next: 'back' }, { fx: { gold: 10 }, next: 'back' }, { fx: { research: 0.1 }, next: 'back' }] },
   { id: 'chess', ch: 2, who: 'marshal', during: ['arms', 'calm', 'spies'], art: 'letters', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { stab: 2, rel: -3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, rel: -6 }, next: 'back' }] },
@@ -202,9 +203,14 @@ export function sagaWeek(x: Saga): { from: number; n: number; days: number[]; hi
   const from = x.foe % 7, n = [10, 16, 25, 100][(x.foe + x.marshal.length) % 4], turn = (x.foe >> 1) % 3, days = [0, 1, 2].map((i) => (from + n + [0, 1, 6][(i + turn) % 3]) % 7);
   return { from, n, days, hit: (3 - turn) % 3 };
 }
-/** Die Rätsel der Kampagne. Die vierte Antwort ist überall der sichere Umweg und zählt nicht als gelöst. */
-export const SAGA_RIDDLES = ['dial', 'queue', 'cipher', 'coats', 'depart', 'week'] as const;
-export const sagaRight = (x: Saga, id: string, opt: number): boolean => opt < 3 && (id === 'dial' ? sagaClick(x, opt) : id === 'queue' ? opt === sagaQueue(x).hit : id === 'cipher' ? opt === sagaHide(x) : id === 'coats' ? opt === sagaCoats(x).hit : id === 'depart' ? sagaTrain(x, opt) === SAGA_TRAINS[0] : id === 'week' && opt === sagaWeek(x).hit);
+/** Mitternacht hat zwölf Schläge: heard sind gezählt, more kamen beim Niesen dazu. nums sind die Zahlen am Rad, hit ist der Platz der richtigen. */
+export function sagaBells(x: Saga): { heard: number; more: number; nums: number[]; hit: number } {
+  const heard = 3 + (x.foe % 3), more = 2 + (x.marshal.length % 2), left = 12 - heard - more, wrong = [12 - heard, heard + more !== 12 - heard && heard + more !== left ? heard + more : left - 1], turn = (x.foe + x.marshal.length) % 3, list = [left, ...wrong];
+  return { heard, more, nums: [0, 1, 2].map((i) => list[(i + turn) % 3]), hit: (3 - turn) % 3 };
+}
+/** Die Rätsel der Kampagne. Die vierte Antwort ist der sichere Umweg und zählt nicht als gelöst; nur im Uhrenkeller führt sie in die Nullstunde. */
+export const SAGA_RIDDLES = ['dial', 'queue', 'cipher', 'coats', 'depart', 'week', 'bells'] as const;
+export const sagaRight = (x: Saga, id: string, opt: number): boolean => opt < 3 && (id === 'dial' ? sagaClick(x, opt) : id === 'queue' ? opt === sagaQueue(x).hit : id === 'cipher' ? opt === sagaHide(x) : id === 'coats' ? opt === sagaCoats(x).hit : id === 'depart' ? sagaTrain(x, opt) === SAGA_TRAINS[0] : id === 'week' ? opt === sagaWeek(x).hit : id === 'bells' && opt === sagaBells(x).hit);
 /** Drei Männer vor der Bäckerei, der mittlere ist der Bote: a steht vor b, und der dritte Satz verrät, wo c steht. */
 export function sagaQueue(x: Saga): { a: number; b: number; c: number; kind: number; hit: number } {
   const a = x.foe % 3, b = (a + 1 + (x.marshal.length % 2)) % 3, c = 3 - a - b, kind = Math.floor(x.foe / 3) % 3;
@@ -435,7 +441,7 @@ function finishSaga(s: GameState, x: Saga, end: SagaEnd): void {
   x.end = end; delete x.task; delete x.due; delete x.open;
   if (end !== 'zero') { addStab(s, s.player, 15); bump(s, 'sagas'); x.mailNext = s.day + MAIL_FIRST; }
   if (end === 'peace') for (const c of s.countries) if (c.alive && c.id !== s.player && !atWar(s, s.player, c.id)) addRelation(s, s.player, c.id, 15);
-  if (end === 'call') for (const w of [...s.wars]) if ((w.a === s.player && w.b === x.foe) || (w.b === s.player && w.a === x.foe)) makePeace(s, w.a, w.b); // der Anruf bringt die Waffen zum Schweigen
+  if (end === 'call' || end === 'tick') for (const w of [...s.wars]) if ((w.a === s.player && w.b === x.foe) || (w.b === s.player && w.a === x.foe)) makePeace(s, w.a, w.b); // der Anruf bringt die Waffen zum Schweigen
   s.events.push({ type: 'saga', how: 'end', id: end });
 }
 /** Ist das eigene Land untergegangen, hält niemand die Nullstunde auf: Auch das ist ein Ende der Geschichte. */
@@ -479,6 +485,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if ((q.id === 'phone' || q.id === 'trophy' || q.id === 'stars') && x.task) { if (opt === 0) x.task.base--; }
   else if (q.id === 'coats') { if (opt === 3 || opt === sagaCoats(x).hit) clue(s, x); }
   else if (q.id === 'week' && x.task) { if (opt === 3 || opt === sagaWeek(x).hit) x.task.until += REST_DAYS; }
+  else if (q.id === 'bells') { if (!sagaRight(x, 'bells', opt)) next = 'end:zero'; } // falsche Zahl am Rad, und der Hammer fällt
   else if (q.id === 'queue') { if (opt === 3 || opt === sagaQueue(x).hit) thin(s, x.foe, CAUGHT); }
   else if (q.id === 'dial') { if (opt < 3 && sagaClick(x, opt)) applyEffect(s, { gold: DIAL }, x.foe); }
   else if (q.id === 'depart' && x.task) { if (opt === 3 || sagaTrain(x, opt) === SAGA_TRAINS[0]) x.task.base--; } // sein Helfer steigt nicht schnell genug aus
@@ -501,7 +508,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'lie') x.lie = (['place', 'date', 'weak'] as const)[opt];
   else if (q.id === 'trial') { if (opt === 0) x.mercy = true; }
   s.events.push({ type: 'saga', how: 'pick', id: q.id, opt });
-  go(s, x, next);
+  go(s, x, next, q.id === 'brink' ? 1 : PAUSE); // vier Minuten vor Mitternacht wartet niemand drei Wochen
   if (q.id === 'plan' && opt === 1) thin(s, x.foe, SAP);
   else if (q.id === 'parade' && opt === 1) thin(s, x.foe, LEAVE);
   if (pal >= 0 && atWar(s, s.player, x.foe) && !atWar(s, pal, x.foe)) { openWar(s, pal, x.foe).help = s.player; s.events.push({ type: 'callToArms', ally: pal, helps: s.player, against: x.foe }); }
