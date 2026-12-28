@@ -159,7 +159,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, musterRoom, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, MIN_RECRUIT, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -3434,9 +3434,9 @@ const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="ra
 function recruitButton(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
   const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
-  const blocked = capitalBesieged(s, p) && recruitCell(s, p) < 0;
-  const tip = blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
-  return raiseTile('inf', `data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), fmt(recruitCost(s, p, size || ARMY_SIZE)));
+  const few = s.countries[p].manpower < MIN_RECRUIT, blocked = few || (capitalBesieged(s, p) && recruitCell(s, p) < 0);
+  const tip = few ? t('ev_recruitFailed_manpower') : blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
+  return raiseTile('inf', `data-a="recruit" ${few ? 'class="few" ' : ''}${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), few ? '' : fmt(recruitCost(s, p, size || ARMY_SIZE)), t('bb_men'));
 }
 
 /** Weitere Truppengattungen, sobald ihre Technologie erforscht ist. */
@@ -3445,8 +3445,8 @@ function kindButtons(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower))) || ARMY_SIZE;
   return UNIT_KINDS.map((u: UnitKind, i) => {
     if (u === 'inf' || unitWhy(s, u)) return '';
-    const cost = recruitCost(s, p, size, u);
-    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''}${lack(cost)} title="${esc(t('ud_' + u))}"`, t('u_' + u), fmt(cost));
+    const cost = recruitCost(s, p, size, u), few = s.countries[p].manpower < MIN_RECRUIT;
+    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${few ? 'class="few" ' : ''}${few || s.countries[p].treasury < cost ? 'disabled' : ''}${few ? '' : lack(cost)} title="${esc(t(few ? 'ev_recruitFailed_manpower' : 'ud_' + u))}"`, t('u_' + u), few ? '' : fmt(cost), t('bb_men'));
   }).join('');
 }
 
@@ -3715,7 +3715,10 @@ function situationNow(): string {
   if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
-  else if (s.cities && !s.exile && !s.armies.some((a) => a.owner === p) && musterRoom(s) > 0) items.push({ cls: 'bad', text: t('sit_noArmy'), raise: 1 });
+  else { // ganz ohne Armee: das steht vor allem anderen, auch wenn es nur für eine kleine reicht
+    const bare = bareLand(s);
+    if (bare) items.unshift(bare === 'raise' ? { cls: 'bad', text: t('sit_noArmy'), raise: 1 } : { cls: 'bad', text: t('sit_noArmy_' + bare), w: 'military' });
+  }
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
     const ok = garrison(s, x.id, p) >= ARMY_SIZE * UNREST_GARRISON;

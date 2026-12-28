@@ -3,7 +3,7 @@
 // einmal je Krieg mit einer Karte nach (callOpen). Ohne Zufallsstrom.
 
 import { mercCost, mercsAvailable, recruit, recruitCell, recruitCost } from './actions';
-import { ARMY_SIZE, MERC_SIZE, MERC_UPKEEP_FACTOR } from './balance';
+import { ARMY_SIZE, MERC_SIZE, MERC_UPKEEP_FACTOR, MIN_RECRUIT } from './balance';
 import { grim, quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
@@ -26,6 +26,13 @@ export function musterRoom(s: GameState): number {
   let n = 0;
   while (n < men && free >= (n + 1) * cost + MUSTER_LAST * Math.max(0, loss + (n + 1) * each)) n++;
   return n;
+}
+/** Der Spieler hat keine einzige Armee: Kann er eine (auch kleine) aufstellen, oder fehlen Rekruten oder Gold? Nur lesend. */
+export function bareLand(s: GameState): 'raise' | 'men' | 'gold' | null {
+  const p = s.player, k = s.countries[p];
+  if (!s.cities || !k?.alive || s.exile || disarmed(s, p) || s.armies.some((a) => a.owner === p) || recruitCell(s, p) < 0) return null;
+  const men = Math.min(ARMY_SIZE, Math.floor(k.manpower));
+  return men < MIN_RECRUIT ? 'men' : k.treasury < recruitCost(s, p, men) ? 'gold' : 'raise';
 }
 /** Zahl der Armeen, die der Spieler dringend aufstellen sollte: 0, wenn er stark genug ist oder nicht kann. */
 export function shortArmies(s: GameState): number {

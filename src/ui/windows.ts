@@ -51,7 +51,7 @@ import {
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
-  techCounsel } from '../sim';
+  techCounsel, MIN_RECRUIT, bareLand } from '../sim';
 import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
@@ -328,7 +328,7 @@ function military(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(k.manpower))) || ARMY_SIZE;
   const units = UNIT_KINDS.map((u, i) => {
-    const why = unitWhy(s, u), cost = recruitCost(s, p, size, u);
+    const why = unitWhy(s, u) || (k.manpower < MIN_RECRUIT ? t('bb_men') : ''), cost = recruitCost(s, p, size, u);
     return `<li>${artHtml(u)}<span class="grow"><b>${esc(t('u_' + u))}</b> <span class="hint">${esc(t('uHave', { n: s.armies.reduce((n, a) => n + (a.owner === p && (a.kind ?? 'inf') === u ? 1 : 0), 0) }))}</span><small>${esc(t('ud_' + u))}</small>${traitsHtml(c, u)}</span>${teach(c, UNITS[u].tech, i) ?? `<button data-a="recruitKind" data-v="${i}" ${why || k.treasury < cost ? 'disabled' : ''} title="${esc(why || (k.treasury < cost ? t('bb_gold') : ''))}">${why ? esc(why) : `<span>${esc(t('raise'))}<small class="price">${esc(t('cost', { v: fmt(cost) }))}</small></span>`}</button>`}</li>`;
   }).join('');
   const gens = s.armies.filter((a) => a.owner === p && a.gen).map((a) => `<li>${portraitHtml(a.gen!.name, a.gen!.trait, generalLevel(a.gen!.xp))}<button class="link grow" data-a="selArmy" data-v="${a.id}"><b>${esc(a.gen!.name)}</b> <span class="hint">${esc([a.gen!.trait, ...(a.gen!.extra ?? [])].map((x) => `${t('gt_' + x)}: ${t('gtd_' + x)}`).join(' · '))}</span></button><span>${esc(t('genLevel', { n: generalLevel(a.gen!.xp) }))}</span></li>`).join('') + captiveRows(c);
@@ -344,7 +344,9 @@ function military(c: WinCtx): Paged {
     return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${(b === 'tech' ? teach(c, need[w], i) : null) ?? cmdBtn(c, `<span>${esc(t('tradeBuy'))}<small class="price">${esc(t('cost', { v: fmt(weaponCost(s, p, w)) }))}</small></span>`, { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
-  const forces = `${staffHtml(c)}${standingHtml(c)}<h3>${esc(t('st_raise'))}</h3>${traitsKey(c)}<ul class="rows">${units}</ul>${hint(c, t('combined'))}
+  // Ohne eigene Armee gibt es nichts zu befehligen: Dann steht das Aufstellen vor den Befehlen
+  const bare = bareLand(s), raise = `<h3>${esc(t('st_raise'))}</h3>${bare ? `<p class="hint bad">${esc(t(bare === 'raise' ? 'mil_bare' : 'sit_noArmy_' + bare))}</p>` : ''}${traitsKey(c)}<ul class="rows">${units}</ul>`;
+  const forces = `${bare ? raise : ''}${staffHtml(c)}${standingHtml(c)}${bare ? '' : raise}${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${fillHtml(c)}${restHtml(c)}${loreHtml(c)}`;
   return { top, pages: { forces, dragon: dragonHtml(c), plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
 }

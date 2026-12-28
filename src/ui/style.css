@@ -1310,6 +1310,7 @@ html.noredgreen{--good:#7cc7f7}
 .wwhy{margin:-4px 0 8px;font-size:13.5px;line-height:1.35;color:var(--dim)}.wwhy+.wwhy{margin-top:-4px}.wwhy b{font-weight:600}
 .modes .find{margin:0 0 4px;padding:0 10px;height:40px;flex:none}.maphits{list-style:none;margin:0;padding:0;display:grid;gap:3px}.maphits button{width:100%;min-height:44px;text-align:left}.maphits span{line-height:1.2}.maphits small{display:block;color:var(--dim)}.maphits p{margin:6px;max-width:220px;color:var(--dim)}
 .modes :is(.find,.maphits){grid-column:1/-1}.maphits:empty{display:none}.modes:has(.maphits li){min-width:264px}.maphits:has(li)~*{display:none!important}
+.raise .few small{right:4px;white-space:normal;line-height:1.15}.raise .few b{bottom:36px}
 .news.saves>ul{margin:0;padding:12px 14px 16px}
 @media (max-width:640px){.raise.builds button{height:114px}.raise.builds b{bottom:58px}.raise.builds .gain{bottom:41px}.raise.builds small{flex-wrap:wrap;gap:0 3px}.raise.builds small span{flex:0 0 100%;margin:0;white-space:nowrap}}
 .drills button>i:not(.on){font-size:13px;color:var(--dim)}
