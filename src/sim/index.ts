@@ -42,6 +42,7 @@ export { UNITS, UNIT_KINDS, TRAITS, appoint, canAppoint, generalCost, generalCou
 export { COURSE_DAYS, POLICY_DAYS, canCourse, courseCost, stabTarget } from './realm';
 export { goodsBlock, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, surplus } from './trade';
 export { DEAL_LEAVE, dealPrice, dealUntil, MARKET_KEEP, marketLevel, marketTrend } from './market';
+export { fillCost, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse } from './store';
 export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, airCap, strikeBlock, weaponBlock, weaponCost } from './strikes';
 export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
 export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';

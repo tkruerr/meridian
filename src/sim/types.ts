@@ -162,6 +162,7 @@ export interface City {
   plan?: number[]; // vom Spieler gezeichneter Stadtkern (town.ts)
 }
 
+export type StoreAct = 'build' | 'fill' | 'sell';
 export interface Trade {
   a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
   b: number; // Käufer
@@ -180,6 +181,7 @@ export interface CountryStats {
   tradeIncome?: number; // davon Handel (netto nur Einnahmen)
   tradeCost?: number; // Ausgaben für Rohstoffeinfuhr
   resCost?: number; // Ausgaben für das Forschungsbudget
+  rel?: number[]; // was das Vorratslager heute zulegt (store.ts), nur Spieler
   sup?: number[]; // Rohstoffe: Angebot je Art (Förderung + Einfuhr − Ausfuhr)
   dem?: number[]; // Bedarf je Art
   kinds?: Partial<Record<UnitKind, number>>; // Armeen je Gattung
@@ -768,6 +770,7 @@ export type GameEvent =
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
   | { type: 'market'; r: Res; up: boolean }
+  | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
@@ -1359,6 +1362,7 @@ export interface GameState {
   deposits?: [number, number][];
   trades?: Trade[];
   market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
+  store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
   loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };

@@ -8,6 +8,7 @@ import { baseRent } from './base';
 import { isYoung } from './found';
 import { roadIncome } from './road';
 import { wallRent } from './wall';
+import { storeRelease } from './store';
 import { straitIncome } from './strait';
 import { bump } from './counters';
 import { cellDistance } from './grid';
@@ -250,6 +251,7 @@ export function applyWorldStats(s: GameState): void {
       B.tradeCost! += p; B.sup![t.r]++;
     }
   }
+  storeRelease(s);
   if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
   const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
   for (const c of s.countries) {

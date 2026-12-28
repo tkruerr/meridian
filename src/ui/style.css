@@ -854,6 +854,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .market small{color:var(--dim)}.market small.cheap{color:var(--good)}.market small.dear{color:var(--gold-2)}
 .market .kurs{height:38px}.market em{margin-top:auto;font-style:normal;font-size:13px;line-height:1.3;color:var(--gold-2)}
 @media (max-width:760px){.win ul.market{grid-template-columns:1fr 1fr}}
+.store .bar{display:block;margin:5px 0}
 .chartkey i.line.tn-buy{border-top:2px dashed #8fb7d6}.chartkey i.line.tn-sell{border-top:2px dashed #7ec89a}.chartkey i.line.tn-offer{border-top:2px dotted #cfd8e2}
 @media (min-width:641px){.win ul.rows.two{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.win ul.rows.two li:nth-child(2){border-top:0}}
 .spymap{margin:8px 0 12px}.spymap path{stroke-width:2.6}.spymap path.plan{stroke:#cfd8e2;stroke-width:1.6;stroke-dasharray:2 6;opacity:.8}

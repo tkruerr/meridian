@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-vorratslager",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Vorratslager: gerüstet für schlechte Zeiten",
+      "en": "Storehouse: ready for hard times"
+    },
+    "text": {
+      "de": "Bau im Handelsfenster ein Lager für Nahrung, Öl und Eisen. Dein Überschuss wandert von selbst hinein, und wenn im Krieg das Öl ausbleibt, fahren die Panzer damit weiter. Ist gerade alles billig, füllst du es mit einem Klick auf, und wenn die Preise klettern, verkaufst du.",
+      "en": "Build a storehouse for food, oil and iron in the trade window. Your surplus goes in by itself, and when the oil stops coming in wartime, your tanks keep rolling on it. Fill it with one click while prices are low, and sell when they climb."
+    }
+  },
+  {
     "id": "2026-12-28-weltmarkt",
     "date": "2026-12-28",
     "image": "port",

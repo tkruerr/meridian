@@ -58,7 +58,7 @@ import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { fillHtml, restHtml } from './rest';
 import { bubbleHtml } from './bubble';
-import { cash, dealNote, leaveTip, marketHtml } from './market';
+import { cash, dealNote, leaveTip, marketHtml, storeHtml } from './market';
 import { goldenHtml } from './golden';
 import { lotsHtml } from './gavel';
 import { upsetHtml } from './upset';
@@ -269,7 +269,7 @@ function trade(c: WinCtx): Paged {
     deals.set(key, e);
   }
   const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.list.length, r: t('res_' + d.r), c: c.name(d.o) }))}${dealNote(c, d.list, d.sell)}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r }, '', leaveTip())}</li>`).join('');
-  const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>${marketHtml(c)}
+  const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>${marketHtml(c)}${storeHtml(c)}
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactGain(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactGain(s, p, o))}</small>`}${swap(o)}`, { t: 'pact', target: o }, '', pactSwap(s, o) < 0 ? t('pactOffer', { c: c.name(o), v: fmt(pactGain(s, p, o)) }) : t('pactOutTip', { c: c.name(o), h: c.name(pactSwap(s, o)), v: -SWAP_HATE }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${!taken.length && pacts.length < max ? hint(c, t('pactSwapHint', { a: SWAP_REL, b: SWAP_FRIEND })) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;

@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, dealPrice, loadGame, marketLevel, relation, resPrice, saveGame, surplus, tick, type GameState, type Res } from '../src/sim';
 import { DEAL_DAYS, DEAL_LEAVE, MARKET_DEAR, MARKET_EVERY, MARKET_HIGH, MARKET_LOW, marketGoal, marketStep, RES_PRICE } from '../src/sim/market';
+import { watchOnly } from '../src/ui/watching';
 import { updateStats } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -61,6 +62,12 @@ it('Aussteigen kostet Beziehung und trifft den teuersten von mehreren Verträgen
   expect(applyCommand(s, p, { t: 'cancelTrade', target: o, r: 3 })).toBe(true);
   expect(s.trades!.filter((t) => t.a === o && t.b === p && t.r === 3).map((t) => t.p)).toEqual([0.1]);
   expect(relation(s, p, o)).toBe(rel + DEAL_LEAVE);
+});
+it('Der Weltmarkt bleibt, wenn der Spieler nur noch zuschaut', () => {
+  const { s } = start(); run(s, 5);
+  watchOnly(s);
+  expect(s.market).toBeDefined();
+  expect(s.store).toBeUndefined();
 });
 it('Marktstand übersteht Speichern und Laden, alte Spielstände laufen weiter', () => {
   const { s } = start();
