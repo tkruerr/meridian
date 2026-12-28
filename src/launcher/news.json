@@ -1313,6 +1313,16 @@
     }
   },
   {
+    "id": "2026-12-28-aussenamt-antwortet",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Dein Außenminister macht seine Post selbst auf", "en": "Your foreign minister now opens the mail" },
+    "text": {
+      "de": "Friedensangebote, Unterwerfungen, Ultimaten, Tributforderungen und Bitten um Kriegshilfe beantwortet dein Außenminister nach einer Woche selbst, wenn du nichts sagst. Außerdem ziehen dich Bündnisse nicht mehr in Kriege am anderen Ende der Welt oder gegen einen Riesen, gegen den du nichts ausrichten kannst.",
+      "en": "Peace offers, surrenders, ultimatums, demands for tribute and pleas for help in war are now answered by your foreign minister after a week if you say nothing. And alliances no longer drag you into wars on the other side of the world or against a giant you could do nothing about."
+    }
+  },
+  {
     "id": "2026-12-28-alles-fuer-die-heimat",
     "date": "2026-12-28",
     "image": "fort",

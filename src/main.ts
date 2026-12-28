@@ -1075,6 +1075,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
       case 'volunteers': key = 'ev_volunteers'; ids = { by: e.by, c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
+      case 'homeStay': key = e.far ? 'ev_homeStay_far' : 'ev_homeStay_weak'; ids = { c: e.ally, foe: e.foe }; break;
       case 'corps': key = 'ev_corps'; ids = { c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
       case 'follow': key = 'ev_follow' + (e.foes.length > 1 ? 's' : ''); ids = { c: e.foes[0] }; raw = { l: names(e.foes) }; cls = 'good'; for (const c of e.foes) dropOffers(c, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;

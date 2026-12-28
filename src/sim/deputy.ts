@@ -52,6 +52,14 @@ import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
 import { armCounsel } from './arm';
 import { friendSteps, peaceSteps } from './friends';
+import { ASK_DAYS } from './plea';
+import { YIELD_ASK } from './surrender';
+import { demandPower } from './tribute';
+import { ULT_DAYS_PLAYER } from './ultimatum';
+import { TRIBUTE_ANSWER_DAYS } from './balance';
+import { defensePower } from './ai-diplomacy';
+import { heldCells } from './state';
+import { isGive, offeredDeal } from './treaty';
 import { lostShare } from './ways';
 import { SD_COST, SD_DAYS, SD_ROUNDS, sdSeen } from './showdown';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
@@ -108,7 +116,7 @@ export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst 
 export const GUEST_WAIT = 20; // so lange wartet ein Gast auf den Spieler, bevor Mara ihn empfängt
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8;
+export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, BOW_POWER = 2;
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
@@ -116,6 +124,25 @@ export const DEPUTY_KEEP: readonly number[] = [DEPUTY_RESERVE, 60, 250]; // Rüc
 export const deputyKeep = (s: GameState): number => DEPUTY_KEEP[s.deputy?.keep ?? 0] * Math.max(0.05, s.stats[s.player].income);
 const LEAN: Record<DeputyLean, number> = { even: GROW_STUDY, gold: 0, mind: 1 }; // so viel zählt eine Universität gegenüber einer Fabrik
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= deputyKeep(s);
+/** Angebote und Forderungen fremder Länder. Erst ist der Spieler am Zug, danach antwortet das Amt: Früher blieb alles liegen und galt am Ende als
+ *  abgelehnt, auch ein geschenkter Frieden. In fremde Kriege zieht das Amt nie, und Forderungen erfüllt es nur gegen eine erdrückende Übermacht. */
+function* envoys(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
+  const p = s.player, late = (until: number, days: number): boolean => s.day >= until - days + OFFER_WAIT;
+  const crushed = (c: number): boolean => demandPower(s, c) > BOW_POWER * defensePower(s, p);
+  const y = s.yieldAsk;
+  if (y && late(y.until, YIELD_ASK)) yield ['yieldAsk', [['yes', { t: 'answerYield', yes: true }]], undefined, y.from];
+  const q = s.pleaAsk;
+  if (q && late(q.until, ASK_DAYS)) yield ['pleaAsk', [['no', { t: 'answerPlea', help: false }]], undefined, q.from];
+  for (const u of s.ultimata ?? []) if (u.to === p && late(u.until, ULT_DAYS_PLAYER)) { const yes = crushed(u.from); yield ['ultimatum', [[yes ? 'yes' : 'no', { t: 'answerUltimatum', target: u.from, yes }]], undefined, u.from]; }
+  for (const d of s.tributeDemands ?? []) if (d.to === p && late(d.until, TRIBUTE_ANSWER_DAYS)) { const pay = crushed(d.from); yield ['tribute', [[pay ? 'yes' : 'no', { t: 'answerTribute', target: d.from, pay }]], undefined, d.from]; }
+  // Frieden, den der Gegner anbietet: Das Amt nimmt ihn, wenn wir nichts hergeben und kein Stück Heimat beim Gegner bleibt. Den eigenen Feldzug des Spielers beendet es so nicht
+  for (const w of s.wars) {
+    const foe = w.a === p ? w.b : w.b === p ? w.a : -1, age = s.day - w.lastOffer;
+    if (foe < 0 || !w.deal || w.deal.from !== foe || age < OFFER_WAIT || age > OFFER_KEEP || (w.a === p && w.help === undefined)) continue;
+    const d = offeredDeal(s, foe), lost = heldCells(s)[p * s.countries.length + foe] > 0;
+    if (d.by === p && !d.list.some(isGive) && (!lost || d.list.includes('back'))) yield ['offer', [['yes', { t: 'acceptPeace', target: foe }]], undefined, foe];
+  }
+}
 /** Offene Fragen eines Bereichs mit den Antworten in der Reihenfolge, in der ein Minister sie versucht. */
 function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
   const when = (ok: boolean, act: string, cmd: Command): Pick[] => (ok ? [[act, cmd]] : []);
@@ -214,6 +241,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
       const [lo, hi] = sdSeen(s, d), odds = (lo + hi) / 2, raise = d.round < SD_ROUNDS - 1 && (d.round === 0 || odds > 0.45) && has(s, SD_COST[d.round] * Math.max(0.05, s.stats[s.player].income));
       yield ['showdown', [...when(d.round > 0 && !d.noDeal, 'deal', { t: 'showdown', act: 'deal' }), ...when(raise, 'raise', { t: 'showdown', act: 'raise' }), ['yield', { t: 'showdown', act: 'yield' }]], undefined, d.foe];
     }
+    yield* envoys(s);
     if (ferryOpen(s)) yield ['ferry', [['fee', { t: 'ferry', act: 'fee' }]], undefined, s.ferry!.who];
     // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
     const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
@@ -374,7 +402,7 @@ export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean 
   return true;
 }
 /** Wo die Frage im Spiel anders heißt als beim Minister. */
-const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet', loom: 'massing', ally: 'allianceOffer', league: 'leagueAsk' };
+const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet', loom: 'massing', ally: 'allianceOffer', league: 'leagueAsk', tribute: 'tributeDemand', offer: 'peaceOffer' };
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;

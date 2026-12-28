@@ -14,7 +14,8 @@ export const YIELD_SCORE = 0.15; // so weit muss man für ein Angebot zurücklie
 const PROUD_SCORE = 0.8; // Festungsländer kämpfen fast bis zuletzt
 const HOPELESS = 0.4; // Kräfte aller Gegner des Feindes im Verhältnis zu seinen
 const HATE = -60; // so verhassten Ländern gewähren Eroberer keine Gnade
-const ASK_DAYS = 20, ASK_PAUSE = 90;
+export const YIELD_ASK = 20;
+const ASK_PAUSE = 90;
 
 export type YieldBlock = '' | 'impossible' | 'early' | 'size' | 'score' | 'greedy';
 
@@ -50,7 +51,7 @@ export function aiSurrender(s: GameState, id: number): boolean {
   if (foe !== s.player) return surrender(s, id, foe);
   if (s.yieldAsk || (s.countries[id].nextYield ?? 0) > s.day) return false;
   s.countries[id].nextYield = s.day + ASK_PAUSE;
-  s.yieldAsk = { from: id, until: s.day + ASK_DAYS };
+  s.yieldAsk = { from: id, until: s.day + YIELD_ASK };
   s.events.push({ type: 'yieldAsk', from: id, to: foe });
   return false;
 }
