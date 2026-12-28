@@ -1804,6 +1804,19 @@
     }
   },
   {
+    "id": "2026-12-28-stabilitaetsrat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Dein Volk ist unzufrieden? Hier steht, was hilft",
+      "en": "Your people are unhappy? Now you see what helps"
+    },
+    "text": {
+      "de": "Fällt die Stabilität unter 60, nennt das Fenster „Staat“ den wichtigsten Grund und was du dagegen tun kannst.",
+      "en": "If stability falls below 60, the “State” window names the main reason and what you can do about it."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
