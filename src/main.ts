@@ -844,7 +844,7 @@ function checkAchievements() {
   for (const id of fresh) {
     achieved.add(id);
     const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
+    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false, late: true });
   }
   const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
   note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
@@ -2249,7 +2249,7 @@ function focusFront(foe: number) {
   let x = 0, y = 0, wide = 0;
   for (const i of near) { const d = ((i % W) - x0 + W * 1.5) % W - W / 2; x += d; y += Math.floor(i / W); wide = Math.max(wide, Math.abs(d)); }
   const cx = x0 + x / near.length + 0.5, cy = y / near.length + 0.5, sw = vp.screenWidth, sh = vp.screenHeight, phone = sh > sw && sw <= 640;
-  const q = vp.toScreen(cx * CELL, cy * CELL), seen = q.x > sw * 0.2 && q.x < sw * (phone ? 0.8 : 0.7) && q.y > sh * 0.25 && q.y < sh * (phone ? 0.5 : 0.8);
+  const q = vp.toScreen(cx * CELL, cy * CELL), seen = q.x > sw * (phone ? 0.2 : 0.3) && q.x < sw * (phone ? 0.8 : 0.7) && q.y > sh * 0.28 && q.y < sh * (phone ? 0.5 : 0.7); // unten links liegen die Meldungen, oben die Eilmeldung
   const scale = Math.max(vp.scale.x, phone ? (1.4 * sh) / vp.worldHeight : 0, Math.min(1.75, Math.max(0.9, (sw * 0.25) / ((wide * 2 + 8) * CELL))));
   if (seen && scale === vp.scale.x) return;
   const side = phone ? 0 : 120 * uiz; // rechts steht das Länderfeld, am Handy unten

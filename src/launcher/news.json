@@ -273,6 +273,19 @@
     }
   },
   {
+    "id": "2026-12-28-orden-warten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Erst der Krieg, dann der Orden",
+      "en": "War news first, medals later"
+    },
+    "text": {
+      "de": "Fällt eine Hauptstadt, erfährst du es sofort. Orden warten jetzt, bis die wichtigen Nachrichten gezeigt sind.",
+      "en": "When a capital falls, you hear about it right away. Medals now wait until the important news has been shown."
+    }
+  },
+  {
     "id": "2026-12-28-eilmeldung",
     "date": "2026-12-28",
     "image": "air",
