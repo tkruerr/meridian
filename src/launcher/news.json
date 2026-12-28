@@ -715,6 +715,19 @@
     }
   },
   {
+    "id": "2026-12-28-woran-es-lag",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Woran es lag",
+      "en": "Why it happened"
+    },
+    "text": {
+      "de": "Nach einer Niederlage zeigt das Spiel bis zu drei Gründe aus deiner Partie. Tipp einen an, und du liest, was beim nächsten Mal hilft.",
+      "en": "After a defeat, the game shows up to three reasons from your own match. Tap one to read what helps next time."
+    }
+  },
+  {
     "id": "2026-12-28-hilfe-versteht",
     "date": "2026-12-28",
     "image": "moon",
@@ -4059,7 +4072,10 @@
     "id": "2026-12-28-angebote",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Das Außenamt sagt selbst Ja", "en": "The foreign office says yes by itself" },
+    "title": {
+      "de": "Das Außenamt sagt selbst Ja",
+      "en": "The foreign office says yes by itself"
+    },
     "text": {
       "de": "Führt dein Außenamt die Geschäfte, nimmt es Bündnisse, das Gold und den Schutz einer Großmacht und Einladungen in Staatenbünde jetzt selbst an. Das Spiel hält dafür nicht mehr an. Kommt das Angebot von deinem Rivalen oder von einem Land, gegen das du etwas planst, fragt es dich weiterhin.",
       "en": "When your foreign office is in charge, it now accepts alliances, gold and protection from a great power, and invitations to leagues by itself. The game no longer stops for them. If the offer comes from your rival or from a country you are planning something against, it still asks you."
