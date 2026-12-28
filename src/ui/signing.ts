@@ -3,12 +3,13 @@
 import type { Land } from './filmset';
 import { figure, type Look } from './folk';
 import { box, glow, line, oval } from './slips';
+import { VENUES } from './truce';
 
 type Ctx = CanvasRenderingContext2D;
 type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
-/** n: 1 bis 8, welcher Ort; a: eigenes Land, b: der frühere Gegner */
+/** n: 1 bis 14, welcher Ort (ab 9 in truce.ts); a: eigenes Land, b: der frühere Gegner */
 export interface SigningShot { n: number; a: Land; b: Land }
-export const SIGNINGS = 8;
+export const SIGNINGS = 14;
 const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
 /** Die beiden, die unterschreiben: links deine Seite, rechts die andere */
 const pair = (c: Ctx, xa: number, xb: number, y: number, k: number, oa: Partial<Look> = {}, ob: Partial<Look> = {}): void => { figure(c, xa, y, k, { coat: '#33507a', skin: '#e4b48c', hair: '#4a3028', i: 0, up: 0.3, mood: 'glad', ...oa }); figure(c, xb, y, k, { coat: '#8a4a3e', skin: '#a8704c', hair: '#2c2430', i: 3, up: 0.3, mood: 'glad', ...ob }); };
@@ -52,4 +53,4 @@ const PLACES: ((c: Ctx, t: number, s: SigningShot, flag: Flag) => void)[] = [
     const w = 8 * Math.sin(t * 2.6); c.strokeStyle = '#33507a'; c.lineWidth = 4; c.beginPath(); c.moveTo(530, 424); for (let i = 1; i <= 12; i++) c.lineTo(530 + i * 9, 424 + 6 * Math.sin(i * 1.5)); c.stroke(); pair(c, 440, 566, 420, 1.6, { up: 0.6 }, { up: 0.6 }); c.save(); c.translate(503 + w, 424); c.rotate(0.1); line(c, '#e8dcc0', 7, 0, 0, 0, -232); poly(c, '#2a2430', -5, -26, 5, -26, 0, 4); c.fillStyle = '#e8eef4'; c.beginPath(); c.moveTo(0, -112); c.bezierCurveTo(-46, -150, -40, -214, 4, -254); c.bezierCurveTo(40, -210, 40, -150, 0, -112); c.fill(); for (let i = 0; i < 5; i++) { line(c, '#b8c4d0', 2, 0, -130 - i * 20, -20, -148 - i * 18); line(c, '#b8c4d0', 2, 0, -130 - i * 20, 20, -148 - i * 18); } line(c, '#c8b898', 4, 0, -108, 2, -244); c.restore(); box(c, '#33507a', 640, 378, 46, 40, 6); box(c, '#2a2430', 648, 370, 30, 10, 3);
   },
 ];
-export function drawSigning(c: Ctx, s: SigningShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; PLACES[s.n - 1](c, t, s, flag); c.restore(); }
+export function drawSigning(c: Ctx, s: SigningShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; (PLACES[s.n - 1] ?? VENUES[s.n - 1 - PLACES.length])(c, t, s, flag); c.restore(); }

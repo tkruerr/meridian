@@ -1,5 +1,5 @@
 // Krieg, Frieden und Bündnis mit wechselnden Gesichtern (1000 breit, das Handy zeigt etwa 290 bis 710): statt immer derselben Szene fünf Kriegsausbrüche,
-// sechs erste Friedenstage und vier Bündnisfeste, jedes mit eigenem Satz (mom_*). Welche läuft, entscheiden Tag und Gegenüber.
+// zwölf erste Friedenstage (die zweite Hälfte in truce.ts) und vier Bündnisfeste, jedes mit eigenem Satz (mom_*). Welche läuft, entscheiden Tag und Gegenüber.
 
 import type { Land } from './filmset';
 import { soldier } from './homeward';
@@ -8,6 +8,7 @@ import { drawPet } from './pet';
 import { child } from './quiz';
 import { mayor } from './ribbon';
 import { box, ease, glow, line, oval } from './slips';
+import { TRUCES } from './truce';
 
 type Ctx = CanvasRenderingContext2D;
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
@@ -23,6 +24,7 @@ const field = (c: Ctx): void => { back(c, '#6ab8e4', '#fbe8c0', '#8cc068', '#3f6
 const pole = (c: Ctx, x: number, top: number): void => { line(c, '#d8dce4', 6, x, F + 6, x, top); oval(c, GOLD, x, top - 4, 6, 6); };
 const flower = (c: Ctx, x: number, y: number, f: string): void => { line(c, '#4a9a3a', 3, x, y, x, y - 18); for (let i = 0; i < 5; i++) oval(c, f, x + 6 * Math.cos(i * 1.26), y - 22 + 6 * Math.sin(i * 1.26), 4.5, 4.5); oval(c, GOLD, x, y - 22, 3.5, 3.5); };
 export const MOMENTS: Record<string, (c: Ctx, s: See) => void> = {
+  ...TRUCES, // p6 bis p11
   w0(c, { t }) { back(c, '#3a2a2a', '#7a5a44', '#5a3a28', '#241812'); glow(c, 'rgba(255,200,110,.55)', 500, 220, 230); box(c, WOOD, 420, F - 66, 160, 14, 3); for (const x of [436, 564]) line(c, WOOD, 9, x, F - 54, x, F); box(c, '#7a4422', 446, F - 146, 108, 80, 14); oval(c, '#e8c890', 480, F - 106, 22, 22); for (let i = -2; i <= 2; i++) line(c, '#a87a44', 2, 462, F - 106 + i * 7, 498, F - 106 + i * 7); box(c, '#ffe8a0', 510, F - 132, 32, 18, 2); line(c, RED, 2, 524 + 5 * Math.sin(t), F - 131, 524 + 5 * Math.sin(t), F - 115); oval(c, GOLD, 526, F - 92, 8, 8); for (let i = 0; i < 3; i++) { const u = (t * 0.7 + i / 3) % 1; c.globalAlpha = 1 - u; c.strokeStyle = '#ffe8c0'; c.lineWidth = 3; c.beginPath(); c.arc(500, F - 150, 16 + 50 * u, 3.6, 5.8); c.stroke(); c.globalAlpha = 1; } hero(c, 350, F, 1.2, 2, t, 0, 0, 0); kid(c, 630, 1, t, 'oh', 1.1); kid(c, 694, 3, t, 'oh', 0.95); drawPet(c, 'cat', 752, F, 0.8, t, 'sit'); },
   w1(c, { t, b, own }) { back(c, '#7a8aa0', '#d8ccb8', '#8a8480', '#3a3a42'); const go = 60 * ease(b, 1.6, 4.4); box(c, '#2f4a3a', 440 + go, 150, 620, 150, 10); for (let i = 0; i < 6; i++) { box(c, '#f0e0a0', 466 + go + i * 92, 176, 62, 52, 5); soldier(c, 496 + go + i * 92, 262, 0.62, i, 0, { arms: 'up' }); box(c, '#2f4a3a', 462 + go + i * 92, 228, 70, 40, 0); } box(c, '#1c2a24', 440 + go, 296, 620, 18, 2); for (let i = 0; i < 7; i++) oval(c, INK, 480 + go + i * 84, 316, 17, 17); box(c, '#b8b0a4', -60, F - 16, 1120, 30, 0); soldier(c, 380, F + 12, 1.25, 1, 0, { pack: true }); kid(c, 318, 2, t, 'calm', 1.15); for (let i = 0; i < 3; i++) oval(c, 'rgba(255,255,255,.7)', 470 + go + i * 34, 120 - i * 18 - 6 * Math.sin(t + i), 22 + i * 8, 15 + i * 4); pole(c, 250, 90); own(253, 92, 66, 44); },
   w2(c, { t, b, other }) { back(c, '#8a96a8', '#d0ccc4', '#9a948c', '#45424a'); box(c, '#e8dcc4', 440, 70, 330, 260, 4); for (let i = 0; i < 4; i++) box(c, '#f8f0dc', 458 + i * 78, 96, 18, 230, 3); poly(c, '#d8c8a4', 420, 74, 605, 6, 790, 74); box(c, '#5a3a28', 566, 190, 76, 140, 3); pole(c, 700, 60); const d = 110 * ease(b, 0.6, 3.2); other(703, 64 + d, 74, 48); mayor(c, 430 - 60 * ease(b, 0.4, 4), F + 8, 1.3, t, -1, -8, '#3a3a4a'); box(c, '#7a4a28', 338 - 60 * ease(b, 0.4, 4), F - 44, 54, 40, 5); box(c, '#5a3418', 356 - 60 * ease(b, 0.4, 4), F - 52, 18, 9, 3); c.save(); c.translate(548, F - 8); c.rotate(0.14); line(c, WOOD, 4, 0, 8, 0, -92); line(c, WOOD, 4, 0, -92, 9, -98, 14, -90); poly(c, RED, -11, -70, 11, -70, 2, 4, -2, 4); c.restore(); for (let i = 0; i < 26; i++) { const x = (i * 97 - t * 40) % 1060, y = (i * 59 + t * 330) % 340; line(c, 'rgba(255,255,255,.4)', 2, x, y, x - 5, y + 16); } },
@@ -40,7 +42,7 @@ export const MOMENTS: Record<string, (c: Ctx, s: See) => void> = {
   a3(c, { t, own, other }) { field(c); pole(c, 300, 134); own(303, 138, 62, 40); pole(c, 700, 134); other(703, 138, 62, 40); mayor(c, 390, F + 6, 1.25, t, 0, 6); mayor(c, 650, F + 6, 1.25, t, 1, 20, '#6a4a2a'); const x = 516; for (const d of [-24, -12, 20, 32]) line(c, '#e8e0d0', 8, x + d, F - 34, x + d, F + 6); oval(c, '#f4ecdc', x, F - 52, 42, 25); line(c, '#f4ecdc', 17, x - 32, F - 60, x - 50, F - 92); oval(c, '#f4ecdc', x - 56, F - 98, 18, 13); oval(c, INK, x - 60, F - 102, 2.6, 3); line(c, '#b8a888', 5, x - 50, F - 108, x - 40, F - 130); line(c, '#b8a888', 5, x - 60, F - 109, x - 56, F - 130); poly(c, '#d8ccb4', x - 62, F - 88, x - 52, F - 88, x - 58, F - 70); box(c, RED, x - 7, F - 78, 12, 52, 2); for (const d of [-1, 1]) oval(c, RED, x - 1 + 13 * d, F - 82, 13, 8); poly(c, IVORY, x - 92, F - 100 + 2 * Math.sin(t * 9), x - 70, F - 104, x - 72, F - 82); },
 };
 /** Wie viele Fassungen es je Anlass gibt: Krieg, Frieden, Bündnis */
-export const MOMENT_N = { w: 5, p: 6, a: 4 } as const;
+export const MOMENT_N = { w: 5, p: 12, a: 4 } as const;
 export const momentId = (kind: keyof typeof MOMENT_N, day: number, c: number): string => kind + ((((day * 7 + c * 3) % MOMENT_N[kind]) + MOMENT_N[kind]) % MOMENT_N[kind]);
 const seen = new Map<string, { key: string; id: string }[]>();
 /** Wie momentId, aber was zuletzt lief, kommt erst nach drei anderen Fassungen wieder. Dasselbe Ereignis behält seine Fassung. */
