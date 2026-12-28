@@ -419,7 +419,7 @@ export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
 /** Landefähre: Höhe der Felsen je Spalte, Landeplatz, Ort und Schwung, Treibstoff, geflogener Weg. */
 export interface Lander { until: number; rock: number[]; pad: number; x: number; y: number; vx: number; vy: number; fuel: number; way: [number, number][] }
 /** Spürratte: Minen, aufgedeckte Felder, ausgelöste Minen, Züge, Tipp genommen. */
-export interface RatHunt { until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
+export interface RatHunt { /** 0 Wiese, 1 Strand, 2 Bolzplatz */ site?: number; until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
 /** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
 export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
 /** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
@@ -670,8 +670,8 @@ export type GameEvent =
   | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
   | { type: 'shred'; how: 'start' | 'done'; n?: number }
   | { type: 'coon'; how: 'start' | 'done'; n?: number }
-  | { type: 'lion'; how: 'start' | 'done'; n?: number }
-  | { type: 'rat'; how: 'start' | 'done'; n?: number }
+  | { type: 'lion'; how: 'start' | 'done'; n?: number; who?: number }
+  | { type: 'rat'; how: 'start' | 'done'; n?: number; site?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
   | { type: 'band'; how: 'start' | 'done'; n?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
@@ -998,7 +998,9 @@ export interface FloeJob { until: number; foe: number; seed: number; at: number;
 /** Spieleabend: Gast und Zugfolge, Spalten 0 bis 6, der Spieler fängt an (four.ts) */
 export interface FourJob { until: number; foe: number; seed: number; moves: number[]; deep?: number }
 /** Eine Frage der Schulklasse: Es geht um Land c, picks sind die drei Antworten, ok die Stelle der richtigen (quiz.ts) */
-export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich'; c: number; picks: number[]; ok: number }
+/** Berühmte Orte, die die Klasse an die Tafel malt */
+export type SightId = 'tower' | 'pyramid' | 'bell' | 'arena' | 'wall' | 'torch' | 'mill' | 'roo' | 'taj' | 'peak' | 'arms' | 'llama' | 'onion' | 'spires';
+export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich' | 'north' | 'sight'; sight?: SightId; c: number; picks: number[]; ok: number }
 export interface QuizJob { until: number; asks: QuizAsk[]; picks: number[] }
 /** Flucht bei Nacht: Etappe, Feld, Züge in der Etappe und insgesamt, wie oft erwischt (flee.ts) */
 export interface FleeJob { until: number; seed: number; stage: number; at: number; step: number; moves: number; caught: number }
@@ -1029,7 +1031,7 @@ export interface CraneJob { until: number; id: string; rows: [number, number][];
 /** Ballonrennen: Windstärke je Höhe und Spalte, Lage beider Ballons, Runden (balloon.ts) */
 export interface BalloonRace { foe: number; until: number; wind: number[][]; par: number; me: [number, number]; them: [number, number]; n: number }
 /** Friedensfoto auf der Grenzbrücke: Zeitpunkte der gemachten Bilder in Zehntelsekunden (photo.ts) */
-export interface PhotoJob { foe: number; until: number; seed: number; at: number[] }
+export interface PhotoJob { site?: number; foe: number; until: number; seed: number; at: number[] }
 /** Entwurf der Bündnisflagge: Muster, Zeichen, Wahlspruch, soweit gewählt (crest.ts) */
 export interface CrestJob { foe: number; until: number; seed: number; pick: number[] }
 /** Kunstschätze in einer eroberten Hauptstadt; until erst, wenn gefragt wurde (museum.ts) */
@@ -1043,7 +1045,7 @@ export interface ShredJob { until: number; plan: number; order: number[]; n: num
 /** Wer war am Schreibtisch: angetippte Plätze je Nacht (coon.ts) */
 export interface CoonJob { until: number; seed: number; picks: number[] }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
-export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
+export interface LionHunt { /** 0 Löwe, 1 Pinguin, 2 Elefantin */ who?: number; until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
 export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
 export interface GameState {
@@ -1345,7 +1347,7 @@ export interface GameState {
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
   balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
-  photo?: PhotoJob; photoNext?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
+  photo?: PhotoJob; photoNext?: number; photoSite?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
   museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
@@ -1357,9 +1359,9 @@ export interface GameState {
   cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupNext?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)
   keeps?: Partial<Record<KeepId, number>>; // Erinnerungsstücke in der Vitrine und seit wann (vitrine.ts)
   town?: TownJob; // Stadtplanung (town.ts)
-  lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
+  lion?: LionHunt; lionNext?: number; lionWho?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
-  rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)
+  rat?: RatHunt; ratNext?: number; ratSite?: number; // Spürratte (rat.ts)
   fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
   band?: Band; bandNext?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)
