@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-fuenf-vor-gestern",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Fünf vor gestern",
+      "en": "Campaign: five to yesterday"
+    },
+    "text": {
+      "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
+      "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-leichter",
     "date": "2026-12-28",
     "image": "dawn",
@@ -166,6 +179,19 @@
     "text": {
       "de": "Die Kampagne hat jetzt ein eigenes Hilfethema: was du gerade tun musst, was bei Zeitablauf passiert und warum eine Antwort gesperrt ist. Der Verlauf deiner Geschichte ist jetzt nach Kapiteln geordnet.",
       "en": "The campaign now has its own help topic: what to do right now, what happens when time runs out and why an answer is locked. The record of your story is now sorted by chapter."
+    }
+  },
+  {
+    "id": "2026-12-28-krakenzauber",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Krake zaubert, Elefanten schießen Elfmeter",
+      "en": "An octopus does magic, elephants take penalties"
+    },
+    "text": {
+      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Im Korallenriff zaubert der Krake Kallisto mit Muscheln und Tinte, in der Savanne verrät der Rüssel die Ecke beim Elfmeter, und auf der Stadtwiese landet eine fliegende Untertasse mit einer Nachricht für dich. Außerdem hat die Schulkatze Socke ein Siegerbild zerkratzt, und im Zoo wartet eine Arche mit elf Plätzen.",
+      "en": "Five more mini-games have a second setting. On the coral reef Kallisto the octopus does magic with shells and ink, on the savanna the trunk gives away the corner of a penalty, and on the town meadow a flying saucer lands with a message for you. What is more, Socks the school cat has scratched a winning picture to strips, and at the zoo an ark with eleven spaces is waiting."
     }
   },
   {
@@ -2116,6 +2142,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-staedte-ordnen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ordnung in der Städteliste",
+      "en": "Sort your list of cities"
+    },
+    "text": {
+      "de": "Große Länder ordnen ihre Städte jetzt mit einem Klick: die größten, die am besten oder am wenigsten ausgebauten oder die nah an der Grenze. So findest du schnell, wo noch eine Festung fehlt oder ein Prachtbau in Reichweite ist.",
+      "en": "Large countries can now sort their cities with one click: the largest, the most or least developed, or those close to the border. That makes it easy to spot where a fortress is missing or a grand building is within reach."
     }
   },
   {
