@@ -10,6 +10,9 @@ import { TECHS } from './techtree';
 import type { BuildingId, GameState } from './types';
 
 export const INSIGHT_SHARE = 0.35;
+export const PRINT_SHARE = 0.4; // so viel der Forschung nimmt ein gekaufter Bauplan ab (blueprint.ts)
+/** Anteil der Forschung, den ein Land bei `id` geschenkt bekommt: Geistesblitz und Bauplan. */
+export const headStart = (s: GameState, c: number, id: string): number => (s.countries[c].insights?.includes(id) ? INSIGHT_SHARE : 0) + (s.countries[c].prints?.includes(id) ? PRINT_SHARE : 0);
 export const INSIGHT_INTERVAL = 10;
 
 interface Census { lv: Record<string, number>; mountain: number; abroad: number; xp: number; gens: number }

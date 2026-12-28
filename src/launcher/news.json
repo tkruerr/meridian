@@ -234,6 +234,19 @@
     }
   },
   {
+    "id": "2026-12-28-kegeln-im-zollhaus",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kegeln im Zollhaus",
+      "en": "Bowling at the customs house"
+    },
+    "text": {
+      "de": "Beschließt der Weltrat etwas, siehst du jetzt öfter ein anderes Bild davon, was sich ändert. Bei freiem Handel kegeln die Zöllner mit den Stempeln, nach der Abrüstung zieht ein Panzer den Pflug, und bei Sanktionen schläft die Katze im leeren Regal.",
+      "en": "When the world council decides something, you now see different pictures of what changes. With free trade the customs officers go bowling with their stamps, after disarmament a tank pulls a plough, and under sanctions the cat sleeps on the empty shelf."
+    }
+  },
+  {
     "id": "2026-12-28-nachrichten-bilder",
     "date": "2026-12-28",
     "image": "dawn",
@@ -712,6 +725,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bauplaene",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Baupläne: Wissen kaufen und verkaufen",
+      "en": "Blueprints: buy and sell knowledge"
+    },
+    "text": {
+      "de": "Unter Forschung, Wissen teilen kaufst du jetzt von befreundeten Ländern Baupläne. Damit hast du 40 % einer Technologie schon hinter dir. Und wer mehr weiß als andere, macht daraus Gold: Alle drei Monate kannst du selbst einen Plan verkaufen. Aber überleg gut, an wen, denn das Land holt damit auf.",
+      "en": "Under Research, Share knowledge you can now buy blueprints from friendly countries. One takes care of 40% of a technology. And if you know more than others, turn it into gold: every three months you can sell a blueprint yourself. Think about who gets it, though, because it helps that country catch up."
     }
   },
   {

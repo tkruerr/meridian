@@ -4,11 +4,13 @@
 import type { MotionKind } from '../sim/types';
 import { dusk, type Flag, man, pole, poly, star } from './dusk';
 import type { Land } from './filmset';
+import { DECREES } from './decrees';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 export type VerdictId = MotionKind | 'no1' | 'no2' | 'no3';
-export interface VerdictShot { id: VerdictId; own: Land; other?: Land }
+/** alt: 0 das erste Bild, sonst eines aus decrees.ts */
+export interface VerdictShot { id: VerdictId; own: Land; other?: Land; alt?: number }
 export const NOES = 3;
 function hall(c: Ctx): void { box(c, '#3e4a62', -60, -60, 1120, 700, 0); for (let i = 0; i < 10; i++) box(c, 'rgba(255,235,200,.05)', -40 + i * 112, -60, 56, 460, 0); glow(c, 'rgba(255,220,160,.35)', 500, 250, 360); c.strokeStyle = 'rgba(230,190,90,.55)'; c.lineWidth = 4; for (const r of [46, 26, 6]) { c.beginPath(); c.ellipse(500, 212, r, 46, 0, 0, 7); c.stroke(); } for (const y of [190, 212, 234]) line(c, 'rgba(230,190,90,.55)', 3, 500 - (y === 212 ? 46 : 40), y, 500 + (y === 212 ? 46 : 40), y); box(c, '#2c3448', -60, 398, 1120, 260, 0); }
 const SCENES: Record<VerdictId, (c: Ctx, t: number, s: VerdictShot, flag: Flag) => void> = {
@@ -44,4 +46,4 @@ const SCENES: Record<VerdictId, (c: Ctx, t: number, s: VerdictShot, flag: Flag) 
     hall(c); for (const [x, i] of [[348, 0], [424, 3], [576, 4], [652, 1]] as const) man(c, x, 426, 1.55, i, { up: 0.6 + 0.3 * Math.max(0, Math.sin(t * 2 + i)) }); box(c, '#7a5238', 462, 372, 76, 62, 4); box(c, '#8a5e42', 454, 364, 92, 12, 4); for (let i = 0; i < 4; i++) box(c, i % 2 ? '#fffaf0' : '#e8dcc0', 474 + (i % 3) * 3, 356 - i * 6, 48, 7, 1); for (let i = 0; i < 6; i++) { const u = (t * 0.22 + i / 6) % 1, d = i % 2 ? 1 : -1, x = 500 + d * (230 - 460 * u), y = 300 - 80 * Math.sin(u * Math.PI) + (i * 17) % 40; c.save(); c.translate(x, y); c.scale(-d, 1); c.rotate(-0.25 + 0.5 * u); poly(c, '#fffaf0', -26, 0, 24, -10, 10, 10); poly(c, '#d8ccb8', -26, 0, 24, -10, -2, 16); c.restore(); }
   },
 };
-export function drawVerdict(c: Ctx, s: VerdictShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; SCENES[s.id](c, t, s, flag); c.restore(); }
+export function drawVerdict(c: Ctx, s: VerdictShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; ((s.alt && DECREES[s.id as MotionKind]?.[s.alt - 1]) || SCENES[s.id])(c, t, s, flag); c.restore(); }
