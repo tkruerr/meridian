@@ -2142,21 +2142,21 @@ export const shadowFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 // ---------- Fluglotse ----------
 export const towerFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.tower; if (!x || !towerOpen(s)) return;
-  const place = t('atc_place', { date: o.date() }), on = () => s.tower === x && towerOpen(s), total = TOWER_N.length, shot = (what: TowerShot['what'], more: Partial<TowerShot> = {}): Shot => ({ k: 'tower', what, seed: x.seed, round: Math.min(x.round, total - 1), order: [...x.order], ...more });
+  const kit = x.kit ? '_1' : '', place = t('atc_place' + kit, { date: o.date() }), on = () => s.tower === x && towerOpen(s), total = TOWER_N.length, shot = (what: TowerShot['what'], more: Partial<TowerShot> = {}): Shot => ({ k: 'tower', kit: x.kit, what, seed: x.seed, round: Math.min(x.round, total - 1), order: [...x.order], ...more });
   if (!x.round && !x.order.length) {
     let go = false;
-    yield { shot: shot('scene'), chap: place, title: t('atc_t'), text: t('atc_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('atc_go'), sub: t('atc_go_s', { a: TOWER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('atc_no'), go: () => o.run({ t: 'tower', pick: -1 }) }] };
+    yield { shot: shot('scene'), chap: place, title: t('atc_t' + kit), text: t('atc_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('atc_go' + kit), sub: t('atc_go_s' + kit, { a: TOWER_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('atc_no' + kit), go: () => o.run({ t: 'tower', pick: -1 }) }] };
     if (!go || !on()) return;
   }
   while (on()) {
-    const r = x.round, order = [...x.order], planes = towerPlanes(x.seed, r), sky = towerSky(planes, order), chap = () => t('atc_pts', { n: r + 1, m: total, p: x.hits }); let pick = -1;
-    yield { shot: shot('ask'), chap: chap(), grip: true, text: t(order.length ? 'atc_next' : 'atc_q' + r), sound: order.length ? undefined : 'move', hint: order.length || r > 1 ? undefined : { face: castHtml('emil'), text: t('atc_tip' + r) }, picks: sky.open.map((i): Pick => ({ icon: '', bare: true, spot: towerSpot(i, planes.length), label: t(planes[i].big ? 'atc_plane_big' : 'atc_plane', { n: sky.left[i] }), go: () => { pick = i; } })) };
+    const r = x.round, order = [...x.order], planes = towerPlanes(x.seed, r), sky = towerSky(planes, order), chap = () => t('atc_pts' + kit, { n: r + 1, m: total, p: x.hits }); let pick = -1;
+    yield { shot: shot('ask'), chap: chap(), grip: true, text: t((order.length ? 'atc_next' : 'atc_q' + r) + kit), sound: order.length ? undefined : 'move', hint: order.length || r > 1 ? undefined : { face: castHtml('emil'), text: t('atc_tip' + r + kit) }, picks: sky.open.map((i): Pick => ({ icon: '', bare: true, spot: towerSpot(i, planes.length), label: t((planes[i].big ? 'atc_plane_big' : 'atc_plane') + kit, { n: sky.left[i] }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return; const done = [...order, pick], after = towerSky(planes, done), lost = after.away.filter((v, i) => v && !sky.away[i]).length; o.run({ t: 'tower', pick });
-    yield { shot: shot('land', { round: r, order: done }), chap: chap(), grip: true, text: t(lost ? 'atc_lost' : planeTime(planes[pick]) > 1 ? 'atc_down_big' : 'atc_down'), sound: lost ? 'boo' : 'move', ms: lost ? 3000 : 2000, hold: true };
-    if (!after.open.length) yield { shot: shot('ask', { round: r, order: done }), chap: chap(), grip: true, text: t(done.length === planes.length ? 'atc_all' : 'atc_some', { n: done.length, m: planes.length }), sound: done.length === planes.length ? 'cheer' : undefined };
+    yield { shot: shot('land', { round: r, order: done }), chap: chap(), grip: true, text: t((lost ? 'atc_lost' : planeTime(planes[pick]) > 1 ? 'atc_down_big' : 'atc_down') + kit), sound: lost ? 'boo' : 'move', ms: lost ? 3000 : 2000, hold: true };
+    if (!after.open.length) yield { shot: shot('ask', { round: r, order: done }), chap: chap(), grip: true, text: t((done.length === planes.length ? 'atc_all' : 'atc_some') + kit, { n: done.length, m: planes.length }), sound: done.length === planes.length ? 'cheer' : undefined };
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n }), chap: t('atc_sum', { p: x.hits, m: TOWER_ALL }), title: t('atc_e' + n), text: t(`atc_e${n}_s`, { a: TOWER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('atc_sum' + kit, { p: x.hits, m: TOWER_ALL }), title: t('atc_e' + n + kit), text: t(`atc_e${n}_s${kit}`, { a: TOWER_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Hilfe aus der Luft ----------
@@ -2182,41 +2182,41 @@ export const parcelFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 // ---------- Tauziehen ----------
 export const tugFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'tug', (function* (): Script {
   const s = o.s(), x = s.tug; if (!x || !tugOpen(s)) return;
-  const c = o.name(x.foe), place = t('tgw_place', { date: o.date() }), on = () => s.tug === x && tugOpen(s), shot = (what: TugShot['what'], more: Partial<TugShot> = {}): Shot => ({ k: 'tug', what, own: land(s, s.player), foe: land(s, x.foe), ...more });
+  const c = o.name(x.foe), kit = x.kit ? '_1' : '', place = t('tgw_place' + kit, { date: o.date() }), on = () => s.tug === x && tugOpen(s), shot = (what: TugShot['what'], more: Partial<TugShot> = {}): Shot => ({ k: 'tug', kit: x.kit, what, own: land(s, s.player), foe: land(s, x.foe), ...more });
   if (!x.hits.length) {
     let go = false;
-    yield { shot: shot('scene'), chap: place, title: t('tgw_t'), text: t('tgw_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tgw_go'), sub: t('tgw_go_s', { a: TUG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tgw_no'), go: () => o.run({ t: 'tug', off: null }) }] };
+    yield { shot: shot('scene'), chap: place, title: t('tgw_t' + kit), text: t('tgw_in' + kit, { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('tgw_go' + kit), sub: t('tgw_go_s', { a: TUG_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('tgw_no' + kit), go: () => o.run({ t: 'tug', off: null }) }] };
     if (!go || !on()) return;
   }
-  const meter = (at: number, delta?: number): Beat['meter'] => ({ label: t('tgw_rope'), v: tugMeter(at), text: t(at > 0 ? 'tgw_us' : at < 0 ? 'tgw_them' : 'tgw_even'), delta });
+  const meter = (at: number, delta?: number): Beat['meter'] => ({ label: t('tgw_rope' + kit), v: tugMeter(at), text: t(at > 0 ? 'tgw_us' : at < 0 ? 'tgw_them' : 'tgw_even'), delta });
   while (on()) {
     const step = x.hits.length, at = tugAt(x.seed, x.hits), breath = tugBreath(x.seed, step), clock = { v: 100 }, chap = t('tgw_pts', { n: step + 1, m: TUG_PULLS }); let off: number | null = null;
-    yield { shot: shot('aim', { step, at, breath, clock }), chap, tap: true, grip: true, text: t(breath ? 'tgw_puff' : step ? 'tgw_again' : 'tgw_ask'), meter: meter(at), hint: step ? undefined : { face: castHtml('otto'), text: t('tgw_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('tgw_now'), sub: t('cdn_now_s'), go: () => { off = clock.v; o.run({ t: 'tug', off }); } }] };
+    yield { shot: shot('aim', { step, at, breath, clock }), chap, tap: true, grip: true, text: t((breath ? 'tgw_puff' : step ? 'tgw_again' : 'tgw_ask') + kit), meter: meter(at), hint: step ? undefined : { face: castHtml('otto'), text: t('tgw_tip' + kit) }, picks: [{ icon: 'Hand', cls: 'say', label: t('tgw_now' + kit), sub: t('cdn_now_s'), go: () => { off = clock.v; o.run({ t: 'tug', off }); } }] };
     if (off === null) return; const hit = x.hits[step], to = tugAt(x.seed, x.hits);
-    yield { shot: shot('pull', { from: at, at: to, hit, breath }), chap, grip: true, text: t('tgw_h' + hit), meter: meter(to, to - at), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1500, hold: true };
+    yield { shot: shot('pull', { from: at, at: to, hit, breath }), chap, grip: true, text: t('tgw_h' + hit + kit), meter: meter(to, to - at), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1500, hold: true };
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n }), chap: place, title: t('tgw_e' + n), text: t(`tgw_e${n}_s`, { a: TUG_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('tgw_e' + n + kit), text: t(`tgw_e${n}_s${kit}`, { a: TUG_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })()), true);
 
 // ---------- Wettangeln ----------
 export const anglingFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.angling; if (!x || !anglingOpen(s)) return;
-  const place = t('agl_place', { date: o.date() }), on = () => s.angling === x && anglingOpen(s), shot = (what: AnglingShot['what'], more: Partial<AnglingShot> = {}): Shot => ({ k: 'angling', what, seed: x.seed, round: 0, ...more });
+  const kit = x.kit ? '_1' : '', place = t('agl_place' + kit, { date: o.date() }), on = () => s.angling === x && anglingOpen(s), shot = (what: AnglingShot['what'], more: Partial<AnglingShot> = {}): Shot => ({ k: 'angling', kit: x.kit, what, seed: x.seed, round: 0, ...more });
   if (!x.got.length) {
     let go = false;
-    yield { shot: shot('scene'), chap: place, title: t('agl_t'), text: t('agl_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('agl_go'), sub: t('agl_go_s', { a: ANGLING_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('agl_no'), go: () => o.run({ t: 'angling', ms: null }) }] };
+    yield { shot: shot('scene'), chap: place, title: t('agl_t' + kit), text: t('agl_in' + kit), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('agl_go'), sub: t('agl_go_s', { a: ANGLING_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('agl_no' + kit), go: () => o.run({ t: 'angling', ms: null }) }] };
     if (!go || !on()) return;
   }
   const meter = (n: number, delta?: number): Beat['meter'] => ({ label: t('agl_pail'), v: Math.min(100, (n / ANGLING_TOP) * 100), text: t('agl_sum', { n, m: ANGLING_TOP }), delta });
   while (on()) {
     const round = x.got.length, last = round === ANGLING_N - 1, was = anglingSum(x.got), clock = { v: 0 }, chap = t('agl_pts', { n: round + 1, m: ANGLING_N }), caught = [...x.got]; let ms = -1;
-    yield { shot: shot('aim', { round, clock, caught }), chap, tap: true, grip: true, text: t(last ? 'agl_big' : round ? 'agl_again' : 'agl_ask'), meter: meter(was), hint: round ? undefined : { face: castHtml('otto'), text: t('agl_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('agl_now'), sub: t('cdn_now_s'), go: () => { ms = clock.v; o.run({ t: 'angling', ms }); } }] };
+    yield { shot: shot('aim', { round, clock, caught }), chap, tap: true, grip: true, text: t(last ? 'agl_big' + kit : round ? 'agl_again' : 'agl_ask'), meter: meter(was), hint: round ? undefined : { face: castHtml('otto'), text: t('agl_tip') }, picks: [{ icon: 'Hand', cls: 'say', label: t('agl_now'), sub: t('cdn_now_s'), go: () => { ms = clock.v; o.run({ t: 'angling', ms }); } }] };
     if (ms < 0) return; const hit = x.got[round], p = anglingPlan(x.seed, round), early = !hit && ms % p.lap < p.bite, sum = anglingSum(x.got);
-    yield { shot: shot('pull', { round, hit, early, caught }), chap, grip: true, text: t(hit ? (last ? 'agl_pike' : 'agl_h' + hit) : early ? 'agl_early' : 'agl_late'), meter: meter(sum, sum - was), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1700, hold: true };
+    yield { shot: shot('pull', { round, hit, early, caught }), chap, grip: true, text: t(hit ? (last ? 'agl_pike' + kit : 'agl_h' + hit) : early ? 'agl_early' : 'agl_late'), meter: meter(sum, sum - was), sound: hit > 1 ? 'ring' : hit ? 'move' : 'boo', ms: 1700, hold: true };
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n, caught: [...x.got] }), chap: place, title: t('agl_e' + n), text: t(`agl_e${n}_s`, { a: ANGLING_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n, caught: [...x.got] }), chap: place, title: t('agl_e' + n + kit), text: t(`agl_e${n}_s${kit}`, { a: ANGLING_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Passkontrolle ----------
@@ -2334,26 +2334,26 @@ export const fireworksFilm = (o: Studio, fresh: boolean): Film => reel((function
 // ---------- Seifenkistenrennen ----------
 export const soapboxFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.soapbox; if (!x || !soapboxOpen(s)) return;
-  const place = t('spb_place', { date: o.date() }), on = () => s.soapbox === x && soapboxOpen(s), clock = { v: 0 }, m = soapboxHill(x.seed); let slow = !!x.slow;
+  const kit = x.kit ? '_1' : '', place = t('spb_place' + kit, { date: o.date() }), on = () => s.soapbox === x && soapboxOpen(s), clock = { v: 0 }, m = soapboxHill(x.seed); let slow = !!x.slow;
   if (!soapboxBegun(s)) {
     let go = false;
-    yield { shot: { k: 'soapbox', what: 'scene', seed: x.seed }, chap: place, title: t('spb_t'), text: t('spb_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('spb_go'), sub: t('spb_go_s', { a: SOAPBOX_STAB[3] }), go: () => { go = true; } }, { icon: 'Hourglass', label: t('spb_slow'), sub: t('spb_slow_s', { a: SOAPBOX_STAB[2] }), go: () => { go = slow = true; } }, { icon: 'X', cls: 'quiet', label: t('spb_no'), go: () => o.run({ t: 'soapbox', lane: null }) }] };
+    yield { shot: { k: 'soapbox', kit: x.kit, what: 'scene', seed: x.seed }, chap: place, title: t('spb_t' + kit), text: t('spb_in' + kit), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('spb_go'), sub: t('spb_go_s', { a: SOAPBOX_STAB[3] }), go: () => { go = true; } }, { icon: 'Hourglass', label: t('spb_slow'), sub: t('spb_slow_s', { a: SOAPBOX_STAB[2] }), go: () => { go = slow = true; } }, { icon: 'X', cls: 'quiet', label: t('spb_no' + kit), go: () => o.run({ t: 'soapbox', lane: null }) }] };
     if (!go || !on()) return;
   }
-  let lane = x.lane, was = lane, fx = 0; const chap = t('spb_t'), text = t('spb_ride'), meter = (): Beat['meter'] => ({ label: t('spb_stars'), v: (100 * x.got) / m.stars, text: t(x.hits ? 'spb_hits' : 'spb_of', { n: x.got, m: m.stars, h: x.hits }), delta: fx === 1 ? -1 : fx === 2 ? 1 : undefined });
-  yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row: x.row, lane, was, wait: true }, chap, grip: true, hold: true, text: t('spb_set'), hint: { face: castHtml('otto'), text: t('spb_tip') }, sound: 'notify', ms: 3400 };
+  let lane = x.lane, was = lane, fx = 0; const chap = t('spb_t' + kit), text = t('spb_ride' + kit), meter = (): Beat['meter'] => ({ label: t('spb_stars'), v: (100 * x.got) / m.stars, text: t(x.hits ? 'spb_hits' : 'spb_of', { n: x.got, m: m.stars, h: x.hits }), delta: fx === 1 ? -1 : fx === 2 ? 1 : undefined });
+  yield { shot: { k: 'soapbox', kit: x.kit, what: 'ride', seed: x.seed, row: x.row, lane, was, wait: true }, chap, grip: true, hold: true, text: t('spb_set'), hint: { face: castHtml('otto'), text: t('spb_tip') }, sound: 'notify', ms: 3400 };
   while (on()) {
     const row = x.row, need = soapboxTime(row, slow); let from = 0; was = lane;
     for (let turn = 0; turn < 3 && need - from > 0.05; turn++) { // jede Lenkbewegung ist eine neue Einstellung, die dort weiterfährt, wo die letzte war
       let d = 0; clock.v = from; const steer = (e: number, icon: string, key: string): Pick => ({ icon, cls: 'third turn', key, off: lane + e < 0 || lane + e > 2, label: t(e < 0 ? 'spb_left' : 'spb_right'), spot: [e < 0 ? 200 : 500, 60, 300, 320], go: () => { d = e; } });
-      yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row, from, need, lane, was, fx, clock }, chap, grip: true, text, meter: meter(), sound: turn ? undefined : fx === 1 ? 'deny' : fx === 2 ? 'select' : undefined, ms: 1000 * (need - from), picks: [steer(-1, 'ArrowLeft', 'ArrowLeft'), steer(1, 'ArrowRight', 'ArrowRight')] };
+      yield { shot: { k: 'soapbox', kit: x.kit, what: 'ride', seed: x.seed, row, from, need, lane, was, fx, clock }, chap, grip: true, text, meter: meter(), sound: turn ? undefined : fx === 1 ? 'deny' : fx === 2 ? 'select' : undefined, ms: 1000 * (need - from), picks: [steer(-1, 'ArrowLeft', 'ArrowLeft'), steer(1, 'ArrowRight', 'ArrowRight')] };
       if (!d) break; was = lane; lane += d; from = clock.v;
     }
     if (!on()) return; fx = m.rows[row][lane]; o.run({ t: 'soapbox', lane, slow: slow || undefined });
   }
   const n = x.done; if (!n) return;
-  yield { shot: { k: 'soapbox', what: 'ride', seed: x.seed, row: SOAPBOX_ROWS, need: 1.1, lane, was: lane, fx }, chap, grip: true, hold: true, text: t('spb_in_goal'), meter: meter(), sound: fx === 1 ? 'deny' : 'cheer', ms: 1500 };
-  yield { shot: { k: 'soapbox', what: 'end', seed: x.seed, n }, chap: place, title: t('spb_e' + n), text: t(`spb_e${n}_s`, { a: SOAPBOX_STAB[n], n: x.got, m: m.stars }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'soapbox', kit: x.kit, what: 'ride', seed: x.seed, row: SOAPBOX_ROWS, need: 1.1, lane, was: lane, fx }, chap, grip: true, hold: true, text: t('spb_in_goal'), meter: meter(), sound: fx === 1 ? 'deny' : 'cheer', ms: 1500 };
+  yield { shot: { k: 'soapbox', kit: x.kit, what: 'end', seed: x.seed, n }, chap: place, title: t('spb_e' + n + kit), text: t(`spb_e${n}_s${kit}`, { a: SOAPBOX_STAB[n], n: x.got, m: m.stars }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Gänsealarm ----------
@@ -2437,25 +2437,25 @@ export const ropeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Minigolf ----------
 export const golfFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.golf; if (!x || !golfOpen(s)) return;
-  const place = t('glf_place', { date: o.date() }), on = () => s.golf === x && golfOpen(s), clock = { v: 0 }, seed = x.seed, greens = golfGreens(seed); let go = false, all = 0;
-  yield { shot: { k: 'golf', what: 'scene', seed }, chap: place, title: t('glf_t'), text: t('glf_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('glf_go'), sub: t('glf_go_s', { a: GOLF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('glf_no'), go: () => o.run({ t: 'golf', hits: null }) }] };
+  const kit = x.kit ? '_1' : '', place = t('glf_place' + kit, { date: o.date() }), on = () => s.golf === x && golfOpen(s), clock = { v: 0 }, seed = x.seed, greens = golfGreens(seed); let go = false, all = 0;
+  yield { shot: { k: 'golf', kit: x.kit, what: 'scene', seed }, chap: place, title: t('glf_t' + kit), text: t('glf_in' + kit), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('glf_go' + kit), sub: t('glf_go_s', { a: GOLF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('glf_no' + kit), go: () => o.run({ t: 'golf', hits: null }) }] };
   for (let i = 0; go && i < GOLF_HOLES; i++) {
     const g = greens[i], chap = t('glf_hole', { n: i + 1, m: GOLF_HOLES }), tip = i ? undefined : { face: castHtml('mara'), text: t('glf_tip') }; let at: Spot = g.tee, hits = 0, home = false;
     while (!home && hits < GOLF_MAX) { // erst schwenkt der Pfeil, dann pendelt die Kraft, dann rollt der Ball
-      if (!on()) return; const base = { k: 'golf', seed, i, at } as const, meter = { label: t('glf_try'), v: (100 * hits) / GOLF_MAX, text: t('glf_sum', { n: hits + 1, m: GOLF_MAX, all }) }, mid = golfMid(g, at), hint = hits ? undefined : tip; clock.v = 0;
+      if (!on()) return; const base = { k: 'golf', kit: x.kit, seed, i, at } as const, meter = { label: t('glf_try'), v: (100 * hits) / GOLF_MAX, text: t('glf_sum', { n: hits + 1, m: GOLF_MAX, all }) }, mid = golfMid(g, at), hint = hits ? undefined : tip; clock.v = 0;
       const tap = (label: string): Pick[] => [{ icon: 'Hand', cls: 'third', key: ' ', label: t(label), spot: [200, 60, 600, 320], go: () => {} }];
-      yield { shot: { ...base, what: 'aim', clock }, chap, grip: true, hold: true, text: hits ? t('glf_aim') : t('glf_' + g.id), hint, meter, picks: tap('glf_way') }; if (!on()) return;
+      yield { shot: { ...base, what: 'aim', clock }, chap, grip: true, hold: true, text: hits ? t('glf_aim') : t('glf_' + g.id + kit), hint, meter, picks: tap('glf_way') }; if (!on()) return;
       const a = golfAim(mid, clock.v); clock.v = 0;
       yield { shot: { ...base, what: 'force', a, clock }, chap, grip: true, hold: true, text: t('glf_force'), hint, meter, sound: 'select', picks: tap('glf_hit') }; if (!on()) return;
       const roll = golfRoll(g, at, a, golfForce(clock.v)); hits++; home = roll.how === 'in';
       yield { shot: { ...base, what: 'roll', a, roll }, chap, grip: true, hold: true, text: '', sound: 'click', ms: 160 + (roll.pts.length * 1000) / 60 };
       if (roll.how !== 'wet') at = roll.pts[roll.pts.length - 1]; const last = !home && hits >= GOLF_MAX;
-      if (home || last || roll.how === 'wet') yield { shot: { ...base, what: 'roll', a, roll, from: 0.16 + roll.pts.length / 60 }, chap, grip: true, hold: true, text: t(home ? (hits === 1 ? 'glf_one' : 'glf_home') : last ? 'glf_last' : 'glf_wet', { n: hits }), sound: home ? 'cheer' : roll.how === 'wet' ? 'deny' : 'boo', ms: 2300 };
+      if (home || last || roll.how === 'wet') yield { shot: { ...base, what: 'roll', a, roll, from: 0.16 + roll.pts.length / 60 }, chap, grip: true, hold: true, text: t(home ? (hits === 1 ? 'glf_one' : 'glf_home') : last ? 'glf_last' + kit : 'glf_wet' + kit, { n: hits }), sound: home ? 'cheer' : roll.how === 'wet' ? 'deny' : 'boo', ms: 2300 };
     }
     all += home ? hits : GOLF_MAX + 1;
   }
   if (!go || !on()) return; o.run({ t: 'golf', hits: all }); const n = x.done; if (!n) return;
-  yield { shot: { k: 'golf', what: 'end', seed, n }, chap: place, title: t('glf_e' + n), text: t(`glf_e${n}_s`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'golf', kit: x.kit, what: 'end', seed, n }, chap: place, title: t('glf_e' + n + kit), text: t(`glf_e${n}_s${kit}`, { a: GOLF_STAB[n], n: all }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Versteigerung ----------

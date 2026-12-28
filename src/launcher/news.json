@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-neues-zuerst",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Neues zuerst",
+      "en": "Campaign: new scenes first"
+    },
+    "text": {
+      "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
+      "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
+    }
+  },
+  {
     "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
     "image": "sea",
@@ -153,6 +166,19 @@
     "text": {
       "de": "Läuft die Frist einer Aufgabe bald ab, sagt dir die Kampagne jetzt rechtzeitig Bescheid. Bei Aufgaben, die gute Tage zählen, kommt die Meldung früher, solange du es noch schaffen kannst. Ein Klick führt direkt zur Aufgabe.",
       "en": "When a task is about to run out of time, the campaign now tells you early enough. For tasks that count good days the message comes sooner, while you can still make it. One click takes you straight to the task."
+    }
+  },
+  {
+    "id": "2026-12-28-spaghetti-ziehen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Spaghetti-Ziehen, Minigolf auf dem Mond und nur ein Klo",
+      "en": "Spaghetti pull, mini golf on the moon and only one toilet"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Zwei Küchen ziehen an der längsten Nudel der Welt, im Planetarium verschluckt ein schwarzes Loch Golfbälle, und beim Gartenfest ordnest du die Schlange vor dem einzigen Klohäuschen. Dazu kommen Eisangeln bei den Pinguinen und eine Schlittenfahrt zwischen Schneemännern.",
+      "en": "Five more mini-games have a second setting. Two kitchens pull at the longest noodle in the world, a black hole swallows golf balls at the planetarium, and at the garden party you sort out the queue for the only toilet. There is also ice fishing with the penguins and a sleigh ride among snowmen."
     }
   },
   {
