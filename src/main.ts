@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -1126,6 +1126,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'polar': key = 'ev_pl_' + e.how; ids = { c: e.foe }; cls = ['good', 'pole', 'second'].includes(e.how) ? 'good' : ['bad', 'lost', 'fail'].includes(e.how) ? 'bad' : ''; break;
       case 'ring': key = 'ev_rg_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { m: e.by }) }; cls = e.how === 'out' || e.how === 'left' ? 'bad' : e.how === 'join' || e.how === 'won' ? 'good' : ''; break;
       case 'frost': key = 'ev_fr_' + e.how; raw = { own: fmt(e.own ?? 0), foe: fmt(e.foe ?? 0) }; if (e.id) keys = { what: 'fr_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'start' || e.how === 'over' ? 'bad' : ''; break;
+      case 'quarter': key = 'ev_qu_' + e.how; keys = { q: 'qu_' + e.id }; cls = 'good'; break;
       case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
       case 'corridor': key = 'ev_corridor'; ids = { c: e.host }; cls = 'good'; break;
       case 'base': key = 'ev_bz_' + e.how; ids = { c: e.host }; raw = { what: cityName(s, e.city, lang()) }; cls = e.how === 'ready' ? 'good' : e.how === 'out' || e.how === 'lost' ? 'bad' : ''; break;
@@ -1570,6 +1571,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'polar': return e.how === 'pole' ? 'triumph' : e.how === 'fail' || e.how === 'bad' ? 'alarm' : 'notify';
     case 'ring': return e.how === 'won' || e.how === 'strike' ? 'triumph' : e.how === 'out' ? 'alarm' : 'notify';
     case 'frost': return e.how === 'won' ? 'triumph' : e.how === 'start' ? 'alarm' : 'notify';
+    case 'quarter': return e.how === 'done' ? 'triumph' : 'notify';
     case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
     case 'corridor': return 'notify';
     case 'base': return e.how === 'out' || e.how === 'lost' ? 'alarm' : 'notify';
@@ -3566,7 +3568,7 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'quarter': case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
     case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'pirate': case 'meteor': case 'kessel': case 'last': case 'spoils': case 'giveback': case 'regain': case 'amass': case 'tide': case 'nap': case 'phoenix': case 'nextdoor': case 'hands': case 'storm': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
@@ -4294,6 +4296,8 @@ function situationNow(): string {
     if (debt) items.push({ cls: 'good', text: t('sit_repay', { c: name(debt.to), v: fmt(debt.cost), g: fmt(debt.saved) }), c: debt.to, w: 'trade', pg: 'money', fix: [{ t: 'repay', target: debt.to }], k: 'repay' });
     const ease = seldom('ease', () => draftCounsel(s));
     if (ease) items.push({ cls: 'good', text: t('sit_ease', { g: fmt(ease.gold) }), w: 'state', pg: 'laws', fix: [{ t: 'draft', v: 0 }], k: 'ease' });
+    const ward = seldom('quarter', () => quarterCounsel(s));
+    if (ward) items.push({ cls: 'good', text: t('sit_quarter', { q: t('qu_' + ward.id), v: fmt(ward.cost), g: fmt(ward.gain) }), w: 'cities', pg: 'found', fix: [{ t: 'quarter', id: ward.id }], k: 'quarter' });
     const spot = seldom('found', () => foundCounsel(s));
     if (spot) items.push({ cls: 'good', text: t('sit_found', { v: fmt(spot.cost), g: fmt(spot.gain) }), w: 'cities', pg: 'found', k: 'found' });
     const fair = seldom('expo', () => expoCounsel(s));

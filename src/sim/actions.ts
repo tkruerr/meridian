@@ -69,6 +69,8 @@ import { setEraFocus } from './era';
 import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
+import { buildQuarter } from './quarter';
+import type { QuarterId } from './types';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
 import { nameCity } from './christen';
@@ -631,6 +633,7 @@ export type Command =
   | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
+  | { t: 'quarter'; id: QuarterId }
   | { t: 'seat'; city: number }
   | { t: 'prize' } // Forschungspreis für das laufende Fach
   | { t: 'night'; city: number } // Nachtschicht: übrige Bauzeit halbieren
@@ -864,6 +867,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
+    case 'quarter': return who === s.player && buildQuarter(s, cmd.id);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'prize': return who === s.player && givePrize(s, who);
     case 'night': return who === s.player && nightShift(s, who, cmd.city);

@@ -61,6 +61,7 @@ const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen B
 const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
 import { roleCounsel } from './role';
+import { quarterCounsel } from './quarter';
 import { taxCounsel } from './taxtip';
 import { repayCounsel } from './thrift';
 import { pactUpgrade, renewCounsel } from './trade';
@@ -386,6 +387,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (town >= 0) yield ['charter', [{ t: 'charter', city: town, id: s.deputy?.lean === 'mind' ? 'science' : 'trade' }], 0, s.deputy?.lean === 'mind' ? 'nc_c_science' : 'nc_c_trade'];
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
     // Eine neue Stadt zahlt sich erst nach Jahren aus: nur, wenn Gold übrig ist und nichts Schnelleres ansteht
+    const block = peace && !loss && !grow?.days ? quarterCounsel(s) : null; // Zwergstaaten bauen ihre Hauptstadt um
+    if (block) yield ['quarter', [{ t: 'quarter', id: block.id }], block.cost, 'qu_' + block.id];
     if (site) yield ['town_new', [{ t: 'found', kind: site.kind }], site.cost, 'nc_' + site.kind];
     // Ein erstes Vorratslager macht sich durch Großaufträge schneller bezahlt als eine Fabrik
     if (peace && !loss && !s.store && storeBlock(s, 'build') === '') yield ['shed_build', [{ t: 'store', act: 'build' }], storeCost(s)];
