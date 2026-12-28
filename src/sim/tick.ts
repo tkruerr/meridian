@@ -194,6 +194,7 @@ import { mosaicStep } from './mosaic';
 import { gridlockStep } from './gridlock';
 import { paddockStep } from './paddock';
 import { orchardStep } from './orchard';
+import { anagramStep } from './anagram';
 import { roofStep } from './roof';
 import { golfStep } from './golf';
 import { ropeStep } from './rope';
@@ -372,7 +373,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); callStep(s); dryStep(s); gavelStep(s); yield;
   wedgeStep(s); yield;
-  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); mazeStep(s); pongStep(s); mosaicStep(s); gridlockStep(s); paddockStep(s); orchardStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
+  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); mazeStep(s); pongStep(s); mosaicStep(s); gridlockStep(s); paddockStep(s); orchardStep(s); anagramStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

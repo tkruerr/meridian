@@ -132,6 +132,7 @@ export * from './mosaic';
 export * from './gridlock';
 export * from './paddock';
 export * from './orchard';
+export * from './anagram';
 export * from './roof';
 export * from './golf';
 export * from './rope';
