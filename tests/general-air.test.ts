@@ -45,3 +45,15 @@ it('Bei voller Kasse kauft der General Flugzeuge, bei leerer nicht', () => {
     if (rich) expect(s.countries[p].air ?? 0).toBeGreaterThan(0); else expect(s.countries[p].air ?? 0).toBe(0);
   }
 });
+it('Der General setzt Befehlspunkte für Sonderbefehle ein, still und nur, wenn er das Heer führt', () => {
+  for (const army of [true, false]) {
+    const s = createGame(scn, 5), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('TUR'));
+    for (let d = 0; d < 30; d++) tick(s);
+    if (army) applyCommand(s, p, { t: 'deputy', area: 'army', on: true });
+    s.countries[p].cp = 100;
+    expect(declareWar(s, p, id('IRQ'))).toBe(true);
+    const ops: (true | undefined)[] = [];
+    for (let d = 0; d < 120; d++) { tick(s); for (const e of s.events) if (e.type === 'op' && e.by === p) ops.push(e.quiet); }
+    if (army) { expect(ops.length).toBeGreaterThan(0); expect(ops.every(Boolean)).toBe(true); } else expect(ops).toEqual([]);
+  }
+});

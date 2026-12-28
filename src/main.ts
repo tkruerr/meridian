@@ -1628,7 +1628,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'strike': return e.by === p ? null /* Flug und Einschlag: view.onBlast */ : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'ambush': return e.by === p ? 'triumph' : 'alarm';
-    case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
+    case 'op': return e.by === p ? (e.quiet ? null : 'battle') : e.target === p ? 'alarm' : null;
     case 'treaty': return e.by === p ? 'triumph' : null;
     case 'nation': return e.crown ? 'triumph' : 'notify';
     case 'saga': return e.how === 'won' || (e.how === 'end' && e.id !== 'zero') ? 'triumph' : e.how === 'lost' || e.how === 'end' ? 'loss' : e.how === 'pick' ? null : 'notify';

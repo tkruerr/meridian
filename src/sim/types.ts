@@ -789,7 +789,7 @@ export type GameEvent =
   | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
-  | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'op'; by: number; op: OpId; target: number; n: number; quiet?: true }
   | { type: 'contain'; by: number; of: number; against: number } // eine Großmacht schützt einen Nachbarn des Spielers vor ihm
   | { type: 'woo'; from: number; to: number; foe: number; phase: 'ask' | 'more' | 'gone' } // eine Großmacht wirbt um den Spieler, legt nach oder zieht ab
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
