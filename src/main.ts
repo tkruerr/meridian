@@ -13,7 +13,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
 import { marchDays, fightInfo, type FightInfo, siegeInfo, type SiegeInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
-import { cellDistance } from './sim/grid';
+import { cellDistance, kmBetween } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { mountFinds } from './ui/finds';
@@ -4214,7 +4214,11 @@ function situationNow(): string {
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
     const fit = k.overlord < 0 && k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
-    if (target >= 0) items.unshift({ cls: 'good', text: t(touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target) }), c: target, k: 'target' });
+    if (target >= 0) {
+      // Über Außengebiete gilt auch ein Land am anderen Ende der Welt als nah: Dann den weiten Weg nennen
+      const away = kmBetween(s.countries[target].capital, k.capital, s.W, s.H);
+      items.unshift({ cls: 'good', text: t(away > 3000 ? 'sit_targetFar' : touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target), km: fmt(Math.round(away / 100) * 100) }), c: target, k: 'target' });
+    }
     // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
     const shield = fit && target < 0 && !s.scheme && (s.schemeNext ?? 0) <= s.day && s.day >= 90 ? shielded(s) : null;
     if (shield) items.push({ cls: 'good', text: t('sit_shielded', { c: name(shield.c), h: name(shield.helpers[0]), v: fmt(shield.cost) }), c: shield.c, w: 'military', pg: 'plans', k: 'shielded' });
