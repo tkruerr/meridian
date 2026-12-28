@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-letztes-kapitel",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das letzte Kapitel gabelt sich",
+      "en": "Campaign: the final chapter branches out"
+    },
+    "text": {
+      "de": "Auf den friedlichen Wegen zum Ende der Kampagne wartet jetzt je eine neue Szene mit zwei Abzweigungen. Überzeugst du die Zweifler, oder bittest du ausgerechnet deinen Gegner herein? Zeigst du dem Zirkel, was du kannst, oder was du hast? Und wer druckt die Akten, wenn die Druckerei brennt? Dazu kommt ein zehntes Ende. Fremde Länder brechen die Geschichte nun bis zum Schluss nicht mehr mit einem Krieg ab, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
+      "en": "Each peaceful route to the end of the campaign now has a new scene with two ways forward. Do you convince the doubters, or invite your opponent of all people inside? Do you show the Circle what you can do, or what you have? And who will print the files when the printing house is on fire? There is also a tenth ending. Other countries no longer interrupt the story with a war right up to the end, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
     "id": "2026-12-28-zwoelf-masken",
     "date": "2026-12-28",
     "image": "safe",
