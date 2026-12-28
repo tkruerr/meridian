@@ -260,21 +260,33 @@ function mayJoin(s: GameState, j: number, enemy: number): boolean {
 
 /** Wer würde b beistehen, wenn a ihm jetzt den Krieg erklärt? (Vorschau für die Oberfläche) */
 export function warJoiners(s: GameState, a: number, b: number): number[] {
-  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b) && !sendsMen(s, j, b, a));
+  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b) && !sendsMen(s, j, b, a) && !giftsMen(s, j, b, a));
 }
-const CORPS_NEAR = 45, CORPS_PART = 0.08, CORPS_MEN = 0.3;
+const CORPS_NEAR = 45, CORPS_PART = 0.08, CORPS_MEN = 0.3, GIFT_MEN = 0.3;
 /** Ein kleiner oder ferner Vasall zieht nicht selbst in den Krieg seines Herrn: Er käme nie an die Front und schickt ihm lieber Männer. */
 export function sendsMen(s: GameState, j: number, lord: number, foe: number): boolean {
   if (!s.cities || j === s.player || s.countries[j].overlord !== lord || s.stats[j].neighbors.includes(foe)) return false;
   const far = (x: number): boolean => cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) > CORPS_NEAR;
-  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && !s.stats[j].neighbors.includes(lord));
+  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && (!s.stats[j].neighbors.includes(lord) || (foe === s.player && !topArmy(s, j))));
 }
+/** Greift der Spieler an, stehen auch schwache und ferne Verbündete dem Opfer nur mit Männern bei: Ihre Kriegserklärung bliebe auf dem Papier, denn gekämpft wird nie. */
+export function giftsMen(s: GameState, j: number, friend: number, foe: number): boolean {
+  if (!s.cities || foe !== s.player || j === foe || s.countries[j].overlord === friend || s.countries[friend].overlord === j || s.stats[j].neighbors.includes(foe)) return false;
+  return s.stats[j].armyStrength < JOIN_PART * s.stats[foe].armyStrength || (cellDistance(s.countries[j].capital, s.countries[foe].capital, s.W) > JOIN_NEAR && !topArmy(s, j));
+}
+/** Wer dem Opfer nur Männer schickt, wenn der Spieler es angreift. */
+export const warGivers = (s: GameState, a: number, b: number): number[] => (a !== s.player ? [] : defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && giftsMen(s, j, b, a)));
+const topArmy = (s: GameState, j: number): boolean => s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length < JOIN_BIG;
 /** Die Hilfstruppen dieser Vasallen gehen in die Reserve des Lehnsherrn. */
 function corps(s: GameState, lord: number, foe: number): void {
   let men = 0;
   for (const j of vassalsOf(s, lord)) {
     if (!mayJoin(s, j, foe) || !sendsMen(s, j, lord, foe)) continue;
     const n = Math.floor(Math.max(0, s.countries[j].manpower) * CORPS_MEN);
+    s.countries[j].manpower -= n; men += n;
+  }
+  for (const j of warGivers(s, foe, lord)) {
+    const n = Math.floor(Math.max(0, s.countries[j].manpower) * GIFT_MEN);
     s.countries[j].manpower -= n; men += n;
   }
   addMen(s.countries[lord], men);
@@ -286,7 +298,7 @@ export const JOIN_NEAR = 120, JOIN_BIG = 12;
 export function tooFar(s: GameState, j: number, a: number, b: number): boolean {
   if (!s.cities || s.player < 0 || [a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
   const near = (x: number): boolean => s.stats[j].neighbors.includes(x) || cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) <= JOIN_NEAR;
-  return !near(a) && !near(b) && s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length >= JOIN_BIG;
+  return !near(a) && !near(b) && !topArmy(s, j);
 }
 /** Niemand zieht für einen anderen in einen Krieg, in dem er nur untergeht: wenn sein Heer neben dem des Angreifers kaum zählt oder er schon
  *  gegen mehrere kämpft. Dem Spieler stehen alle bei, Vasallen und Lehnsherren gelten immer; für seine Partner gilt dasselbe wie für Bots. */
