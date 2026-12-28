@@ -122,6 +122,7 @@ import { campaignCard, electionSituation, lostCard } from './ui/election';
 import { mediateButtons, mediateCard, mediateSituation } from './ui/mediate';
 import { fallenCard, loreCard, loreLine, loreName, loreSituation } from './ui/legend';
 import { forgeAct, forgeCard, forgeName } from './ui/forge';
+import { dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
 import { restButton, restSituation } from './ui/rest';
 import { convoyCard, convoySituation } from './ui/convoy';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
@@ -1866,6 +1867,7 @@ function bindInput() {
     else if (k === 'a' && playing) { audio.play('select'); act('all', 0); }
     else if (k === 'h' && started && s.player >= 0) centerOn(s.countries[s.player].capital);
     else if (k === 'n' && playing) nextIdleArmy();
+    else if (/^(Digit|Numpad)[5-9]$/.test(code) && playing) { e.preventDefault(); const i = Number(code.slice(-1)) - SQUAD_KEY; if (!e.shiftKey) act('squad', i); else if (keepSquad(s, selected, i) >= 0) { audio.play('select'); render(); } }
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
     else if (k === 'k' && started) { showBare(); render(); }
@@ -2352,6 +2354,16 @@ function showPick(c: number) {
 
 let idleIdx = 0;
 /** Nächste untätige eigene Armee auswählen und hinspringen (Taste N). */
+/** Gruppe auswählen; ist sie schon gewählt, springt die Karte zu ihrer stärksten Armee. */
+function pickSquad(i: number): void {
+  const ids = squadIds(s, i);
+  if (!ids.length) return;
+  audio.play('select');
+  if (squadOn(s, selected) === i) { centerOn(s.armies.filter((a) => ids.includes(a.id)).reduce((b, a) => (a.strength > b.strength ? a : b)).cell); clearView(); return; }
+  selected.clear(); for (const id of ids) selected.add(id);
+  view.selectedCountry = -1; view.invalidate();
+}
+const squads = (): string => squadBar(s, selected, { esc, icon: (n) => icon(n as keyof typeof ICONS), fmt, touch: touchUI() });
 function nextIdleArmy() {
   const idle = s.armies.filter((a) => a.owner === s.player && a.next < 0 && !a.battle && !a.retreating);
   const list = idle.length ? idle : s.armies.filter((a) => a.owner === s.player);
@@ -2675,6 +2687,9 @@ function act(a: string, v: number) {
     case 'projects': projOpen = !projOpen; break;
     case 'armyList': armyListOpen = !armyListOpen; break;
     case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); clearView(); } break; }
+    case 'squad': pickSquad(v); break;
+    case 'squadKeep': if (keepSquad(s, selected) >= 0) audio.play('select'); break;
+    case 'squadDrop': dropSquad(s, v); break;
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); clearView(); } break; }
     case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); clearView(); } break; }
     case 'tribute': askLand('tribute', { t: 'demandTribute', target: v }); break;
@@ -3805,7 +3820,7 @@ function sidePanel(): string {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
     out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
   if (c < 0 && list.length) out.push(landSays(-1));
@@ -4125,7 +4140,7 @@ function situationNow(): string {
 function armyList(): string {
   const own = s.armies.filter((a) => a.owner === s.player);
   if (!own.length) return '';
-  const head = `<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
+  const head = `${squads()}<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
   if (!armyListOpen) return head;
   const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', t('as_moving')] : ['', t('as_idle')];
   const rows = own.slice(0, 40).map((a) => {

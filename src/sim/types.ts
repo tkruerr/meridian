@@ -1425,6 +1425,7 @@ export interface GameState {
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
+  squads?: number[][]; // gemerkte Gruppen eigener Armeen, nur für die Auswahl (ui/squads.ts)
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
   /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
