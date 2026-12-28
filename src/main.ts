@@ -2608,7 +2608,7 @@ function act(a: string, v: number) {
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
-    case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
+    case 'titleNew': titleOpen = savesOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
     case 'chal': chalOpen = true; savesOpen = newsOpen = false; if (v === 1) requestAnimationFrame(() => ui.querySelector('.chlist')?.children[1]?.scrollIntoView({ block: 'start' })); break; // „Herausforderungen“ beginnt unter der Partie des Tages
     case 'chalOff': chalOpen = false; break;
@@ -3415,9 +3415,9 @@ function savesPanel(): string {
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${headArt('safe')}${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
+    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : items.length ? '' : `<button data-a="titleNew" aria-pressed="true">${icon('Play')}${esc(t('newGame'))}</button>`}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
-    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
+    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))} ${esc(t('noSavesHow', { x: t('import') }))}</p>`}
     <p class="hint">${esc(t('backupHint') + (touchUI() ? '' : ' ' + t('backupDrop')))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
 }
