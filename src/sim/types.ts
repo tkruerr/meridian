@@ -854,7 +854,10 @@ export type GameEvent =
   | { type: 'course'; country: number; course: CourseId };
 
 export type FactionId = 'army' | 'trade' | 'people' | 'science';
-export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean; paid?: number } }
+export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean; paid?: number; /** Plauderei davor: 1 richtig erkannt, 0 danebengegriffen */ chat?: number } }
+/** Tagesform eines Besuchs und was ihm dann guttut (faction.ts) */
+export type ChatForm = 'hum' | 'party' | 'rush' | 'bags' | 'cold' | 'tired';
+export type ChatAct = 'joke' | 'quick' | 'tea';
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
 export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
@@ -1271,7 +1274,7 @@ export interface GameState {
   orders?: FinalePath[]; // vollendete Wege
   pax?: number; // bis dahin keine Koalitionen
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
-  clash?: { cell: number; foe: number; until: number; field?: FieldId; lead?: Lead }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clash?: { cell: number; foe: number; until: number; field?: FieldId; lead?: Lead; /** Schleichweg zur Flanke: 1 frei, 0 bewacht, -1 nicht gesucht */ path?: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
