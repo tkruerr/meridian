@@ -1391,6 +1391,19 @@
     }
   },
   {
+    "id": "2026-12-28-prachtwelt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Auch Großmächte bauen prächtig",
+      "en": "Great powers build grandly too"
+    },
+    "text": {
+      "de": "Bisher bauten fast nur Zwergstaaten Opernhäuser und Sternwarten. Jetzt machen auch die großen Länder eine Stadt gezielt groß und errichten dort einen Prachtbau. Eroberst du so eine Stadt, gehört er dir.",
+      "en": "Until now almost only tiny states built opera houses and observatories. Now the large countries also build up one city on purpose and put a grand building there. If you conquer such a city, the building is yours."
+    }
+  },
+  {
     "id": "2026-12-28-prachtminister",
     "date": "2026-12-28",
     "image": "city",

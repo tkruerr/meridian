@@ -27,3 +27,9 @@ it('Der Minister fürs Äußere findet im Frieden eine Partnerstadt', () => {
   for (let d = 0; d < 60 && !s.sisters?.length; d++) tick(s);
   expect(s.sisters?.length).toBeGreaterThan(0);
 });
+it('Große Computerländer errichten nach einigen Jahren selbst Prachtbauten', () => {
+  const s = createGame(scn, 2);
+  for (let d = 0; d < 365 * 6; d++) { tick(s); s.events = []; }
+  const big = s.countries.filter((c) => c.alive).sort((a, b) => s.stats[b.id].income - s.stats[a.id].income).slice(0, 20).map((c) => c.id);
+  expect(s.cities!.filter((x) => x.grand && big.includes(s.owner[x.cell])).length).toBeGreaterThan(3);
+}, 120000);
