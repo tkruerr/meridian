@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-album-aufgaben",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Das Album kennt jetzt auch Aufgaben",
+      "en": "Campaign: the album now lists tasks too"
+    },
+    "text": {
+      "de": "Klapp im Album der Geschichte ein Kapitel auf: Ganz unten siehst du, welche Aufgaben du schon geschafft hast. Zu jeder, die du noch nie versucht hast, steht dort, nach welcher Szene sie kommt.",
+      "en": "Open a chapter in the story album: at the very bottom you can see which tasks you have already done. For every task you have never tried, it says which scene comes before it."
+    }
+  },
+  {
     "id": "2026-12-28-torte-golf-fliege",
     "date": "2026-12-28",
     "image": "duel",
@@ -117,19 +130,6 @@
     }
   },
   {
-    "id": "2026-12-28-tuer",
-    "date": "2026-12-28",
-    "image": "parade",
-    "title": {
-      "de": "Zweite Chance an der Tür",
-      "en": "A second chance at the door"
-    },
-    "text": {
-      "de": "Sagt ein Gast beim Gipfel knapp Nein, ist noch nicht alles verloren. Draußen schüttet es, der Hut liegt noch auf dem Stuhl, oder ihr steckt gemeinsam im Aufzug fest. Eine einzige Geste entscheidet dann, ob aus dem Nein doch noch ein Ja wird. Schau genau hin, wer da vor dir steht!",
-      "en": "If a guest just about says no at a summit, all is not lost. It is pouring outside, the hat is still on the chair, or you both get stuck in the lift. A single gesture then decides whether the no turns into a yes after all. Take a good look at who is standing in front of you!"
-    }
-  },
-  {
     "id": "2026-12-28-zaun",
     "date": "2026-12-28",
     "image": "land",
@@ -153,6 +153,19 @@
     "text": {
       "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
       "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
+    "id": "2026-12-28-tuer",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zweite Chance an der Tür",
+      "en": "A second chance at the door"
+    },
+    "text": {
+      "de": "Sagt ein Gast beim Gipfel knapp Nein, ist noch nicht alles verloren. Draußen schüttet es, der Hut liegt noch auf dem Stuhl, oder ihr steckt gemeinsam im Aufzug fest. Eine einzige Geste entscheidet dann, ob aus dem Nein doch noch ein Ja wird. Schau genau hin, wer da vor dir steht!",
+      "en": "If a guest just about says no at a summit, all is not lost. It is pouring outside, the hat is still on the chair, or you both get stuck in the lift. A single gesture then decides whether the no turns into a yes after all. Take a good look at who is standing in front of you!"
     }
   },
   {
@@ -1635,6 +1648,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-ministerbuch",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Nachlesen, was deine Minister entschieden haben", "en": "Read up on what your ministers decided" },
+    "text": {
+      "de": "Das Protokoll deiner Minister merkt sich jetzt 40 statt 8 Entscheidungen. Die älteren klappst du einfach auf. Bleibt eine Rede an die Nation fast zwei Wochen liegen, dann hält sie dein Innenminister für dich.",
+      "en": "Your ministers' log now remembers 40 decisions instead of 8. Just unfold the older ones. If a speech to the nation is left waiting for almost two weeks, your home minister gives it for you."
     }
   },
   {

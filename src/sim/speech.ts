@@ -12,6 +12,7 @@ export const SPEECH_PARTS = 3, SPEECH_DAYS = 20, SPEECH_GAP = 300, SPEECH_WAR_GA
 export const SPEECH_TONES: readonly SpeechTone[] = ['fire', 'truth', 'hope', 'unity'];
 export const FIRE_MEN = 0.04, FIRE_THREAT = 2, TRUTH_CALM = 0.06, TRUTH_STAB = 1, HOPE_STAB = 2, UNITY_DAYS = 3, UNITY_MOOD = 5;
 export const CROWD_START = 40, CROWD_HIT = 20, CROWD_OK = 5, CROWD_MISS = -14, CROWD_GREAT = 80, CROWD_GOOD = 55;
+export const AIDE_WAIT = 12, AIDE_STAB = 2;
 export const GREAT_STAB = 6, GOOD_STAB = 3, FLAT_STAB = 3;
 /** Zwischenfälle auf dem Platz nach dem ersten Teil: was Lachen, Höflichkeit und Trotz beim Publikum bewirken. */
 export const HECKLES: Record<HeckleId, Record<SlipAct, number>> = {
@@ -88,6 +89,14 @@ export function speechCalm(s: GameState, x: SlipAct): boolean {
 export function speechSkip(s: GameState): boolean {
   if (!s.speech) return false;
   s.events.push({ type: 'speech', how: 'skip', why: s.speech.why, foe: s.speech.foe });
+  delete s.speech;
+  return true;
+}
+/** Der Innenminister springt ein, wenn die Rede fast zwei Wochen liegen bleibt: kein Jubel, aber ein ordentlicher Auftritt. */
+export const aideOpen = (s: GameState): boolean => speechOpen(s) && !s.speech!.said.length && s.day >= s.speech!.until - SPEECH_DAYS + AIDE_WAIT;
+export function speechAide(s: GameState): boolean {
+  if (!aideOpen(s)) return false;
+  addStab(s, s.player, AIDE_STAB);
   delete s.speech;
   return true;
 }
