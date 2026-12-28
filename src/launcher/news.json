@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-stau",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Stau an der Grenze",
+      "en": "Jam at the border"
+    },
+    "text": {
+      "de": "Ein neues Minispiel: Laster, Busse und Eiswagen stehen kreuz und quer, und mittendrin steckt der Krankenwagen. Schieb alles so hin und her, dass er hinauskommt. Beim zweiten Mal ist es ein voller Hafen, und draußen wartet ein kleiner Seehund. Du findest es auch im Abenteuerbuch.",
+      "en": "A new mini-game: lorries, buses and ice-cream vans are parked every which way, and the ambulance is stuck in the middle. Shift everything until it can get out. The second time it is a crowded harbour, and a little seal is waiting outside. You can also find it in the book of adventures."
+    }
+  },
+  {
     "id": "2026-12-28-zurufe",
     "date": "2026-12-28",
     "image": "city",

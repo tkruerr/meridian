@@ -23,6 +23,16 @@ function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (l
 
 const raceSky = (c: Ctx, f: string): void => { c.fillStyle = '#8ec5e8'; c.fillRect(0, 0, W, H); for (const [x, y] of [[24, 14], [104, 10]] as const) for (const d of [-9, 0, 10]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + d, y - (d ? 0 : 3), 9, 6, 0, 0, 7); c.fill(); } c.fillStyle = f; c.fillRect(0, 60, W, 24); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(0, 60, W, 2); };
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  gridlock(c) {
+    box(c, '#86a864', 0, 0, W, H); box(c, '#5a5c6a', 14, 4, 92, 78, 6); box(c, '#5a5c6a', 100, 30, 40, 24, 0); for (let i = 0; i < 9; i++) { box(c, i % 2 ? '#e0483c' : '#fbf4e4', 17 + i * 9.6, 5, 9.6, 4, 0); box(c, i % 2 ? '#e0483c' : '#fbf4e4', 17 + i * 9.6, 77, 9.6, 4, 0); }
+    for (const [x, y, w, h, f] of [[20, 13, 40, 14, '#e0a840'], [66, 12, 15, 40, '#4a86c0'], [86, 12, 15, 26, '#d8604a'], [20, 58, 26, 14, '#5a9a6a'], [52, 58, 46, 14, '#8a6ab0']] as const) { box(c, 'rgba(20,20,40,.3)', x + 1, y + 2, w, h, 4); box(c, f, x, y, w, h, 4); box(c, 'rgba(255,255,255,.35)', x + 3, y + 3, w - 6, h - 6, 2); }
+    box(c, '#fbf7ee', 22, 34, 34, 18, 4); box(c, '#e0483c', 24, 36, 22, 2, 0); box(c, '#e0483c', 24, 48, 22, 2, 0); box(c, '#6a9ac0', 48, 37, 5, 12, 2); glow(c, '#4aa8ff', 42, 43, 16, 0.8); oval(c, '#4aa8ff', 42, 43, 3, 3); shape(c, '#ffe07a', 112, 34, 122, 42, 112, 50);
+  },
+  harbourjam(c) {
+    box(c, '#3f92ac', 0, 0, W, H); box(c, '#8a6a4c', 10, 2, 100, 7, 1); box(c, '#8a6a4c', 10, 76, 100, 7, 1); box(c, '#8a6a4c', 10, 2, 7, 80, 1); box(c, '#8a6a4c', 104, 2, 7, 28, 1); box(c, '#8a6a4c', 104, 56, 7, 26, 1); for (let i = 0; i < 9; i++) line(c, 'rgba(230,250,250,.4)', 1.4, (i * 37) % 128, (i * 23) % 80, ((i * 37) % 128) + 7, ((i * 23) % 80) - 1);
+    for (const [x, y, w, h, f] of [[22, 14, 40, 13, '#4a86c0'], [68, 13, 13, 40, '#e0a840'], [87, 13, 13, 26, '#5a9a6a'], [22, 58, 28, 13, '#8a6ab0'], [56, 58, 42, 13, '#d8604a']] as const) { box(c, f, x, y, w, h, 6); box(c, '#f4ead2', x + 2.5, y + 2.5, w - 5, h - 5, 4); }
+    box(c, '#f2643c', 24, 34, 34, 18, 8); box(c, '#fff8ec', 27, 37, 27, 12, 5); box(c, '#f2643c', 31, 39, 13, 8, 2); glow(c, '#4aa8ff', 49, 43, 16, 0.8); oval(c, '#4aa8ff', 49, 43, 3, 3); shape(c, '#ffe07a', 116, 35, 126, 43, 116, 51);
+  },
   mosaic(c) {
     box(c, '#665264', 0, 0, W, H); for (let y = 0; y < 4; y++) for (let x = 0; x < 7; x++) box(c, (x + y * 3) % 3 ? '#6e5a68' : '#76626c', x * 22 - 8 + (y % 2) * 11, y * 13 - 4, 20, 11, 2); box(c, '#c8a070', 0, 50, W, 34, 0); glow(c, '#ffd890', 70, 8, 56, 0.7);
     box(c, '#7a5e4a', 34, 10, 66, 66, 4); ['.##..', '###..', '.####', '.####', '..##.'].forEach((r, y) => [...r].forEach((q, x) => box(c, q === '#' ? ((x + y) % 2 ? '#f0c03a' : '#ffe48a') : '#d8c8a8', 38 + x * 11.8, 14 + y * 11.8, 10.6, 10.6, 1.8)));

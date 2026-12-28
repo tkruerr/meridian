@@ -351,6 +351,8 @@ import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, 
 import { congaSpot } from './conga';
 import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
 import { PONG_LATE, PONG_STAB, PONG_WIN, pongBall, pongHit, pongOpen, pongReach } from '../sim/pong';
+import { GRID_ROUNDS, GRID_STAB, gridBlock, gridBoard, gridFree, gridGo, gridLevel, gridMax, gridOpen, gridTip } from '../sim/gridlock';
+import { gridCarSpot, gridNose, gridCell } from './gridlock';
 import { MOSAIC_N, MOSAIC_PICS, MOSAIC_STAB, mosaicCells, mosaicOpen, mosaicPics } from '../sim/mosaic';
 import { mosaicSpot } from './mosaic';
 import { HIDEAWAYS } from './hideaway';
@@ -2992,6 +2994,31 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Stau an der Grenze ----------
+export const gridlockFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.gridlock; if (!x || !gridOpen(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('gdl_place' + kit, { date: o.date() }), chap = t('gdl_t' + kit), on = () => s.gridlock === x && gridOpen(s); let go = false, over = 0, jam = 0;
+  yield { shot: { k: 'gridlock', kit: x.kit, what: 'scene' }, chap: place, title: chap, text: t('gdl_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('gdl_go' + kit), sub: t('gdl_go_s' + kit, { a: GRID_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('gdl_no' + kit), go: () => o.run({ t: 'gridlock', over: null }) }] };
+  if (!go || !on()) return;
+  for (let r = 0; r < GRID_ROUNDS; r++) {
+    const board = gridBoard(x.seed, r), { cars, start, best } = gridLevel(board), at = [...start], max = gridMax(best); let n = 0, taps = 0, hand = -1, moved: readonly [number, number] | undefined, sound: Beat['sound'] = r ? undefined : 'notify';
+    while (!gridFree(at) && n < max && taps < 2 * max) { // ein Tipp wählt das Fahrzeug, der zweite das Feld; gibt es nur ein Ziel, fährt es gleich los
+      if (!on()) return; const tip = gridTip(board, at), lost = n >= best + 4 && n % 3 === 0 && hand < 0, left = gridBlock(cars, at), can = cars.map((_, i) => gridGo(cars, at, i)); let car = -1, to = -1;
+      const goals = hand < 0 ? [] : can[hand].map((q): Pick => ({ icon: '', bare: true, spot: gridCell(gridNose(cars[hand], at[hand], q)), label: t('gdl_to'), go: () => { to = q; } })), rides = cars.flatMap((q, i): Pick[] => (can[i].length || i === hand ? [{ icon: '', bare: true, spot: gridCarSpot(q, at[i]), label: t((i === hand ? 'gdl_put' : 'gdl_car') + kit, { n: i + 1 }), go: () => { car = i; } }] : []));
+      if (tip) { if (hand < 0) { const i = cars.slice(0, tip[0]).filter((_, q) => can[q].length).length; rides.unshift(...rides.splice(i, 1)); } else if (hand === tip[0]) goals.unshift(...goals.splice(can[hand].indexOf(tip[1]), 1)); }
+      const line = !n && hand < 0 ? 'gdl_rule' + r + kit : hand >= 0 ? oneOf('gdl_hand', 3, n) + kit : !left ? 'gdl_clear' + kit : left > 1 && n % 2 ? 'gdl_left' + kit : oneOf('gdl_on', 6, n) + kit;
+      yield { shot: { k: 'gridlock', kit: x.kit, what: 'play', board, at: [...at], hand, goals: hand < 0 ? undefined : can[hand], moved, tip: lost && tip ? tip[0] : undefined }, chap: `${chap} · ${t('gdl_n' + kit, { n: r + 1, m: GRID_ROUNDS })}`, grip: true, hold: true, text: t(line, { n: left }), hint: !r && !n && hand < 0 ? { face: castHtml('otto'), text: t('gdl_tip' + kit) } : lost ? { face: castHtml('otto'), text: t('gdl_help' + kit) } : undefined, sound, meter: { label: t('gdl_meter'), v: Math.max(0, 100 - (100 * n) / max), text: t('gdl_of', { n, m: best }) }, picks: [...goals, ...rides] };
+      taps++; moved = undefined; sound = 'select'; if (!on() || (car < 0 && to < 0)) return;
+      if (to < 0) { if (car === hand) { hand = -1; continue; } if (can[car].length > 1) { hand = car; continue; } to = can[car][0]; } else car = hand;
+      moved = [car, at[car]]; at[car] = to; n++; hand = -1; sound = 'move';
+    }
+    if (!on()) return; const free = gridFree(at); over += Math.max(0, n - best); if (!free) jam++;
+    yield { shot: { k: 'gridlock', kit: x.kit, what: 'out', board, at: [...at], moved, jam: !free }, chap, grip: true, hold: true, text: t((free ? `gdl_out${r}` : 'gdl_jam') + kit), sound: free ? 'cheer' : 'alarm', ms: 3800 };
+  }
+  if (!on()) return; o.run({ t: 'gridlock', over, jam }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'gridlock', kit: x.kit, what: 'end', n }, chap: place, title: t('gdl_e' + n + kit), text: t(`gdl_e${n}_s${kit}`, { a: GRID_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Das alte Mosaik ----------
