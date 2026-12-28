@@ -408,7 +408,7 @@ export function battleStep(s: GameState): void {
 }
 
 export const FORT_COVER = 0.12; // je Festungsstufe weniger Schaden für Verteidiger in oder neben der Stadt
-function nearFort(s: GameState, a: Army): number {
+export function nearFort(s: GameState, a: Army): number {
   if (!s.cities || isFleet(a)) return 0;
   let best = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -418,7 +418,7 @@ function nearFort(s: GameState, a: Army): number {
   return best;
 }
 /** Steht eine eigene Landarmee anderer Gattung auf derselben oder einer Nachbarzelle? */
-function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
+export function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
   if (!s.cities || isFleet(a)) return false;
   for (let k = -1; k < DIRS8.length; k++) {
     const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], s.W, s.H);

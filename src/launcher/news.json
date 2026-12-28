@@ -1209,6 +1209,19 @@
     }
   },
   {
+    "id": "2026-12-28-gefecht",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Wer gewinnt die Schlacht?",
+      "en": "Who is winning the battle?"
+    },
+    "text": {
+      "de": "Wähle eine kämpfende Armee: Du siehst, wer wohl zuerst weicht, wie viele Soldaten jede Seite am Tag verliert und woran das liegt.",
+      "en": "Select an army in battle to see who will probably give way first, how many soldiers each side loses per day, and why."
+    }
+  },
+  {
     "id": "2026-12-28-ankunft",
     "date": "2026-12-28",
     "image": "land",
