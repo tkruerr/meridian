@@ -26,6 +26,19 @@
     }
   },
   {
+    "id": "2026-12-28-lage-hilft",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": {
+      "de": "Die Lage berät dich besser",
+      "en": "Your advisers give better advice"
+    },
+    "text": {
+      "de": "Im Krieg steht jetzt vorn, was dem Krieg hilft. Will der Gegner Frieden, siehst du, was er dafür hergibt, und ein Klick legt dir den fertigen Vertrag hin. Hast du keine Armee mehr, warnt dich die Lage sofort. Und nach jedem Klick steht kurz da, was er bewirkt hat.",
+      "en": "In wartime, whatever helps the war now comes first. If your enemy wants peace, you see what they will give for it, and one click puts the finished treaty in front of you. If you have no army left, you are warned at once. And after every click, a short line tells you what it did."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
