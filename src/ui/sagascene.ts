@@ -6,7 +6,7 @@ import { crate, emil, hood, otto, tank, type Draw } from './dealart';
 import { troop } from './frontart';
 import { folk, hop, lawn, out, poly, smoke, wall } from './intern';
 import { bang, palace, party, print, sky } from './newsroom';
-import { bridge, chart, clock, castle, crowd, cup, globe, key, lamp, mara, marshal, mask, masked, night, paper, room, ruin, seven, table, voss } from './sagaart';
+import { bridge, chart, clock, castle, crow, crowd, cup, garden, globe, key, kitchen, lamp, mara, marshal, mask, masked, night, paper, roof, room, ruin, seven, table, voss } from './sagaart';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
@@ -48,4 +48,9 @@ export const SCENE_ART: Record<string, Draw> = {
   'scene:hall': (c, t) => { ruin(c); voss(c, 178, 116, 0.68, 0.4); boss(c, 104, 118, 0.68, 0.3); table(c, 142, 122, 56); cup(c, 128, 97, t); cup(c, 156, 97, t + 1); for (let i = 0; i < 5; i++) oval(c, 'rgba(255,255,255,.5)', 110 + i * 16, 30 + ((t * 9 + i * 17) % 70), 1.6, 1.6); },
   'scene:door': (c, t) => { room(c); box(c, '#6c4430', 142, 22, 54, 96, 2); box(c, '#4c5c7c', 147, 27, 44, 91, 0); c.save(); c.beginPath(); c.rect(147, 27, 44, 91); c.clip(); for (let i = 0; i < 12; i++) { const y = 20 + ((t * 90 + i * 29) % 100); line(c, 'rgba(200,220,250,.7)', 1.4, 148 + ((i * 17) % 44), y, 146 + ((i * 17) % 44), y + 9); } voss(c, 169, 118, 0.66, 0.1); c.restore(); globe(c, 104, 46, 13); for (let i = 0; i < 3; i++) folk(c, 86 + i * 20, 120, 0.44, i + 1, { up: 0.1, oh: true }); },
   'scene:brink': (c, t) => { lamp(c, t); tube(c, 142, 26, 84, 48, () => { box(c, '#3c3458', 90, 20, 110, 60, 0); voss(c, 142, 92, 0.62, 0.4); cup(c, 164, 70, t); }); boss(c, 104, 122, 0.52, 0.2, { oh: true }); table(c, 156, 124, 60); box(c, '#e0384c', 144, 90, 24, 11, 3); box(c, '#b82838', 140, 84 - Math.abs(Math.sin(t * 6)), 32, 6, 3); clock(c, 194, 90, 11, 5.9); },
+  'scene:evening': (c, t) => { lamp(c, t); boss(c, 112, 112, 0.7, 0.2); table(c, 142, 124, 120); box(c, '#fffaf0', 146, 62 + 2 * Math.sin(t * 2), 40, 36, 1); for (let i = 0; i < 4; i++) box(c, '#8c7c9c', 152, 69 + i * 6 + 2 * Math.sin(t * 2), i === 3 ? 14 : 28, 2, 0); },
+  'scene:pal_mara': (c, t) => { roof(c, t); mara(c, 118, 92, 0.66, 0.6); boss(c, 168, 92, 0.62, 0.1); crow(c, 88, 88, t); crow(c, 142, 88, t + 1); crow(c, 196, 88, t + 2); const u = (t * 0.8) % 1; oval(c, '#b8743c', 112 - 20 * u, 56 - 40 * u * (1 - u) + 24 * u, 2.4, 2); },
+  'scene:pal_emil': (c, t) => { kitchen(c, t); emil(c, 132, 118, 0.7, 0.7, Math.sin(t * 3) > 0); boss(c, 92, 120, 0.6, 0.2); for (let i = 0; i < 3; i++) { const y = 40 + 4 * Math.sin(t * 3 + i); oval(c, '#5c4870', 112 + i * 14, y, 3.4, 2.6); line(c, '#5c4870', 1.8, 115 + i * 14, y, 115 + i * 14, y - 13); } },
+  'scene:pal_otto': (c, t) => { garden(c, t); otto(c, 124, 114, 0.62, 0.3); boss(c, 164, 114, 0.6, 0.05); for (let i = 0; i < 4; i++) oval(c, '#6cb8f0', 138 + (i % 2) * 3, 86 + ((t * 26 + i * 9) % 34), 1.5, 2.6); },
+  'scene:decoy': (c, t) => { room(c); for (let i = 0; i < 9; i++) box(c, ['#c8484c', '#4c7c9c', '#8ca04c'][i % 3], 88 + i * 8, 40, 7, 26, 0); line(c, '#8a5438', 3, 84, 68, 164, 68); line(c, '#c8a878', 2.4, 168, 38, 150, 74); c.strokeStyle = '#7c8498'; c.lineWidth = 2; c.strokeRect(172, 40, 28, 28); otto(c, 104, 118, 0.6, 0.2, true); boss(c, 186, 118, 0.62, 0.5, { oh: true }); table(c, 146, 124, 44); cup(c, 146, 100, t); },
 };

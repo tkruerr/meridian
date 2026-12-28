@@ -22,14 +22,14 @@ it('Kampagne', () => {
       if (!k.research) for (const r of TECHS) if (do_({ t: 'research', id: r.id })) break;
       while ((q !== 'stake' || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
       if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
-      if (q === 'spies' || q === 'throne' || q === 'hunt') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
+      if (q === 'spies' || q === 'scent' || q === 'throne' || q === 'hunt') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
       if (q === 'calm') do_({ t: 'improveRelations', target: x.foe });
       if (q === 'witness' || q === 'pact' || q === 'hunt') { const c = s.countries.filter((c) => c.alive && c.id !== p && relation(s, p, c.id) < 40).sort((a, b) => relation(s, p, b.id) - relation(s, p, a.id))[0]; if (c) do_({ t: 'improveRelations', target: c.id }); }
       if (q === 'seat') for (const c of s.countries) if (c.id !== p && c.alive && do_({ t: 'pact', target: c.id })) break;
       if (canInvest(s, p) && !foes.length && q !== 'stake') do_({ t: 'invest' });
       if (q !== 'stake') for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
       if (foes.length) do_({ t: 'auto', ids: s.armies.filter((a) => a.owner === p).map((a) => a.id), on: true });
-      if (q !== 'strike') for (const e of foes) if (s.day - findWar(s, p, e)!.start > 200 && aiAcceptsPeace(s, e, p)) do_({ t: 'offerPeace', target: e });
+      if (q !== 'strike' && q !== 'comb') for (const e of foes) if (s.day - findWar(s, p, e)!.start > 200 && aiAcceptsPeace(s, e, p)) do_({ t: 'offerPeace', target: e });
       if (q === 'strike' && d % 200 === 0 && findWar(s, p, x.foe)) line.push(`${s.day}:Bilanz ${Math.round(100 * warScore(s, findWar(s, p, x.foe)!, p))}`);
     }
     out.push(`${tag} Weg ${way} gegen ${s.countries[x.foe].tag}: Ende ${x.end ?? '-'} Jahr ${(s.day / 365).toFixed(1)}, Felder ${s.stats[p].cells}, Rel ${relation(s, p, x.foe)}, offen ${x.at}\n   ${line.join(' ')}`);

@@ -848,12 +848,12 @@ export interface Wall { foe: number; cells: number[]; full: number; works: WallW
 export type Suspect = 'mara' | 'emil' | 'otto';
 export type SagaTone = 'might' | 'voice' | 'shade';
 export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'call' | 'zero';
-/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ. */
+/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
 export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
   log: { id: string; opt: number; day: number }[]; task?: { id: string; until: number; goal: number; base: number; held?: number };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
