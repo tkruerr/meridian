@@ -2,8 +2,8 @@
 import type { FaunaKind } from '../render/fauna';
 
 /** Lautstärken von 0 bis 1. Meer, Wind, Regen, Schneewind und Stadt laufen durch, der Rest sind einzelne Rufe. */
-export interface Scene { sea: number; wind: number; rain: number; snow: number; town: number; front: number; birds: number; jungle: number; bugs: number; gulls: number }
-export const SILENCE: Scene = { sea: 0, wind: 0, rain: 0, snow: 0, town: 0, front: 0, birds: 0, jungle: 0, bugs: 0, gulls: 0 };
+export interface Scene { sea: number; wind: number; rain: number; snow: number; town: number; front: number; birds: number; jungle: number; bugs: number; gulls: number; crowd: number; fire: number; clock: number }
+export const SILENCE: Scene = { sea: 0, wind: 0, rain: 0, snow: 0, town: 0, front: 0, birds: 0, jungle: 0, bugs: 0, gulls: 0, crowd: 0, fire: 0, clock: 0 };
 /**
  * Was gerade im Bild ist. sea, green, desert, jungle: Anteile der Fläche; rain: dichteste Wolke, Schnee zählt nicht; fights: Gefechte;
  * lat: Breite der Bildmitte; season: 1 im tiefsten Winter des Nordens, -1 im Sommer; people: größte Stadt im Bild in Tsd. Einwohnern.
@@ -28,11 +28,12 @@ export function mix({ scale, sea, rain, fights, green, desert, jungle, lat, seas
     birds: clamp(green * 1.6) * (1 - cold) * calm,
     jungle: clamp(jungle * 2) * calm,
     bugs: clamp((green + desert) * 1.4) * clamp((38 - far) / 12) * clamp(0.6 - winter) * calm,
+    crowd: 0, fire: 0, clock: 0, // nur in Szenen
     gulls: 4 * clamp(sea) * (1 - clamp(sea)) * (1 - cold) * calm, // Küste, nicht offenes Meer
   };
 }
 
-/** Umgebung zu gezeichneten Szenen auf dem Startbildschirm und in Filmen. Namen wie in SceneKind (scenes.ts) und Shot (filmset.ts). */
+/** Umgebung zu gezeichneten Szenen auf dem Startbildschirm und in Filmen. Namen wie in SceneKind (scenes.ts) und Shot (filmset.ts); 'Name:Bild' gilt nur für ein Bild davon. */
 const AIR: Record<string, Partial<Scene>> = {
   land: { wind: 0.4, birds: 0.5 }, sea: { sea: 0.8, gulls: 0.4 }, air: { wind: 1 }, winter: { snow: 0.9 }, beach: { sea: 0.9, front: 0.4 }, shield: { wind: 0.4, bugs: 0.5 }, desert: { wind: 0.8 },
   deep: { sea: 0.45 }, drop: { wind: 0.9 }, strait: { sea: 0.7, gulls: 0.7 }, fort: { wind: 0.5, front: 0.3 },
@@ -42,5 +43,18 @@ const AIR: Record<string, Partial<Scene>> = {
   arrival: { wind: 0.5 }, square: { town: 0.9, birds: 0.2 }, soapbox: { town: 0.7, birds: 0.3 }, podium: { town: 0.8 }, ramp: { town: 0.7 }, fireworks: { town: 0.9 }, newyear: { town: 0.7, snow: 0.2 }, wall: { wind: 0.5, birds: 0.2 }, tower: { wind: 0.6, town: 0.4 },
   seek: { birds: 0.6 }, scent: { birds: 0.6 }, sweep: { wind: 0.4, bugs: 0.3 }, tour: { birds: 0.4, wind: 0.2 }, trip: { sea: 0.4, birds: 0.3 }, drake: { wind: 0.6 }, cargo: { wind: 0.7 }, span: { wind: 0.3, birds: 0.4 },
   cave: { jungle: 0.2 }, lion: { bugs: 0.7, birds: 0.2 }, hunt: { jungle: 0.8, bugs: 0.4 }, photo: { bugs: 0.5, birds: 0.4 }, lamp: { sea: 0.8, wind: 0.5 }, bridge: { wind: 0.4, birds: 0.2 }, flee: { bugs: 0.4, wind: 0.3 }, homeward: { wind: 0.4 },
+  phone: { clock: 0.5 }, plot: { fire: 0.6 }, cell: { clock: 0.4 }, ballot: { crowd: 0.5 }, table: { clock: 0.35 }, leave: { clock: 0.5 }, council: { crowd: 0.45 },
+  lead: { fire: 0.7 }, feast: { crowd: 0.6 }, outage: { town: 0.4, wind: 0.3 }, blaze: { fire: 1, wind: 0.5 }, rat: { birds: 0.6 }, train: { wind: 0.3, birds: 0.4 }, sock: { crowd: 0.4 },
+  coin: { clock: 0.5 }, veil: { wind: 0.4, birds: 0.3 }, glyph: { jungle: 0.4 }, quiz: { crowd: 0.35 }, still: { snow: 0.5, fire: 0.4 }, egg: { birds: 0.8 }, gourd: { crowd: 0.6, birds: 0.3 },
+  soda: { sea: 0.6, gulls: 0.4 }, fair: { crowd: 0.8 }, junction: { wind: 0.3, birds: 0.3 }, conga: { crowd: 0.7 }, canteen: { fire: 0.6, crowd: 0.4, bugs: 0.2 }, suitcase: { clock: 0.4 }, atlas: { clock: 0.4 },
+  passes: { crowd: 0.4 }, tug: { crowd: 0.6, bugs: 0.3 }, race: { crowd: 0.9 }, tick: { clock: 1 }, salon: { clock: 0.35 }, newsroom: { crowd: 0.4, clock: 0.4 }, court: { crowd: 0.3, clock: 0.3 },
+  sale: { crowd: 0.5 }, shadow: { crowd: 0.25 }, zodiac: { bugs: 0.3, wind: 0.2 }, magic: { crowd: 0.4 }, incog: { town: 0.4, crowd: 0.6 }, premiere: { crowd: 0.4 }, barter: { crowd: 0.8 },
+  dark: { wind: 0.3, bugs: 0.3 }, circus: { crowd: 0.7 }, morse: { wind: 0.6, fire: 0.4 }, dud: { birds: 0.3, wind: 0.2 }, pancake: { birds: 0.3, clock: 0.3 }, penpal: { fire: 0.4, wind: 0.2 }, radio: { bugs: 0.3, wind: 0.2 },
+  coup: { town: 0.7 }, hall: { crowd: 0.8 }, coon: { clock: 0.6 }, safe: { clock: 0.4 }, cipher: { clock: 0.3 }, museum: { rain: 0.4 }, crane: { wind: 0.5 },
+  tvduel: { crowd: 0.3 }, kick: { crowd: 1 }, lanes: { sea: 0.6 }, sneak: { bugs: 0.4 }, proving: { wind: 0.3 }, crest: { clock: 0.3 }, cup: { crowd: 0.5 },
+  loaf: { town: 0.3, birds: 0.3 }, salvo: { wind: 0.3 }, 'parting:friend': { birds: 0.8 }, 'parting:peace': { birds: 0.8 }, 'parting:fund': { birds: 0.5 }, 'parting:ally': { bugs: 0.4, wind: 0.2 }, 'parting:no1': { clock: 0.4 },
+  'parting:no2': { clock: 0.7 }, 'parting:no3': { bugs: 0.4, wind: 0.2 }, 'parting:bye1': { clock: 0.4 }, 'parting:bye2': { crowd: 0.4 }, 'midnight:1': { crowd: 0.6, clock: 0.8 }, 'midnight:2': { crowd: 0.7 }, 'midnight:3': { crowd: 0.4, snow: 0.4, sea: 0.3 },
+  'midnight:4': { town: 0.5, clock: 0.8, snow: 0.2 }, 'echo:f1': { town: 0.4, gulls: 0.4 }, 'echo:f2': { wind: 0.7 }, 'echo:f3': { crowd: 0.3 }, 'echo:f4': { clock: 0.7 }, 'echo:g1': { crowd: 0.3, bugs: 0.4 }, 'echo:g2': { clock: 0.5, fire: 0.3 },
+  'echo:g3': { crowd: 0.4, birds: 0.2 }, 'echo:h1': { crowd: 0.3, clock: 0.3 }, 'echo:h2': { crowd: 0.6 }, 'echo:h3': { crowd: 1, town: 0.5 },
 };
-export function airOf(shot: string): Scene { return { ...SILENCE, ...AIR[shot] }; }
+export function airOf(shot: string): Scene { return { ...SILENCE, ...(AIR[shot] ?? AIR[shot.split(':')[0]]) }; }
