@@ -234,7 +234,7 @@ function cities(c: WinCtx): Paged {
   const plans = (s.works ?? []).map((x, at) => `<li>${cmdBtn(c, `${c.icon(B_ICON[x.b])}<span><b>${esc(t('cityWork', { b: t('b_' + x.b), city: cityName(s, x.city, c.lang) }))}</b><small>${c.icon('Coins')}${esc(fmt(buildCost(s, p, x.city, x.b)))}</small></span>${c.icon('X')}`, { t: 'unplan', at }, '', t('bq_drop'))}</li>`).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
-  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>${bloomHtml(c, at)}`;
+  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption><button class="christ" data-a="nameCity" data-v="${at}" title="${esc(t('ctn_t'))}">${c.icon('Feather')}<span>${esc(t('ctn_go'))}</span></button></figure>${bloomHtml(c, at)}`;
   // Was gerade gebaut wird, wo und wie weit es ist
   const works = own.filter((i) => s.cities![i].job).sort((x, y) => s.cities![x].job!.done - s.cities![y].job!.done).map((i) => {
     const x = s.cities![i], b = x.job!.b, left = Math.max(0, x.job!.done - s.day), all = BUILD_DAYS + 60 * (x.b[b] ?? 0);

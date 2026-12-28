@@ -1,6 +1,7 @@
 // Städte und Rohstoffe: Jede Stadt gehört, wem ihre Zelle gehört. Gebäude wirken nach Ausbaugrad des ganzen Landes
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
+import { bornName } from './christen';
 import { DUTY, dutyOf, pactValue } from './duty';
 import { bloomIncome } from './bloom';
 import { grandStep, grandTaken } from './grand';
@@ -60,7 +61,7 @@ const SEA_MIN = 100; // kleinere Gewässer sind Binnenseen ohne Weg aufs Meer
 const RIVER_PORTS = new Set(['Hamburg', 'Bremen', 'London', 'Belém', 'Macapá', 'Matadi', 'Qaanaaq', 'Narsarsuaq', 'Sues', 'Bordeaux', 'Nantes', 'Kalkutta', 'Palembang', 'Port Harcourt', 'Bergen', 'Trondheim', 'Sundsvall', 'Glasgow', 'Washington', 'Portland']);
 const SHORE = 1.5; // Zellen (≈ 65 km)
 /** Hafen wie bei harborCell, aber nur, wo man wirklich Schiffe sieht: nicht in Mailand, Turin oder Florenz. */
-export function seaPort(s: GameState, i: number): number { const h = harborCell(s, i); return h >= 0 && (RIVER_PORTS.has(s.cities![i].de) || cellDistance(h, s.cities![i].cell, s.W) <= SHORE) ? h : -1; }
+export function seaPort(s: GameState, i: number): number { const h = harborCell(s, i); return h >= 0 && (RIVER_PORTS.has(bornName(s.cities![i])) || cellDistance(h, s.cities![i].cell, s.W) <= SHORE) ? h : -1; }
 /** Nächste Meereszelle vor der Stadt oder -1 (Binnenstadt). */
 export function harborCell(s: GameState, i: number): number {
   const list = s.cities!;

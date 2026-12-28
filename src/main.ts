@@ -178,6 +178,7 @@ import {
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, chapterOf, exportSlot, importFile, loadChapter, loadFromSlot, loadNewest, requestPersistence, saveChapter, saveToSlot, type SaveEntry } from './save';
+import { askCityName } from './ui/christen';
 import { initI18n, lang, setLang, t, nth, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
@@ -2573,6 +2574,7 @@ function act(a: string, v: number) {
     case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
     case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
+    case 'nameCity': askCityName(s, v, esc, (name) => { if (applyCommand(s, s.player, { t: 'cityName', city: v, name })) { view.invalidate(); render(); } }); return;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
