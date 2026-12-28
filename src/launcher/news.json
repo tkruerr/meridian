@@ -806,6 +806,19 @@
     }
   },
   {
+    "id": "2026-12-28-ueberschuss",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Überschuss mit einem Klick verkaufen",
+      "en": "Sell your surplus with one click"
+    },
+    "text": {
+      "de": "Hat dein Land Nahrung, Öl oder Eisen übrig, verkaufst du jetzt alles auf einmal an Länder, denen etwas fehlt. Ein Hinweis meldet sich, sobald es Käufer gibt. Führt ein Minister deine Wirtschaft, erledigt er das von selbst und behält eine kleine Reserve.",
+      "en": "If your country has spare food, oil or iron, you can now sell all of it at once to countries that are short. A hint tells you as soon as there are buyers. If a minister runs your economy, they take care of it and keep a small reserve."
+    }
+  },
+  {
     "id": "2026-12-28-staedte-wachsen",
     "date": "2026-12-28",
     "image": "city",

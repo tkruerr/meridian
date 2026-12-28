@@ -99,7 +99,7 @@ import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCo
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
-import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio, surplus } from './sim';
+import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, sellRemedy, shortages, supplyRatio, surplus } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
@@ -3900,6 +3900,8 @@ function situationNow(): string {
       const way = buy ? t(buy.n === 1 ? 'fix_buy1' : 'fix_buy', { n: buy.n, g: fmt(buy.cost) }) : mine ? t(mine.n === 1 ? 'fix_mine1' : 'fix_mine', { n: mine.n, g: fmt(mine.cost) }) : short.some((r) => mineBlock(s, p, r) === 'gold') ? t('fix_mineGold', { g: fmt(mineCost(s, p)) }) : t('fix_noOre');
       items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', fix: (buy ?? mine)?.cmds });
     }
+    const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
+    if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', fix: spare.cmds, k: 'spare' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
