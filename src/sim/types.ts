@@ -902,7 +902,7 @@ export type WallWork = 'bunker' | 'mines' | 'guns';
 export interface Wall { foe: number; cells: number[]; full: number; works: WallWork[]; doing?: { id: WallWork; until: number }; hurt: number }
 export type Suspect = 'mara' | 'emil' | 'otto';
 export type SagaTone = 'might' | 'voice' | 'shade';
-export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'drawer' | 'bird' | 'cat' | 'song' | 'goat' | 'call' | 'zero';
+export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'drawer' | 'bird' | 'cat' | 'song' | 'goat' | 'tick' | 'call' | 'zero';
 /** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `bird`: der Papagei des Vorgängers ist noch im Büro; `tape`: das Band aus dem Flugschreiber wird gereinigt; `code`: das Versteck aus dem Notizbuch ist gefunden; `bug`: der Zirkel wird über seine eigene Wanze gefoppt; `chess`: die Schachpartie mit dem Marschall läuft; `mask`: Maske für den Ball; `lie`: was der Doppelagent dem Zirkel weismacht; `mercy`: Milde vor Gericht; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
 export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; /** Szene, die jemanden entlastet hat */ why?: Partial<Record<Suspect, string>>; tone: Record<SagaTone, number>;

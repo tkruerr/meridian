@@ -2,7 +2,8 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaQueue, sagaWeek, sagaRight, SAGA_RIDDLES, sagaRow, sagaDial, sagaClick, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaQueue, sagaBells, sagaWeek, sagaRight, SAGA_RIDDLES, sagaRow, sagaDial, sagaClick, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { rebuildWarMatrix } from '../src/sim/state';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -80,7 +81,7 @@ describe('Kampagne', () => {
     pick(s, 1); expect(sagaProgress(s)!.goal).toBe(3); settle(s, false); wait(s); expect(sagaBlock(s, 3)).toBe('proof');
     pick(s, 0); pick(s, 0); expect(atWar(s, p, x.foe)).toBe(true); settle(s, false);
     wait(s); expect(x.at).toBe('brink'); for (const i of [0, 1, 2]) expect(sagaBlock(s, i)).toBe('ally');
-    pick(s, 3); expect(x.end).toBe('zero');
+    pick(s, 3); expect(x.at).toBe('bells'); expect(x.due! - s.day).toBeLessThan(2); pick(s, (sagaBells(x).hit + 1) % 3); expect(x.end).toBe('zero');
     tick(s); expect(s.result?.won).toBe(false);
   });
   it('Wer den Falschen verhaftet, kann den Verräter noch jagen, und ein alter Freund hebt in letzter Minute ab', () => {
@@ -259,6 +260,16 @@ describe('Kampagne', () => {
       settle(s, won); expect(x.at).toBe(won ? 'roofs' : 'blast'); if (won) pick(s, opt); expect(x.clear).toHaveLength(n); expect(x.clear).not.toContain('mara'); wait(s); expect(x.at).toBe('blast');
     }
     const { s, x } = start('POL', 'mara'); x.clear = ['emil', 'otto']; x.at = 'trap'; x.due = s.day; x.ch = 4; wait(s); expect(sagaBlock(s, 3)).toBe('known'); expect(sagaBlock(s, 0)).toBe('');
+  });
+  it('Im Uhrenkeller hält nur die Zahl der fehlenden Schläge die Nullstunde auf', () => {
+    for (let foe = 0; foe < 9; foe++) for (const marshal of ['Girard', 'Kowal']) {
+      const { x } = start('POL', 'mara'); x.foe = foe; x.marshal = marshal; const k = sagaBells(x);
+      expect(new Set(k.nums).size).toBe(3); expect(Math.min(...k.nums)).toBeGreaterThan(0); expect(k.nums.map((n) => n === 12 - k.heard - k.more)).toEqual([0, 1, 2].map((i) => i === k.hit));
+    }
+    for (let opt = 0; opt < 4; opt++) {
+      const { s, p, x } = start('POL', 'mara'), k = sagaBells(x), good = opt === k.hit; x.ch = 6; x.at = 'bells'; x.open = true; s.truces = []; s.wars.push({ a: p, b: x.foe, start: s.day } as GameState['wars'][number]); rebuildWarMatrix(s); expect(atWar(s, p, x.foe)).toBe(true);
+      expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.end).toBe(good ? 'tick' : 'zero'); expect(x.wise ?? []).toEqual(good ? ['bells'] : []); expect(atWar(s, p, x.foe)).toBe(!good); tick(s); expect(s.result?.won).toBe(good);
+    }
   });
   it('Ein Manöver vor dem letzten Krieg verkleinert das Heer des Zirkels nur, wenn genug Armeen dazukommen', () => {
     const men = (s: { armies: { owner: number; strength: number }[] }, foe: number) => s.armies.reduce((n, a) => n + (a.owner === foe ? a.strength : 0), 0);
@@ -473,7 +484,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40, row: '1, 2, 3', d0: 4, d1: 5, d2: 6 , from: 'x', w0: 'x', w1: 'x', w2: 'x'}, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40, row: '1, 2, 3', d0: 4, d1: 5, d2: 6 , from: 'x', w0: 'x', w1: 'x', w2: 'x', a: 3, b: 2, h0: 7, h1: 9, h2: 5}, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

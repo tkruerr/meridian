@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-uhrenkeller",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Ein fünfzehntes Ende im Uhrenkeller",
+      "en": "Campaign: a fifteenth ending in the clock cellar"
+    },
+    "text": {
+      "de": "Alles schiefgegangen, und niemand hebt ab? Dann folge dem Ticken in den Keller. Unter deinem Palast läuft eine geheime Uhr, und mit der richtigen Zahl hältst du sie kurz vor Mitternacht an. Du hast genau einen Versuch.",
+      "en": "Everything went wrong and nobody picks up? Then follow the ticking to the cellar. A secret clock runs beneath your palace, and with the right number you can stop it just before midnight. You get exactly one try."
+    }
+  },
+  {
     "id": "2026-12-28-drei-daecher",
     "date": "2026-12-28",
     "image": "city",
