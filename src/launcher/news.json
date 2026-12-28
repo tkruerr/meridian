@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-spaghetti-ziehen",
+    "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "sea",
     "title": {
-      "de": "Spaghetti-Ziehen, Minigolf auf dem Mond und nur ein Klo",
-      "en": "Spaghetti pull, mini golf on the moon and only one toilet"
+      "de": "Post nach der Kampagne",
+      "en": "Mail after the campaign"
     },
     "text": {
-      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Zwei Küchen ziehen an der längsten Nudel der Welt, im Planetarium verschluckt ein schwarzes Loch Golfbälle, und beim Gartenfest ordnest du die Schlange vor dem einzigen Klohäuschen. Dazu kommen Eisangeln bei den Pinguinen und eine Schlittenfahrt zwischen Schneemännern.",
-      "en": "Five more mini-games have a second setting. Two kitchens pull at the longest noodle in the world, a black hole swallows golf balls at the planetarium, and at the garden party you sort out the queue for the only toilet. There is also ice fishing with the penguins and a sleigh ride among snowmen."
+      "de": "Wer nach dem Ende der Kampagne weiterspielt, bekommt jetzt Postkarten: von einer treuen Figur, vom Marschall und von jemandem ohne Absender. Was darauf steht, hängt davon ab, wie deine Geschichte ausging.",
+      "en": "If you keep playing after the campaign ends, postcards now arrive: from a loyal friend, from the marshal and from somebody who leaves no name. What they say depends on how your story ended."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Läuft die Frist einer Aufgabe bald ab, sagt dir die Kampagne jetzt rechtzeitig Bescheid. Bei Aufgaben, die gute Tage zählen, kommt die Meldung früher, solange du es noch schaffen kannst. Ein Klick führt direkt zur Aufgabe.",
       "en": "When a task is about to run out of time, the campaign now tells you early enough. For tasks that count good days the message comes sooner, while you can still make it. One click takes you straight to the task."
+    }
+  },
+  {
+    "id": "2026-12-28-spaghetti-ziehen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Spaghetti-Ziehen, Minigolf auf dem Mond und nur ein Klo",
+      "en": "Spaghetti pull, mini golf on the moon and only one toilet"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Zwei Küchen ziehen an der längsten Nudel der Welt, im Planetarium verschluckt ein schwarzes Loch Golfbälle, und beim Gartenfest ordnest du die Schlange vor dem einzigen Klohäuschen. Dazu kommen Eisangeln bei den Pinguinen und eine Schlittenfahrt zwischen Schneemännern.",
+      "en": "Five more mini-games have a second setting. Two kitchens pull at the longest noodle in the world, a black hole swallows golf balls at the planetarium, and at the garden party you sort out the queue for the only toilet. There is also ice fishing with the penguins and a sleigh ride among snowmen."
     }
   },
   {

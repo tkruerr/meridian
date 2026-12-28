@@ -162,6 +162,8 @@ function status(x: Saga, id: Suspect): string {
   if (x.blamed === id && id !== x.mole) return 'jailed';
   return x.clear.includes(id) || x.found ? 'free' : 'open';
 }
+/** Text einer Postkarte nach dem Ende. Was der Marschall schreibt, hängt davon ab, was aus ihm wurde. */
+export const mailText = (c: WinCtx, x: Saga, id: string): string => t(id === 'marshal' ? 'sg_mail_marshal_' + (x.fate ?? 'fled') : 'sg_mail_' + id, vars(c, x));
 export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
   const { s, esc } = c, x = s.saga;
   if (!x) return '';
@@ -184,7 +186,8 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
     const top = l.ch === head ? '' : `<li class="part">${esc(`${t('sg_chapter', { n: l.ch })}: ${t('sg_ch' + l.ch)}`)}</li>`; head = l.ch;
     return `${top}<li class="${task ? (l.opt ? 'bad' : 'good') : ''}">${c.icon(task ? (l.opt ? 'X' : 'Check') : 'Feather')}<span><b>${esc(sagaTitle(l.id))}</b> ${esc(text)}<small>${esc(c.fdate(l.day))}</small></span></li>`;
   }).join('');
-  return `<ol class="chapters">${steps}</ol><h3>${esc(t(x.end ? 'sg_ends' : 'sg_now'))}</h3>${now}<h3>${esc(t('sg_cast'))}</h3>${x.found && !x.clear.length ? '' : `<p class="hint">${esc(x.clear.length ? t('sg_trailHint') : t('sg_noTrail'))}</p>`}<ul class="castlist">${cast}</ul>${log ? `<h3>${esc(t('sg_story'))}</h3><ul class="sagalog">${log}</ul>` : ''}`;
+  const mail = (x.mail ?? []).map((m) => `<li>${castHtml(m.id as CastId)}<span>${esc(mailText(c, x, m.id))}<small>${esc(c.fdate(m.day))}</small></span></li>`).reverse().join('');
+  return `<ol class="chapters">${steps}</ol><h3>${esc(t(x.end ? 'sg_ends' : 'sg_now'))}</h3>${now}${mail ? `<h3>${esc(t('sg_mail'))}</h3><ul class="sagamail">${mail}</ul>` : ''}<h3>${esc(t('sg_cast'))}</h3>${x.found && !x.clear.length ? '' : `<p class="hint">${esc(x.clear.length ? t('sg_trailHint') : t('sg_noTrail'))}</p>`}<ul class="castlist">${cast}</ul>${log ? `<h3>${esc(t('sg_story'))}</h3><ul class="sagalog">${log}</ul>` : ''}`;
 }
 
 // ---------- Ende ----------

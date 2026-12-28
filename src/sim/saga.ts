@@ -356,9 +356,23 @@ function go(s: GameState, x: Saga, next: string, wait = PAUSE): void {
   if (sagaTask(next)) { begin(s, x, next); return; }
   x.at = next; x.due = s.day + wait;
 }
+const MAIL_FIRST = 90, MAIL_GAP = 150, MAIL_STAB = 3;
+/** Wer nach dem Ende eine Karte schreibt, der Reihe nach: die treue Figur, der Marschall, der Papagei und jemand ohne Absender. */
+export function sagaMail(x: Saga): string[] {
+  return [SUSPECTS.find((id) => id !== x.mole && id !== x.blamed)!, ...(x.fate ? ['marshal'] : []), ...(x.bird ? ['bird'] : []), 'unknown'];
+}
+/** Wer nach der Kampagne weiterspielt, bekommt noch eine Weile Post. */
+function post(s: GameState, x: Saga): void {
+  if (x.mailNext === undefined || s.day < x.mailNext || s.exile || !s.countries[s.player].alive || !quiet(s)) return;
+  const got = (x.mail ??= []), list = sagaMail(x), id = list[got.length];
+  if (!id) { delete x.mailNext; return; }
+  got.push({ id, day: s.day }); addStab(s, s.player, MAIL_STAB);
+  if (got.length < list.length) x.mailNext = s.day + MAIL_GAP; else delete x.mailNext;
+  s.events.push({ type: 'saga', how: 'mail', id });
+}
 function finishSaga(s: GameState, x: Saga, end: SagaEnd): void {
   x.end = end; delete x.task; delete x.due; delete x.open;
-  if (end !== 'zero') { addStab(s, s.player, 15); bump(s, 'sagas'); }
+  if (end !== 'zero') { addStab(s, s.player, 15); bump(s, 'sagas'); x.mailNext = s.day + MAIL_FIRST; }
   if (end === 'peace') for (const c of s.countries) if (c.alive && c.id !== s.player && !atWar(s, s.player, c.id)) addRelation(s, s.player, c.id, 15);
   if (end === 'call') for (const w of [...s.wars]) if ((w.a === s.player && w.b === x.foe) || (w.b === s.player && w.a === x.foe)) makePeace(s, w.a, w.b); // der Anruf bringt die Waffen zum Schweigen
   s.events.push({ type: 'saga', how: 'end', id: end });
@@ -450,7 +464,8 @@ function interlude(s: GameState, x: Saga): void {
 /** Täglich: Szenen öffnen, Aufgaben prüfen. */
 export function sagaStep(s: GameState): void {
   const x = s.saga, p = s.player;
-  if (!x || x.end || p < 0 || s.result) return;
+  if (x?.end && p >= 0) { post(s, x); return; }
+  if (!x || p < 0 || s.result) return;
   if (s.exile || !s.countries[p].alive) return;
   const ch = x.due === undefined ? (sagaScene(x.at) ?? sagaTask(x.at))?.ch : undefined;
   if (ch) x.ch = ch; // Spielstände aus der Zeit mit fünf Kapiteln

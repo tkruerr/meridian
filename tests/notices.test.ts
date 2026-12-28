@@ -155,6 +155,11 @@ test('Eine Warnung ist erledigt, sobald die Sache im Spielstand vorbei ist', () 
   expect(settled(N({ key: 'ev_blz_start' }), at({ blaze: {} }))).toBe(false);
   expect(settled(N({ key: 'ev_blz_start' }), at({}))).toBe(true);
   expect(settled(N({ key: 'ev_cityLost' }), at({}))).toBe(false);
+  // Alte Meldungen rutschen in den Verlauf, aber erst nach einem halben Spieljahr und drei echten Minuten
+  const old = N({ key: 'ev_cityLost', day: 10, at: 1000 });
+  expect(settled(old, at({ day: 400 }), 20_000)).toBe(false);
+  expect(settled(old, at({ day: 60 }), 500_000)).toBe(false);
+  expect(settled(old, at({ day: 400 }), 500_000)).toBe(true);
 });
 
 test('Eine lange ungelesene Karte macht einer dringenden Platz und wartet dann als Zeile', () => {

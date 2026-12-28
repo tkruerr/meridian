@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { endToTry, SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
+import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
@@ -377,6 +377,11 @@ it('Der Verlauf der Kampagne ist nach Kapiteln sortiert, ein Zwischenspiel zähl
   expect(parts()).toEqual([]);
   g.log = ['start', 'trace', 'trust', 'coup', 'drill', 'heir'].map((id, day) => ({ id, opt: 0, day }));
   expect(parts()).toEqual([2, 1].map((n) => `${t('sg_chapter', { n })}: ${t('sg_ch' + n)}`));
+});
+it('Jede Postkarte nach der Kampagne hat ihren Text', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  for (const id of ['mara', 'emil', 'otto', 'bird', 'unknown']) expect(mailText(c, g, id)).not.toMatch(/^sg_|\{\{/);
+  for (const fate of ['peace', 'tried', 'talked', 'serves', 'fled', 'sold'] as const) { g.fate = fate; expect(mailText(c, g, 'marshal')).not.toMatch(/^sg_|\{\{/); }
 });
 it('Der Schluss der Kampagne schlägt ein Ende vor, das noch fehlt, und Niederlagen zuletzt', () => {
   expect(endToTry('peace', ['peace'])).toBe('seat'); expect(endToTry('goat', ['goat'])).toBe('peace'); expect(endToTry('zero', [])).toBe('peace');
