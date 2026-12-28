@@ -71,7 +71,7 @@ import { holdPics } from './lazypic';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { fillHtml, restHtml } from './rest';
 import { bubbleHtml } from './bubble';
-import { bulkHtml, cash, dealNote, leaveTip, marketHtml, storeHtml } from './market';
+import { bulkHtml, cash, dealNote, leaveTip, renewBtn, marketHtml, storeHtml } from './market';
 import { goldenHtml } from './golden';
 import { lotsHtml } from './gavel';
 import { upsetHtml } from './upset';
@@ -299,7 +299,7 @@ function trade(c: WinCtx): Paged {
     // Verkaufen geht im Mangel ohnehin nicht: Dort steht dann der Ausbau eigener Vorkommen
     const block = d < 0 && r !== 3 ? mineBlock(s, p, r) : 'enough', pay = fmt(mineCost(s, p));
     const grow = cmdBtn(c, `<span>${esc(t('mineGrow'))}</span><small>${c.icon('Coins')}${esc(pay)}</small>`, { t: 'mine', r }, block === 'gold' ? t('bb_gold') : block === 'none' ? t('mineNone', { r: rn }) : '', t('mineGrowTip', { r: rn, v: pay }));
-    const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
+    const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t(have || need > 0 ? 'tradeOk' : 'tradeIdle'))}</b>`;
     return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : `, ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small>${d < 0 && r !== 3 && seller === undefined ? `<small class="bad">${esc([t('tradeNoSeller'), block === 'none' ? t('mineNone', { r: rn }) : ''].filter(Boolean).join(' '))}</small>` : ''}</span>${status}<span class="duo">${buy}${block === 'enough' ? sell : grow}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
@@ -318,7 +318,7 @@ function trade(c: WinCtx): Paged {
     e.list.push(x);
     deals.set(key, e);
   }
-  const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.list.length, r: t('res_' + d.r), c: c.name(d.o) }))}${dealNote(c, d.list, d.sell)}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r }, '', leaveTip())}</li>`).join('');
+  const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.list.length, r: t('res_' + d.r), c: c.name(d.o) }))}${dealNote(c, d.list, d.sell)}</span></span>${renewBtn(c, d.o, d.r, cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r }, '', leaveTip()))}</li>`).join('');
   const goods = `${bulkHtml(c)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>${spareHtml(c)}${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${marketHtml(c)}${storeHtml(c)}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;
   const deal = `${tradeNetHtml(c, offers)}<h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}${better ? hint(c, t('pactUp') + (up && pactSwap(s, up.by) >= 0 ? ' ' + t('pactOutTip', { c: c.name(up.by), h: c.name(pactSwap(s, up.by)), v: -SWAP_HATE }) : '')) + better : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactEarn(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactEarn(s, p, o))}</small>`}${swap(o)}`, { t: 'pact', target: o }, '', pactSwap(s, o) < 0 ? t('pactOffer', { c: c.name(o), v: fmt(pactEarn(s, p, o)) }) : t('pactOutTip', { c: c.name(o), h: c.name(pactSwap(s, o)), v: -SWAP_HATE }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${!taken.length && pacts.length < max ? hint(c, t('pactSwapHint', { a: SWAP_REL, b: SWAP_FRIEND })) : ''}${hint(c, t('pactHint'))}

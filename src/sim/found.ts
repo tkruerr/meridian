@@ -71,9 +71,11 @@ export const FOUND_LAG = FOUND_DAYS.reduce((n, d) => n + d, 0) / FOUND_DAYS.leng
 export const FOUND_KEEP = 60; // so viele Tage Einkommen bleiben nach dem Rat in der Kasse: Zu früh gegründet, fehlt das Gold für Fabriken
 /** Lohnt sich jetzt eine neue Stadt, und wo? Fehlt ein Rohstoff, dann an seinem Vorkommen, sonst tief im Land, wo sie am größten wird. */
 export function foundCounsel(s: GameState): { kind: SiteKind; cost: number; gain: number } | null {
-  if (newCityBlock(s) !== '' || (s.countries[s.player].stab ?? 60) < FOUND_STAB) return null;
-  const st = s.stats[s.player], cost = foundPay(s), list = foundSites(s);
-  if (s.countries[s.player].treasury - cost < FOUND_KEEP * inc(s)) return null;
+  if (s.player < 0) return null;
+  // Erst das Billige: Bauplätze zu suchen dauert in großen Ländern Millisekunden
+  const st = s.stats[s.player], cost = foundPay(s), k = s.countries[s.player];
+  if (k.treasury - cost < FOUND_KEEP * inc(s) || (k.stab ?? 60) < FOUND_STAB || newCityBlock(s) !== '') return null;
+  const list = foundSites(s);
   const lacks = list.find((x) => x.res !== undefined && (st.dem?.[x.res] ?? 0) > (st.sup?.[x.res] ?? 0));
   return { kind: (lacks ?? (['heart', 'port', 'mine'] as const).map((k) => list.find((x) => x.kind === k)).find(Boolean))!.kind, cost, gain: foundGold(s) };
 }

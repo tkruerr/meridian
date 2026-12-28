@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { courseCounsel, foundCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -1075,6 +1075,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
       case 'volunteers': key = 'ev_volunteers'; ids = { by: e.by, c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
+      case 'homeStay': key = e.far ? 'ev_homeStay_far' : 'ev_homeStay_weak'; ids = { c: e.ally, foe: e.foe }; break;
       case 'corps': key = 'ev_corps'; ids = { c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
       case 'follow': key = 'ev_follow' + (e.foes.length > 1 ? 's' : ''); ids = { c: e.foes[0] }; raw = { l: names(e.foes) }; cls = 'good'; for (const c of e.foes) dropOffers(c, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
@@ -3642,10 +3643,10 @@ function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   if (view.mode === 'stability' || view.mode === 'tech') return heatLegend(view.mode);
   if (view.mode === 'might') return s.player < 0 ? '' : `<div class="legend" role="note"><b>${esc(t('mm_might'))}</b>${[0, 1, 2, 3, 4, -1, -2].map((g) => chip(mightTint(g), g < 0 ? t(g === -1 ? 'mgt_you' : 'mgt_friend') : t('mgt_' + g))).join('')}<small>${esc(t('mgt_note'))}</small></div>`;
-  // Rohstoffe als Rauten wie auf der Karte, dahinter die eigenen Vorkommen
+  // Rohstoffe mit denselben Zeichen wie auf der Karte, dahinter die eigenen Vorkommen
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
-    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
+    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem g${i}" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
     : leagueColors(s).map((c, i) => chip(c, blocOf(s, i) >= 0 ? t(blocOf(s, i) ? 'co_east' : 'co_west') : t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
   // Wer noch in keinem Bund ist, kommt von hier direkt zum Gründen
   const go = view.mode === 'leagues' && hasDock() && !leagueOf(s, s.player) ? `<button data-a="win" data-v="${WINDOWS.indexOf('council')}" data-p="union">${esc(t('lgStart'))}</button>` : '';
@@ -4230,6 +4231,7 @@ function situationNow(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
+  let saving = false; // „Spare auf …“ steht schon in der Liste
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   // Der nächste Zug im Krieg: erst die bedrohte eigene Stadt, dann ein lohnendes Ziel
   const { guard, strike } = warMoves();
@@ -4250,6 +4252,7 @@ function situationNow(): string {
   if (s.cities && calm) {
     const goal = ambitionStride(s), grow = goal?.act === 'build' ? null : bestGrowth(s, p), pact = goal?.act === 'pact' ? -1 : seldom('pact', () => bestPact(s, p));
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
+    saving = !!grow?.days;
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
@@ -4259,6 +4262,8 @@ function situationNow(): string {
     if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
     const prize = seldom('prize', () => prizeCounsel(s));
     if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
+    const deal = seldom('renew', () => renewCounsel(s));
+    if (deal && deal.gain > 0.01 * st.income) items.push({ cls: 'good', text: t('sit_renew', { r: t('res_' + deal.r), g: fmt(deal.gain) }), c: deal.c, w: 'trade', pg: 'goods', fix: [{ t: 'renew', target: deal.c, r: deal.r }], k: 'renew' });
     const turn = seldom('course', () => courseCounsel(s));
     if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
     const spot = seldom('found', () => foundCounsel(s));
@@ -4291,11 +4296,11 @@ function situationNow(): string {
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f), d: demandText(s.factions.demand.id, s.factions.demand.goal) }), w: 'state' });
   if (s.factions?.demand?.yes) { const d = s.factions.demand, st = demandState(s)!, end = !!demandDef(d.id).end; items.unshift({ cls: !end && st.have < st.goal && d.until - s.day < 60 ? 'bad' : 'good', text: t(end ? 'dq_sit_end' : 'dq_sit', { f: t('fa_' + d.f), d: demandText(d.id, d.goal), a: Math.floor(st.have), b: st.goal, n: Math.max(0, d.until - s.day) }), w: 'state', k: 'promise' }); }
   if (canInvest(s, p) && !items.some((x) => x.k === 'grow') && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest', { g: fmt(investCost(s, p)), pct: Math.round(INVEST_GAIN * 100) }), fix: [{ t: 'invest' }], k: 'grow' });
-  const spend = calm ? bestSpend(s, p) : null;
+  const spend = calm ? bestSpend(s, p, saving ? ['research'] : undefined) : null; // wer auf etwas spart, soll nicht zugleich ein Wunder bauen
   if (spend) {
     const what = spend.id === 'project' ? t('proj_' + spend.what) : spend.id === 'wonder' ? t('wo_' + spend.what) : '';
     items.push({ cls: 'good', text: t('spend_' + spend.id, { what, c: spend.target >= 0 ? name(spend.target) : '', g: fmt(spend.cost), v: spend.id === 'loan' ? fmt(spend.gain) : spend.gain }), w: spend.id === 'research' ? 'research' : spend.id === 'wonder' ? 'wonders' : undefined, c: spend.target >= 0 ? spend.target : undefined, fix: spend.cmds, k: 'spend_' + spend.id });
-  } else if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project'), c: p });
+  } else if (calm && !saving && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project'), c: p });
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.

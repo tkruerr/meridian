@@ -1,6 +1,7 @@
 // Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
+import { DIPLO_CB, HEAT_CB, MINE_CB, type DiploKey, type RGB } from './palette';
 import { cityMark } from './citymark';
 import { tableTop } from './table';
 import { LANDS, SEAS } from './placenames';
@@ -49,11 +50,17 @@ export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
 export const MAP_MODES = ['political', 'diplomacy', 'might', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
-type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
 export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [156, 110, 224]]; // Nahrung, Öl, Eisen, Seltene Erden
+/** Zeichen eines Vorkommens. Jeder Rohstoff hat eine eigene Form, damit man ihn nicht nur an der Farbe erkennt: Kreis, Tropfen, Quadrat, Raute (wie `.gem` in style.css). */
+export const RES_DROP = [0, -1.35, 0.42, -0.62, 0.8, 0.05, 0.86, 0.45, 0.6, 0.86, 0, 1.05, -0.6, 0.86, -0.86, 0.45, -0.8, 0.05, -0.42, -0.62];
+function resourceSign(g: Graphics, r: number, x: number, y: number, q: number): Graphics {
+  if (r === 0) return g.circle(x, y, q * 0.84);
+  if (r === 1) return g.poly(RES_DROP.map((v, i) => (i % 2 ? y : x) + v * q));
+  if (r === 2) return g.rect(x - q * 0.76, y - q * 0.76, q * 1.52, q * 1.52);
+  return g.poly([x, y - q, x + q, y, x, y + q, x - q, y]);
+}
 const HEAT_NORMAL: RGB[] = [[180, 90, 80], [208, 186, 126], [100, 150, 118]]; // niedrig, mittel, hoch
-const HEAT_CB: RGB[] = [[186, 96, 58], [212, 196, 146], [72, 118, 176]]; // Orange gegen Blau, auch bei Rot-Grün-Sehschwäche zu trennen
 export const HEAT: RGB[] = [...HEAT_NORMAL];
 const LAND_REST = [400, 66, 50]; // so lange bleibt das Gelände je Grafikstufe stehen, wenn sich nur Wellen und Wolken bewegen; in der einfachen Stufe ziehen nur noch flache Wellen
 const LAND_SCALE = 0.7; // Auflösung der Landfläche in der mittleren und einfachen Grafikstufe; Schrift und Zeichen bleiben scharf
@@ -1120,7 +1127,7 @@ export class MapView {
       if (dep) for (const [r, cell] of s.deposits!) {
         const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = (this.mode === 'resources' ? 6 : 4) * u, c = RES_COLORS[r];
         if (vb && !isCity(s, cell) && scale > 2) { if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawDeposit(g, r, x, y, u * (0.75 + scale * 0.26)); continue; }
-        g.poly([x, y - q, x + q, y, x, y + q, x - q, y]).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
+        resourceSign(g, r, x, y, q).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
       }
       if (dep && hasStraits(s)) for (const id of STRAIT_IDS) {
         // Meerenge: zwei Ufer und der Durchgang; Gold gehört uns, Rot ist für uns gesperrt
@@ -1880,8 +1887,10 @@ const heatTint = (v: number): RGB => {
   const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
   return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
 };
+/** „Gehört zu dir“ im Kräftevergleich. Für Farbenblinde dunkel, weil „viel schwächer“ dort schon blau ist. */
+const MINE: RGB = [92, 160, 224];
 /** Farbe einer Stufe aus dem Kräftevergleich: Grün heißt schwächer als du, Rot heißt stärker. */
-export const mightTint = (g: number): RGB => (g === -1 ? [...DIPLO.me] : g === -2 ? [...DIPLO.ally] : heatTint(1 - g / 4)) as RGB;
+export const mightTint = (g: number): RGB => (g === -1 ? [...DIPLO.me] : g === -2 ? [...MINE] : heatTint(1 - g / 4)) as RGB;
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
   if (mode === 'might') return s.player >= 0 ? s.countries.map((c) => mightTint(c.alive ? mightOf(s, c.id) : 2)) : null;
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
@@ -1965,15 +1974,9 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
 }
 
 /** Farben der diplomatischen Karte (siehe Legende in main.ts: DIPLO_LEGEND). */
-type DiploKey = 'me' | 'vassal' | 'overlord' | 'ally' | 'war' | 'truce' | 'good' | 'neutral' | 'bad';
 const DIPLO_NORMAL: Record<DiploKey, [number, number, number]> = {
   me: [236, 196, 84], vassal: [214, 170, 96], overlord: [176, 142, 210], ally: [92, 160, 224],
   war: [222, 84, 64], truce: [234, 228, 210], good: [118, 192, 128], neutral: [150, 156, 162], bad: [214, 132, 92],
-};
-// Für Rot-Grün-Sehschwäche: Krieg und Freund unterscheiden sich in Farbton UND Helligkeit (Blau gegen Magenta)
-const DIPLO_CB: Record<DiploKey, [number, number, number]> = {
-  me: [240, 228, 66], vassal: [230, 159, 0], overlord: [130, 100, 190], ally: [0, 114, 178],
-  war: [190, 40, 110], truce: [234, 228, 210], good: [86, 180, 233], neutral: [140, 146, 152], bad: [222, 150, 190],
 };
 export const DIPLO: Record<DiploKey, [number, number, number]> = { ...DIPLO_NORMAL };
 let fit = 0x7cc98f; // Balken einer Armee in guter Verfassung
@@ -1981,6 +1984,7 @@ let fit = 0x7cc98f; // Balken einer Armee in guter Verfassung
 export function setDiploPalette(colorblind: boolean): void {
   Object.assign(DIPLO, colorblind ? DIPLO_CB : DIPLO_NORMAL);
   fit = colorblind ? 0x7cc7f7 : 0x7cc98f;
+  Object.assign(MINE, colorblind ? MINE_CB : DIPLO_NORMAL.ally);
   Object.assign(HEAT, colorblind ? HEAT_CB : HEAT_NORMAL);
 }
 

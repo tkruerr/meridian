@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-heuhaufen",
+    "id": "2026-12-28-punkt-sechzehn-uhr",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "sea",
     "title": {
-      "de": "Ein Heuhaufen mit Heuschnupfen",
-      "en": "A haystack with hay fever"
+      "de": "Kampagne: Punkt 16 Uhr am Hafen",
+      "en": "Campaign: four o’clock sharp at the harbour"
     },
     "text": {
-      "de": "Alle acht Operationen an der Front haben eine zweite Szene bekommen: Der Feldfriseur kommt mit dem Kochtopf, es regnet warme Socken, und eine Schafherde schläft mitten auf der Straße. Auch bei deinen Reden kann mehr schiefgehen: ein riesiger Hut, ein Drachen im Mikrofon, ein Bienenschwarm und ein Pult, das zusammenbricht.",
-      "en": "All eight operations at the front have a second scene: the field barber arrives with a cooking pot, warm socks rain from the sky, and a flock of sheep sleeps in the middle of the road. More can go wrong at your speeches, too: a giant hat, a kite in the microphone, a swarm of bees and a lectern that collapses."
+      "de": "Ein neues Rätsel in Kapitel 5: Der Verräter muss auf die Minute genau am Hafen sein. Drei Züge fahren dorthin, und du kannst nur einen anhalten.",
+      "en": "A new riddle in chapter 5: the traitor has to be at the harbour to the minute. Three trains go there, and you can only stop one."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Auf dem Maskenball behaupten zwei Kinder unter einem Mantel, sie regieren ein Land. Unter dem Fenster der schlafenden Botschafterin quakt ein Froschchor, im Zauberturm sitzt die Ministerin als Frosch im Kessel, ein grauer Schulhof wird kunterbunt, und Pinguine schlittern übers Glatteis.",
       "en": "Five more mini-games have a second setting. At the masked ball two children under one coat claim to govern a country. A frog choir croaks under the window of the sleeping ambassador, in the wizard’s tower the minister sits in a cauldron as a frog, a grey schoolyard turns colourful, and penguins slither across the ice."
+    }
+  },
+  {
+    "id": "2026-12-28-heuhaufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Heuhaufen mit Heuschnupfen",
+      "en": "A haystack with hay fever"
+    },
+    "text": {
+      "de": "Alle acht Operationen an der Front haben eine zweite Szene bekommen: Der Feldfriseur kommt mit dem Kochtopf, es regnet warme Socken, und eine Schafherde schläft mitten auf der Straße. Auch bei deinen Reden kann mehr schiefgehen: ein riesiger Hut, ein Drachen im Mikrofon, ein Bienenschwarm und ein Pult, das zusammenbricht.",
+      "en": "All eight operations at the front have a second scene: the field barber arrives with a cooking pot, warm socks rain from the sky, and a flock of sheep sleeps in the middle of the road. More can go wrong at your speeches, too: a giant hat, a kite in the microphone, a swarm of bees and a lectern that collapses."
     }
   },
   {
@@ -1391,10 +1404,23 @@
     }
   },
   {
+    "id": "2026-12-28-aussenamt-antwortet",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Dein Außenminister macht seine Post selbst auf", "en": "Your foreign minister now opens the mail" },
+    "text": {
+      "de": "Friedensangebote, Unterwerfungen, Ultimaten, Tributforderungen und Bitten um Kriegshilfe beantwortet dein Außenminister nach einer Woche selbst, wenn du nichts sagst. Außerdem ziehen dich Bündnisse nicht mehr in Kriege am anderen Ende der Welt oder gegen einen Riesen, gegen den du nichts ausrichten kannst.",
+      "en": "Peace offers, surrenders, ultimatums, demands for tribute and pleas for help in war are now answered by your foreign minister after a week if you say nothing. And alliances no longer drag you into wars on the other side of the world or against a giant you could do nothing about."
+    }
+  },
+  {
     "id": "2026-12-28-alles-fuer-die-heimat",
     "date": "2026-12-28",
     "image": "fort",
-    "title": { "de": "Deine Minister geben nicht mehr so schnell auf", "en": "Your ministers no longer give up so easily" },
+    "title": {
+      "de": "Deine Minister geben nicht mehr so schnell auf",
+      "en": "Your ministers no longer give up so easily"
+    },
     "text": {
       "de": "Greift dich ein stärkeres Land an, steckt der General jetzt das ganze Gold in neue Armeen, statt eine Rücklage zu hüten. Und der Außenminister bittet nicht mehr nach drei Wochen um Frieden, solange der Feind nicht mehr als doppelt so stark ist. In 72 nachgespielten Angriffen hatten die Länder nach einem Jahr im Schnitt rund ein Achtel mehr Land als mit den alten Ministern.",
       "en": "When a stronger country attacks you, your general now puts all your gold into new armies instead of guarding a reserve. And your foreign minister no longer begs for peace after three weeks unless the enemy is more than twice as strong. In 72 replayed attacks, countries held about an eighth more land after a year than with the old ministers."
@@ -1775,6 +1801,19 @@
     "text": {
       "de": "Ist der Briefkasten im Weltrat noch leer, steht dort jetzt, womit du Post von anderen Staatschefs bekommst. Und Wetterfrosch Quaki sagt bei Sturm nicht jedes Mal dasselbe.",
       "en": "While the letterbox in the world council is still empty, it now tells you what earns you mail from other heads of state. And Croaky the weather frog no longer says the same thing at every storm."
+    }
+  },
+  {
+    "id": "2026-12-28-rohstoffformen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Rohstoffe erkennst du an der Form",
+      "en": "Tell resources by their shape"
+    },
+    "text": {
+      "de": "Auf der Karte ist Nahrung jetzt ein Kreis, Öl ein Tropfen, Eisen ein Quadrat und Seltene Erden eine Raute. Wer Rot und Grün schlecht unterscheidet, sieht Freund und Feind mit den passenden Farben in den Einstellungen jetzt viel deutlicher.",
+      "en": "On the map, food is now a circle, oil a drop, iron a square and rare earths a diamond. If you find red and green hard to tell apart, the matching colours in the settings now show friend and foe much more clearly."
     }
   },
   {
@@ -2269,6 +2308,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-neu-verhandeln",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Verträge neu verhandeln",
+      "en": "Renegotiate your contracts"
+    },
+    "text": {
+      "de": "Verkaufst du Öl weit unter dem Tagespreis? Unter „Handel“, „Waren“ verhandelst du einen Rohstoffvertrag jetzt mit einem Klick neu. Dein Partner ist danach etwas verstimmt, dafür stimmt der Preis wieder ein Jahr lang.",
+      "en": "Selling oil far below the market price? Under “Trade”, “Goods” you can now renegotiate a resource contract with one click. Your partner will be a little annoyed, but the price is right again for a year."
     }
   },
   {
