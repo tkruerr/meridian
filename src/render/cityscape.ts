@@ -1,5 +1,6 @@
 // Städte aus der Nähe: kleine Stadtbilder nach Einwohnern und Bauten, dazu Straßen zwischen Nachbarstädten.
 
+import { bornName } from '../sim';
 import { drawLandmark } from './landmarks';
 import { drawRubble, drawRuin, drawScaffold, houseState } from './ruins';
 import type { Graphics } from 'pixi.js';
@@ -61,8 +62,8 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
   const big = Math.min(1, Math.sqrt(c.pop / 12000)), n = 3 + Math.round(big * 6), w = 3.1 * u, half = (n * w) / 2, ground = y + 2.5 * u;
   g.ellipse(x, ground, half + 5 * u, 3.6 * u).fill({ color: INK, alpha: 0.4 });
   const box = (l: number, wide: number, h: number, color: number) => g.rect(l, ground - h, wide, h).fill({ color }).stroke({ color: INK, width: 0.8 * u });
-  const hill = c.de === 'Kapstadt'; // der Tafelberg steht hinter den Häusern
-  let mark = hill ? drawLandmark(g, c.de, x, ground, u * 1.25) : 0;
+  const hill = bornName(c) === 'Kapstadt'; // der Tafelberg steht hinter den Häusern
+  let mark = hill ? drawLandmark(g, bornName(c), x, ground, u * 1.25) : 0;
   // hintere Reihe im Schatten, vordere hell
   for (let i = 0; i < n - 1; i++) {
     const l = x - half + (i + 0.5) * w, h = (4 + 7 * big + 6 * r(i + 40) * (0.4 + big)) * u * (1 - Math.abs(i - (n - 2) / 2) / n);
@@ -76,7 +77,7 @@ export function drawCityscape(g: Graphics, c: City, x: number, y: number, u: num
     if (state === 'repair') drawScaffold(g, l, ground, w, h, u);
   }
   let left = x - half, right = x + half;
-  if (!hill) mark = drawLandmark(g, c.de, x, ground + 2 * u, u * 1.05);
+  if (!hill) mark = drawLandmark(g, bornName(c), x, ground + 2 * u, u * 1.05);
   if (hurt > 0) drawRubble(g, x, ground, half, u, hurt, r);
   if (c.b.factory) { // Sägedach und Schornsteine
     left -= 8 * u;

@@ -234,7 +234,7 @@ function cities(c: WinCtx): Paged {
   const plans = (s.works ?? []).map((x, at) => `<li>${cmdBtn(c, `${c.icon(B_ICON[x.b])}<span><b>${esc(t('cityWork', { b: t('b_' + x.b), city: cityName(s, x.city, c.lang) }))}</b><small>${c.icon('Coins')}${esc(fmt(buildCost(s, p, x.city, x.b)))}</small></span>${c.icon('X')}`, { t: 'unplan', at }, '', t('bq_drop'))}</li>`).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
-  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>${bloomHtml(c, at)}`;
+  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption><button class="christ" data-a="nameCity" data-v="${at}" title="${esc(t('ctn_t'))}">${c.icon('Feather')}<span>${esc(t('ctn_go'))}</span></button></figure>${bloomHtml(c, at)}`;
   // Was gerade gebaut wird, wo und wie weit es ist
   const works = own.filter((i) => s.cities![i].job).sort((x, y) => s.cities![x].job!.done - s.cities![y].job!.done).map((i) => {
     const x = s.cities![i], b = x.job!.b, left = Math.max(0, x.job!.done - s.day), all = BUILD_DAYS + 60 * (x.b[b] ?? 0);
@@ -520,15 +520,15 @@ function jumpBar(body: string): string {
 const urgent = (html: string): boolean => /class="(demand|hint (bad|warn))[ "]/.test(html);
 export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
   const { made: raw, show } = holdPics(() => BODY[id](c));
-  let body: string, nav: string, first = true;
+  let body: string, nav: string, first = true, lead: WindowId | 'saga' = id;
   if (typeof raw === 'string') { body = raw; nav = jumpBar(raw); }
   else {
     const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
-    first = on === list[0]; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
+    first = on === list[0] || (list[0] === 'saga' && on === 'aims'); lead = on === 'saga' ? on : id; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
     body = raw.top + (raw.pages[on] ?? '');
     nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" title="${c.esc(t('pg_' + x))}" aria-label="${c.esc(t('pg_' + x))}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
   }
-  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(id, c.esc, c.icon) : ''}${show(body)}</div>`;
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(lead, c.esc, c.icon) : ''}${show(body)}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */
