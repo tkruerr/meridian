@@ -142,7 +142,7 @@ import { summitButton, summitCard } from './ui/summit';
 import { battlePlace, clashCard } from './ui/clash';
 import { agentCard, caughtCard } from './ui/agent';
 import { affairCard, cabinetCard } from './ui/cabinet';
-import { careerCard, talents } from './ui/career';
+import { careerCard, gifts, talents } from './ui/career';
 import { answerCard } from './ui/answer';
 import { aftermathCard } from './ui/aftermath';
 import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
@@ -169,7 +169,7 @@ import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front'
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, unitPay, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
@@ -3724,12 +3724,12 @@ function warWhy(p: number, c: number): string {
   return t('why_' + (s.countries[p].overlord >= 0 ? 'vassal' : isNeutral(s, p) ? 'neutral' : hasTruce(s, p, c) ? 'truce' : linked(s, p, c) ? 'linked' : gearPeace(s) ? 'dove' : 'war'), { c: name(c) });
 }
 const raiseTile = (art: string, attr: string, label: string, cost: string, note = '') => `<button ${attr}>${artHtml(art)}<b>${esc(label)}</b><small>${cost ? `${icon('Coins')}${esc(cost)}` : esc(note)}</small></button>`;
-const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div>`;
+const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div><p class="hint">${esc(t('raise_pay', { v: fmt(unitPay(s, p, 'inf', Math.min(ARMY_SIZE, Math.max(MIN_RECRUIT, s.countries[p].manpower)))) }))}</p>`;
 
 /** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
 function recruitButton(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
-  const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
+  const upkeep = unitPay(s, p, 'inf', Math.max(size, 2000));
   const few = s.countries[p].manpower < MIN_RECRUIT, blocked = few || (capitalBesieged(s, p) && recruitCell(s, p) < 0);
   const tip = few ? t('ev_recruitFailed_manpower') : blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
   return raiseTile('inf', `data-a="recruit" ${few ? 'class="few" ' : ''}${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), few ? '' : fmt(recruitCost(s, p, size || ARMY_SIZE)), t('bb_men'));
@@ -3794,7 +3794,7 @@ function marchLine(list: GameState['armies']): string {
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)}${percent()}</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
+  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)}${percent()}</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc(gifts(g).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
