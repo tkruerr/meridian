@@ -1422,23 +1422,23 @@ export const boatFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Erfinderwerkstatt ----------
 export const cogsFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.cogs; if (!x || !cogOpen(s)) return;
-  const l = cogOrder(x.seed), chap = t('cog_place', { date: o.date() }), on = () => s.cogs === x && cogOpen(s), shot = (what: CogShot['what'], y: Partial<CogShot> = {}): Shot => ({ k: 'cogs', what, seed: x.seed, step: x.step, ...y }), pay = [0, 1, 2, 3].map((n) => o.fmt(cogPay(s, n)));
+  const l = cogOrder(x.seed), kit = x.kit ? '_1' : '', chap = t('cog_place' + kit, { date: o.date() }), on = () => s.cogs === x && cogOpen(s), shot = (what: CogShot['what'], y: Partial<CogShot> = {}): Shot => ({ k: 'cogs', kit: x.kit, what, seed: x.seed, step: x.step, ...y }), pay = [0, 1, 2, 3].map((n) => o.fmt(cogPay(s, n)));
   if (!x.step && !x.miss) {
     let go = false;
-    yield { shot: shot('bench'), chap, text: t('cog_in', { x: t('tech_' + x.tech) }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Cog', label: t('cog_go'), sub: t('cog_go_s', { g: pay[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cog_no'), go: () => o.run({ t: 'cogs', at: -1 }) }] };
+    yield { shot: shot('bench'), chap, text: t('cog_in' + kit, { x: t('tech_' + x.tech) }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: x.kit ? 'Flame' : 'Cog', label: t('cog_go' + kit), sub: t('cog_go_s' + kit, { g: pay[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cog_no' + kit), go: () => o.run({ t: 'cogs', at: -1 }) }] };
     if (!go) return;
   }
   let first = true;
   while (on()) {
     let at = -1; const i = x.step, gone = l.slice(0, i);
-    yield { shot: shot('bench', { bad: [...x.bad] }), chap, text: t(i === COG_N - 1 ? 'cog_last' : first ? 'cog_look' : 'cog_next', { n: COG_N - i }), hint: first ? { face: castHtml('emil'), text: t('cog_tip') } : undefined, picks: COG_R.flatMap((_, k): Pick[] => (gone.includes(k) || x.bad.includes(k) ? [] : [{ icon: '', bare: true, spot: cogSpot(k), label: t('cog_f', { n: k + 1 }), go: () => { at = k; } }])) };
+    yield { shot: shot('bench', { bad: [...x.bad] }), chap, text: t((i === COG_N - 1 ? 'cog_last' : first ? 'cog_look' : 'cog_next') + kit, { n: COG_N - i }), hint: first ? { face: castHtml('emil'), text: t('cog_tip' + kit) } : undefined, picks: COG_R.flatMap((_, k): Pick[] => (gone.includes(k) || x.bad.includes(k) ? [] : [{ icon: '', bare: true, spot: cogSpot(k), label: t('cog_f' + kit, { n: k + 1 }), go: () => { at = k; } }])) };
     if (at < 0 || !on()) return;
     first = false; o.run({ t: 'cogs', at }); const ok = x.step > i;
-    yield { shot: shot('bench', { put: at, ok }), chap, text: t(ok ? (x.step === COG_N ? 'cog_run' : 'cog_yes' + (i % 3)) : COG_R[at] > COG_R[l[i]] ? 'cog_big' : 'cog_small'), sound: ok ? 'note3' : 'deny', ms: x.step === COG_N ? 3000 : ok ? 1700 : 2600 };
+    yield { shot: shot('bench', { put: at, ok }), chap, text: t((ok ? (x.step === COG_N ? 'cog_run' : 'cog_yes' + (i % 3)) : COG_R[at] > COG_R[l[i]] ? 'cog_big' : 'cog_small') + kit), sound: ok ? 'note3' : 'deny', ms: x.step === COG_N ? 3000 : ok ? 1700 : 2600 };
   }
   if (x.step < COG_N) return;
   const n = cogStars(x.miss);
-  yield { shot: shot('end', { n }), chap: t('cog_show'), title: t('cog_sum'), text: t('cog_r' + n, { a: COG_STAB[n], g: pay[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('cog_show' + kit), title: t('cog_sum' + kit), text: t('cog_r' + n + kit, { a: COG_STAB[n], g: pay[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Spürhund Bello ----------
@@ -1705,27 +1705,27 @@ export const dudFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
 // ---------- Wo ist Oma? ----------
 export const seekFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.seek; if (!x || !seekOpen(s)) return;
-  const place = t('sdk_place', { date: o.date() }), on = () => s.seek === x && seekOpen(s), shot = (what: SeekShot['what'], more: Partial<SeekShot> = {}): Shot => ({ k: 'seek', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('sdk_place' + kit, { date: o.date() }), on = () => s.seek === x && seekOpen(s), shot = (what: SeekShot['what'], more: Partial<SeekShot> = {}): Shot => ({ k: 'seek', kit: x.kit, what, ...more });
   if (!x.round && !x.asked.length) {
     let go = false;
-    yield { shot: shot('hall'), chap: place, text: t('sdk_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('sdk_go'), sub: t('sdk_go_s', { a: SEEK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sdk_no'), go: () => o.run({ t: 'seek', at: -1 }) }] };
+    yield { shot: shot('hall'), chap: place, text: t('sdk_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('sdk_go'), sub: t('sdk_go_s' + kit, { a: SEEK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sdk_no' + kit), go: () => o.run({ t: 'seek', at: -1 }) }] };
     if (!go) return;
   }
   while (on()) {
-    const round = x.round, q = seekCrowd(x.seed, round), n = q.people.length, chap = `${place}, ${t('sdk_part', { n: round + 1, m: SEEK_PLAN.length })}`;
+    const round = x.round, q = seekCrowd(x.seed, round), n = q.people.length, chap = `${place}, ${t('sdk_part' + kit, { n: round + 1, m: SEEK_PLAN.length })}`;
     while (on() && seekAsks(s)) {
       const asked = [...x.asked], left = seekLeft(q, asked), more = SEEK_PLAN[round][1] - asked.length; let ask = -1;
-      yield { shot: shot('crowd', { crowd: q, round, left, asked, menu: true }), chap, text: asked.length ? t(more > 1 ? 'sdk_more' : 'sdk_last', { n: more }) : `${t('sdk_say' + round)} ${t('sdk_ask', { n: more })}`, sound: asked.length ? undefined : 'note1', hint: round || asked.length ? undefined : { face: castHtml('mara'), text: t('sdk_tip') }, picks: Array.from({ length: SEEK_TRAITS }, (_, i) => i).filter((i) => !asked.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: seekTrait(i), label: t('sdk_q' + i), go: () => { ask = i; } })) };
+      yield { shot: shot('crowd', { crowd: q, round, left, asked, menu: true }), chap, text: asked.length ? t(more > 1 ? 'sdk_more' : 'sdk_last' + kit, { n: more }) : `${t('sdk_say' + round + kit)} ${t('sdk_ask', { n: more })}`, sound: asked.length ? undefined : 'note1', hint: round || asked.length ? undefined : { face: castHtml('mara'), text: t('sdk_tip' + kit) }, picks: Array.from({ length: SEEK_TRAITS }, (_, i) => i).filter((i) => !asked.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: seekTrait(i), label: t('sdk_q' + i + kit), go: () => { ask = i; } })) };
       if (ask < 0 || !on()) return; o.run({ t: 'seek', at: ask }); const now = seekLeft(q, x.asked);
-      yield { shot: shot('crowd', { crowd: q, round, prev: left, left: now, asked: [...x.asked], ask }), chap, text: `${t((seekHas(q.people[q.who], ask) ? 'sdk_y' : 'sdk_n') + ask)} ${now.length > 1 ? t('sdk_left', { n: now.length }) : t('sdk_one')}`, sound: 'note2', ms: 3600 };
+      yield { shot: shot('crowd', { crowd: q, round, prev: left, left: now, asked: [...x.asked], ask }), chap, text: `${t((seekHas(q.people[q.who], ask) ? 'sdk_y' : 'sdk_n') + ask + kit)} ${now.length > 1 ? t('sdk_left', { n: now.length }) : t('sdk_one' + kit)}`, sound: 'note2', ms: 3600 };
     }
     if (!on()) return; const left = seekLeft(q, x.asked), base = { crowd: q, round, left }; let pick = -1;
-    yield { shot: shot('crowd', base), chap, text: t('sdk_who' + round), picks: left.map((i): Pick => ({ icon: '', bare: true, spot: seekSpot(n, i), label: t('sdk_man', { n: i + 1 }), go: () => { pick = i; } })) };
+    yield { shot: shot('crowd', base), chap, text: t('sdk_who' + round + kit), picks: left.map((i): Pick => ({ icon: '', bare: true, spot: seekSpot(n, i), label: t('sdk_man' + kit, { n: i + 1 }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return; const good = pick === q.who; o.run({ t: 'seek', at: pick });
-    yield { shot: shot('crowd', { ...base, pick }), chap, text: t((good ? 'sdk_ok' : 'sdk_bad') + round), sound: good ? 'cheer' : 'deny', ms: 5000 };
+    yield { shot: shot('crowd', { ...base, pick }), chap, text: t((good ? 'sdk_ok' : 'sdk_bad') + round + kit), sound: good ? 'cheer' : 'deny', ms: 5000 };
   }
   if (s.seek === x) return; const n = seekScore(x.ok);
-  yield { shot: shot('end'), chap: place, title: t('sdk_sum', { n: x.ok, m: SEEK_PLAN.length }), text: t('sdk_r' + n, { a: SEEK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end'), chap: place, title: t('sdk_sum', { n: x.ok, m: SEEK_PLAN.length }), text: t('sdk_r' + n + kit, { a: SEEK_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Blinkzeichen ----------
@@ -3170,23 +3170,23 @@ export const curlFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'cur
 // ---------- Brückenbau ----------
 export const spanFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.span; if (!x || !spanOpen(s)) return;
-  const c = o.name(x.foe), chap = t('yb_place', { date: o.date() }), on = () => s.span === x && spanOpen(s), shot = (what: SpanShot['what'], more: Partial<SpanShot> = {}): Shot => ({ k: 'span', what, own: land(s, s.player), ...more });
+  const c = o.name(x.foe), kit = x.kit ? '_1' : '', chap = t('yb_place' + kit, { date: o.date() }), on = () => s.span === x && spanOpen(s), shot = (what: SpanShot['what'], more: Partial<SpanShot> = {}): Shot => ({ k: 'span', kit: x.kit, what, own: land(s, s.player), ...more });
   if (!x.round && !x.laid.length && !x.oops) {
     let go = false;
-    yield { shot: shot('camp'), chap, text: t('yb_in', { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'Truck', label: t('yb_go'), sub: t('yb_go_s', { a: SPAN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('yb_no'), go: () => o.run({ t: 'span', pick: -1 }) }] };
+    yield { shot: shot('camp'), chap, text: t('yb_in' + kit, { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: x.kit ? 'Play' : 'Truck', label: t('yb_go' + kit), sub: t('yb_go_s', { a: SPAN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('yb_no' + kit), go: () => o.run({ t: 'span', pick: -1 }) }] };
     if (!go) return;
   }
   let first = !x.round && !x.laid.length && !x.oops, lay = false;
   while (on()) {
     const round = x.round, r = spanRiver(x.seed, round), laid = [...x.laid], left = r.wide - spanFill(r, laid), oops = x.oops, part = `${chap}, ${t('yb_part', { n: round + 1, m: SPAN_ROUNDS })}`; let pick = -1;
-    yield { shot: shot('river', { r, laid, fresh: lay }), chap: part, text: laid.length ? t('yb_left', { n: left }) : t('yb_ask', { n: r.wide }), hint: first ? { face: castHtml('otto'), text: t('yb_tip') } : undefined, picks: r.parts.map((_, i) => i).filter((i) => !laid.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: spanSpot(r, i), label: t('yb_piece', { n: r.parts[i] }), go: () => { pick = i; } })) };
+    yield { shot: shot('river', { r, laid, fresh: lay }), chap: part, text: laid.length ? t('yb_left' + kit, { n: left }) : t('yb_ask' + kit, { n: r.wide }), hint: first ? { face: castHtml('otto'), text: t('yb_tip' + kit) } : undefined, picks: r.parts.map((_, i) => i).filter((i) => !laid.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: spanSpot(r, i), label: t('yb_piece' + kit, { n: r.parts[i] }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     first = false; o.run({ t: 'span', pick }); lay = x.oops === oops && x.round === round;
-    if (x.oops > oops) yield { shot: shot('river', { r, laid, slip: pick }), chap: part, text: t('yb_miss', { n: spanFill(r, [...laid, pick]) - r.wide }), sound: 'note1', ms: 4600 };
-    else if (x.round > round) yield { shot: shot('river', { r, laid: [...laid, pick], fresh: true, over: true }), chap: part, text: t('yb_ok' + round), sound: 'cheer', ms: 4000 };
+    if (x.oops > oops) yield { shot: shot('river', { r, laid, slip: pick }), chap: part, text: t('yb_miss' + kit, { n: spanFill(r, [...laid, pick]) - r.wide }), sound: 'note1', ms: 4600 };
+    else if (x.round > round) yield { shot: shot('river', { r, laid: [...laid, pick], fresh: true, over: true }), chap: part, text: t('yb_ok' + round + kit), sound: 'cheer', ms: 4000 };
   }
   const n = spanScore(x.round >= SPAN_ROUNDS, x.oops); if (s.span === x) return;
-  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'yb_sum' : 'yb_sum0'), text: t('yb_r' + n, { a: SPAN_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'yb_sum' : 'yb_sum0'), text: t('yb_r' + n + kit, { a: SPAN_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stille Nacht an der Front ----------
@@ -3213,44 +3213,44 @@ export const stillFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Durchs Packeis ----------
 export const floeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'floe', (function* (): Script {
   const s = o.s(), x = s.floe; if (!x || !floeOpen(s)) return;
-  const c = o.name(x.foe), m = floeMap(x.seed), chap = t('pk_place', { date: o.date() }), on = () => s.floe === x && floeOpen(s), shot = (what: FloeShot['what'], more: Partial<FloeShot> = {}): Shot => ({ k: 'floe', what, seed: x.seed, at: x.at, got: x.got, own: land(s, s.player), foe: land(s, x.foe), ...more }), bits = (g: number) => (g & 1) + ((g >> 1) & 1) + (g >> 2);
+  const c = o.name(x.foe), m = floeMap(x.seed), kit = x.kit ? '_1' : '', chap = t('pk_place' + kit, { date: o.date() }), on = () => s.floe === x && floeOpen(s), shot = (what: FloeShot['what'], more: Partial<FloeShot> = {}): Shot => ({ k: 'floe', kit: x.kit, what, seed: x.seed, at: x.at, got: x.got, own: land(s, s.player), foe: land(s, x.foe), ...more }), bits = (g: number) => (g & 1) + ((g >> 1) & 1) + (g >> 2);
   if (!x.moves) {
     let go = false;
-    yield { shot: shot('call'), chap, text: t('pk_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('pk_go'), sub: t('pk_go_s', { a: FLOE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pk_no'), go: () => o.run({ t: 'floe', dir: -1 }) }] };
+    yield { shot: shot('call'), chap, text: t('pk_in' + kit, { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Ship', label: t('pk_go' + kit), sub: t('pk_go_s', { a: FLOE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pk_no' + kit), go: () => o.run({ t: 'floe', dir: -1 }) }] };
     if (!go) return;
   }
-  let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask');
+  let last: Partial<FloeShot> = {}, text = t(x.moves ? 'pk_next' : 'pk_ask' + kit);
   while (on()) {
     let dir = -1; const from = x.at, was0 = x.got;
-    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip', { n: x.moves + 1 })}`, text, hint: x.moves ? advice('emil', x.moves > m.best ? t('pk_d' + floeTip(m, from, x.got)) : '') : { face: castHtml('emil'), text: t('pk_tip') }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
+    yield { shot: shot('sea', { ask: true, ...last }), chap: `${chap}, ${t('pk_trip' + kit, { n: x.moves + 1 })}`, text, hint: x.moves ? advice('emil', x.moves > m.best ? t('pk_d' + floeTip(m, from, x.got)) : '') : { face: castHtml('emil'), text: t('pk_tip' + kit) }, picks: [0, 1, 2, 3].filter((d) => floePath(m.ice, from, d).length).map((d): Pick => ({ icon: '', bare: true, spot: floeSpot(floePath(m.ice, from, d)), label: t('pk_d' + d), go: () => { dir = d; } })) };
     if (dir < 0 || !on()) return;
-    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 8));
+    o.run({ t: 'floe', dir }); last = { from, was0, dir }; const more = bits(x.got) - bits(was0), left = 3 - bits(x.got); text = more ? t('pk_got' + Math.min(more, 2), { n: left }) : t('pk_slide' + (x.moves % 8) + kit);
   }
   const n = floeScore(x.got, x.moves, m.best);
-  yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel'), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
-  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('pk_sum', { n: x.moves }), text: t('pk_r' + n, { c, a: FLOE_STAB[n], b: m.best }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('sea', last), chap, text: t(x.got === 7 ? 'pk_all' : 'pk_fuel' + kit), sound: x.got === 7 ? 'cheer' : 'note1', ms: 3800 };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('pk_sum', { n: x.moves }), text: t('pk_r' + n + kit, { c, a: FLOE_STAB[n], b: m.best }), sound: n > 1 ? 'triumph' : 'cheer' };
 })()), true);
 
 // ---------- Spieleabend ----------
 export const fourFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'four', (function* (): Script {
   const s = o.s(), x = s.four; if (!x || !fourOpen(s)) return;
-  const c = o.name(x.foe), f = face(s, x.foe), chap = t('vg_place', { date: o.date() }), on = () => s.four === x && fourOpen(s), shot = (what: FourShot['what'], more: Partial<FourShot> = {}): Shot => ({ k: 'four', what, moves: [...x.moves], own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
+  const c = o.name(x.foe), f = face(s, x.foe), kit = x.kit ? '_1' : '', chap = t('vg_place' + kit, { date: o.date() }), on = () => s.four === x && fourOpen(s), shot = (what: FourShot['what'], more: Partial<FourShot> = {}): Shot => ({ k: 'four', kit: x.kit, what, moves: [...x.moves], own: land(s, s.player), foe: land(s, x.foe), face: f, ...more });
   if (!x.moves.length) {
     let go = false;
-    yield { shot: shot('door'), chap, text: t('vg_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('vg_go'), sub: t('vg_go_s', { a: FOUR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vg_no'), go: () => o.run({ t: 'four', x: -1 }) }] };
+    yield { shot: shot('door'), chap, text: t('vg_in' + kit, { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('vg_go' + kit), sub: t('vg_go_s', { a: FOUR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vg_no'), go: () => o.run({ t: 'four', x: -1 }) }] };
     if (!go) return;
   }
   let drop = 0;
   while (on()) {
     const n = x.moves.length; let col = -1;
-    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 12), { n: f.name }) : t('vg_ask'), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip') }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
+    yield { shot: shot('play', { drop }), chap, text: n ? t('vg_say' + ((n >> 1) % 12) + kit, { n: f.name }) : t('vg_ask' + kit), hint: n ? undefined : { face: castHtml('emil'), text: t('vg_tip' + kit) }, picks: fourFree(fourBoard(x.moves)).map((k): Pick => ({ icon: '', bare: true, spot: fourSpot(k), label: t('vg_col', { n: k + 1 }), go: () => { col = k; } })) };
     if (col < 0 || !on()) return;
     o.run({ t: 'four', x: col }); drop = x.moves.length - n;
   }
   const how = fourOver(x.moves); if (!how) return;
-  yield { shot: shot('line', { drop, line: fourWon(fourBoard(x.moves)) ?? undefined }), chap, text: t('vg_l_' + how, { n: f.name }), sound: how === 'won' ? 'cheer' : 'note1', ms: 4600 };
+  yield { shot: shot('line', { drop, line: fourWon(fourBoard(x.moves)) ?? undefined }), chap, text: t('vg_l_' + how + kit, { n: f.name }), sound: how === 'won' ? 'cheer' : 'note1', ms: 4600 };
   const n = how === 'won' ? 3 : how === 'draw' ? 2 : 1;
-  yield { shot: shot('end', { n }), chap, title: t('vg_e' + n), text: t('vg_r' + n, { c, n: f.name, a: FOUR_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap, title: t('vg_e' + n), text: t('vg_r' + n + kit, { c, n: f.name, a: FOUR_STAB[n] }), sound: n > 2 ? 'triumph' : 'cheer' };
 })()), true);
 
 // ---------- Die Schulklasse ----------

@@ -23,7 +23,8 @@ export function spanRiver(seed: number, round: number): SpanRiver {
 export const spanFill = (r: SpanRiver, laid: readonly number[]): number => laid.reduce((a, i) => a + r.parts[i], 0);
 export const spanOpen = (s: GameState): boolean => !!s.span && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openSpan(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'span'); s.span = { until: s.day + SPAN_DAYS, foe, seed, round: 0, laid: [], oops: 0 }; s.spanNext = s.day + SPAN_GAP + jitter(s, 379, SPAN_SPREAD); s.events.push({ type: 'span', how: 'start', foe });
+  began(s, 'span'); const kit = (s.spanKit = s.spanKit === 0 ? 1 : 0); // Brückenteile und Dackel wechseln sich ab
+  s.span = { ...(kit ? { kit } : {}), until: s.day + SPAN_DAYS, foe, seed, round: 0, laid: [], oops: 0 }; s.spanNext = s.day + SPAN_GAP + jitter(s, 379, SPAN_SPREAD); s.events.push({ type: 'span', how: 'start', foe, kit });
 }
 export const spanScore = (done: boolean, oops: number): number => (!done ? 0 : !oops ? 3 : oops < 3 ? 2 : 1);
 /** pick: Teil 0 bis 4, -1: die Pioniere machen es allein */
@@ -34,7 +35,7 @@ export function spanGo(s: GameState, pick: number): boolean {
   const r = spanRiver(x.seed, x.round), n = spanFill(r, [...x.laid, pick]);
   if (n > r.wide) { x.oops++; x.laid = []; } else if (n < r.wide) x.laid.push(pick); else { x.round++; x.laid = []; }
   if (x.round < SPAN_ROUNDS && x.oops < SPAN_OOPS) return true;
-  const e = spanScore(x.round >= SPAN_ROUNDS, x.oops); delete s.span; addStab(s, s.player, SPAN_STAB[e]); s.events.push({ type: 'span', how: 'done', foe: x.foe, n: Math.max(1, e) });
+  const e = spanScore(x.round >= SPAN_ROUNDS, x.oops); delete s.span; addStab(s, s.player, SPAN_STAB[e]); s.events.push({ type: 'span', how: 'done', foe: x.foe, n: Math.max(1, e), kit: x.kit });
   return true;
 }
 export function spanStep(s: GameState): void {

@@ -1,4 +1,5 @@
 import { forgeFx } from './forge';
+import { emptyCells } from './wild';
 import { REST_UPKEEP } from './rest';
 import { startNavies } from './seapower';
 import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
@@ -399,7 +400,7 @@ export function coreCount(s: GameState, c: number): number {
 
 /** Anteil des Einkommens, den die Verwaltung eines über sein Ursprungsland hinaus gewachsenen Reiches kostet. */
 export function adminShare(s: GameState, c: number): number {
-  const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells;
+  const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells - emptyCells(s, c);
   if (cells <= base) return 0;
   const reform = s.countries[c].projects?.includes('reform') ? PROJECT_REFORM_ADMIN : 1;
   return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base)) * reform * Math.max(0.2, 1 + mods(s, c).admin);

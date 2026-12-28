@@ -50,7 +50,8 @@ export function floeMap(seed: number): FloeMap {
 }
 export const floeOpen = (s: GameState): boolean => !!s.floe && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openFloe(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'floe'); s.floe = { until: s.day + FLOE_DAYS, foe, seed, at: floeMap(seed).start, got: 0, moves: 0 }; s.floeNext = s.day + FLOE_GAP + jitter(s, 367, FLOE_SPREAD); s.events.push({ type: 'floe', how: 'start', foe });
+  began(s, 'floe'); const kit = (s.floeKit = s.floeKit === 0 ? 1 : 0); // Eismeer und Weltall wechseln sich ab
+  s.floe = { ...(kit ? { kit } : {}), until: s.day + FLOE_DAYS, foe, seed, at: floeMap(seed).start, got: 0, moves: 0 }; s.floeNext = s.day + FLOE_GAP + jitter(s, 367, FLOE_SPREAD); s.events.push({ type: 'floe', how: 'start', foe, kit });
 }
 /** 3: fast der kürzeste Weg, 2: mit Umwegen, 1: gerade noch, 0: Der Hubschrauber holt den Rest */
 export const floeScore = (got: number, moves: number, best: number): number => (got !== 7 ? 0 : moves <= best + 1 ? 3 : moves <= best + 4 ? 2 : 1);
@@ -62,7 +63,7 @@ export function floeGo(s: GameState, dir: number): boolean {
   const m = floeMap(x.seed), p = floePath(m.ice, x.at, dir); if (!p.length) return false;
   x.moves++; x.at = p[p.length - 1]; x.got = floeTake(m.tents, x.got, p); if (x.got !== 7 && x.moves < m.best + FLOE_SLACK) return true;
   const n = floeScore(x.got, x.moves, m.best); delete s.floe; addStab(s, s.player, FLOE_STAB[n]); if (s.countries[x.foe]?.alive) addRelation(s, s.player, x.foe, FLOE_REL[n]);
-  s.events.push({ type: 'floe', how: 'done', foe: x.foe, n: Math.max(1, n) });
+  s.events.push({ type: 'floe', how: 'done', foe: x.foe, n: Math.max(1, n), kit: x.kit });
   return true;
 }
 export function floeStep(s: GameState): void {

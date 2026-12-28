@@ -14,6 +14,7 @@ import {
   encodeSave,
   fileNameFor,
   importFile,
+  lastChapter,
   loadChapter,
   loadFromSlot,
   loadNewest,
@@ -200,4 +201,6 @@ it('Kapitelanfänge der Kampagne: je Kapitel ein Stand, der keine Autosaves verd
   expect(['auto-1', 'saga-3@v4', 'saga-x', 'slot-saga-3'].map(chapterOf)).toEqual([0, 0, 0, 0]);
   const { state } = await loadChapter(store, 'saga-2'); expect(state.day).toBe(day); expect(state.game).toBeUndefined();
   await autosave(store, state); expect(state.game).not.toBe(s.game); expect(await store.get(auto.id)).toBeTruthy(); expect(await store.get('saga-3')).toBeTruthy();
+  const tale = (game: string, ch: number, root?: string) => ({ game, saga: { ch, root } }) as never;
+  expect([tale(s.game!, 3), tale(s.game!, 2), tale(s.game!, 1), tale('andere', 3), tale('andere', 3, s.game)].map((x) => lastChapter(all, x)?.id)).toEqual(['saga-3', 'saga-2', undefined, undefined, 'saga-3']);
 });

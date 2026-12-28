@@ -30,7 +30,7 @@ export function patentClaim(s: GameState, c: number, id: string): void {
   const fee = licence(s, c, id);
   if (fee <= 0) return;
   const x = patentOf(s, id)!;
-  book(s, 'trade', () => { s.countries[c].treasury -= fee; s.countries[x.by].treasury += fee; });
+  book(s, 'trade', () => { s.countries[c].treasury -= fee; s.countries[x.by].treasury += fee; }, 'patent');
   x.got += fee; x.n++;
   if (c === s.player) s.events.push({ type: 'patent', how: 'paid', tech: id, by: x.by, gold: fee });
 }

@@ -254,7 +254,7 @@ export { isSister, sisterBlock, sisterCost, sisterCounsel, sisterPicks, SISTER_E
 export type { Sister } from './types';
 export { crewBlock, crewCost, crewCounsel, crewsOf, CREW_MAX } from './crew';
 export { bloomIncome, bloomOf, bloomRate, bloomWhy, type BloomWhy } from './bloom';
-export { cashTotals, CASH_KEYS, type CashKey } from './cashbook';
+export { cashParts, cashTotals, CASH_KEYS, type CashKey } from './cashbook';
 export { canPlan, dropWork, planned, planWork, WORK_MAX, workStep } from './worklist';
 export * from './year';
 export * from './waraim';
