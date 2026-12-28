@@ -173,6 +173,7 @@ import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
 import { EXILE_ACTS } from '../sim/exile';
+import type { TidingId } from './tidings';
 import { RADIO_AID, RADIO_HOUSES, RADIO_ROUNDS, RADIO_SENDS, radioBest, radioHeard, radioJam, radioOpen, radioPlan } from '../sim/radio';
 import { homeSpot, RADIO_HOP, radioIntro } from './radio';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
@@ -3665,6 +3666,29 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
 /** Bilder zu Weltereignissen. */
+/** Eine Operation zeigt ihr Bild beim ersten Mal und dann höchstens alle 120 Tage */
+const opSeen = { game: 0, day: new Map<string, number>() };
+function opFresh(s: GameState, op: string): boolean {
+  if (opSeen.game !== (s.relSeed ?? 0)) { opSeen.game = s.relSeed ?? 0; opSeen.day.clear(); }
+  const last = opSeen.day.get(op); if (last !== undefined && s.day >= last && s.day - last < 120) return false;
+  opSeen.day.set(op, s.day); return true;
+}
+/** Kleine Nachrichten, die ein eigenes Bild bekommen; Geschenke nur beim ersten Mal je Land und höchstens alle 60 Tage */
+const gifted = { from: 0, last: -Infinity, seen: new Set<number>() };
+function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?: number; good: boolean } | null {
+  const p = s.player;
+  if (e.type === 'strikeHome' && e.country === p) return { id: 'strike', good: false };
+  if (e.type === 'mine') return { id: 'mine', n: e.r, good: true };
+  if (e.type === 'base' && e.how === 'ready') return { id: 'base', other: e.host, good: true };
+  if (e.type === 'allianceRejected' && e.from === p) return { id: 'refuse', other: e.to, good: false };
+  if (e.type === 'revoltQuelled' && e.from === p) return { id: 'calm', good: true };
+  if (e.type === 'relationsImproved' && e.a === p) {
+    if (gifted.from !== (s.relSeed ?? 0) || s.day < gifted.last) { gifted.from = s.relSeed ?? 0; gifted.last = -Infinity; gifted.seen.clear(); }
+    if (gifted.seen.has(e.b) || s.day - gifted.last < 60) return null;
+    const n = gifted.seen.size % 4; gifted.seen.add(e.b); gifted.last = s.day; return { id: 'gift', other: e.b, n, good: true };
+  }
+  return null;
+}
 export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const s = o.s(), p = s.player;
   if (e.type === 'saga') return e.how === 'end' && o.win ? reel(sagaEnding(o)) : null;
@@ -3864,6 +3888,14 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'spy' && (e.by === p || e.target === p)) return reel((function* (): Script { // wie der Einsatz ausging; wer uns erfolgreich bestohlen hat, bleibt unbekannt
     const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
     yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
+  })());
+  if (e.type === 'op' && e.by === p && opFresh(s, e.op)) return reel((function* (): Script { // Operation an der Front (opscene.ts)
+    const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
+    yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
+  })());
+  const tide = tiding(s, e); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
+    const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
+    yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n }, chap: t('tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
   if (e.type === 'exact') return s.exile ? reel((function* (): Script { // was die Exilregierung gerade ausgelöst hat
     const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;

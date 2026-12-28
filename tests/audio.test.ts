@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CHORDS, THEME, DEFAULT_AUDIO, SCALES, SFX_GAP, audio, midiHz, parseSettings, phrase } from '../src/ui/audio';
+import { DEFAULT_AUDIO, SFX_GAP, audio, parseSettings } from '../src/ui/audio';
+import { PIECES, midiHz, moodFor, phrase } from '../src/ui/score';
+import type { GameState } from '../src/sim';
 
 describe('Klang', () => {
   it('liest Einstellungen robust', () => {
@@ -11,7 +13,7 @@ describe('Klang', () => {
   });
 
   it('ist ohne AudioContext still und wirft nicht', () => {
-    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); audio.setScene({ sea: 1, wind: 1, rain: 1, front: 1 }); audio.thunder(); }).not.toThrow();
+    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); audio.setFilm(true); audio.setFilm(false); audio.setScene({ sea: 1, wind: 1, rain: 1, front: 1 }); audio.thunder(); }).not.toThrow();
     audio.set({ muted: true, music: 0.25 });
     expect(audio.settings.muted).toBe(true);
     expect(audio.settings.music).toBe(0.25);
@@ -21,35 +23,54 @@ describe('Klang', () => {
     for (const v of Object.values(SFX_GAP)) expect(v).toBeGreaterThan(0);
   });
 
+  const all = Object.values(PIECES).flat();
+
   it('Musik bleibt in hörbaren Lagen', () => {
     expect(midiHz(69)).toBeCloseTo(440);
-    for (const mood of ['peace', 'war', 'title'] as const) {
-      for (const c of CHORDS[mood]) for (const m of c) expect(midiHz(m)).toBeGreaterThan(80);
-      for (const m of SCALES[mood]) expect(midiHz(m)).toBeLessThan(1000);
+    for (const p of all) {
+      for (const c of p.chords) for (const m of c) expect(midiHz(m), p.id).toBeGreaterThan(80);
+      for (const m of [...p.scale, ...(p.tune ?? []).flat().map((q) => q[0])]) expect(midiHz(m), p.id).toBeLessThan(1000);
     }
   });
 
   it('Melodien passen zum Akkord und springen nicht', () => {
     let seed = 1;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (const mood of ['peace', 'war'] as const) for (const c of CHORDS[mood]) for (let k = 0; k < 40; k++) {
-      const q = phrase(c, SCALES[mood], 57 + k % 20, rnd), pc = c.map((m) => m % 12);
-      expect(q.length).toBeGreaterThan(2);
+    for (const { chords, scale, sec, id } of all) for (const c of chords) for (let k = 0; k < 40; k++) {
+      const q = phrase(c, scale, 57 + k % 20, rnd, sec), pc = c.map((m) => m % 12);
+      expect(q.length, id).toBeGreaterThan(2);
       expect(pc).toContain(q[q.length - 1].m % 12);
+      expect(q[q.length - 1].at).toBeLessThan(sec);
       for (const n of q) {
-        expect(SCALES[mood]).toContain(n.m);
+        expect(scale).toContain(n.m);
         if (!pc.includes(n.m % 12)) expect(pc.some((p) => [1, 11].includes((n.m - p + 24) % 12))).toBe(false);
       }
       for (let i = 1; i < q.length; i++) { expect(q[i].at).toBeGreaterThan(q[i - 1].at); expect(Math.abs(q[i].m - q[i - 1].m)).toBeLessThanOrEqual(9); }
     }
   });
 
-  it('Das Startthema füllt jeden Takt und beginnt und endet auf Akkordtönen', () => {
-    expect(THEME.length).toBe(CHORDS.title.length);
-    THEME.forEach((bar, i) => {
-      expect(bar.reduce((n, q) => n + q[2], 0)).toBe(4);
-      const pc = CHORDS.title[i].map((m) => m % 12);
-      for (const q of [bar[0], bar[bar.length - 1]]) expect(pc, `Takt ${i + 1}`).toContain(q[0] % 12);
-    });
+  it('Feste Melodien füllen jeden Takt und beginnen und enden auf Akkordtönen', () => {
+    for (const p of all) if (p.tune) {
+      expect(p.tune.length, p.id).toBe(p.chords.length);
+      p.tune.forEach((bar, i) => {
+        let at = 0;
+        for (const q of bar) { expect(q[1], `${p.id}, Takt ${i + 1}`).toBe(at); at += q[2]; expect(p.scale.some((m) => m % 12 === q[0] % 12), `${p.id}, Takt ${i + 1}`).toBe(true); }
+        expect(at).toBe(p.beats);
+        const pc = p.chords[i].map((m) => m % 12);
+        for (const q of [bar[0], bar[bar.length - 1]]) expect(pc, `${p.id}, Takt ${i + 1}`).toContain(q[0] % 12);
+      });
+    }
+  });
+
+  it('Die Musik folgt der Lage', () => {
+    const game = (x: object): GameState => ({ player: 0, day: 10, countries: [{ alive: true, capital: 1 }, { alive: true, capital: 2 }], owner: [9, 0, 1], wars: [], armies: [], ...x }) as unknown as GameState;
+    const wars = [{ a: 1, b: 0 }];
+    expect(moodFor(game({}))).toBe('peace');
+    expect(moodFor(game({ player: -1, wars }))).toBe('peace');
+    expect(moodFor(game({ wars }))).toBe('war');
+    expect(moodFor(game({ wars, owner: [9, 1, 1] }))).toBe('gloom');
+    expect(moodFor(game({ exile: {} }))).toBe('gloom');
+    expect(moodFor(game({ golden: { cur: 'mind', until: 50 } }))).toBe('golden');
+    expect(moodFor(game({ golden: { cur: 'mind', until: 50 }, wars }))).toBe('war');
   });
 });
