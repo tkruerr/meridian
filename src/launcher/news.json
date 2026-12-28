@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-28-blaettern",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Neuigkeiten zum Blättern",
+      "en": "News you can page through"
+    },
+    "text": {
+      "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
+      "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",

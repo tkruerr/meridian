@@ -10,6 +10,7 @@ const de = {
   err_write: 'Meridian darf in diesem Ordner keine Dateien ändern.', err_install: 'Der Installer ließ sich nicht starten.', err_start: 'Das Spiel ließ sich nicht öffnen. Starte Meridian neu.', err_other: 'Das Update hat nicht geklappt.',
   version: 'Version {n} vom {d}', last: 'Letzter Spielstand: {g}',
   news: 'Neuigkeiten', changes: 'Änderungen', changesNew: 'Änderungen ({n} neu)', fresh: 'Neu', noChanges: 'Die Liste erscheint, sobald eine Verbindung besteht.',
+  older: 'Ältere Neuigkeiten', newer: 'Neuere Neuigkeiten', where: '{a} bis {b} von {n}',
   auto: 'Updates automatisch installieren', lang: 'English',
 };
 const en: Record<keyof typeof de, string> = {
@@ -22,6 +23,7 @@ const en: Record<keyof typeof de, string> = {
   err_write: 'Meridian isn’t allowed to change files in this folder.', err_install: 'The installer couldn’t be started.', err_start: 'The game couldn’t be opened. Restart Meridian.', err_other: 'The update didn’t work.',
   version: 'Version {n} from {d}', last: 'Last saved game: {g}',
   news: 'News', changes: 'Changes', changesNew: 'Changes ({n} new)', fresh: 'New', noChanges: 'The list appears once you are connected.',
+  older: 'Older news', newer: 'Newer news', where: '{a} to {b} of {n}',
   auto: 'Install updates automatically', lang: 'Deutsch',
 };
 
