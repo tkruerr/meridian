@@ -3,12 +3,13 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, createGame, tick, warJoiners } from '../src/sim';
-import { CARD_WAIT, deputyStep, OFFER_WAIT } from '../src/sim/deputy';
+import { CARD_WAIT, DEPUTY_EVERY, deputyParts, deputyStep, OFFER_WAIT } from '../src/sim/deputy';
 import { CAB_FIRST } from '../src/sim/cabinet';
 import { CHANCE_DAYS } from '../src/sim/chance';
 import { declareWar } from '../src/sim/actions';
 import { formAlliance, openWar } from '../src/sim/diplomacy';
 import { findWar, updateStats } from '../src/sim/state';
+import { aimOf } from '../src/sim/waraim';
 import { ULT_DAYS_PLAYER } from '../src/sim/ultimatum';
 import { t } from '../src/ui/i18n';
 
@@ -87,4 +88,24 @@ it('Karten für ein freies Kabinettsamt und für Gelegenheiten bleiben nicht meh
   deputyStep(s); expect(s.chance).toBeUndefined();
   expect(s.deputy!.log).toContainEqual(expect.objectContaining({ topic: 'chance', act: 'no', c: on }));
   for (const k of ['cabinet_in', 'golden_on', 'chance_yes', 'chance_no', 'pinch_route', 'pinch_wait', 'feud_calm', 'feud_arm', 'feud_none']) expect(t('dp_' + k)).not.toBe('dp_' + k);
+});
+it('Der Verteidigungsminister wählt das Kriegsziel, setzt nach einem Erfolg aber nicht nach', () => {
+  const { s, p, id } = start('FR1'), foe = id('BEL');
+  applyCommand(s, p, { t: 'deputy', area: 'army', on: true });
+  expect(declareWar(s, p, foe)).toBe(true);
+  s.day += OFFER_WAIT - 1; deputyStep(s); expect(aimOf(s, foe)).toBeUndefined();
+  s.day++; deputyStep(s); expect(aimOf(s, foe)).toMatchObject({ id: 'land', state: 'run' });
+  Object.assign(aimOf(s, foe)!, { state: 'won', credit: 15, since: s.day, done: ['land'] });
+  s.day += OFFER_WAIT; deputyStep(s);
+  expect(aimOf(s, foe)).toMatchObject({ state: 'over', credit: 15 });
+  for (const k of ['warAim_land', 'warAim_none']) expect(t('dp_' + k)).not.toBe('dp_' + k);
+});
+it('Der Rundgang der Minister in Teilstücken bringt dasselbe wie am Stück', () => {
+  const { s, p } = start('POL');
+  for (const area of ['eco', 'science', 'home', 'army', 'abroad'] as const) applyCommand(s, p, { t: 'deputy', area, on: true });
+  while (s.day % DEPUTY_EVERY) s.day++;
+  const one = structuredClone(s); let n = 0;
+  deputyStep(one); for (const _ of deputyParts(s)) n++;
+  expect(n).toBeGreaterThanOrEqual(5);
+  expect(s.deputy).toEqual(one.deputy); expect(s.countries[p]).toEqual(one.countries[p]);
 });

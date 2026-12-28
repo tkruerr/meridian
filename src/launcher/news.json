@@ -1404,6 +1404,16 @@
     }
   },
   {
+    "id": "2026-12-28-kriegsziel-vom-minister",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Dein Verteidigungsminister setzt das Kriegsziel", "en": "Your defence minister sets the war aim" },
+    "text": {
+      "de": "Beginnt ein Krieg und du nennst kein Ziel, dann entscheidet nach acht Tagen dein Verteidigungsminister. Deine Truppen kämpfen dann mit klarem Auftrag und nehmen dem Gegner mehr Land ab. Außerdem arbeiten deine Minister jetzt nacheinander statt alle auf einmal, damit läuft das Spiel flüssiger.",
+      "en": "If a war begins and you name no aim, your defence minister decides after eight days. Your troops then fight with a clear mission and take more land from the enemy. Your ministers also work one after another now instead of all at once, so the game runs more smoothly."
+    }
+  },
+  {
     "id": "2026-12-28-kabinett-besetzt-sich",
     "date": "2026-12-28",
     "image": "parade",
