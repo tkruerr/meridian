@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-kaese-und-taube",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Käse für die Freundschaft",
+      "en": "A cheese for friendship"
+    },
+    "text": {
+      "de": "Wer um dich wirbt, denkt sich jetzt mehr aus: Ein Käse rollt vor die Tür, ein Kinderchor steckt im Paket, und das Ruderboot wird den Rest des Weges getragen. Auch die Schelte ist bunter geworden, mit einer Taube, einem Plakat und einem Spottlied, das leider alle mitsummen. Am roten Telefon gibt es neue Antworten.",
+      "en": "Countries that want to be your friend now get more creative: a cheese rolls up to your door, a children’s choir sits in a parcel, and the rowing boat is carried the rest of the way. Being scolded is more colourful too, with a pigeon, a poster and a mocking song that everybody hums. There are new answers on the red telephone."
+    }
+  },
+  {
     "id": "2026-12-28-agenten-szenen",
     "date": "2026-12-28",
     "image": "defeat",
