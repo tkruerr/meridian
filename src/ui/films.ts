@@ -606,14 +606,14 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     }
     const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
     yield {
-      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t(oneOf('sp_w_' + speechWish(s), 3, turn)), meter: meter(m.crowd),
+      shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t(oneOf('sp_w_' + speechWish(s), 5, turn)), meter: meter(m.crowd),
       picks: [...tones.map((x, i): Pick => ({ spot: wallSpot(i, all), icon: SP_ICON[x], label: t('sp_' + x), off: !!speechBlock(s, x), sub: toneText(o, x), go: () => { said = x; outcome = ''; o.run({ t: 'speech', act: 'say', id: x }); } })),
         ...(m.said.length ? [] : [{ spot: wallSpot(all - 1, all), icon: 'X', cls: 'quiet', label: t('sp_no'), sub: t('sp_no_s'), go: () => o.run({ t: 'speech', act: 'skip' }) }])],
     };
     if (!said) return;
     const now = m.crowd, d = now - was;
-    yield { shot: pic('one', [said]), chap, who: you(o), text: t(inTurn('sp_q_' + said, 4, s.day * 8 + m.said.length)), ms: 2800 };
-    const heard = inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length);
+    yield { shot: pic('one', [said]), chap, who: you(o), text: t(inTurn('sp_q_' + said, 8, s.day * 8 + m.said.length)), ms: 2800 };
+    const heard = inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 7, s.day * 8 + m.said.length);
     yield { shot: spot(heard, now), chap, text: t(heard), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') { // wie die Rede nachwirkt: jedes Mal ein anderes Bild
       const n = Number(inTurn1(`sp_x_${outcome}_`, ECHOES[outcome] + 1, s.day).slice(`sp_x_${outcome}_`.length)), v = { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }, told = n > ECHOES[outcome];

@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-reden",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Der Platz antwortet dir",
+      "en": "The square answers back"
+    },
+    "text": {
+      "de": "Deine Reden haben jetzt doppelt so viele Sätze, und die Leute reagieren öfter anders: Der Schornsteinfeger tanzt auf dem Dach, Tauben fliegen eine Ehrenrunde, oder jemand ruft Buh und entschuldigt sich gleich danach.",
+      "en": "Your speeches now have twice as many lines, and people react in new ways: the chimney sweep dances on the roof, pigeons fly a lap of honour, or somebody shouts boo and apologises straight away."
+    }
+  },
+  {
     "id": "2026-12-28-waschbaer-und-stuehle",
     "date": "2026-12-28",
     "image": "vote",

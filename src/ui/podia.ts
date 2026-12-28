@@ -3,18 +3,19 @@
 
 import { type Flag, man, pole, poly } from './dusk';
 import type { Land } from './filmset';
+import { MORE, type Podium2 } from './podia2';
 import { child } from './quiz';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 /** Anlass oder Wirkung und die Nummer des Satzes dazu (sp_i_* und sp_r_*) */
-export type PodiumId = 'war1' | 'war2' | 'war3' | 'defend1' | 'defend2' | 'unrest1' | 'unrest2' | 'holiday1' | 'holiday2' | 'good1' | 'good2' | 'good3' | 'ok1' | 'ok2' | 'ok3' | 'bad1' | 'bad2' | 'bad3';
+export type PodiumId = 'war1' | 'war2' | 'war3' | 'defend1' | 'defend2' | 'unrest1' | 'unrest2' | 'holiday1' | 'holiday2' | 'good1' | 'good2' | 'good3' | 'ok1' | 'ok2' | 'ok3' | 'bad1' | 'bad2' | 'bad3' | Podium2;
 export interface PodiumShot { id: PodiumId; own: Land }
 type Scene = (c: Ctx, t: number, own: Land, flag: Flag) => void;
 const cheer = (t: number, i = 0): number => 0.86 + 0.12 * Math.sin(t * 5 + i);
 
 /** Platz mit Häusern: abends (Krieg, Unruhe) oder am Tag */
-function plaza(c: Ctx, day: boolean, low = 396): void {
+export function plaza(c: Ctx, day: boolean, low = 396): void {
   box(c, day ? '#9cc4dc' : '#3e3a5e', -60, -60, 1120, 700, 0); glow(c, day ? 'rgba(255,240,190,.75)' : 'rgba(255,170,110,.5)', 500, 300, 430);
   for (let i = 0; i < 9; i++) { const x = -40 + i * 122, h = 118 + ((i * 53) % 60), wall = day ? ['#e8c89a', '#d8a08c', '#c8d0b8'][i % 3] : ['#5e4e6a', '#6a5464', '#544c70'][i % 3]; box(c, wall, x, low - h, 118, h + 6, 0); poly(c, day ? '#a8604c' : '#3a2e48', x - 6, low - h, x + 59, low - h - 42, x + 124, low - h); for (let r = 0; r < 2; r++) for (let q = 0; q < 3; q++) box(c, day ? '#fff4d4' : (i + r * 2 + q) % 3 ? '#ffd890' : '#3e3654', x + 16 + q * 33, low - h + 18 + r * 44, 20, 28, 2); }
   box(c, day ? '#c8b494' : '#5e5468', -60, low, 1120, 260, 0);
@@ -24,7 +25,7 @@ function heads(c: Ctx, t: number, y: number, n: number, hop: number, up = 0): vo
 function desk(c: Ctx, x: number, y: number, k = 1): void { c.save(); c.translate(x, y); c.scale(k, k); poly(c, '#7a4a2c', -44, -76, 44, -76, 34, 0, -34, 0); box(c, '#a8683c', -50, -86, 100, 14, 3); for (const d of [-14, 14]) { line(c, '#2a2430', 3.4, d, -86, d * 0.5, -108); oval(c, '#1c1822', d * 0.5, -112, 6, 8); } c.restore(); }
 const bell = (c: Ctx, x: number, y: number, k: number, r: number): void => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); oval(c, '#8a6420', 4 * Math.sin(-r * 6), 46, 8); poly(c, '#d8a03c', -13, 0, 13, 0, 20, 30, 30, 44, -30, 44, -20, 30); oval(c, '#d8a03c', 0, 2, 13, 11); poly(c, '#f0c868', -8, 4, -3, 4, -9, 38, -18, 38); c.restore(); };
 
-const SCENES: Record<PodiumId, Scene> = {
+const SCENES: Record<Exclude<PodiumId, Podium2>, Scene> = {
   war1: (c, t) => { // in jedem Schaufenster läuft ein Radio
     plaza(c, false); box(c, '#4a3448', 326, 178, 350, 226, 4); for (let i = 0; i < 9; i++) poly(c, i % 2 ? '#e8dcc4' : '#a8483c', 318 + i * 40.7, 172, 358.7 + i * 40.7, 172, 356 + i * 40.7, 204, 316 + i * 40.7, 204);
     for (const [i, x] of [344, 512].entries()) { box(c, '#ffe0a0', x, 222, 146, 112, 4); box(c, '#a8683c', x + 26, 256, 94, 60, 9); oval(c, '#4a2e20', x + 56, 286, 21); for (let q = 0; q < 4; q++) line(c, '#c89a5c', 2, x + 40, 276 + q * 7, x + 72, 276 + q * 7); box(c, '#fff0b8', x + 84, 268, 28, 12, 2); oval(c, '#e6b93f', x + 98, 298, 7); for (let q = 0; q < 2; q++) { const u = (t * 0.7 + q / 2 + i * 0.3) % 1; c.strokeStyle = `rgba(200,72,60,${1 - u})`; c.lineWidth = 4; c.beginPath(); c.arc(x + 74, 254, 8 + 24 * u, -2.5, -0.64); c.stroke(); } }
@@ -86,6 +87,7 @@ const SCENES: Record<PodiumId, Scene> = {
   },
 };
 
-export const drawPodium = (c: Ctx, s: PodiumShot, t: number, flag: Flag): void => { c.save(); SCENES[s.id](c, t, s.own, flag); c.restore(); };
+const scene = (id: PodiumId): Scene => (id in MORE ? MORE[id as Podium2] : SCENES[id as Exclude<PodiumId, Podium2>]);
+export const drawPodium = (c: Ctx, s: PodiumShot, t: number, flag: Flag): void => { c.save(); scene(s.id)(c, t, s.own, flag); c.restore(); };
 /** Szenen gibt es zu den Sätzen ab Nummer 1, der erste Satz behält das Rednerpult */
-export const podiumOf = (key: string): PodiumId | undefined => { const id = key.replace(/^sp_[ir]_/, ''); return id in SCENES ? id as PodiumId : undefined; };
+export const podiumOf = (key: string): PodiumId | undefined => { const id = key.replace(/^sp_[ir]_/, ''); return id in SCENES || id in MORE ? id as PodiumId : undefined; };
