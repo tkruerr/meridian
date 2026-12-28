@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-enden-nachlesen",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Enden nachlesen",
+      "en": "Campaign: reread the endings"
+    },
+    "text": {
+      "de": "Gefundene Enden kannst du jetzt im Startmenü der Kampagne mit Bild noch einmal lesen. Und wenn sich eine Aufgabe lange hinzieht, kommt nach acht Monaten ein zweites Zwischenspiel dazu.",
+      "en": "You can now reread the endings you have found, with their picture, in the campaign menu. And if a task drags on, a second interlude turns up after eight months."
+    }
+  },
+  {
     "id": "2026-12-28-zeit-knapp",
     "date": "2026-12-28",
     "image": "vote",
@@ -1388,6 +1401,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-prachtwelt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Auch Großmächte bauen prächtig",
+      "en": "Great powers build grandly too"
+    },
+    "text": {
+      "de": "Bisher bauten fast nur Zwergstaaten Opernhäuser und Sternwarten. Jetzt machen auch die großen Länder eine Stadt gezielt groß und errichten dort einen Prachtbau. Eroberst du so eine Stadt, gehört er dir.",
+      "en": "Until now almost only tiny states built opera houses and observatories. Now the large countries also build up one city on purpose and put a grand building there. If you conquer such a city, the building is yours."
     }
   },
   {

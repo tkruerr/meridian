@@ -1,6 +1,8 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type MoveInId, MOVEINS } from './movein';
+import { type TipoffId, TIPOFFS } from './tipoff';
 import { type EntranceId, ENTRANCES } from './entrance';
 import { type AccordId, ACCORDS } from './accord';
 import { viewFrom } from './vista';
@@ -425,11 +427,11 @@ const globe = (s: GameState, from: number, to: number, spin = false): Shot => ({
 export const openingFilm = (o: Studio): Film => reel((function* (): Script {
   const s = o.s(), p = s.player, st = s.stats[p], list = ranking(s), r = list.findIndex((x) => x.id === p) + 1, foe = s.countries.find((c) => c.alive && c.rival === p)?.id ?? -1;
   const v = { c: o.name(p), date: o.date(), pop: st.pop >= 1e7 ? Math.round(st.pop / 1e6) : (Math.max(0.1, Math.round(st.pop / 1e5) / 10)).toLocaleString(lang()), r, n: list.length };
-  const spin = globe(s, p, p, true);
-  yield { shot: spin, text: t('fo_1', v), ms: 3000 };
-  yield { shot: spin, title: o.name(p), text: t('fo_2', v), ms: 4200 };
-  yield { shot: foe >= 0 ? grand(s, 'border', foe) : grand(s, 'quiet'), text: foe >= 0 ? t('fo_3', { foe: o.name(foe) }) : t('fo_3n'), ms: 4200 };
-  yield { shot: { k: 'podium', host: land(s, p), crowd: 60, war: false }, text: t('fo_4'), ms: 4600, sound: 'cheer' };
+  const spin = globe(s, p, p, true), start = `${s.relSeed ?? 0}|${p}`, way = turnAt('fo_4', MOVEINS, start), own = land(s, p), me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }; // Jede Partie beginnt mit einem anderen ersten Morgen (movein.ts)
+  yield { shot: spin, text: t(inTurn('fo_1', 3, start), v), ms: 3000 };
+  yield { shot: spin, title: o.name(p), text: t(inTurn('fo_2', 3, start), v), ms: 4200 };
+  yield { shot: foe >= 0 ? grand(s, 'border', foe) : grand(s, 'quiet'), text: foe >= 0 ? t(inTurn('fo_3', 3, start), { foe: o.name(foe) }) : t(inTurn('fo_3n', 3, start)), ms: 4200 };
+  const say = t('fo_4' + (way || '')); yield { shot: way ? { k: 'movein', id: `m${way}` as MoveInId, own, face: me, tint: `rgb(${own.color.map((q) => Math.round(q * 0.62)).join()})` } : { k: 'podium', host: own, crowd: 60, war: false }, text: say, ms: Math.max(4600, long(say)), sound: 'cheer' };
 })());
 
 // ---------- Gipfel ----------
@@ -640,11 +642,12 @@ const sceneWall = (of: Shot[], picks: Pick[]): Omit<Beat, 'text'> => ({ shot: { 
 export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!plotCard(s)) return;
   const kind = s.plot!.kind && s.plot!.kind !== 'war' ? '_' + s.plot!.kind : ''; // Handelssperre oder bezahlte Aufstände statt Krieg
-  const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara');
+  const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara'), tag = `${s.plot!.day}|${p}`;
   const room = (gone?: number): Shot => ({ k: 'plot', own, foes: (s.plot?.members ?? []).slice(0, 6).map((m) => land(s, m)), gone: gone === undefined ? undefined : land(s, gone) });
   if (fresh) {
-    yield { shot: room(), chap, text: t('fv_open'), sound: 'alarm', ms: 4600 };
-    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t('fv_say' + kind, { c: o.name(p) }) };
+    const clue = turnAt('fv_open', TIPOFFS, tag), found = t('fv_open' + (clue || '')); // Jede Runde fliegt durch eine andere Spur auf (tipoff.ts)
+    yield { shot: clue ? { k: 'tipoff', id: `t${clue}` as TipoffId } : room(), chap: clue ? t('fv_clue', { date: o.date() }) : chap, text: found, sound: 'alarm', ms: Math.max(4600, long(found)) };
+    const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t(inTurn('fv_say' + kind, 3, tag), { c: o.name(p) }) };
   }
   let ear = false;
   while (plotCard(s)) {
@@ -656,15 +659,15 @@ export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
     };
     if (ear) { // Lauschen: Jeder am Tisch murmelt etwas, und einer Stimme fehlt die Überzeugung
       ear = false; let to = -1; const seats = hearSeats(s), odd = plotDoubter(s);
-      yield { shot: room(), chap, text: t('pz_in'), ms: 4600 };
+      yield { shot: room(), chap, text: t(inTurn('pz_in', 2, tag)), ms: 4600 };
       yield { shot: { ...room(), ear: true } as Shot, chap, grip: true, text: t('pz_ask'), hint: { face: mara, text: t('pz_tip', { d: HEAR_SOON }) }, picks: [...seats.map((m, i): Pick => ({ spot: plotSpot(i, Math.min(6, s.plot!.members.length)), icon: '', svg: flagHtml(s.countries[m], 'big'), label: o.name(m), sub: t('pz_' + plotLine(s, m)), go: () => { to = m; o.run({ t: 'plot', act: 'hear', c: m }); } })), { icon: 'ArrowLeft', cls: 'quiet', label: t('pz_back'), go: () => {} }] };
       if (to < 0) continue;
-      if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t('pz_yes'), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } }
-      else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t('pz_no', { d: HEAR_SOON }), sound: 'alarm' };
+      if (to === odd) { yield { shot: room(to), chap, who: guest(o, to), talk: true, title: t('pz_yes_t'), text: t(inTurn('pz_yes', 2, tag)), sound: 'peace' }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t(inTurn('fv_over', 2, tag)) }; return; } }
+      else yield { shot: room(), chap, who: guest(o, to), talk: true, title: t('pz_no_t'), text: t(inTurn('pz_no', 2, tag), { d: HEAR_SOON }), sound: 'alarm' };
       continue;
     }
     if (!act || act === 'wait') return;
-    if (act === 'buy') { yield { shot: room(head), chap, text: t('fv_do_buy', { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t('fv_over') }; return; } } else yield { shot: act === 'calm' ? rally(s, s.player, 30) : grand(s, 'bunker'), text: t('fv_do_' + act), ms: 4200 };
+    if (act === 'buy') { yield { shot: room(head), chap, text: t(inTurn('fv_do_buy', 2, tag), { c: o.name(head) }), ms: 4400 }; if (!s.plot?.members.length) { yield { shot: room(), chap, title: t('fv_t_over'), text: t(inTurn('fv_over', 2, tag)) }; return; } } else yield { shot: act === 'calm' ? rally(s, s.player, 30) : grand(s, 'bunker'), text: t(inTurn('fv_do_' + act, 2, tag)), ms: 4200 };
   }
 })(), true);
 

@@ -8,6 +8,7 @@ import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TEC
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
+import { grandGoal, GROW_GRAND } from './advice';
 import { crewCounsel, hireCrew } from './crew';
 import { adCounsel, advertise } from './tourism';
 import { buildSlots, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
@@ -172,6 +173,7 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
       const gains: [BuildingId, number][] = [
         ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
       ];
+      const goal = grandGoal(s, id);
       for (const [b, g] of gains) {
         // Gleiche Stufe kostet überall gleich viel: niedrigste Stufe zuerst, dann die größte Stadt
         let pick = -1, bv = Infinity;
@@ -180,6 +182,8 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
           if (v < bv && lvl < MAX_LEVEL && !x.job && (b !== 'port' || harborCell(s, i) >= 0)) { bv = v; pick = i; }
         }
         if (pick >= 0) offer(g, buildCost(s, id, pick, b), () => buildInCity(s, id, pick, b));
+        // Eine Stadt wächst gezielt, bis ein Prachtbau hineinpasst
+        if (goal >= 0 && !s.cities[goal].job && (s.cities[goal].b[b] ?? 0) < MAX_LEVEL && (b !== 'port' || harborCell(s, goal) >= 0)) offer(g + GROW_GRAND, buildCost(s, id, goal, b), () => buildInCity(s, id, goal, b));
       }
       // Festung an der Hauptstadt und den größten Städten, wenn Gefahr droht; Flugplatz an einer davon
       const dng = war ? 1 : danger(s, id), air = hasTech(s, id, 'flight');
