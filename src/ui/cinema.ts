@@ -67,7 +67,9 @@ export function mountCinema(h: typeof hooks): void {
 }
 export const filmOpen = (): boolean => !!film;
 /** Was im Film gerade zu sehen ist: Kulisse oder Art der Einstellung. */
-export const filmKind = (): string => (beat ? (beat.shot.k === 'scene' ? beat.shot.kind : beat.shot.k) : '');
+/** Name der Kulisse für Klang und Musik, wenn es mehrere Bilder gibt mit deren Kennung: 'midnight:3'. */
+const shotKey = (x: Shot): string => (x.k === 'scene' ? x.kind : x.k === 'parting' || x.k === 'echo' ? `${x.k}:${x.id}` : x.k === 'midnight' ? `${x.k}:${x.n}` : x.k);
+export const filmKind = (): string => (beat ? shotKey(beat.shot) : '');
 /** Millisekunden seit dem letzten Film; hält kurze Filme auf Abstand. */
 export const sinceFilm = (): number => (film ? 0 : performance.now() - lastEnd);
 export function playFilm(f: Film, first = false): void {
@@ -86,7 +88,7 @@ function show(b: Beat | null): void {
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
-  audio.setFilm(true, sceneMood(b.shot.k));
+  audio.setFilm(true, sceneMood(shotKey(b.shot)));
   if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;

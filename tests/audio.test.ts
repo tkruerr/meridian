@@ -67,6 +67,8 @@ describe('Klang', () => {
     expect(sceneMood('cake')).toBe('play');
     expect(sceneMood('coup')).toBe('tense');
     expect(sceneMood('table')).toBe('grand');
+    expect(sceneMood('parting:no2')).toBe('play');
+    expect(sceneMood('midnight:3')).toBe('grand');
     expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst
     const now = () => (audio as unknown as { mood: string }).mood;
     audio.setMood('war'); audio.setFilm(true, 'play'); expect(now()).toBe('play');
