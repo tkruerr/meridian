@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-drei-zwischenspiele",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Denkmal, Fahrstuhl, Double",
+      "en": "Campaign: a monument, a lift, a double"
+    },
+    "text": {
+      "de": "Drei neue Szenen kommen dir in der Kampagne dazwischen: ein Denkmal, das nachts summt, ein Fahrstuhl mit schlechter Gesellschaft und jemand, der genau so aussieht wie du. Welche du erlebst, wechselt von Partie zu Partie.",
+      "en": "Three new scenes can interrupt your campaign: a monument that hums at night, a lift with bad company, and somebody who looks exactly like you. Which ones you meet changes from game to game."
+    }
+  },
+  {
     "id": "2026-12-28-vierzehn-enden",
     "date": "2026-12-28",
     "image": "dawn",
