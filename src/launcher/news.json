@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-spaghetti-ziehen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Spaghetti-Ziehen, Minigolf auf dem Mond und nur ein Klo",
+      "en": "Spaghetti pull, mini golf on the moon and only one toilet"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Zwei Küchen ziehen an der längsten Nudel der Welt, im Planetarium verschluckt ein schwarzes Loch Golfbälle, und beim Gartenfest ordnest du die Schlange vor dem einzigen Klohäuschen. Dazu kommen Eisangeln bei den Pinguinen und eine Schlittenfahrt zwischen Schneemännern.",
+      "en": "Five more mini-games have a second setting. Two kitchens pull at the longest noodle in the world, a black hole swallows golf balls at the planetarium, and at the garden party you sort out the queue for the only toilet. There is also ice fishing with the penguins and a sleigh ride among snowmen."
+    }
+  },
+  {
     "id": "2026-12-28-schluss-in-ruhe",
     "date": "2026-12-28",
     "image": "dawn",

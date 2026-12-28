@@ -24,13 +24,14 @@ export const anglingSum = (got: readonly number[]): number => got.reduce((a, h, 
 export const anglingScore = (sum: number): number => (sum >= ANGLING_TOP ? 3 : sum >= ANGLING_GOOD ? 2 : 1);
 export const anglingOpen = (s: GameState): boolean => !!s.angling && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openAngling(s: GameState, seed = (s.day * 113 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'angling'); s.angling = { until: s.day + ANGLING_DAYS, seed, got: [] }; s.anglingNext = s.day + ANGLING_GAP + jitter(s, 501, ANGLING_SPREAD); s.events.push({ type: 'angling', how: 'start' });
+  began(s, 'angling'); const kit = (s.anglingKit = s.anglingKit === 0 ? 1 : 0); // Waldsee und Polarstation wechseln sich ab
+  s.angling = { ...(kit ? { kit } : {}), until: s.day + ANGLING_DAYS, seed, got: [] }; s.anglingNext = s.day + ANGLING_GAP + jitter(s, 501, ANGLING_SPREAD); s.events.push({ type: 'angling', how: 'start', kit });
 }
 /** ms: Zeit seit dem Auswerfen, null vor dem ersten Wurf abgesagt */
 export function anglingGo(s: GameState, ms: number | null): boolean {
   if (!anglingOpen(s)) return false; const x = s.angling!; if (ms === null) { if (x.got.length) return false; delete s.angling; return true; }
   if (!Number.isInteger(ms) || ms < 0 || ms > 3.6e6) return false; x.got.push(anglingHit(x.seed, x.got.length, ms)); if (x.got.length < ANGLING_N) return true;
-  const n = anglingScore(anglingSum(x.got)); x.done = n; delete s.angling; addStab(s, s.player, ANGLING_STAB[n]); s.events.push({ type: 'angling', how: 'done', n }); return true;
+  const n = anglingScore(anglingSum(x.got)); x.done = n; delete s.angling; addStab(s, s.player, ANGLING_STAB[n]); s.events.push({ type: 'angling', how: 'done', n, kit: x.kit }); return true;
 }
 export function anglingStep(s: GameState): void {
   const p = s.player;

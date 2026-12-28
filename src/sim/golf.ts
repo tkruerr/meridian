@@ -54,12 +54,13 @@ export const golfForce = (t: number): number => tri(t / PULSE);
 export const golfScore = (hits: number): number => (hits <= 5 ? 3 : hits <= 8 ? 2 : 1);
 export const golfOpen = (s: GameState): boolean => !!s.golf && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openGolf(s: GameState, seed = (s.day * 173 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'golf'); s.golf = { until: s.day + GOLF_DAYS, seed }; s.golfNext = s.day + GOLF_GAP + jitter(s, 521, GOLF_SPREAD); s.events.push({ type: 'golf', how: 'start' });
+  began(s, 'golf'); const kit = (s.golfKit = s.golfKit === 0 ? 1 : 0); // Palastgarten und Planetarium wechseln sich ab
+  s.golf = { ...(kit ? { kit } : {}), until: s.day + GOLF_DAYS, seed }; s.golfNext = s.day + GOLF_GAP + jitter(s, 521, GOLF_SPREAD); s.events.push({ type: 'golf', how: 'start', kit });
 }
 /** hits: Schläge auf allen Bahnen (aufgegebene Bahn: einer mehr als erlaubt), null abgesagt */
 export function golfGo(s: GameState, hits: number | null): boolean {
   if (!golfOpen(s)) return false; const x = s.golf!; if (hits === null) { delete s.golf; return true; } if (!Number.isInteger(hits) || hits < GOLF_HOLES || hits > GOLF_HOLES * (GOLF_MAX + 1)) return false;
-  const n = (x.done = golfScore(hits)); delete s.golf; addStab(s, s.player, GOLF_STAB[n]); s.events.push({ type: 'golf', how: 'done', n }); return true;
+  const n = (x.done = golfScore(hits)); delete s.golf; addStab(s, s.player, GOLF_STAB[n]); s.events.push({ type: 'golf', how: 'done', n, kit: x.kit }); return true;
 }
 export function golfStep(s: GameState): void {
   const p = s.player;
