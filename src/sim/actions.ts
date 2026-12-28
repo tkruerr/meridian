@@ -73,6 +73,7 @@ import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
 import { nameCity } from './christen';
 import { nightShift } from './nightshift';
+import { bidExpo, buildPavilion } from './expo';
 import { bulkSend } from './bulk';
 import { patentGift } from './patent';
 import { sisterJoin, sisterLeave } from './sister';
@@ -615,6 +616,8 @@ export type Command =
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
+  | { t: 'expo'; act: 'bid'; tier: number } // Bewerbung um die Weltausstellung
+  | { t: 'expo'; act: 'pavilion' }
   | { t: 'bulk'; gift: boolean } // Großauftrag ausliefern, für Gold oder als Geschenk
   | { t: 'store'; act: StoreAct; r?: Res }
   | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
@@ -843,6 +846,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       if (ok) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
       return ok;
     }
+    case 'expo': return who === s.player && (cmd.act === 'bid' ? bidExpo(s, cmd.tier) : buildPavilion(s));
     case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);

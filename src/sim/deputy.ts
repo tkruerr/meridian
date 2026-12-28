@@ -35,6 +35,7 @@ import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { printOffers } from './blueprint';
+import { expoCounsel, pavilionBlock, pavilionCost } from './expo';
 import { nightCounsel } from './nightshift';
 import { detour, giftPay, nextBlock, roadAsk, roadCounsel, roadPay } from './road';
 import { sparkCounsel } from './spark';
@@ -268,6 +269,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const duty = dutyCounsel(s, p, 0.03);
     if (duty !== null && duty < dutyOf(s, p)) yield ['duty', [{ t: 'duty', v: duty }], 0, 'du_' + duty];
     const ad = peace ? adCounsel(s, p) : null;
+    const expo = loss ? null : expoCounsel(s);
+    if (expo) yield ['expo', [{ t: 'expo', act: 'bid', tier: expo.tier }], expo.cost];
+    if (!loss && pavilionBlock(s) === '') yield ['pavilion', [{ t: 'expo', act: 'pavilion' }], pavilionCost(s), undefined, s.expo!.host];
     if (ad) yield ['advert', [{ t: 'advert' }], ad.cost];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
     // Die Handelsroute bringt je Goldstück mehr als jeder Ausbau

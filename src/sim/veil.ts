@@ -27,7 +27,8 @@ export function veilNets(seed: number, round: number): { nets: VeilNet[]; ok: nu
 }
 export const veilOpen = (s: GameState): boolean => !!s.veil && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openVeil(s: GameState, foe: number, seed = s.day * 89 + (s.relSeed ?? 0)): void {
-  began(s, 'veil'); s.veil = { until: s.day + VEIL_DAYS, seed, foe, picks: [] }; s.veilNext = s.day + VEIL_GAP + jitter(s, 271, VEIL_SPREAD); s.events.push({ type: 'veil', how: 'start', foe });
+  began(s, 'veil'); const kit = (s.veilKit = s.veilKit === 0 ? 1 : 0); // Netze und Chamäleons wechseln sich ab
+  s.veil = { ...(kit ? { kit } : {}), until: s.day + VEIL_DAYS, seed, foe, picks: [] }; s.veilNext = s.day + VEIL_GAP + jitter(s, 271, VEIL_SPREAD); s.events.push({ type: 'veil', how: 'start', foe, kit });
 }
 /** pick: Nummer des Netzes; -1: den Trupp allein machen lassen */
 export function veilGo(s: GameState, pick: number): boolean {
@@ -35,7 +36,7 @@ export function veilGo(s: GameState, pick: number): boolean {
   const x = s.veil!; if (pick === -1) { delete s.veil; return true; }
   if (!Number.isInteger(pick) || pick < 0 || pick >= VEIL_NETS) return false;
   x.picks.push(pick); if (x.picks.length < VEIL_ROUNDS) return true;
-  const n = x.picks.filter((v, i) => v === veilNets(x.seed, i).ok).length; delete s.veil; addStab(s, s.player, VEIL_STAB[n]); s.events.push({ type: 'veil', how: 'done', foe: x.foe, n });
+  const n = x.picks.filter((v, i) => v === veilNets(x.seed, i).ok).length; delete s.veil; addStab(s, s.player, VEIL_STAB[n]); s.events.push({ type: 'veil', how: 'done', foe: x.foe, n, kit: x.kit });
   return true;
 }
 export function veilStep(s: GameState): void {

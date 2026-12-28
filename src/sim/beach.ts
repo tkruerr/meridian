@@ -2,13 +2,12 @@
 // und landet mit mehreren Armeen zugleich. Wer so landet, kämpft vom ersten Tag an mit voller Kraft und bekommt Nachschub übers Meer.
 
 import { getPathFinder, orderMove } from './actions';
-import { SPEED_SEA } from './balance';
 import { fortAt } from './cities';
 import { bump } from './counters';
 import { cellDistance, neighbor } from './grid';
 import { atWar } from './state';
 import { isFleet } from './units';
-import { captureCell } from './war';
+import { captureCell, sailDays } from './war';
 import type { Army, GameState } from './types';
 
 export const BEACH_SMALL = 3, BEACH_BIG = 6, BEACH_MIN = 2, BEACH_PAY = 1.5, BEACH_FEINT_PAY = 4, BEACH_SUPPLY = 30, BEACH_GAP = 5, BEACH_NEAR = 3;
@@ -54,7 +53,7 @@ export function planBeach(s: GameState, foe: number): boolean {
     for (const i of free.slice(0, TRIES)) {
       const a = beachArmies(s, i)[0], path = getPathFinder(s).find(s, a.cell, seaBy(s, i), s.player, MAX_SEARCH);
       if (!path) continue;
-      spots.push({ cell: i, days: Math.ceil(path.length / SPEED_SEA) });
+      spots.push({ cell: i, days: Math.ceil(sailDays(path.length)) });
       return;
     }
   };
@@ -103,7 +102,7 @@ function setSail(s: GameState, big: boolean): boolean {
   if (go.length < BEACH_MIN) return false;
   for (const a of go) { delete a.auto; delete a.focus; delete a.led; }
   k.treasury -= pay;
-  const days = Math.max(...go.map((a) => a.path.length + 1)) / SPEED_SEA;
+  const days = sailDays(Math.max(...go.map((a) => a.path.length + 1)));
   b.ids = go.map((a) => a.id);
   b.until = s.day + Math.ceil(days) + LATE;
   if (b.feint >= 0) {

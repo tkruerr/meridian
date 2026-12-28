@@ -26,7 +26,8 @@ export function pralineTurn(left: number, take: number, seed: number, round: num
 }
 export const pralineOpen = (s: GameState): boolean => !!s.praline && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.praline.foe]?.alive && !atWar(s, s.player, s.praline.foe);
 export function openPraline(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'praline'); s.praline = { until: s.day + PRALINE_DAYS, foe, seed, round: 0, won: 0, left: PRALINE_PLAN[0] }; s.pralineNext = s.day + PRALINE_GAP + jitter(s, 449, PRALINE_SPREAD); s.events.push({ type: 'praline', how: 'start', foe });
+  began(s, 'praline'); const kit = (s.pralineKit = s.pralineKit === 0 ? 1 : 0); // Kamin und Burg wechseln sich ab
+  s.praline = { ...(kit ? { kit } : {}), until: s.day + PRALINE_DAYS, foe, seed, round: 0, won: 0, left: PRALINE_PLAN[0] }; s.pralineNext = s.day + PRALINE_GAP + jitter(s, 449, PRALINE_SPREAD); s.events.push({ type: 'praline', how: 'start', foe, kit });
 }
 /** take: eins bis drei, der Gast greift gleich danach zu; -1: höflich abgelehnt */
 export function pralineGo(s: GameState, take: number): boolean {
@@ -36,7 +37,7 @@ export function pralineGo(s: GameState, take: number): boolean {
   const q = pralineTurn(x.left, take, x.seed, x.round); x.left = q.left; if (!q.end) return true;
   if (q.end === 'won') x.won++;
   if (++x.round < PRALINE_PLAN.length) { x.left = PRALINE_PLAN[x.round]; return true; }
-  const n = x.won; delete s.praline; addStab(s, s.player, PRALINE_STAB[n]); addRelation(s, s.player, x.foe, PRALINE_REL[n]); s.events.push({ type: 'praline', how: 'done', foe: x.foe, n: Math.max(1, n) }); return true;
+  const n = x.won; delete s.praline; addStab(s, s.player, PRALINE_STAB[n]); addRelation(s, s.player, x.foe, PRALINE_REL[n]); s.events.push({ type: 'praline', how: 'done', foe: x.foe, n: Math.max(1, n), kit: x.kit }); return true;
 }
 export function pralineStep(s: GameState): void {
   const p = s.player;
