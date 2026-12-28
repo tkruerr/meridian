@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type StashId, STASHES } from './stash';
 import { type NabbedId, NABBED } from './nabbed';
 import { type MoveInId, MOVEINS } from './movein';
 import { type TipoffId, TIPOFFS } from './tipoff';
@@ -1058,26 +1059,26 @@ export const laneFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Der Tresor ----------
 export const agentFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), a = s.agent, m = s.countries[s.player].spy; if (!a || !m || !turnOpen(s)) return;
-  const chap = t('sf_place', { c: o.name(m.target), date: o.date() }), who: Beat['who'] = { name: a.name, sub: t('ag_line'), face: portraitHtml(a.name, 'science', 1) }, on = () => s.agent === a && turnOpen(s);
+  const chap = t('sf_place', { c: o.name(m.target), date: o.date() }), tag = `${a.name}|${m.target}|${m.op}|${s.day}`, who: Beat['who'] = { name: a.name, sub: t('ag_line'), face: portraitHtml(a.name, 'science', 1) }, on = () => s.agent === a && turnOpen(s);
   const odds = (d?: number) => { const v = Math.round(Math.max(0, Math.min(1, spyChance(s, s.player, m.target) + missionOdds(s))) * 100); return { label: t('snk_odds'), v, text: d ? `${v} % (${tail(d)})` : `${v} %`, delta: d }; };
   const shot = (x: Partial<Extract<Shot, { k: 'safe' }>> = {}): Shot => { const q = safeState(s); return { k: 'safe', lo: q.lo, hi: q.hi, at: q.tries.at(-1), from: q.tries.at(-1), ...x }; };
   let skip = !safeOpen(s);
   if (!skip && !a.safe?.length) {
-    let go = false;
+    let go = false; const at = turnAt('sf_in', STASHES, tag); // Jeder Tresor steckt in einem anderen Versteck (stash.ts)
     yield { shot: shot(), chap, text: t('ag_' + m.op, { name: a.name }), meter: odds(), sound: fresh ? 'alarm' : undefined };
-    yield { shot: shot(), chap, who, text: t('sf_in'), meter: odds(), picks: [{ icon: 'Lock', label: t('sf_go'), sub: t('sf_go_s', { n: SAFE_TRIES }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sf_no'), sub: t('sf_no_s'), go: () => { skip = true; } }] };
+    yield { shot: at ? { k: 'stash', id: `h${at}` as StashId } : shot(), chap, who, text: t(at ? 'sf_in_h' + at : 'sf_in'), meter: odds(), picks: [{ icon: 'Lock', label: t('sf_go'), sub: t('sf_go_s', { n: SAFE_TRIES }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sf_no'), sub: t('sf_no_s'), go: () => { skip = true; } }] };
     if (!go && !skip) return;
   }
   while (!skip && on() && safeOpen(s)) {
     const q = safeState(s), left = SAFE_TRIES - q.tries.length, from = q.tries.at(-1) ?? 0; let n = 0;
-    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t('sf_first'), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t('sf_tip') }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), spot: dialSpot(i + 1, from), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
+    yield { shot: shot({ say: from ? (from < q.lo ? 'up' : 'down') : undefined }), chap, text: from ? t(from < q.lo ? 'sf_up' : 'sf_down', { n: from }) + ' ' + t(left === 1 ? 'sf_last' : 'sf_left', { n: left }) : t(inTurn('sf_first', 2, tag)), meter: odds(), hint: from ? undefined : { face: castHtml('mara'), text: t(inTurn('sf_tip', 2, tag)) }, picks: Array.from({ length: SAFE_NUM }, (_, i): Pick => ({ icon: '', svg: '', cls: 'num', label: String(i + 1), spot: dialSpot(i + 1, from), off: i + 1 < q.lo || i + 1 > q.hi, go: () => { n = i + 1; o.run({ t: 'safe', n }); } })) };
     if (!n) return;
     const done = safeState(s).done, d = Math.round(safeGain(s) * 100);
-    if (done) yield { shot: shot({ from, end: done === 'open' ? 'open' : 'alarm' }), chap, title: t('sf_' + done), text: t(done === 'open' ? 'sf_open_' + m.op : 'sf_loud_s'), meter: odds(d), sound: done === 'open' ? 'triumph' : 'alarm' };
-    else yield { shot: shot({ from }), chap, text: t('sf_turn'), ms: 1500 };
+    if (done) yield { shot: shot({ from, end: done === 'open' ? 'open' : 'alarm' }), chap, title: t('sf_' + done), text: t(inTurn(done === 'open' ? 'sf_open_' + m.op : 'sf_loud_s', done === 'open' ? 2 : 3, tag)), meter: odds(d), sound: done === 'open' ? 'triumph' : 'alarm' };
+    else yield { shot: shot({ from }), chap, text: t(inTurn('sf_turn', 3, `${tag}|${safeState(s).tries.length}`)), ms: 1500 };
   }
   if (!on()) return;
-  yield { chap, who, text: t('sf_ask'), ...pinWall(['agent:safe', 'agent:stay', 'agent:deep'], (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })), land(s, s.player)) };
+  yield { chap, who, text: t(inTurn('sf_ask', 3, tag)), ...pinWall(['agent:safe', 'agent:stay', 'agent:deep'], (['safe', 'stay', 'deep'] as const).map((x): Pick => ({ icon: TURN_ICON[x], label: t('ag_' + x), sub: t('agd_' + x, { v: turnChance(s, x) }), go: () => { o.run({ t: 'spyTurn', turn: x }); } })), land(s, s.player)) };
 })(), true);
 
 // ---------- Auf dem Testgelände ----------
@@ -1088,15 +1089,15 @@ export const forgeFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (!f.laps && !f.broke) yield { shot: shot('run', 0), chap, title: t('fg_test', { x }), text: testText(s), sound: fresh ? 'jet' : undefined };
   while (on() && lapOpen(s)) {
     const n = f.laps ?? 0; let more = false, stop = false;
-    yield { shot: shot(), chap, text: t(n ? 'tgl_ask' : 'tgl_ask0'), meter: risk(), hint: n ? undefined : { face: castHtml('emil'), text: t('tgl_tip') }, picks: [{ icon: 'RefreshCw', cls: 'war', label: t('tgl_more' + (f.kind === 'art' ? '_art' : '')), sub: t('tgl_more_s', { fx: lapText(s), p: Math.round(LAP_RISK[n] * 100) }), go: () => { more = true; o.run({ t: 'forgeTest', act: 'lap' }); } }, { icon: 'Check', cls: 'quiet', label: t('tgl_stop'), sub: t(n ? 'tgl_stop_s' : 'tgl_stop0_s', { n }), go: () => { stop = true; } }] };
+    yield { shot: shot(), chap, text: t(inTurn(n ? 'tgl_ask' : 'tgl_ask0', 3, `${x}|${n}`)), meter: risk(), hint: n ? undefined : { face: castHtml('emil'), text: t(inTurn('tgl_tip', 2, x)) }, picks: [{ icon: 'RefreshCw', cls: 'war', label: t('tgl_more' + (f.kind === 'art' ? '_art' : '')), sub: t('tgl_more_s', { fx: lapText(s), p: Math.round(LAP_RISK[n] * 100) }), go: () => { more = true; o.run({ t: 'forgeTest', act: 'lap' }); } }, { icon: 'Check', cls: 'quiet', label: t('tgl_stop'), sub: t(n ? 'tgl_stop_s' : 'tgl_stop0_s', { n }), go: () => { stop = true; } }] };
     if (stop) break;
     if (!more) return;
-    if (f.broke) yield { shot: shot('boom', n), chap, title: t('tgl_boom_t'), text: t(`tgl_boom_${f.kind}`) + ' ' + t('tgl_boom_s', { fx: lapText(s, true) }), sound: 'loss' };
-    else yield { shot: shot('run', n + 1), chap, text: t('tgl_ok' + n), sound: n + 1 >= LAP_MAX ? 'cheer' : 'jet', ms: 5200 };
+    if (f.broke) yield { shot: shot('boom', n), chap, title: t('tgl_boom_t'), text: t(inTurn(`tgl_boom_${f.kind}`, 2, x)) + ' ' + t('tgl_boom_s', { fx: lapText(s, true) }), sound: 'loss' };
+    else yield { shot: shot('run', n + 1), chap, text: t(inTurn('tgl_ok' + n + '_', 2, x)), sound: n + 1 >= LAP_MAX ? 'cheer' : 'jet', ms: 5200 };
   }
   if (!on()) return;
   const bad = f.test && 'v' in f.test && f.test.v < 0, v = o.fmt(forgeCost(s, true)), poor = s.countries[s.player].treasury < forgeCost(s, true);
-  yield { chap, text: t('tgl_end', { x }), ...pinWall(['yard:take', ...(bad ? ['yard:fix'] : []), 'yard:drop'], [
+  yield { chap, text: t(inTurn('tgl_end', 3, x), { x }), ...pinWall(['yard:take', ...(bad ? ['yard:fix'] : []), 'yard:drop'], [
     { icon: 'Factory', label: t('fg_take'), sub: plainFx(forgePts(f)), go: () => o.run({ t: 'forgeTest', act: 'take' }) },
     ...(bad ? [{ icon: 'RefreshCw', label: t('fg_fix'), sub: poor ? t('pe_no_gold', { v }) : t('fg_fix_s', { d: FIX_DAYS, v }), off: poor, go: () => o.run({ t: 'forgeTest', act: 'fix' }) }] : []),
     { icon: 'X', cls: 'quiet', label: t('fg_drop'), go: () => o.run({ t: 'forgeTest', act: 'drop' }) },
@@ -1128,11 +1129,11 @@ export const bridgeFilm = (o: Studio, fresh: boolean, sure = false): Film => ree
 // ---------- Jagd auf den Geleitzug ----------
 export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.convoy; if (!x || !huntOpen(s)) return;
-  const c = o.name(x.foe), chap = t('hnt_place', { date: o.date() }), from = huntFrom(s), gold = x.gold, shots = [...(x.shots ?? [])], sea = Array.from({ length: 3 * HUNT_COLS }, (_, i) => huntHit(s, i)), hits = () => shots.filter((i) => sea[i]).length, on = () => s.convoy === x && huntOpen(s);
+  const c = o.name(x.foe), chap = t('hnt_place', { date: o.date() }), tag = `${x.foe}|${s.day}`, from = huntFrom(s), gold = x.gold, shots = [...(x.shots ?? [])], sea = Array.from({ length: 3 * HUNT_COLS }, (_, i) => huntHit(s, i)), hits = () => shots.filter((i) => sea[i]).length, on = () => s.convoy === x && huntOpen(s);
   const shot = (what: 'aim' | 'fire' | 'end'): Shot => ({ k: 'hunt', lane: x.lane!, from, storm: x.storm!, radio: x.radio!, boat: x.boat!, shots: [...shots], what, flagOf: land(s, x.foe) }), loot = (d?: number) => { const v = (gold * hits()) / HUNT_SHIPS; return { label: t('hnt_loot'), v: Math.round((hits() / HUNT_SHIPS) * 100), text: t('hnt_gold', { v: o.fmt(v) }), delta: d }; };
   if (!shots.length) {
     let go = false;
-    yield { chap, text: t('hnt_in', { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, ...pinWall(['yard:hunt', ...(convoyBlock(s, 'split') ? [] : ['yard:split']), 'yard:none'], [
+    yield { chap, text: t(inTurn('hnt_in', 3, tag), { c, g: o.fmt(gold) }), sound: fresh ? 'alarm' : undefined, ...pinWall(['yard:hunt', ...(convoyBlock(s, 'split') ? [] : ['yard:split']), 'yard:none'], [
       { icon: 'Crosshair', cls: 'war', label: t('hnt_go'), sub: t('hnt_go_s', { n: HUNT_SHOTS, v: o.fmt(gold / HUNT_SHIPS) }), go: () => { go = true; } },
       ...(convoyBlock(s, 'split') ? [] : [{ icon: 'Split', label: t('cv_split'), sub: t('cv_split_s', { v: o.fmt(convoyPay(s, 'split')) }), go: () => o.run({ t: 'convoy', act: 'split' }) }]),
       { icon: 'X', cls: 'quiet', label: t('cv_none'), go: () => o.run({ t: 'convoy', act: 'none' }) },
@@ -1141,14 +1142,14 @@ export const huntFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on() && shots.length < HUNT_SHOTS) {
     const left = HUNT_SHOTS - shots.length, n = hits(); let at = -1;
-    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(n ? 'hnt_near' : 'hnt_cold') : t('hnt_first'), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t('hnt_tip', { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', spot: cellSpot(i), cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
+    yield { shot: shot('aim'), chap: `${chap}, ${t(left === 1 ? 'hnt_left1' : 'hnt_left', { n: left })}`, text: shots.length ? t(inTurn(n ? 'hnt_near' : 'hnt_cold', 3, `${tag}|${shots.length}`)) : t(inTurn('hnt_first', 3, tag)), meter: loot(), hint: shots.length ? undefined : { face: castHtml('otto'), text: t(inTurn('hnt_tip', 2, tag), { a: 'ABC'[x.radio!], b: 'ABC'[x.boat!] }) }, picks: sea.map((ship, i): Pick => { const was = shots.includes(i); return { icon: was ? (ship ? 'Flame' : 'X') : '', svg: was ? undefined : '', spot: cellSpot(i), cls: `num${was ? (ship ? ' hit' : ' miss') : ''}`, label: was ? '' : 'ABC'[Math.floor(i / HUNT_COLS)] + ((i % HUNT_COLS) + 1), off: was || Math.floor(i / HUNT_COLS) === x.storm, go: () => { at = i; shots.push(i); o.run({ t: 'hunt', at: i }); } }; }) };
     if (at < 0) return;
     const ok = sea[at];
-    yield { shot: shot('fire'), chap, text: t(ok ? 'hnt_hit' + hits() : 'hnt_miss' + (shots.length % 3)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
+    yield { shot: shot('fire'), chap, text: t(ok ? inTurn(`hnt_hit${hits()}_`, 2, tag) : inTurn1('hnt_miss_', 6, `${tag}|${shots.length}`)), meter: loot(), sound: ok ? 'battle' : undefined, ms: ok ? 3000 : 2500 };
   }
   if (s.convoy === x) return;
   const n = hits();
-  yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(n ? 'hnt_won' : 'hnt_lost', { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
+  yield { shot: shot('end'), chap, title: t('hnt_end' + n), text: t(inTurn(n ? 'hnt_won' : 'hnt_lost', 2, tag), { c, v: o.fmt((gold * n) / HUNT_SHIPS) }), sound: n === HUNT_SHIPS ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- TV-Duell ----------
