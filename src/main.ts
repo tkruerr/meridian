@@ -816,7 +816,7 @@ async function boot() {
     if (!started || titleOpen || introOpen) return null;
     const q = view.viewport.toScreen((cell % s.W + 0.5) * CELL, (Math.floor(cell / s.W) + 0.5) * CELL);
     const k = Math.max(0.78, Math.min(1.15, 0.35 + view.viewport.scale.x * 0.55));
-    return q.x < -40 || q.y < -40 || q.x > innerWidth + 40 || q.y > innerHeight + 40 ? null : { x: q.x, y: view.aboveName(q.x, q.y, 50 * k), k };
+    return q.x < -40 || q.y < -40 || q.x > view.viewport.screenWidth + 40 || q.y > view.viewport.screenHeight + 40 ? null : { x: q.x, y: view.aboveName(q.x, q.y, 50 * k), k };
   };
   const drawFinds = mountFinds({
     s: () => s, fmt, at: onMap,

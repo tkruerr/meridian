@@ -86,6 +86,21 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+/** Zeichenfläche, die oft neu gemalt wird. Kleine Flächen packt Pixi sonst mit anderen zusammen und stellt dann bei jeder Änderung die Zeichenliste der ganzen Karte neu auf. */
+// Pixi 8 hält auch unverpackte Flächen für verpackt und baut trotzdem neu auf: calmPipe behebt das für diese Flächen.
+const lively = (): Graphics => { const g = new Graphics(); g.context.batchMode = 'no-batch'; return g; };
+type GraphicsPipe = { validateRenderable(g: Graphics): boolean; _contextSystem?: { updateGpuContext(c: unknown): unknown } };
+function calmPipe(renderer: { name: string; uid: number; renderPipes: unknown }): void {
+  const pipe = (renderer.renderPipes as { graphics?: GraphicsPipe }).graphics, sys = pipe?._contextSystem;
+  if (!pipe || !sys || renderer.name === 'canvas') return;
+  const check = pipe.validateRenderable.bind(pipe);
+  pipe.validateRenderable = (g) => {
+    // Schon einmal eingereiht und nie verpackt: Nur die Form neu hochladen, die Liste bleibt gültig
+    if (g.context.batchMode !== 'no-batch' || !(g as unknown as { _gpuData: Record<number, unknown> })._gpuData?.[renderer.uid]) return check(g);
+    sys.updateGpuContext(g.context);
+    return false;
+  };
+}
 const POINT_TIME = 5000; // so lange umkreist der Ring einen gezeigten Ort
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const CLAMP = { direction: 'all', underflow: 'center' } as const;
@@ -355,14 +370,14 @@ export class MapView {
   private brandKey = '';
   private landLabels = new Container(); // Landschaften, nur auf der Geländekarte
   private seaLang = '';
-  private fxG = new Graphics();
+  private fxG = lively();
   private fights: { x: number; y: number; big: boolean; sea: boolean }[] = [];
   private fires = new Map<number, number>(); // Zelle einer Stadt → Tag, an dem der Brand erlischt
   private fireOf: GameState['cities'];
-  private armyG = new Graphics();
-  private selG = new Graphics();
-  private markG = new Graphics();
-  private orbitG = new Graphics();
+  private armyG = lively();
+  private selG = lively();
+  private markG = lively();
+  private orbitG = lively();
   private launches: Launch[] = [];
   private badges = new Container();
   private badgePool: Text[] = [];
@@ -372,7 +387,7 @@ export class MapView {
   private table: Container | null = null; // Lineal, Zirkel und Kaffee neben der Karte, nur zu sehen, wenn sie den Schirm nicht füllt
   private roads: Road[] | null = null;
   private riverG = new Graphics();
-  private lakeG = new Graphics();
+  private lakeG = lively();
   private lakeDue = false;
   private scarG = new Graphics();
   private scars: Scar[] = [];
@@ -391,11 +406,11 @@ export class MapView {
   private riverScale = 0;
   private riverBox = { x: 0, y: 0, width: 0, height: 0 };
   private roadG = new Graphics();
-  private trafficG = new Graphics();
-  private caravanG = new Graphics();
+  private trafficG = lively();
+  private caravanG = lively();
   private roadKey = '';
   private seaLanes = new SeaLanes(CELL);
-  private laneG = new Graphics();
+  private laneG = lively();
   /** Nacht mit Stadtlichtern auf der politischen Karte (Einstellung). */
   night = true;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -407,10 +422,10 @@ export class MapView {
   private towns = new Map<number, { g: Graphics; key: string }>();
   /** Neue Stadtbilder entstehen nach und nach, je Bild nur ein paar, damit das Hineinzoomen nicht stockt. */
   private townTodo = new Map<number, () => void>();
-  private lifeG = new Graphics();
-  private skyG = new Graphics();
+  private lifeG = lively();
+  private skyG = lively();
   private clouds!: CloudLayer;
-  private airG = new Graphics();
+  private airG = lively();
   private air: Airway[] = [];
   private airKey = '';
   private flora: ReturnType<typeof floraLayer> | null = null;
@@ -424,7 +439,7 @@ export class MapView {
   private cityY: number[] = []; // gewöhnlicher Platz jedes Städtenamens, unter dem Punkt
   private cityKey = '';
   private cityNameKey = '';
-  private ringG = new Graphics();
+  private ringG = lively();
   private homelandG = new Graphics(); // Umriss der besetzten Heimat im Exil
   private homelandKey = ''; private homelandDay = -1; private homeland: [number, number][][] = [];
   private rings: { cell: number; r: number }[] = [];
@@ -464,6 +479,7 @@ export class MapView {
     this.worldW = s.W;
     this.viewport = new Viewport({ screenWidth: host.clientWidth, screenHeight: host.clientHeight, worldWidth: worldW, worldHeight: worldH, events: this.app.renderer.events });
     this.app.stage.addChild(this.viewport);
+    calmPipe(this.app.renderer);
     this.viewport.interactiveChildren = false; // auf der Karte hört nur sie selbst zu; sonst prüft Pixi bei jeder Mausbewegung jede gezeichnete Form
     this.viewport.drag({ mouseButtons: 'left-middle' }).pinch().wheel().decelerate()
       .clamp(CLAMP);
