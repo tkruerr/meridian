@@ -797,7 +797,7 @@ function* sagaEnding(o: Studio): Script {
   const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
   const end = x.end, chap = t('fe_end', { date: o.date() }), bad = end === 'zero';
   const lines = sagaLines(t(`sg_e_${end}_t`));
-  for (let i = 0; i < lines.length; i++) yield { shot: grand(s, `${end}${i * 2 < lines.length ? 1 : 2}`, x.foe), chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
+  for (let i = 0; i < lines.length; i++) yield { shot: grand(s, `${end}${i * 2 < lines.length ? 1 : 2}`, x.foe), score: bad ? 'lost' : 'end', chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
   const later: Shot = poster(s, 'newyear');
   for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
   if (!bad && s.countries[s.player]?.alive) yield* farewell(o);
@@ -3778,12 +3778,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: grand(s, 'laststand'), text: t('ff_strike2'), ms: 4000, sound: 'battle' };
   })()); }
   if (e.type === 'finale' && e.how === 'won' && e.path) { const path = e.path, top = ranking(s).find((x) => x.id !== p)?.id ?? p; return reel((function* (): Script {
-    yield { shot: path === 'pact' ? { k: 'paper', a: land(s, p), b: land(s, top) } : grand(s, path === 'war' ? 'warwon' : 'goldwon'), text: t('ff_' + path), ms: 5400, sound: 'cheer' };
+    yield { shot: path === 'pact' ? { k: 'paper', a: land(s, p), b: land(s, top) } : grand(s, path === 'war' ? 'warwon' : 'goldwon'), score: 'end', text: t('ff_' + path), ms: 5400, sound: 'cheer' };
     yield { shot: rally(s, p, 100), text: t('ff_won'), ms: 4200, sound: 'cheer' };
     yield { shot: globe(s, p, p, true), title: t(`fz_${path}_age`), text: t('ff_last'), ms: 5400, sound: 'triumph' };
   })()); }
   if (e.type === 'victory' && e.won && s.countries[p].alive) return reel((function* (): Script {
-    yield { shot: rally(s, p, 99), text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
+    yield { shot: rally(s, p, 99), score: 'end', text: t('fg_1', { date: o.date() }), ms: 4600, sound: 'cheer' };
     yield { shot: globe(s, p, p, true), title: t('fg_title'), text: t('fg_2', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
     yield* farewell(o);
   })());

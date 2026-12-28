@@ -4,7 +4,7 @@
 // Startbildschirm in d-Moll, im Krieg als Marsch und im Goldenen Zeitalter in D-Dur.
 import { capitalBesieged, type GameState } from '../sim';
 
-export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom' | 'play' | 'tense' | 'grand'; // die letzten drei nur in Zwischensequenzen
+export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom' | 'play' | 'tense' | 'grand' | 'end' | 'lost'; // die letzten fünf nur in Zwischensequenzen, end und lost zum Schluss einer Partie
 /** Ton als MIDI-Nummer, Schlag, Länge in Schlägen. */
 export type Tune = readonly (readonly [number, number, number])[];
 export type Lead = 'flute' | 'horn' | 'strings' | 'reed' | 'pizz';
@@ -102,6 +102,18 @@ export const PIECES: Record<Mood, readonly Piece[]> = {
       chords: [[41, 53, 57, 60], [48, 55, 60, 64], [50, 57, 62, 65], [46, 53, 58, 62], [41, 53, 57, 60], [43, 50, 58, 62], [48, 55, 60, 64], [41, 53, 57, 60]],
       tune: [[[69, 0, 1], [72, 1, 1], [77, 2, 1], [72, 3, 1]], [[76, 0, 1], [74, 1, 0.5], [72, 1.5, 0.5], [67, 2, 2]], [[74, 0, 1], [69, 1, 1], [65, 2, 2]], [[70, 0, 0.5], [72, 0.5, 0.5], [74, 1, 1], [70, 2, 2]],
         [[72, 0, 1], [69, 1, 1], [65, 2, 2]], [[70, 0, 1], [69, 1, 0.5], [67, 1.5, 0.5], [74, 2, 2]], [[72, 0, 1], [70, 1, 1], [64, 2, 2]], [[65, 0, 4]]] },
+  ],
+  end: [
+    { id: 'homecoming', sec: 5, beats: 4, lead: 'horn', pulse: 'timpani', rounds: 2, scale: [61, 62, 64, 66, 67, 69, 71, 73, 74, 76, 78, 79], // das Thema kommt in D-Dur nach Hause
+      chords: [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [42, 54, 57, 61], [43, 55, 59, 62], [50, 57, 62, 66], [40, 52, 55, 59], [45, 52, 57, 61], [43, 55, 59, 62], [50, 57, 62, 66]],
+      tune: [[[62, 0, 1.5], [66, 1.5, 0.5], [69, 2, 2]], [[76, 0, 1.5], [73, 1.5, 0.5], [69, 2, 2]], [[71, 0, 1.5], [74, 1.5, 0.5], [78, 2, 2]], [[73, 0, 1], [71, 1, 1], [69, 2, 2]],
+        [[71, 0, 1.5], [69, 1.5, 0.5], [67, 2, 2]], [[69, 0, 1], [74, 1, 1], [78, 2, 2]], [[79, 0, 1], [76, 1, 1], [71, 2, 2]], [[73, 0, 2], [76, 2, 2]], [[74, 0, 1.5], [71, 1.5, 0.5], [67, 2, 2]], [[74, 0, 4]]] },
+  ],
+  lost: [
+    { id: 'candle', sec: 7, beats: 4, lead: 'strings', pulse: 'heart', dark: true, rounds: 2, scale: [61, 62, 64, 65, 67, 69, 70, 72, 74], // das Thema verklingt in d-Moll
+      chords: [[50, 57, 62, 65], [48, 55, 60, 64], [46, 53, 58, 62], [45, 52, 57, 61], [50, 57, 62, 65], [43, 50, 58, 62], [45, 52, 57, 61], [50, 57, 62, 65]],
+      tune: [[[69, 0, 2], [65, 2, 2]], [[67, 0, 3], [64, 3, 1]], [[65, 0, 2], [62, 2, 2]], [[61, 0, 4]],
+        [[69, 0, 1.5], [70, 1.5, 0.5], [74, 2, 2]], [[70, 0, 2], [67, 2, 2]], [[69, 0, 1], [67, 1, 1], [64, 2, 2]], [[62, 0, 4]]] },
   ],
   tense: [
     { id: 'wire', sec: 6, beats: 8, lead: 'strings', pulse: 'tick', dark: true, rounds: 2, scale: [61, 62, 64, 65, 67, 69, 70, 72, 74], // d-Moll
