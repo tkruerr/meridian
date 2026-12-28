@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-spielhilfe",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Die Spielhilfe versteht dich besser",
+      "en": "The game guide understands you better"
+    },
+    "text": {
+      "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
+      "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
@@ -3078,6 +3091,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-speichern",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Ein neues Spiel löscht nie mehr das alte", "en": "A new game never erases the old one" },
+    "text": {
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
     }
   },
   {

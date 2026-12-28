@@ -23,13 +23,14 @@ export function noteCapture(s: GameState, city: number, from: number, by: number
   if (s.capture?.city === city) delete s.capture;
   if (by !== s.player || core === by || !atWar(s, by, from) || s.countries[core]?.overlord === by) return;
   const capital = s.countries[from].capital === x.cell && core === from;
-  if (!capital && (x.pop < CAPTURE_POP || s.capture || (s.captureNext ?? 0) > s.day)) return;
+  if (!capital && (x.pop < CAPTURE_POP || captureOpen(s) || (s.captureNext ?? 0) > s.day)) return;
   s.capture = { city, foe: from, until: s.day + CAPTURE_DAYS, ...(capital ? { capital } : {}) };
   s.captureNext = s.day + CAPTURE_REST;
   if (capital) noteMuseum(s, city, from);
 }
 export function captureOpen(s: GameState): boolean {
   const x = s.capture;
+  if (x && s.countries[x.foe].alive && s.player >= 0 && !atWar(s, s.player, x.foe)) return false; // der Krieg ist vorbei
   return !!x && s.player >= 0 && s.countries[s.player].alive && s.day <= x.until && s.owner[s.cities![x.city].cell] === s.player;
 }
 export const plunderGold = (s: GameState): number => Math.min(MAX_PLUNDER * inc(s, s.player), inc(s, s.capture!.foe) * (s.capture!.capital ? 25 : 12) + 5 * inc(s, s.player));

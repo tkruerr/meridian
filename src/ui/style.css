@@ -994,7 +994,7 @@ body[data-coach] .bulletin{display:none}
 }
 .saves.helpbox{width:min(680px,calc(100% - 20px));z-index:7}
 .saves.helpbox .find{margin:14px 16px 0}.helpbox .helplist{padding-bottom:4px}
-.helpbox h3{margin:16px 0 7px}.helpbox .hint+.helplist{padding-top:8px}
+.helpbox h3{margin:16px 0 7px}.helpbox .hint+.helplist{padding-top:8px}.helpbox .find+.helplist{margin-top:0;padding-top:12px}
 .helpcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
 .helpcards button{width:100%;height:100%;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;overflow:hidden;text-align:left}
 .helpcards button:hover{border-color:var(--gold);background:var(--navy-3)}.helpcards .art{width:100%;height:78px;object-fit:cover;border-radius:0}.helpcards b{padding:7px 10px 9px;font-weight:500;line-height:1.25}
