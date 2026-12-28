@@ -53,7 +53,7 @@ export const TIER_COST = [0, 220, 380, 580, 850, 1200, 1650, 2500];
 
 /** Durchbrüche, wenn der Baum ausgeforscht ist (lab.ts): je Bereich fünf, jeder mit Preis. */
 export type LabField = 'war' | 'wealth' | 'people';
-export const LABS: readonly { id: string; field: LabField; fx: Fx }[] = [
+export const LABS: readonly { id: string; field: LabField; fx: Fx; again?: true }[] = [
   { id: 'x_swarm', field: 'war', fx: { dmg: 0.12, threat: 0.1 } },
   { id: 'x_shield', field: 'war', fx: { def: 0.14, income: -0.02 } },
   { id: 'x_ghost', field: 'war', fx: { hostile: 0.2, spy: 0.1, stab: -2 } },
@@ -69,5 +69,9 @@ export const LABS: readonly { id: string; field: LabField; fx: Fx }[] = [
   { id: 'x_rain', field: 'people', fx: { food: 1, regen: 0.15, stab: 3 } },
   { id: 'x_tongue', field: 'people', fx: { integrate: 0.5, admin: -0.2, weary: -0.1 } },
   { id: 'x_calm', field: 'people', fx: { stab: 9, weary: -0.2, dmg: -0.03 } },
+  // Ist ein Bereich ausgeschöpft, geht es dort in kleinen Schritten weiter, so oft man will
+  { id: 'x_tune', field: 'war', fx: { dmg: 0.02, def: 0.02 }, again: true },
+  { id: 'x_patent', field: 'wealth', fx: { income: 0.02, trade: 0.03 }, again: true },
+  { id: 'x_school', field: 'people', fx: { stab: 1, research: 0.03 }, again: true },
 ];
 export const LAB_BY_ID: Record<string, (typeof LABS)[number]> = Object.fromEntries(LABS.map((x) => [x.id, x]));

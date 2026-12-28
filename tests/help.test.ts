@@ -1,7 +1,7 @@
 // Spielhilfe und Einführung: vollständig in beiden Sprachen, findbar, jeder Schritt lässt sich schaffen.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { COACH_STEPS, COACH_WAYS, coachDrift, coachNext, coachSkip, type CoachView } from '../src/ui/coach';
-import { topicArt } from '../src/ui/art';
+import { hasArt } from '../src/ui/art';
 import { HELP, CARD_TOPICS, cardTopic, findHelp, forTouch, helpIndex, linkTerms, TERMS, WIN_TOPIC } from '../src/ui/help';
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
@@ -12,7 +12,7 @@ const ids = (q: string, l: 'de' | 'en' = 'de') => findHelp(q, l).map((i) => HELP
 
 describe('Spielhilfe', () => {
   it('hat zu jedem Thema ein Bild', () => {
-    expect(HELP.filter((x) => !topicArt(x.art)).map((x) => x.id)).toEqual([]);
+    expect(HELP.filter((x) => !hasArt(x.art)).map((x) => x.id)).toEqual([]);
   });
   it('verweist nur auf Themen und Seiten, die es gibt', () => {
     expect(new Set(HELP.map((x) => x.id)).size).toBe(HELP.length);
@@ -50,6 +50,9 @@ describe('Spielhilfe', () => {
     expect(ids('qqq')).toEqual([]);
     expect(ids('wie gewinne ich?')[0]).toBe('goal');
     expect(ids('')).toEqual([]);
+    const first: [string, string[]][] = [['wie baue ich soldaten', ['men']], ['wie mache ich frieden', ['peace']], ['pausieren', ['time']], ['ich habe verloren was jetzt', ['losing', 'exile']], ['bündnis schließen', ['friends']], ['was macht der weltrat', ['council']], ['warum werde ich angegriffen', ['defend']], ['was sind felder', ['map']], ['schiffe bauen', ['fleet']], ['orden', ['missions']], ['meldung verpasst', ['news']], ['wie werde ich größer', ['hearts', 'war']], ['wie greife ich an', ['war']]];
+    for (const [q, want] of first) expect(want, q).toContain(ids(q)[0]);
+    for (const [q, want] of [['how do i make peace', 'peace'], ['build ships', 'fleet'], ['missed message', 'news'], ['why am i attacked', 'defend'], ['what does the world council do', 'council'], ['pause', 'time'], ['form an alliance', 'friends']]) expect(ids(q, 'en')[0], q).toBe(want);
     const asked = { de: 'siegen spielstand laden schwierigkeit,zu schwer,garantie,handelsabkommen,raumfahrt,ruckelt,grafik,musik,sprache,englisch,hauptmenü,ultimatum,liga,drache,minispiele,eisenbahn,mehr gold,gold bekommen,armee teilen,kampagne,szenario,bevölkerung,vollbild,luftangriff,wetter,warum hassen mich alle nachbarn', en: 'save,difficulty,guarantee,trade deal,stutter,graphics,sound,language,main menu,ultimatum,split army,shortcuts,fullscreen,campaign,population,how do i win' } as const;
     for (const l of ['de', 'en'] as const) expect(asked[l].split(',').filter((q) => !ids(q, l).length), l).toEqual([]);
   });

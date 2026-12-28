@@ -92,6 +92,13 @@ export function tickOff(log: Note[], no?: number): void {
 /** So lange steht eine Eilmeldung: Zeit zum Hinsehen und in Ruhe zu Ende lesen. */
 export const readMs = (b: { title: string; text: string }): number => Math.max(9000, 4000 + (b.title.length + b.text.length) * 65);
 const WAIT_MAX = 3;
+/** Wartet schon ein Orden, kommt der neue mit auf dessen Meldung. Einzeln hintereinander kämen sie Monate zu spät. */
+export function joinAwards<T extends { awards?: readonly string[] }>(queue: T[], b: T, join: (ids: string[]) => T): boolean {
+  const i = b.awards ? queue.findIndex((x) => x.awards) : -1;
+  if (i < 0) return false;
+  queue[i] = join([...new Set([...queue[i].awards!, ...b.awards!])]);
+  return true;
+}
 /** Einreihen. Ist die Schlange voll, weicht ein Orden der Nachricht und eine gute Nachricht der schlechten; alle stehen ohnehin unter „Meldungen“. */
 export function enqueue<T extends { bad: boolean; sub?: string; late?: boolean }>(queue: T[], b: T, max = WAIT_MAX): void {
   // Neues zum selben Thema macht das Alte hinfällig: Nach dem Frieden kommt die Kriegserklärung nicht mehr

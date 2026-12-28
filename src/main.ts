@@ -391,7 +391,7 @@ import { DUEL_FILM, duelCard } from './ui/tvduel';
 import { DUEL_GAIN, duelOpen } from './sim/tvduel';
 import { MOLE_FILM, moleCard } from './ui/mole';
 import { moleOpen } from './sim/mole';
-import { bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin } from './ui/bulletin';
+import { bulletinAwards, bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin, type Bulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
@@ -839,16 +839,19 @@ function battleSounds() {
   audio.setMood(moodFor(s));
 }
 
+/** Eilmeldung zu neuen Orden: einer mit Beschreibung, mehrere als Liste. */
+function awardNews(ids: string[]): Bulletin {
+  const one = ids.length === 1, medals = ids.slice(0, 3).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id)!; return medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true); }).join('');
+  return { scene: 'dawn', title: one ? t('bl_achT', { x: t('a_' + ids[0]) }) : t('bl_achsT', { n: ids.length }), text: one ? t('bl_ach', { x: t('ad_' + ids[0]) }) : ids.map((id) => t('a_' + id)).join(', '), flags: medals, bad: false, late: true, awards: ids };
+}
+bulletinAwards(awardNews);
 /** Erfolge gelten über alle Spiele hinweg und liegen im Browser, nicht im Spielstand. */
 function checkAchievements() {
   if (s.player < 0 || !s.cities || achieved.size >= ACHIEVEMENTS.length) return;
   const fresh = earned(s).filter((id) => !achieved.has(id));
   if (!fresh.length) return;
-  for (const id of fresh) {
-    achieved.add(id);
-    const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false, late: true });
-  }
+  for (const id of fresh) achieved.add(id);
+  showBulletin(awardNews(fresh));
   const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
   note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
@@ -864,7 +867,7 @@ function nearestCity(cell: number, ...sides: number[]): string {
     if (n < d) { d = n; b = i; }
     if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
   });
-  return s.cities![near >= 0 && nd <= d * 3 + 9 ? near : b][lang()];
+  return s.cities![near >= 0 && nd <= Math.max(d * 2 + 3, Math.min(d * 3 + 9, 15)) ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
