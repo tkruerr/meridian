@@ -400,6 +400,10 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Nachwirkung der Reden:** Jede Rede endet mit einem von mehreren Bildern je Ausgang (`src/ui/ovation.ts`).
 
+**Reden vor vielen Leuten:** Balkon, Marktplatz, Heuwagen, Hafen, Stadion, Straßenbahn und Musikpavillon wechseln sich ab (`src/ui/rally.ts`, `rally()` in `src/ui/films.ts`).
+
+**Eroberungen:** Der Einzug in eine Hauptstadt (sechs Bilder), das Ende eines Landes (fünf) und die neue Landkarte (drei) wechseln sich ab (`src/ui/conquest.ts`).
+
 **Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
 
 **Ausgang eines Gipfels:** Vier Bilder für den Erfolg (eines je Bitte), drei für das Scheitern, zwei für den höflichen Abschied (`src/ui/farewells.ts`).
