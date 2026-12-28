@@ -29,7 +29,7 @@ import { isFleet, unit } from './units';
 
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
 const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
-const PATHS = 5, PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still
+export const PATHS = 12, PATHS_EASY = 5; const PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still. Einsteiger-Bots bleiben träge
 const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechnet nur ein Land
 
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean; run?: number[] }
@@ -196,7 +196,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   }
 
   const might = own.reduce((v, x) => v + x.pow, 0) / Math.max(1, clusters.reduce((v, k) => v + k.pow, 0)), sails = only || might >= SAIL_FREE ? Infinity : SAIL_CELLS * Math.max(0.6, might);
-  let paths = only ? PATHS_PLAYER : PATHS + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
+  let paths = only ? PATHS_PLAYER : (p.tempo === 0 ? PATHS_EASY : PATHS) + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
   const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
   const send = (a: Army, cell: number): boolean => {
