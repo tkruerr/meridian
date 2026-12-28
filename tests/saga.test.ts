@@ -110,6 +110,11 @@ describe('Kampagne', () => {
     applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
     const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
   });
+  it('Zieht sich eine Aufgabe hin, kommt nach langer Pause ein zweites Zwischenspiel, aber kein drittes', () => {
+    const { s, x } = start(); x.at = 'voss'; x.due = s.day; x.ch = 3; pick(s, 0); expect(x.task!.id).toBe('seat'); const from = s.day, seen: [string, number][] = [];
+    for (let i = 0; i < 590 && x.task; i++) { s.day++; delete s.asked; sagaStep(s); if (x.open) { seen.push([x.at, s.day - from]); applyCommand(s, s.player, { t: 'saga', opt: 1 }); } }
+    expect(seen.map((q) => q[0]).sort()).toEqual(['bill', 'perfume']); expect(seen[1][1] - seen[0][1]).toBe(240);
+  });
   it('Wird die Zeit knapp, mahnt die Geschichte genau einmal, bei guten Tagen früher', () => {
     const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
     expect(run(2).days).toEqual([60]); // vier Ausbauten in 540 Tagen

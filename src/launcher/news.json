@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-enden-nachlesen",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Enden nachlesen",
+      "en": "Campaign: reread the endings"
+    },
+    "text": {
+      "de": "Gefundene Enden kannst du jetzt im Startmenü der Kampagne mit Bild noch einmal lesen. Und wenn sich eine Aufgabe lange hinzieht, kommt nach acht Monaten ein zweites Zwischenspiel dazu.",
+      "en": "You can now reread the endings you have found, with their picture, in the campaign menu. And if a task drags on, a second interlude turns up after eight months."
+    }
+  },
+  {
     "id": "2026-12-28-zeit-knapp",
     "date": "2026-12-28",
     "image": "vote",
