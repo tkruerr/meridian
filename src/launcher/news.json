@@ -1856,6 +1856,19 @@
     }
   },
   {
+    "id": "2026-12-28-friedenspreis",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was kostet der Frieden?",
+      "en": "What does peace cost?"
+    },
+    "text": {
+      "de": "Läuft ein Krieg schlecht, steht im Friedensvertrag jetzt oben, was du anbieten kannst. Der Knopf „Was würde reichen?“ sucht das kleinste Angebot, das dein Gegner annimmt.",
+      "en": "If a war goes badly, the peace treaty now starts with what you can offer. The “What would convince them?” button finds the smallest offer your opponent accepts."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
