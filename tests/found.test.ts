@@ -28,6 +28,21 @@ it('Bauplätze liegen auf eigenem Land mit Abstand zu allen Städten', () => {
   expect(newCityBlock(tiny.s)).toBe('space');
 });
 
+it('Kleine Länder bauen vor den Toren einer Stadt, große weiter mit Abstand', () => {
+  for (const tag of ['CHE', 'NPL', 'AUT']) {
+    const { s, p } = start(tag), list = foundSites(s);
+    expect(list.map((x) => x.kind)).toEqual(['near']);
+    expect(s.owner[list[0].cell]).toBe(p);
+    for (const c of s.cities!) expect(cellDistance(c.cell, list[0].cell, s.W)).toBeGreaterThan(1);
+    expect(Math.min(...s.cities!.filter((c) => s.owner[c.cell] === p).map((c) => cellDistance(c.cell, list[0].cell, s.W)))).toBeLessThan(5);
+    expect(foundCounsel(s)!.kind).toBe('near');
+    expect(applyCommand(s, p, { t: 'found', kind: 'near' })).toBe(true);
+    const c = s.cities![s.cities!.length - 1];
+    grow(s, FOUND_DAYS[2] + 30);
+    expect(c.b.factory).toBe(2);
+  }
+});
+
 it('Eine Stadt wächst, bringt Einkommen und bekommt einen Schwerpunkt', () => {
   const { s, p } = start(), n = s.cities!.length, kind = foundSites(s)[0].kind;
   updateStats(s);

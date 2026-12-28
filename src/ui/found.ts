@@ -8,7 +8,7 @@ import { t } from './i18n';
 import { townHtml } from './town';
 import { signed, type WinCtx } from './windows';
 
-const KM = 40, ICON: Record<SiteKind | CityCharter, string> = { mine: 'Factory', port: 'Anchor', heart: 'Landmark', trade: 'Coins', science: 'GraduationCap', fortress: 'Castle' };
+const KM = 40, ICON: Record<SiteKind | CityCharter, string> = { mine: 'Factory', port: 'Anchor', heart: 'Landmark', near: 'House', trade: 'Coins', science: 'GraduationCap', fortress: 'Castle' };
 const near = (c: WinCtx, cell: number): City | undefined => c.s.cities!.filter((x) => c.s.owner[x.cell] === c.s.player).sort((a, b) => cellDistance(a.cell, cell, c.s.W) - cellDistance(b.cell, cell, c.s.W))[0];
 export function foundHtml(c: WinCtx): string {
   const { s, esc } = c, why = newCityBlock(s);

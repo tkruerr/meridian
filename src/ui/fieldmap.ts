@@ -68,6 +68,7 @@ const SIGN: Record<SiteKind, (g: Ctx) => void> = {
   mine: (g) => { for (const v of [-1, 1]) { g.save(); g.rotate((v * Math.PI) / 4); g.beginPath(); g.moveTo(0, 11); g.lineTo(0, -9); g.moveTo(-8, -6); g.quadraticCurveTo(0, -13, 8, -6); g.stroke(); g.restore(); } },
   port: (g) => { g.beginPath(); g.arc(0, -9, 3, 0, 7); g.moveTo(0, -6); g.lineTo(0, 11); g.moveTo(-6, -2); g.lineTo(6, -2); g.moveTo(-10, 3); g.quadraticCurveTo(-8, 11, 0, 11); g.quadraticCurveTo(8, 11, 10, 3); g.stroke(); },
   heart: (g) => { g.beginPath(); g.moveTo(-11, 0); g.lineTo(0, -10); g.lineTo(11, 0); g.moveTo(-8, -2); g.lineTo(-8, 10); g.lineTo(8, 10); g.lineTo(8, -2); g.moveTo(-2, 10); g.lineTo(-2, 3); g.lineTo(3, 3); g.lineTo(3, 10); g.stroke(); },
+  near: (g) => { g.beginPath(); g.moveTo(-12, 10); g.lineTo(-12, -2); g.lineTo(-6, -8); g.lineTo(0, -2); g.lineTo(0, 10); g.moveTo(0, 2); g.lineTo(6, -4); g.lineTo(12, 2); g.lineTo(12, 10); g.lineTo(-12, 10); g.stroke(); },
 };
 /** Das eigene Land mit allen Städten und den freien Bauplätzen. */
 export function foundMap(s: GameState, lang: 'de' | 'en'): string {

@@ -11,7 +11,7 @@ import type { BuildingId, City, CityCharter, GameState, SiteKind } from './types
 
 export const FOUND_PAY = 45, FOUND_MAX = 3, FOUND_GAP = 730, FOUND_DAYS = [360, 840, 1440], FOUND_GAIN = 0.02, FOUND_STAB = 40;
 export const SEAT_PAY = 60, SEAT_GAP = 3650, SEAT_STAB = -8;
-const FREE = 4, INLAND = 3, PAINT = 9, MONTH = 30, POP_START = 20, POP_MONTH = 14, SAFE_MAX = 30;
+const FREE = 4, CLOSE = 2, INLAND = 3, PAINT = 9, MONTH = 30, POP_START = 20, POP_MONTH = 14, SAFE_MAX = 30;
 export const CHARTERS: Record<CityCharter, Partial<Record<BuildingId, number>>> = { trade: { factory: 3 }, science: { university: 3 }, fortress: { fort: 2, barracks: 2 } };
 export const CHARTER_IDS = Object.keys(CHARTERS) as CityCharter[];
 
@@ -22,7 +22,7 @@ export const foundStage = (c: City): number => FOUND_DAYS.filter((d) => (c.grow 
 export interface Site { kind: SiteKind; cell: number; res?: number }
 
 const cache = new WeakMap<GameState, { key: string; list: Site[] }>();
-/** Bis zu drei Bauplätze: an einem Rohstoff, an der Küste und tief im Land. */
+/** Bis zu drei Bauplätze: an einem Rohstoff, an der Küste und tief im Land. Ist das Land dafür zu klein, bleibt ein Platz vor den Toren einer Stadt. */
 export function foundSites(s: GameState): Site[] {
   const p = s.player;
   if (!s.cities || p < 0) return [];
@@ -34,7 +34,7 @@ export function foundSites(s: GameState): Site[] {
     const i = neighbor(c.cell, dx, dy, W, H), d = Math.max(Math.abs(dx), Math.abs(dy));
     if (i >= 0 && d < far[i]) far[i] = d;
   }
-  const free = Array.from(s.landCells).filter((i) => s.owner[i] === p && s.core[i] === p && far[i] >= FREE), list: Site[] = [];
+  const own = Array.from(s.landCells).filter((i) => s.owner[i] === p && s.core[i] === p && far[i] >= CLOSE), free = own.filter((i) => far[i] >= FREE), list: Site[] = [];
   const touch = (i: number, r: number, ok: (c: number) => boolean): boolean => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const c = neighbor(i, dx, dy, W, H); if (c >= 0 && ok(c)) return true; } return false; };
   const take = (kind: SiteKind, from: number[], score: (i: number) => number, res?: (i: number) => number): void => {
     let best = -1, top = -Infinity;
@@ -48,6 +48,7 @@ export function foundSites(s: GameState): Site[] {
   take('mine', free.filter((i) => dep.has(i)), (i) => dep.get(i)! * 3 + far[i] - away(i), (i) => dep.get(i)!);
   take('port', free.filter((i) => touch(i, 1, (c) => s.terrain[c] === 0)), (i) => far[i] + rich(i) - away(i));
   take('heart', free.filter((i) => !touch(i, INLAND, (c) => s.terrain[c] === 0 || s.owner[c] !== p)), (i) => far[i] * 1.5 + rich(i) - away(i));
+  if (!list.length) { const gap = (i: number): number => Math.min(...homes.map((c) => cellDistance(c, i, W))); take('near', own, (i) => rich(i) - 2 * gap(i)); }
   cache.set(s, { key, list });
   return list;
 }
@@ -77,7 +78,7 @@ export function foundCounsel(s: GameState): { kind: SiteKind; cost: number; gain
   if (k.treasury - cost < FOUND_KEEP * inc(s) || (k.stab ?? 60) < FOUND_STAB || newCityBlock(s) !== '') return null;
   const list = foundSites(s);
   const lacks = list.find((x) => x.res !== undefined && (st.dem?.[x.res] ?? 0) > (st.sup?.[x.res] ?? 0));
-  return { kind: (lacks ?? (['heart', 'port', 'mine'] as const).map((k) => list.find((x) => x.kind === k)).find(Boolean))!.kind, cost, gain: foundGold(s) };
+  return { kind: (lacks ?? (['heart', 'port', 'mine', 'near'] as const).map((k) => list.find((x) => x.kind === k)).find(Boolean))!.kind, cost, gain: foundGold(s) };
 }
 /** Die erste ausgewachsene Stadt, die noch keinen Schwerpunkt hat, oder -1. */
 export const charterDue = (s: GameState): number => (s.founded ? s.cities?.findIndex((q) => q.grow !== undefined && !isYoung(q) && !q.charter && s.owner[q.cell] === s.player) ?? -1 : -1);
@@ -121,6 +122,7 @@ export function foundStep(s: GameState): void {
     const done = !isYoung(c);
     if (done) {
       bump(s, 'founded');
+      if (c.site === 'near') c.b.factory = Math.max(c.b.factory ?? 0, 2); // kurze Wege in die alte Stadt
       if (c.site === 'port') c.b.port = Math.max(c.b.port ?? 0, 2);
       const r = c.site === 'mine' ? s.deposits?.find((d) => d[1] === c.cell)?.[0] : undefined;
       if (r !== undefined) s.deposits!.push([r, c.cell]); // doppelte Förderung

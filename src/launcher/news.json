@@ -2594,6 +2594,19 @@
     }
   },
   {
+    "id": "2026-12-28-kleine-laender",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Städte auch für kleine Länder",
+      "en": "New cities for small countries too"
+    },
+    "text": {
+      "de": "Nepal, die Schweiz oder Österreich hatten bisher keinen Platz für eine neue Stadt. Jetzt darf sie auch vor den Toren einer alten stehen. Die Wege sind kurz, und wenn sie groß ist, stehen dort gleich Fabriken.",
+      "en": "Nepal, Switzerland and Austria had no room for a new city until now. It may now stand just outside the gates of an old one. The way is short, and once it is grown, it comes with factories."
+    }
+  },
+  {
     "id": "2026-12-28-sparsam",
     "date": "2026-12-28",
     "image": "port",
