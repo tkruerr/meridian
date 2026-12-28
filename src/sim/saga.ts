@@ -102,6 +102,10 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
   { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
   { id: 'eve', ch: 6, who: 'mara', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
+  { id: 'tulips', ch: 2, who: 'unknown', during: ['war'], art: 'tank', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
+  { id: 'poster', ch: 5, who: 'unknown', during: ['hunt'], art: 'agent', opt: [{ fx: { gold: -10 }, next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }] },
+  { id: 'puzzle', ch: 3, who: 'emil', during: ['glue'], art: 'boxes', opt: [{ tone: 'voice', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'shade', fx: { stab: -2 }, next: 'back' }, { tone: 'might', fx: { stab: -3 }, next: 'back' }] },
+  { id: 'file', ch: 5, who: 'emil', during: ['court'], art: 'cake', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -5, gold: -5 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'back' }] },
   { id: 'cat', ch: 6, who: 'emil', during: ['pact', 'throne', 'light'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -6, stab: -2 }, next: 'back' }, { tone: 'might', fx: { gold: 20, threat: 2 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
 ];
@@ -380,6 +384,8 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }
   else if (q.id === 'eve' && x.task) { if (opt === 1) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
+  else if (q.id === 'poster' && x.task) { if (opt === 0) x.task.base--; } // einer der vierhundert Anrufer hat recht
+  else if (q.id === 'puzzle') { if (opt === 1) clue(s, x); else if (opt === 2 && x.task) x.task.until += CASE_DAYS; }
   else if (q.id === 'choir') { if (opt === 1) thin(s, x.foe, LEAVE); }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';

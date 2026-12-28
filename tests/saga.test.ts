@@ -15,6 +15,8 @@ const start = (tag = 'DEU', mole: Suspect = 'emil') => { const s = createGame(sc
 /** Bis zur nächsten offenen Szene vorspulen, ohne die übrige Welt zu rechnen. */
 const wait = (s: GameState) => { for (let d = 0; d < 80 && !s.saga!.open && !s.saga!.task && !s.saga!.end; d++) { s.day++; sagaStep(s); } };
 const pick = (s: GameState, opt: number) => { wait(s); expect(s.saga!.open).toBe(true); expect(applyCommand(s, s.player, { t: 'saga', opt })).toBe(true); };
+/** Dieses Zwischenspiel war schon dran, also kommt das andere. */
+const skip = (x: NonNullable<GameState['saga']>, id: string) => void x.log.push({ id, opt: 0, day: -9 });
 /** Der freie Abend in Kapitel 2: bei wem, und ob du hilfst. */
 const book = (s: GameState) => { wait(s); expect(s.saga!.at).toBe('cipher'); pick(s, (sagaHide(s.saga!) + 1) % 3); expect(s.saga!.code).toBeUndefined(); };
 const off = (s: GameState, who = 0, opt = 1) => { pick(s, who); wait(s); expect(s.saga!.at).toBe('pal'); pick(s, opt); };
@@ -113,8 +115,9 @@ describe('Kampagne', () => {
     const a = start('POL', 'mara'); a.x.at = 'clock'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); pick(a.s, 0); run(a.s); expect(a.x.at).toBe('choir');
     const men = () => a.s.armies.reduce((n, q) => n + (q.owner === a.x.foe ? q.strength : 0), 0), was = men(); applyCommand(a.s, a.p, { t: 'saga', opt: 1 });
     expect(men()).toBeCloseTo(was * 0.9); expect(a.x.at).toBe('strike');
-    const b = start('POL', 'mara'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
-    const h = start('POL', 'mara'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
+    const b = start('POL', 'mara'); skip(b.x, 'tulips'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
+    const h = start('POL', 'mara'); skip(h.x, 'poster'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
+    const w = start('POL', 'mara'); skip(w.x, 'suitcase'); w.x.at = 'wrong'; w.x.due = w.s.day; w.x.ch = 5; w.x.blamed = 'emil'; pick(w.s, 1); const base = w.x.task!.base; run(w.s); expect(w.x.at).toBe('poster'); applyCommand(w.s, w.p, { t: 'saga', opt: 0 }); expect(w.x.task!.base).toBe(base - 1);
   });
   it('In der letzten langen Aufgabe kommt noch einmal ein ruhiger Moment, und Schlaf bringt Zeit', () => {
     for (const [at, side] of [['table', 0], ['table', 1], ['price', 0], ['price', 1], ['press', 0], ['press', 1], ['decoy', 0], ['decoy', 1]] as const) {
@@ -214,8 +217,16 @@ describe('Kampagne', () => {
     const run = (s: GameState) => { s.countries[s.player].stab = 40; for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
     const a = start('POL', 'mara'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
     for (const bird of [true, false]) {
-      const c = start('POL', 'mara'); if (bird) c.x.bird = true; c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'court');
+      const c = start('POL', 'mara'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
+    }
+  });
+  it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
+    for (const opt of [1, 2]) {
+      const { s, p, x } = start('POL', 'mara'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
+      for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
+      expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
     }
   });
   it('Auf jedem friedlichen Weg gabelt sich das letzte Kapitel, und beide Abzweigungen führen zur letzten Wahl', () => {

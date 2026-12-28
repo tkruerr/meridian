@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-was-es-bringt",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Du siehst, was eine Antwort bringt",
+      "en": "Campaign: see what an answer brings"
+    },
+    "text": {
+      "de": "Manche Antworten halfen bisher heimlich. Jetzt steht dabei, wenn eine Antwort einen Hinweis auf den Verräter bringt, bei der laufenden Aufgabe hilft, mehr Zeit verschafft, das feindliche Heer schwächt oder sich erst später auszahlt.",
+      "en": "Some answers used to help you in secret. Now you can see when an answer brings a clue about the traitor, helps with the current task, buys more time, weakens the enemy army or only pays off later."
+    }
+  },
+  {
+    "id": "2026-12-28-tulpenbeet",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Ein Panzer im Tulpenbeet",
+      "en": "Campaign: a tank in the tulips"
+    },
+    "text": {
+      "de": "Mehr Abwechslung in der Kampagne: Im Krieg gegen den Marschall beschwert sich eine alte Dame über einen sehr höflichen Panzer. Und bei der Jagd nach dem Verräter hat das Fahndungsplakat ein kleines Problem mit einem großen Eis.",
+      "en": "More variety in the campaign: during the war against the Marshal an old lady complains about a very polite tank. And in the hunt for the traitor, the wanted poster has a small problem with a large ice cream."
+    }
+  },
+  {
+    "id": "2026-12-28-elf-kilo-kuchen",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Elf Kilo Kuchen",
+      "en": "Campaign: eleven kilos of cake"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele: Brennt dir in Kapitel 3 das Archiv ab, puzzeln vierzig Leute den Speiseplan der Kantine zusammen. Und während des Prozesses in Kapitel 5 kann jemand einen Kuchen abgeben, der für einen Kuchen viel zu schwer ist.",
+      "en": "Two new interludes: if the archive burns down in chapter 3, forty people piece together the canteen menu. And during the trial in chapter 5 somebody may hand in a cake that is far too heavy for a cake."
+    }
+  },
+  {
     "id": "2026-12-28-katze-null",
     "date": "2026-12-28",
     "image": "city",
