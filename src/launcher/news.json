@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kriegsrat",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Drei Pläne und ein Käsebrot",
+      "en": "Campaign: three plans and a cheese sandwich"
+    },
+    "text": {
+      "de": "Vor dem letzten Krieg gegen den Zirkel tagt jetzt der Kriegsrat. Du schickst alle nach vorn, mit Blasmusik und frischen Rekruten, du lässt nachts den Sprit aus den feindlichen Panzern zapfen, oder du bittest ein befreundetes Land um Hilfe. Wer unterwegs Freunde gefunden hat, steht am Ende nicht allein da.",
+      "en": "A war council now meets before the last war against the Circle. Send everyone forward with a brass band and fresh recruits, have the fuel siphoned from the enemy tanks at night, or ask a friendly country for help. If you made friends along the way, you will not stand alone at the end."
+    }
+  },
+  {
     "id": "2026-12-28-koeder",
     "date": "2026-12-28",
     "image": "vote",
@@ -192,6 +205,19 @@
     "text": {
       "de": "Ein Friedensvertrag wird jetzt jedes Mal woanders unterschrieben: im Ruderboot, im Stadion, unter einem einzigen Regenschirm, bei Oma in der Küche, im Speisewagen oder mit einer Feder, die man nur zu zweit heben kann.",
       "en": "Every peace treaty is now signed somewhere else: in a rowing boat, in a stadium, under a single umbrella, in grandma's kitchen, in a dining car or with a quill that takes two to lift."
+    }
+  },
+  {
+    "id": "2026-12-28-badewanne",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Das rote Telefon in der Badewanne",
+      "en": "The red telephone in the bathtub"
+    },
+    "text": {
+      "de": "Die Machtprobe am Telefon erwischt dich jetzt auch in der Badewanne oder um drei Uhr nachts. Gewinnst du, tanzen Otto und Mara auf dem Kartentisch. Gibst du nach, isst Emil den Siegeskuchen allein. Und beim Kompromiss gibt es ein Eis mit zwei Löffeln.",
+      "en": "A showdown on the phone can now catch you in the bathtub or at three in the morning. If you win, Otto and Mara dance on the map table. If you back down, Emil eats the victory cake alone. And a compromise means one sundae with two spoons."
     }
   },
   {

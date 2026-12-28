@@ -183,6 +183,7 @@ import { FIRST_DAYS, type FirstDayId } from './firstday';
 import { type LongNightId, NIGHTS } from './longnight';
 import { type DaybreakId, DAWNS } from './daybreak';
 import { DECREES } from './decrees';
+import { CHEERS, type RedlineId, RINGS, SPLITS, SULKS } from './redline';
 import { type CarpetId, WAITS, WALKS } from './carpet';
 import { RALLIES } from './rally';
 import { NOES, type VerdictId } from './verdict';
@@ -518,7 +519,8 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   if (!o.s().showdown) return;
   const s = o.s(), p = s.player, d0 = s.showdown!, c = d0.foe, foe = land(s, c), f = face(s, c), who = guest(o, c), chap = t('ft_place', { date: o.date() }), inc = s.stats[p].income, third = d0.third >= 0 ? o.name(d0.third) : '';
   const room = (heat: number, tell?: TellId | null): Shot => ({ k: 'phone', foe, face: f, heat, tell: tell ?? undefined });
-  if (fresh) { yield { shot: room(0), chap, text: t('ft_ring'), sound: 'ring', ms: 2600 }; yield { shot: room(0), chap, who, talk: true, text: t('ft_' + d0.stake, { d: third }) }; }
+  const line = (id: 'r' | 'w' | 'l' | 'd', n: number): Shot => ({ k: 'redline', id: `${id}${n}` as RedlineId, own: land(s, p), other: foe }), spice = `${s.day}|${c}`; // redline.ts
+  if (fresh) { const n = turnAt('ft_ring', RINGS, spice), say = t('ft_ring' + (n || '')); yield { shot: n ? line('r', n) : room(0), chap, text: say, sound: 'ring', ms: n ? Math.max(3400, long(say)) : 2600 }; yield { shot: room(0), chap, who, talk: true, text: t(inTurn('ft_' + d0.stake, 3, spice), { d: third }) }; }
   while (s.showdown) {
     const d = s.showdown, round = d.round, last = round === SD_ROUNDS - 1, [lo, hi] = sdSeen(s, d).map((x) => Math.round(x * 100)), tell = sdTell(s, d); let act: ShowdownAct | '' = '';
     const pick = (a: ShowdownAct, icon: string, label: string, sub: string, cls = ''): Pick => { const b = sdBlock(s, a); return { icon, label, cls, off: !!b, sub: b === 'gold' ? t('bb_gold') : b === 'early' ? t('sdEarly') : sub, go: () => { act = a; outcome = ''; o.run({ t: 'showdown', act: a }); } }; };
@@ -534,13 +536,13 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
       ],
     };
     if (!act) return;
-    yield { shot: { k: 'question', what: 'one', id: 'dare:' + (act === 'raise' && last ? 'last' : act), own: land(s, p), foe }, chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : act === 'yield' ? 'ft_say_yield' : oneOf('ft_say_' + act, act === 'scout' ? 3 : 5, s.day + round)), ms: 3200 };
-    if (outcome === 'won') { yield { shot: room(round), chap, who, talk: true, text: t('ft_won'), ms: 3200 }; yield { shot: rally(s, p, 96), title: t('ft_won_t'), text: t('ft_won_s'), sound: 'cheer' }; return; }
-    if (outcome === 'lost') { yield { shot: { k: 'leave', guest: foe }, title: t('ft_lost_t'), text: t('ft_lost_s'), sound: 'loss' }; return; }
-    if (outcome === 'deal') { yield { shot: room(0), chap, who, talk: true, text: t('ft_deal'), ms: 3200 }; yield { shot: { k: 'deal', host: land(s, p), guest: foe }, title: t('ft_deal_t'), text: t('ft_deal_s'), sound: 'flash' }; return; }
-    if (outcome === 'war') { yield { shot: room(3), chap, who, talk: true, title: t('ft_war_t'), text: t('ft_war'), sound: 'alarm', ms: 4200 }; return; }
+    yield { shot: { k: 'question', what: 'one', id: 'dare:' + (act === 'raise' && last ? 'last' : act), own: land(s, p), foe }, chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : act === 'yield' ? inTurn('ft_say_yield', 3, spice) : oneOf('ft_say_' + act, act === 'scout' ? 3 : 5, s.day + round)), ms: 3200 };
+    if (outcome === 'won') { yield { shot: room(round), chap, who, talk: true, text: t(inTurn('ft_won', 3, spice)), ms: 3200 }; const n = turnAt('ft_won_s', CHEERS, spice); yield { shot: n ? line('w', n) : rally(s, p, 96), title: t('ft_won_t'), text: t('ft_won_s' + (n || '')), sound: 'cheer' }; return; }
+    if (outcome === 'lost') { const n = turnAt('ft_lost_s', SULKS, spice); yield { shot: n ? line('l', n) : { k: 'leave', guest: foe }, title: t('ft_lost_t'), text: t('ft_lost_s' + (n || '')), sound: 'loss' }; return; }
+    if (outcome === 'deal') { yield { shot: room(0), chap, who, talk: true, text: t(inTurn('ft_deal', 3, spice)), ms: 3200 }; const n = turnAt('ft_deal_s', SPLITS, spice); yield { shot: n ? line('d', n) : { k: 'deal', host: land(s, p), guest: foe }, title: t('ft_deal_t'), text: t('ft_deal_s' + (n || '')), sound: 'flash' }; return; }
+    if (outcome === 'war') { yield { shot: room(3), chap, who, talk: true, title: t('ft_war_t'), text: t(inTurn('ft_war', 3, spice)), sound: 'alarm', ms: 4200 }; return; }
     if (outcome === 'noDeal') yield { shot: room(round), chap, who, talk: true, text: t(oneOf('ft_re_no', 5, s.day + round)) };
-    else if (act === 'raise') yield { shot: room(round + 1), chap, who, talk: true, text: t('ft_re_' + Math.min(2, round + 1)), sound: 'alarm' };
+    else if (act === 'raise') yield { shot: room(round + 1), chap, who, talk: true, text: t(inTurn('ft_re_' + Math.min(2, round + 1), 3, spice)), sound: 'alarm' };
     const next = act === 'raise' && s.showdown ? sdTell(s, s.showdown) : null;
     if (next) yield { shot: room(round + 1, next), chap, title: t('tl_title'), text: t('tl_' + next, { who: f.name }), ms: 5600 };
   }
