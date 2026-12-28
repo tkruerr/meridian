@@ -1018,7 +1018,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
       case 'eliminated':
-        key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
+        key = e.country === p && s.exile ? 'ev_occupied' : 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
         dropOffers(e.country);
         if (p >= 0 && e.country === p) { gameOver = !s.exile; overExile = false; speed = 0; selected.clear(); view.selectedCountry = -1; }
         break;
