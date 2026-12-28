@@ -177,7 +177,8 @@ class AudioEngine {
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
   /** Spielt gerade die eigene Musik einer Szene? */
-  private own(): boolean { return this.mood === 'play' || this.mood === 'tense' || this.mood === 'grand'; }
+  private own(): boolean { return this.mood === 'play' || this.mood === 'tense' || this.mood === 'grand' || this.closing(); }
+  private closing(m: Mood | null = this.mood): boolean { return m === 'end' || m === 'lost'; }
   private tune(m: Mood): void {
     if (m === this.mood) return;
     this.mood = m;
@@ -185,13 +186,13 @@ class AudioEngine {
     this.endTake(2.5);
     this.nextChord = this.ctx.currentTime + 1;
   }
-  /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss. */
+  /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss; nur die Schlussmusik einer Partie löst sie ab. */
   setFilm(on: boolean, own: Mood | null = null): void {
     if (on && this.wish) this.hear('');
-    if (own && !this.own()) this.tune(own); else if (!on) this.tune(this.base);
-    if (on !== this.film) { this.film = on; this.applyGains(); }
+    if (own && (!this.own() || this.closing(own))) this.tune(own); else if (!on) this.tune(this.base);
+    this.film = on; this.applyGains();
   }
-  private musicLevel(): number { return this.settings.music * 1.2 * (this.ctx && this.ctx.currentTime < this.hush ? 0.12 : this.film ? 0.55 : 1); }
+  private musicLevel(): number { return this.settings.music * 1.2 * (this.ctx && this.ctx.currentTime < this.hush ? 0.12 : this.film ? (this.closing() ? 0.85 : 0.55) : 1); }
 
   private applyGains(): void {
     if (!this.ctx) return;
