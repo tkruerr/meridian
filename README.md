@@ -280,6 +280,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Wer ist da?:** Ein Ratespiel im Frieden (`src/sim/prank.ts`), frühestens ab Tag 40. Drei Anrufe, mindestens einer echt und mindestens einer ein Streich. Je Anruf stellt man zwei von drei Fragen (Hauptstadt, Nachbar, Kontinent, alles aus der laufenden Partie), beim Streich stimmt genau eine der drei Antworten, zwei Fragen verraten ihn also immer. Einmal hilft das Lexikon. Ein erkannter echter Anruf bringt 6 Beziehung, ein aufgelegter kostet 5. Drei richtige geben 4 Stabilität, zwei 2, sonst 1.
 
+**Forschung ohne Ende** (`src/sim/lab.ts`): Sind die fünf Durchbrüche eines Bereichs erfunden, bietet das Labor dort beliebig oft eine kleine Verbesserung an: Feinschliff (+2 % Kampfkraft und Verteidigung), Neue Patente (+2 % Einkommen, +3 % Handelsgewinn) oder Bessere Schulen (+1 Stabilität, +3 % Forschung). Der steigende Preis der Durchbrüche bremst sie, auch für Bots.
+
 **Premieren im Labor:** Ist eine eigene Forschung fertig, zeigt ein Kurzfilm in zwei Bildern die Vorführung (`src/ui/premiere.ts`, je Technologie ein Eintrag in `PREMIERES` und ein Text `prm_…`). Beginnt am selben Tag die Erfinderwerkstatt, entfällt er. Durchbrüche nach dem Baum haben keine Premiere.
 
 **Einweihungen:** Fertige Gebäude, Großprojekte, neue Handelsabkommen und Beförderungen bekommen einen Kurzfilm (`src/ui/ribbon.ts`, `RIBBONS`), ebenso ein geplatztes Bündnis, ein angeschlossener Vasall und ein aufgelöster Kessel. Solange dasselbe Gebäude oder dieselbe Ware noch unter den letzten zwanzig Filmen steht, bleibt es bei der Nachricht (`stale` in `src/ui/reels.ts`).

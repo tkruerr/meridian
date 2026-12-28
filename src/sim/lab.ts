@@ -1,5 +1,6 @@
 // Durchbrüche: Ist der Technologiebaum ausgeforscht, hören die Labore nicht auf. Sie schlagen drei Ideen vor, je eine fürs Heer,
-// für den Wohlstand und fürs Volk; jede hat auch einen Preis. Jeder Durchbruch dauert länger als der letzte. Bots wählen selbst.
+// für den Wohlstand und fürs Volk; jede hat auch einen Preis. Sind die Ideen eines Bereichs verbraucht,
+// folgen dort kleine Verbesserungen ohne Ende. Jeder Durchbruch dauert länger als der letzte. Bots wählen selbst.
 
 import type { AiParams } from './ai-params';
 import { fxValue } from './ai-economy';
@@ -16,7 +17,7 @@ export const labCost = (s: GameState, c: number): number => LAB_BASE * (1 + LAB_
 export function labOffer(s: GameState, c: number): string[] {
   if (!s.cities || !treeDone(s, c)) return [];
   const had = labs(s, c);
-  return FIELDS.flatMap((f, k) => { const list = LABS.filter((x) => x.field === f && !had.includes(x.id)); return list.length ? [list[(c * 7 + k * 3 + had.length * 2) % list.length].id] : []; });
+  return FIELDS.flatMap((f, k) => { const list = LABS.filter((x) => x.field === f && !x.again && !had.includes(x.id)); return [list.length ? list[(c * 7 + k * 3 + had.length * 2) % list.length].id : LABS.find((x) => x.field === f && x.again)!.id]; });
 }
 export const labOpen = (s: GameState): boolean => s.player >= 0 && s.countries[s.player].alive && !s.exile && !s.countries[s.player].research && labOffer(s, s.player).length > 0;
 export function startLab(s: GameState, c: number, id: string): boolean {

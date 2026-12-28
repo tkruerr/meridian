@@ -741,6 +741,19 @@
     }
   },
   {
+    "id": "2026-12-28-tablet-karte",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Karte auf dem Tablet",
+      "en": "More map on tablets"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, wird die große Meldung am Tablet zu einem schmalen Streifen. So siehst du, was auf der Karte los ist.",
+      "en": "While a question is open, the big announcement shrinks to a slim strip on tablets, so you can see what is happening on the map."
+    }
+  },
+  {
     "id": "2026-12-28-orden",
     "date": "2026-12-28",
     "image": "parade",
@@ -985,6 +998,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-forschung-ohne-ende",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Deine Labore werden nie fertig",
+      "en": "Your labs never run out of ideas"
+    },
+    "text": {
+      "de": "In sehr langen Partien war irgendwann alles erfunden, und die Forscher saßen herum. Jetzt geht es weiter: Mit Feinschliff, neuen Patenten oder besseren Schulen holst du in jeder Runde noch ein kleines Stück heraus, so oft du willst. Jede Runde dauert etwas länger als die letzte.",
+      "en": "In very long games everything was invented at some point, and your scientists had nothing to do. Now it goes on: fine tuning, new patents or better schools give you a small gain every round, as often as you like. Each round takes a little longer than the last."
     }
   },
   {
@@ -4043,10 +4069,23 @@
     }
   },
   {
+    "id": "2026-12-28-angebote",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Das Außenamt sagt selbst Ja", "en": "The foreign office says yes by itself" },
+    "text": {
+      "de": "Führt dein Außenamt die Geschäfte, nimmt es Bündnisse, das Gold und den Schutz einer Großmacht und Einladungen in Staatenbünde jetzt selbst an. Das Spiel hält dafür nicht mehr an. Kommt das Angebot von deinem Rivalen oder von einem Land, gegen das du etwas planst, fragt es dich weiterhin.",
+      "en": "When your foreign office is in charge, it now accepts alliances, gold and protection from a great power, and invitations to leagues by itself. The game no longer stops for them. If the offer comes from your rival or from a country you are planning something against, it still asks you."
+    }
+  },
+  {
     "id": "2026-12-28-zusagen",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "title": {
+      "de": "Mara hält deine Versprechen",
+      "en": "Mara keeps your promises"
+    },
     "text": {
       "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
       "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."

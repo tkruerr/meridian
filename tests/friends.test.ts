@@ -49,7 +49,7 @@ it('Der Außenminister sucht von selbst Schutz, erklärt aber keinen Krieg', () 
   applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true });
   for (let d = 0; d < 400; d++) tick(s);
   expect(alliesOf(s, p).length + shieldsOf(s, p).length).toBeGreaterThan(0);
-  expect(s.deputy!.log.every((x) => x.area === 'abroad' && (['mail', 'ferry', 'showdown', 'gears'].includes(x.topic) || x.topic === 'council' || (x.topic === 'work' && (x.act === 'lobby' || x.c !== undefined))))).toBe(true);
+  expect(s.deputy!.log.every((x) => x.area === 'abroad' && (['mail', 'ferry', 'showdown', 'gears', 'ally', 'woo', 'league'].includes(x.topic) || x.topic === 'council' || (x.topic === 'work' && (x.act === 'lobby' || x.c !== undefined))))).toBe(true);
   expect(s.wars.some((w) => w.a === p)).toBe(false);
 }, 60000);
 
