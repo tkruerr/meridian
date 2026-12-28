@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -153,14 +153,14 @@ describe('Kampagne', () => {
     }
   });
   it('In Kapitel 2 bis 4 wechselt das Zwischenspiel von Partie zu Partie, es bleibt aber bei einem je Aufgabe', () => {
-    for (const [at, opt, ids] of [['coup', 0, ['atlas', 'chess', 'goat']], ['voss', 0, ['bill', 'perfume', 'statue']], ['ball', 1, ['fitting', 'lift', 'tango']]] as const) {
+    for (const [at, opt, ids] of [['coup', 0, ['atlas', 'chess', 'goat']], ['voss', 0, ['bill', 'perfume', 'statue']], ['ball', 1, ['coats', 'fitting', 'lift', 'tango']]] as const) {
       const seen = new Set<string>();
       for (const mole of ['mara', 'emil', 'otto'] as const) {
         const { s, p, x } = start('POL', mole); s.countries[p].treasury = 100; x.at = at; x.due = s.day; pick(s, opt); const q = x.task!; q.goal = 1e9;
         const run = () => { for (let i = 0; i < 90 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
         run(); expect(x.open, at).toBe(true); seen.add(x.at); applyCommand(s, p, { t: 'saga', opt: 0 }); run(); expect(x.open).toBeUndefined();
       }
-      expect([...seen].sort()).toEqual([...ids]);
+      expect(seen.size).toBe(3); expect(ids).toEqual(expect.arrayContaining([...seen]));
     }
   });
   it('Die erste Wahl bestimmt die erste Aufgabe, und Band und Notizbuch zahlen sich später aus', () => {
@@ -253,6 +253,17 @@ describe('Kampagne', () => {
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
   });
+  it('Die drei Mäntel lassen sich immer durch Nachdenken lösen, und nur der richtige bringt einen Hinweis', () => {
+    const seen = new Set<string>();
+    for (let foe = 0; foe < 12; foe++) for (const marshal of ['Ivo', 'Dragan']) {
+      const { s, p, x } = start('POL', 'mara'); x.foe = foe; x.marshal = marshal; const k = sagaCoats(x); seen.add(`${k.here}${k.not}${k.one}`);
+      const fits = [0, 1, 2].filter((at) => { const right = (k.one ? [at === k.here, at !== k.not, at !== k.here] : [at === k.here, at === k.not, at === k.here]).filter(Boolean).length; return right === (k.one ? 1 : 2); });
+      expect(fits).toEqual([k.hit]);
+      if (foe > 1) continue;
+      for (let opt = 0; opt < 4; opt++) { x.ch = 4; x.at = 'coats'; x.open = true; x.clear = []; x.task = { id: 'calmly', base: 0, from: s.day, until: s.day + 400, goal: 150 }; s.countries[p].treasury = 500; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect([x.at, x.clear.length]).toEqual(['calmly', opt === 3 || opt === k.hit ? 1 : 0]); }
+    }
+    expect(seen.size).toBe(12);
+  });
   it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
     for (const opt of [1, 2]) {
       const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); skip(x, 'hamster'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
@@ -301,7 +312,7 @@ describe('Kampagne', () => {
   });
   it('Die Pizza vor dem Schloss kann jemanden entlasten', () => {
     for (const opt of [0, 1, 2]) {
-      const { s, p, x } = start('POL', 'mara'); skip(x, 'hedge'); skip(x, 'sugar'); s.countries[p].treasury = 100; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, 2);
+      const { s, p, x } = start('POL', 'mara'); skip(x, 'hedge'); skip(x, 'sugar'); skip(x, 'coats'); s.countries[p].treasury = 100; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, 2);
       expect(x.task?.id).toBe('ring'); const clear = x.clear.length;
       for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(x.at).toBe('pizza'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect([x.at, x.clear.length - clear]).toEqual(['ring', opt ? 0 : 1]);
