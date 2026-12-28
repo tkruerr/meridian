@@ -22,7 +22,7 @@ const AFTER = new RegExp(`(?<![\\p{L}-])(zwischen|vor|von|aus|mit|in|zu|bei|gege
 const TO = new RegExp(`(?<=(?<!\\p{L})(?:erklärt|erklären|hast|hat|haben) )${TAGS}(${NAME})(?=(?:<[^>]+>)* den Krieg(?!\\p{L}))`, 'gu');
 // Verben mit drittem Fall: „Du hilfst Schweiz“ → „Du hilfst der Schweiz“; mit viertem Fall: „trifft Iran“ → „trifft den Iran“
 const GIVE = new RegExp(`(?<=(?<!\\p{L})(?:hilfst|hilft|zahlst|zahlt|schickst|schickt|erlässt|traut|verweigert|gehört|gehört jetzt|ergibt sich) )${TAGS}(${NAME})${END}`, 'gu');
-const HIT = new RegExp(`(?<=(?<!\\p{L})(?:trifft|erreicht|beliefert|mahnst|baust|sieht|Das kann|Besiege|Lade|bringen wir) )${TAGS}(${NAME})${END}`, 'gu');
+const HIT = new RegExp(`(?<=(?<!\\p{L})(?:trifft|erreicht|beliefert|mahnst|baust|sieht|Das kann|Besiege|Lade|bringen wir|führst du) )${TAGS}(${NAME})${END}`, 'gu');
 const FIRST = new RegExp(`(^|[.!?:] |(?<!\\p{L})(?:Auch|Nur) )${TAGS}(${NAME})(?=(?:<[^>]+>)* \\p{Ll})`, 'gu');
 // Mehrzahl am Satzanfang: Aus „USA hat dir den Krieg erklärt“ wird „Die USA haben dir den Krieg erklärt“.
 const IRREGULAR: Record<string, string> = {
