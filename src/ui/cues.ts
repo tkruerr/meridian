@@ -1,7 +1,7 @@
 // Welcher Klang zu einem Befehl gehört: Bauen hämmert, Forschen blättert, Bezahlen klimpert,
 // und beim Marschbefehl hört man, wer loszieht.
 import type { Command } from '../sim/actions';
-import type { UnitKind } from '../sim/types';
+import type { GameEvent, UnitKind } from '../sim/types';
 import type { Sfx } from './audio';
 import { touchUI } from './touchwords';
 
@@ -12,6 +12,41 @@ export function cueFor(cmd: Pick<Command, 't'>, paid: boolean): Sfx {
     case 'research': return 'study';
     default: return paid ? 'coins' : 'click';
   }
+}
+
+/** Statt des immer gleichen Glöckchens klingt eine Nachricht nach ihrem Thema. */
+const TOPIC: Partial<Record<GameEvent['type'], Sfx>> = {
+  agent: 'whisper', scheme: 'whisper', captive: 'whisper', cabal: 'whisper', mole: 'whisper', cipher: 'whisper', proxy: 'whisper', plot: 'whisper', thief: 'whisper',
+  mail: 'paper', gazette: 'paper', motion: 'paper', vote: 'paper', cabinet: 'paper', saga: 'paper', demand: 'paper',
+  talks: 'seal', nap: 'seal', summit: 'seal', squeeze: 'seal', broker: 'seal', firm: 'seal',
+  convoy: 'shipbell', ferry: 'shipbell', strait: 'shipbell', voyage: 'shipbell', pirate: 'shipbell', beach: 'shipbell',
+  space: 'signal', meteor: 'signal', alien: 'signal', cold: 'signal', tech: 'signal',
+  cityBuilt: 'build', mine: 'build', wall: 'build', found: 'build',
+};
+/** snd: was sonst erklänge. Manches blieb bisher stumm, obwohl eine Karte oder Meldung erscheint. */
+export function topicCue(e: GameEvent, snd: Sfx | null, p: number): Sfx | null {
+  if (snd === 'notify') return TOPIC[e.type] ?? snd;
+  if (snd || p < 0) return snd;
+  switch (e.type) {
+    case 'dilemma': return 'paper';
+    case 'allianceBroken': return e.by !== p && (e.a === p || e.b === p) ? 'loss' : null;
+    case 'allianceRejected': case 'peaceRejected': return e.from === p ? 'deny' : null;
+    case 'league': return e.country === p || e.by === p ? (e.phase === 'leave' || e.phase === 'end' ? 'loss' : 'seal') : null;
+    case 'rival': return e.to === p ? (e.on ? 'alarm' : 'peace') : null;
+    case 'revoltQuelled': return e.from === p ? 'peace' : null;
+    case 'reparations': return e.to === p ? 'coins' : null;
+    default: return null;
+  }
+}
+
+const kinds = (l: string) => new Set(l.split(' '));
+const WATER = kinds('dive raft boat floe angling'), STOVE = kinds('pancake canteen feast cake loaf praline'), WHISTLE = kinds('kick race bike train junction snowball');
+/** Klang einer Einstellung im Film: Zwischenerfolge bekommen eine kurze Tonfolge statt langem Jubel, und Wasser, Herd und Sportplatz klingen nach sich selbst. short: gleich geht es weiter. */
+export function filmCue(kind: string, snd: Sfx, short: boolean): Sfx {
+  if (snd === 'cheer') return short ? 'sting' : snd;
+  if (snd === 'move') return WATER.has(kind) ? 'splash' : STOVE.has(kind) ? 'sizzle' : snd;
+  if (snd === 'notify') return WHISTLE.has(kind) ? 'whistle' : snd;
+  return snd;
 }
 
 /** Die häufigste Gattung gibt den Ton an; Infanterie, Gebirgsjäger und Geschütze marschieren. */

@@ -6,6 +6,7 @@ import { createGame, saveGame, saveGameParts, tick } from '../src/sim';
 import { SAVE_VERSION } from '../src/sim/state';
 import {
   IdbSaveStore,
+  KEPT_GAMES,
   SaveError,
   autosave,
   decodeSave,
@@ -127,6 +128,35 @@ describe('IndexedDB-Slots', () => {
     }
     expect(used).toEqual(['auto-1', 'auto-2', 'auto-3', 'auto-1', 'auto-2']);
     expect((await store.list()).length).toBe(3);
+  });
+
+  it('ein neues Spiel verdrängt nie das alte: von jeder anderen Partie bleibt der letzte Stand', async () => {
+    const store = freshStore(), wait = () => new Promise((r) => setTimeout(r, 2));
+    const save = async (s: ReturnType<typeof game>, n: number) => { for (let i = 0; i < n; i++) { tick(s); await autosave(store, s); await wait(); } };
+    const a = game(3, 1), b = game(4, 1);
+    await save(a, 4); const last = saveGame(a);
+    await save(b, 5);
+    const list = await store.list(), kept = list.filter((e) => e.game === a.game);
+    expect([list.length, kept.length]).toEqual([4, 1]);
+    const back = (await loadFromSlot(store, kept[0].id)).state;
+    expect(saveGame(back)).toBe(last);
+    await save(back, 3); // weitergespielt: gleiche Partie, eigene Plätze
+    expect((await store.list()).map((e) => e.game).sort()).toEqual([a.game, a.game, a.game, b.game].sort());
+    for (let i = 0; i < KEPT_GAMES + 2; i++) await save(game(5, 0), 1);
+    expect(new Set((await store.list()).map((e) => e.game)).size).toBe(KEPT_GAMES + 1);
+  });
+
+  it('alte Stände ohne Kennung bleiben erhalten, und bei vollem Speicher weicht ein eigener älterer Stand', async () => {
+    const store = freshStore(), old = game(3, 1), s = game(4, 1);
+    s.player = s.countries.findIndex((c) => c.tag === 'TUR');
+    const { header, bytes } = await encodeSave(old, 'Autosave 2');
+    await store.put({ ...header, id: 'auto-2', kind: 'auto', size: bytes.length }, bytes);
+    await autosave(store, s);
+    const put = store.put.bind(store);
+    store.put = async (e, x) => { if (!(await store.get(e.id))) throw new DOMException('voll', 'QuotaExceededError'); return put(e, x); };
+    tick(s); await autosave(store, s);
+    expect((await store.list()).map((e) => [e.id, e.player]).sort()).toEqual([['auto-1', 'TUR'], ['auto-2', 'DEU']]);
+    await expect(autosave(store, game(5, 1))).rejects.toThrow('voll');
   });
 
   it('importiert eine Datei als neuen Slot', async () => {
