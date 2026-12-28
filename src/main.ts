@@ -3098,13 +3098,14 @@ function renderSound() {
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
     <label class="check minionly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
-    <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
     <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
     <p class="hint">${esc(t('films_t'))}</p>
     <h3>${esc(t('asks'))}</h3>
     <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
     <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate] }))}</p>
+    <h3>${esc(t('nt_bell'))}</h3>
+    <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}
     <label class="check"><input type="checkbox" name="slow" ${slowOn ? 'checked' : ''}><span>${esc(t('slowOn'))}</span></label>`;
@@ -3113,11 +3114,10 @@ function renderSound() {
 // Nur Werte nachziehen (z. B. nach Taste M), ohne die Regler neu zu bauen.
 function syncSound() {
   if (!soundOpen) return;
+  // Nur Ton: Alle anderen Schalter der Einstellungen haben keinen Regler neben sich
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near' || el.name === 'slow' || el.name === 'buzz') continue;
-    const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
-    if (k === 'muted') el.checked = audio.settings.muted;
-    else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
+    if (el.name === 'muted') el.checked = audio.settings.muted;
+    else if (el.type === 'range') { el.value = String(Math.round(audio.settings[el.name as 'master' | 'music' | 'sfx' | 'ambient'] * 100)); el.nextElementSibling!.textContent = el.value; }
   }
 }
 
