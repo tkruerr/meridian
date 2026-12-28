@@ -1,6 +1,7 @@
 // Bitte um Kriegshilfe: Wer selbst angreift oder allein kämpft, kann einen Verbündeten bitten, in einen laufenden Krieg
 // einzutreten. Der Verbündete wägt ab: Freundschaft, eigene Kriege, Reichweite und Aussicht auf Sieg. Der Gefallen kostet Ansehen.
 
+import { spared } from './actions';
 import { power } from './ai-diplomacy';
 import { addRelation, allied, linked, openWar, relation } from './diplomacy';
 import { cellDistance } from './grid';
@@ -23,6 +24,7 @@ export function pleaBlock(s: GameState, by: number, ally: number, foe: number, w
   const a = s.countries[ally], f = s.countries[foe], c = s.countries[by];
   if (!a?.alive || !f?.alive || !c?.alive || ally === s.player || !allied(s, by, ally) || !atWar(s, by, foe) || atWar(s, ally, foe) || ally === foe) return 'impossible';
   if ((c.nextPlea ?? 0) > s.day) return 'wait';
+  if (s.saga && spared(s, foe)) return 'neutral'; // die Kriege der Kampagne sind Zweikämpfe
   if (linked(s, ally, foe) || a.neutral !== undefined) return 'neutral';
   if (hasTruce(s, ally, foe)) return 'truce';
   if (enemiesOf(s, ally).length) return 'busy';
