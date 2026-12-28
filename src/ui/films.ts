@@ -351,6 +351,8 @@ import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, 
 import { congaSpot } from './conga';
 import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
 import { PONG_LATE, PONG_STAB, PONG_WIN, pongBall, pongHit, pongOpen, pongReach } from '../sim/pong';
+import { SIGN_STAB, signDeal, signFits, signOn, signTowns, signWords } from '../sim/anagram';
+import { signSpot, type AnagramShot } from './anagram';
 import { FRUIT_ALL, FRUIT_FINE, FRUIT_STAB, fruitGroup, fruitLeft, fruitMoves, fruitOn, fruitScore, fruitStart, fruitTake, fruitTip, type FruitWall } from '../sim/orchard';
 import { orchardSpot, type OrchardShot } from './orchard';
 import { FENCE_ALL, FENCE_STAB, fenceAt, fenceMove, fenceOn, fenceOpen, fenceStart, fenceWins } from '../sim/paddock';
@@ -3069,6 +3071,36 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Buchstabensturm ----------
+const FOODS = 17; // Zutaten der Buchstabensuppe: ana_w… das Wort, ana_c… das Rätsel dazu
+export const anagramFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.anagram; if (!x || !signOn(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('ana_place' + kit, { date: o.date() }), chap = t('ana_t' + kit), on = () => s.anagram === x && signOn(s); let go = false;
+  const foods = Array.from({ length: FOODS }, (_, at) => ({ word: t('ana_w' + at), at })), words = x.kit ? signWords(foods, foods, x.seed) : signWords(...signTowns(s, lang()), x.seed);
+  yield { shot: { k: 'anagram', kit: x.kit, what: 'scene' }, chap: place, title: chap, text: t('ana_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('ana_go' + kit), sub: t('ana_go_s', { a: SIGN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('ana_no' + kit), go: () => o.run({ t: 'anagram', miss: null }) }] };
+  if (!go || !on()) return; let miss = 0, tips = 3, turn = 0;
+  for (let r = 0; r < words.length; r++) {
+    const { word, at } = words[r], tiles = signDeal(word, x.seed + r * 7, r === 2), put: number[] = [], owner = x.kit ? -1 : s.owner[s.cities![at].cell], clue = x.kit ? t('ana_c' + at) : owner === s.player ? t(r ? 'ana_near1' : 'ana_near') : t('ana_far', { c: o.name(owner) });
+    let bad: number | undefined, wrong = 0, tip: number | undefined, line = clue, sound: Beat['sound'] = 'notify', part = `${chap} · ${t('ana_round' + kit, { n: r + 1, m: words.length })}`;
+    const shot = (what: AnagramShot['what'] = 'play'): Shot => ({ k: 'anagram', kit: x.kit, what, tiles, size: word.length, put: [...put], bad, tip }), meter = (): Beat['meter'] => ({ label: t('ana_meter'), v: Math.max(0, 100 - miss * 12), text: t(miss === 1 ? 'ana_miss1' : 'ana_miss', { n: miss }) });
+    while (put.length < word.length) {
+      if (!on()) return; let hit = -1, ask = false; const next = tiles.findIndex((_, i) => signFits(word, tiles, put, i));
+      yield { shot: shot(), chap: part, grip: true, hold: true, text: line, sound, meter: meter(), hint: turn < 1 ? { face: castHtml('mara'), text: t(r === 2 ? 'ana_tip2' : 'ana_tip' + kit) } : undefined, picks: [
+        ...tiles.map((c, i): Pick => ({ icon: '', bare: true, off: put.includes(i), key: put.includes(i) || tiles.indexOf(c) !== i && !put.includes(tiles.indexOf(c)) ? undefined : c.toLowerCase(), spot: signSpot(i, tiles.length), label: t('ana_tile', { a: c }), go: () => { hit = i; } })),
+        ...(tips ? [{ icon: 'Search', cls: 'quiet', label: t('ana_help'), sub: t('ana_help_s', { n: tips }), go: () => { ask = true; } }] : [])] };
+      if (!on()) return; bad = tip = undefined; turn++;
+      if (ask) { tips--; tip = next; line = t('ana_look', { a: tiles[next] }) + ' ' + clue; sound = 'select'; continue; }
+      if (hit < 0) return;
+      if (signFits(word, tiles, put, hit)) { put.push(hit); wrong = 0; line = clue; sound = (['note0', 'note1', 'note2', 'note3'] as const)[put.length % 4]; } else if (miss++, ++wrong > 2) { put.push(next); wrong = 0; line = t('ana_gift' + kit, { a: tiles[next] }) + ' ' + clue; sound = 'select'; } // nach drei Fehlgriffen an derselben Lücke hilft jemand
+      else { bad = hit; line = t(oneOf('ana_bad', 5, miss) + kit) + ' ' + clue; sound = 'click'; }
+    }
+    if (!on()) return; const say = x.kit ? t('ana_yes' + r + kit) : t('ana_yes' + r, { c: s.cities![at][lang()] }); turn = 0;
+    yield { shot: shot('word'), chap: part, grip: true, hold: true, text: say, sound: r === words.length - 1 ? 'triumph' : 'cheer', meter: meter(), ms: 3000 };
+  }
+  if (!on()) return; o.run({ t: 'anagram', miss }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'anagram', kit: x.kit, what: 'end', n, words: words.map((w) => w.word) }, chap: place, title: t('ana_e' + n + kit), text: t(`ana_e${n}_s${kit}`, { a: SIGN_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Die Obstwand ----------

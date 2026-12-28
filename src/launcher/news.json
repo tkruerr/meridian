@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-buchstaben",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Buchstabensturm",
+      "en": "The letter storm"
+    },
+    "text": {
+      "de": "Ein neues Minispiel: Der Wind hat die Buchstaben von den Bahnhofsschildern gepustet. Setz die Städte wieder zusammen, erst zwei aus deinem Land, dann eine fremde Hauptstadt, und der Zug rollt ein. Am Rechner darfst du einfach schreiben. Beim zweiten Mal fischst du Zutaten aus der Buchstabensuppe.",
+      "en": "A new mini-game: the wind has blown the letters off the station signs. Put the towns back together, first two from your own country, then a foreign capital, and the train rolls in. On a computer you can simply type. The second time you fish ingredients out of the alphabet soup."
+    }
+  },
+  {
     "id": "2026-12-28-fernglas",
     "date": "2026-12-28",
     "image": "fort",

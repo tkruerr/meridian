@@ -73,6 +73,7 @@ import { drawMosaic, type MosaicShot } from './mosaic';
 import { drawGridlock, type GridlockShot } from './gridlock';
 import { drawPaddock, type PaddockShot } from './paddock';
 import { drawOrchard, type OrchardShot } from './orchard';
+import { drawAnagram, type AnagramShot } from './anagram';
 import { awayLight, awaySet } from './hideaway';
 import { drawRoof, type RoofShot } from './roof';
 import { drawGolf, type GolfShot } from './golf';
@@ -272,6 +273,7 @@ export type Shot =
   | ({ k: 'gridlock' } & GridlockShot)
   | ({ k: 'paddock' } & PaddockShot)
   | ({ k: 'orchard' } & OrchardShot)
+  | ({ k: 'anagram' } & AnagramShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
   | ({ k: 'rope' } & RopeShot)
@@ -670,6 +672,7 @@ export class FilmSet {
       case 'gridlock': drawGridlock(c, s, t, f.b); break;
       case 'paddock': drawPaddock(c, s, t, f.b); break;
       case 'orchard': drawOrchard(c, s, t, f.b); break;
+      case 'anagram': drawAnagram(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
