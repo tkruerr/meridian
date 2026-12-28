@@ -89,12 +89,13 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'phone', ch: 5, who: 'voss', during: ['bait'], art: 'agent', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, threat: 3 }, next: 'back' }] },
   { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
   { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
+  { id: 'eve', ch: 6, who: 'mara', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
   { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
 /** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter kosten den Zirkel so viel seines Heeres. */
-const CASE_DAYS = 60, LEAVE = 0.1;
+const CASE_DAYS = 60, REST_DAYS = 40, LEAVE = 0.1;
 /** Ohne Sprit bleibt beim letzten Krieg so viel vom Heer des Zirkels liegen. */
 const SAP = 0.25;
 /** Fällt der Saal in wenigen Wochen, steht das Heer des Zirkels ohne Befehle da: So viele laufen nach Hause. */
@@ -105,7 +106,7 @@ const began = (q: NonNullable<Saga['task']>): number => q.from ?? q.until - (sag
 function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
-  if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
+  if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike' && q.id !== 'comb') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
   return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
@@ -340,6 +341,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'perch' && x.task) { if (opt === 0) x.task.held = (x.task.held ?? 0) + SIDE_GIFT; }
   else if (q.id === 'stale') { if (opt === 1) x.turned = false; } // der Doppelagent kommt doch noch vor Gericht
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else x.task.until += CASE_DAYS; }
+  else if (q.id === 'eve' && x.task) { if (opt === 1) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
   else if (q.id === 'choir') { if (opt === 1) thin(s, x.foe, LEAVE); }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';

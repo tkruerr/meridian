@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-brote",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Zwei Brote um Mitternacht",
+      "en": "Campaign: two sandwiches at midnight"
+    },
+    "text": {
+      "de": "Kurz vor dem Ende der Kampagne wird es noch einmal still. Mara, Emil oder Otto kommt nachts mit zwei Broten vorbei und fragt, was du machst, wenn alles vorbei ist. Wer kommt, hängt davon ab, wem du geholfen hast. Und wie es mit deinem Plan weiterging, erzählt das Ende.",
+      "en": "Just before the end of the campaign, things go quiet once more. Mara, Emil or Otto drops by at night with two sandwiches and asks what you will do when it is all over. Who comes depends on whom you helped. And the ending tells you what became of your plan."
+    }
+  },
+  {
     "id": "2026-12-28-sprechstunde",
     "date": "2026-12-28",
     "image": "city",
