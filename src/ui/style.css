@@ -74,8 +74,8 @@ button.opt[aria-pressed=true] b,button.opt[aria-pressed=true] em{color:var(--gol
 .title ul button small{color:#c3c8cd;font-size:14px}
 .title ul button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:rgba(244,239,227,.28);transition:background .15s,width .15s}
 .title ul button::after{content:"";position:absolute;left:-3.5px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .15s}
-.title ul button:hover,.title ul button:focus-visible{background:linear-gradient(90deg,rgba(230,185,63,.17),transparent 80%);outline:0}
-.title ul button:hover::before,.title ul button:focus-visible::before{background:var(--gold);width:4px}
+.title ul button:is(:hover,:focus-visible,[aria-busy=true]){background:linear-gradient(90deg,rgba(230,185,63,.17),transparent 80%);outline:0}
+.title ul button:is(:hover,:focus-visible,[aria-busy=true])::before{background:var(--gold);width:4px}
 .title ul button:hover::after,.title ul button:focus-visible::after{transform:none}
 .title footer{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:13.5px;color:#c3c8cd}
 .titled .saves{top:50%;transform:translate(-50%,-50%);max-height:calc(100% - 40px)}
