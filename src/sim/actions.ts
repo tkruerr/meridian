@@ -281,7 +281,7 @@ import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
-import { speechCalm, speechSay, speechSkip } from './speech';
+import { speechAide, speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
@@ -401,7 +401,7 @@ export type Command =
   | { t: 'summit'; act: 'leave' }
   | { t: 'speech'; act: 'say'; id: SpeechTone }
   | { t: 'speech'; act: 'calm'; id: SlipAct }
-  | { t: 'speech'; act: 'skip' }
+  | { t: 'speech'; act: 'skip' | 'aide' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
@@ -830,7 +830,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
-    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : speechSkip(s));
+    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);

@@ -3,6 +3,7 @@
 // Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
+import { aideOpen } from './speech';
 import { crewCounsel } from './crew';
 import { adCounsel } from './tourism';
 import { sisterCost, sisterCounsel } from './sister';
@@ -133,7 +134,7 @@ export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst 
 export const GUEST_WAIT = 20; // so lange wartet ein Gast auf den Spieler, bevor Mara ihn empfängt
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, CARD_WAIT = 12, WAR_WAIT = 4, BOW_POWER = 2;
+export const DEPUTY_LOG = 40, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, CARD_WAIT = 12, WAR_WAIT = 4, BOW_POWER = 2;
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
@@ -154,6 +155,7 @@ function* palace(s: GameState): Generator<[topic: string, picks: Pick[], what?: 
     const l = POST_PICK[post][enemiesOf(s, s.player).length ? 'war' : 'calm'], pick = candidates(s, post).map((x) => x.id).sort((a, b) => l.indexOf(a) - l.indexOf(b))[0];
     yield ['cabinet', [['in', { t: 'hire', id: pick }]], 'mi_' + pick];
   }
+  if (aideOpen(s)) yield ['speech', [['aide', { t: 'speech', act: 'aide' }]]];
   if (goldenOpen(s) && s.day >= s.golden!.ask! - GOLDEN_ASK + CARD_WAIT) yield ['golden', (['trade', 'mind', 'build', 'pride'] as const).filter((id) => goldenBlock(s, id) === '').map((id): Pick => ['on', { t: 'golden', id }])];
 }
 /** Welcher Weg bei einer Gelegenheit ohne Streit nützt; reicht das Geld nicht, kommt der zweite an die Reihe. */
