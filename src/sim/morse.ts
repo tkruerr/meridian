@@ -8,7 +8,7 @@ import type { GameState } from './types';
 
 export const MORSE: Record<string, string> = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
 /** Wörter, die auf Deutsch und Englisch gleich heißen */
-export const MORSE_WORDS = [['SOS'], ['BUS', 'ARM', 'GAS'], ['PIZZA', 'RADIO', 'TAXI']] as const, MORSE_TABLE = 8;
+export const MORSE_WORDS = [['SOS'], ['BUS', 'ARM', 'GAS', 'ZOO', 'WIND', 'BALL', 'SAND'], ['PIZZA', 'RADIO', 'TAXI', 'HOTEL', 'PANDA', 'TIGER', 'YOGA', 'KIWI']] as const, MORSE_TABLE = 8;
 /** So viele Irrtümer bei einem Buchstaben, dann verrät ihn der General */
 export const MORSE_HELP = 3;
 export const MORSE_WAR = 12, MORSE_GAP = 430, MORSE_SPREAD = 160, MORSE_DAYS = 12, MORSE_STAB = [0, 1, 2, 4] as const;

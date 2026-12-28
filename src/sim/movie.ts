@@ -12,7 +12,8 @@ const S = (id: string, ...takes: [number, number][]): MovieScene => ({ id, takes
 /** Die letzte Szene ist immer das Finale; je Szene ist eine Art umsonst */
 export const MOVIE_SCENES: readonly MovieScene[] = [
   S('day', [1, 0], [5, 4], [3, 2]), S('foe', [3, 1], [5, 3], [2, 0]), S('car', [3, 2], [6, 4], [2, 0]), S('sea', [4, 3], [5, 3], [1, 0]), S('talk', [2, 0], [4, 3], [4, 2]), S('ghost', [4, 2], [3, 1], [2, 0]),
-  S('sand', [2, 0], [5, 4], [3, 1]), S('rail', [3, 1], [6, 4], [2, 0]), S('robot', [4, 2], [5, 4], [2, 0]), S('moon', [2, 0], [5, 3], [5, 3]), S('end', [4, 2], [6, 4], [2, 0]),
+  S('sand', [2, 0], [5, 4], [3, 1]), S('rail', [3, 1], [6, 4], [2, 0]), S('robot', [4, 2], [5, 4], [2, 0]), S('moon', [2, 0], [5, 3], [5, 3]),
+  S('jungle', [3, 1], [6, 4], [2, 0]), S('dive', [2, 0], [5, 3], [4, 2]), S('wild', [4, 2], [5, 3], [1, 0]), S('dino', [4, 2], [6, 4], [2, 0]), S('dance', [2, 0], [5, 4], [4, 2]), S('end', [4, 2], [6, 4], [2, 0]),
 ];
 export const MOVIE_CUTS = 5, MOVIE_CASH = 9, MOVIE_LOVE = 1, MOVIE_BORE = 2, MOVIE_FIRST = 45, MOVIE_GAP = 520, MOVIE_SPREAD = 160, MOVIE_DAYS = 12, MOVIE_STAB = [0, 1, 2, 4] as const;
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3c5, 0x9e3779b1) ^ Math.imul(b + 0x7a1, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); return (h ^ (h >>> 13)) >>> 0; };

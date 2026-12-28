@@ -6,7 +6,7 @@ import { addStab } from './realm';
 import type { Fake, GameState } from './types';
 
 /** Jedes Bild hat 3 mal 4 Felder, in jedem steckt ein Motiv, das der Fälscher geändert haben kann. */
-export const FAKE_W = 3, FAKE_H = 4, FAKE_CELLS = FAKE_W * FAKE_H, FAKE_N = 5, FAKE_MISS = 3, FAKE_PICS = 3;
+export const FAKE_W = 3, FAKE_H = 4, FAKE_CELLS = FAKE_W * FAKE_H, FAKE_N = 5, FAKE_MISS = 3, FAKE_PICS = 5;
 export const FAKE_FIRST = 155, FAKE_GAP = 470, FAKE_SPREAD = 180, FAKE_DAYS = 20, FAKE_STAB = [0, 0, 0, 1, 1, 3] as const, FAKE_MOOD = 6;
 /** Fünf Felder, verteilt über das ganze Bild: jede Zeile hat mindestens eins. */
 export function fakeCells(s: GameState, seed: number): number[] {

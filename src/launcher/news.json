@@ -247,6 +247,32 @@
     }
   },
   {
+    "id": "2026-12-28-murmeln",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Weltrat stimmt mit Murmeln ab",
+      "en": "World Council votes with marbles"
+    },
+    "text": {
+      "de": "Bekannte Szenen laufen jetzt jedes Mal anders ab. Der Weltrat stimmt mit Murmeln, Kreide oder Papierfliegern ab, Gäste kommen im Sonderzug oder auf dem Tandem zum Gipfel, der Tresor steckt im Bauch eines Riesenteddys, und eine Rakete landet auch mal kopfüber im Ententeich.",
+      "en": "Familiar scenes now play out differently each time. The World Council votes with marbles, chalk or paper planes, guests arrive at the summit by special train or tandem, the safe hides in the belly of a giant teddy, and a rocket may well end up head first in the duck pond."
+    }
+  },
+  {
+    "id": "2026-12-28-dunkle-gestalt",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Palastliga: Wer ist die dunkle Gestalt?",
+      "en": "Palace League: who is the dark figure?"
+    },
+    "text": {
+      "de": "In der Palastliga gibt es jetzt Goldpokale, Siegerehrungen und Einladungen nach einer guten Übung. Und ganz unten in der Liste wartet eine dunkle Gestalt mit drei Fragezeichen. Vier Goldpokale, und du erfährst, wer es ist.",
+      "en": "The Palace League now has gold cups, award ceremonies and invitations after a good practice round. And at the very bottom of the list waits a dark figure with three question marks. Win four gold cups and you will find out who it is."
+    }
+  },
+  {
     "id": "2026-12-28-suppe",
     "date": "2026-12-28",
     "image": "land",

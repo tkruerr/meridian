@@ -8,8 +8,8 @@ import { declareWar } from '../src/sim/actions';
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), k = s.countries[p], go = (pick: number) => applyCommand(s, p, { t: 'shadow', pick });
 it('Rätsel haben vier verschiedene Dinge und wechseln', () => {
-  expect(new Set(SHADOW_SETS.flat()).size).toBe(16);
-  SHADOW_KINDS.forEach((kind, r) => { const at = [0, 0, 0, 0], seen = new Set<string>(); for (let seed = 0; seed < 400; seed++) { const q = shadowRound(seed, r); at[q.right]++; seen.add(q.items[q.right]); expect(q.kind).toBe(kind); expect(new Set(q.items).size).toBe(4); if (kind === 'tilt') { expect(q.turn).toBeGreaterThanOrEqual(80); expect(q.turn).toBeLessThan(280); } } for (const v of at) expect(v).toBeGreaterThan(60); expect(seen.size).toBe(16); });
+  expect(new Set(SHADOW_SETS.flat()).size).toBe(4 * SHADOW_SETS.length);
+  SHADOW_KINDS.forEach((kind, r) => { const at = [0, 0, 0, 0], seen = new Set<string>(); for (let seed = 0; seed < 400; seed++) { const q = shadowRound(seed, r); at[q.right]++; seen.add(q.items[q.right]); expect(q.kind).toBe(kind); expect(new Set(q.items).size).toBe(4); if (kind === 'tilt') { expect(q.turn).toBeGreaterThanOrEqual(80); expect(q.turn).toBeLessThan(280); } } for (const v of at) expect(v).toBeGreaterThan(60); expect(seen.size).toBe(4 * SHADOW_SETS.length); });
   for (let seed = 0; seed < 50; seed++) expect(new Set([0, 1, 2].map((r) => SHADOW_SETS.findIndex((l) => (l as readonly string[]).includes(shadowRound(seed, r).items[0])))).size).toBe(3);
 });
 it('Treffer zählen, danach gibt es Stabilität', () => {

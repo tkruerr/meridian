@@ -7,7 +7,8 @@ import { enemiesOf } from './state';
 import type { GameState } from './types';
 
 /** Je vier Dinge mit ähnlichem Umriss */
-export const SHADOW_SETS = [['teapot', 'can', 'cup', 'jug'], ['guitar', 'pan', 'racket', 'spoon'], ['pear', 'bulb', 'bell', 'bottle'], ['hat', 'boat', 'crown', 'basket']] as const;
+export const SHADOW_SETS = [['teapot', 'can', 'cup', 'jug'], ['guitar', 'pan', 'racket', 'spoon'], ['pear', 'bulb', 'bell', 'bottle'], ['hat', 'boat', 'crown', 'basket'],
+  ['key', 'hammer', 'brush', 'fork'], ['duck', 'whale', 'snail', 'hen'], ['car', 'bus', 'loco', 'skate'], ['cactus', 'glove', 'lights', 'tulip']] as const;
 export type ShadowId = (typeof SHADOW_SETS)[number][number];
 export type ShadowKind = 'still' | 'tilt' | 'spin' | 'pile';
 export const SHADOW_KINDS: readonly ShadowKind[] = ['still', 'tilt', 'spin', 'pile', 'pile'], SHADOW_FIRST = 60, SHADOW_GAP = 540, SHADOW_SPREAD = 160, SHADOW_DAYS = 12, SHADOW_STAB = [0, 1, 2, 4] as const;
@@ -15,7 +16,7 @@ const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x3c7, 0x9
 const shuffled = <T>(list: readonly T[], k: number): T[] => list.map((v, i) => [mix(k, i), v] as const).sort((a, b) => a[0] - b[0]).map((v) => v[1]);
 /** Vier Dinge vor dem Tuch; right wirft den Schatten, beim Stapel wirft es als einziges keinen. turn: Neigung in Grad */
 export function shadowRound(seed: number, r: number): { kind: ShadowKind; items: ShadowId[]; right: number; turn: number } {
-  const kind = SHADOW_KINDS[r], k = seed * 13 + r * 101, sets = shuffled([0, 1, 2, 3], seed * 13 + 7), items: ShadowId[] = kind === 'pile' ? shuffled(shuffled(SHADOW_SETS, k + 1).map((set, i) => set[mix(k, 20 + i) % 4]), k + 2) : shuffled<ShadowId>(SHADOW_SETS[sets[r]], k + 3);
+  const kind = SHADOW_KINDS[r], k = seed * 13 + r * 101, sets = shuffled(SHADOW_SETS.map((_, i) => i), seed * 13 + 7), items: ShadowId[] = kind === 'pile' ? shuffled(shuffled(SHADOW_SETS, k + 1).slice(0, 4).map((set, i) => set[mix(k, 20 + i) % 4]), k + 2) : shuffled<ShadowId>(SHADOW_SETS[sets[r]], k + 3);
   return { kind, items, right: mix(k, 40) % 4, turn: kind === 'tilt' ? 80 + (mix(k, 41) % 200) : 0 };
 }
 export const shadowScore = (hits: number): number => (hits >= 4 ? 3 : hits >= 2 ? 2 : 1);
