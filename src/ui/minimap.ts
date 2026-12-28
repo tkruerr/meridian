@@ -39,7 +39,7 @@ export function mountMini(host: MiniHost, before: HTMLElement): () => void {
   el.append(cv, box); before.before(el);
   const g = cv.getContext('2d')!;
   let land: ImageData | null = null, key = '', at = -1e9, last = '', beat = false, hold = false;
-  const wide = matchMedia('(min-width:1100px) and (min-height:700px)');
+  const wide = matchMedia('(min-width:1000px) and (min-height:700px), (min-width:740px) and (min-height:960px)');
   const move = (e: PointerEvent) => { const q = cv.getBoundingClientRect(); if (q.width) host.go(Math.max(0, Math.min(1, (e.clientX - q.left) / q.width)), Math.max(0, Math.min(1, (e.clientY - q.top) / q.height))); };
   el.addEventListener('pointerdown', (e) => { if (e.button) return; hold = true; el.setPointerCapture(e.pointerId); move(e); e.preventDefault(); });
   el.addEventListener('pointermove', (e) => { if (hold) move(e); });
