@@ -105,7 +105,7 @@ import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, 
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
-import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
 import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -173,7 +173,7 @@ import {
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
-import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, loadNewest, requestPersistence, saveToSlot, type SaveEntry } from './save';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, chapterOf, exportSlot, importFile, loadChapter, loadFromSlot, loadNewest, requestPersistence, saveChapter, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
@@ -1019,6 +1019,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
       case 'saga':
+        if (e.how === 'chapter' && Number(e.id) > 1) keepChapter(Number(e.id));
         if (e.how === 'scene') break;
         key = 'ev_sg_' + e.how; cls = e.how === 'lost' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
         raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
@@ -2015,6 +2016,11 @@ async function goTitle(pick = false): Promise<void> {
 }
 const menuButton = (): string => `<button data-a="menu" ${leaving ? 'disabled' : ''} title="${esc(t('toMenuHint'))}">${icon('House')}${esc(t(leaving ? 'savingNow' : 'toMenu'))}</button>`;
 
+/** Kapitelanfang der Kampagne sichern, gleich nachdem der Tag verarbeitet ist. Klappt es nicht, geht das Spiel ohne diesen Stand weiter. */
+function keepChapter(ch: number): void {
+  setTimeout(() => { if (s.saga?.ch !== ch || !s.saga.open) return; settle(); void saveChapter(store, s, ch).then(afterSave).catch(console.error); });
+}
+const chapterRow = (): string => sagaChapters(saves.filter((e) => chapterOf(e.id)).map((e) => ({ id: e.id, ch: chapterOf(e.id), land: tagName(e.player ?? ''), flag: tagFlag(e.player ?? ''), date: fdateIso(e.gameDate) })), esc);
 async function saveNow() {
   settle();
   const who = s.player >= 0 ? name(s.player) : t('watch');
@@ -2070,11 +2076,11 @@ async function actSave(a: string, id: string) {
   if (a !== 'del') pendingDelete = '';
   try {
     if (a === 'load') {
-      const r = savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
+      const r = chapterOf(id) ? { ...await loadChapter(store, id), older: false } : savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
       adopt(r.state);
       if (r.older) pauseNote = 'sav_older';
       started = true;
-      savesOpen = false;
+      savesOpen = sagaPickOpen = false;
       saveMsg = r.migrated ? t('migrated') : '';
       backOpen = worthBack(s) && !s.result; backFresh = false; introOpen = false;
       if (s.player >= 0 && s.countries[s.player].alive) focusCountry(s.player);
@@ -3494,7 +3500,7 @@ function titleScreen(): string {
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow() }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
@@ -4383,7 +4389,7 @@ function resultPanel(): string {
   // Der naheliegende Schritt steht vorn und ist golden: nach dem Sieg weiterspielen, nach einer verlorenen Herausforderung noch einmal
   const again = ch || tale ? `<button data-a="chalRetry"${r.won && alive ? '' : ' aria-pressed="true"'}>${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : '';
   const keep = alive ? `<button data-a="keep"${again && !r.won ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('keepPlaying'))}</button>` : '';
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) : ''}${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) + chapterRow() : ''}${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow">${again && !r.won ? again + keep : keep + again}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${menuButton()}${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
 }
 

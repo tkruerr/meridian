@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kapitelwahl",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Ab jedem Kapitel neu erzählen",
+      "en": "Campaign: retell it from any chapter"
+    },
+    "text": {
+      "de": "Zehn Enden, aber nicht zehnmal von vorn: Das Spiel merkt sich jetzt deinen Stand zu Beginn jedes Kapitels. Am Ende der Geschichte und im Startmenü der Kampagne wählst du ein Kapitel aus und suchst von dort einen anderen Weg. Deine übrigen Spielstände bleiben unberührt.",
+      "en": "Ten endings, but no need to start over ten times: the game now remembers where you stood at the start of each chapter. At the end of the story and in the campaign’s start menu you can pick a chapter and look for another path from there. Your other saves stay untouched."
+    }
+  },
+  {
     "id": "2026-12-28-nachspiel",
     "date": "2026-12-28",
     "image": "dawn",
