@@ -819,6 +819,19 @@
     }
   },
   {
+    "id": "2026-12-28-woran-es-lag",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Woran es lag",
+      "en": "Why it happened"
+    },
+    "text": {
+      "de": "Nach einer Niederlage zeigt das Spiel bis zu drei Gründe aus deiner Partie. Tipp einen an, und du liest, was beim nächsten Mal hilft.",
+      "en": "After a defeat, the game shows up to three reasons from your own match. Tap one to read what helps next time."
+    }
+  },
+  {
     "id": "2026-12-28-hilfe-versteht",
     "date": "2026-12-28",
     "image": "moon",
