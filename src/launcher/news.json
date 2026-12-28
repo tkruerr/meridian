@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-noch-nie-probiert",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Was hast du noch nie probiert?",
+      "en": "Campaign: what have you never tried?"
+    },
+    "text": {
+      "de": "Spielst du die Kampagne ein zweites Mal, steht bei bekannten Szenen jetzt, welche Antworten du noch nie probiert hast. So findest du beim nächsten Mal leichter einen anderen Weg durch die Geschichte.",
+      "en": "When you play the campaign a second time, scenes you already know now show which answers you have never tried. That makes it easier to find a different way through the story."
+    }
+  },
+  {
     "id": "2026-12-28-admiral-lernt",
     "date": "2026-12-28",
     "image": "safe",

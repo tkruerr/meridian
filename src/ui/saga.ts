@@ -7,7 +7,7 @@ import { artHtml, sceneHtml } from './art';
 import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
 import { sagaAid } from './sagaaid';
-import { albumCount } from './sagaalbum';
+import { albumCount, untried } from './sagaalbum';
 import { effectText, type WinCtx } from './windows';
 
 const KEY = 'meridian.saga';
@@ -88,11 +88,11 @@ export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
-  const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x);
+  const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length);
   return q.opt.map((o, i) => {
     const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx].filter(Boolean).join(' · ');
     const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
-    return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
+    return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, fresh.includes(i) ? t('sg_al_fresh') : '', sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
 }
 export function sagaCard(c: WinCtx): string {
