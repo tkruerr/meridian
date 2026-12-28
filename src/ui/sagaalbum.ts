@@ -42,11 +42,13 @@ export function albumCount(): { n: number; m: number; a: number; b: number } {
 }
 /** Verräter und Freunde wechseln, das Album zeigt je eine Fassung. */
 const PIC: Record<string, string> = { judge: 'judge_mara', pal: 'pal_mara', eve: 'eve_mara' };
+/** Rätsel: Das Album weiß nur, was gewählt wurde, nicht, ob es stimmte. Also steht dort keine Folge. */
+const RIDDLES: ReadonlySet<string> = new Set(['dial', 'coats', 'depart']);
 /** Aufgeschlagene Szene: die eigenen Antworten mit Bild und Folge. Was noch keiner probiert hat, bleibt ein Fragezeichen. */
 function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land, esc: (x: string) => string): string {
-  const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan' };
-  return `<li class="page"><ul>${q.opt.map((_, i) => { const k = `${q.id}_${i}`, after = t('sg_re_' + k); return got.has(k)
-    ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
+  const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan', row: '1, 2, 3', d0: '?', d1: '?', d2: '?' };
+  return `<li class="page"><ul>${q.opt.map((_, i) => { const k = `${q.id}_${i}`, after = RIDDLES.has(q.id) && i < 3 ? '' : t('sg_re_' + k); return got.has(k)
+    ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${!after || after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
     : `<li class="off"><i>?</i><span><b>${esc(t('sg_al_untried'))}</b></span></li>`; }).join('')}</ul></li>`;
 }
 /** open: aufgeklapptes Kapitel. page: aufgeschlagene Szene (Platz in SAGA_SCENES, ab 1) */

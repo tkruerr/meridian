@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-irrgarten",
+    "id": "2026-12-28-unterste-schublade",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "safe",
     "title": {
-      "de": "Verlaufen im Heckenlabyrinth",
-      "en": "Lost in the hedge maze"
+      "de": "Kampagne: Die unterste Schublade",
+      "en": "Campaign: the bottom drawer"
     },
     "text": {
-      "de": "Ein neues Abenteuer: Drei Gipfelgäste irren durch den Schlossgarten, und der Tee wird kalt. Du siehst den Garten einmal von oben, danach nur noch, was deine Laterne beleuchtet. Außerdem hat jedes neue Gebäude und jeder Handel jetzt eine zweite Szene. Pass auf die Melone auf!",
-      "en": "A new adventure: three summit guests are wandering through the palace garden, and the tea is getting cold. You see the garden once from above, then only what your lantern lights up. Every new building and every trade deal also has a second scene now. Mind the melon!"
+      "de": "Schon in Kapitel 1 wartet jetzt ein Rätsel: Dein Vorgänger hat eine Schublade mit Zahlenschloss hinterlassen. Wer die Zahlenreihe fortsetzt, findet Geld darin.",
+      "en": "There is now a riddle as early as chapter 1: your predecessor has left behind a drawer with a number lock. Continue the row of numbers and you will find money inside."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Wer hat noch mal warum ein Alibi? Unter Aufträge, Kampagne steht jetzt bei jeder entlasteten Person, welche Spur dafür spricht. Wer nachts am Hafen gesehen wurde, ist dort und bei der Verhaftung als dringend verdächtig markiert.",
       "en": "Who had an alibi again, and why? Under Missions, Campaign, everyone who is cleared now shows the lead behind it. Anyone seen at the harbour by night is marked as the prime suspect there and when you make an arrest."
+    }
+  },
+  {
+    "id": "2026-12-28-irrgarten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Verlaufen im Heckenlabyrinth",
+      "en": "Lost in the hedge maze"
+    },
+    "text": {
+      "de": "Ein neues Abenteuer: Drei Gipfelgäste irren durch den Schlossgarten, und der Tee wird kalt. Du siehst den Garten einmal von oben, danach nur noch, was deine Laterne beleuchtet. Außerdem hat jedes neue Gebäude und jeder Handel jetzt eine zweite Szene. Pass auf die Melone auf!",
+      "en": "A new adventure: three summit guests are wandering through the palace garden, and the tea is getting cold. You see the garden once from above, then only what your lantern lights up. Every new building and every trade deal also has a second scene now. Mind the melon!"
     }
   },
   {
@@ -1417,10 +1430,23 @@
     }
   },
   {
+    "id": "2026-12-28-kabinett-besetzt-sich",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Freie Ämter besetzen sich jetzt von selbst", "en": "Vacant posts now fill themselves" },
+    "text": {
+      "de": "Hast du deinen Ministern das Land anvertraut, dann bleibt keine wichtige Karte mehr liegen. Nach zwölf Tagen ohne Antwort holen sie selbst jemanden ins Kabinett, rufen ein Goldenes Zeitalter aus, nutzen Gelegenheiten und kümmern sich um Handelssperren und Rivalen. Wer lieber selbst entscheidet, hat dafür weiterhin genug Zeit.",
+      "en": "If you have put your ministers in charge, no important card is left lying around any more. After twelve days without an answer they fill cabinet posts, proclaim golden ages, take opportunities and deal with trade bans and rivals themselves. If you prefer to decide yourself, you still have plenty of time."
+    }
+  },
+  {
     "id": "2026-12-28-aussenamt-antwortet",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Dein Außenminister macht seine Post selbst auf", "en": "Your foreign minister now opens the mail" },
+    "title": {
+      "de": "Dein Außenminister macht seine Post selbst auf",
+      "en": "Your foreign minister now opens the mail"
+    },
     "text": {
       "de": "Friedensangebote, Unterwerfungen, Ultimaten, Tributforderungen und Bitten um Kriegshilfe beantwortet dein Außenminister nach einer Woche selbst, wenn du nichts sagst. Außerdem ziehen dich Bündnisse nicht mehr in Kriege am anderen Ende der Welt oder gegen einen Riesen, gegen den du nichts ausrichten kannst.",
       "en": "Peace offers, surrenders, ultimatums, demands for tribute and pleas for help in war are now answered by your foreign minister after a week if you say nothing. And alliances no longer drag you into wars on the other side of the world or against a giant you could do nothing about."
@@ -2334,6 +2360,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-spitzenforschung",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Gemeinsam zum Durchbruch",
+      "en": "Breakthroughs together"
+    },
+    "text": {
+      "de": "Alle Technologien erforscht? Der Forschungsbund lohnt sich jetzt auch danach: Kennt dein Partner ebenfalls alles, schafft ihr neue Durchbrüche 25 % schneller. Hat er einen schon, geht es für dich noch schneller.",
+      "en": "Researched everything? The research alliance now pays off after that too: if your partner also knows it all, you make new breakthroughs 25% faster. If they already have one, it goes even faster for you."
     }
   },
   {
