@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, openRadio, RADIO_AID, RADIO_DAYS, RADIO_FIRST, RADIO_HOUSES, RADIO_SENDS, radioBest, radioHeard, radioJam, radioPlan, radioStep, radioSum, saveGame } from '../src/sim';
+import { applyCommand, createGame, loadGame, openRadio, RADIO_AID, RADIO_DAYS, RADIO_FIRST, RADIO_GUEST, RADIO_HOUSES, RADIO_SENDS, radioBest, radioHeard, radioJam, radioPlan, radioStep, radioSum, saveGame } from '../src/sim';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
 const s = createGame(buildScenario(rd('modern'), rd('modern-extras')), 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'DEU')), go = (picks: number[] | null) => applyCommand(s, p, { t: 'radio', picks });
@@ -25,4 +25,6 @@ it('Kommt nur im Exil, bringt Rückhalt und geht nach der Frist', () => {
   day(120); expect(s.radio).toBeUndefined(); s.events.length = 0; delete s.asked; s.exile = { from: s.day, base: 1, support: 20, arms: 0, next: s.day }; day(RADIO_FIRST - 1); expect(s.radio).toBeUndefined(); day(1); expect(s.radio).toBeDefined(); expect(s.events).toEqual([{ type: 'radio', how: 'start' }]);
   expect(loadGame(saveGame(s)).radio).toEqual(s.radio); expect(go([1, 2])).toBe(false); expect(go(Array(12).fill(6))).toBe(false); expect(go(best(s.radio!.seed))).toBe(true); expect(s.radio).toBeUndefined(); expect(s.exile.support).toBe(20 + RADIO_AID[3]); expect(s.events.at(-1)).toEqual({ type: 'radio', how: 'done', n: 3 });
   openRadio(s, 4); expect(go(null)).toBe(true); expect(s.exile.support).toBe(20 + RADIO_AID[3]); openRadio(s, 4); day(RADIO_DAYS + 1); expect(s.radio).toBeUndefined(); openRadio(s, 4); delete s.exile; day(1); expect(s.radio).toBeUndefined(); expect(s.radioNext).toBeUndefined();
+  // Nach einem Besuch wartet der Sender
+  s.exile = { from: s.day - 200, base: 1, support: 20, arms: 0, next: s.day }; delete s.asked; s.guests = { next: 9e9, seen: [], due: [], last: s.day }; day(RADIO_GUEST - 1); expect(s.radio).toBeUndefined(); day(1); expect(s.radio?.nth).toBe(4);
 });
