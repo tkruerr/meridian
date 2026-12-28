@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-ziege",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Eine Ziege, ein Parfüm und ein Tango",
+      "en": "Campaign: a goat, a perfume and a tango"
+    },
+    "text": {
+      "de": "Drei neue Zwischenspiele für die Kampagne: Eine Ziege überquert die Grenze und isst den Marschbefehl, Helena Voss verkauft ein Parfüm mit deinem Gesicht, und Emil bringt dir vor dem Maskenball das Tanzen bei. Welche davon du erlebst, wechselt von Partie zu Partie.",
+      "en": "Three new interludes for the campaign: a goat crosses the border and eats the marching orders, Helena Voss sells a perfume with your face on it, and Emil teaches you to dance before the masked ball. Which of them you get changes from game to game."
+    }
+  },
+  {
+    "id": "2026-12-28-brote",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Zwei Brote um Mitternacht",
+      "en": "Campaign: two sandwiches at midnight"
+    },
+    "text": {
+      "de": "Kurz vor dem Ende der Kampagne wird es noch einmal still. Mara, Emil oder Otto kommt nachts mit zwei Broten vorbei und fragt, was du machst, wenn alles vorbei ist. Wer kommt, hängt davon ab, wem du geholfen hast. Und wie es mit deinem Plan weiterging, erzählt das Ende.",
+      "en": "Just before the end of the campaign, things go quiet once more. Mara, Emil or Otto drops by at night with two sandwiches and asks what you will do when it is all over. Who comes depends on whom you helped. And the ending tells you what became of your plan."
+    }
+  },
+  {
     "id": "2026-12-28-sprechstunde",
     "date": "2026-12-28",
     "image": "city",
@@ -179,6 +205,32 @@
     "text": {
       "de": "Der Zirkel lädt zum Maskenball, und ein alter Buchhalter möchte kündigen. An einem freien Abend besuchst du Mara bei ihren Krähen, Emil am verbrannten Kuchen oder Otto im Tomatenbeet. Spuren zum Verräter haben jetzt ihren Preis, und wer den Falschen verhaftet, kann den Richtigen noch jagen. Geht am Ende alles schief, bleibt ein einziger Anruf: Es hebt nur ab, wen du früher gut behandelt hast. Fremde Kriege unterbrechen die Geschichte vor dem letzten Kapitel nicht mehr, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
       "en": "The Circle invites you to a masked ball, and an old bookkeeper would like to resign. On an evening off you visit Mara and her crows, Emil and his burnt cake or Otto among his tomatoes. Leads to the traitor now come at a price, and if you arrest the wrong person you can still hunt down the right one. If everything goes wrong at the end, you have one single call: only someone you treated well before will pick up. Other countries’ wars no longer interrupt the story before the final chapter, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
+    "id": "2026-12-28-sauna",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Frieden schließen im Riesenrad",
+      "en": "Making peace on the Ferris wheel"
+    },
+    "text": {
+      "de": "20 neue Szenen: Der Frieden beginnt mit einer Meise im Kanonenrohr, und unterschrieben wird auch in der Sauna oder im Kindergarten. Agenten tarnen sich jetzt als Zimmerpflanze und enden schon mal als Paket.",
+      "en": "20 new scenes: peace starts with a bird nesting in a cannon, and treaties are now also signed in the sauna or at the kindergarten. Agents disguise themselves as potted plants and sometimes end up as a parcel."
+    }
+  },
+  {
+    "id": "2026-12-28-pfoten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was deine Entscheidungen anrichten",
+      "en": "What your decisions stir up"
+    },
+    "text": {
+      "de": "Nach einer Entscheidung siehst du jetzt 26 neue Szenen aus deinem Land. Der Chor übt in der leeren Schatzkammer, eine Katze unterschreibt im frischen Beton, und zwei Wachen setzen sich auf die übervolle Truhe.",
+      "en": "After a decision you now see 26 new scenes from your country. The choir rehearses in the empty treasury, a cat signs the wet concrete, and two guards sit down on the overflowing chest."
     }
   },
   {
@@ -621,6 +673,32 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-ziele",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Echte Nachbarn zuerst",
+      "en": "Real neighbours first"
+    },
+    "text": {
+      "de": "Suchst du ein Ziel für Kriegsplan, Handelskrieg oder Befestigung, stehen große Nachbarn jetzt vor winzigen Inseln.",
+      "en": "When you pick a target for a war plan, trade war or border wall, big neighbours now come before tiny islands."
+    }
+  },
+  {
+    "id": "2026-12-28-land-im-blick",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Dein Land steht frei im Bild",
+      "en": "Your country in full view"
+    },
+    "text": {
+      "de": "Wählst du ein Land, zeigt die Karte es ganz, auch am Handy. An Zwerge wie Luxemburg oder Malta fährt sie näher heran.",
+      "en": "Pick a country and the map shows all of it, on phones too. It moves closer to tiny ones such as Luxembourg or Malta."
     }
   },
   {
@@ -3871,6 +3949,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-zusagen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "text": {
+      "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
+      "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
     }
   },
   {
