@@ -23,5 +23,5 @@ export function concertHtml(c: WinCtx): string {
     return `<button class="${cls}" style="left:${q.x.toFixed(1)}%;top:${q.y.toFixed(1)}%" data-a="pick" data-v="${q.id}" title="${esc(c.name(q.id))}">${flag(c, q.id)}<span>${esc(c.name(q.id))}<b class="${rel < 0 ? 'bad' : rel > 0 ? 'good' : ''}">${signed(rel)}</b></span></button>`;
   };
   return `<h3>${esc(t('cc'))}</h3><p class="hint">${esc(t('cc_t'))}</p><div class="concert"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ring(-100)}${ring(0)}${ring(100)}${lines.join('')}</svg><i class="me" style="left:50%;top:48%">${flag(c, p)}</i>${spots.map(seat).join('')}</div>
-    <p class="chartkey"><i class="line mine"></i>${esc(t('cc_own'))}<i class="line pact"></i>${esc(t('cc_pact'))}<i class="line shut"></i>${esc(t('cc_war'))}</p>`;
+    <p class="chartkey"><span><i class="line mine"></i>${esc(t('cc_own'))}</span><span><i class="line pact"></i>${esc(t('cc_pact'))}</span><span><i class="line shut"></i>${esc(t('cc_war'))}</span></p>`;
 }
