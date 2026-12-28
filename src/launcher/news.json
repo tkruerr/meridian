@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-verhoer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Wer hat zu viel gesagt?",
+      "en": "Campaign: who said too much?"
+    },
+    "text": {
+      "de": "Nach dem Anschlag kannst du Mara, Emil und Otto die ganze Nacht verhören. Lies das Protokoll genau: Nur der Verräter erwähnt etwas, das nicht in der Zeitung stand. Hast du ihn überführt, geht es weiter. Als Doppelagent erzählt er dem Zirkel eine Lüge deiner Wahl, und jede hilft dir im letzten Kapitel anders. Vor Gericht entscheidest du, ob er Milde verdient.",
+      "en": "After the attack you can question Mara, Emil and Otto all night long. Read the record closely: only the traitor mentions something that was not in the newspaper. Once you have caught them, the story goes on. As a double agent they tell the Circle a lie of your choice, and each one helps you in a different way in the final chapter. In court you decide whether they deserve mercy."
+    }
+  },
+  {
     "id": "2026-12-28-papagei",
     "date": "2026-12-28",
     "image": "safe",
