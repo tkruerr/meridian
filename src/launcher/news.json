@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-vorhang",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Vorhang auf nach dem Sieg",
+      "en": "Curtain up after victory"
+    },
+    "text": {
+      "de": "Wer gewinnt, bekommt jetzt ein richtiges Finale: Auf der großen Bühne erfährst du, was aus Otto, Mara, Emil und den anderen wurde. Fini probiert deinen Stuhl aus, Waldi und Mimi trinken zusammen Kakao, und am Ende verbeugen sich alle vor dir. Auch eine Niederlage endet jetzt mit einem kleinen Bild statt nur mit einer Tafel.",
+      "en": "Win a game and you now get a proper finale: on the big stage you learn what became of Otto, Mara, Emil and the others. Fini tries out your chair, Waldi and Mimi share a cocoa, and in the end everyone takes a bow for you. A defeat now also ends with a small scene, not just a panel."
+    }
+  },
+  {
     "id": "2026-12-28-neuer-kurs",
     "date": "2026-12-28",
     "image": "parade",
@@ -595,6 +608,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bessere-partner",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Bessere Handelspartner mit einem Klick",
+      "en": "Better trade partners in one click"
+    },
+    "text": {
+      "de": "Im Handelsfenster siehst du jetzt, was jedes Abkommen am Tag bringt. Gibt es einen besseren Partner, tauschst du dein schwächstes Abkommen mit einem Klick aus.",
+      "en": "The trade window now shows what each agreement earns per day. If a better partner is available, you replace your weakest agreement with one click."
     }
   },
   {
@@ -3572,6 +3598,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-luftwaffe",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": { "de": "General Otto fliegt jetzt Luftangriffe", "en": "General Otto now flies air strikes" },
+    "text": {
+      "de": "Führt General Otto dein Heer, schickt er im Krieg deine Flugzeuge los, sobald sie bereit sind, und feuert Raketen auf große Heere. Ist die Kasse voll, kauft er beides nach. Atomwaffen rührt er nie an. Dazu ist der Kriegsrat jetzt an 258 neuen Probekriegen geeicht.",
+      "en": "When General Otto leads your army, he sends your aircraft into war as soon as they are ready and fires missiles at large armies. When the treasury is full, he buys more of both. He never touches nuclear weapons. The war council is now also calibrated on 258 new test wars."
     }
   },
   {

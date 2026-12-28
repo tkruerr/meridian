@@ -785,13 +785,15 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Kampagne „Der Nullmeridian“ ----------
 /** Schluss der Geschichte: das Ende, dann was aus den Figuren wurde. */
 /** Zum Schluss der Partie: Festumzug mit allen Erinnerungsstücken und ein Blick zurück. */
-function* farewell(o: Studio): Script {
+/** fates: Was aus den Beratern wurde (bows.ts). Die lange Geschichte erzählt das selbst, dort fällt nur noch der Vorhang. */
+function* farewell(o: Studio, fates = true): Script {
   const s = o.s(), have = KEEP_IDS.filter((id) => s.keeps?.[id] !== undefined), n = have.length, late = [...have].sort((a, b) => s.keeps![b]! - s.keeps![a]!), chap = t('kp_fest', { date: o.date() });
   const ms = (x: string): number => Math.max(5200, x.length * 62);
   if (n) { const text = t(n > 2 ? 'kp_fest_3' : 'kp_fest_1', { x: keepName(late[0]), y: n > 2 ? keepName(late[1]) : '', z: n > 2 ? keepName(late[2]) : '' }); yield { shot: { k: 'floats', have: late, color: land(s, s.player).color }, chap, title: t('kp_fest_t'), text, ms: ms(text), sound: 'triumph' }; }
   const best = photoBeat(o, -1, 'kp_photo'); if (best) yield { ...best, chap, ms: ms(best.text), sound: 'cheer' };
   const bye = t('kp_bye', { d: Math.round(s.day), c: s.cities?.filter((x) => s.owner[x.cell] === s.player).length ?? 0, n, m: KEEP_IDS.length });
   yield { shot: { k: 'vitrine', have, color: land(s, s.player).color }, chap, title: t('kp_bye_t'), text: bye, ms: ms(bye), sound: 'cheer' };
+  for (const page of fates ? ([1, 2, 3, 4] as const) : ([4] as const)) { const text = t('bow_' + page), title = page === 1 ? t('bow_t') : page === 4 ? t('bow_end') : undefined; yield { shot: { k: 'bows', page, own: land(s, s.player) }, chap: t('bow_place'), title, text, ms: ms(text), sound: page === 1 ? 'curtain' : page === 4 ? 'triumph' : undefined }; }
 }
 function* sagaEnding(o: Studio): Script {
   const s = o.s(), c = o.win?.(), x = s.saga; if (!c || !x?.end) return;
@@ -800,7 +802,7 @@ function* sagaEnding(o: Studio): Script {
   for (let i = 0; i < lines.length; i++) yield { shot: grand(s, `${end}${i * 2 < lines.length ? 1 : 2}`, x.foe), chap, title: i ? undefined : t('sg_e_' + end), text: lines[i], ms: Math.max(4200, lines[i].length * 48), sound: i ? undefined : bad ? 'loss' : 'triumph' };
   const later: Shot = poster(s, 'newyear');
   for (const [id, text] of sagaFates(c)) yield { shot: later, chap: t('fe_later'), who: sagaWho(c, id), text, ms: Math.max(4200, text.length * 48) };
-  if (!bad && s.countries[s.player]?.alive) yield* farewell(o);
+  if (!bad && s.countries[s.player]?.alive) yield* farewell(o, false);
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
@@ -3971,6 +3973,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;
     yield { shot: { k: 'exact', act: e.act }, title: t('xa_' + e.act), text: say, meter: plus ? { label: t('xs_meter'), v, text: `+${plus}`, delta: plus } : undefined, sound: e.act === 'sabotage' ? 'cheer' : 'notify', ms: long(say) + 900 };
   })()) : null;
+  if ((e.type === 'exile' && e.what === 'end') || (e.type === 'eliminated' && e.country === p && !s.exile)) { const text = t('bow_5'); return reel((function* (): Script { yield { shot: { k: 'bows', page: 5, own: land(s, p) }, title: t('bow_5t'), text, ms: Math.max(5200, long(text)), sound: 'loss' }; })()); }
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: grand(s, 'back'), text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: hour('back'), title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };
