@@ -5,7 +5,7 @@ import { make } from './art';
 import { plain as bare } from './tone';
 
 const S = 96, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
-export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'seven' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia' | 'unknown';
+export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'seven' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia' | 'bird' | 'unknown';
 interface Look { sky: [string, string]; skin: [string, string]; hair: string; cloth: string; brow: string; lips: string; w: number }
 const LOOK: Record<CastId, Look> = {
   mara: { sky: ['#14283f', '#4f8a9a'], skin: ['#d9a47c', '#b57f5a'], hair: '#17151b', cloth: '#1d2836', brow: '#17151b', lips: '#93453c', w: 13.4 },
@@ -25,6 +25,7 @@ const LOOK: Record<CastId, Look> = {
   blip: { sky: ['#1a1248', '#6a7fd0'], skin: ['#58cbb0', '#2f8f7a'], hair: '#2f8f7a', cloth: '#3fae93', brow: '#2f8f7a', lips: '#1c5a4c', w: 14 },
   pia: { sky: ['#1f4a6a', '#f2b56a'], skin: ['#a8704a', '#85532f'], hair: '#1c1412', cloth: '#e8893a', brow: '#1c1412', lips: '#8c3a34', w: 12.8 },
   waldi: { sky: ['#2c3f4a', '#d8b070'], skin: ['#a8652f', '#8a4e22'], hair: '#5f3418', cloth: '#7d6a4a', brow: '#5f3418', lips: '#5f3418', w: 14 },
+  bird: { sky: ['#1c3a34', '#e0b45a'], skin: ['#3fa45b', '#26733c'], hair: '#26733c', cloth: '#7d5a34', brow: '#26733c', lips: '#ffd34d', w: 14 },
   unknown: { sky: ['#0f1a2b', '#26384f'], skin: ['#0b1220', '#0b1220'], hair: '#0b1220', cloth: '#0b1220', brow: '#0b1220', lips: '#0b1220', w: 14 },
 };
 export const castHtml = (id: CastId, cls = ''): string => `<img class="portrait cast ${cls}" alt="" src="${make('cast-' + id, S, S, 2.5, (c) => draw(c, id), true)}">`;
@@ -45,6 +46,7 @@ function draw(c: Ctx, id: CastId, plain = false): void {
   c.lineCap = 'round';
   if (id === 'waldi') { dackel(c, X); return; }
   if (id === 'blip') { visitor(c, X); return; }
+  if (id === 'bird') { admiral(c, X); return; }
   // Haar hinter dem Kopf
   c.fillStyle = l.hair;
   if (id === 'mara') { c.beginPath(); c.moveTo(X - w - 5, 34); c.quadraticCurveTo(X - w - 7, 62, X - w - 2, 66); c.lineTo(X + w + 2, 66); c.quadraticCurveTo(X + w + 7, 62, X + w + 5, 34); c.quadraticCurveTo(X, 6, X - w - 5, 34); c.fill(); }
@@ -81,6 +83,15 @@ function visitor(c: Ctx, X: number): void {
   c.fillStyle = '#e4eaf2'; ell(c, X + 20, 82, 3, 4.2); c.strokeStyle = '#e4eaf2'; limb(c, 1.8, X + 20, 85, X + 20, 95);
 }
 /** Kommissar Waldi: Dackel im Trenchcoat mit Detektivmütze und Lupe */
+/** Admiral, der Papagei des Vorgängers, auf seiner Stange */
+function admiral(c: Ctx, X: number): void {
+  c.strokeStyle = '#7d5a34'; limb(c, 5, 10, 86, 86, 86); c.fillStyle = '#c8484c'; poly(c, X + 6, 80, X + 20, 78, X + 28, S, X + 14, S);
+  c.fillStyle = '#26733c'; ell(c, X + 4, 66, 22, 24); c.fillStyle = '#3fa45b'; ell(c, X - 1, 66, 19, 22); c.fillStyle = '#2f6fb0'; poly(c, X + 10, 54, X + 25, 62, X + 20, 86, X + 9, 76); c.fillStyle = '#ffd34d'; ell(c, X - 6, 68, 9, 13);
+  c.fillStyle = '#3fa45b'; ell(c, X - 2, 36, 18, 18); for (const [a, b] of [[4, 6], [-3, 3], [-10, 8]]) { c.fillStyle = b === 3 ? '#ffd34d' : '#c8484c'; poly(c, X + a - 4, 22, X + a + 2, b, X + a + 5, 22); }
+  c.fillStyle = IVORY; ell(c, X - 6, 35, 7.6, 7.6); c.fillStyle = INK; ell(c, X - 7, 35, 3.6, 3.8); c.fillStyle = '#fff'; ell(c, X - 6, 33.6, 1.2, 1.2);
+  c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(X - 13, 35); c.quadraticCurveTo(X - 31, 36, X - 25, 54); c.quadraticCurveTo(X - 19, 46, X - 11, 46); c.fill(); c.fillStyle = '#c87a1c'; ell(c, X - 15, 47, 5, 2.6);
+  c.strokeStyle = '#e8a83c'; for (const q of [-9, -3, 5]) limb(c, 3, X + q, 84, X + q, 90);
+}
 function dackel(c: Ctx, X: number): void {
   c.fillStyle = '#b79a68'; c.beginPath(); c.moveTo(12, S); c.quadraticCurveTo(14, 76, 36, 72); c.lineTo(60, 72); c.quadraticCurveTo(82, 76, 84, S); c.fill();
   c.fillStyle = '#8f7446'; poly(c, X - 14, 71, X, 84, X - 8, 91, X - 22, 76); poly(c, X + 14, 71, X, 84, X + 8, 91, X + 22, 76); c.fillStyle = '#b3341f'; poly(c, X, 80, X - 4, 85, X, S, X + 4, 85);
