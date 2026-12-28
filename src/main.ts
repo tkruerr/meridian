@@ -91,6 +91,7 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
+import { roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -4179,6 +4180,8 @@ function situationNow(): string {
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
     const shift = nightCounsel(s);
     if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
+    const way = atPeace && k.treasury >= roadPay(s) + 20 * st.income ? seldom('road', () => roadCounsel(s)) : null;
+    if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
     const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
     if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;
