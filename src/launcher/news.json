@@ -1209,6 +1209,16 @@
     }
   },
   {
+    "id": "2026-12-28-heimat-zurueck",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Frieden bringt die Heimat zurück", "en": "Peace brings your homeland back" },
+    "text": {
+      "de": "Beim Friedensschluss hat dein Außenminister bisher vergessen, nach besetzten Teilen deiner Heimat zu fragen, obwohl der Gegner sie hergegeben hätte. Jetzt fordert er sie zurück, wenn es geht auch im Tausch. Andere Länder machen es genauso.",
+      "en": "When making peace, your foreign minister used to forget to ask for the occupied parts of your homeland, even when the enemy would have given them back. Now they ask for them, by way of a swap if need be. Other countries do the same."
+    }
+  },
+  {
     "id": "2026-12-28-eis-ist-kein-reich",
     "date": "2026-12-28",
     "image": "ice",

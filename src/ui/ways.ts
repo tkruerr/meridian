@@ -1,6 +1,6 @@
 // „Was jetzt hilft“: Auswege aus einem Krieg, der schlecht läuft. Steht im Seitenfeld über den eigenen Kriegen.
 
-import { PLEA_COST, alliesOf, cheapPeace, enemiesOf, foeRatio, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, greedyFoe, worstFoe, spoilsAny, yieldBlock, type Command } from '../sim';
+import { PLEA_COST, alliesOf, cheapPeace, isGive, enemiesOf, foeRatio, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, greedyFoe, worstFoe, spoilsAny, yieldBlock, type Command } from '../sim';
 import { t } from './i18n';
 import { clauseText } from './peace';
 import { sureAsked } from './sure';
@@ -26,8 +26,8 @@ export function waysHtml(c: WinCtx, offers: readonly number[] = []): string {
     if (!list) continue;
     n++;
     const title = t('wy_peace', { c: c.name(e) }), x: Command = { t: 'treaty', target: e, list };
-    if (list.length) deal('Handshake', title, t('wy_peace_for', { list: list.map((y) => clauseText(c, p, e, y)).join(', ') }), x);
-    else way('Handshake', title, t('wy_peace_s'), cmd(x));
+    if (list.some(isGive)) deal('Handshake', title, t('wy_peace_for', { list: list.map((y) => clauseText(c, p, e, y)).join(', ') }), x);
+    else way('Handshake', title, t(list.length ? 'wy_peace_home' : 'wy_peace_s'), cmd(x));
   }
   const worst = worstFoe(s), sue = n ? 'impossible' : sueBlock(s, worst), seen = new Set<string>();
   if (sue === '') for (const kind of SUE_KINDS) {

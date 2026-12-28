@@ -5,7 +5,7 @@ import { aiAcceptsPeace, capitalBesieged, combatTech, warScore } from './actions
 import { addStab } from './realm';
 import { enemiesOf, findWar, heldCells } from './state';
 import { yieldBlock } from './surrender';
-import { clauseCost, clauseOptions, signTreaty, treatyBudget, treatyRest, type Clause } from './treaty';
+import { clauseCost, clauseOptions, fairSwap, signTreaty, treatyBudget, treatyRest, type Clause } from './treaty';
 import type { GameState } from './types';
 
 export const LOST_BAD = 0.06; // ab so viel besetztem Kernland steht es schlecht
@@ -39,13 +39,20 @@ export function inTrouble(s: GameState): boolean {
   if (foes.length && foeRatio(s) < STRONG && lostShare(s) < STRONG_LOST && !capitalBesieged(s, p)) return false;
   return foes.length > 0 && (capitalBesieged(s, p) || lostShare(s) >= LOST_BAD || foes.some((e) => warScore(s, findWar(s, p, e)!, p) < -0.15));
 }
-/** Der billigste Frieden, den `foe` jetzt unterschriebe: ohne Klauseln, gegen Geld oder gegen besetztes Land. null: keiner. */
+/** Der billigste Frieden, den `foe` jetzt unterschriebe: ohne Klauseln, gegen Geld oder gegen besetztes Land. null: keiner.
+ *  Gäbe er umsonst auch die besetzte Heimat zurück, gehört das dazu: Früher vergaß der Minister, danach zu fragen. */
 export function cheapPeace(s: GameState, foe: number): Clause[] | null {
   const p = s.player;
-  if (aiAcceptsPeace(s, foe, p)) return [];
+  if (aiAcceptsPeace(s, foe, p)) return fits(s, foe, ['back']) ? ['back'] : [];
   const can = (['pay', 'land'] as Clause[]).filter((c) => clauseCost(s, p, foe, c) >= 0);
   const tries = [...can.map((c) => [c]), ...(can.length > 1 ? [can] : [])];
   return tries.find((l) => treatyRest(s, p, foe, l) >= 0) ?? null;
+}
+const fits = (s: GameState, foe: number, list: Clause[]): boolean => !!s.cities && list.every((c) => clauseCost(s, s.player, foe, c) >= 0) && treatyRest(s, s.player, foe, list) >= 0;
+/** Ein Frieden, nach dem kein Stück Heimat beim Gegner bleibt: gegen Gold oder im Tausch gegen etwa gleich viel besetztes Land. */
+export function homePeace(s: GameState, foe: number): Clause[] | null {
+  const tries: Clause[][] = [['back', 'pay'], ...(fairSwap(s, s.player, foe) ? [['back', 'land']] : [])];
+  return tries.find((l) => fits(s, foe, l)) ?? null;
 }
 
 // Frieden erkaufen: Der Unterlegene gibt Land, Geld oder Waffen. Je früher er fragt, desto weniger kostet es.
