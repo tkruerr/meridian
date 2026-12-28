@@ -4,12 +4,12 @@
 // Startbildschirm in d-Moll, im Krieg als Marsch und im Goldenen Zeitalter in D-Dur.
 import { capitalBesieged, type GameState } from '../sim';
 
-export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom';
+export type Mood = 'peace' | 'war' | 'title' | 'golden' | 'gloom' | 'play' | 'tense'; // die letzten beiden nur in Zwischensequenzen
 /** Ton als MIDI-Nummer, Schlag, Länge in Schlägen. */
 export type Tune = readonly (readonly [number, number, number])[];
-export type Lead = 'flute' | 'horn' | 'strings' | 'reed';
+export type Lead = 'flute' | 'horn' | 'strings' | 'reed' | 'pizz';
 /** Was unter der Melodie läuft. late: gezupfte Töne erst in der zweiten Hälfte. */
-export type Pulse = 'late' | 'pluck' | 'drum' | 'timpani' | 'march' | 'heart' | 'waltz';
+export type Pulse = 'late' | 'pluck' | 'drum' | 'timpani' | 'march' | 'heart' | 'waltz' | 'oompah' | 'tick';
 export interface Piece {
   id: string;
   chords: number[][]; // Akkorde als MIDI-Noten, der tiefste Ton zuerst
@@ -19,6 +19,7 @@ export interface Piece {
   lead: Lead;
   pulse: Pulse;
   dark?: boolean; // dumpfere Flächen
+  dry?: boolean; // ganz ohne Flächen
   tune?: readonly Tune[]; // feste Melodie, ein Takt je Akkord; ohne sie erfindet phrase() eine
   rounds: number; // Durchgänge, bis das nächste Stück an der Reihe ist
 }
@@ -68,7 +69,28 @@ export const PIECES: Record<Mood, readonly Piece[]> = {
     { id: 'homesick', sec: 7, beats: 4, lead: 'reed', pulse: 'late', dark: true, rounds: 2, scale: A_MINOR,
       chords: [[45, 52, 57, 60], [40, 52, 55, 59], [41, 53, 57, 60], [48, 55, 60, 64], [50, 57, 62, 65], [45, 52, 57, 60], [40, 52, 56, 59], [45, 52, 57, 60]] },
   ],
+  play: [
+    { id: 'tiptoe', sec: 2.2, beats: 4, lead: 'pizz', pulse: 'oompah', dry: true, rounds: 3, scale: [67, 69, 71, 72, 74, 76, 77, 79], // C-Dur
+      chords: [[48, 55, 60, 64], [45, 52, 57, 60], [50, 57, 62, 65], [43, 55, 59, 62], [48, 55, 60, 64], [41, 53, 57, 60], [43, 55, 59, 62], [48, 55, 60, 64]],
+      tune: [[[72, 0, 0.5], [76, 0.5, 0.5], [79, 1, 1], [76, 2, 1], [72, 3, 1]], [[69, 0, 0.5], [72, 0.5, 0.5], [76, 1, 1], [72, 2, 2]], [[74, 0, 0.5], [77, 0.5, 0.5], [74, 1, 1], [69, 2, 2]], [[71, 0, 1], [74, 1, 1], [67, 2, 2]],
+        [[72, 0, 0.5], [76, 0.5, 0.5], [79, 1, 1], [76, 2, 2]], [[77, 0, 1], [76, 1, 0.5], [74, 1.5, 0.5], [72, 2, 2]], [[74, 0, 0.5], [72, 0.5, 0.5], [71, 1, 1], [67, 2, 2]], [[72, 0, 1], [67, 1, 1], [72, 2, 2]]] },
+    { id: 'stroll', sec: 2.5, beats: 4, lead: 'reed', pulse: 'oompah', dry: true, rounds: 3, scale: [64, 66, 67, 69, 71, 72, 74, 76], // G-Dur
+      chords: [[43, 55, 59, 62], [50, 57, 62, 66], [40, 52, 55, 59], [48, 55, 60, 64], [43, 55, 59, 62], [48, 55, 60, 64], [50, 57, 62, 66], [43, 55, 59, 62]],
+      tune: [[[67, 0, 1], [71, 1, 0.5], [69, 1.5, 0.5], [67, 2, 1], [74, 3, 1]], [[69, 0, 1], [66, 1, 1], [69, 2, 2]], [[71, 0, 1], [67, 1, 1], [64, 2, 2]], [[72, 0, 1], [71, 1, 0.5], [69, 1.5, 0.5], [67, 2, 2]],
+        [[74, 0, 0.5], [71, 0.5, 0.5], [74, 1, 1], [71, 2, 2]], [[76, 0, 1], [72, 1, 1], [67, 2, 2]], [[74, 0, 1], [72, 1, 0.5], [71, 1.5, 0.5], [69, 2, 2]], [[67, 0, 4]]] },
+  ],
+  tense: [
+    { id: 'wire', sec: 6, beats: 8, lead: 'strings', pulse: 'tick', dark: true, rounds: 2, scale: [61, 62, 64, 65, 67, 69, 70, 72, 74], // d-Moll
+      chords: [[50, 57, 62, 65], [50, 57, 62, 65], [46, 53, 58, 62], [45, 52, 57, 61], [50, 57, 62, 65], [43, 50, 58, 62], [40, 52, 55, 58], [45, 52, 57, 61]] },
+  ],
 };
+/** Heitere und spannende Szenen haben eigene Musik; in allen anderen läuft die der Lage leise weiter. Namen wie in Shot (filmset.ts). */
+const SCENES: Partial<Record<Mood, string>> = {
+  play: 'roof rope raft haggle geese conga canteen vitrine pet golf atlas zodiac sale penpal floats climb visitor tug train town sock soda snowball sheep salon ribbon rat race prank praline photo parcel pancake movie marbles magic loaf lion kick junction gourd four feast fair egg dog curl cup crest crane coon cogs circus cheek cake boat bike barter balloon arena angling',
+  tense: 'sneak shadow safe countdown dud heist hunt coup crisis cell plot blaze flee dark incog outage lineup cipher shred salvo caper bluff phone',
+};
+const BY_SCENE = new Map<string, Mood>(Object.entries(SCENES).flatMap(([m, l]) => l.split(' ').map((k) => [k, m as Mood] as const)));
+export const sceneMood = (shot: string): Mood | null => BY_SCENE.get(shot) ?? null;
 export const midiHz = (m: number): number => 440 * 2 ** ((m - 69) / 12);
 
 export interface Note { m: number; at: number; dur: number }
