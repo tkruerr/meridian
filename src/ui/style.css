@@ -516,6 +516,8 @@ body:has(.win,.saves) .log{visibility:hidden}
 .saves ul>li:has(>.flag){display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.saves ul>li>.flag{flex:none;width:44px;height:33px}.saves ul>li>.flag+div{flex:1 1 180px}
 
 /* Armeefenster: Befehle als Leiste mit Symbolen, Haltung in einer Zeile */
+.armies .squad{font-family:var(--display);font-weight:400;color:var(--gold)}
+.side .march{display:flex;align-items:flex-start;gap:8px;width:100%;margin:6px 0;padding:7px 9px;border:0;border-left:3px solid var(--gold);background:rgba(230,185,63,.1);color:var(--ink);font-size:14px;line-height:1.35;text-align:left;white-space:normal}.side .march svg.i{flex:none;width:16px;height:16px;margin-top:2px;color:var(--gold)}
 .squads{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.squads>button{display:flex;align-items:baseline;gap:6px;padding:6px 10px;min-height:36px}.squads>button b{font-family:var(--display);font-weight:400;font-size:17px;line-height:1.2}.squads>button:not([aria-pressed=true]) b{color:var(--gold)}.side .squads>button small{font-size:13px;color:inherit;opacity:.85}.squads>.alt{flex:1 1 auto;align-items:center;justify-content:center}
 .side .row.acts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
 .side .row.acts>button{flex-direction:column;gap:4px;padding:8px 1px 6px;font-size:12px;line-height:1.1;min-width:0}.side .row.acts svg.i{width:18px;height:18px;color:var(--gold)}

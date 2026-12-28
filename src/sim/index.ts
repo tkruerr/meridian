@@ -68,7 +68,7 @@ export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCo
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';
 export { ACHIEVEMENTS, earned } from './achievements';
-export { siegeNeed, byTrain, TRAIN_FAST, TRAIN_SPEED } from './war';
+export { siegeNeed, byTrain, marchDays, TRAIN_FAST, TRAIN_SPEED } from './war';
 export { WONDER_GOAL, spaceProgress } from './victory';
 export { dilemmaEffects } from './dilemma';
 export { THIRDS, THIRD_FAME, THIRD_GEN, THIRD_LEVELS, THIRD_STAB, thirdOf, thirdOpen, type ThirdNeed } from './third';
@@ -243,6 +243,7 @@ export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challeng
 export * from './loan';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
 export { adBlock, adCost, adCounsel, adGain, adRuns, advertise, AD_DAYS, AD_GAIN, BEACH_MAX, PACT_MAX, SIGHTS, visitOf, VISIT_CAP, type Sight } from './tourism';
+export { bulkBlock, bulkPay, BULK_GIFT, BULK_REL } from './bulk';
 export { licence, patentOf, patentRace, unknownYet, PATENT_DAYS, PATENT_FEE, PATENT_GIFT, PATENT_TOP } from './patent';
 export { isSister, sisterBlock, sisterCost, sisterCounsel, sisterPicks, SISTER_EVERY, SISTER_MAX, SISTER_REL } from './sister';
 export type { Sister } from './types';
