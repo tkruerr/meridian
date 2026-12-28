@@ -104,6 +104,7 @@ import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
 import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { DONE_MS, doneText } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
@@ -1599,9 +1600,9 @@ const goHint = (): string => `<p class="hint gohint"><span>${esc(t('ordersHeld')
 const ordered = () => { if (!speed) heldDay = s.day; };
 
 /** Befehl eines Knopfs aus den Fenstern ausführen. */
-function runCommand(cmd: Command) {
+function runCommand(cmd: Command): boolean {
   hoverKey = '';
-  if (s.player < 0 || gameOver) return;
+  if (s.player < 0 || gameOver) return false;
   sitSeen = null;
   const gold = s.countries[s.player].treasury, ok = applyCommand(s, s.player, cmd);
   if (ok) coachDid.add(cmd.t);
@@ -1618,6 +1619,7 @@ function runCommand(cmd: Command) {
   if (ok && cmd.t === 'lead' && cmd.act === 'start' && speed) { setSpeed(0); dilemmaPaused = true; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
+  return ok;
 }
 
 /** Zielwahl für einen Fernschlag ein- oder ausschalten; zeigt die Reichweite auf der Karte. */
@@ -1812,7 +1814,7 @@ function bindInput() {
       audio.play('click'); again(); window.setTimeout(again, SURE_MS + 50);
       return;
     }
-    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); if (b.dataset.sure) ui.querySelector('.side')?.scrollTo(0, 0); return; }
+    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[], list = Array.isArray(c) ? c : [c], sit = !!b.closest('.sit'); let ok = 0; for (const x of list) if (runCommand(x)) ok++; if (sit) quit(doneText(s, list, ok, name)); if (b.dataset.look) centerOn(Number(b.dataset.look)); if (b.dataset.sure) ui.querySelector('.side')?.scrollTo(0, 0); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
@@ -2432,7 +2434,7 @@ function act(a: string, v: number) {
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
       fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
-    case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); break; }
+    case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); quit(doneText(s, [{ t: 'recruit' }], n)); break; }
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
       let n = 0;
@@ -3692,7 +3694,19 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
 // Die Lage prüft das ganze Land auf Vorschläge. Läuft die Zeit, reicht das einmal je Sekunde; nach jeder Handlung und in der Pause gilt sofort der neue Stand.
 const SIT_MS = 1000;
 let sitSeen: { s: GameState; at: number; key: string; html: string } | null = null;
+/** Kurze Quittung über der „Lage“, verschwindet von selbst. */
+let sitDone = '', sitDoneTill = 0;
+function quit(text: string): void {
+  sitDone = text; sitDoneTill = performance.now() + DONE_MS; render();
+  window.setTimeout(() => { if (performance.now() >= sitDoneTill) { sitDone = ''; render(); } }, DONE_MS + 50);
+}
 function situation(): string {
+  const html = situationHtml();
+  if (!sitDone) return html;
+  const line = `<p class="sitdone" role="status">${icon('Check')}<span>${esc(sitDone)}</span></p>`, at = html.indexOf('</h2>') + 5;
+  return html.includes('</h2>') ? html.slice(0, at) + line + html.slice(at) : line + html;
+}
+function situationHtml(): string {
   const key = `${s.player}|${lang()}|${s.wars.length}|${log.length}`, now = performance.now();
   if (speed > 0 && sitSeen && sitSeen.s === s && sitSeen.key === key && now - sitSeen.at < SIT_MS) return sitSeen.html;
   const stamp = `${commands}|${s.player}|${speed > 0 ? '' : s.day}`;
