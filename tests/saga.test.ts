@@ -90,6 +90,7 @@ describe('Kampagne', () => {
     s.truces = []; s.day += 1500; s.settings.aiSkill = 1; expect(canDeclareWar(s, rus, p)).toBe(false);
     s.settings.aiSkill = 2; expect(canDeclareWar(s, rus, p)).toBe(true);
     s.settings.aiSkill = 1; x.ch = 6; expect(canDeclareWar(s, rus, p)).toBe(true);
+    x.at = 'strike'; x.task = { id: 'strike', until: s.day + 9, goal: 45, base: 0 }; expect(canDeclareWar(s, rus, p)).toBe(false); delete x.task;
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
   it('Sieg und runder Tisch lassen dir die letzte Wahl', () => {
@@ -98,6 +99,13 @@ describe('Kampagne', () => {
       x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, way); if (!way) s.day += 200; settle(s, true); pick(s, opt);
       expect(x.end).toBe(end);
     }
+  });
+  it('Eine verlorene Hauptstadt lässt sich im letzten Krieg zurückholen, bleibt sie weg, ist er verloren', () => {
+    const { s, p, x } = start('DEU', 'mara'), cap = s.countries[p].capital;
+    x.at = 'clock'; x.due = s.day; pick(s, 0);
+    const day = (n: number) => { for (let i = 0; i < n; i++) { s.day++; sagaStep(s); } };
+    s.owner[cap] = x.foe; day(40); expect(x.task?.id).toBe('strike'); s.owner[cap] = p; day(1); s.owner[cap] = x.foe; day(44); expect(x.task?.id).toBe('strike');
+    day(1); expect(x.at).toBe('brink');
   });
   it('Ein allzu schneller Sieg trifft nur die Kulisse: Dann muss Voss erst gefunden werden', () => {
     for (const way of [0, 1]) {

@@ -80,6 +80,8 @@ const helpers = (s: GameState): number => counter(s, 'spy') + friends(s, WARY);
 export const sagaHelper = (x: Saga): Suspect | undefined => (x.bond && x.bond !== x.mole && x.bond !== x.blamed ? x.bond : undefined);
 /** So schnell darf der letzte Krieg nicht vorbei sein: Dann war Voss schon fort. */
 const DECOY_DAYS = 150;
+/** So viele Tage darf im letzten Krieg die eigene Hauptstadt verloren sein, bevor er als verloren gilt. */
+const DOWN_DAYS = 45;
 
 export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
@@ -287,8 +289,9 @@ export function sagaStep(s: GameState): void {
     if (!won) for (const w of [...s.wars]) if ((w.a === p || w.b === p) && (w.a === x.foe || w.b === x.foe || lost)) makePeace(s, w.a, w.b);
     settle(s, x, q, won && (gone(s, x.foe) || s.stats[p].cells >= 0.97 * (x.land ?? 0)));
   } else if (q.id === 'strike' && !won && !gone(s, x.foe) && !atWar(s, p, x.foe)) settle(s, x, q, false); // Frieden ohne Sieg: Der Zirkel ist entkommen
-  else if (q.id === 'strike' && !won && beaten(s, x)) settle(s, x, q, false);
+  else if (q.id === 'strike' && !won && beaten(s, x)) { x.task!.down = (x.task!.down ?? 0) + 1; if (late || x.task!.down >= DOWN_DAYS) settle(s, x, q, false); } // eine Hauptstadt lässt sich zurückholen
   else if (won || late) settle(s, x, q, won);
+  else delete x.task!.down;
 }
 function settle(s: GameState, x: Saga, q: SagaTask, won: boolean): void {
   x.log.push({ id: q.id, opt: won ? 0 : 1, day: s.day });
