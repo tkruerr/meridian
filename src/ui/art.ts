@@ -896,7 +896,7 @@ const TECH_ART: Record<string, string> = {
 };
 /** Motive für Großprojekte (proj_), Reichsziele (an_) und Staatskurse (c_). */
 const PLAN_ART: Record<string, string> = {
-  tax_1: 'taxhigh', tax_0: 'taxmid', 'tax_-1': 'taxlow', draft_1: 'draftall', draft_0: 'draftreg', 'draft_-1': 'draftpro',
+  duty_1: 'tariff', duty_0: 'port', 'duty_-1': 'sail', tax_1: 'taxhigh', tax_0: 'taxmid', 'tax_-1': 'taxlow', draft_1: 'draftall', draft_0: 'draftreg', 'draft_-1': 'draftpro',
   proj_trade: 'port', proj_fortress: 'fort', proj_academy: 'barracks', proj_reform: 'summit', proj_levy: 'inf',
   an_realm: 'combo', an_rival: 'tank', an_sword: 'art', an_dictate: 'summit', an_lords: 'crown', an_league: 'expo', an_traders: 'canal', an_savants: 'university', an_works: 'factory', an_bastion: 'fort', an_haven: 'memorial', an_waves: 'fleet', an_marvel: 'skycity',
   m_modern: 'expo', m_equal: 'court', m_powder: 'art', m_future: 'station', m_cold: 'cold1',

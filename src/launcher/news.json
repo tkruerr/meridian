@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-geburtstag",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Alles Gute zum Geburtstag",
+      "en": "Campaign: happy birthday"
+    },
+    "text": {
+      "de": "In Kapitel 4 feiert der Palast deinen Geburtstag, mit Torte, Kaktus und einem vierten Geschenk, das blinkt. Erzähl dem Mikrofon ein Märchen, und die Jagd nach dem Verräter wird leichter. Und wenn in Kapitel 3 das Archiv verbrennt, bekommst du eine zweite Chance: Kleb die Schnipsel wieder zusammen.",
+      "en": "In chapter 4 the palace celebrates your birthday, with a cake, a cactus and a fourth present that blinks. Tell the microphone a fairy tale and the hunt for the traitor gets easier. And if the archive burns down in chapter 3, you get a second chance: glue the scraps back together."
+    }
+  },
+  {
+    "id": "2026-12-28-flugschreiber",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Drei Anfänge und ein Notizbuch",
+      "en": "Campaign: three beginnings and a notebook"
+    },
+    "text": {
+      "de": "Deine allererste Antwort in der Kampagne zählt jetzt: Du folgst heimlich der Spur bis zu einem Flugschreiber am Strand, hältst ein Versprechen an dein Volk oder bringst dein Land in Ordnung. In Kapitel 3 findest du außerdem ein Notizbuch in Geheimschrift. Wer es entziffert, hat es vor dem Maskenball leichter.",
+      "en": "Your very first answer in the campaign now matters: follow the trail in secret to a flight recorder on a beach, keep a promise to your people, or put your country in order. In chapter 3 you will also find a notebook written in code. Crack it and the run-up to the masked ball gets easier."
+    }
+  },
+  {
     "id": "2026-12-28-zweite-strophe",
     "date": "2026-12-28",
     "image": "dawn",
@@ -403,6 +429,32 @@
     }
   },
   {
+    "id": "2026-12-28-kleines-handy",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Platz auf kleinen Handys",
+      "en": "More room on small phones"
+    },
+    "text": {
+      "de": "Eilmeldungen verdecken auf kleinen Handys keine Fragen mehr. Sie warten, bis du geantwortet hast.",
+      "en": "On small phones, breaking news no longer covers questions. It waits until you have answered."
+    }
+  },
+  {
+    "id": "2026-12-28-quer-antworten",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Handy quer: Antworten sofort sehen",
+      "en": "Phone sideways: answers in sight"
+    },
+    "text": {
+      "de": "Hältst du das Handy quer, siehst du bei Fragen gleich die erste Antwort. Und die Weltspiele zeigen vor dem Start, wer gegen dich antritt.",
+      "en": "Hold your phone sideways and you see the first answer to a question straight away. The World Games also show who you are up against before they begin."
+    }
+  },
+  {
     "id": "2026-12-28-tipp-passt",
     "date": "2026-12-28",
     "image": "dawn",
@@ -491,6 +543,45 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bauliste",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Bauliste: Städte bauen von selbst weiter",
+      "en": "Building list: cities keep building on their own"
+    },
+    "text": {
+      "de": "Sind alle Baustellen belegt oder fehlt gerade Gold, setzt du den nächsten Ausbau jetzt einfach auf die Bauliste. Er beginnt von selbst, sobald es geht, und kostet erst dann Gold.",
+      "en": "If all building sites are in use or gold is short, you can now simply put the next upgrade on the building list. It starts by itself as soon as possible and only costs gold then."
+    }
+  },
+  {
+    "id": "2026-12-28-schuldscheine",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Schuldscheine: Kauf dir die Schulden anderer",
+      "en": "Debts for sale: buy what others owe"
+    },
+    "text": {
+      "de": "Computerländer leihen einander jetzt Geld, oft für ihre Kriege. Du siehst, wer deinen Gegner bezahlt, und kannst Schuldscheine kaufen: Dann fließen die Raten an dich, oder du erlässt die Schuld und gewinnst einen Freund.",
+      "en": "Computer countries now lend each other money, often for their wars. You see who pays your enemy, and you can buy debts: the instalments then flow to you, or you forgive the debt and win a friend."
+    }
+  },
+  {
+    "id": "2026-12-28-zollpolitik",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Zollpolitik: Freihandel oder Schutzzölle?",
+      "en": "Tariff policy: free trade or protection?"
+    },
+    "text": {
+      "de": "Im Handelsfenster entscheidest du jetzt, wie offen dein Land handelt. Freihandel macht Abkommen einträglicher und Partner freundlicher, Schutzzölle stärken deine Fabriken. Auch die anderen Länder ändern ihre Zölle.",
+      "en": "In the trade window you now decide how open your country trades. Free trade makes agreements more profitable and partners friendlier, protective tariffs strengthen your factories. Other countries change their tariffs, too."
     }
   },
   {
@@ -3435,7 +3526,10 @@
     "id": "2026-12-28-durchhalten",
     "date": "2026-12-28",
     "image": "shield",
-    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "title": {
+      "de": "Dein General wartet auf die Verbündeten",
+      "en": "Your general waits for the allies"
+    },
     "text": {
       "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
       "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."
