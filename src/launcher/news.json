@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-klasse-3b",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Schluckauf, Rosenkohl und ein Grenzstein",
+      "en": "Campaign: hiccups, sprouts and a boundary stone"
+    },
+    "text": {
+      "de": "Drei neue Szenen für den Anfang der Geschichte: Eine Schulklasse regiert deinen Palast, du hast Schluckauf bei der ersten Rede, und eine alte Dame verschiebt nachts die Grenze. Papagei und Ziege kommen trotzdem häufiger vor als der Rest, denn sie öffnen später ein eigenes Ende.",
+      "en": "Three new scenes for the start of the story: a school class runs your palace, you get the hiccups during your first speech, and an old lady moves the border at night. The parrot and the goat still turn up more often than the rest, because each opens an ending of its own later."
+    }
+  },
+  {
     "id": "2026-12-28-wie-es-ausging",
     "date": "2026-12-28",
     "image": "vote",

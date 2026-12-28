@@ -106,7 +106,7 @@ describe('Kampagne', () => {
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
   it('Zwischenspiele unterbrechen eine Aufgabe genau einmal und führen zu ihr zurück', () => {
-    const { s, x } = start(); skip(x, 'cuckoo'); skip(x, 'piano'); skip(x, 'dial'); pick(s, 2);
+    const { s, x } = start(); skip(x, 'cuckoo'); skip(x, 'piano'); skip(x, 'dial'); skip(x, 'class'); skip(x, 'hiccup'); pick(s, 2);
     const until = x.task!.until, base = x.task!.base, days = (n: number) => { for (let i = 0; i < n && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
     days(59); expect(x.open).toBeUndefined(); days(5); expect(x.at).toBe('bird'); expect(sagaProgress(s)!.id).toBe('order');
     expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
@@ -124,13 +124,20 @@ describe('Kampagne', () => {
     expect(last('chair', cat(1))).toEqual({ why: 'cat', ok: false, end: undefined }); expect(last('chair', cat(0))).toEqual({ why: '', ok: true, end: 'cat' });
     for (const [at, id, good, end] of [['hall', 'choir', 0, 'song'], ['page', 'goat', 2, 'goat']] as const) for (const opt of [0, 1, 2]) expect(last(at, (x) => void x.log.push({ id, opt, day: 0 }))).toEqual(opt === good ? { why: '', ok: true, end } : { why: end, ok: false, end: undefined });
   });
+  it('Papagei und Ziege, die später ein Ende öffnen, kommen doppelt so oft dran wie andere Zwischenspiele', () => {
+    for (const [at, opt, door, ids] of [['start', 2, 'bird', ['bird', 'cuckoo', 'piano', 'dial', 'class', 'hiccup']], ['coup', 0, 'goat', ['goat', 'chess', 'atlas', 'queue', 'stone']]] as const) {
+      const n: Record<string, number> = {}, round = ids.length + 1;
+      for (let k = 0; k < round; k++) { const { s, x } = start('POL', 'mara'); x.at = at; x.due = s.day; pick(s, opt); x.task!.goal = 1e9; x.marshal = 'M'.repeat(k + 1); for (let i = 0; i < 90 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } n[x.at] = (n[x.at] ?? 0) + 1; }
+      expect(n).toEqual(Object.fromEntries(ids.map((id) => [id, id === door ? 2 : 1])));
+    }
+  });
   it('Zieht sich eine Aufgabe hin, kommt nach langer Pause ein zweites Zwischenspiel, aber kein drittes', () => {
     const { s, x } = start(); skip(x, 'statue'); skip(x, 'golf'); x.at = 'voss'; x.due = s.day; x.ch = 3; pick(s, 0); expect(x.task!.id).toBe('seat'); const from = s.day, seen: [string, number][] = [];
     for (let i = 0; i < 590 && x.task; i++) { s.day++; delete s.asked; sagaStep(s); if (x.open) { seen.push([x.at, s.day - from]); applyCommand(s, s.player, { t: 'saga', opt: 1 }); } }
     expect(seen.map((q) => q[0]).sort()).toEqual(['bill', 'perfume']); expect(seen[1][1] - seen[0][1]).toBe(240);
   });
   it('Wird die Zeit knapp, mahnt die Geschichte genau einmal, bei guten Tagen früher', () => {
-    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo', 'piano', 'dial']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
+    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo', 'piano', 'dial', 'class', 'hiccup']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
     expect(run(2).days).toEqual([60]); // vier Ausbauten in 540 Tagen
     expect(run(1).days).toEqual([180]); // 120 gute Tage in 480 Tagen
   });
@@ -154,7 +161,7 @@ describe('Kampagne', () => {
     }
   });
   it('In Kapitel 2 bis 4 wechselt das Zwischenspiel von Partie zu Partie, es bleibt aber bei einem je Aufgabe', () => {
-    for (const [at, opt, ids] of [['coup', 0, ['atlas', 'chess', 'goat', 'queue']], ['voss', 0, ['bill', 'golf', 'perfume', 'statue']], ['ball', 1, ['coats', 'fitting', 'lift', 'tango']]] as const) {
+    for (const [at, opt, ids] of [['coup', 0, ['atlas', 'chess', 'goat', 'queue', 'stone']], ['voss', 0, ['bill', 'golf', 'perfume', 'statue']], ['ball', 1, ['coats', 'fitting', 'lift', 'tango']]] as const) {
       const seen = new Set<string>();
       for (const mole of ['mara', 'emil', 'otto'] as const) {
         const { s, p, x } = start('POL', mole); s.countries[p].treasury = 100; x.at = at; x.due = s.day; pick(s, opt); const q = x.task!; q.goal = 1e9;
@@ -374,15 +381,15 @@ describe('Kampagne', () => {
   it('Wer eine Aufgabe schnell schafft, sieht das Zwischenspiel danach, und dann geht es weiter', () => {
     for (const quick of [true, false]) {
       const { s, p, x } = start('POL', 'mara'); x.at = 'coup'; x.due = s.day; x.ch = 2; pick(s, 0); expect(x.task?.id).toBe('arms');
-      if (!quick) skip(x, 'chess'), skip(x, 'goat'), skip(x, 'atlas'), skip(x, 'queue');
+      if (!quick) skip(x, 'chess'), skip(x, 'goat'), skip(x, 'atlas'), skip(x, 'queue'), skip(x, 'stone');
       s.counters = { ...s.counters, recruits: (s.counters?.recruits ?? 0) + 9 }; sagaStep(s); wait(s);
       if (!quick) { expect(x.at).toBe('drill'); continue; }
-      expect(['chess', 'goat', 'atlas', 'queue']).toContain(x.at); expect(x.ch).toBe(2); expect(loadGame(saveGame(s)).saga!.after).toBe('drill');
+      expect(['chess', 'goat', 'atlas', 'queue', 'stone']).toContain(x.at); expect(x.ch).toBe(2); expect(loadGame(saveGame(s)).saga!.after).toBe('drill');
       expect(applyCommand(s, p, { t: 'saga', opt: 2 })).toBe(true); expect([x.at, x.after]).toEqual(['drill', undefined]); wait(s); expect([x.at, x.open]).toEqual(['drill', true]);
     }
   });
   it('Zwischenspiele, die man noch nicht kennt, kommen zuerst', () => {
-    for (const mole of ['mara', 'emil', 'otto'] as const) for (const [known, want] of [[['chess', 'goat', 'queue'], ['atlas']], [['atlas', 'chess', 'queue'], ['goat']], [['atlas', 'chess', 'goat', 'queue'], ['atlas', 'chess', 'goat', 'queue']]] as const) {
+    for (const mole of ['mara', 'emil', 'otto'] as const) for (const [known, want] of [[['chess', 'goat', 'queue', 'stone'], ['atlas']], [['atlas', 'chess', 'queue', 'stone'], ['goat']], [['atlas', 'chess', 'goat', 'queue', 'stone'], ['atlas', 'chess', 'goat', 'queue', 'stone']]] as const) {
       const { s, x } = start('POL', mole); x.known = [...known]; x.at = 'coup'; x.due = s.day; pick(s, 0); x.task!.goal = 1e9;
       for (let i = 0; i < 90 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(want).toContain(x.at);

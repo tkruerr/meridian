@@ -131,6 +131,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'robot', ch: 3, who: 'otto', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'stars', ch: 5, who: 'mole', during: ['bait'], art: 'letters', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
   { id: 'detour', ch: 6, who: 'emil', during: ['strike'], art: 'tank', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, gold: -5 }, next: 'back' }] },
+  { id: 'class', ch: 1, who: 'mara', during: ['order', 'trace', 'vow'], art: 'crowd', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { gold: 12 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.03 }, next: 'back' }] },
+  { id: 'hiccup', ch: 1, who: 'emil', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
+  { id: 'stone', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'bridge', opt: [{ tone: 'voice', fx: { stab: 2, rel: 8 }, next: 'back' }, { tone: 'shade', fx: { gold: 12, rel: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
   { id: 'icing', ch: 2, who: 'otto', during: ['war'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'golf', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 3, threat: -2 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { morale: 1, gold: 10 }, next: 'back' }] },
   { id: 'paint', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'patron', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { gold: 20, threat: 1 }, next: 'back' }] },
@@ -168,10 +171,12 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   return nextSide(x, q.id);
 }
 /** Zwischenspiele, die auch nach einem schnellen Erfolg noch passen: Sie handeln nicht von der Aufgabe selbst. */
-const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'dial', 'chess', 'goat', 'atlas', 'queue', 'perfume', 'golf', 'bill', 'statue', 'tango', 'fitting', 'lift', 'coats', 'cat', 'fax']);
+const LOOSE: ReadonlySet<string> = new Set(['class', 'hiccup', 'stone', 'bird', 'cuckoo', 'piano', 'dial', 'chess', 'goat', 'atlas', 'queue', 'perfume', 'golf', 'bill', 'statue', 'tango', 'fitting', 'lift', 'coats', 'cat', 'fax']);
 const LOOSE_GAP = 12;
+/** Diese vier öffnen später ein eigenes Ende. Sie kommen doppelt so oft dran, damit neue Szenen sie nicht verdrängen. */
+const DOORS: ReadonlySet<string> = new Set(['bird', 'goat', 'cat', 'choir']);
 function nextSide(x: Saga, task: string, ok: (id: string) => boolean = () => true): SagaScene | undefined {
-  const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
+  const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), pool = fresh.length ? fresh : free, list = [...pool, ...pool.filter((k) => DOORS.has(k.id))];
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
