@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-was-es-bringt",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Du siehst, was eine Antwort bringt",
+      "en": "Campaign: see what an answer brings"
+    },
+    "text": {
+      "de": "Manche Antworten halfen bisher heimlich. Jetzt steht dabei, wenn eine Antwort einen Hinweis auf den Verräter bringt, bei der laufenden Aufgabe hilft, mehr Zeit verschafft, das feindliche Heer schwächt oder sich erst später auszahlt.",
+      "en": "Some answers used to help you in secret. Now you can see when an answer brings a clue about the traitor, helps with the current task, buys more time, weakens the enemy army or only pays off later."
+    }
+  },
+  {
     "id": "2026-12-28-tulpenbeet",
     "date": "2026-12-28",
     "image": "land",
