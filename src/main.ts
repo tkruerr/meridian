@@ -663,10 +663,11 @@ let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
 let coachFrom = 0; // Spieltag, an dem der laufende Schritt begann
 let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
 let coachLost = false; // der letzte Marschbefehl führte nirgendwohin
+let coachShown = false; // „Zeig es mir“ schon gedrückt: Danach macht der Berater es auf Wunsch vor
 let storyWaits = false; // eine Szene der Kampagne hat sich während der Einführung geöffnet und kommt danach
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
-  introOpen = true; storyWaits = false; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
+  introOpen = true; storyWaits = coachShown = false; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
   selected.clear(); win = ''; savesOpen = rankOpen = sideMin.sit = sideMin.army = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
 }
 /** Nach der Einführung: Die Szene, die solange gewartet hat, wird jetzt erzählt. */
@@ -689,7 +690,7 @@ function stepCoach() {
   if (on < 0) leaveCoach(); else if (on !== coachAt) goCoach(on);
 }
 function goCoach(at: number) {
-  coachAt = at; coachFrom = s.day; coachWon = coachLost = false; coachDid.clear();
+  coachAt = at; coachFrom = s.day; coachWon = coachLost = coachShown = false; coachDid.clear();
   const id = COACH_STEPS[at];
   if (id === 'play' || id === 'research') selected.clear();
   if (id === 'land' || id === 'end') win = '';
@@ -2689,7 +2690,22 @@ function act(a: string, v: number) {
       break;
     }
     case 'coachSkip': goCoach(coachSkip(coachAt)); break;
+    case 'coachDo': { // der Berater macht den Handgriff vor, danach geht es wie nach dem eigenen Tippen weiter
+      const x = coachSpots()[0];
+      if (!x) break;
+      if (COACH_STEPS[coachAt] === 'army') { if (x.army !== undefined) { selected.add(x.army); audio.play('select'); } }
+      else if (COACH_STEPS[coachAt] === 'move') { moveSelected(x.cell, 0, 0); return; }
+      else { view.selectedCountry = s.owner[x.cell]; view.invalidate(); showPick(view.selectedCountry); }
+      break;
+    }
     case 'coachShow': {
+      coachShown = true;
+      if (COACH_STEPS[coachAt] === 'research' || COACH_STEPS[coachAt] === 'city') {
+        const city = COACH_STEPS[coachAt] === 'city';
+        win = city ? 'cities' : 'research'; delete pageOf[win];
+        requestAnimationFrame(() => requestAnimationFrame(() => ui.querySelector(city ? '.win .raise.builds' : '.win .now.advice')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))); // bis zu den Knöpfen, um die es geht
+        break;
+      }
       const cap = s.countries[p].capital;
       if (COACH_STEPS[coachAt] === 'land') {
         const spots = coachSpots(), vp = view.viewport, up = vp.screenHeight > vp.screenWidth;
@@ -3252,7 +3268,7 @@ function render() {
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
     const side = introOpen && (COACH_STEPS[coachAt] !== 'end' || matchMedia('(max-width:640px)').matches) && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
-    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
+    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, shown: coachShown && coachSpots().length > 0, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
     if (backOpen && (speed > 0 || introOpen || gameOver || s.player < 0)) backOpen = false;
