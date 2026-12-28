@@ -5,6 +5,10 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, FEUD_ARM, FEUD_BOLD, FEUD_CAP, FEUD_DAYS, FEUD_LOYAL, FEUD_LULL, FEUD_LURES, lureTarget, FEUD_PAY, FEUD_STOOD, feudCost, feudOpen, loadGame, power, saveGame, type FeudAct } from '../src/sim';
 import { openWar } from '../src/sim/diplomacy';
 import { feudBold, feudFx, feudStep } from '../src/sim/feud';
+import { warAppeal } from '../src/sim/ai-war';
+import { paramsOf } from '../src/sim/ai-params';
+import { deputyStep, DEPUTY_EVERY, CARD_WAIT } from '../src/sim/deputy';
+import { JAB_BOND } from '../src/sim/jab';
 import { hasTruce } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -70,4 +74,21 @@ it('Der Widersacher kauft einen Helfer heraus, wenn er dem Spieler nicht eng ver
 it('Einsteiger: der Widersacher ist höchstens so stark wie der Spieler, plant dafür dreister', () => {
   expect(FEUD_CAP[0]).toBeLessThanOrEqual(1);
   expect(FEUD_BOLD[0]).toBeGreaterThan(FEUD_BOLD[1]);
+});
+
+it('Geschenke halten den Widersacher nicht auf, verdienter Respekt schon', () => {
+  const { s, p } = start(), foe = s.feud!.foe, n = s.countries.length, q = { ...paramsOf(s, foe)!, warRatio: 9 };
+  s.relations[p * n + foe] = s.relations[foe * n + p] = 80;
+  expect(warAppeal(s, foe, p, q)).toBeGreaterThan(0);
+  s.feud!.jab = { n: JAB_BOND, hits: JAB_BOND, until: s.day };
+  expect(warAppeal(s, foe, p, q)).toBe(0);
+});
+it('Der Außenminister kauft den Widersacher nur für Einsteiger frei', () => {
+  for (const [skill, how] of [[0, 'calm'], [1, 'arm']] as const) {
+    const { s, p } = start(); s.settings.aiSkill = skill; s.countries[p].treasury = 1e5;
+    for (const a of s.armies) if (a.owner === p) a.strength *= 3;
+    s.day = Math.ceil((s.feud!.since + CARD_WAIT) / DEPUTY_EVERY) * DEPUTY_EVERY;
+    applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true }); deputyStep(s);
+    expect(s.deputy!.log.find((x) => x.topic === 'feud')?.act).toBe(how);
+  }
 });

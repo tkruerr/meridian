@@ -3,6 +3,7 @@
 // Alltag: bauen, handeln, forschen, beruhigen, aufstellen,
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
+import { power } from './ai-diplomacy';
 import { aideOpen } from './speech';
 import { crewCounsel } from './crew';
 import { adCounsel } from './tourism';
@@ -135,7 +136,7 @@ export const SD_WAIT = 14; // so lange ist in jeder Runde einer Machtprobe erst 
 export const GUEST_WAIT = 20; // so lange wartet ein Gast auf den Spieler, bevor Mara ihn empfängt
 export const LAST_STAND = 0.25; // so viel eigenes Land verloren, bevor der General selbst Frieden sucht
 export const AREAS: readonly DeputyArea[] = ['eco', 'science', 'home', 'army', 'abroad'];
-export const DEPUTY_LOG = 40, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, CARD_WAIT = 12, WAR_WAIT = 4, BOW_POWER = 2;
+export const DEPUTY_LOG = 40, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK = 0.2, MAIL_WAIT = 20, LOOM_WAIT = 8, OFFER_WAIT = 8, OFFER_KEEP = 25, CARD_WAIT = 12, WAR_WAIT = 4, BOW_POWER = 2, FEUD_RISK = 1.6;
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
@@ -161,12 +162,14 @@ function* palace(s: GameState): Generator<[topic: string, picks: Pick[], what?: 
 }
 /** Welcher Weg bei einer Gelegenheit ohne Streit nützt; reicht das Geld nicht, kommt der zweite an die Reihe. */
 const CHANCE_PICK: Record<ChanceId, readonly (0 | 1)[]> = { land: [0], weak: [1], brain: [0, 1], arms: [1], vassal: [0, 1], invite: [1], asylum: [1], flood: [0, 1], sale: [1], games: [0, 1] };
+/** Freikaufen nur für Einsteiger oder wenn der Widersacher klar überlegen ist. Sonst sichert der Minister die Grenze: Wer jeden Streit bezahlt, erlebt nie einen. */
+const feudPay = (s: GameState): boolean => s.settings.aiSkill === 0 || power(s, s.feud!.foe) > FEUD_RISK * power(s, s.player);
 function* desk(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
   if (chanceOpen(s) && s.day >= s.chance!.until - CHANCE_DAYS + CARD_WAIT) yield ['chance', [...CHANCE_PICK[s.chance!.id].filter((opt) => has(s, chanceCost(s, opt)) && chanceBlock(s, opt) === '').map((opt): Pick => ['yes', { t: 'chance', opt }]), ['no', { t: 'chance', opt: -1 }]], undefined, s.chance!.on];
   if (pinchOpen(s) && s.day >= s.pinch!.ask! - PINCH_ASK + CARD_WAIT) yield ['pinch', (['route', 'wait'] as const).filter((act) => has(s, pinchCost(s, act))).map((act): Pick => [act, { t: 'pinch', act }]), undefined, s.pinch!.by];
   if (wedgeOpen(s) && s.day >= s.wedge!.until - WEDGE_ASK + OFFER_WAIT) yield ['wedge', [...when(has(s, wedgeCost(s, 'buy')), 'buy', { t: 'wedge', act: 'buy' }), ...when(has(s, wedgeCost(s, 'rumor')) && rumorChance(s) >= 0.5, 'rumor', { t: 'wedge', act: 'rumor' }), ['none', { t: 'wedge', act: 'none' }]], undefined, s.wedge!.foe];
   if (proxyOpen(s) && s.day >= s.proxy!.since + CARD_WAIT) yield ['proxy', s.proxy!.side === 'us' ? [['take', { t: 'proxy', act: 'take' }]] : [['counter', { t: 'proxy', act: 'counter' }], ...when(has(s, proxyCost(s)), 'cut', { t: 'proxy', act: 'cut' }), ['none', { t: 'proxy', act: 'none' }]], undefined, s.proxy!.by];
-  if (feudOpen(s) && s.day >= s.feud!.since + CARD_WAIT) yield ['feud', [...(['calm', 'arm'] as const).filter((act) => has(s, feudCost(s, act))).map((act): Pick => [act, { t: 'feud', act }]), ['none', { t: 'feud', act: 'none' }]], undefined, s.feud!.foe];
+  if (feudOpen(s) && s.day >= s.feud!.since + CARD_WAIT) yield ['feud', [...(feudPay(s) ? (['calm', 'arm'] as const) : (['arm'] as const)).filter((act) => has(s, feudCost(s, act))).map((act): Pick => [act, { t: 'feud', act }]), ['none', { t: 'feud', act: 'none' }]], undefined, s.feud!.foe];
 }
 /** Lagezimmer: was im Krieg schnell entschieden sein will. Otto wartet nur ein paar Tage, wählt den sicheren Weg und gibt nur aus, was über die Rücklage hinaus da ist. */
 function* warRoom(s: GameState): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
