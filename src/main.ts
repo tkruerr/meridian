@@ -558,7 +558,9 @@ let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steh
 const holding = (): boolean => slowOn && askHolds && deck.asking();
 /** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
-const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+/** Der Schluss einer Partie liegt über der Karte: Bis „Weiterspielen“ steht die Zeit, sonst liefen dahinter Jahre vorbei und neue Szenen legten sich darüber. */
+const atResult = (): boolean => resultOpen && !!s.result && !gameOver;
+const pace = () => (holding() || inMenus() || atResult() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let arcadeOpen = false; // Abenteuer im Startbildschirm, ohne Partie
@@ -1223,7 +1225,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'cup': key = 'ev_cup_' + e.how; keys = { c: name(e.foe) }; cls = 'good'; break;
       case 'keep': key = e.mark ? 'ev_keep_mark' : 'ev_keep'; keys = { x: 'kp_' + e.id }; raw = { n: String(e.n), a: String(KEEP_STAB) }; gold = e.gold; cls = 'good'; break;
       case 'train': key = 'ev_trn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.c }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
       case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
@@ -1285,18 +1287,18 @@ function handleEvents(evs: GameEvent[]) {
       case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen'); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
       case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'quest': key = 'ev_quest_' + e.how; gold = e.gold; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'lamp': key = 'ev_lamp_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'lamp': key = 'ev_lamp_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'sock': key = 'ev_sock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'town': key = 'ev_twn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'lion': key = 'ev_' + leoKey('', e) + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
       case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done') + (e.site || ''); cls = e.n ? 'good' : ''; break;
       case 'fake': key = 'ev_fak_' + (e.how === 'start' ? 'start' : e.n === 5 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 5 ? 'good' : ''; break;
       case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done') + (e.team ? '_1' : ''); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
       case 'blaze': key = 'ev_blz_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
-      case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
+      case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how) + (e.kit ? '_1' : ''); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'feast': key = 'ev_fst_' + (e.how === 'start' ? 'start' : e.n === 4 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 4 ? 'good' : ''; break;
       case 'kick': key = 'ev_kck_' + e.how; ids = { c: e.foe }; raw = { a: String(e.a ?? 0), b: String(e.b ?? 0) }; cls = e.how === 'won' ? 'good' : ''; break;
       case 'cipher': key = 'ev_cph_' + e.how; ids = { c: e.foe }; cls = e.how === 'cracked' ? 'good' : ''; break;
@@ -1599,7 +1601,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'shred': return e.how === 'start' ? 'notify' : 'triumph';
     case 'coon': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'train': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
-    case 'boat': return e.how === 'start' ? 'alarm' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'boat': return e.how === 'start' ? (e.kit ? 'notify' : 'alarm') : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'cogs': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'flee': return e.n > 1 ? 'triumph' : null;
     case 'album': return 'triumph';
@@ -1870,7 +1872,7 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
+    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started && !atResult()) { /* wer einen Film mit der Leertaste überspringt, soll den Schluss nicht verpassen */ if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
@@ -2536,7 +2538,7 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && atResult()) { resultOpen = false; finaleEnd = ''; } if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;

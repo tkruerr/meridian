@@ -55,6 +55,26 @@ function emptyStats(): CountryStats {
   };
 }
 
+const lands: { W: number; terrain: Uint8Array }[] = [];
+/** Haben zwei Felder denselben Inhalt? */
+function same(a: Uint8Array | Uint16Array, b: Uint8Array | Uint16Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+/**
+ * Dasselbe Gelände nur einmal im Speicher: Es ändert sich im Spiel nie, und was sich daraus ergibt (Landmassen, Meere, Küsten), hängt an diesem
+ * Feld. So rechnet eine neue Partie oder ein geladener Spielstand es nicht noch einmal aus.
+ */
+export function sharedLand(terrain: Uint8Array, W: number): Uint8Array {
+  const old = lands.find((x) => x.W === W && same(x.terrain, terrain));
+  if (old) return old.terrain;
+  lands.push({ W, terrain });
+  if (lands.length > LAND_KEEP) lands.shift();
+  return terrain;
+}
+const LAND_KEEP = 3;
+
 export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> = {}): GameState {
   const W = scn.width;
   const H = scn.height;
@@ -115,7 +135,7 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     W, H,
     day: 0,
     rng: seed | 0,
-    terrain,
+    terrain: sharedLand(terrain, W),
     landCells: Int32Array.from(land),
     owner,
     core,
@@ -394,6 +414,7 @@ const GEO_DY = [-1, -1, -1, 0, 0, 1, 1, 1];
 export const SEA_REACH = 6; // so viele Meeresfelder (je ~45 km) trennen Seenachbarn höchstens
 const SEA_PAIRS_PER_CORE = 3;
 const seaPairCache = new WeakMap<GameState, Int32Array>();
+const pairsOf: { terrain: Uint8Array; core: Uint16Array; n: number; pairs: Int32Array }[] = []; // die letzten Ergebnisse, für neue und geladene Partien mit derselben Karte
 
 /**
  * Zellpaare (Küste, Küste) verschiedener Ursprungsländer, die höchstens SEA_REACH Meeresfelder trennen.
@@ -404,6 +425,8 @@ export function seaPairs(s: GameState): Int32Array {
   const hit = seaPairCache.get(s);
   if (hit) return hit;
   const { W, H, terrain, core } = s;
+  const old = pairsOf.find((x) => x.terrain === terrain && x.n === s.countries.length && same(x.core, core));
+  if (old) { seaPairCache.set(s, old.pairs); return old.pairs; }
   const N = W * H, n = s.countries.length;
   const stamp = new Int32Array(N), depth = new Uint8Array(N), queue = new Int32Array(N);
   const per = new Uint8Array(n * n);
@@ -450,6 +473,8 @@ export function seaPairs(s: GameState): Int32Array {
   }
   const res = Int32Array.from(out);
   seaPairCache.set(s, res);
+  pairsOf.push({ terrain, core: core.slice(), n, pairs: res });
+  if (pairsOf.length > LAND_KEEP) pairsOf.shift();
   return res;
 }
 

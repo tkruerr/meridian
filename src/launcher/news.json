@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-schluss-in-ruhe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Das Ende in Ruhe genießen",
+      "en": "Take your time at the end"
+    },
+    "text": {
+      "de": "Solange die Seite mit deinem Ergebnis offen ist, steht die Zeit jetzt still. Bisher konnte ein Druck auf die Leertaste sie dahinter weiterlaufen lassen. Nach der Kampagne bekommst du außerdem einen Tipp für ein Ende, das du noch nicht kennst.",
+      "en": "Time now stands still while the page with your result is open. Until now, pressing the space bar could start it again in the background. After the campaign you also get a hint about an ending you have not seen yet."
+    }
+  },
+  {
     "id": "2026-12-28-pizza-atlas-klebstoff",
     "date": "2026-12-28",
     "image": "land",
@@ -166,6 +179,32 @@
     "text": {
       "de": "Drei neue Zwischenspiele: Eine Kuckucksuhr schlägt dreizehn, Ottos getarnte Soldaten geraten an einen sehr gründlichen Gärtner, und dein Doppelagent wird zum Spion des Monats gekürt.",
       "en": "Three new interludes: a cuckoo clock strikes thirteen, Otto’s camouflaged soldiers run into a very thorough gardener, and your double agent is named spy of the month."
+    }
+  },
+  {
+    "id": "2026-12-28-galaabend",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Galaabend, Schaum-Alarm und eine Elefantin auf der Flucht",
+      "en": "Gala night, foam alert and an elephant on the run"
+    },
+    "text": {
+      "de": "Viele Minispiele haben jetzt ein Gegenstück. Du lenkst das Rampenlicht im Theater, fährst in der Hitzewelle den Eiswagen, drehst Wasserrohre für einen durstigen Elefanten und schickst Bello in den Schneesturm. Aus dem Zoo büxen auch ein Pinguin und eine Elefantin aus, und am Schreibtisch stibitzt mal ein Äffchen, mal eine Elster.",
+      "en": "Many mini-games now have a counterpart. You guide the limelight at the theatre, drive the ice cream van in a heatwave, turn water pipes for a thirsty elephant and send Bello into a snowstorm. A penguin and an elephant now escape from the zoo too, and at your desk the thief may be a little monkey or a magpie."
+    }
+  },
+  {
+    "id": "2026-12-28-bankett-schiff",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Staatsbankett auf hoher See",
+      "en": "State banquet on the high seas"
+    },
+    "text": {
+      "de": "Das Bankett findet jetzt auch im Schlossgarten und auf dem Staatsschiff statt, und wer sich dort streitet, wirft mit Krabben. Gipfel, rotes Telefon und Weltrichter haben ebenfalls neue Orte.",
+      "en": "The banquet now also takes place in the palace garden and on the state ship, where quarrelling guests throw shrimps. Summits, the red telephone and the world judge have new settings too."
     }
   },
   {
