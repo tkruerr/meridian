@@ -387,7 +387,7 @@ export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 's
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 /** Sticheleien des Widersachers (jab.ts) */
-export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake';
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign';
 export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
@@ -432,7 +432,7 @@ export interface Feast { until: number; guests: number[]; wishes: FeastWish[] }
 /** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
 export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
-export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
+export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat' | 'band' | 'pane' | 'mail' | 'comb';
 export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
 export type MailTone = 'friend' | 'even' | 'foe';
 export type MailAnswer = 'warm' | 'cool' | 'cheeky';

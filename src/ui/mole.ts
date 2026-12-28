@@ -17,6 +17,7 @@ export const personSpot = (i: number): [number, number, number, number] => [XS[i
 const DRESS: Record<MoleRole, [string, string, string, string]> = {
   car: ['#2f3f63', '#1f2a45', '#3a2a22', '#e8b98c'], cook: ['#eef0ee', '#5c6675', '#b5622c', '#f0c9a4'], word: ['#7c4a78', '#3a2c48', '#1c1a22', '#b97f56'],
   garden: ['#5f8a4a', '#6b4a2e', '#d9d5cc', '#e2ad84'], files: ['#b07a3c', '#4a4038', '#7a4a2a', '#f0c9a4'], coat: ['#a03a3a', '#22242e', '#15161c', '#8a5a3c'],
+  band: ['#3f6f8a', '#22303e', '#e0b060', '#f0c9a4'], pane: ['#e0a83c', '#4a6a8a', '#2a2028', '#8a5a3c'], mail: ['#3f8a7a', '#2c3a44', '#c0603a', '#f0c9a4'], comb: ['#f2ecf4', '#6a4a7a', '#4a2f22', '#d8a078'],
 };
 function extra(c: Ctx, r: MoleRole): void {
   if (r === 'car') for (const y of [-150, -132, -114]) for (const x of [-9, 9]) oval(c, GOLD, x, y, 3);
@@ -24,12 +25,17 @@ function extra(c: Ctx, r: MoleRole): void {
   else if (r === 'word') { line(c, IVORY, 3, -10, -172, 0, -152, 10, -172); oval(c, GOLD, 0, -146, 5); }
   else if (r === 'garden') { box(c, '#6b4a2e', -20, -136, 40, 64, 6); line(c, '#6b4a2e', 6, -14, -134, -14, -168); line(c, '#6b4a2e', 6, 14, -134, 14, -168); line(c, '#4f8f3f', 4, 4, -116, 4, -140); oval(c, '#e58fb0', 4, -144, 7); oval(c, GOLD, 4, -144, 3); }
   else if (r === 'files') { c.save(); c.translate(-8, -112); c.rotate(-0.12); box(c, '#e8cf8e', -22, -20, 44, 34, 2); box(c, '#f8f2e2', -18, -24, 34, 8, 1); c.restore(); }
+  else if (r === 'band') { for (const y of [-152, -136, -120]) line(c, GOLD, 3.4, -20, y, 20, y); line(c, GOLD, 5, -12, -92, 10, -100); c.fillStyle = GOLD; c.beginPath(); c.moveTo(8, -104); c.lineTo(24, -114); c.lineTo(24, -88); c.lineTo(8, -96); c.fill(); }
+  else if (r === 'pane') { box(c, '#5c8ab0', -19, -124, 38, 56, 5); box(c, '#4a7398', -11, -112, 22, 20, 3); line(c, '#8a5a35', 4, 3, -104, 7, -132); box(c, '#2c3440', -8, -140, 30, 8, 3); for (const [x, y, q] of [[-12, -146, 5], [-4, -154, 3.4], [-17, -156, 2.6]]) oval(c, 'rgba(220,240,255,.85)', x, y, q); }
+  else if (r === 'mail') { line(c, '#7a4a2a', 6, -20, -166, 20, -100); box(c, '#9a6238', 2, -108, 26, 26, 4); box(c, '#fff8e4', 5, -120, 20, 15, 2); line(c, '#c8a878', 2, 5, -119, 15, -111, 25, -119); oval(c, RED, 15, -107, 3.4); }
+  else if (r === 'comb') { for (const y of [-150, -132, -114]) oval(c, '#a888b8', 0, y, 2.8); box(c, '#d8cce0', -22, -140, 15, 17, 2); for (let i = 0; i < 3; i++) line(c, '#5a4a6a', 2, -19 + i * 4, -140, -19 + i * 4, -150); box(c, '#5a4a6a', -21, -154, 12, 5, 1); line(c, '#8a94a4', 3, 10, -104, 20, -128); line(c, '#8a94a4', 3, 20, -104, 10, -128); for (const x of [9, 21]) oval(c, RED, x, -101, 4); }
   else { box(c, '#f4ead2', -9, -172, 18, 44, 2); c.fillStyle = INK; c.beginPath(); c.moveTo(-12, -172); c.lineTo(12, -160); c.lineTo(12, -172); c.lineTo(-12, -160); c.fill(); }
 }
 function hair(c: Ctx, r: MoleRole, f: string): void {
   c.fillStyle = f;
-  if (r === 'word') { c.beginPath(); c.ellipse(0, -204, 29, 32, 0, 0, 7); c.fill(); box(c, f, -29, -206, 58, 44, 12); }
+  if (r === 'word' || r === 'mail') { c.beginPath(); c.ellipse(0, -204, 29, 32, 0, 0, 7); c.fill(); box(c, f, -29, -206, 58, 44, 12); }
   else if (r === 'cook') oval(c, f, 0, -238, 13);
+  else if (r === 'comb') { oval(c, f, 4, -232, 25, 15); oval(c, f, 14, -240, 13, 9); }
   else if (r === 'coat') for (let i = 0; i < 9; i++) oval(c, f, 27 * Math.cos(Math.PI + i * Math.PI / 8), -208 + 27 * Math.sin(Math.PI + i * Math.PI / 8), 10);
 }
 function person(c: Ctx, r: MoleRole, look: number, time: number, i: number, mood: '' | 'caught' | 'innocent'): void {
@@ -72,7 +78,7 @@ export const lineupOf = (s: GameState): Lineup => ({ roles: [...s.mole!.roles], 
 const traits = (look: number): string => { const x = MOLE_CLUES.filter((y) => moleHas(look, y)).map((y) => t('mol_x_' + y)); return x.length ? x.join(', ') : t('mol_x_none'); };
 export const suspectText = (s: GameState, i: number): string => traits(s.mole!.looks[i]);
 export const suspectName = (s: GameState, i: number): string => t('mol_nr', { n: i + 1, r: t('mol_r_' + s.mole!.roles[i]) });
-export const moleSaid = (s: GameState, x: MoleClue): string => t(`mol_a_${x}_${moleSays(s, x) ? 1 : 0}`);
+export const moleSaid = (s: GameState, x: MoleClue): string => t(`mol_a_${x}_${moleSays(s, x) ? 1 : 0}${s.mole!.until % 2 ? 'b' : ''}`);
 export const moleStakes = (o: { s: () => GameState; fmt: (v: number) => string }): string => t('mol_stakes', { a: MOLE_STAB, v: o.fmt(moleGold(o.s(), MOLE_SWAP)), b: MOLE_WRONG, w: o.fmt(moleGold(o.s(), MOLE_LEAK)) });
 
 export function moleCard(c: WinCtx): string {
