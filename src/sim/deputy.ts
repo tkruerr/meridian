@@ -83,6 +83,7 @@ import { mateDue } from './mate';
 import { shortArmies } from './muster';
 import { coupBlock, coupChance, coupCost, coupNight } from './coup';
 import { callCost, loomBlock, loomFoe, loomHolds } from './loom';
+import { leagueOf } from './diplomacy';
 import { enemiesOf } from './state';
 import { bestStrike, strikeVictim, weaponBlock, weaponCost } from './strikes';
 import { ambitionStride, STRIDE_AREA } from './stride';
@@ -197,6 +198,12 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     // Post beantwortet das Amt erst, wenn sie eine Weile liegt: Die frechen Antworten bleiben dem Spieler
     const l = mailOpen(s).find((x) => s.day - x.day >= MAIL_WAIT);
     if (l) yield ['mail', [['done', { t: 'mail', id: l.id, ans: MAIL_TASTE[styleOf(s, l.c)].warm >= MAIL_TASTE[styleOf(s, l.c)].cool ? 'warm' : 'cool' }]], undefined, l.c];
+    // Angebote, die nichts kosten: Bündnis, Schutz einer Großmacht und Staatenbund. In 18 Vergleichspartien schadete das Annehmen nie dem Überleben, und die Karten fallen weg.
+    // Mit wem du etwas vorhast, der bleibt deine Sache; eine laufende Zusage bricht das Amt nicht
+    const mine = (c: number): boolean => s.scheme?.foe !== c && s.countries[s.player].rival !== c && !(s.claims ?? []).some((x) => x.a === s.player && x.b === c);
+    for (const e of s.events) if (e.type === 'allianceOffer' && e.to === s.player && mine(e.from)) yield ['ally', [['yes', { t: 'proposeAlliance', target: e.from }]], undefined, e.from];
+    if (s.woo && mine(s.woo.from)) { const act = s.side && s.side.to !== s.woo.from ? 'no' : 'yes'; yield ['woo', [[act, { t: 'answerWoo', answer: act }]], undefined, s.woo.from]; }
+    if (s.leagueAsk && leagueOf(s, s.leagueAsk.from)?.members.every(mine)) yield ['league', [['yes', { t: 'answerLeague', yes: true }]], undefined, s.leagueAsk.from];
     if (mateDue(s)) yield ['mate', when(has(s, s.mate!.due!.gold), 'pay', { t: 'mate', act: 'pay' })];
   } else if (area === 'army') {
     const a = promotion(s), l = loreDue(s), c = captiveOpen(s), trick = trickAdvice(s);
@@ -303,7 +310,7 @@ export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean 
   return true;
 }
 /** Wo die Frage im Spiel anders heißt als beim Minister. */
-const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet', loom: 'massing' };
+const ASKED_BY: Record<string, GameEvent['type']> = { council: 'motion', affair: 'cabinet', loom: 'massing', ally: 'allianceOffer', league: 'leagueAsk' };
 export function deputyStep(s: GameState): void {
   const p = s.player, d = s.deputy;
   if (!d?.on.length || p < 0 || !s.countries[p]?.alive || s.exile) return;
@@ -319,6 +326,8 @@ export function deputyStep(s: GameState): void {
     d.log = [{ day: s.day, area, topic, act: hit[0], ...(what ? { what } : {}), ...(c !== undefined && c >= 0 ? { c } : {}) }, ...d.log].slice(0, DEPUTY_LOG);
     done.push(ASKED_BY[topic] ?? (topic as GameEvent['type']));
     if (topic === 'dilemma') s.events = s.events.filter((e) => e.type !== 'dilemma'); // sonst hielte das Spiel für eine erledigte Frage an
+    // Beantwortete Angebote: Sonst hielte das Spiel an und zeigte eine Karte ohne Frage
+    if (topic === 'ally' || topic === 'woo' || topic === 'league') s.events = s.events.filter((e) => !((e.type === 'allianceOffer' && e.from === c) || (e.type === 'woo' && e.phase !== 'gone') || e.type === 'leagueAsk'));
     s.events.push({ type: 'deputy', area, topic, act: hit[0], what, ...(c !== undefined && c >= 0 ? { c } : {}) });
   }
   if (done.length) forgetAsk(s, done);
