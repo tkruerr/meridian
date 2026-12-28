@@ -4228,6 +4228,7 @@ function situationNow(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
+  let saving = false; // „Spare auf …“ steht schon in der Liste
   const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   // Der nächste Zug im Krieg: erst die bedrohte eigene Stadt, dann ein lohnendes Ziel
   const { guard, strike } = warMoves();
@@ -4248,6 +4249,7 @@ function situationNow(): string {
   if (s.cities && calm) {
     const goal = ambitionStride(s), grow = goal?.act === 'build' ? null : bestGrowth(s, p), pact = goal?.act === 'pact' ? -1 : seldom('pact', () => bestPact(s, p));
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
+    saving = !!grow?.days;
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
@@ -4291,11 +4293,11 @@ function situationNow(): string {
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f), d: demandText(s.factions.demand.id, s.factions.demand.goal) }), w: 'state' });
   if (s.factions?.demand?.yes) { const d = s.factions.demand, st = demandState(s)!, end = !!demandDef(d.id).end; items.unshift({ cls: !end && st.have < st.goal && d.until - s.day < 60 ? 'bad' : 'good', text: t(end ? 'dq_sit_end' : 'dq_sit', { f: t('fa_' + d.f), d: demandText(d.id, d.goal), a: Math.floor(st.have), b: st.goal, n: Math.max(0, d.until - s.day) }), w: 'state', k: 'promise' }); }
   if (canInvest(s, p) && !items.some((x) => x.k === 'grow') && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest', { g: fmt(investCost(s, p)), pct: Math.round(INVEST_GAIN * 100) }), fix: [{ t: 'invest' }], k: 'grow' });
-  const spend = calm ? bestSpend(s, p) : null;
+  const spend = calm ? bestSpend(s, p, saving ? ['research'] : undefined) : null; // wer auf etwas spart, soll nicht zugleich ein Wunder bauen
   if (spend) {
     const what = spend.id === 'project' ? t('proj_' + spend.what) : spend.id === 'wonder' ? t('wo_' + spend.what) : '';
     items.push({ cls: 'good', text: t('spend_' + spend.id, { what, c: spend.target >= 0 ? name(spend.target) : '', g: fmt(spend.cost), v: spend.id === 'loan' ? fmt(spend.gain) : spend.gain }), w: spend.id === 'research' ? 'research' : spend.id === 'wonder' ? 'wonders' : undefined, c: spend.target >= 0 ? spend.target : undefined, fix: spend.cmds, k: 'spend_' + spend.id });
-  } else if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project'), c: p });
+  } else if (calm && !saving && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project'), c: p });
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
