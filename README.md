@@ -378,6 +378,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Radio Heimat:** Ein Denkspiel im Exil (`src/sim/radio.ts`), zum ersten Mal nach 45 Tagen und dann etwa alle zwei Monate. Vom Dachboden aus gehen drei Lieder in die Heimat, jedes viermal. Der Störwagen des Besatzers fährt nach einem festen Muster von Haus zu Haus: erst eins weiter, dann zwei, zuletzt im Wechsel. Gewählt wird das Haus mit den meisten Zuhörern, vor dem er als Nächstes nicht hält. Das bringt 2 bis 6 Rückhalt. Am Rechner gehen auch die Tasten 1 bis 6.
 
+**Szenen der Exilregierung:** Aufruf, Widerstand, Waffenschmuggel und Sabotage zeigen sofort, was sie in der Heimat auslösen (`src/ui/exact.ts`), mit je drei wechselnden Texten und dem neuen Rückhalt.
+
 **Der Zoo zieht um:** Ein friedliches Abenteuer (`src/sim/raft.ts`), frühestens ab Tag 55. Räuber, Pflanzenfresser und Futter müssen über den Fluss, ins Boot passt nur einer. Unbeaufsichtigt wird genascht, dann geht es zurück vor die Fahrt. Der kürzeste Weg braucht sieben Fahrten. Ohne Missgeschick und ohne große Umwege gibt es 3 Stabilität, sonst 2 oder 1. Nach drei Missgeschicken oder 15 Fahrten hilft ein großer Kahn. Es gibt zwei Besetzungen.
 
 **Die alte Inschrift:** Ein friedliches Abenteuer (`src/sim/glyph.ts`), frühestens ab Tag 110. Drei Tafeln zeigen erfundene Zeichen mit Bild. Daraus lässt sich eindeutig ablesen, was jedes Zeichen heißt: Anzahl, Farbe oder Ding. Die Reihenfolge der Zeichen wechselt. In der dritten Runde geht es umgekehrt vom Bild zu den Zeichen. Drei richtige Zeilen geben 3 Stabilität, zwei geben 2, sonst 1.
