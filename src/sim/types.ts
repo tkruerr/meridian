@@ -56,6 +56,7 @@ export interface Country {
   capitalName: string | null;
   treasury: number; // Gold
   manpower: number; // verfügbare Soldaten
+  guests?: number; // Männer aus dem Ausland, die über die eigene Obergrenze hinaus in der Reserve stehen
   tech: number; // Kampfkraft-Faktor (≈0.5 … 1.1)
   dev: number; // Wohlstand pro Kopf (Tsd. USD) – bestimmt Einkommen der Kerngebiete
   costFactor: number; // Kostenfaktor für Armeen
@@ -531,6 +532,7 @@ export type GameEvent =
   | { type: 'war'; a: number; b: number; rel?: number } // rel: Beziehung vor der Kriegserklärung
   | { type: 'peace'; a: number; b: number }
   | { type: 'follow'; foes: number[] }
+  | { type: 'volunteers'; by: number; men: number; foe: number }
   | { type: 'corps'; men: number; foe: number }
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }

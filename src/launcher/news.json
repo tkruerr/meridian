@@ -962,6 +962,16 @@
     }
   },
   {
+    "id": "2026-12-28-freiwillige-aus-der-ferne",
+    "date": "2026-12-28",
+    "image": "drop",
+    "title": { "de": "Freiwillige aus der Ferne", "en": "Volunteers from afar" },
+    "text": {
+      "de": "Ein Verbündeter am anderen Ende der Welt erklärte bisher zwar den Krieg, half dir aber kaum. Findet er keine Front, schickt er dir jetzt jeden Monat Männer und bei voller Kasse auch Gold. Männer aus dem Ausland bleiben dir erhalten, auch wenn deine Reserve schon voll ist.",
+      "en": "An ally at the other end of the world used to declare war but hardly helped you. If they find no front, they now send you men every month, and gold too when their coffers are full. Men from abroad stay with you even if your reserve is already full."
+    }
+  },
+  {
     "id": "2026-12-28-hilfstruppen-der-vasallen",
     "date": "2026-12-28",
     "image": "land",

@@ -17,6 +17,7 @@ import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
 import { followStep, teleportHome } from './actions';
+import { guestMen, volunteerStep } from './volunteers';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
@@ -326,7 +327,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
-  dozeStep(s); followStep(s); afterStep(s); yield;
+  dozeStep(s); followStep(s); volunteerStep(s); afterStep(s); yield;
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s); yield;
   spyStep(s); yield;
   councilStep(s); yield;
@@ -441,7 +442,7 @@ export function economyStep(s: GameState): void {
     if (!c.alive) continue;
     const st = s.stats[c.id];
     c.treasury += st.income - st.upkeep;
-    c.manpower = Math.min(st.manpowerCap, c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1) * Math.max(0.2, 1 + mods(s, c.id).regen) * (0.6 + 0.4 * supplyRatio(s, c.id, 0)));
+    c.manpower = Math.min(st.manpowerCap + guestMen(c, st.manpowerCap), c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1) * Math.max(0.2, 1 + mods(s, c.id).regen) * (0.6 + 0.4 * supplyRatio(s, c.id, 0)));
     if (c.treasury < 0) {
       // Pleite: Truppen desertieren
       for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }
