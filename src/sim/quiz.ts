@@ -55,7 +55,8 @@ export function quizShape(s: GameState, c: number): { w: number; h: number; at: 
 export const quizOpen = (s: GameState): boolean => !!s.quiz && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openQuiz(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): boolean {
   const asks = quizAsks(s, seed); if (asks.length < QUIZ_ASKS) return false;
-  began(s, 'quiz'); s.quiz = { until: s.day + QUIZ_DAYS, asks, picks: [] }; s.quizNext = s.day + QUIZ_GAP + jitter(s, 337, QUIZ_SPREAD); s.events.push({ type: 'quiz', how: 'start' });
+  const kit = (s.quizKit = s.quizKit === 0 ? 1 : 0); // Schulklasse und Fernsehquiz wechseln sich ab
+  began(s, 'quiz'); s.quiz = { ...(kit ? { kit } : {}), until: s.day + QUIZ_DAYS, asks, picks: [] }; s.quizNext = s.day + QUIZ_GAP + jitter(s, 337, QUIZ_SPREAD); s.events.push({ type: 'quiz', how: 'start', kit });
   return true;
 }
 /** pick: Nummer der Antwort, -1: Die Klasse bekommt nur eine Führung */
@@ -65,7 +66,7 @@ export function quizGo(s: GameState, pick: number): boolean {
   if (!Number.isInteger(pick) || pick < 0 || pick >= QUIZ_PICKS) return false;
   x.picks.push(pick); if (x.picks.length < x.asks.length) return true;
   const n = x.picks.filter((v, i) => v === x.asks[i].ok).length; delete s.quiz; addStab(s, s.player, QUIZ_STAB[n]); if (n === QUIZ_ASKS && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + QUIZ_MOOD);
-  s.events.push({ type: 'quiz', how: 'done', n });
+  s.events.push({ type: 'quiz', how: 'done', n, kit: x.kit });
   return true;
 }
 export function quizStep(s: GameState): void {

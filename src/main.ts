@@ -1288,7 +1288,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'still': key = 'ev_still_' + e.how; ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'floe': key = 'ev_floe_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'four': key = 'ev_four_' + (e.how === 'start' ? 'start' : e.n) + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'raft': key = 'ev_raft_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
