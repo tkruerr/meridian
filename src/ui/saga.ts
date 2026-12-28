@@ -160,7 +160,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
@@ -173,5 +173,5 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
 export function sagaEpilogue(c: WinCtx): string {
   const x = c.s.saga!, esc = c.esc;
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))} ${esc(t('sg_al_t', albumCount()))}</p></div>`;
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p></div>`;
 }
