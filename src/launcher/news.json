@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-zweite-strophe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Die zweite Strophe",
+      "en": "Campaign: the second verse"
+    },
+    "text": {
+      "de": "Auch die Kriege der Kampagne haben jetzt stille Momente. An der Front singen beide Seiten dasselbe Lied, ein Brief an eine Großmutter landet auf dem falschen Schreibtisch, Otto baut ein Schloss aus Würfelzucker, und auf der Jagd nach dem Verräter wartet in Schließfach 31 ein Koffer. Deine Antwort bringt dir mehr Zeit, einen Helfer oder ein schwächeres Heer gegenüber.",
+      "en": "The wars of the campaign now have quiet moments, too. At the front both sides sing the same song, a letter to a grandmother lands on the wrong desk, Otto builds a castle out of sugar cubes, and during the hunt for the traitor a suitcase is waiting in locker 31. Your answer can win you more time, a helper or a weaker army on the other side."
+    }
+  },
+  {
     "id": "2026-12-28-verhoer",
     "date": "2026-12-28",
     "image": "safe",
@@ -374,6 +387,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-tipp-passt",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Tipps kommen zur rechten Zeit",
+      "en": "Tips arrive at the right time"
+    },
+    "text": {
+      "de": "Nach dem Frieden erklärt dir niemand mehr, wie Krieg geht. Überholte Tipps und Eilmeldungen verschwinden von selbst.",
+      "en": "Once peace is signed, nobody explains war to you any more. Outdated tips and breaking news go away by themselves."
     }
   },
   {
@@ -3390,6 +3416,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-durchhalten",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "text": {
+      "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
+      "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."
     }
   },
   {

@@ -143,7 +143,7 @@ import { answerCard } from './ui/answer';
 import { aftermathCard } from './ui/aftermath';
 import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
-import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
+import { FEATURES, FEATURE_GAP, featureTip, tipStands } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, findHelp, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
@@ -593,14 +593,17 @@ let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 let tipWin: WindowId | null = null, tipPage: PageId | undefined; // Fenster und Seite, die der Tipp öffnen kann
 const pageOf: Partial<Record<WindowId, PageId>> = {}; // zuletzt aufgeschlagene Seite je Fenster
+let tipShown = false; // stand der offene Tipp schon da? Fragen und Landestafeln gehen vor
 let tipDay = 0; // Tag des letzten Tipps zu einer Möglichkeit
 function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
   if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
-  tipOpen = k; tipWin = w; tipPage = pg;
-  tipsSeen.add(k);
-  try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
+  tipOpen = k; tipWin = w; tipPage = pg; tipShown = false;
+  tipsSeen.add(k); keepTips();
   render();
 }
+const keepTips = (): void => { try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ } };
+/** Was der Tipp erklärt, ist vorbei: weg damit. Kam er gar nicht erst zu Wort, gibt es ihn beim nächsten Mal. */
+function dropTip(): void { if (!tipOpen) return; if (!tipShown && tipsSeen.delete(tipOpen)) keepTips(); tipOpen = null; }
 /** Beim Zuschauen am Handy fehlt das Fenster „Die Welt im Blick“, das sonst sagt, wie man ein Land übernimmt. */
 function watchTip(): void { tipOpen = matchMedia('(max-width:640px)').matches ? 'watch' : null; tipWin = null; }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
@@ -887,9 +890,9 @@ function bulletin(e: GameEvent, p: number): boolean {
   let shown = false;
   const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean, go?: () => void) => { shown = true; const g = s; showBulletin({ date: fdate(), go: go && (() => { if (s === g) { clearView(); go(); render(); } }), scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true, frontLine(c) ? () => focusFront(c) : undefined); }
-  else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell));
+  else if (e.type === 'capital' && e.by === p) { dropBulletin(`war:${e.country}`); show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell)); } // die Kriegserklärung ist damit überholt
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p, e.cell) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true, toCell(e.cell));
-  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
+  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; dropBulletin(`capital:${c}`, true); show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('parade', t('bl_ally', { c: name(c) }), t('bl_allyText'), [p, c], false); }
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
@@ -2691,6 +2694,7 @@ function touches(a: number, b: number): boolean {
 function checkTips() {
   const p = s.player;
   if (s.exile && tipOpen) tipOpen = null; // im Exil zählt anderes
+  if (p >= 0 && tipOpen && !tipStands(s, p, tipOpen)) dropTip();
   if (p < 0 || s.exile || gameOver || tipOpen || introOpen) return;
   if (tipsSeen.size >= TIP_COUNT + FEATURES.length) return;
   const k = s.countries[p];
@@ -3097,7 +3101,7 @@ function render() {
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie; ebenso die angetippte Armee oder das Land
-    if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches) && (tipShown = true)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) { if (!rankOpen) parts.push(resultPanel()); } // die Rangliste läge sonst unsichtbar dahinter
