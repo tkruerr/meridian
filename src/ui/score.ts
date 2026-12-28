@@ -126,10 +126,10 @@ export const PIECES: Record<Mood, readonly Piece[]> = {
 const SCENES: Partial<Record<Mood, string>> = {
   play: 'roof rope raft haggle geese conga canteen vitrine pet golf atlas zodiac sale penpal floats climb visitor tug train town sock soda snowball sheep salon ribbon rat race prank praline photo parcel pancake movie marbles magic loaf lion kick junction gourd four feast fair egg dog curl cup crest crane coon cogs circus cheek cake boat bike barter balloon arena angling quiz seek scent sweep premiere quest tour lander parting:no1 parting:no2 parting:no3 echo:f1 echo:f2 echo:f3 echo:f4 echo:h2',
   tense: 'sneak shadow safe countdown dud heist hunt coup crisis cell plot blaze flee dark incog outage lineup cipher shred salvo caper bluff phone veil fake lanes intern op',
-  grand: 'table deal hall council signing palace arrival evening album museum newyear midnight moment:p0 moment:p1 moment:p2 moment:p3 moment:p4 moment:p5 moment:a0 moment:a1 moment:a2 moment:a3 overlord parting:friend parting:peace parting:fund parting:ally parting:bye1 parting:bye2 echo:g1 echo:g2 echo:g3',
+  grand: 'table deal hall council signing palace arrival evening album museum newyear midnight moment:p moment:a carpet:w bows:1 bows:2 bows:3 bows:4 daybreak:y daybreak:p overlord parting:friend parting:peace parting:fund parting:ally parting:bye1 parting:bye2 echo:g1 echo:g2 echo:g3',
 };
 const BY_SCENE = new Map<string, Mood>(Object.entries(SCENES).flatMap(([m, l]) => l.split(' ').map((k) => [k, m as Mood] as const)));
-export const sceneMood = (shot: string): Mood | null => BY_SCENE.get(shot) ?? BY_SCENE.get(shot.split(':')[0]) ?? null;
+export const sceneMood = (shot: string): Mood | null => BY_SCENE.get(shot) ?? BY_SCENE.get(shot.replace(/\d+$/, '')) ?? BY_SCENE.get(shot.split(':')[0]) ?? null; // 'moment:p' gilt für p1, p2 …
 export const midiHz = (m: number): number => 440 * 2 ** ((m - 69) / 12);
 
 export interface Note { m: number; at: number; dur: number }
