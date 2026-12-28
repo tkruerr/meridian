@@ -182,6 +182,32 @@
     }
   },
   {
+    "id": "2026-12-28-gans",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Eine Gans klaut deine Rede",
+      "en": "A goose steals your speech"
+    },
+    "text": {
+      "de": "Auf dem Platz kann jetzt noch mehr dazwischenkommen: Ein Handy klingelt, der Eiswagen fährt vorbei, das Mikrofon fällt aus, oder ein Brautpaar will durch. Du entscheidest, wie du reagierst, und der Platz zeigt dir, ob es ankam.",
+      "en": "There are more surprises on the square: a phone rings, the ice cream van drives by, the microphone dies, or a bridal couple needs to get through. You decide how to react, and the square shows you how it went down."
+    }
+  },
+  {
+    "id": "2026-12-28-platz",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Bei deiner Rede ist der Platz voller Leben",
+      "en": "The square comes alive during your speech"
+    },
+    "text": {
+      "de": "Hältst du eine Rede, siehst du jetzt, was auf dem Platz passiert: Hüte fliegen, Fremde umarmen sich, und wenn ein Satz danebengeht, hustet jemand in die Stille. 18 neue Szenen sind dabei.",
+      "en": "When you give a speech, you now see what happens on the square: hats fly, strangers hug, and when a line falls flat, someone coughs into the silence. There are 18 new scenes."
+    }
+  },
+  {
     "id": "2026-12-28-verhoer",
     "date": "2026-12-28",
     "image": "safe",

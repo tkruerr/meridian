@@ -17,6 +17,8 @@ export const GREAT_STAB = 6, GOOD_STAB = 3, FLAT_STAB = 3;
 export const HECKLES: Record<HeckleId, Record<SlipAct, number>> = {
   tomato: { laugh: 10, polite: 4, bold: -6 }, sign: { laugh: -5, polite: 9, bold: 4 }, pigeon: { laugh: 10, polite: 3, bold: -5 }, baby: { laugh: 4, polite: 10, bold: -8 },
   band: { laugh: 4, polite: -4, bold: 10 }, liar: { laugh: -6, polite: 4, bold: 10 }, kid: { laugh: 10, polite: 5, bold: -6 }, rain: { laugh: -4, polite: 9, bold: 6 },
+  phone: { laugh: 4, polite: -4, bold: 10 }, snore: { laugh: 4, polite: 10, bold: -6 }, goose: { laugh: 5, polite: -4, bold: 10 },
+  ice: { laugh: 10, polite: 4, bold: -5 }, mic: { laugh: -4, polite: 4, bold: 10 }, bride: { laugh: 5, polite: 10, bold: -6 },
 };
 export const HECKLE_IDS = Object.keys(HECKLES) as HeckleId[], HECKLE_BEST = 9;
 /** Was die Menge zu welchem Anlass hören will, und was dort nie gut ankommt. */
