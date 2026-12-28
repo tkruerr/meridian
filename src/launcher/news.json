@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-torte-golf-fliege",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Torte, Minigolf und eine Fliege",
+      "en": "Campaign: cake, minigolf and a fly"
+    },
+    "text": {
+      "de": "Drei neue Szenen: An der Front landet die Geburtstagstorte des Marschalls im falschen Lager. Helena Voss lädt dich aufs Dach zum Minigolf ein. Und dein offizielles Porträt zeigt bisher nur eine Fliege.",
+      "en": "Three new scenes: at the front, the Marshal’s birthday cake lands in the wrong camp. Helena Voss invites you to minigolf on her roof. And so far your official portrait only shows a fly."
+    }
+  },
+  {
     "id": "2026-12-28-sechs-raetsel",
     "date": "2026-12-28",
     "image": "vote",
