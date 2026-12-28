@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -2710,7 +2710,7 @@ function act(a: string, v: number) {
     case 'watch': s.player = -1; reporter.reset(); watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
-      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
+      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); (ui.querySelector('.paper .clauses [aria-pressed=true]') ?? ui.querySelector('.paper'))?.scrollIntoView({ block: 'center' }); return; // zum ersten gewählten Punkt
     case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); quit(doneText(s, [{ t: 'recruit' }], n)); break; }
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
@@ -4273,6 +4273,8 @@ function situationNow(): string {
     if (levy) items.push({ cls: 'good', text: t('sit_levy', { g: fmt(levy.gold), v: levy.stab }), w: 'state', pg: 'laws', fix: [{ t: 'tax', v: levy.v }], k: 'levy' });
     const turn = seldom('course', () => courseCounsel(s));
     if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
+    const part = short ? null : seldom('role', () => roleCounsel(s));
+    if (part) items.push({ cls: 'good', text: t('sit_role_' + part.role, { city: s.cities[part.city][lang()], v: fmt(part.cost), n: Math.round((roleFx(s, p, part.city, part.role).income ?? roleFx(s, p, part.city, part.role).research ?? 0) * 1000) / 10 }), w: 'cities', city: part.city, fix: [{ t: 'role', city: part.city, role: part.role }], k: 'role' });
     const spot = seldom('found', () => foundCounsel(s));
     if (spot) items.push({ cls: 'good', text: t('sit_found', { v: fmt(spot.cost), g: fmt(spot.gain) }), w: 'cities', pg: 'found', k: 'found' });
     const fair = seldom('expo', () => expoCounsel(s));

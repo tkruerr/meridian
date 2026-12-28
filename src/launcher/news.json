@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-mann-in-der-mitte",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Mann in der Mitte",
+      "en": "Campaign: the man in the middle"
+    },
+    "text": {
+      "de": "Neues Rätsel in Kapitel 2: Drei Fremde stehen vor der Bäckerei, und einer davon arbeitet für den Marschall. Die Bäckerin hat sich gemerkt, wer wo stand. Findest du den Boten?",
+      "en": "New riddle in chapter 2: three strangers are queuing outside the bakery, and one of them works for the Marshal. The baker remembers who stood where. Can you find the messenger?"
+    }
+  },
+  {
     "id": "2026-12-28-panzer-aus-pappe",
     "date": "2026-12-28",
     "image": "land",
@@ -127,6 +140,45 @@
     "text": {
       "de": "Die Figurenliste unter Aufträge, Kampagne zeigt jetzt auch, wie es um den Marschall, Helena Voss, Nummer Sieben und den überführten Verräter steht. So weißt du vor dem letzten Kapitel, wen du auf deiner Seite hast.",
       "en": "The cast list under Missions, Campaign now also shows how things stand with the Marshal, Helena Voss, Number Seven and the exposed traitor. That way you know who is on your side before the last chapter."
+    }
+  },
+  {
+    "id": "2026-12-28-schlosstreppe",
+    "date": "2026-12-28",
+    "image": "strait",
+    "title": {
+      "de": "Händedruck auf der Grenzbrücke",
+      "en": "Handshake on the border bridge"
+    },
+    "text": {
+      "de": "Verträge werden nicht mehr nur im Pressesaal besiegelt: Ihr trefft euch auf der Schlosstreppe, am Hafen, auf der Brücke an der Grenze oder auf dem Marktplatz. Jedes Länderpaar hat seinen festen Ort. Und wer geht, geht jetzt in den Garten, in den Schnee oder ans Meer.",
+      "en": "Treaties are no longer sealed only in the press room: you meet on the palace steps, at the harbour, on the border bridge or in the market square. Every pair of countries has its own place. And whoever leaves now walks out into the garden, the snow or down to the sea."
+    }
+  },
+  {
+    "id": "2026-12-28-krisengespraech",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Krisengespräch in der Badewanne",
+      "en": "Crisis talks in the bathtub"
+    },
+    "text": {
+      "de": "Wenn das rote Telefon klingelt, wird jetzt genau dort verhandelt, wo es dich erwischt: in der Palastküche, in der Badewanne, im Bett um drei Uhr nachts, am Frühstückstisch oder auf der Kegelbahn. Auch Verschwörer haben neue Verstecke, vom Taubenschlag bis zum leeren Haus voller Pizzakartons.",
+      "en": "When the red telephone rings, you now negotiate wherever it catches you: in the palace kitchen, in the bathtub, in bed at three in the morning, at the breakfast table or at the bowling alley. Conspirators have new hideouts too, from a dovecote to an empty house full of pizza boxes."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfelorte",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Gipfel auf der Jacht",
+      "en": "Summit on the yacht"
+    },
+    "text": {
+      "de": "Verhandelt wird jetzt auch im Rosenpavillon, im fahrenden Salonwagen, auf einer Jacht, in der Berghütte und vor dem großen Aquarium. Und am Flughafen reicht ein Händedruck nicht mehr immer: Mal verbeugst du dich, mal stößt ihr mit Apfelsaft an. Nicht zu fest, sonst gibt es Scherben!",
+      "en": "Talks now also take place in a rose pavilion, a moving saloon car, on a yacht, in a mountain hut and by a great aquarium. And at the airport a handshake is not always enough: sometimes you bow, sometimes you clink glasses of apple juice. Not too hard, or there will be shards!"
     }
   },
   {
@@ -2422,6 +2474,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-stadtrollen-rat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Die richtige Stadt für die richtige Rolle",
+      "en": "The right city for the right role"
+    },
+    "text": {
+      "de": "Welche Stadt taugt zur Messestadt, welche zum Bollwerk? Ist eine Stadtrolle frei, nennt dir die „Lage“ jetzt die passende Stadt und was sie bringt. Dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "Which city makes a good trade fair city, and which a bulwark? When a city role is free, the situation list now names the right city and what it brings. Your economy minister can take care of it too."
     }
   },
   {

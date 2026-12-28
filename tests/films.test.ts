@@ -581,8 +581,8 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     expect(untried('coup', 3)).toEqual([2]); expect(untried('soup', 3)).toEqual([]);
     keepPicks({ log: ['chess', 'goat', 'bird', 'cuckoo', 'trust'].map((id) => ({ id, opt: 0, day: 1 })) } as never);
     expect(knownSides([])).toEqual(['chess', 'cuckoo']); expect(knownSides(['goat', 'bird'])).toEqual(['chess', 'goat', 'cuckoo']); // der Papagei führt noch zu Szenen, die fehlen
-    keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
-    for (const [id, ch, n] of [['dial', 1, 0], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
+    keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
+    for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
   } finally { vi.unstubAllGlobals(); }

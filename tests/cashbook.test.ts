@@ -1,6 +1,7 @@
 // Kassenbuch: einmalige Zahlungen werden dem richtigen Bereich gebucht, nichts doppelt, und das Spiel läuft unverändert.
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
+import { cashKey } from '../src/sim/cashbook';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, buildCost, cashParts, cashTotals, citiesOf, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
 import { book, CASH_CMDS, CASH_LAST, CASH_MONTH, CASH_MONTHS, closeDay, openDay } from '../src/sim/cashbook';
@@ -90,4 +91,8 @@ it('Alte Spielstände ohne Namen zeigen weiter den Bereich', () => {
 });
 it('Alle Befehle, die einem Bereich zugeordnet sind, haben auf Deutsch und Englisch einen Namen', () => {
   for (const l of [deFront, enFront]) expect([...CASH_CMDS, 'done', 'idea', 'faction'].filter((x) => !(`kbt_${x}` in l))).toEqual([]);
+});
+it('Großprojekte stehen unter Bauen, nicht unter Ereignisse', () => {
+  expect(cashKey('build')).toBe('build');
+  expect(cashKey('invest')).toBe('build');
 });

@@ -43,7 +43,7 @@ export function albumCount(): { n: number; m: number; a: number; b: number } {
 /** Verräter und Freunde wechseln, das Album zeigt je eine Fassung. */
 const PIC: Record<string, string> = { judge: 'judge_mara', pal: 'pal_mara', eve: 'eve_mara' };
 /** Rätsel: Das Album weiß nur, was gewählt wurde, nicht, ob es stimmte. Also steht dort keine Folge. */
-const RIDDLES: ReadonlySet<string> = new Set(['dial', 'coats', 'depart']);
+const RIDDLES: ReadonlySet<string> = new Set(['dial', 'queue', 'coats', 'depart']);
 /** Aufgeschlagene Szene: die eigenen Antworten mit Bild und Folge. Was noch keiner probiert hat, bleibt ein Fragezeichen. */
 function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land, esc: (x: string) => string): string {
   const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan', row: '1, 2, 3', d0: '?', d1: '?', d2: '?' };
