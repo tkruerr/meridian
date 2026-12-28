@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-letztes-kapitel",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das letzte Kapitel gabelt sich",
+      "en": "Campaign: the final chapter branches out"
+    },
+    "text": {
+      "de": "Auf den friedlichen Wegen zum Ende der Kampagne wartet jetzt je eine neue Szene mit zwei Abzweigungen. Überzeugst du die Zweifler, oder bittest du ausgerechnet deinen Gegner herein? Zeigst du dem Zirkel, was du kannst, oder was du hast? Und wer druckt die Akten, wenn die Druckerei brennt? Dazu kommt ein zehntes Ende. Fremde Länder brechen die Geschichte nun bis zum Schluss nicht mehr mit einem Krieg ab, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
+      "en": "Each peaceful route to the end of the campaign now has a new scene with two ways forward. Do you convince the doubters, or invite your opponent of all people inside? Do you show the Circle what you can do, or what you have? And who will print the files when the printing house is on fire? There is also a tenth ending. Other countries no longer interrupt the story with a war right up to the end, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
     "id": "2026-12-28-zwoelf-masken",
     "date": "2026-12-28",
     "image": "safe",
@@ -287,6 +300,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-frontblick",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Direkt zur Front",
+      "en": "Straight to the front"
+    },
+    "text": {
+      "de": "Erklärst du einen Krieg, fährt die Karte gleich dorthin, wo er beginnt: an die gemeinsame Grenze oder an die nächste Küste.",
+      "en": "When you declare war, the map moves straight to where it begins: the shared border or the nearest coast."
     }
   },
   {
@@ -3275,8 +3301,8 @@
       "en": "A new game never erases the old one"
     },
     "text": {
-      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
-      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien. Ist der neueste Stand einmal beschädigt, geht es mit dem nächstälteren weiter.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept. If the latest state is ever damaged, you continue from the one before it."
     }
   },
   {

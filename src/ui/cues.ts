@@ -8,8 +8,14 @@ import { touchUI } from './touchwords';
 /** paid: Der Befehl hat Gold gekostet. */
 export function cueFor(cmd: Pick<Command, 't'>, paid: boolean): Sfx {
   switch (cmd.t) {
-    case 'city': case 'build': case 'wonder': return 'build';
+    case 'city': case 'build': case 'wonder': case 'weapon': case 'forge': return 'build';
     case 'research': return 'study';
+    case 'spy': case 'op': case 'scheme': case 'cabal': return 'whisper';
+    case 'pact': case 'deal': case 'proposeAlliance': case 'guarantee': case 'league': case 'nap': return 'seal';
+    case 'ultimatum': case 'demand': case 'motion': case 'mail': return 'paper';
+    case 'muster': case 'rally': case 'draft': return 'recruit';
+    case 'merge': case 'split': return 'march';
+    case 'general': case 'promote': return 'sting';
     default: return paid ? 'coins' : 'click';
   }
 }
