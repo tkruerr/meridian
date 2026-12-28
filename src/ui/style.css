@@ -1306,7 +1306,7 @@ html.noredgreen{--good:#7cc7f7}
 /* Kleine Übersichtskarte (ui/minimap.ts) */
 .mini{position:fixed;left:calc(var(--gap,10px)*var(--uiz,1));bottom:calc(var(--gap,10px)*var(--uiz,1));width:calc(216px*var(--uiz,1));overflow:hidden;line-height:0;cursor:crosshair;touch-action:none;background:#12263c;border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
 .mini canvas{width:100%;height:auto}.mini i{position:absolute;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:2px;box-shadow:0 0 0 1px rgba(6,13,25,.7),0 0 0 400px rgba(6,13,25,.14);pointer-events:none}
-.bare .mini,.titled .mini,body:has(#ui>:is(.log,.win,.saves,.start,.legend)) .mini{visibility:hidden}@media (max-width:1099px),(max-height:639px){.wideonly{display:none}}@media (max-height:699px){.tallonly{display:none}}
+.bare .mini,.titled .mini,body:has(#ui>:is(.log,.win,.saves,.start,.legend)) .mini{visibility:hidden}@media (max-width:1099px),(max-height:639px){.wideonly{display:none}}.sound label.minionly{display:none}@media (min-width:1000px) and (min-height:700px),(min-width:740px) and (min-height:960px){.sound label.minionly{display:grid}}
 .wwhy{margin:-4px 0 8px;font-size:13.5px;line-height:1.35;color:var(--dim)}.wwhy+.wwhy{margin-top:-4px}.wwhy b{font-weight:600}
 .modes .find{margin:0 0 4px;padding:0 10px;height:40px;flex:none}.maphits{list-style:none;margin:0;padding:0;display:grid;gap:3px}.maphits button{width:100%;min-height:44px;text-align:left}.maphits span{line-height:1.2}.maphits small{display:block;color:var(--dim)}.maphits p{margin:6px;max-width:220px;color:var(--dim)}
 .modes :is(.find,.maphits){grid-column:1/-1}.maphits:empty{display:none}.modes:has(.maphits li){min-width:264px}.maphits:has(li)~*{display:none!important}
