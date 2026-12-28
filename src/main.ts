@@ -1,6 +1,7 @@
 import { NEWS, newsList } from './ui/whatsnew';
 import { DayLoop, MAX_BEHIND } from './ui/dayloop';
 import { mount, patch, touched } from './ui/mount';
+import { holdClicks, painted } from './ui/early';
 import { watchHtml } from './ui/watch';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
@@ -744,6 +745,8 @@ const tip = Object.assign(document.createElement('div'), { className: 'tip', hid
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
 const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
 
+/** Geht es ohne Hauptmenü gleich in eine Partie (Launcher, Herausforderung noch einmal)? */
+const bootsInto = (): boolean => { try { return !!(localStorage.getItem('meridian.resume') || sessionStorage.getItem('meridian.challenge')); } catch { return false; } };
 async function boot() {
   initI18n();
   document.getElementById('map')!.after(stage.canvas);
@@ -755,6 +758,15 @@ async function boot() {
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
   s = createGame(scn, (Date.now() % 1e9) | 0);
+  // Die Karte braucht auf einem Handy über eine Sekunde: Das Menü erscheint vorher. Klicks darauf warten so lange
+  let ready = () => {};
+  if (titleOpen && !bootsInto()) {
+    applyUiScale();
+    try { saves = await store.list(); } catch { /* meldet sich gleich noch einmal */ }
+    mount(ui, [titleScreen()]);
+    ready = holdClicks(ui);
+    await painted();
+  }
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
@@ -818,6 +830,7 @@ async function boot() {
   });
   // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
   if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
+  ready();
 }
 
 /** Vor jedem Tag: Keine Frage läuft ab, bevor sie zu sehen war. Und solange eine wartet oder gerade eine beantwortet ist, kommt keine neue dazu. */
