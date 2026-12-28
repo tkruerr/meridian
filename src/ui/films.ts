@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type MoveInId, MOVEINS } from './movein';
 import { type TipoffId, TIPOFFS } from './tipoff';
 import { type EntranceId, ENTRANCES } from './entrance';
 import { type AccordId, ACCORDS } from './accord';
@@ -426,11 +427,11 @@ const globe = (s: GameState, from: number, to: number, spin = false): Shot => ({
 export const openingFilm = (o: Studio): Film => reel((function* (): Script {
   const s = o.s(), p = s.player, st = s.stats[p], list = ranking(s), r = list.findIndex((x) => x.id === p) + 1, foe = s.countries.find((c) => c.alive && c.rival === p)?.id ?? -1;
   const v = { c: o.name(p), date: o.date(), pop: st.pop >= 1e7 ? Math.round(st.pop / 1e6) : (Math.max(0.1, Math.round(st.pop / 1e5) / 10)).toLocaleString(lang()), r, n: list.length };
-  const spin = globe(s, p, p, true);
-  yield { shot: spin, text: t('fo_1', v), ms: 3000 };
-  yield { shot: spin, title: o.name(p), text: t('fo_2', v), ms: 4200 };
-  yield { shot: foe >= 0 ? grand(s, 'border', foe) : grand(s, 'quiet'), text: foe >= 0 ? t('fo_3', { foe: o.name(foe) }) : t('fo_3n'), ms: 4200 };
-  yield { shot: { k: 'podium', host: land(s, p), crowd: 60, war: false }, text: t('fo_4'), ms: 4600, sound: 'cheer' };
+  const spin = globe(s, p, p, true), start = `${s.relSeed ?? 0}|${p}`, way = turnAt('fo_4', MOVEINS, start), own = land(s, p), me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }; // Jede Partie beginnt mit einem anderen ersten Morgen (movein.ts)
+  yield { shot: spin, text: t(inTurn('fo_1', 3, start), v), ms: 3000 };
+  yield { shot: spin, title: o.name(p), text: t(inTurn('fo_2', 3, start), v), ms: 4200 };
+  yield { shot: foe >= 0 ? grand(s, 'border', foe) : grand(s, 'quiet'), text: foe >= 0 ? t(inTurn('fo_3', 3, start), { foe: o.name(foe) }) : t(inTurn('fo_3n', 3, start)), ms: 4200 };
+  const say = t('fo_4' + (way || '')); yield { shot: way ? { k: 'movein', id: `m${way}` as MoveInId, own, face: me, tint: `rgb(${own.color.map((q) => Math.round(q * 0.62)).join()})` } : { k: 'podium', host: own, crowd: 60, war: false }, text: say, ms: Math.max(4600, long(say)), sound: 'cheer' };
 })());
 
 // ---------- Gipfel ----------

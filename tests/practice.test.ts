@@ -8,7 +8,7 @@ import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n, setLang } from '../src/ui/i18n';
 import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourStreak, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
-import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone, GOLD, noteGold, rivalGold } from '../src/ui/matchday';
+import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone, GOLD, goldCups, noteGold, rivalGold, SECRET, SECRET_CUPS } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -85,4 +85,10 @@ it('Palastliga: Den Goldpokal gibt es nur für einen Sieg mit vielen Sternen und
   for (const r of RIVALS) while (!rivalWins(r.id)) noteRival(r.id);
   let cups = 0; for (let g = 0; g < 12; g++) { let k = 0, n = 0; const had = rivalGold('waldi'), f = matchFilm(o, 0, () => 31 * g + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.shot.end) { const a = b.shot.mine.reduce((x, y) => x + y, 0), gold = b.shot.end === 'won' && a >= GOLD; expect(!!b.shot.gold).toBe(gold); expect(rivalGold('waldi')).toBe(had || gold); if (gold) cups++; b.picks!.at(-1)!.go(); } else if (b.shot.k === 'match' && b.picks) b.picks[1].go(); else b.picks?.find((p) => !p.off)!.go(); } }
   expect(noteGold('mara')).toBe(true); expect(noteGold('mara')).toBe(false); expect(cups).toBeLessThan(12);
+});
+it('Palastliga: Der geheime Gegner ist der stärkste und löst keine zweite Siegerehrung aus', () => {
+  const mean = (r: (typeof RIVALS)[number]) => { let n = 0; for (let i = 0; i < 3000; i++) n += rivalStars(r, false, i * 7919 + 13); return n; }; expect(mean(SECRET)).toBeGreaterThan(mean(RIVALS[7]));
+  for (const r of RIVALS) { while (!rivalWins(r.id)) noteRival(r.id); if (goldCups() < SECRET_CUPS) noteGold(r.id); } expect(goldCups()).toBeGreaterThanOrEqual(SECRET_CUPS);
+  let k = 0, n = 0, party = 0, seen = false; const f = matchFilm(o, RIVALS.length, () => 5 + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'champs') party++; if (b.shot.k === 'match') { expect(b.shot.id).toBe('blip'); if (b.shot.end) { seen = true; b.picks!.at(-1)!.go(); continue; } } const l = b.picks?.filter((p) => !p.off && p.icon !== 'RefreshCw'); l?.[n % 3 || b.shot.k === 'match' ? 0 : l.length - 1].go(); }
+  expect(seen).toBe(true); expect(party).toBe(0); expect(rivalsDone()).toBe(8);
 });

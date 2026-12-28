@@ -15,7 +15,7 @@ import { borderLand } from './treaty';
 import type { GameState, Saga, SagaEnd, SagaTone, Suspect } from './types';
 
 export const SUSPECTS: readonly Suspect[] = ['mara', 'emil', 'otto'];
-export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'call', 'zero'];
+export const SAGA_ENDS: readonly SagaEnd[] = ['peace', 'seat', 'iron', 'law', 'master', 'ash', 'truth', 'drawer', 'bird', 'cat', 'call', 'zero'];
 export const SAGA_TONES: readonly SagaTone[] = ['might', 'voice', 'shade'];
 export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; // Vorschläge für die Länderwahl
 export const SAGA_CHAPTERS = 6;
@@ -78,10 +78,10 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   // Kapitel 6: Die Nullstunde
   { id: 'clock', ch: 6, who: 'voss', art: 'missile', opt: [{ tone: 'might', fx: { men: 0.2, morale: 1 }, next: 'plan' }, { tone: 'voice', fx: { threat: -10 }, next: 'pact' }, { tone: 'shade', fx: { gold: 20 }, next: 'throne' }, { fx: { stab: -10 }, next: 'light' }] },
   { id: 'plan', ch: 6, who: 'otto', art: 'tank', opt: [{ tone: 'might', fx: { men: 0.25, morale: 1 }, next: 'strike' }, { tone: 'shade', fx: { stab: -3 }, next: 'strike' }, { tone: 'voice', next: 'strike' }] },
-  { id: 'chair', ch: 6, who: 'voss', art: 'salon0', opt: [{ next: 'end:master' }, { next: 'end:ash' }] },
+  { id: 'chair', ch: 6, who: 'voss', art: 'salon0', opt: [{ next: 'end:master' }, { next: 'end:ash' }, { next: 'end:cat' }] },
   { id: 'hall', ch: 6, who: 'voss', art: 'triumph', opt: [{ next: 'end:iron' }, { next: 'end:law' }] },
   { id: 'decoy', ch: 6, who: 'otto', art: 'shaft', opt: [{ tone: 'might', next: 'comb' }, { tone: 'shade', next: 'scent' }] },
-  { id: 'door', ch: 6, who: 'voss', art: 'summit', opt: [{ next: 'end:peace' }, { next: 'end:seat' }] },
+  { id: 'door', ch: 6, who: 'voss', art: 'summit', opt: [{ next: 'end:peace' }, { next: 'end:seat' }, { next: 'end:bird' }] },
   { id: 'table', ch: 6, who: 'emil', art: 'summit', opt: [{ tone: 'voice', next: 'swing' }, { fx: { stab: -3 }, next: 'handshake' }] },
   { id: 'price', ch: 6, who: 'voss', art: 'vault', opt: [{ tone: 'shade', next: 'proof' }, { fx: { stab: 3 }, next: 'dues' }] },
   { id: 'press', ch: 6, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'echo' }, { tone: 'might', fx: { stab: -3 }, next: 'stand' }] },
@@ -116,6 +116,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
+/** Zieht sich eine Aufgabe hin, folgt so viele Tage nach dem ersten Zwischenspiel noch eins. */
+const SIDE_AGAIN = 240;
 /** Wer am Koffer wartet, bekommt mehr Zeit für die Jagd; Flugblätter und lockere Nähte kosten den Zirkel so viel seines Heeres. */
 const CASE_DAYS = 60, REST_DAYS = 40, LEAVE = 0.1;
 /** Ohne Sprit bleibt beim letzten Krieg so viel vom Heer des Zirkels liegen. */
@@ -129,8 +131,9 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
   if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike' && q.id !== 'comb') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
-  // Je Aufgabe höchstens eins; stehen mehrere bereit, wechselt es von Partie zu Partie
-  if (x.log.some((l) => l.day >= began(q) && sagaScene(l.id)?.during)) return undefined;
+  // Eins je Aufgabe, bei langen Aufgaben später ein zweites; stehen mehrere bereit, wechselt es von Partie zu Partie
+  const had = x.log.filter((l) => l.day >= began(q) && sagaScene(l.id)?.during);
+  if (had.length > 1 || (had[0] && s.day - had[0].day < SIDE_AGAIN)) return undefined;
   const list = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
@@ -261,10 +264,12 @@ export function sagaPal(s: GameState): number {
   return ok.sort((a, b) => near(b.id) - near(a.id) || s.stats[b.id].armyStrength - s.stats[a.id].armyStrength || a.id - b.id)[0]?.id ?? -1;
 }
 /** Warum eine Wahl nicht geht: Die ganze Wahrheit braucht einen überführten Verräter, der letzte Anruf jemanden, der abhebt. */
-export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'ally' | 'friend' {
+export function sagaBlock(s: GameState, opt: number): '' | 'gold' | 'proof' | 'ally' | 'friend' | 'bird' | 'cat' {
   const x = s.saga, o = sagaScene(x?.at)?.opt[opt];
   if (!x || !o) return 'proof';
   if (o.next === 'light' && !x.found) return 'proof';
+  if (o.next === 'end:bird' && !x.bird) return 'bird';
+  if (o.next === 'end:cat' && !did(x, 'cat', 0)) return 'cat'; // sie muss hereingeholt worden sein
   if (x.at === 'plan' && opt === 2 && sagaPal(s) < 0) return 'friend';
   if (x.at === 'brink' && opt < 3 && !owes(x, opt)) return 'ally';
   const cost = -(o.fx?.gold ?? 0) * costPay(s);

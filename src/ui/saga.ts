@@ -18,7 +18,7 @@ export function keepEnd(id: SagaEnd): void {
   try { localStorage.setItem(KEY, JSON.stringify([...new Set([...seenEnds(), id])])); } catch { /* ohne Speicher bleibt die Sammlung leer */ }
 }
 export const sagaSub = (): string => { const n = seenEnds().length; return n ? t('sg_menuGot', { n, m: SAGA_ENDS.length }) : t('sg_menuSub'); };
-export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', zero: 'nuke' };
+export const END_SCENE: Record<SagaEnd, SceneKind> = { peace: 'dawn', seat: 'dawn', iron: 'parade', law: 'vote', call: 'dawn', master: 'deep', ash: 'sea', truth: 'vote', drawer: 'deep', bird: 'vote', cat: 'sea', zero: 'nuke' };
 export const CHAPTER_SCENE: readonly SceneKind[] = ['city', 'city', 'land', 'sea', 'deep', 'drop', 'air'];
 const TONE_ICON: Record<SagaTone, string> = { might: 'Swords', voice: 'Megaphone', shade: 'Eye' };
 
@@ -47,7 +47,7 @@ export function sagaStart(c: SagaPick): string {
   const lands = SAGA_TAGS.map((tag, i) => `<button data-a="sagaLand" data-v="${i}" aria-pressed="${c.tag === tag}">${c.flag(tag)}<span>${esc(c.country(tag))}</span></button>`).join('');
   const more = c.tags.map((tag) => ({ tag, n: c.country(tag) })).sort((a, b) => a.n.localeCompare(b.n)).map((x) => `<option value="${esc(x.tag)}"${own && x.tag === c.tag ? ' selected' : ''}>${esc(x.n)}</option>`).join('');
   const skills = [0, 1, 2].map((i) => `<button data-a="skill" data-v="${i}" aria-pressed="${c.skill === i}">${esc(t('skill_' + i))}</button>`).join('');
-  const ends = SAGA_ENDS.map((e) => `<li class="${got.includes(e) ? 'got' : ''}">${c.icon(got.includes(e) ? 'BookOpen' : 'Lock')}<span><b>${esc(got.includes(e) ? t('sg_e_' + e) : t('sg_endHidden'))}</b><small>${esc(t(`sg_e_${e}_s`))}</small></span></li>`).join('');
+  const ends = SAGA_ENDS.map((e) => `<li class="${got.includes(e) ? 'got' : ''}">${c.icon(got.includes(e) ? 'BookOpen' : 'Lock')}<span><b>${esc(got.includes(e) ? t('sg_e_' + e) : t('sg_endHidden'))}</b><small>${esc(t(`sg_e_${e}_s`))}</small>${got.includes(e) ? `<details><summary>${esc(t('sg_endRead'))}</summary>${sceneHtml(END_SCENE[e])}<p>${esc(t(`sg_e_${e}_t`))}</p></details>` : ''}</span></li>`).join('');
   return `<div class="saves sagastart" role="dialog"><button class="shut" data-a="sagaOff" aria-label="${esc(t('close'))}">${c.icon('X')}</button><div class="sagahead">${sceneHtml('deep')}<div><span>${esc(t('sg_menu'))}</span><h2>${esc(t('saga'))}</h2></div></div>
     <p>${esc(t('sg_intro'))}</p><div class="castrow">${(['mara', 'emil', 'otto', 'marshal', 'voss'] as const).map((id) => castHtml(id)).join('')}</div>
     <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">${esc(t('sg_choose'))}</option>${more}</select></label>

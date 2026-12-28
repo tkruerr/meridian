@@ -4,12 +4,13 @@
 import { army, F, foes, night, water } from './caseart';
 import { boss } from './cheek';
 import { coin } from './climb';
-import { cloud, emil, hood, otto, pole, scroll, ship, tank, type Draw } from './dealart';
+import { cloud, emil, hood, otto, pole, say, scroll, ship, tank, type Draw } from './dealart';
 import { moon, rocket } from './farart';
 import { css } from './hourart';
 import { gull, hop, lawn, out, poly, smoke, wall } from './intern';
 import { bang, houses, palace, party, print, sky } from './newsroom';
-import { chart, clock, court, crowd, globe, key, lamp, mara, seven, voss } from './sagaart';
+import { drawPet } from './pet';
+import { chart, clock, court, crowd, globe, key, lamp, mara, parrot, seven, throne, voss } from './sagaart';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
@@ -45,6 +46,10 @@ export const GRAND_ART: Record<string, Draw> = {
   'grand:truth1': (c, t) => { sky(c, t); palace(c, 142); lawn(c); for (const [x, h] of [[98, 6], [186, 5]] as const) for (let i = 0; i < h; i++) box(c, i % 2 ? '#fffaf0' : '#e8d8b8', x - 15 + (i % 2) * 2, 112 - i * 6, 30, 6, 1); boss(c, 142, 108, 0.66, 0.5, { oh: true }); box(c, '#8a5438', 126, 82, 32, 32, 2); box(c, '#fffaf0', 129, 74 + Math.sin(t * 3), 26, 9, 1); crowd(c, t, false, 134); },
   'grand:truth2': (c, t) => { sky(c, t); houses(c); for (let i = 0; i < 5; i++) { const q = 0.55 + 0.45 * Math.abs(Math.sin(t * 7 + i)); F(c, 88 + i * 27, i, { up: 0.75 }, 0.56, 118 + hop(t + i, 5, 2)); for (const d of [-1, 1]) line(c, `rgba(255,212,94,${q})`, 2, 88 + i * 27 + d * 7, 62, 88 + i * 27 + d * 11, 55); } party(c, t); },
   'grand:drawer1': (c, t) => { lamp(c, t); boss(c, 98, 118, 0.68, 0.5); box(c, '#8a5438', 122, 70, 88, 52, 3); box(c, '#a86c3c', 116, 66, 100, 7, 2); box(c, '#6c4430', 130, 80, 72, 20, 2); oval(c, '#ffd45e', 166, 90, 5, 5); line(c, '#3a2420', 2, 166, 89, 166, 94); key(c, 152 + 2 * Math.sin(t * 3), 90, 0, 0.6); box(c, '#fffaf0', 178, 78, 14, 4, 0); },
+  'grand:bird1': (c, t) => { night(c, t, '#5c4c64'); glow(c, 'rgba(255,220,140,.5)', 142, 62, 90); for (const [x, i] of [[84, 1], [106, 3], [178, 4], [200, 2]] as const) F(c, x, i, { oh: true, up: 0.2 }, 0.52, 108); box(c, '#a86c3c', 124, 50, 36, 58, 3); box(c, '#8a5438', 129, 56, 26, 44, 2); parrot(c, 142, 98, 0.8, t, true); table(c); print(c, '13', 142, 30 + 2 * Math.sin(t * 2), 22, 14, undefined, '#ffd45e'); },
+  'grand:bird2': (c, t) => { night(c, t, '#4c6458'); for (const [x, i] of [[84, 1], [104, 3]] as const) F(c, x, i, { up: 0.9 }, 0.52, 108 + hop(t + i, 4, 3)); voss(c, 194, 108, 0.56, 0.4); table(c); parrot(c, 146, 98, 0.8, t, true); box(c, '#fffaf0', 178, 92, 26, 6, 1); print(c, say('„Frieden.“', '“Peace.”'), 142, 28 + 1.5 * Math.sin(t * 2), 78, 16, undefined, '#ffe9a8'); },
+  'grand:cat1': (c, t) => { lamp(c, t); throne(c, 142, 116); drawPet(c, 'cat', 142, 86, 0.46, t, 'sleep'); for (let i = 0; i < 4; i++) hood(c, [82, 102, 184, 206][i], 122, 0.5, '#2c3450', t + i, 0.6); for (let i = 0; i < 3; i++) print(c, 'Z', 158 + i * 8, 58 - i * 11 + 2 * Math.sin(t * 2 + i), 12, 9 + i * 3, undefined, '#ffe9a8'); },
+  'grand:cat2': (c, t) => { sky(c, t); lawn(c); globe(c, 142, 58, 30); drawPet(c, 'cat', 142, 122, 0.5, t, 'sleep'); voss(c, 92, 122, 0.6, 0.6); box(c, '#5c9cd8', 105, 82, 12, 8, 2); for (let i = 0; i < 2; i++) F(c, 184 + i * 22, i + 1, { up: 0.9 }, 0.52, 122 + hop(t + i * 0.4, 4, 4)); },
   'grand:drawer2': (c, t) => { night(c, t, '#4c3c4c'); box(c, '#8a5438', 126, 62, 76, 56, 3); for (const y of [68, 92]) { box(c, '#6c4430', 132, y, 64, 20, 2); oval(c, '#ffd45e', 164, y + 10, 3, 3); } for (let i = 0; i < 3; i++) box(c, '#fffaf0', 142 + i * 14, 64 + 2 * Math.sin(t * 9 + i * 2), 10, 6, 0); boss(c, 94, 120, 0.62, 0.4, { oh: true }); poly(c, 'rgba(255,236,160,.35)', 106, 92, 200, 60, 200, 112); print(c, '?', 164, 44 + 2 * Math.sin(t * 2), 16, 20, undefined, '#ffd45e'); },
   'grand:call1': (c, t) => { lamp(c, t); boss(c, 98, 118, 0.7, 0.7, { oh: true }); seven(c, 190, 118, 0.6, 0.6); c.strokeStyle = '#2a2430'; c.lineWidth = 2; c.beginPath(); c.moveTo(114, 74); c.quadraticCurveTo(144, 112 + 3 * Math.sin(t * 9), 176, 78); c.stroke(); for (const x of [114, 176]) box(c, '#e0384c', x - 4, 58, 8, 18, 3); clock(c, 142, 44, 15, 6.1); },
   'grand:call2': (c, t) => { night(c, t); clock(c, 142, 38, 13, 6.283); for (let i = 0; i < 4; i++) { const x = 92 + i * 33; F(c, x, i, { ...army, oh: true, up: 0.4 + 0.3 * Math.sin(t * 3 + i) }, 0.56, 118); print(c, '?', x, 58 + 2 * Math.sin(t * 3 + i), 10, 14, undefined, '#ffd45e'); } box(c, 'rgba(14,16,40,.45)', -20, 56, 320, 200, 0); },

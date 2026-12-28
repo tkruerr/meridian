@@ -1510,7 +1510,45 @@ export function returnLand(s: GameState, payer: number, receiver: number, share 
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {
+  // Schon eben mit dem Krieg des Lehnsherrn beendet: kein zweiter Waffenstillstand, keine zweite Meldung
+  if (s.cities && !findWar(s, a, b) && s.truces.some((t) => t.until === s.day + TRUCE_DAYS && ((t.a === a && t.b === b) || (t.a === b && t.b === a)))) return;
   noteEnd(s, a, b);
+  const more = s.cities && findWar(s, a, b) ? followers(s, a, b) : [];
+  endWar(s, a, b);
+  s.events.push({ type: 'peace', a, b });
+  // Wer dem Spieler folgt oder dem Gegner, mit dem er sich einigt, steht in einer Meldung zusammen
+  const mine = more.filter((w) => w.a === s.player || w.b === s.player).map((w) => (w.a === s.player ? w.b : w.a));
+  for (const w of more) {
+    endWar(s, w.a, w.b);
+    if (w.a !== s.player && w.b !== s.player) s.events.push({ type: 'peace', a: w.a, b: w.b });
+  }
+  if (mine.length) s.events.push({ type: 'follow', foes: mine });
+}
+
+/** Über Krieg und Frieden entscheidet der Lehnsherr: Schließen a und b Frieden, schweigen auch die Waffen ihrer Vasallen. */
+function followers(s: GameState, a: number, b: number): War[] {
+  const side = (x: number): Set<number> => new Set([x, ...vassalsOf(s, x)]), sa = side(a), sb = side(b);
+  return s.wars.filter((w) => !(w.a === a && w.b === b) && !(w.a === b && w.b === a) && ((sa.has(w.a) && sb.has(w.b)) || (sa.has(w.b) && sb.has(w.a))));
+}
+
+const ORPHAN_DAYS = 120;
+/** Monatlich: Vasallen kämpfen nicht allein weiter. Wer nur für seinen Herrn (oder nur für seinen Vasallen) kämpft, hört auf, sobald
+ * dessen Krieg vorbei ist. Hat ein Bot-Vasall einen alten Krieg mitgebracht, an dem kein Lehnsherr teilnimmt, handelt sein Herr nach einer Weile Frieden aus. */
+export function followStep(s: GameState): void {
+  if (!s.cities || s.day % 30 !== 11) return;
+  const lord = (x: number) => (s.countries[x].overlord >= 0 ? s.countries[x].overlord : x);
+  for (const w of [...s.wars]) {
+    if (!s.wars.includes(w)) continue;
+    const { a, b, help: h } = w, mine = a === s.player || b === s.player;
+    // Zieht der Spieler für seinen Vasallen in den Krieg, beendet er ihn auch selbst
+    const served = h !== undefined && (s.countries[a].overlord === h || (s.countries[h].overlord === a && a !== s.player)) && s.countries[h].alive && !findWar(s, h, b);
+    const la = lord(a), lb = lord(b);
+    const orphan = !mine && (la !== a || lb !== b) && s.day - w.start >= ORPHAN_DAYS && ![[la, b], [a, lb], [la, lb]].some(([x, y]) => (x !== a || y !== b) && findWar(s, x, y));
+    if (served || orphan) makePeace(s, a, b);
+  }
+}
+
+function endWar(s: GameState, a: number, b: number): void {
   s.wars = s.wars.filter((w) => !((w.a === a && w.b === b) || (w.a === b && w.b === a)));
   s.truces.push({ a, b, until: s.day + TRUCE_DAYS });
   rebuildWarMatrix(s);
@@ -1523,7 +1561,6 @@ export function makePeace(s: GameState, a: number, b: number): void {
     if (inside) teleportHome(s, army);
     else if (pathCrosses) stopArmy(army);
   }
-  s.events.push({ type: 'peace', a, b });
 }
 
 export function stopArmy(a: Army): void {

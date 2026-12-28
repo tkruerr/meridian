@@ -9,7 +9,7 @@ import { alliesOf, canAlly, linked, relation } from './diplomacy';
 import { cellDistance } from './grid';
 import { pleaBlock } from './plea';
 import { shieldCost, shieldOffers, shieldsOf } from './shield';
-import { enemiesOf, findWar } from './state';
+import { atWar, enemiesOf, findWar } from './state';
 import { pickClauses, treatyBudget, treatyRest } from './treaty';
 import type { GameState } from './types';
 import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe, helpersOf, sideRatio } from './ways';
@@ -58,9 +58,10 @@ export function backed(s: GameState): boolean {
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
-  for (const e of foes) if (s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.length === 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: [] }] };
+  for (const e of foes) if (atWar(s, p, e) && s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.length === 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: [] }] };
   // Gewonnen und nichts geht mehr voran: Der Minister erntet, statt noch Jahre zu belagern. Wem wir halfen, der hat vielleicht längst Frieden
   if (!bad) for (const e of foes) {
+    if (!atWar(s, p, e)) continue;
     const w = findWar(s, p, e)!, age = s.day - w.start, score = warScore(s, w, p), alone = w.help !== undefined && !findWar(s, w.help, e);
     if (score <= 0 || !(alone ? age >= HELP_DAYS : age >= REAP_LONG || (age >= STALE_DAYS && (s.countries[p].weary ?? 0) >= REAP_WEARY))) continue;
     const list = pickClauses(s, p, e, treatyBudget(s, p, e) * 0.95);
@@ -71,6 +72,7 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   // eigenen Angriff bricht er nach ein paar verlorenen Feldern nicht ab
   const held = backed(s), firm = held || foeRatio(s) < FIRM && lostShare(s) < (foeRatio(s) < STRONG ? STRONG_LOST : SUE_LOST) && !capitalBesieged(s, p);
   for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
+    if (!atWar(s, p, e)) continue;
     const list = cheapPeace(s, e);
     const w = findWar(s, p, e)!;
     if (firm && (list?.length || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;

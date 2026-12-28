@@ -650,7 +650,7 @@ function fitTop() {
   c.toggle('mid', wide && innerHeight / uiz <= 900);
   c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);
-  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= 350); // schmales Handy oder große Schrift am Handy
+  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= (uiz > 1 ? 380 : 350)); // schmales Handy oder große Schrift am Handy
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
@@ -1029,6 +1029,7 @@ function handleEvents(evs: GameEvent[]) {
     switch (e.type) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
+      case 'follow': key = 'ev_follow' + (e.foes.length > 1 ? 's' : ''); ids = { c: e.foes[0] }; raw = { l: names(e.foes) }; cls = 'good'; for (const c of e.foes) dropOffers(c, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
       case 'eliminated':
         key = e.country === p && s.exile ? 'ev_occupied' : 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
@@ -1807,7 +1808,7 @@ function bindInput() {
   window.addEventListener('keyup', (e) => { const k = mapKey(e.key, e.code); if (k) keysHeld.lift(k); });
   window.addEventListener('blur', () => keysHeld.drop());
   window.addEventListener('keydown', (e) => {
-    if ((e.target instanceof HTMLInputElement && !(e.key === 'Escape' && soundPanel.contains(e.target))) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target instanceof HTMLInputElement && !(e.key === 'Escape' && (soundPanel.contains(e.target) || (e.target.type === 'search' && !e.target.value)))) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F11' && isDesktopApp()) { e.preventDefault(); void toggleFullscreen(); return; }
     // Nach der physischen Taste, damit Ziffernblock, Feststelltaste und andere Tastaturlayouts gleich wirken
     const code = e.code;
@@ -1824,7 +1825,7 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
+    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
@@ -1879,6 +1880,8 @@ function bindInput() {
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
   });
   ui.addEventListener('click', (e) => {
+    const src = (e.target as HTMLElement).closest<HTMLElement>('[data-a]'), nth = src && !focusBox ? openers(src.dataset.a!).indexOf(src) : -1;
+    if (nth >= 0) opener = [src!.dataset.a!, nth];
     const wait = (e.target as HTMLElement).closest<HTMLElement>('button[data-card]');
     if (wait) { // wartende Entscheidung aufschlagen: Die Auswahl macht ihr Platz
       audio.play('click');
@@ -3107,11 +3110,20 @@ function driveMap(ms: number): void {
 }
 
 // Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
-let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
+let byKey = false, focusWin: WindowId | '' = '', focusLand = -1, focusBox = false, opener: [string, number] | null = null;
+const openers = (a: string) => [...ui.querySelectorAll<HTMLElement>('[data-a]')].filter((x) => x.dataset.a === a && !x.closest('.saves'));
 function followFocus(): void {
-  const from = focusWin, land = focusLand;
+  const from = focusWin, land = focusLand, was = focusBox, box = soundOpen ? soundPanel : ui.querySelector<HTMLElement>('.saves');
+  focusBox = !!box;
   focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
   if (!byKey) return;
+  // Kampagne, Hilfe, Spielstände, Einstellungen und die übrigen Fenster aus dem Hauptmenü
+  if (focusBox !== was) {
+    const to = box ? (box.contains(document.activeElement) ? null : box.querySelector<HTMLElement>('button:not(:disabled)')) : opener && openers(opener[0])[opener[1]];
+    if (!box) opener = null;
+    to?.focus({ preventScroll: true });
+    if (to) return;
+  }
   const go = focusWin !== from ? (focusWin ? (['.win .pages button[aria-current="true"]', '.win .winbody button:not(:disabled)'].find((q) => ui.querySelector(q)) ?? '.win button') : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
   if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
 }
