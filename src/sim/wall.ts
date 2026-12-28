@@ -90,8 +90,11 @@ export const walled = (s: GameState, cell: number): boolean => !!s.walls && !!wa
 export const wallCover = (s: GameState, a: Army): number => (s.walls && a.owner === s.player && a.kind !== 'fleet' && near(s, a.cell, 'bunker') ? 1 - WALL_COVER : 1);
 export const wallSlow = (s: GameState, a: Army): number => (s.walls && a.owner !== s.player && wallAt(s, a.next)?.works.includes('mines') ? WALL_SLOW : 1);
 /** Umweg für die Wegsuche: Kosten je Zelle, oder nichts, wenn es keine Linien gibt. */
-export const wallCosts = (s: GameState, who: number): ((cell: number) => number) | null =>
-  s.walls && who >= 0 && who !== s.player && atWar(s, who, s.player) ? (cell) => (wallAt(s, cell)?.works.length ?? 0) * WALL_DETOUR : null;
+export function wallCosts(s: GameState, who: number): ((cell: number) => number) | null {
+  if (!s.walls || who < 0 || who === s.player || !atWar(s, who, s.player)) return null;
+  const map = wallMap(s), owner = s.owner, p = s.player; // einmal nachschlagen: Die Suche fragt zigtausend Zellen ab
+  return map.size ? (cell) => (owner[cell] === p ? (map.get(cell)?.works.length ?? 0) * WALL_DETOUR : 0) : null;
+}
 /** Bots greifen eine befestigte Grenze seltener an. */
 export const wallAwe = (s: GameState, id: number, target: number): number => (s.walls && target === s.player ? 1 + AWE * (wallOf(s, id)?.works.length ?? 0) : 1);
 
