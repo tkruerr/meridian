@@ -715,6 +715,19 @@
     }
   },
   {
+    "id": "2026-12-28-orden",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Orden kommen gemeinsam",
+      "en": "Medals arrive together"
+    },
+    "text": {
+      "de": "Mehrere neue Orden stehen jetzt auf einem Banner. Vorher kam jeder einzeln, manchmal Monate zu spät.",
+      "en": "Several new medals now share one banner. Before, each came on its own, sometimes months late."
+    }
+  },
+  {
     "id": "2026-12-28-orte",
     "date": "2026-12-28",
     "image": "land",
