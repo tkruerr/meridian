@@ -107,7 +107,7 @@ import { bubbleStep } from './bubble';
 import { voteStep } from './election';
 import { firmStep } from './firm';
 import { spaceStep } from './space';
-import { deputyStep } from './deputy';
+import { deputyParts } from './deputy';
 import { baseStep, nearBase } from './base';
 import { wallStep } from './wall';
 import { foundStep } from './found';
@@ -307,7 +307,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); yield; paceStep(s); deputyStep(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
+  if (s.cities) { fleetStep(s); yield; paceStep(s); yield* deputyParts(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
   closeDay(s, cash);
 }
 

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-mann-in-der-mitte",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Mann in der Mitte",
+      "en": "Campaign: the man in the middle"
+    },
+    "text": {
+      "de": "Neues Rätsel in Kapitel 2: Drei Fremde stehen vor der Bäckerei, und einer davon arbeitet für den Marschall. Die Bäckerin hat sich gemerkt, wer wo stand. Findest du den Boten?",
+      "en": "New riddle in chapter 2: three strangers are queuing outside the bakery, and one of them works for the Marshal. The baker remembers who stood where. Can you find the messenger?"
+    }
+  },
+  {
     "id": "2026-12-28-panzer-aus-pappe",
     "date": "2026-12-28",
     "image": "land",
@@ -1531,6 +1544,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-kriegsziel-vom-minister",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Dein Verteidigungsminister setzt das Kriegsziel", "en": "Your defence minister sets the war aim" },
+    "text": {
+      "de": "Beginnt ein Krieg und du nennst kein Ziel, dann entscheidet nach acht Tagen dein Verteidigungsminister. Deine Truppen kämpfen dann mit klarem Auftrag und nehmen dem Gegner mehr Land ab. Außerdem arbeiten deine Minister jetzt nacheinander statt alle auf einmal, damit läuft das Spiel flüssiger.",
+      "en": "If a war begins and you name no aim, your defence minister decides after eight days. Your troops then fight with a clear mission and take more land from the enemy. Your ministers also work one after another now instead of all at once, so the game runs more smoothly."
     }
   },
   {

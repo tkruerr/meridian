@@ -110,7 +110,7 @@ function threatened(s: GameState, a: Army): number {
 function fleetTarget(s: GameState, a: Army): number {
   let best = -1, bestD = 25;
   for (const b of s.armies) {
-    if (!atWar(s, a.owner, b.owner) || s.terrain[b.cell] !== 0) continue;
+    if (s.terrain[b.cell] !== 0 || !atWar(s, a.owner, b.owner)) continue; // Gelände zuerst: Fast alle Armeen stehen an Land
     const d = cellDistance(a.cell, b.cell, s.W);
     if (d < bestD && b.strength < a.strength * 1.6) { bestD = d; best = b.cell; }
   }
