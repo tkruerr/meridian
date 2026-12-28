@@ -11,7 +11,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { marchDays, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -3689,6 +3689,16 @@ function troopStrip(list: GameState['armies']): string {
   return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
 }
 
+/** Wohin die gewählten Armeen marschieren und wann sie da sind. */
+function marchLine(list: GameState['armies']): string {
+  const way = list.slice(0, 40).filter((a) => a.owner === s.player && !a.retreating && !a.rest).flatMap((a) => { const m = marchDays(s, a); return m ? [{ ...m, a }] : []; });
+  if (!way.length) return '';
+  const last = way.reduce((x, y) => (y.days > x.days ? y : x)), same = way.length === list.length && way.every((x) => gap(x.to, last.to) < 3);
+  const key = way.length === 1 ? 'mrs_one' : same ? 'mrs_all' : 'mrs_many', o = s.owner[last.to];
+  const city = (s.cities ?? []).filter((c) => gap(c.cell, last.to) < 5 && s.owner[c.cell] === o).sort((x, y) => gap(x.cell, last.to) - gap(y.cell, last.to))[0];
+  const text = t(key, { w: city ? city[lang()] : o < s.countries.length ? name(o) : t('sea'), k: way.length, n: last.days, date: fdate(s.day + last.days) });
+  return `<button class="march" data-a="goCell" data-v="${last.to}" title="${esc(t('mrs_go'))}">${icon('Flag')}<span>${esc(text)}${way.some((x) => x.a.battle) ? ' ' + esc(t('mrs_fight')) : way.some((x) => x.hostile) ? ' ' + esc(t('mrs_foe')) : ''}</span></button>`;
+}
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
@@ -3823,8 +3833,8 @@ function sidePanel(): string {
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}${sideName()}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
-    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
+    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '', way = marchLine(list); // mit Befehl zählt das Ziel mehr als der Bedienhinweis
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}${way && !addArmies ? '' : `<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>`}${way}${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
