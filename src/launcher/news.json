@@ -195,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-frontblick",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Direkt zur Front",
+      "en": "Straight to the front"
+    },
+    "text": {
+      "de": "Erklärst du einen Krieg, fährt die Karte gleich dorthin, wo er beginnt: an die gemeinsame Grenze oder an die nächste Küste.",
+      "en": "When you declare war, the map moves straight to where it begins: the shared border or the nearest coast."
+    }
+  },
+  {
     "id": "2026-12-28-fensterpause",
     "date": "2026-12-28",
     "image": "dawn",
