@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-blinzeln",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Wer zuerst blinzelt",
+      "en": "Who blinks first"
+    },
+    "text": {
+      "de": "Am roten Telefon starrt dich dein Rivale jetzt aus nächster Nähe an. Ruf „Geblinzelt!“, sobald dort beide Augen zufallen, aber lass dich vom Zwinkern nicht hereinlegen. Und stehen nachts Panzer vor deinem Palast, suchst du im Radiokeller den einen Sender, auf dem der Oberst nicht dazwischenbrüllt.",
+      "en": "On the red telephone your rival now stares at you from very close up. Call “Blinked!” as soon as both eyes over there fall shut, but don’t be fooled by a wink. And when tanks stand outside your palace at night, you search the radio cellar for the one station the colonel is not bellowing over."
+    }
+  },
+  {
     "id": "2026-12-28-obst",
     "date": "2026-12-28",
     "image": "beach",

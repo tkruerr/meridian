@@ -2,14 +2,15 @@
 
 import { figure } from './folk';
 import { box, ease, glow, line, oval } from './slips';
+import { drawTune, type TuneState } from './tune';
 
 type Ctx = CanvasRenderingContext2D;
 export const PALACE_FILM = 49; // Platz in FILMS (main.ts)
-export interface PalaceShot { what: 'tanks' | 'crowd' | 'radio' | 'guard' | 'flowers' | 'junta' | 'leave'; color: readonly number[]; /** guard: Der Oberst gibt auf oder die Lastwagen drehen um */ turn?: 'ok' | 'bad' }
+export interface PalaceShot { what: 'tanks' | 'crowd' | 'radio' | 'guard' | 'flowers' | 'junta' | 'leave'; color: readonly number[]; /** guard: Der Oberst gibt auf oder die Lastwagen drehen um */ turn?: 'ok' | 'bad'; tune?: TuneState }
 const INK = '#0b1220', GOLD = '#ffd36b', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], HA = ['#3a2a22', '#15161c', '#b5622c', '#d9d5cc'], CLOTH = ['#d8553f', '#4a90c8', '#e0a03a', '#8d5aa8', '#4fa078'];
 export function drawPalace(c: Ctx, s: PalaceShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round'; const col = `rgb(${s.color.join()})`;
-  if (s.what === 'radio') radio(c, t, b); else if (s.what === 'junta') junta(c, col, t); else square(c, s.what, col, t, b, s.turn);
+  if (s.tune) drawTune(c, s.tune, t, b); else if (s.what === 'radio') radio(c, t, b); else if (s.what === 'junta') junta(c, col, t); else square(c, s.what, col, t, b, s.turn);
   c.restore();
 }
 function flag(c: Ctx, x: number, y: number, col: string, t: number, k = 1): void { line(c, '#e9e2d0', 4 * k, x, y + 90 * k, x, y); c.fillStyle = col; c.beginPath(); c.moveTo(x + 2, y + 2); for (let i = 0; i <= 8; i++) c.lineTo(x + 2 + i * 9 * k, y + 2 + 4 * Math.sin(t * 4 - i * 0.7)); for (let i = 8; i >= 0; i--) c.lineTo(x + 2 + i * 9 * k, y + 38 * k + 4 * Math.sin(t * 4 - i * 0.7)); c.fill(); }

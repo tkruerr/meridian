@@ -82,7 +82,7 @@ import { patentGift } from './patent';
 import { sisterJoin, sisterLeave } from './sister';
 import { advertise } from './tourism';
 import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
-import { showdownAct, type ShowdownAct } from './showdown';
+import { showdownAct, showdownStare, type ShowdownAct } from './showdown';
 import { setOmen, setMotto } from './year';
 import { promote } from './career';
 import { answerLost, campaign } from './election';
@@ -117,7 +117,7 @@ import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
 import { setGolden } from './golden';
 import { doUpset } from './upset';
-import { meetCoup } from './coup';
+import { meetCoup, tuneCoup } from './coup';
 import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
@@ -517,6 +517,7 @@ export type Command =
   | { t: 'ferry'; act: FerryAct }
   | { t: 'golden'; id: GoldenId | 'later' }
   | { t: 'coup'; act: CoupAct | CoupNight | 'later' }
+  | { t: 'coup'; act: 'tune'; n: number } // Sender in der Putschnacht, -1 sucht nicht
   | { t: 'upset'; act: UpsetAct; foe?: number }
   | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
@@ -668,6 +669,7 @@ export type Command =
   | { t: 'aftermath'; id: AfterId | 'none' }
   | { t: 'warAim'; foe: number; id: WarAimId | 'none' }
   | { t: 'showdown'; act: ShowdownAct }
+  | { t: 'showdown'; act: 'stare'; v: number } // Blickduell, 0 Augen offen bis 1 zu, -1 sieht weg
   | { t: 'borrow' | 'lend'; target: number; size: number }
   | { t: 'repay' | 'default' | 'forgive'; target: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
@@ -952,7 +954,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
-    case 'coup': return who === s.player && meetCoup(s, cmd.act);
+    case 'coup': return who === s.player && (cmd.act === 'tune' ? tuneCoup(s, cmd.n) : meetCoup(s, cmd.act));
     case 'upset': return who === s.player && doUpset(s, cmd.act, cmd.foe);
     case 'golden': return who === s.player && setGolden(s, cmd.id);
     case 'joint': return who === s.player && setJoint(s, cmd.city);
@@ -1155,7 +1157,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'omen':
       return who === s.player && setOmen(s, cmd.id);
     case 'showdown':
-      return who === s.player && showdownAct(s, cmd.act);
+      return who === s.player && (cmd.act === 'stare' ? showdownStare(s, cmd.v) : showdownAct(s, cmd.act));
     case 'borrow':
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':
