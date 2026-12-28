@@ -20,9 +20,9 @@ import {
   ADVANCE_BACK, advanceGold, BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, sagaScene, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
-  captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
+  captiveBlock, captiveOpen, fibOf, FIB_CP, FIB_XP, type FibId, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -418,6 +418,8 @@ import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, par
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
+import { CLAP_WAYS } from './clap';
+import { pocketSpot } from './pockets';
 import { tripSpot, type EveningShot } from './evening';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
@@ -621,6 +623,13 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : inTurn(d > 0 ? 'hk_ok' : 'hk_bad', d > 0 ? 4 : 3, `${s.day}|${id}`)), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
       continue;
     }
+    if (pauseOpen(s)) { // Der Beifall schwillt an: Wer im lautesten Augenblick die Hände hebt, hat den Platz in der Tasche
+      const way = turnAt('spp_way', CLAP_WAYS, `${q.until}|${why}`), clock = { v: 0 }, was = s.speech.crowd; let v = -2;
+      yield { shot: { ...square(was), clap: { clock, way } } as Shot, chap, tap: true, grip: true, text: t(inTurn('spp_ask', 3, q.until)), hint: { face: castHtml('emil'), text: t(inTurn('spp_tip', 2, q.until)) }, picks: [{ icon: 'Hand', label: t('spp_now'), sub: t('spp_now_s', { n: CLAP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'speech', act: 'pause', v }); } }, { icon: 'X', cls: 'quiet', label: t('spp_no'), go: () => { v = -1; o.run({ t: 'speech', act: 'pause', v }); } }] };
+      if (v === -2 || !s.speech) return;
+      if (v >= 0) { const hit = clapHit(v), now = s.speech.crowd, line = inTurn('spp_r' + hit, 2, q.until); yield { shot: { ...square(hit > 1 ? 100 : hit ? 60 : 12), clap: { clock, way, hit } } as Shot, chap, grip: true, title: t('spp_t' + hit), text: t(line), meter: meter(now, now - was), sound: hit > 1 ? 'triumph' : hit ? 'cheer' : 'boo', ms: 3600 }; }
+      continue;
+    }
     const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
     yield {
       shot: pic('cards', m.said.length ? tones : [...tones, 'quiet']), grip: true, hold: true, chap: `${chap} · ${t('sp_part', { n: m.said.length + 1, m: SPEECH_PARTS })}`, text: t(oneOf('sp_w_' + speechWish(s), 5, turn)), meter: meter(m.crowd),
@@ -773,13 +782,20 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
   }
   if (captiveOpen(s) !== side) return;
-  let act: CaptiveAct | '' = ''; outcome = '';
+  let act: CaptiveAct | '' = '', miss = false; outcome = '';
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
   const acts = [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)];
   if (!x.sneak) yield {
     chap, text: t(inTurn('fc_ask_' + side, 2, tag), n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t(inTurn('fc_tip_' + side, 2, tag)) },
-    ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
+    ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; if (a !== 'quiz') o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
   };
+  if ((act as CaptiveAct | '') === 'quiz') { // Der General flunkert, und die Taschen verraten es
+    if (captiveOpen(s) !== 'foe') return;
+    const { id, ids } = fibOf(s), pockets = (hit?: FibId): Shot => ({ k: 'pockets', face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) }, ids, hit, ok: hit && hit === id }); let item: FibId | '' = '';
+    yield { shot: pockets(), chap, who, talk: true, grip: true, hold: true, text: t('fib_' + id), hint: { face: castHtml('otto'), text: t(inTurn('fib_tip', 2, tag)) }, picks: ids.map((q, i): Pick => ({ icon: '', bare: true, spot: pocketSpot(i), label: t(`fib_${q}_n`), go: () => { item = q; o.run({ t: 'captive', act: 'quiz', item: q }); } })) };
+    if (!item) return;
+    yield { shot: pockets(item), chap, title: t(item === id ? 'fib_yes' : 'fib_no'), text: t(item === id ? `fib_${id}_ok` : inTurn('fib_bad', 3, tag), n), hint: item === id ? { face: '', text: t('fib_more', { v: FIB_CP, x: Math.round(FIB_XP * 100) }) } : undefined, sound: item === id ? 'triumph' : 'deny', ms: 5200 }; miss = item !== id;
+  }
   if (!act && !x.sneak) return;
   // Der Trupp schleicht an drei Hindernissen vorbei; jede gute Wahl hebt die Aussicht, am Ende entscheidet die Nacht
   if (x.sneak) {
@@ -798,7 +814,7 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   const how = outcome || act;
   if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t(inTurn('fc_end_home', 3, tag), n), sound: 'cheer' }; return; }
-  if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t(inTurn('fc_quiz', 3, tag), n), ms: 3600 };
+  if (how === 'quiz' && !miss) yield { shot: room(), chap, who, talk: true, text: t(inTurn('fc_quiz', 3, tag), n), ms: 3600 };
   yield { shot: how === 'dead' ? grand(s, 'fewer') : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t(inTurn('fc_end_' + how, 2, tag), n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
 export const SNEAK_ICON: Record<SneakAct, string> = { soft: 'Feather', lure: 'Bell', dash: 'FastForward' };
