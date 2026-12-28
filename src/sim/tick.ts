@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { shiftStep } from './shift';
 import { bloomStep } from './bloom';
 import { sisterStep } from './sister';
 import { book, closeDay, openDay } from './cashbook';
@@ -192,6 +193,7 @@ import { pongStep } from './pong';
 import { mosaicStep } from './mosaic';
 import { gridlockStep } from './gridlock';
 import { paddockStep } from './paddock';
+import { orchardStep } from './orchard';
 import { roofStep } from './roof';
 import { golfStep } from './golf';
 import { ropeStep } from './rope';
@@ -303,7 +305,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   diplomacyStep(s); yield;
   const gone = eliminationStep(s);
   checkVictory(s);
-  recordHistory(s);
+  recordHistory(s); shiftStep(s);
   recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
   if (s.day % LABEL_INTERVAL === 0 || gone) { yield; yield* geographyParts(s); yield; }
@@ -370,7 +372,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); callStep(s); dryStep(s); gavelStep(s); yield;
   wedgeStep(s); yield;
-  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); mazeStep(s); pongStep(s); mosaicStep(s); gridlockStep(s); paddockStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
+  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); mazeStep(s); pongStep(s); mosaicStep(s); gridlockStep(s); paddockStep(s); orchardStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;

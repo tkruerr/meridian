@@ -5,7 +5,7 @@ export {
   applyCommand, aiAcceptsPeace, annex, annexCost, annexDay, canAnnex, canInvest, canRally, rallyCost, capitalBesieged, recruitCell, investCost, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, canVassalize, hasTruce, improveCost, warScore, recruitCost,
   type Command, type PeaceTerms,
 } from './actions';
-export { relation, allied, alliesOf, vassalsOf, canAlly, warJoiners, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy } from './diplomacy';
+export { relation, allied, alliesOf, vassalsOf, canAlly, warGivers, warJoiners, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy } from './diplomacy';
 export type { AllianceAnswer } from './diplomacy';
 export { goalProgress, goalContinent, goalYears, hasHighestIncome, ranking, rankClimb, resign, type GoalProgress } from './victory';
 export { tick, tickParts, dateOf } from './tick';
@@ -131,6 +131,7 @@ export * from './pong';
 export * from './mosaic';
 export * from './gridlock';
 export * from './paddock';
+export * from './orchard';
 export * from './roof';
 export * from './golf';
 export * from './rope';
@@ -249,6 +250,7 @@ export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
 export { draftCounsel, repayCounsel, REPAY_KEEP, type RepayTip } from './thrift';
+export * from './shift';
 export { taxCounsel, taxStab, TAX_CALM, type TaxTip } from './taxtip';
 export { courseCounsel, courseGold, type CourseTip } from './coursetip';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';

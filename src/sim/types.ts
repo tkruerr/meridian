@@ -657,6 +657,7 @@ export type GameEvent =
   | { type: 'mosaic'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'gridlock'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'paddock'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'orchard'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -999,6 +1000,8 @@ export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; u
 export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
 export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Obst in Gruppen abräumen; done nur im Film nach dem Ende (orchard.ts) */
+export interface OrchardJob { /** 1: Luftballons */ kit?: number; until: number; seed: number; done?: number }
 /** Käsekästchen um eine Weide; done nur im Film nach dem Ende (paddock.ts) */
 export interface PaddockJob { /** 1: Strand */ kit?: number; until: number; seed: number; done?: number }
 /** Schiebespiel im Stau; done nur im Film nach dem Ende (gridlock.ts) */
@@ -1086,6 +1089,12 @@ export interface CoonJob { /** 0 Waschbär, 1 Elster, 2 Äffchen */ who?: number
 export interface LionHunt { /** 0 Löwe, 1 Pinguin, 2 Elefantin */ who?: number; until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
 export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
+/** Gründe für ein verändertes Einkommen, siehe shift.ts. */
+export type ShiftBonus = 'gears' | 'grum' | 'answer' | 'faction' | 'role' | 'cabinet' | 'golden' | 'mandate' | 'firm' | 'idea';
+export type ShiftFx = 'law' | 'tech' | 'calm' | 'crash' | 'bonus' | 'stop' | ShiftBonus;
+export type ShiftAdd = 'trade' | 'visit' | 'route' | 'credit' | 'other';
+export type ShiftKey = 'land' | 'world' | 'city' | ShiftFx | ShiftAdd;
+export interface IncomeSnap { day: number; income: number; land: number; world: number; city: number; fx: Record<ShiftFx, number>; add: Record<ShiftAdd, number> }
 export interface GameState {
   version: number;
   scenarioId: string;
@@ -1360,6 +1369,7 @@ export interface GameState {
   rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
   roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
+  orchard?: OrchardJob; orchardNext?: number; orchardKit?: number; // Die Obstwand (orchard.ts)
   paddock?: PaddockJob; paddockNext?: number; paddockKit?: number; // Der Zaunkönig (paddock.ts)
   gridlock?: GridlockJob; gridlockNext?: number; gridlockKit?: number; // Stau an der Grenze (gridlock.ts)
   mosaic?: MosaicJob; mosaicNext?: number; mosaicKit?: number; // Das alte Mosaik (mosaic.ts)
@@ -1501,6 +1511,7 @@ export interface GameState {
   claims?: { a: number; b: number; until: number; vow?: boolean }[]; // Kriegsgrund von a gegen b; vow: gedroht (abgelehntes Ultimatum), wer dann nicht handelt, verliert Ansehen
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
+  snaps?: IncomeSnap[]; // woraus das Einkommen des Spielers zuletzt bestand, siehe shift.ts
   player: number; // -1 = Zuschauer
   settings: Settings;
   events: GameEvent[]; // für die Oberfläche; wird nicht gespeichert
