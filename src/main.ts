@@ -2564,7 +2564,7 @@ function act(a: string, v: number) {
       applyCommand(s, p, { t: 'auto', ids, on: true, focus: v });
       ordered();
       audio.play('move');
-      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' });
+      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' }); sayAt(v, t('ev_focusAll', { c: name(v), gold: ids.length }), true);
       centerHint(v);
       break;
     }
@@ -2591,7 +2591,7 @@ function act(a: string, v: number) {
       break;
     }
     case 'merge': applyCommand(s, p, { t: 'merge', ids: [...selected] }); pruneSel(); break;
-    case 'split': for (const id of [...selected]) applyCommand(s, p, { t: 'split', id }); break;
+    case 'split': { let n = 0; for (const id of [...selected]) if (applyCommand(s, p, { t: 'split', id })) n++; sayAt(-1, t(n ? 'dn_split' : 'dn_small'), n > 0); break; }
     case 'disband': for (const id of [...selected]) applyCommand(s, p, { t: 'disband', id }); pruneSel(); break;
   }
   handleEvents(s.events.splice(0));
@@ -3631,6 +3631,7 @@ function sidePanel(): string {
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
+  if (c < 0 && list.length) out.push(landSays(-1));
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
@@ -3716,7 +3717,12 @@ function quit(text: string): void {
 let landDone: { c: number; text: string; good: boolean; till: number } | null = null;
 function askLand(act: AskAct, cmd: Command & { target: number }): void {
   const p = s.player, gold = s.countries[p].treasury, ans = act === 'ally' ? allianceAnswer(s, cmd.target, p) : null, ok = applyCommand(s, p, cmd);
-  const mine = landDone = { c: cmd.target, ...answerText(act, ok, s.countries[p].treasury - gold, ans, name(cmd.target)), till: performance.now() + DONE_MS };
+  const say = answerText(act, ok, s.countries[p].treasury - gold, ans, name(cmd.target));
+  sayAt(cmd.target, say.text, say.good);
+}
+/** c = −1: Feld der gewählten Armeen */
+function sayAt(c: number, text: string, good: boolean): void {
+  const mine = landDone = { c, text, good, till: performance.now() + DONE_MS };
   window.setTimeout(() => { if (landDone === mine) { landDone = null; render(); } }, DONE_MS + 50);
 }
 const landSays = (c: number): string => (landDone?.c === c && performance.now() < landDone.till ? `<p class="sitdone land${landDone.good ? '' : ' no'}" role="status">${icon(landDone.good ? 'Check' : 'X')}<span>${esc(landDone.text)}</span></p>` : '');

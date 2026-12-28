@@ -1,7 +1,7 @@
 // Quittung in der „Lage“: sagt nach dem Klick, was passiert ist, auch bei einer einzelnen Armee und wenn es nicht ging.
 import { expect, it } from 'vitest';
 import { answerText, doneText } from '../src/ui/done';
-import { initI18n, setLang } from '../src/ui/i18n';
+import { initI18n, setLang, t } from '../src/ui/i18n';
 import type { GameState } from '../src/sim';
 
 const s = { player: 0, countries: [{ research: { id: 'industry' } }] } as unknown as GameState;
@@ -23,4 +23,6 @@ it('sagt, wie ein Land auf eine Anfrage antwortet', () => {
   expect(answerText('ally', true, 0, null, 'Polen').good).toBe(true);
   expect(answerText('tribute', true, 41.7, null, 'Polen').text).toBe('Polen zahlt dir 42 Gold.');
   expect(answerText('tribute', true, 0, null, 'Polen').good).toBe(false);
+  expect(answerText('ally', false, 0, null, 'USA').text).toBe('Die USA sagen nein.');
+  expect(t('ev_focusAll', { c: 'Polen', gold: 1 })).toBe('1 Armee rückt gegen Polen vor');
 });
