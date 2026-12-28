@@ -108,7 +108,7 @@ Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie
 
 **Prachtbauten** (`src/sim/grand.ts`): In einer Stadt mit mindestens 8 Ausbaustufen lässt sich für 45 Tage Einkommen in 240 Tagen ein großes Haus errichten: Opernhaus (+5 Stabilität), Börse (+5 % Einkommen), Sternwarte (+12 % Forschung), Messepalast (+30 % Handelsgewinn) oder Heldentor (+3 % Kampfkraft und Verteidigung). Jede Art zählt je Land einmal. Ein Bau ist immer möglich, je 10 Städte einer mehr, höchstens drei; eroberte kommen dazu. Fällt die Stadt, gehört der Bau dem Eroberer, eine Baustelle ist verloren. Bots bauen nach denselben Regeln.
 
-Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabilität und Nachschub), Öl (Panzer, Schiffe, Flugzeuge), Eisen (schweres Gerät) und Seltene Erden (Forschung). Fehlt etwas, kaufst du es von einem Land mit Überschuss. Die Preise bildet der Weltmarkt (`src/sim/market.ts`): Was überall fehlt, wird teuer, was reichlich da ist, billig, und Seltene Erden werden kostbarer, je digitaler die Welt wird. Ein Vertrag hält seinen Preis ein Jahr und wird dann zum Tagespreis verlängert; vorzeitig aussteigen kostet 4 Punkte Beziehung. Im Vorratslager (`src/sim/store.ts`, drei Stufen) sammelt sich dein Überschuss an Nahrung, Öl und Eisen und deckt später einen Mangel; bei niedrigen Preisen kannst du es auffüllen, bei hohen verkaufen (70 % des Tagespreises, je Rohstoff höchstens alle 180 Tage). Handelsabkommen bringen beiden Seiten Gold und brauchen eine Beziehung ab +5.
+Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabilität und Nachschub), Öl (Panzer, Schiffe, Flugzeuge), Eisen (schweres Gerät) und Seltene Erden (Forschung). Fehlt etwas, kaufst du es von einem Land mit Überschuss. Die Preise bildet der Weltmarkt (`src/sim/market.ts`): Was überall fehlt, wird teuer, was reichlich da ist, billig, und Seltene Erden werden kostbarer, je digitaler die Welt wird. Ein Vertrag hält seinen Preis ein Jahr und wird dann zum Tagespreis verlängert; vorzeitig aussteigen kostet 4 Punkte Beziehung. Bots mit voller Kasse (ab 60 Tagen Einkommen) kaufen auch teuer ein oder bauen ein eigenes Vorkommen aus. Im Vorratslager (`src/sim/store.ts`, drei Stufen) sammelt sich dein Überschuss an Nahrung, Öl und Eisen und deckt später einen Mangel; bei niedrigen Preisen kannst du es auffüllen, bei hohen verkaufen (70 % des Tagespreises, je Rohstoff höchstens alle 180 Tage). Handelsabkommen bringen beiden Seiten Gold und brauchen eine Beziehung ab +5.
 
 ### Staat und Stabilität
 
@@ -399,6 +399,10 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Stadtgeschichten:** Eine verlorene Großstadt erzählt eine von vier kleinen Geschichten (`src/ui/citytale.ts`). Kommt dieselbe Stadt zurück, geht ihre Geschichte gut aus.
 
 **Nachwirkung der Reden:** Jede Rede endet mit einem von mehreren Bildern je Ausgang (`src/ui/ovation.ts`).
+
+**Reden vor vielen Leuten:** Balkon, Marktplatz, Heuwagen, Hafen, Stadion, Straßenbahn und Musikpavillon wechseln sich ab (`src/ui/rally.ts`, `rally()` in `src/ui/films.ts`).
+
+**Eroberungen:** Der Einzug in eine Hauptstadt (sechs Bilder), das Ende eines Landes (fünf) und die neue Landkarte (drei) wechseln sich ab (`src/ui/conquest.ts`).
 
 **Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
 

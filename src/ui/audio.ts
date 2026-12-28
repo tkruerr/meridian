@@ -321,6 +321,23 @@ class AudioEngine {
     return f;
   }
 
+  private shared = new WeakMap<AudioNode, Map<number, BiquadFilterNode>>();
+  /** Ein Tiefpass je Stück und Frequenz: Die Musik spielt Hunderte Töne, ein Filter für jeden kostete schwache Geräte zu viel. Er verschwindet mit dem Stück. */
+  private damp(freq: number, out: AudioNode): BiquadFilterNode {
+    let set = this.shared.get(out);
+    if (!set) this.shared.set(out, (set = new Map()));
+    let f = set.get(freq);
+    if (!f) {
+      f = this.ctx!.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = freq;
+      f.connect(out);
+      const w = this.wet.get(out);
+      if (w) this.wet.set(f, w);
+      set.set(freq, f);
+    }
+    return f;
+  }
+
   // ---------- Umgebung ----------
 
   /** Rauschflächen laufen leise mit; setScene blendet sie ein und aus. */
@@ -558,17 +575,17 @@ class AudioEngine {
   private sing(lead: Lead, m: number, at: number, d: number, out: AudioNode): void {
     const f = midiHz(m);
     if (lead === 'horn') {
-      const h = this.lowpass(1300, at, d, out);
+      const h = this.damp(1300, out);
       for (const x of [-0.05, 0.05]) this.tone(midiHz(m - 12 + x), at, d, 0.035, 'sawtooth', h, 0, 0.09, 0.5);
       this.tone(f, at, d, 0.03, 'sine', out, 0, 0.08, 0.7);
     } else if (lead === 'strings') {
-      const h = this.lowpass(1700, at, d, out);
+      const h = this.damp(1700, out);
       for (const x of [-0.07, 0, 0.06]) this.tone(midiHz(m - 12 + x), at, d + 0.5, 0.024, 'sawtooth', h, 0, Math.min(0.5, d * 0.4), 0.7);
     } else if (lead === 'pizz') {
       this.tone(f, at, 0.32, 0.075, 'triangle', out, 0, 0.004, 0.35);
       this.hiss(at, 0.02, 0.02, 'bandpass', 2600, 1, out);
     } else if (lead === 'reed') {
-      this.tone(f, at, d, 0.03, 'square', this.lowpass(1100, at, d, out), 0, 0.05, 0.6);
+      this.tone(f, at, d, 0.03, 'square', this.damp(1100, out), 0, 0.05, 0.6);
       this.tone(f, at, d, 0.022, 'sine', out, 0, 0.05, 0.6);
     } else {
       this.tone(f, at, d, 0.055, 'sine', out, 0, 0.06, 0.8);
@@ -613,7 +630,7 @@ class AudioEngine {
         for (let b = 0; b < p.beats; b++) {
           if (b % 2 === 0) this.drum(at + b * beat, b ? 0.1 : 0.17, 60, out);
           for (const [d, v] of b % 2 ? [[0, 0.035], [0.75, 0.018]] : [[0.5, 0.02]]) this.hiss(at + (b + d) * beat, 0.09, v, 'bandpass', 1900, 0.8, out, 0.3);
-          for (const d of [0, 0.5]) this.tone(midiHz(chord[0]), at + (b + d) * beat, 0.24, d ? 0.03 : 0.045, 'sawtooth', this.lowpass(520, at + (b + d) * beat, 0.3, out), 0, 0.01, 0.2);
+          for (const d of [0, 0.5]) this.tone(midiHz(chord[0]), at + (b + d) * beat, 0.24, d ? 0.03 : 0.045, 'sawtooth', this.damp(520, out), 0, 0.01, 0.2);
         }
     }
   }
