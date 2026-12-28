@@ -169,6 +169,19 @@
     }
   },
   {
+    "id": "2026-12-28-dackelbruecke",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Dackelbrücke, Weltraumtaxi und ein Drache aus Laternen",
+      "en": "A sausage dog bridge, a space taxi and a dragon made of lanterns"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Verschieden lange Dackel legen sich als Brücke über den Fluss, ein Taxi ohne Bremse sammelt Raumfahrer zwischen Asteroiden ein, und beim Laternenfest wird ein Drache zusammengesetzt. Im Tierheim suchen Kinder ihre Haustiere, und in der Eisdiele geht es um vier Kugeln in einer Reihe.",
+      "en": "Five more mini-games have a second setting. Sausage dogs of different lengths lie down as a bridge across the river, a taxi without brakes picks up astronauts among asteroids, and a dragon is put together at the lantern festival. At the animal shelter children look for their pets, and at the ice cream parlour it is all about four scoops in a row."
+    }
+  },
+  {
     "id": "2026-12-28-spaeter-seitenwechsel",
     "date": "2026-12-28",
     "image": "vote",
