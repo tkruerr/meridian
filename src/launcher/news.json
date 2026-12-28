@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tierische-enden",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Zwei tierische Enden",
+      "en": "Campaign: two endings with animals"
+    },
+    "text": {
+      "de": "Die Geschichte hat jetzt zwölf Enden. Zwei davon findest du nur, wenn du dich vorher um den Papagei Admiral oder die Katze Null gekümmert hast.",
+      "en": "The story now has twelve endings. Two of them you will only find if you have taken care of Admiral the parrot or Zero the cat along the way."
+    }
+  },
+  {
     "id": "2026-12-28-enden-nachlesen",
     "date": "2026-12-28",
     "image": "sea",
@@ -868,6 +881,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-vasallen-folgen-dem-frieden",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Ein Frieden für alle Vasallen", "en": "One peace for all vassals" },
+    "text": {
+      "de": "Schließt ein Land Frieden, gilt das jetzt auch für seine Vasallen. Bisher kämpften sie oft allein weiter, manchmal monatelang und auch gegen dich. Einigst du dich mit dem Lehnsherrn, ist der ganze Krieg vorbei, und du bekommst dafür nur eine Meldung.",
+      "en": "When a country makes peace, its vassals now stop fighting too. They often used to carry on alone, sometimes for months and even against you. Settle with their overlord and the whole war is over, with just one message."
     }
   },
   {

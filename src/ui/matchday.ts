@@ -13,6 +13,10 @@ export const RIVALS: readonly Rival[] = [
   { id: 'waldi', p: 0.24, best: 'help' }, { id: 'trude', p: 0.36, best: 'fest' }, { id: 'emil', p: 0.44, best: 'brain' }, { id: 'otto', p: 0.52, best: 'war' },
   { id: 'rita', p: 0.58, best: 'quick' }, { id: 'knall', p: 0.64, best: 'brain' }, { id: 'mimi', p: 0.7, best: 'quick' }, { id: 'mara', p: 0.77, best: 'war' },
 ];
+/** Der geheime neunte Gegner: Blip mit sechs Armen. Er kommt, sobald genug Goldpokale im Regal stehen */
+export const SECRET: Rival = { id: 'blip', p: 0.83, best: 'quick' };
+export const SECRET_CUPS = 4;
+export const goldCups = (): number => RIVALS.filter((r) => rivalGold(r.id)).length;
 const HOME = 0.12; // so viel sicherer sind sie in ihrem Lieblingsfach
 /** Sterne der Figur in einer Runde, immer gleich für denselben Zufallswert */
 export function rivalStars(r: Rival, home: boolean, seed: number): number {

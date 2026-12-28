@@ -50,7 +50,7 @@ import { openCave } from '../sim/cave';
 import { openFair } from '../sim/fair';
 import { castHtml } from './cast';
 import { cupHtml } from './cup';
-import { DUEL_LEN, GOLD, noteGold, noteRival, rivalGold, rivalStars, rivalWins, rivalsDone, RIVALS, type Rival } from './matchday';
+import { DUEL_LEN, GOLD, goldCups, noteGold, noteRival, rivalGold, rivalStars, rivalWins, rivalsDone, RIVALS, SECRET, SECRET_CUPS, type Rival } from './matchday';
 import { openJunction } from '../sim/junction';
 import { openConga } from '../sim/conga';
 import { openRoof } from '../sim/roof';
@@ -638,7 +638,7 @@ export function matchPicks(r: Rival, seed: number, had: readonly DrillId[]): [Dr
   return [away[(seed >>> 3) % away.length], home[(seed >>> 7) % home.length]];
 }
 export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.floor(Math.random() * 1e9), noted: () => void = () => {}): Film {
-  const r = RIVALS[i], name = t('plg_n_' + r.id), chap = t('plg_vs', { c: name }), who = { name, face: castHtml(r.id, 'big') }, say = (k: string) => t(`plg_${r.id}_${k}`);
+  const r = RIVALS[i] ?? SECRET, name = t('plg_n_' + r.id), chap = t('plg_vs', { c: name }), who = { name, face: castHtml(r.id, 'big') }, say = (k: string) => t(`plg_${r.id}_${k}`);
   const film = (function* (): Generator<Beat, void, undefined> {
     for (let again = true, first = true; again; first = false) {
       again = false; const mine: number[] = [], theirs: number[] = [], plus: boolean[] = [], had: DrillId[] = [], own = face(o.s(), o.s().player), total = (l: number[]) => l.reduce((a, b) => a + b, 0), talk = { up: 0, dn: 0 };
@@ -652,8 +652,8 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
         const a = q.score(), b = rivalStars(r, at === 1, h); note(id, a); noted(); mine.push(a + at); theirs.push(b); plus.push(at === 1);
         const d = a + at - b, side = d < 0 ? 'up' : 'dn', res = t('plg_res', { a: a + at, b, c: name }); if (n < DUEL_LEN - 1) yield { shot: board(), chap, grip: true, who, text: `${res} ${d ? say(side + ((talk[side]++ % 2) + 1)) : t('plg_even')}`, sound: d < 0 ? 'notify' : 'cheer' };
       }
-      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()], all = fresh && !next, gold = won && total(mine) >= GOLD && noteGold(r.id); noted();
-      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [gold ? t('plg_gold', { n: total(mine) }) : tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
+      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = r === SECRET ? undefined : RIVALS[rivalsDone()], all = fresh && !next && r !== SECRET, gold = won && total(mine) >= GOLD && noteGold(r.id); noted();
+      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [gold ? t('plg_gold', { n: total(mine) }) : tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (gold && r !== SECRET && goldCups() === SECRET_CUPS ? t('plg_secret') : fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
       if (all) yield { shot: { k: 'champs', you: t('plg_you'), face: own }, chap: t('plg_t'), grip: true, text: t('plg_party_t') + ' ' + t('plg_champ') + ' ' + t('plg_party_s'), sound: 'triumph' };
     }
   })();
@@ -661,8 +661,8 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
 }
 /** Acht Figuren in einer Reihe: geschlagen, als Nächstes dran oder noch gesperrt */
 function leagueHtml(c: WinCtx): string {
-  const { esc } = c, n = rivalsDone(), cups = RIVALS.filter((r) => rivalGold(r.id)).length;
-  return `<h3>${esc(t('plg_t'))} · ${n} / ${RIVALS.length}</h3><p class="hint">${esc(t(n < RIVALS.length ? 'plg_about' : 'plg_all') + (n ? ' ' + t(cups < RIVALS.length ? 'plg_cups' : 'plg_cups_all', { n: cups, m: RIVALS.length, k: GOLD }) : ''))}</p><div class="rivals">${RIVALS.map((r, i) => { const name = t('plg_n_' + r.id), w = rivalWins(r.id), sub = i > n ? t('plg_lock') : w ? t('plg_won', { n: w }) : t('plg_new'); return `<button data-a="rival" data-v="${i}" class="${i < n ? 'done' : i === n ? 'on' : ''}" ${i > n ? 'disabled' : ''} aria-label="${esc(`${t('plg_dare', { c: name })}, ${sub}${rivalGold(r.id) ? ', ' + t('plg_cup') : ''}`)}">${castHtml(r.id)}${rivalGold(r.id) ? `<i class="cup">${c.icon('Trophy')}</i>` : ''}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`; }).join('')}</div>`;
+  const { esc } = c, n = rivalsDone(), cups = goldCups(), open = cups >= SECRET_CUPS;
+  return `<h3>${esc(t('plg_t'))} · ${n} / ${RIVALS.length}</h3><p class="hint">${esc(t(n < RIVALS.length ? 'plg_about' : 'plg_all') + (n ? ' ' + t(cups < RIVALS.length ? 'plg_cups' : 'plg_cups_all', { n: cups, m: RIVALS.length, k: GOLD }) : ''))}</p><div class="rivals">${(n ? [...RIVALS, SECRET] : RIVALS).map((r, i) => { if (r === SECRET && !open) return `<button disabled>${castHtml('unknown')}<b>???</b><small>${esc(t('plg_need', { n: SECRET_CUPS }))}</small></button>`; const name = t('plg_n_' + r.id), w = rivalWins(r.id), sub = i > n && r !== SECRET ? t('plg_lock') : w ? t('plg_won', { n: w }) : t('plg_new'); return `<button data-a="rival" data-v="${i}" class="${i < n || (r === SECRET && w) ? 'done' : i === n || r === SECRET ? 'on' : ''}" ${i > n && r !== SECRET ? 'disabled' : ''} aria-label="${esc(`${t('plg_dare', { c: name })}, ${sub}${rivalGold(r.id) ? ', ' + t('plg_cup') : ''}`)}">${castHtml(r.id)}${rivalGold(r.id) ? `<i class="cup">${c.icon('Trophy')}</i>` : ''}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`; }).join('')}</div>`;
 }
 /** Knöpfe für Tagesrunde und Zufallsrunde */
 function tourHtml(c: WinCtx): string {

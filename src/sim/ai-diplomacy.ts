@@ -92,7 +92,8 @@ export function aiDiplomacy(s: GameState, id: number): boolean {
 
   // 2. Gewonnene Kriege: Unterwerfung fordern
   for (const e of enemiesOf(s, id)) {
-    const war = findWar(s, id, e)!;
+    const war = findWar(s, id, e);
+    if (!war) continue; // endete eben mit dem Krieg seines Lehnsherrn
     if (!offerDue(s, war, e, e === s.player ? 30 : 100, 40)) continue;
     if (warScore(s, war, id) < VASSAL_DEMAND_SCORE || !canVassalize(s, id, e)) continue;
     war.lastOffer = s.day;
