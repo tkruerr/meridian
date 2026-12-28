@@ -1596,3 +1596,6 @@ html.noredgreen{--good:#7cc7f7}
 @media (max-width:640px){.rivals .cup{top:2px;right:2px;width:24px;height:24px}.rivals{grid-template-columns:repeat(4,1fr);gap:6px}.rivals button{padding:8px 2px}.rivals .portrait{width:52px;height:52px}.rivals b{font-size:13px}.rivals small{font-size:12px}}
 /* Zeile mit Bild, Name, Betrag und Knopf: am Handy vier Spalten statt eines abgeschnittenen Knopfs darunter */
 @media (max-width:760px),(max-height:500px){.win ul.rows li:has(>.art):has(>b.good+button){grid-template-columns:64px minmax(0,1fr) auto auto}}
+/* Patente: Zeile an der Technologie und Balken in der Liste */
+.tech .patent{display:block;font-style:normal;font-size:12px;color:var(--gold);margin-top:2px}.tech .patent.paid{color:var(--dim)}
+.win ul.rows.patents>li{flex-wrap:nowrap}.win ul.rows.patents>li>.grow{flex:1 1 0;min-width:0}

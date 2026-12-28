@@ -887,7 +887,10 @@
     "id": "2026-12-28-grossmaechte-ruesten",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Großmächte rüsten auf", "en": "Great powers arm up" },
+    "title": {
+      "de": "Großmächte rüsten auf",
+      "en": "Great powers arm up"
+    },
     "text": {
       "de": "Reiche Länder wie China, Indien und die USA saßen in späten Jahren auf vollen Kassen und alter Infanterie. Jetzt stellen sie größere Heere auf und ersetzen im Frieden alte Verbände durch Panzer, Artillerie und Gebirgsjäger. Wer die Welt erobern will, trifft am Ende auf stärkere Gegner.",
       "en": "In late years, rich countries such as China, India and the US used to sit on full coffers and old infantry. Now they raise larger armies and replace old units with tanks, artillery and mountain troops in peacetime. If you want to conquer the world, you will face stronger opponents at the end."
@@ -897,7 +900,10 @@
     "id": "2026-12-28-vasallen-folgen-dem-frieden",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Ein Frieden für alle Vasallen", "en": "One peace for all vassals" },
+    "title": {
+      "de": "Ein Frieden für alle Vasallen",
+      "en": "One peace for all vassals"
+    },
     "text": {
       "de": "Schließt ein Land Frieden, gilt das jetzt auch für seine Vasallen. Bisher kämpften sie oft allein weiter, manchmal monatelang und auch gegen dich. Einigst du dich mit dem Lehnsherrn, ist der ganze Krieg vorbei, und du bekommst dafür nur eine Meldung.",
       "en": "When a country makes peace, its vassals now stop fighting too. They often used to carry on alone, sometimes for months and even against you. Settle with their overlord and the whole war is over, with just one message."
@@ -1434,6 +1440,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-patente",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Patente: Wer zuerst erfindet, verdient",
+      "en": "Patents: be first and earn"
+    },
+    "text": {
+      "de": "Erforschst du etwas als erstes Land der Welt, gehört dir drei Jahre lang das Patent. Wer es dir nachmacht, zahlt Lizenz. Das Forschungsfenster zeigt, wer mit dir um die Wette forscht. Oder du schenkst deine Erfindung der ganzen Welt und wirst beliebter.",
+      "en": "Research something before anyone else in the world and the patent is yours for three years. Whoever follows pays a licence. The research window shows who is racing you. Or give your invention to the whole world and become more popular."
     }
   },
   {

@@ -185,6 +185,8 @@ export interface General { name: string; trait: GeneralTrait; xp: number; extra?
 
 export interface Mission { id: string; goal: number; from: number; arg?: number }
 
+/** Patent: Technologie, Erfinderland, letzter Tag, bisher eingenommene Lizenzen, ihre Zahl und der höchste Ertrag. */
+export interface Patent { id: string; by: number; until: number; got: number; n: number; top: number }
 export interface Sister { mine: number; theirs: number; since: number } // Partnerstädte: Nummern beider Städte, Beginn
 
 export interface CountryStats {
@@ -787,6 +789,7 @@ export type GameEvent =
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'bloom'; city: number; n: number } // eigene Stadt erreicht n Tsd. Einwohner (bloom.ts)
   | { type: 'print'; from: number; to: number; tech: string; gold: number } // Bauplan verkauft (blueprint.ts)
+  | { type: 'patent'; how: 'mine' | 'paid' | 'end' | 'free'; tech: string; by: number; gold: number } // Patente (patent.ts), nur mit Beteiligung des Spielers
   | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
@@ -1387,6 +1390,7 @@ export interface GameState {
   trades?: Trade[];
   market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
   printNext?: number; // frühester nächster Verkauf eines Bauplans durch den Spieler (blueprint.ts)
+  patents?: Patent[]; // laufende Patente aller Länder (patent.ts)
   sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
