@@ -163,8 +163,12 @@ function status(x: Saga, id: Suspect): string {
   return x.clear.includes(id) || x.found ? 'free' : x.tail === id && id === x.mole ? 'hot' : 'open';
 }
 /** Woher man das weiß, etwa „Der Kellner …“; ältere Spielstände haben die Szene nicht notiert. */
-function reason(x: Saga, id: Suspect, st: string): string {
-  return st === 'hot' ? t('sg_why_hot') : st === 'free' && x.why?.[id] ? t('sg_why_' + x.why[id]) : '';
+function reason(x: Saga, id: CastId, st: string): string {
+  const now = id === 'marshal' ? x.fate : id === 'voss' ? x.voss : id === 'seven' ? x.seven : undefined;
+  if (now) return t(`sg_st_${id}_${now}`);
+  if (!(SUSPECTS as readonly string[]).includes(id)) return '';
+  if (st === 'guilty') return x.turned === undefined ? '' : t(x.turned ? 'sg_st_mole_turned' : x.mercy ? 'sg_st_mole_mercy' : 'sg_st_mole_tried');
+  return st === 'hot' ? t('sg_why_hot') : st === 'free' && x.why?.[id as Suspect] ? t('sg_why_' + x.why[id as Suspect]) : '';
 }
 /** Text einer Postkarte nach dem Ende. Was der Marschall schreibt, hängt davon ab, was aus ihm wurde. */
 export const mailText = (c: WinCtx, x: Saga, id: string): string => t(id === 'marshal' ? 'sg_mail_marshal_' + (x.fate ?? 'fled') : 'sg_mail_' + id, vars(c, x));
@@ -180,8 +184,8 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
     : `<p class="hint">${esc(t('sg_next'))}</p>`;
   const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : id === 'seven' ? !!x.seven || x.at === 'seven' : true);
   const cast = (['mara', 'emil', 'otto', 'marshal', 'voss', 'seven', ...(x.bird ? ['bird' as const] : [])] as const).map((id) => {
-    const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' || id === 'bird' ? '' : status(x, id), why = st && reason(x, id as Suspect, st);
-    return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed || x.tail) ? `<em>${esc(t('sg_' + st))}</em>${why ? `<small>${esc(why)}</small>` : ''}` : ''}</span></li>`;
+    const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' || id === 'bird' ? '' : status(x, id), why = seen ? reason(x, id, st) : '';
+    return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed || x.tail) ? `<em>${esc(t('sg_' + st))}</em>` : ''}${why ? `<small class="${st ? '' : 'fate'}">${esc(why)}</small>` : ''}</span></li>`;
   }).join('');
   // Der Verlauf nach Kapiteln, das jüngste zuerst. Ein Zwischenspiel zählt zu dem Kapitel, in dem es kam.
   let last = 1, head = 0;

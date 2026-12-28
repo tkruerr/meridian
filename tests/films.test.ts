@@ -387,6 +387,15 @@ it('Die Kampagnenseite sagt, woher eine Entlastung kommt und wer am Hafen war', 
   expect(html).toContain(t('sg_why_pizza')); expect(html).toContain(t('sg_hot')); expect(html).toContain(t('sg_why_hot'));
   delete g.why; expect(sagaHtml(c, () => 0)).not.toContain('sg_why');
 });
+it('Die Figurenliste sagt, was aus Marschall, Voss, Nummer Sieben und dem Verräter wurde', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const has = (key: string) => { expect(t(key)).not.toBe(key); expect(sagaHtml(c, () => 0), key).toContain(t(key)); };
+  expect(sagaHtml(c, () => 0)).not.toContain('fate'); g.ch = 6;
+  for (const f of ['peace', 'tried', 'talked', 'serves', 'fled', 'sold'] as const) { g.fate = f; has('sg_st_marshal_' + f); }
+  for (const v of ['joined', 'named', 'seized'] as const) { g.voss = v; has('sg_st_voss_' + v); }
+  for (const v of ['safe', 'spy', 'used'] as const) { g.seven = v; has('sg_st_seven_' + v); }
+  g.found = true; g.turned = true; has('sg_st_mole_turned'); g.turned = false; has('sg_st_mole_tried'); g.mercy = true; has('sg_st_mole_mercy');
+});
 it('Jede Postkarte nach der Kampagne hat ihren Text', () => {
   const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
   for (const id of ['mara', 'emil', 'otto', 'bird', 'unknown']) expect(mailText(c, g, id)).not.toMatch(/^sg_|\{\{/);

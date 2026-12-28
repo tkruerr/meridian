@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-was-wurde-aus",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Wer steht wo?",
+      "en": "Campaign: where does everyone stand?"
+    },
+    "text": {
+      "de": "Die Figurenliste unter Aufträge, Kampagne zeigt jetzt auch, wie es um den Marschall, Helena Voss, Nummer Sieben und den überführten Verräter steht. So weißt du vor dem letzten Kapitel, wen du auf deiner Seite hast.",
+      "en": "The cast list under Missions, Campaign now also shows how things stand with the Marshal, Helena Voss, Number Seven and the exposed traitor. That way you know who is on your side before the last chapter."
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-noch-einmal",
     "date": "2026-12-28",
     "image": "vote",
