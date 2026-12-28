@@ -35,7 +35,14 @@ const clauseTip = (c: WinCtx, by: number, on: number, x: Clause) => t('cld_' + x
 export const treatyFirst = (html: string, buttons: string): string[] => (open ? [html, buttons] : [buttons, html]);
 export function toggleTreaty(): void { open = !open; }
 /** Verhandlungstisch mit dem besten Paket öffnen; vorgelegt wird es erst mit „Vertrag vorlegen“. */
-export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? []; }
+export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? buyTerms(s, on) ?? []; }
+/** Mit welchem Zugeständnis unterschreibt der Gegner jetzt? Das kleinste, das reicht, sonst alles; `null`, wenn auch das zu wenig ist oder nichts nötig ist. */
+export function buyTerms(s: GameState, on: number): Clause[] | null {
+  const p = s.player, gives = clauseOptions(s, p, on).filter(isGive);
+  if (treatyBudget(s, p, on) >= 0 || !gives.length) return null;
+  const one = gives.filter((x) => treatyRest(s, p, on, [x]) >= 0).sort((a, b) => clauseCost(s, p, on, a) - clauseCost(s, p, on, b))[0];
+  return one ? [one] : treatyRest(s, p, on, gives) >= 0 ? gives : null;
+}
 /** Klausel an- oder abwählen; v ist ihr Platz in der Liste der möglichen Klauseln. */
 export function toggleClause(s: GameState, on: number, v: number): void {
   if (on < 0 || !findWar(s, s.player, on)) return; // Tipp auf einen Vertrag, der gerade verschwunden ist
@@ -51,20 +58,21 @@ function treatyHtml(c: WinCtx, on: number): string {
   if (draftFor !== on) { draftFor = on; draft = []; }
   const opt = clauseOptions(s, p, on);
   draft = draft.filter((x) => opt.includes(x));
-  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft), best = bestTerms(s, on);
+  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft), best = bestTerms(s, on) ?? buyTerms(s, on), lost = budget < 0;
   const chip = (x: Clause) => {
     const v = clauseCost(s, p, on, x), had = draft.includes(x);
     return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}"><span>${esc(clauseText(c, p, on, x))}</span><b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
   };
   const gives = opt.filter(isGive), given = draft.filter(isGive).reduce((x, y) => x + clauseCost(s, p, on, y), 0), all = Math.max(1, budget + given), used = all - rest;
+  // Will der Gegner noch keinen Frieden, steht oben, was ihn überzeugt, und erst darunter, was man fordern könnte
+  const want = `<h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>`, offer = gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : '';
   return `<div class="paper"><div class="signers">${flagHtml(s.countries[p], 'big')}<b>${esc(t('trDoc'))}</b>${flagHtml(s.countries[on], 'big')}</div>
     <img class="landmap" alt="" src="${landMap(s, on, draft.flatMap((x) => landOf(s, p, on, x)), [], c.lang)}">
     <p>${esc(t('trBudget', { v: plus(budget) || '0' }))}</p><i class="purse ${rest < 0 ? 'over' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, used / all)) * 100)}%"></i></i>
-    <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
-    ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
+    ${lost ? `${offer || `<p>${esc(t('trNothing'))}</p>`}${want}` : want + offer}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : stillConfident(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trSure', { c: c.name(on) }))}</p>` : ''}
-    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
-    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p></div>`;
+    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t(lost ? 'trBuy' : 'trBest'))}</button>` : ''}</div>
+    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}${lost && !best ? `. ${esc(t('trFar'))}` : ''}</p></div>`;
 }
 
 function ultimatumHtml(c: WinCtx, to: number): string {

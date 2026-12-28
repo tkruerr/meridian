@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-panzer-aus-pappe",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Panzer aus Pappe",
+      "en": "Campaign: cardboard tanks"
+    },
+    "text": {
+      "de": "Ist das Heer des Zirkels vor dem letzten Krieg zu groß? Dann halte jetzt erst ein Manöver ab. Wer rechtzeitig genug Armeen aufstellt, trifft danach auf einen viel kleineren Gegner.",
+      "en": "Is the Circle’s army too big before the last war? You can now hold a manoeuvre first. Raise enough armies in time and you will face a much smaller enemy."
+    }
+  },
+  {
     "id": "2026-12-28-unterste-schublade",
     "date": "2026-12-28",
     "image": "safe",
@@ -1472,7 +1485,10 @@
     "id": "2026-12-28-kabinett-besetzt-sich",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Freie Ämter besetzen sich jetzt von selbst", "en": "Vacant posts now fill themselves" },
+    "title": {
+      "de": "Freie Ämter besetzen sich jetzt von selbst",
+      "en": "Vacant posts now fill themselves"
+    },
     "text": {
       "de": "Hast du deinen Ministern das Land anvertraut, dann bleibt keine wichtige Karte mehr liegen. Nach zwölf Tagen ohne Antwort holen sie selbst jemanden ins Kabinett, rufen ein Goldenes Zeitalter aus, nutzen Gelegenheiten und kümmern sich um Handelssperren und Rivalen. Wer lieber selbst entscheidet, hat dafür weiterhin genug Zeit.",
       "en": "If you have put your ministers in charge, no important card is left lying around any more. After twelve days without an answer they fill cabinet posts, proclaim golden ages, take opportunities and deal with trade bans and rivals themselves. If you prefer to decide yourself, you still have plenty of time."
@@ -1905,6 +1921,32 @@
     "text": {
       "de": "Fällt die Stabilität unter 60, nennt das Fenster „Staat“ den wichtigsten Grund und was du dagegen tun kannst.",
       "en": "If stability falls below 60, the “State” window names the main reason and what you can do about it."
+    }
+  },
+  {
+    "id": "2026-12-28-friedenspreis",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was kostet der Frieden?",
+      "en": "What does peace cost?"
+    },
+    "text": {
+      "de": "Läuft ein Krieg schlecht, steht im Friedensvertrag jetzt oben, was du anbieten kannst. Der Knopf „Was würde reichen?“ sucht das kleinste Angebot, das dein Gegner annimmt.",
+      "en": "If a war goes badly, the peace treaty now starts with what you can offer. The “What would convince them?” button finds the smallest offer your opponent accepts."
+    }
+  },
+  {
+    "id": "2026-12-28-ottosrat",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Otto rät dir in der Stunde der Not",
+      "en": "Otto advises you in the hour of need"
+    },
+    "text": {
+      "de": "Steht der Feind tief in deinem Land, sagt dir Otto, welcher der drei Auswege gerade am besten passt und warum. Entscheiden darfst weiterhin du.",
+      "en": "When the enemy is deep inside your country, Otto tells you which of the three ways out fits best right now and why. The decision is still yours."
     }
   },
   {
