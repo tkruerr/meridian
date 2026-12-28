@@ -47,11 +47,12 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'voss', ch: 3, who: 'voss', art: 'yacht', opt: [{ tone: 'shade', fx: { gold: 40 }, next: 'seat' }, { tone: 'voice', fx: { stab: 3 }, next: 'witness' }, { tone: 'might', fx: { gold: 60, stab: -12, threat: 8 }, next: 'seize' }] },
   { id: 'archive', ch: 3, who: 'emil', art: 'boxes', opt: [{ tone: 'voice', fx: { stab: 6, threat: -5 }, next: 'cipher' }, { tone: 'shade', fx: { gold: 25 }, next: 'cipher' }, { fx: { gold: -10 }, next: 'cipher' }] },
   { id: 'cipher', ch: 3, who: 'unknown', art: 'boxes', opt: [{ next: 'ball' }, { next: 'ball' }, { next: 'ball' }, { fx: { gold: -20 }, next: 'ball' }] },
-  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { gold: -15, stab: 2 }, next: 'ball' }] },
+  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }] },
   // Kapitel 4: Zwölf Masken
   { id: 'ball', ch: 4, who: 'voss', art: 'salon0', opt: [{ tone: 'shade', fx: { gold: -5 }, next: 'stake' }, { tone: 'voice', fx: { stab: 3, threat: -3 }, next: 'calmly' }, { tone: 'might', fx: { men: 0.15, threat: 4 }, next: 'ring' }] },
-  { id: 'seven', ch: 4, who: 'seven', art: 'vault', opt: [{ tone: 'voice', fx: { gold: -15, stab: 3 }, next: 'trap' }, { tone: 'shade', next: 'trap' }, { tone: 'might', fx: { stab: -5 }, next: 'trap' }] },
-  { id: 'empty', ch: 4, who: 'otto', art: 'fallen', opt: [{ fx: { gold: -10, research: 0.2 }, next: 'trap' }, { tone: 'voice', fx: { stab: 5 }, next: 'trap' }] },
+  { id: 'seven', ch: 4, who: 'seven', art: 'vault', opt: [{ tone: 'voice', fx: { gold: -15, stab: 3 }, next: 'gift' }, { tone: 'shade', next: 'gift' }, { tone: 'might', fx: { stab: -5 }, next: 'gift' }] },
+  { id: 'empty', ch: 4, who: 'otto', art: 'fallen', opt: [{ fx: { gold: -10, research: 0.2 }, next: 'gift' }, { tone: 'voice', fx: { stab: 5 }, next: 'gift' }] },
+  { id: 'gift', ch: 4, who: 'otto', art: 'bread', opt: [{ tone: 'voice', fx: { stab: 5 }, next: 'trap' }, { tone: 'shade', fx: { gold: -5 }, next: 'trap' }, { tone: 'might', fx: { gold: 10, threat: 2 }, next: 'trap' }] },
   { id: 'trap', ch: 4, who: 'unknown', art: 'letters', opt: [{ next: 'blast' }, { next: 'blast' }, { next: 'blast' }] },
   // Kapitel 5: Verrat
   { id: 'blast', ch: 5, who: 'otto', art: 'riot', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -3 }, next: 'hearing' }] },
@@ -133,10 +134,11 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'seat', ch: 3, art: 'shake', days: 600, goal: 2, won: 'archive', lost: 'burnt', have: plus('trades') },
   { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'archive', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
   { id: 'seize', ch: 3, art: 'factory', days: 600, goal: 200, won: 'archive', lost: 'burnt', have: steady(SEIZE_STAB) },
+  { id: 'glue', ch: 3, art: 'boxes', days: 400, goal: 1, won: 'cipher', lost: 'ball', have: plus('tech') },
   { id: 'stake', ch: 4, art: 'safe', days: 420, goal: STAKE_DAYS, won: 'seven', lost: 'empty', have: saved, size: (s, x) => Math.max(ease(x, STAKE_DAYS), saved(s) + ease(x, 20)) },
   { id: 'calmly', ch: 4, art: 'woo', days: 480, goal: 150, won: 'seven', lost: 'empty', have: (s, x) => { const q = x.task!; q.held = fighting(s) ? 0 : (q.held ?? 0) + 1; return q.held; }, size: (_s, x) => ease(x, 150) },
   { id: 'ring', ch: 4, art: 'draftall', days: 420, goal: 15, won: 'seven', lost: 'empty', have: (s, x) => Math.round((s.stats[s.player].armyStrength / Math.max(1, x.task!.base) - 1) * 100), size: (_s, x) => ease(x, 15) },
-  { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (x.log.some((l) => l.id === 'wrong' && l.opt === 1) ? 3 : 2) - (sagaHelper(x) ? 1 : 0) },
+  { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (x.log.some((l) => l.id === 'wrong' && l.opt === 1) ? 3 : 2) - (sagaHelper(x) || x.bug ? 1 : 0) },
   { id: 'strike', ch: 6, art: 'tank', days: 1100, goal: 45, won: 'hall', lost: 'brink', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
   { id: 'comb', ch: 6, art: 'march', days: 300, goal: 60, won: 'hall', lost: 'brink', have: (s, x) => { const q = x.task!; q.held = gone(s, x.foe) || s.owner[x.seat ?? -1] === s.player ? (q.held ?? 0) + 1 : 0; return q.held; } },
   { id: 'scent', ch: 6, art: 'spy', days: 360, goal: 2, won: 'hall', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.seven === 'spy' ? 1 : 2) },
@@ -152,7 +154,7 @@ export const SAGA_TASKS: readonly SagaTask[] = [
 ];
 export const sagaTask = (id: string | undefined): SagaTask | undefined => SAGA_TASKS.find((x) => x.id === id);
 const COUNT: Record<string, (s: GameState, x: Saga) => number> = {
-  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), trace: (s) => counter(s, 'spy'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), proof: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
+  order: (s) => counter(s, 'built') + counter(s, 'tech'), arms: (s) => counter(s, 'recruits'), trace: (s) => counter(s, 'spy'), glue: (s) => counter(s, 'tech'), spies: (s) => counter(s, 'spy'), throne: (s) => counter(s, 'spy'), scent: (s) => counter(s, 'spy'), proof: (s) => counter(s, 'spy'), seat: (s) => counter(s, 'trades'),
   ring: (s) => s.stats[s.player].armyStrength, hunt: helpers,
   witness: (s) => friends(s, WARY), echo: (s) => friends(s, WARY), pact: (s) => friends(s, FRIEND), swing: (s) => friends(s, FRIEND),
   calm: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)), handshake: (s, x) => (gone(s, x.foe) ? 0 : relation(s, s.player, x.foe)),
@@ -291,6 +293,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'archive' && opt === 2) clue(s, x);
   else if (q.id === 'wreck') { if (opt === 0) x.tape = true; }
   else if (q.id === 'cipher') { if (opt === 3 || opt === sagaHide(x)) x.code = true; }
+  else if (q.id === 'gift') { if (opt === 1) x.bug = true; }
   else if (q.id === 'seven') { x.seven = (['safe', 'spy', 'used'] as const)[opt]; if (opt === 2) clue(s, x); }
   else if (q.id === 'evening') x.pal = SUSPECTS[opt];
   else if (q.id === 'pal' && opt === 0) x.bond = x.pal;

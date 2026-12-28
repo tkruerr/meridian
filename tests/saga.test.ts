@@ -19,7 +19,7 @@ const off = (s: GameState, who = 0, opt = 1) => { pick(s, who); wait(s); expect(
 /** Aufgabe erfüllen oder die Frist verstreichen lassen. */
 const settle = (s: GameState, won: boolean) => {
   const x = s.saga!, q = x.task!;
-  if (won) { s.counters ??= {}; for (const k of ['built', 'recruits', 'spy', 'trades']) s.counters[k] = (s.counters[k] ?? 0) + 5; s.countries[s.player].stab = 80; if (q.id === 'calm' || q.id === 'handshake') { q.base = -100; } if (['witness', 'pact', 'swing', 'echo'].includes(q.id)) q.base = -50; if (q.id === 'stake' || q.id === 'dues') s.countries[s.player].treasury = 1e9; if (q.id === 'ring') q.base = 1; if (q.id === 'war') makePeace(s, s.player, x.foe); if (q.id === 'strike') s.countries[x.foe].overlord = s.player; if (q.held !== undefined || q.id === 'vow' || q.id === 'seize' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly') q.held = 1000; }
+  if (won) { s.counters ??= {}; for (const k of ['built', 'recruits', 'spy', 'trades', 'tech']) s.counters[k] = (s.counters[k] ?? 0) + 5; s.countries[s.player].stab = 80; if (q.id === 'calm' || q.id === 'handshake') { q.base = -100; } if (['witness', 'pact', 'swing', 'echo'].includes(q.id)) q.base = -50; if (q.id === 'stake' || q.id === 'dues') s.countries[s.player].treasury = 1e9; if (q.id === 'ring') q.base = 1; if (q.id === 'war') makePeace(s, s.player, x.foe); if (q.id === 'strike') s.countries[x.foe].overlord = s.player; if (q.held !== undefined || q.id === 'vow' || q.id === 'seize' || q.id === 'light' || q.id === 'stand' || q.id === 'calmly') q.held = 1000; }
   else s.day = q.until;
   sagaStep(s);
   expect(x.task?.id).not.toBe(q.id);
@@ -47,7 +47,7 @@ describe('Kampagne', () => {
     pick(s, 0); expect(x.fate).toBe('peace');
     off(s, 1, 0); expect(x.bond).toBe('emil');
     pick(s, 1); settle(s, true); pick(s, 2); expect(x.clear).toEqual(['mara', 'otto']); book(s);
-    pick(s, 1); expect(x.ch).toBe(4); settle(s, true); pick(s, 0); expect(x.seven).toBe('safe');
+    pick(s, 1); expect(x.ch).toBe(4); settle(s, true); pick(s, 0); expect(x.seven).toBe('safe'); pick(s, 0);
     pick(s, SUSPECTS.indexOf('emil')); expect(x.tail).toBe('emil'); expect(s.events.some((e) => e.type === 'saga' && e.how === 'hint' && e.id === 'emil')).toBe(true);
     pick(s, SUSPECTS.indexOf('emil')); expect(x.found).toBe(true);
     pick(s, 1); expect(x.at).toBe('trial'); pick(s, 0); expect(x.mercy).toBe(true); wait(s); expect(sagaBlock(s, 3)).toBe('');
@@ -64,7 +64,7 @@ describe('Kampagne', () => {
     pick(s, 0); settle(s, false); expect(atWar(s, p, x.foe)).toBe(false);
     pick(s, 1); expect(x.fate).toBe('fled'); off(s);
     pick(s, 2); settle(s, false); pick(s, 0);
-    pick(s, 2); settle(s, false); expect(x.at).toBe('empty'); pick(s, 1);
+    pick(s, 2); settle(s, false); expect(x.at).toBe('empty'); pick(s, 1); pick(s, 2);
     pick(s, 1); expect(x.clear).toEqual(['emil']);
     pick(s, 0); expect(x.at).toBe('wrong');
     pick(s, 1); expect(sagaProgress(s)!.goal).toBe(3); settle(s, false); wait(s); expect(sagaBlock(s, 3)).toBe('proof');
@@ -77,7 +77,7 @@ describe('Kampagne', () => {
     const { s, p, x } = start('POL', 'otto');
     pick(s, 0); settle(s, true); pick(s, 0); pick(s, 0); pick(s, 0); settle(s, true);
     pick(s, 2); expect(x.fate).toBe('sold'); expect(x.clear).toEqual(['mara', 'emil']); off(s, 0, 0);
-    pick(s, 1); settle(s, true); pick(s, 0); book(s); pick(s, 0); expect(sagaProgress(s)!.goal).toBeGreaterThanOrEqual(40); settle(s, true); pick(s, 1);
+    pick(s, 1); settle(s, true); pick(s, 0); book(s); pick(s, 0); expect(sagaProgress(s)!.goal).toBeGreaterThanOrEqual(40); settle(s, true); pick(s, 1); pick(s, 0);
     pick(s, 0); pick(s, 1); expect(x.at).toBe('wrong'); pick(s, 0); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true);
     expect(x.found).toBe(true); wait(s); expect(x.at).toBe('judge'); pick(s, 1); pick(s, 1);
     pick(s, 0); settle(s, false); wait(s);
@@ -124,6 +124,11 @@ describe('Kampagne', () => {
     const hide = sagaHide(x); for (const way of [1, 2]) { expect(goal(hide, way)).toBeLessThan(goal((hide + 1) % 3, way)); expect(goal(3, way)).toBe(goal(hide, way)); }
     initI18n(); const word = (lang: 'de' | 'en') => { setLang(lang); return [0, 1, 2].map((i) => t('sg_cipher_w' + i).split(': ')[1].split(' ').map((c) => String.fromCharCode(c.charCodeAt(0) - 1)).join('')); };
     expect(word('en')).toEqual(['BANK', 'BARN', 'BOAT']); expect(word('de')).toEqual(['BANK', 'BURG', 'BOOT']);
+  });
+  it('Aus der Asche wird mit einer Forschung doch noch ein Notizbuch, und wer die Wanze foppt, jagt leichter', () => {
+    for (const won of [true, false]) { const { s, x } = start('POL', 'mara'); x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); expect(x.task?.id).toBe('glue'); settle(s, won); expect(x.at).toBe(won ? 'cipher' : 'ball'); }
+    const goal = (opt: number) => { const { s, x } = start('POL', 'mara'); x.at = 'gift'; x.due = s.day; x.ch = 4; pick(s, opt); pick(s, 0); pick(s, 1); expect(x.at).toBe('wrong'); pick(s, 0); return sagaProgress(s)!.goal; };
+    expect([goal(0), goal(1)]).toEqual([2, 1]);
   });
   it('Die Lüge des Doppelagenten hilft im letzten Kapitel, und Milde vor Gericht hebt später ab', () => {
     for (const [opt, way, check] of [[1, 1, 690], [2, 2, 1]] as const) {
@@ -182,7 +187,7 @@ describe('Kampagne', () => {
       const { s, x } = start('TUR', 'mara');
       pick(s, 0); settle(s, true); pick(s, 0); pick(s, 1); pick(s, 2); settle(s, true); pick(s, 1);
       expect(atWar(s, s.player, x.foe)).toBe(true); settle(s, true); pick(s, 1); off(s, 2);
-      pick(s, 0); settle(s, true); pick(s, 1); book(s); pick(s, 0); settle(s, true); pick(s, 2); pick(s, 1);
+      pick(s, 0); settle(s, true); pick(s, 1); book(s); pick(s, 0); settle(s, true); pick(s, 2); pick(s, 0); pick(s, 1);
       pick(s, 0); pick(s, 0); expect(x.at).toBe('lie'); pick(s, 0);
       pick(s, 2); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true); pick(s, 0); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true); pick(s, opt);
       expect(x.end).toBe(end);

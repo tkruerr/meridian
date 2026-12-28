@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-geburtstag",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Alles Gute zum Geburtstag",
+      "en": "Campaign: happy birthday"
+    },
+    "text": {
+      "de": "In Kapitel 4 feiert der Palast deinen Geburtstag, mit Torte, Kaktus und einem vierten Geschenk, das blinkt. Erzähl dem Mikrofon ein Märchen, und die Jagd nach dem Verräter wird leichter. Und wenn in Kapitel 3 das Archiv verbrennt, bekommst du eine zweite Chance: Kleb die Schnipsel wieder zusammen.",
+      "en": "In chapter 4 the palace celebrates your birthday, with a cake, a cactus and a fourth present that blinks. Tell the microphone a fairy tale and the hunt for the traitor gets easier. And if the archive burns down in chapter 3, you get a second chance: glue the scraps back together."
+    }
+  },
+  {
     "id": "2026-12-28-flugschreiber",
     "date": "2026-12-28",
     "image": "sea",
