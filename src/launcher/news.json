@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-klavier-und-ball",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Kampagne: ein Klavier und ein Ball",
+      "en": "Campaign: a piano and a ball"
+    },
+    "text": {
+      "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
+      "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
+    }
+  },
+  {
     "id": "2026-12-28-neues-zuerst",
     "date": "2026-12-28",
     "image": "deep",
