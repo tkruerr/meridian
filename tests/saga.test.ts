@@ -130,7 +130,7 @@ describe('Kampagne', () => {
   });
   it('Auch in den Kriegen der Geschichte und bei der Jagd kommt ein Zwischenspiel, und die Antwort wirkt', () => {
     const run = (s: GameState) => { for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
-    const a = start('POL', 'mara'); skip(a.x, 'spa'); a.x.at = 'clock'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); pick(a.s, 0); run(a.s); expect(a.x.at).toBe('choir');
+    const a = start('POL', 'mara'); skip(a.x, 'spa'); skip(a.x, 'movers'); a.x.at = 'clock'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); pick(a.s, 0); run(a.s); expect(a.x.at).toBe('choir');
     const men = () => a.s.armies.reduce((n, q) => n + (q.owner === a.x.foe ? q.strength : 0), 0), was = men(); applyCommand(a.s, a.p, { t: 'saga', opt: 1 });
     expect(men()).toBeCloseTo(was * 0.9); expect(a.x.at).toBe('strike');
     const k = start('POL', 'mara'); skip(k.x, 'choir'); k.x.at = 'clock'; k.x.due = k.s.day; k.x.ch = 5; pick(k.s, 0); pick(k.s, 0); run(k.s); expect(k.x.at).toBe('spa');
@@ -244,7 +244,7 @@ describe('Kampagne', () => {
     const o = start('POL', 'mara'); skip(o.x, 'phone'); skip(o.x, 'twin'); o.x.at = 'lie'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 0); run(o.s); expect(o.x.at).toBe('trophy'); applyCommand(o.s, o.p, { t: 'saga', opt: 0 }); expect([o.x.at, sagaProgress(o.s)!.have]).toEqual(['bait', 1]);
     const a = start('POL', 'mara'); skip(a.x, 'trophy'); skip(a.x, 'twin'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
     for (const bird of [true, false]) {
-      const c = start('POL', 'mara'); skip(c.x, 'twin'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
+      const c = start('POL', 'mara'); skip(c.x, 'twin'); skip(c.x, 'sketch'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
   });
@@ -254,6 +254,15 @@ describe('Kampagne', () => {
       for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
       expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
+    }
+  });
+  it('Die Skizzenbücher zählen vor Gericht, und die Möbelwagen kosten den Zirkel ein Zehntel', () => {
+    for (const opt of [0, 1, 2]) {
+      const { s, p, x } = start('POL', 'mara'); x.ch = 5; x.at = 'sketch'; x.open = true; x.task = { id: 'court', base: 0, held: 5, from: s.day, until: s.day + 400, goal: 100 };
+      expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect([x.at, x.task!.held]).toEqual(['court', opt === 1 ? 25 : 5]);
+      const m = start('POL', 'mara'), men = () => m.s.armies.reduce((n, q) => n + (q.owner === m.x.foe ? q.strength : 0), 0), was = men();
+      m.x.ch = 6; m.x.at = 'movers'; m.x.open = true; m.x.task = { id: 'strike', base: 0, from: m.s.day, until: m.s.day + 400, goal: 45 };
+      expect(applyCommand(m.s, m.p, { t: 'saga', opt })).toBe(true); expect(men()).toBeCloseTo(was * (opt ? 1 : 0.9), 0);
     }
   });
   it('Nach dem Ende kommt Post, jede Karte einmal, nach einer Niederlage keine', () => {
