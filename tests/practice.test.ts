@@ -8,7 +8,7 @@ import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n, setLang } from '../src/ui/i18n';
 import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
-import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
+import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone, GOLD, noteGold, rivalGold } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -76,4 +76,9 @@ it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute'
   expect(seekDrills('schaf')[0]).toBe('sheep'); expect(seekDrills('  ')).toEqual([]); expect(seekDrills('qqq')).toEqual([]);
   expect(seekDrills('elfmeter')).toEqual(['kick']); expect(seekDrills('ratsel')).toContain('coon'); // Schreibtisch-Rätsel
   expect(seekDrills('Torwart lehnt')).toEqual(['kick']); // Wörter aus der Beschreibung
+});
+it('Palastliga: Den Goldpokal gibt es nur für einen Sieg mit vielen Sternen und je Figur einmal', () => {
+  for (const r of RIVALS) while (!rivalWins(r.id)) noteRival(r.id);
+  let cups = 0; for (let g = 0; g < 12; g++) { let k = 0, n = 0; const had = rivalGold('waldi'), f = matchFilm(o, 0, () => 31 * g + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.shot.end) { const a = b.shot.mine.reduce((x, y) => x + y, 0), gold = b.shot.end === 'won' && a >= GOLD; expect(!!b.shot.gold).toBe(gold); expect(rivalGold('waldi')).toBe(had || gold); if (gold) cups++; b.picks!.at(-1)!.go(); } else if (b.shot.k === 'match' && b.picks) b.picks[1].go(); else b.picks?.find((p) => !p.off)!.go(); } }
+  expect(noteGold('mara')).toBe(true); expect(noteGold('mara')).toBe(false); expect(cups).toBeLessThan(12);
 });
