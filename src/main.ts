@@ -3642,10 +3642,10 @@ function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   if (view.mode === 'stability' || view.mode === 'tech') return heatLegend(view.mode);
   if (view.mode === 'might') return s.player < 0 ? '' : `<div class="legend" role="note"><b>${esc(t('mm_might'))}</b>${[0, 1, 2, 3, 4, -1, -2].map((g) => chip(mightTint(g), g < 0 ? t(g === -1 ? 'mgt_you' : 'mgt_friend') : t('mgt_' + g))).join('')}<small>${esc(t('mgt_note'))}</small></div>`;
-  // Rohstoffe als Rauten wie auf der Karte, dahinter die eigenen Vorkommen
+  // Rohstoffe mit denselben Zeichen wie auf der Karte, dahinter die eigenen Vorkommen
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
-    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
+    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem g${i}" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
     : leagueColors(s).map((c, i) => chip(c, blocOf(s, i) >= 0 ? t(blocOf(s, i) ? 'co_east' : 'co_west') : t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
   // Wer noch in keinem Bund ist, kommt von hier direkt zum Gründen
   const go = view.mode === 'leagues' && hasDock() && !leagueOf(s, s.player) ? `<button data-a="win" data-v="${WINDOWS.indexOf('council')}" data-p="union">${esc(t('lgStart'))}</button>` : '';
