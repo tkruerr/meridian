@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { shiftStep } from './shift';
 import { bloomStep } from './bloom';
 import { sisterStep } from './sister';
 import { book, closeDay, openDay } from './cashbook';
@@ -303,7 +304,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   diplomacyStep(s); yield;
   const gone = eliminationStep(s);
   checkVictory(s);
-  recordHistory(s);
+  recordHistory(s); shiftStep(s);
   recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
   if (s.day % LABEL_INTERVAL === 0 || gone) { yield; yield* geographyParts(s); yield; }

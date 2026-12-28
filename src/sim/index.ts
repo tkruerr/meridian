@@ -249,6 +249,7 @@ export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
 export { draftCounsel, repayCounsel, REPAY_KEEP, type RepayTip } from './thrift';
+export * from './shift';
 export { taxCounsel, taxStab, TAX_CALM, type TaxTip } from './taxtip';
 export { courseCounsel, courseGold, type CourseTip } from './coursetip';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';

@@ -1641,7 +1641,10 @@
     "id": "2026-12-28-ministerbuch",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Nachlesen, was deine Minister entschieden haben", "en": "Read up on what your ministers decided" },
+    "title": {
+      "de": "Nachlesen, was deine Minister entschieden haben",
+      "en": "Read up on what your ministers decided"
+    },
     "text": {
       "de": "Das Protokoll deiner Minister merkt sich jetzt 40 statt 8 Entscheidungen. Die älteren klappst du einfach auf. Bleibt eine Rede an die Nation fast zwei Wochen liegen, dann hält sie dein Innenminister für dich.",
       "en": "Your ministers' log now remembers 40 decisions instead of 8. Just unfold the older ones. If a speech to the nation is left waiting for almost two weeks, your home minister gives it for you."
@@ -1651,7 +1654,10 @@
     "id": "2026-12-28-lagezimmer",
     "date": "2026-12-28",
     "image": "shield",
-    "title": { "de": "Im Krieg bleibt nichts mehr liegen", "en": "Nothing is left waiting in a war" },
+    "title": {
+      "de": "Im Krieg bleibt nichts mehr liegen",
+      "en": "Nothing is left waiting in a war"
+    },
     "text": {
       "de": "Dein Verteidigungsminister hat jetzt ein Lagezimmer. Sagst du ein paar Tage nichts, dann schickt er Reserven in große Schlachten, schützt bedrohte Städte, rüstet das Heer für den Winter und ruft in höchster Not das ganze Land zu den Waffen. Dein Außenminister kauft Gegner aus einem feindlichen Bündnis heraus.",
       "en": "Your defence minister now has a war room. If you say nothing for a few days, he sends reserves into great battles, protects threatened cities, prepares the army for winter and calls the whole country to arms in its darkest hour. Your foreign minister pays enemies to leave a hostile alliance."
@@ -2656,6 +2662,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-warum-gold",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Warum habe ich weniger Gold?",
+      "en": "Why do I earn less gold?"
+    },
+    "text": {
+      "de": "Dein Einkommen fällt, und du weißt nicht, warum? Der Staatshaushalt zeigt jetzt, was sich im letzten Monat verändert hat: jeder Grund mit seinem Betrag. Bei einem großen Verlust sagt dir die „Lage“ gleich Bescheid.",
+      "en": "Your income drops and you have no idea why? The national budget now shows what changed over the past month, every reason with its amount. After a big loss, “Situation” tells you right away."
     }
   },
   {

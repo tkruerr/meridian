@@ -1083,6 +1083,12 @@ export interface CoonJob { /** 0 Waschbär, 1 Elster, 2 Äffchen */ who?: number
 export interface LionHunt { /** 0 Löwe, 1 Pinguin, 2 Elefantin */ who?: number; until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
 export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
+/** Gründe für ein verändertes Einkommen, siehe shift.ts. */
+export type ShiftBonus = 'gears' | 'grum' | 'answer' | 'faction' | 'role' | 'cabinet' | 'golden' | 'mandate' | 'firm' | 'idea';
+export type ShiftFx = 'law' | 'tech' | 'calm' | 'crash' | 'bonus' | 'stop' | ShiftBonus;
+export type ShiftAdd = 'trade' | 'visit' | 'route' | 'credit' | 'other';
+export type ShiftKey = 'land' | 'world' | 'city' | ShiftFx | ShiftAdd;
+export interface IncomeSnap { day: number; income: number; land: number; world: number; city: number; fx: Record<ShiftFx, number>; add: Record<ShiftAdd, number> }
 export interface GameState {
   version: number;
   scenarioId: string;
@@ -1497,6 +1503,7 @@ export interface GameState {
   claims?: { a: number; b: number; until: number; vow?: boolean }[]; // Kriegsgrund von a gegen b; vow: gedroht (abgelehntes Ultimatum), wer dann nicht handelt, verliert Ansehen
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
+  snaps?: IncomeSnap[]; // woraus das Einkommen des Spielers zuletzt bestand, siehe shift.ts
   player: number; // -1 = Zuschauer
   settings: Settings;
   events: GameEvent[]; // für die Oberfläche; wird nicht gespeichert

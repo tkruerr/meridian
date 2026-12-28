@@ -1,6 +1,6 @@
 // Staatshaushalt als Bild: Links fließt das Einkommen in die Schatzkammer, rechts fließen die Ausgaben hinaus.
 import { t } from './i18n';
-import { cashParts, cashTotals, type CashKey } from '../sim';
+import { cashParts, cashTotals, incomeShift, type CashKey } from '../sim';
 import { cashName } from './cashname';
 import { stakesHtml } from './stakes';
 import { ledger } from './ledger';
@@ -26,7 +26,13 @@ export function budgetHtml(c: WinCtx): string {
   const full = L.net + (s.fillPay ?? 0), filling = over && full > 0 && L.days > 60; // das Minus kommt nur von neuen Soldaten
   const text = !over ? t('lg_good', { v: fmt(Math.max(0, L.net)) }) : filling ? t('goldFill', { v: `+${fmt(full)}` }) : L.days < 1 ? t('lg_broke', { v: fmt(-L.net) }) : t('lg_bad', { v: fmt(-L.net), n: Math.round(L.days) });
   return `<h3>${esc(t('lg'))}</h3><div class="ledger" style="--n:${n}"><div class="lsum"><span>${esc(t('lg_in'))} <b>${esc(fmt(sum(L.inc)))}</b></span><span>${esc(t('lg_out'))} <b>${esc(fmt(sum(L.out)))}</b></span></div>
-    <div class="flows">${list(left, t('lg_in'))}<div class="pic"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${flow(left, 0, W / 2)}${flow(right, W, W / 2)}</svg><i class="coin${over ? ' over' : ''}">${c.icon('Coins')}<b>${esc(fmt(wholeGold(s.countries[s.player].treasury)))}</b></i></div>${list(right, t('lg_out'))}</div></div><p class="${over && !filling ? 'bad' : ''}">${esc(text)}</p>${hint(c, t('lg_hint'))}${stakesHtml(c)}${cashHtml(c)}`;
+    <div class="flows">${list(left, t('lg_in'))}<div class="pic"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${flow(left, 0, W / 2)}${flow(right, W, W / 2)}</svg><i class="coin${over ? ' over' : ''}">${c.icon('Coins')}<b>${esc(fmt(wholeGold(s.countries[s.player].treasury)))}</b></i></div>${list(right, t('lg_out'))}</div></div><p class="${over && !filling ? 'bad' : ''}">${esc(text)}</p>${hint(c, t('lg_hint'))}${shiftHtml(c)}${stakesHtml(c)}${cashHtml(c)}`;
+}
+/** Was sich am Einkommen seit einem Monat verändert hat, Grund für Grund (shift.ts). */
+export function shiftHtml(c: WinCtx): string {
+  const { esc, fmt } = c, x = incomeShift(c.s);
+  if (!x) return '';
+  return `<h3>${esc(t('ish'))}</h3><p>${esc(t('ish_line', { date: c.fdate(x.from), was: fmt(x.was), now: fmt(x.now) }))}</p><div class="cashbook last shift">${x.parts.map(([k, v]) => `<div><span>${esc(t('ish_' + k))}</span><b class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : '−'}${esc(fmt(Math.abs(v)))}</b><small>${esc(t('ish_h_' + k))}</small></div>`).join('')}</div>${hint(c, t('ish_hint'))}`;
 }
 const PARTS = 3; // so viele Posten nennt jeder Bereich
 function partsHtml(c: WinCtx, key: CashKey): string {
