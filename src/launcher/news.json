@@ -1157,6 +1157,19 @@
     }
   },
   {
+    "id": "2026-12-28-ankunft",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Wann ist die Armee da?",
+      "en": "When will the army arrive?"
+    },
+    "text": {
+      "de": "Marschierende Armeen zeigen jetzt ihr Ziel und den Tag der Ankunft. Die Armeeliste nennt die nächste Stadt und die Gruppe.",
+      "en": "Marching armies now show their destination and the day they arrive. The army list names the nearest city and the group."
+    }
+  },
+  {
     "id": "2026-12-28-armeegruppen",
     "date": "2026-12-28",
     "image": "parade",

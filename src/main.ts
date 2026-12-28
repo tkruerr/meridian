@@ -122,7 +122,7 @@ import { campaignCard, electionSituation, lostCard } from './ui/election';
 import { mediateButtons, mediateCard, mediateSituation } from './ui/mediate';
 import { fallenCard, loreCard, loreLine, loreName, loreSituation } from './ui/legend';
 import { forgeAct, forgeCard, forgeName } from './ui/forge';
-import { dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
+import { ROMAN, dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
 import { restButton, restSituation } from './ui/rest';
 import { convoyCard, convoySituation } from './ui/convoy';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
@@ -3689,14 +3689,19 @@ function troopStrip(list: GameState['armies']): string {
   return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
 }
 
+/** Nächste Stadt desselben Landes, höchstens so viele Felder entfernt. */
+function cityBy(cell: number, far: number) {
+  let best: NonNullable<GameState['cities']>[number] | undefined, d = far;
+  for (const c of s.cities ?? []) if (s.owner[c.cell] === s.owner[cell]) { const g = gap(c.cell, cell); if (g < d) { d = g; best = c; } }
+  return best;
+}
 /** Wohin die gewählten Armeen marschieren und wann sie da sind. */
 function marchLine(list: GameState['armies']): string {
   const way = list.slice(0, 40).filter((a) => a.owner === s.player && !a.retreating && !a.rest).flatMap((a) => { const m = marchDays(s, a); return m ? [{ ...m, a }] : []; });
   if (!way.length) return '';
   const last = way.reduce((x, y) => (y.days > x.days ? y : x)), same = way.length === list.length && way.every((x) => gap(x.to, last.to) < 3);
   const key = way.length === 1 ? 'mrs_one' : same ? 'mrs_all' : 'mrs_many', o = s.owner[last.to];
-  const city = (s.cities ?? []).filter((c) => gap(c.cell, last.to) < 5 && s.owner[c.cell] === o).sort((x, y) => gap(x.cell, last.to) - gap(y.cell, last.to))[0];
-  const text = t(key, { w: city ? city[lang()] : o < s.countries.length ? name(o) : t('sea'), k: way.length, n: last.days, date: fdate(s.day + last.days) });
+  const text = t(key, { w: cityBy(last.to, 5)?.[lang()] ?? (o < s.countries.length ? name(o) : t('sea')), k: way.length, n: last.days, date: fdate(s.day + last.days) });
   return `<button class="march" data-a="goCell" data-v="${last.to}" title="${esc(t('mrs_go'))}">${icon('Flag')}<span>${esc(text)}${way.some((x) => x.a.battle) ? ' ' + esc(t('mrs_fight')) : way.some((x) => x.hostile) ? ' ' + esc(t('mrs_foe')) : ''}</span></button>`;
 }
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
@@ -4158,12 +4163,14 @@ function armyList(): string {
   if (!own.length) return '';
   const head = `${squads()}<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
   if (!armyListOpen) return head;
-  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', t('as_moving')] : ['', t('as_idle')];
+  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', arrives(a)] : ['', t(a.rest ? 'as_rest' : 'as_idle')];
+  const arrives = (a: (typeof own)[number]) => { const m = marchDays(s, a); return m ? t('as_until', { date: fdate(s.day + m.days) }) : t('as_moving'); };
   const rows = own.slice(0, 40).map((a) => {
     const [cls, st] = status(a);
     const o = s.owner[a.cell];
-    const where = o < s.countries.length ? name(o) : t('sea');
-    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
+    const near = o < s.countries.length ? cityBy(a.cell, 12) : undefined, squad = s.squads?.findIndex((l) => l.includes(a.id)) ?? -1;
+    const where = near ? near[lang()] : o < s.countries.length ? name(o) : t('sea');
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${squad >= 0 ? `<b class="squad">${ROMAN[squad]}</b> ` : ''}${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
   }).join('');
   return `${head}<ul class="armies">${rows}</ul>`;
 }

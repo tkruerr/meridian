@@ -4,7 +4,7 @@ import type { GameState } from '../sim';
 import { t } from './i18n';
 
 export const SQUADS = 5, SQUAD_KEY = 5; // Tasten 5 bis 9, denn 1 bis 4 stellen das Tempo ein
-const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+export const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 type S = Pick<GameState, 'armies' | 'player' | 'squads'>;
 
 /** Armeen einer Gruppe, die es noch gibt. */
