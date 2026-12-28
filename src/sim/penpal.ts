@@ -21,13 +21,15 @@ export const penpalScore = (gave: readonly { pick: number }[]): number => { cons
 function letter(s: GameState, kind: PenpalKind): void { const x = s.penpal!; x.open = kind; x.until = s.day + PENPAL_DAYS; delete x.mood; if (!x.quick) asking(s); s.events.push({ type: 'penpal', how: 'start', kind }); }
 export function openPenpal(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0), quick = false): void {
   const k = s.countries[s.player], taken = voicesOf(k), all = namesOf(k), free = all.filter((n) => !taken.includes(n)), list = free.length ? free : all;
-  s.penpal = { name: list[Math.abs(seed) % list.length], since: s.day, until: 0, next: 0, gave: [], ...(quick ? { quick } : {}) }; letter(s, 'first');
+  // Jeder zweite Krieg gehört demselben Menschen: Dann geht seine Geschichte weiter, statt von vorn zu beginnen
+  const past = s.penpalPast, again = quick ? seed % 2 === 1 : (past?.n ?? 0) % 2 === 1;
+  s.penpal = { name: (again && !quick && past?.name) || list[Math.abs(seed) % list.length], since: s.day, until: 0, next: 0, gave: [], ...(quick ? { quick } : {}), ...(again ? { again } : {}) }; letter(s, 'first');
 }
 /** Antwort 0 (kostet Gold), 1 (kostet nichts) oder 2 (das Büro schreibt). Beim Wiedersehen gibt es nur 0. */
 export function penpalGo(s: GameState, pick: number): boolean {
   if (!penpalOpen(s) || (pick !== 0 && pick !== 1 && pick !== 2)) return false;
   const x = s.penpal!, kind = x.open!, k = s.countries[s.player];
-  if (kind === 'home') { if (pick) return false; const n = penpalScore(x.gave); delete s.penpal; s.penpalNext = s.day + PENPAL_REST; addStab(s, s.player, PENPAL_STAB[n]); s.events.push({ type: 'penpal', how: 'done', n }); return true; }
+  if (kind === 'home') { if (pick) return false; const n = penpalScore(x.gave); if (!x.quick) s.penpalPast = { name: x.name, n: (s.penpalPast?.n ?? 0) + 1 }; delete s.penpal; s.penpalNext = s.day + PENPAL_REST; addStab(s, s.player, PENPAL_STAB[n]); s.events.push({ type: 'penpal', how: 'done', n }); return true; }
   if (!pick) { const v = penpalCost(s); if (k.treasury < v) return false; k.treasury -= v; addStab(s, s.player, 1); }
   x.gave.push({ kind, pick }); delete x.open; x.next = s.day + PENPAL_GAP + jitter(s, 443 + x.gave.length, PENPAL_SPREAD);
   if (x.quick) letter(s, PENPAL_TOUR[x.gave.length]); return true;
