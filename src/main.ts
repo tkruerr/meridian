@@ -880,14 +880,15 @@ function warScene(by: number, on: number): SceneKind {
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
+  const toCell = (cell?: number) => (cell === undefined ? undefined : () => centerOn(cell));
   if (p < 0) return false;
   if (e.type === 'keep' && e.mark && filmMode === 2 && filmOpen()) { const g = s, wait = (): void => { if (s === g) { if (filmOpen()) setTimeout(wait, 400); else bulletin(e, p); } }; setTimeout(wait, 400); return false; } // Besuchertag erst nach dem laufenden Abenteuer
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = stale(s, e) ? null : shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
-  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
-  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
-  else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
-  else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean, go?: () => void) => { shown = true; const g = s; showBulletin({ go: go && (() => { if (s === g) { clearView(); go(); render(); } }), scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true, frontLine(c) ? () => focusFront(c) : undefined); }
+  else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell));
+  else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p, e.cell) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true, toCell(e.cell));
   else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
   else if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('parade', t('bl_ally', { c: name(c) }), t('bl_allyText'), [p, c], false); }
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
@@ -925,8 +926,8 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'strike' && e.kind === 'nuke' && (e.by === p || e.on === p)) show('shield', t('bl_nukeShot', { c: name(e.on) }), t(e.on === p ? 'bl_nukeShotUs' : 'bl_nukeShotThem', { c: name(e.by) }), [e.by, e.on], e.by === p);
   return shown;
 }
-function capitalName(c: number): string {
-  const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
+function capitalName(c: number, cell = s.countries[c].capital): string {
+  const i = s.cities ? cityAt(s, cell) : -1;
   return i >= 0 ? cityName(s, i, lang()) : name(c);
 }
 
@@ -1877,7 +1878,7 @@ function bindInput() {
     }
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
-  mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
+  mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }), () => t('nc_look'), icon('MapPin'));
   bulletinHold(() => speed === 0 || bareOn());
   mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
@@ -2236,13 +2237,8 @@ function focusCountry(c: number) {
 
 /** Nach der eigenen Kriegserklärung zur Front fahren: Bei Riesen wie Russland zeigt die Karte sonst die halbe Welt. Liegt sie schon nah und im Bild, bleibt der Blick, wo er ist. */
 function focusFront(foe: number) {
-  const vp = view.viewport, cap = s.countries[s.player].capital, W = s.W, nearest = (l: number[], to: number) => l.reduce((b, i) => (gap(i, to) < gap(b, to) ? i : b));
-  let line = borderCells(s, foe);
-  if (!line.length) { // Krieg über das Meer: die beiden Küsten, die sich am nächsten liegen. Ist der Ozean dazwischen, gibt es keine Front zu zeigen
-    const of = (c: number) => s.landCells.filter((i) => s.owner[i] === c), there = nearest([...of(foe)], cap), here = nearest([...of(s.player)], there);
-    if (gap(here, there) > FRONT_REACH * 2) return;
-    line = [here, there];
-  }
+  const cap = s.countries[s.player].capital, W = s.W, line = frontLine(foe), vp = view.viewport;
+  if (!line) return;
   const at = nearest(line, cap), near = line.filter((i) => line.length === 2 || gap(i, at) <= FRONT_REACH), x0 = at % W;
   let x = 0, y = 0, wide = 0;
   for (const i of near) { const d = ((i % W) - x0 + W * 1.5) % W - W / 2; x += d; y += Math.floor(i / W); wide = Math.max(wide, Math.abs(d)); }
@@ -2254,6 +2250,16 @@ function focusFront(foe: number) {
   vp.animate({ position: { x: cx * CELL + side / scale, y: cy * CELL + (phone ? sh * 0.16 : -sh * 0.06) / scale }, scale, time: 900, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 const FRONT_REACH = 22;
+const nearest = (l: readonly number[], to: number): number => l.reduce((b, i) => (gap(i, to) < gap(b, to) ? i : b));
+/** Eigene Felder an der Grenze; liegt ein Meer dazwischen, die beiden nächsten Küsten. Ist es ein ganzer Ozean, gibt es keine Front zu zeigen. */
+function frontLine(foe: number): number[] | null {
+  const line = borderCells(s, foe);
+  if (line.length) return line;
+  const of = (c: number) => [...s.landCells].filter((i) => s.owner[i] === c), theirs = of(foe), ours = of(s.player);
+  if (!theirs.length || !ours.length) return null;
+  const there = nearest(theirs, s.countries[s.player].capital), here = nearest(ours, there);
+  return gap(here, there) > FRONT_REACH * 2 ? null : [here, there];
+}
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
 function showPick(c: number) {

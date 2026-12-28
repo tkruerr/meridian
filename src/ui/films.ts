@@ -399,7 +399,8 @@ const guest = (o: Studio, c: number): Beat['who'] => ({ name: summitName(o.s(), 
 /** Standzeit eines Satzes: Tippen und in Ruhe zu Ende lesen. */
 const long = (text: string): number => 2600 + Math.round((text.length / 52) * 1000);
 const you = (o: Studio): Beat['who'] => ({ name: t('fm_you'), sub: o.name(o.s().player), flag: flagHtml(o.s().countries[o.s().player], 'big') });
-const capital = (o: Studio, c: number): string => { const s = o.s(), i = s.cities ? cityAt(s, s.countries[c].capital) : -1; return i >= 0 ? s.cities![i][lang()] : o.name(c); };
+const capital = (o: Studio, c: number, cell?: number): string => { const s = o.s(), i = s.cities ? cityAt(s, cell ?? s.countries[c].capital) : -1; // cell: die gefallene, inzwischen ist sie verlegt
+  return i >= 0 ? s.cities![i][lang()] : o.name(c); };
 const globe = (s: GameState, from: number, to: number, spin = false): Shot => ({ k: 'globe', map: { W: s.W, H: s.H, owner: s.owner, colors: s.countries.map((c) => c.color) }, hi: from === to ? [from] : [from, to], from: s.countries[from].capital, to: s.countries[to].capital, spin });
 
 // ---------- Spielstart ----------
@@ -3749,11 +3750,11 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'paper', a: land(s, e.overlord), b: land(s, e.vassal) }, title: t(up ? 'fu_title' : 'fu_title_us', { c: o.name(c) }), text: t(up ? 'fu_1' : 'fu_1_us', { c: o.name(c) }), ms: 5400, sound: up ? 'triumph' : 'loss' };
   })()); }
   if (e.type === 'capital' && e.by === p) return reel((function* (): Script {
-    yield { shot: grand(s, 'capfall'), text: t('fc_1', { city: capital(o, e.country) }), ms: 3200, sound: 'battle' };
-    yield { shot: hour('throne', e.country), title: capital(o, e.country), text: t('fc_2', { c: o.name(e.country) }), ms: 4400, sound: 'triumph' };
+    yield { shot: grand(s, 'capfall'), text: t('fc_1', { city: capital(o, e.country, e.cell) }), ms: 3200, sound: 'battle' };
+    yield { shot: hour('throne', e.country), title: capital(o, e.country, e.cell), text: t('fc_2', { c: o.name(e.country) }), ms: 4400, sound: 'triumph' };
   })());
   if (e.type === 'capital' && e.country === p) return reel((function* (): Script {
-    yield { shot: grand(s, 'retreat', e.by), title: t('fc_1', { city: capital(o, p) }), text: t('fc_us'), ms: 5000, sound: 'alarm' };
+    yield { shot: grand(s, 'retreat', e.by), title: t('fc_1', { city: capital(o, p, e.cell) }), text: t('fc_us'), ms: 5000, sound: 'alarm' };
     yield { shot: hour('fled'), text: t('fc_us2'), ms: 3400 };
   })());
   if (e.type === 'space' && (e.how === 'first' || e.how === 'second')) { const i = Math.min(3, e.stage), id = ['sat', 'human', 'lab', 'moon'][i]; return reel((function* (): Script {

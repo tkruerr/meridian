@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-eilmeldung",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Eilmeldung antippen, Ort sehen",
+      "en": "Tap the breaking news, see the place"
+    },
+    "text": {
+      "de": "Greift dich jemand an oder fällt eine Hauptstadt, bringt dich ein Klick auf die Eilmeldung direkt dorthin. Außerdem nennt sie jetzt immer die richtige Stadt.",
+      "en": "If someone attacks you or a capital falls, one click on the breaking news takes you right there. It also always names the right city now."
+    }
+  },
+  {
     "id": "2026-12-28-frontblick",
     "date": "2026-12-28",
     "image": "land",
