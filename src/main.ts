@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { foundCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { courseCounsel, foundCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -1288,7 +1288,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'still': key = 'ev_still_' + e.how; ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'floe': key = 'ev_floe_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'four': key = 'ev_four_' + (e.how === 'start' ? 'start' : e.n) + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'raft': key = 'ev_raft_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
@@ -4257,6 +4257,8 @@ function situationNow(): string {
     if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
     const prize = seldom('prize', () => prizeCounsel(s));
     if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
+    const turn = seldom('course', () => courseCounsel(s));
+    if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
     const spot = seldom('found', () => foundCounsel(s));
     if (spot) items.push({ cls: 'good', text: t('sit_found', { v: fmt(spot.cost), g: fmt(spot.gain) }), w: 'cities', pg: 'found', k: 'found' });
     const fair = seldom('expo', () => expoCounsel(s));

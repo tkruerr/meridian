@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-quizshow",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Quizmaster Quizzi und das Empfangskamel",
+      "en": "Quizmaster Quizzi and the welcoming camel"
+    },
+    "text": {
+      "de": "Die Fragen der Schulklasse gibt es jetzt auch als große Fernsehshow. Quizmaster Quizzi hat einen Fernseher als Kopf, und mit dem Preisgeld baust du Spielplätze. Beim Staatsbesuch warten außerdem vier neue Empfänge: ein Kamel statt der Limousine, ein Teppich, der sich selbst aufrollt, eine Kissenschlacht und das langsamste Rennen der Welt.",
+      "en": "The questions of the school class now also come as a big TV show. Quizmaster Quizzi has a television for a head, and the prize money builds playgrounds. Four new welcomes await you on state visits, too: a camel instead of a limousine, a carpet that rolls itself up, a pillow fight and the slowest race in the world."
+    }
+  },
+  {
     "id": "2026-12-28-schluss-in-ruhe",
     "date": "2026-12-28",
     "image": "dawn",
@@ -2191,6 +2204,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-kursrat",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Welcher Staatskurs passt zu dir?",
+      "en": "Which national course suits you?"
+    },
+    "text": {
+      "de": "Hat dein Land noch keinen Staatskurs, schlägt „Lage“ jetzt einen passenden vor und sagt, was er bringt und kostet. Lohnt sich die Handelsnation, steht sie auch unter „Geld anlegen“.",
+      "en": "If your country has no national course yet, “Situation” now suggests a fitting one and tells you what it brings and costs. If becoming a trading nation pays off, it is also listed under “Put gold to work”."
     }
   },
   {
