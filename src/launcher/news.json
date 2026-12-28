@@ -1339,6 +1339,19 @@
     }
   },
   {
+    "id": "2026-12-28-laenderfenster",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Platz für Länder am Handy",
+      "en": "More room for countries on phones"
+    },
+    "text": {
+      "de": "Tippst du am Handy ein Land an, machen Einladungen Platz und wartende Fragen schrumpfen auf eine Zeile. Die Knöpfe sagen dazu, was sie bringen oder warum sie gerade nicht gehen.",
+      "en": "When you tap a country on your phone, invitations step aside and waiting questions shrink to one line. The buttons also say what they bring or why they are not available."
+    }
+  },
+  {
     "id": "2026-12-28-gesetze",
     "date": "2026-12-28",
     "image": "vote",
