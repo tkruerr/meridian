@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-sauger-sterne-navi",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Saugroboter, Horoskop und ein Drive-in",
+      "en": "Campaign: robot vacuum, horoscope and a drive-in"
+    },
+    "text": {
+      "de": "Drei neue Szenen: Der Saugroboter hat Beweise gefressen. Helena Voss glaubt an Sterne, und du darfst ihr Horoskop schreiben. Und vierzig Panzer stehen wegen des Navis in der Schlange am Drive-in.",
+      "en": "Three new scenes: the robot vacuum has eaten evidence. Helena Voss believes in the stars, and you get to write her horoscope. And thanks to the satnav, forty tanks are queueing at a drive-in."
+    }
+  },
+  {
     "id": "2026-12-28-album-aufgaben",
     "date": "2026-12-28",
     "image": "safe",
