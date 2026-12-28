@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type EntranceId, ENTRANCES } from './entrance';
 import { type AccordId, ACCORDS } from './accord';
 import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
@@ -441,8 +442,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
   let mood = s.summit!.mood; const spice = `${s.day}|${c}`, vary = (key: string, n = 3): string => t(inTurn(key, n, spice)); // jede Antwort hat mehrere Sätze
   if (fresh) {
-    const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
-    yield { shot: field, chap: place, text: t(inTurn(away ? 'hlo_land' : 'fs_land', 3, spice), { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
+    const away = !!s.summit!.away, come = turnAt('ent_', ENTRANCES, spice), field: Shot = come ? { k: 'entrance', id: `e${come}` as EntranceId, tint: tints[away ? 0 : 1], guest: away ? me : f, host: away ? f : me, lands: away ? [host, gu] : [gu, host] } : away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t(come ? 'ent_place' : 'fs_place', { city: capital(o, away ? c : p), date: o.date() });
+    yield { shot: field, chap: place, text: t(come ? `ent_${away ? 'me' : 'you'}${come}` : inTurn(away ? 'hlo_land' : 'fs_land', 3, spice), { c: o.name(c), city: capital(o, c), who: f.name }), sound: come ? 'cheer' : 'jet', ms: 6000 };
     const way = turnAt('fs_walk', WALKS, spice), walk = t('fs_walk' + (way || ''));
     yield { shot: way ? { k: 'carpet', id: `w${way}` as CarpetId, host: away ? gu : host, guest: away ? host : gu } : field, chap: place, text: walk, sound: 'flash', ms: Math.max(5400, long(walk)) };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
