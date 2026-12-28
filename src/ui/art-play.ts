@@ -23,6 +23,15 @@ function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (l
 
 const raceSky = (c: Ctx, f: string): void => { c.fillStyle = '#8ec5e8'; c.fillRect(0, 0, W, H); for (const [x, y] of [[24, 14], [104, 10]] as const) for (const d of [-9, 0, 10]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + d, y - (d ? 0 : 3), 9, 6, 0, 0, 7); c.fill(); } c.fillStyle = f; c.fillRect(0, 60, W, 24); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(0, 60, W, 2); };
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  paddock(c) {
+    box(c, '#8cb462', 0, 0, W, H); hill(c, '#a8c880', 30, 14, 60, 14); hill(c, '#98be70', 104, 14, 50, 12); box(c, '#b8dce8', 0, 0, W, 5); for (let i = 0; i < 14; i++) line(c, 'rgba(70,110,50,.5)', 1, (i * 37) % 130, 24 + ((i * 23) % 58), ((i * 37) % 130) - 1, 20 + ((i * 23) % 58));
+    box(c, 'rgba(47,154,138,.45)', 24, 30, 40, 34, 2); box(c, 'rgba(216,122,58,.45)', 66, 30, 40, 34, 2); for (const [x, y] of [[40, 48], [50, 56]]) { for (const [a, b] of [[-4, 0], [0, -3], [4, 0], [0, 1]]) oval(c, '#f8f2e6', x + a, y + b, 4.4); oval(c, '#4a3c40', x + 8, y - 2, 2.8, 3.2); } box(c, '#b8683c', 76, 42, 18, 10, 4); oval(c, '#fbf0e0', 82, 46, 3); box(c, '#b8683c', 92, 37, 7, 8, 3); for (const x of [78, 90]) box(c, '#6a4430', x, 51, 2, 6);
+    for (const y of [30, 64]) for (const d of [-5, -1]) line(c, '#a87a4a', 1.8, 24, y + d, 106, y + d); for (const y of [30, 64]) for (let i = 0; i < 11; i++) box(c, '#c89a64', 23 + i * 8.2, y - 8, 3, 9, 1); for (const x of [24, 65, 106]) line(c, '#7a5434', 3, x, 28, x, 62); line(c, '#7a5030', 3, 112, 40, 120, 24); box(c, '#5a6070', 114, 18, 12, 7, 2);
+  },
+  towelwar(c) {
+    box(c, '#f0d49a', 0, 0, W, H); box(c, '#4ab0c8', 0, 0, W, 13); for (let i = 0; i < 8; i++) oval(c, '#fff', 8 + i * 17, 14, 10, 2); for (const [x, f, g] of [[34, '#3fb0a0', '#e4f6ee'], [74, '#e8883f', '#fff0d8']] as const) { box(c, f, x, 30, 24, 40, 2); for (let i = 0; i < 4; i++) box(c, g, x, 34 + i * 10, 24, 4); }
+    for (const [x, f] of [[24, '#e0584a'], [108, '#3f8ac0']] as const) { line(c, '#8a6a4c', 2, x, 40, x, 74); c.fillStyle = f; c.beginPath(); c.arc(x, 42, 17, Math.PI, 0); c.fill(); c.fillStyle = '#fff4e0'; c.beginPath(); c.moveTo(x, 25); c.arc(x, 42, 17, Math.PI * 1.33, Math.PI * 1.66); c.fill(); } line(c, '#c84a3e', 2, 66, 24, 66, 76); for (const y of [24, 50, 76]) oval(c, '#fff8ec', 66, y, 2.6); oval(c, '#f4c83a', 64, 74, 6, 4.4); oval(c, '#f4c83a', 68, 68, 3.6);
+  },
   gridlock(c) {
     box(c, '#86a864', 0, 0, W, H); box(c, '#5a5c6a', 14, 4, 92, 78, 6); box(c, '#5a5c6a', 100, 30, 40, 24, 0); for (let i = 0; i < 9; i++) { box(c, i % 2 ? '#e0483c' : '#fbf4e4', 17 + i * 9.6, 5, 9.6, 4, 0); box(c, i % 2 ? '#e0483c' : '#fbf4e4', 17 + i * 9.6, 77, 9.6, 4, 0); }
     for (const [x, y, w, h, f] of [[20, 13, 40, 14, '#e0a840'], [66, 12, 15, 40, '#4a86c0'], [86, 12, 15, 26, '#d8604a'], [20, 58, 26, 14, '#5a9a6a'], [52, 58, 46, 14, '#8a6ab0']] as const) { box(c, 'rgba(20,20,40,.3)', x + 1, y + 2, w, h, 4); box(c, f, x, y, w, h, 4); box(c, 'rgba(255,255,255,.35)', x + 3, y + 3, w - 6, h - 6, 2); }

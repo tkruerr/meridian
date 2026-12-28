@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-album-aufgaben",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Das Album kennt jetzt auch Aufgaben",
+      "en": "Campaign: the album now lists tasks too"
+    },
+    "text": {
+      "de": "Klapp im Album der Geschichte ein Kapitel auf: Ganz unten siehst du, welche Aufgaben du schon geschafft hast. Zu jeder, die du noch nie versucht hast, steht dort, nach welcher Szene sie kommt.",
+      "en": "Open a chapter in the story album: at the very bottom you can see which tasks you have already done. For every task you have never tried, it says which scene comes before it."
+    }
+  },
+  {
     "id": "2026-12-28-torte-golf-fliege",
     "date": "2026-12-28",
     "image": "duel",
@@ -114,6 +127,19 @@
     "text": {
       "de": "Zwischen zwei Szenen der Kampagne vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Bei einfacher Geschwindigkeit sind es jetzt etwa 46.",
       "en": "There were almost always 55 days between two scenes of the campaign, because each scene held up the next. At normal speed it is now about 46."
+    }
+  },
+  {
+    "id": "2026-12-28-zaun",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Der Zaunkönig",
+      "en": "The fence king"
+    },
+    "text": {
+      "de": "Ein neues Minispiel für friedliche Tage: Du und Bäuerin Berta setzt reihum Zaunstücke auf die Grenzweide. Wer ein Feld schließt, stellt seine Tiere hinein und ist noch einmal dran. Beim zweiten Mal geht es am Strand um die besten Liegeplätze, und Familie Schmitz ist früh aufgestanden.",
+      "en": "A new mini-game for peaceful days: you and farmer Berta take turns putting up fence on the border pasture. Whoever closes a field puts their animals in it and goes again. The second time it is about the best spots on the beach, and the Schmitz family got up early."
     }
   },
   {
@@ -1609,6 +1635,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-ministerbuch",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Nachlesen, was deine Minister entschieden haben", "en": "Read up on what your ministers decided" },
+    "text": {
+      "de": "Das Protokoll deiner Minister merkt sich jetzt 40 statt 8 Entscheidungen. Die älteren klappst du einfach auf. Bleibt eine Rede an die Nation fast zwei Wochen liegen, dann hält sie dein Innenminister für dich.",
+      "en": "Your ministers' log now remembers 40 decisions instead of 8. Just unfold the older ones. If a speech to the nation is left waiting for almost two weeks, your home minister gives it for you."
     }
   },
   {

@@ -38,7 +38,7 @@ import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText, suspectNam
 import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
-import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, untried } from '../src/ui/sagaalbum';
+import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, seenTasks, untried } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -586,6 +586,8 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'week', opt: 1, day: 2 }, { id: 'cipher', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
     for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['week', 6, 1], ['cipher', 3, 1], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
     const top = () => albumHtml(0, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(top()).toContain(t('sg_al_wise', { n: 0, m: SAGA_RIDDLES.length })); keepPicks({ log: [], wise: ['dial', 'dial', 'quatsch'] }); keepPicks({ log: [], wise: ['week'] }); expect([...solved()]).toEqual(['dial', 'week']); keepPicks({ log: [], wise: [...SAGA_RIDDLES] }); expect(top()).toContain(t('sg_al_wiseAll', { m: SAGA_RIDDLES.length }));
+    const page2 = () => albumHtml(2, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(page2()).toContain(t('sg_al_never')); keepPicks({ log: [{ id: 'arms', opt: 1, day: 1 }, { id: 'war', opt: 0, day: 2 }, { id: 'coup', opt: 0, day: 3 }] }); expect(seenTasks().has('arms_1')).toBe(true); expect(page2()).toContain(t('sg_al_failed')); expect(page2()).toContain(t('sg_al_did')); expect(page2()).not.toMatch(/sg_|\{\{/); keepPicks({ log: [{ id: 'arms', opt: 0, day: 1 }] }); expect(page2()).not.toContain(t('sg_al_failed'));
+    box.delete('meridian.saga.tasks'); keepPicks({ log: [{ id: 'soup', opt: 0, day: 1 }] }); expect(seenTasks().has('calm_0')).toBe(true); expect(seenTasks().has('arms_0')).toBe(false); // ein altes Album: Zur Suppe führt nur ein gelungenes „calm“
     const two = albumHtml(1, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(two).toContain(t('sg_al_right')); expect(two).not.toContain(t('sg_al_open'));
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }

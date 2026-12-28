@@ -237,6 +237,7 @@ import { mazeGo } from './maze';
 import { pongGo } from './pong';
 import { mosaicGo } from './mosaic';
 import { gridlockGo } from './gridlock';
+import { paddockGo } from './paddock';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -282,7 +283,7 @@ import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
-import { speechCalm, speechSay, speechSkip } from './speech';
+import { speechAide, speechCalm, speechSay, speechSkip } from './speech';
 import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
@@ -402,7 +403,7 @@ export type Command =
   | { t: 'summit'; act: 'leave' }
   | { t: 'speech'; act: 'say'; id: SpeechTone }
   | { t: 'speech'; act: 'calm'; id: SlipAct }
-  | { t: 'speech'; act: 'skip' }
+  | { t: 'speech'; act: 'skip' | 'aide' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
@@ -450,6 +451,7 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'paddock'; mine: number | null } // eigene Felder, null abgesagt
   | { t: 'gridlock'; over: number | null; jam?: number } // Züge zu viel, null abgesagt; jam: so oft half der Schupo
   | { t: 'mosaic'; oops: number | null } // Fehlgriffe, null abgesagt
   | { t: 'pong'; a: number | null; b: number; slow?: boolean } // Endstand, null abgesagt
@@ -746,6 +748,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'paddock': return who === s.player && paddockGo(s, cmd.mine);
     case 'gridlock': return who === s.player && gridlockGo(s, cmd.over, cmd.jam);
     case 'mosaic': return who === s.player && mosaicGo(s, cmd.oops);
     case 'pong': return who === s.player && pongGo(s, cmd.a, cmd.b, cmd.slow);
@@ -833,7 +836,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
-    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : speechSkip(s));
+    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
     case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);

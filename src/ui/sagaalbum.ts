@@ -15,10 +15,22 @@ const WISE = 'meridian.saga.riddles';
 export function solved(): Set<string> {
   try { const v: unknown = JSON.parse(localStorage.getItem(WISE) ?? '[]'); return new Set(Array.isArray(v) ? SAGA_RIDDLES.filter((id) => v.includes(id)) : []); } catch { return new Set(); }
 }
+/** Aufgaben über alle Partien hinweg: id_0 geschafft, id_1 gescheitert. */
+const DEEDS = 'meridian.saga.tasks', DEED = new Set(SAGA_TASKS.flatMap((q) => [q.id + '_0', q.id + '_1']));
+export function seenTasks(): Set<string> {
+  let got: Set<string>;
+  try { const v: unknown = JSON.parse(localStorage.getItem(DEEDS) ?? '[]'); got = new Set(Array.isArray(v) ? v.filter((k): k is string => DEED.has(k)) : []); } catch { got = new Set(); }
+  // Ältere Alben kennen nur Szenen: Führt zu einer gesehenen Szene allein der Erfolg einer Aufgabe, dann ist sie geschafft
+  const picks = seenPicks();
+  for (const q of SAGA_TASKS) if (SAGA_SCENES.find((k) => k.id === q.won)?.opt.some((_, i) => picks.has(`${q.won}_${i}`)) && SAGA_TASKS.every((k) => k === q ? k.lost !== q.won : k.won !== q.won && k.lost !== q.won) && !SAGA_SCENES.some((k) => k.opt.some((o) => o.next === q.won))) got.add(q.id + '_0');
+  return got;
+}
 /** Nimmt alle bisherigen Antworten einer Geschichte auf, auch die aus einem älteren Spielstand. */
 export function keepPicks(x: Pick<Saga, 'log' | 'wise'>): void {
   const known = solved(), wise = SAGA_RIDDLES.filter((id) => known.has(id) || x.wise?.includes(id));
   if (wise.length > known.size) try { localStorage.setItem(WISE, JSON.stringify(wise)); } catch { /* ohne Speicher zählt niemand mit */ }
+  const did = seenTasks(), deeds = new Set([...did, ...x.log.map((l) => `${l.id}_${l.opt}`).filter((k) => DEED.has(k))]);
+  if (deeds.size > did.size) try { localStorage.setItem(DEEDS, JSON.stringify([...deeds])); } catch { /* ohne Speicher bleibt die Liste leer */ }
   const old = seenPicks(), all = new Set([...old, ...x.log.map((l) => `${l.id}_${l.opt}`).filter((k) => VALID.has(k))]);
   if (all.size === old.size) return;
   try { localStorage.setItem(KEY, JSON.stringify([...all])); } catch { /* ohne Speicher bleibt das Album leer */ }
@@ -58,16 +70,22 @@ function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land,
     ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${!after || after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
     : `<li class="off"><i>?</i><span><b>${esc(t('sg_al_untried'))}</b></span></li>`; }).join('')}</ul></li>`;
 }
+/** Die Aufgaben eines Kapitels: geschafft, gescheitert oder noch nie versucht, dann mit der Szene, die dorthin führt. */
+function taskList(ch: number, did: Set<string>, esc: (x: string) => string, icon: (n: string) => string): string {
+  return `<ul class="deeds">${SAGA_TASKS.filter((q) => q.ch === ch).map((q) => {
+    const won = did.has(q.id + '_0'), lost = did.has(q.id + '_1'), from = SAGA_SCENES.find((k) => k.opt.some((o) => o.next === q.id));
+    return `<li class="${won ? 'won' : lost ? 'lost' : ''}">${icon(won ? 'Check' : lost ? 'X' : 'Lock')}<span><b>${esc(t(won || lost ? 'sg_' + q.id : 'sg_al_never'))}</b><small>${esc(won || lost ? t(won ? 'sg_al_did' : 'sg_al_failed') : from ? t('sg_al_after', { x: t('sg_' + from.id) }) : '')}</small></span></li>`; }).join('')}</ul>`;
+}
 /** Wie viele Rätsel schon selbst gelöst sind, in einem Satz. */
 export const wiseText = (n = solved().size): string => t(n === SAGA_RIDDLES.length ? 'sg_al_wiseAll' : 'sg_al_wise', { n, m: SAGA_RIDDLES.length });
 /** open: aufgeklapptes Kapitel. page: aufgeschlagene Szene (Platz in SAGA_SCENES, ab 1) */
 export function albumHtml(open: number, page: number, own: Land, esc: (x: string) => string, icon: (n: string) => string): string {
-  const got = seenPicks(), all = albumCount(), won = solved(), wise = won.size;
+  const got = seenPicks(), all = albumCount(), won = solved(), wise = won.size, did = seenTasks();
   const chapters = Array.from({ length: SAGA_CHAPTERS }, (_, i) => i + 1).map((ch) => {
     const list = SAGA_SCENES.filter((q) => q.ch === ch), have = list.filter((q) => tried(got, q.id, q.opt.length)).length;
     const tiles = ch !== open ? '' : `<ul class="storybook">${list.map((q) => { const n = tried(got, q.id, q.opt.length); return n
       ? `<li class="got"><button data-a="sagaPage" data-v="${SAGA_SCENES.indexOf(q) + 1}" aria-expanded="${SAGA_SCENES[page - 1] === q}">${cardPic('', 'scene:' + (PIC[q.id] ?? q.id), own, own)}<b>${esc(t('sg_' + q.id))}</b><small>${esc(t('sg_al_opt', { n, m: q.opt.length }))}${RIDDLES.has(q.id) ? ` · ${esc(t(won.has(q.id) ? 'sg_al_right' : 'sg_al_open'))}` : ''}</small></button></li>${SAGA_SCENES[page - 1] === q ? albumPage(q, got, own, esc) : ''}`
-      : `<li><i>${icon('Lock')}</i><b>${esc(t('sg_al_none'))}</b><small>${esc(albumHint(q.id))}</small></li>`; }).join('')}</ul>`;
+      : `<li><i>${icon('Lock')}</i><b>${esc(t('sg_al_none'))}</b><small>${esc(albumHint(q.id))}</small></li>`; }).join('')}</ul><h4>${esc(t('sg_al_tasks'))}</h4>${taskList(ch, did, esc, icon)}`;
     return `<button data-a="sagaAlbum" data-v="${ch}" aria-expanded="${ch === open}">${icon(ch === open ? 'ArrowDown' : 'ArrowRight')}<span>${esc(`${t('sg_chapter', { n: ch })}: ${have ? t('sg_ch' + ch) : '?'}`)}</span><small>${have}/${list.length}</small></button>${tiles}`;
   }).join('');
   return `<h3>${esc(t('sg_al'))}</h3><p class="hint">${esc(t('sg_al_t', all))} ${esc(wiseText(wise))}</p><div class="albumlist">${chapters}</div>`;
