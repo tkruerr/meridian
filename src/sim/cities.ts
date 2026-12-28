@@ -261,7 +261,7 @@ export function applyWorldStats(s: GameState): void {
   }
   storeRelease(s);
   if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
-  const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
+  const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive && !(l.seized && atWar(s, l.a, l.b)));
   for (const c of s.countries) {
     const x = s.stats[c.id];
     x.income += x.tradeIncome!;

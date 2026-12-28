@@ -15,6 +15,7 @@ export const LOAN_BAN = 3 * 365;
 export const DEFAULT_REL = -50;
 export const DEFAULT_REL_ALL = -8;
 export const DEFAULT_STAB = -8;
+export const SEIZE_PAY = 0.1, SEIZE_PART = 0.75; // Pfändung: Tagesrate als Anteil am Einkommen; so viel der Restschuld holt sich der Geldgeber
 export const FORGIVE_REL = 35;
 export const LEND_REL = 12;
 
@@ -122,19 +123,22 @@ export function stretchLoans(s: GameState): number {
   if (list.length) updateStats(s);
   return list.length;
 }
-/** Zahlung einstellen: Der Geldgeber ist wütend, die Welt misstrauisch. */
+/** Zahlung einstellen: Der Geldgeber ist wütend, die Welt misstrauisch. Beim Spieler pfändet er mit kleinen Raten den größten Teil der
+ *  Restschuld, sonst wären drei große Kredite geschenktes Gold. Im Krieg gegen den Geldgeber ruht die Pfändung. */
 export function defaultLoan(s: GameState, by: number, to: number): boolean {
   const l = find(s, to, by);
-  if (!l) return false;
-  drop(s, l);
+  if (!l || l.seized) return false;
+  const gold = loanLeft(l);
   addRelation(s, by, to, DEFAULT_REL);
-  if (by !== s.player) s.countries[by].badDebt = s.day + LOAN_BAN;
+  if (by !== s.player) { drop(s, l); s.countries[by].badDebt = s.day + LOAN_BAN; }
   else {
+    const pay = Math.min(l.pay, SEIZE_PAY * inc(s, by));
+    Object.assign(l, { seized: true, slow: true, rate: 0, pay, left: Math.ceil((SEIZE_PART * gold) / pay) });
     s.loanBan = s.day + LOAN_BAN;
     for (const c of s.countries) if (c.alive && c.id !== by && c.id !== to) addRelation(s, by, c.id, DEFAULT_REL_ALL);
     addStab(s, by, DEFAULT_STAB);
   }
-  s.events.push({ type: 'loan', how: 'default', a: to, b: by, gold: loanLeft(l) });
+  s.events.push({ type: 'loan', how: 'default', a: to, b: by, gold });
   updateStats(s);
   return true;
 }
@@ -151,11 +155,14 @@ export function forgive(s: GameState, by: number, to: number): boolean {
 export function loanWar(s: GameState, a: number, b: number): void {
   if (find(s, b, a)) defaultLoan(s, a, b);
   const l = find(s, a, b);
-  if (l) { drop(s, l); s.events.push({ type: 'loan', how: 'void', a, b, gold: loanLeft(l) }); }
+  if (l && !l.seized) { drop(s, l); s.events.push({ type: 'loan', how: 'void', a, b, gold: loanLeft(l) }); }
 }
+/** Eine Pfändung ruht, solange der Schuldner mit dem Geldgeber Krieg führt. */
+export const paused = (s: GameState, l: Loan): boolean => !!l.seized && s.countries[l.a].alive && s.countries[l.b].alive && atWar(s, l.a, l.b);
 export function loanStep(s: GameState): void {
   if (!s.loans?.length) return;
   for (const l of s.loans.slice()) {
+    if (paused(s, l)) continue;
     if (!s.countries[l.a].alive || !s.countries[l.b].alive || atWar(s, l.a, l.b)) {
       drop(s, l);
       s.events.push({ type: 'loan', how: 'void', a: l.a, b: l.b, gold: loanLeft(l) });
