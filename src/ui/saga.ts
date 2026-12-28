@@ -200,7 +200,12 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
   return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...later.map((k) => { const who = k.startsWith('eve') ? sagaMate(x) : sagaScene(k.split('_')[0])!.who; return [who === 'unknown' || who === 'mole' ? pal ?? 'mara' : who, t('sg_fin_' + k)] as [CastId, string]; }), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
 }
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
+/** Ein Ende, das noch fehlt, als Anreiz für die nächste Partie: das nächste in der Reihe, die beiden Niederlagen zuletzt. */
+export function endToTry(now: SagaEnd, seen: readonly string[]): SagaEnd | undefined {
+  const at = SAGA_ENDS.indexOf(now), list = [...SAGA_ENDS.slice(at + 1), ...SAGA_ENDS.slice(0, at)].filter((e) => !seen.includes(e));
+  return list.find((e) => e !== 'zero' && e !== 'call') ?? list[0];
+}
 export function sagaEpilogue(c: WinCtx): string {
-  const x = c.s.saga!, esc = c.esc;
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p></div>`;
+  const x = c.s.saga!, esc = c.esc, next = endToTry(x.end!, seenEnds());
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p>${next ? `<p class="next">${c.icon('Lightbulb')}<span><b>${esc(t('sg_tryEnd'))}</b> ${esc(t(`sg_e_${next}_s`))}</span></p>` : ''}</div>`;
 }
