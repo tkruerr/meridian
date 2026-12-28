@@ -182,6 +182,32 @@
     }
   },
   {
+    "id": "2026-12-28-quer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Minispiele im Querformat: freie Sicht",
+      "en": "Mini-games sideways: a clear view"
+    },
+    "text": {
+      "de": "Hältst du das Handy quer, steht das Spielfeld jetzt ganz frei auf der linken Seite. Text, Tipps und Knöpfe stehen rechts daneben und verdecken nichts mehr.",
+      "en": "Hold your phone sideways and the playing field now sits in full view on the left. Text, tips and buttons stand next to it on the right and no longer cover anything."
+    }
+  },
+  {
+    "id": "2026-12-28-uhr",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Goldfisch reist im Einmachglas",
+      "en": "The goldfish travels in a jam jar"
+    },
+    "text": {
+      "de": "Verlierst du eine Stadt, siehst du sechs neue kleine Abschiede. Holst du sie zurück, geht genau diese Geschichte gut aus: Die Turmuhr bekommt ihren Zeiger wieder, und die Schachpartie vor dem Café geht weiter.",
+      "en": "When you lose a city, you now see six new little farewells. Win it back, and that very story ends well: the tower clock gets its hand back, and the chess game outside the café goes on."
+    }
+  },
+  {
     "id": "2026-12-28-papagei",
     "date": "2026-12-28",
     "image": "safe",
