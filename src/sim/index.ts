@@ -129,6 +129,7 @@ export * from './conga';
 export * from './maze';
 export * from './pong';
 export * from './mosaic';
+export * from './gridlock';
 export * from './roof';
 export * from './golf';
 export * from './rope';

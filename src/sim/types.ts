@@ -151,7 +151,7 @@ export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
-export type SiteKind = 'mine' | 'port' | 'heart';
+export type SiteKind = 'mine' | 'port' | 'heart' | 'near';
 export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
   de: string;
@@ -649,6 +649,7 @@ export type GameEvent =
   | { type: 'maze'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'pong'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'mosaic'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'gridlock'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -990,6 +991,8 @@ export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; u
 export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
 export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Schiebespiel im Stau; done nur im Film nach dem Ende (gridlock.ts) */
+export interface GridlockJob { /** 1: Hafen */ kit?: number; until: number; seed: number; done?: number }
 /** Zahlenbild im Palastkeller; done nur im Film nach dem Ende (mosaic.ts) */
 export interface MosaicJob { /** 1: Leuchtbild am Hochhaus */ kit?: number; until: number; seed: number; done?: number }
 /** Tischtennis gegen den Staatsgast; done nur im Film nach dem Ende (pong.ts) */
@@ -1346,6 +1349,7 @@ export interface GameState {
   rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
   roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
+  gridlock?: GridlockJob; gridlockNext?: number; gridlockKit?: number; // Stau an der Grenze (gridlock.ts)
   mosaic?: MosaicJob; mosaicNext?: number; mosaicKit?: number; // Das alte Mosaik (mosaic.ts)
   pong?: PongJob; pongNext?: number; pongKit?: number; // Tischtennis (pong.ts)
   maze?: MazeJob; mazeNext?: number; mazeKit?: number; // Heckenlabyrinth (maze.ts)

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-torte-golf-fliege",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Torte, Minigolf und eine Fliege",
+      "en": "Campaign: cake, minigolf and a fly"
+    },
+    "text": {
+      "de": "Drei neue Szenen: An der Front landet die Geburtstagstorte des Marschalls im falschen Lager. Helena Voss lädt dich aufs Dach zum Minigolf ein. Und dein offizielles Porträt zeigt bisher nur eine Fliege.",
+      "en": "Three new scenes: at the front, the Marshal’s birthday cake lands in the wrong camp. Helena Voss invites you to minigolf on her roof. And so far your official portrait only shows a fly."
+    }
+  },
+  {
     "id": "2026-12-28-sechs-raetsel",
     "date": "2026-12-28",
     "image": "vote",
@@ -114,6 +127,19 @@
     "text": {
       "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
       "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
+    "id": "2026-12-28-stau",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Stau an der Grenze",
+      "en": "Jam at the border"
+    },
+    "text": {
+      "de": "Ein neues Minispiel: Laster, Busse und Eiswagen stehen kreuz und quer, und mittendrin steckt der Krankenwagen. Schieb alles so hin und her, dass er hinauskommt. Beim zweiten Mal ist es ein voller Hafen, und draußen wartet ein kleiner Seehund. Du findest es auch im Abenteuerbuch.",
+      "en": "A new mini-game: lorries, buses and ice-cream vans are parked every which way, and the ambulance is stuck in the middle. Shift everything until it can get out. The second time it is a crowded harbour, and a little seal is waiting outside. You can also find it in the book of adventures."
     }
   },
   {
@@ -1586,6 +1612,16 @@
     }
   },
   {
+    "id": "2026-12-28-lagezimmer",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Im Krieg bleibt nichts mehr liegen", "en": "Nothing is left waiting in a war" },
+    "text": {
+      "de": "Dein Verteidigungsminister hat jetzt ein Lagezimmer. Sagst du ein paar Tage nichts, dann schickt er Reserven in große Schlachten, schützt bedrohte Städte, rüstet das Heer für den Winter und ruft in höchster Not das ganze Land zu den Waffen. Dein Außenminister kauft Gegner aus einem feindlichen Bündnis heraus.",
+      "en": "Your defence minister now has a war room. If you say nothing for a few days, he sends reserves into great battles, protects threatened cities, prepares the army for winter and calls the whole country to arms in its darkest hour. Your foreign minister pays enemies to leave a hostile alliance."
+    }
+  },
+  {
     "id": "2026-12-28-heere-marschieren",
     "date": "2026-12-28",
     "image": "launch",
@@ -2581,6 +2617,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-kleine-laender",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Städte auch für kleine Länder",
+      "en": "New cities for small countries too"
+    },
+    "text": {
+      "de": "Nepal, die Schweiz oder Österreich hatten bisher keinen Platz für eine neue Stadt. Jetzt darf sie auch vor den Toren einer alten stehen. Die Wege sind kurz, und wenn sie groß ist, stehen dort gleich Fabriken.",
+      "en": "Nepal, Switzerland and Austria had no room for a new city until now. It may now stand just outside the gates of an old one. The way is short, and once it is grown, it comes with factories."
     }
   },
   {

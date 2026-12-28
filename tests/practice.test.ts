@@ -24,7 +24,7 @@ it.each([['im Frieden', false], ['im Krieg', true]] as const)('Jedes Abenteuer l
   const was = saveGame(s);
   for (const id of DRILL_IDS) for (const seed of [1, 77, 4242]) {
     const f = practiceFilm(o, id, () => seed); let b = f.next(), n = 0, asked = 0, rounds = 0;
-    while (b && n++ < 160) {
+    while (b && n++ < 300) { // nur gegen Endlosschleifen; der Stau braucht mit ziellosen Tipps gut 80 Bilder je Durchgang
       if (end(b)) { rounds++; b.picks![rounds > 1 ? 1 : 0].go(); }
       else if (b.picks) { asked++; const free = b.picks.filter((x) => !x.off && x.icon !== 'RefreshCw'); free[(seed + asked) % 3 === 0 && asked > 1 ? free.length - 1 : 0].go(); }
       b = f.next();
