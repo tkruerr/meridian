@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, enemiesOf, loadGame, saveGame, sdChance, sdSeen, sdFights, sdTell, tellCalm, tick, type Showdown } from '../src/sim';
-import { showdownStep } from '../src/sim/showdown';
+import { showdownStep, STARE_NERVE, stareHit } from '../src/sim/showdown';
+import { BLINK_WAYS, blinkSpan, lidShut } from '../src/ui/blink';
 import { ultimatumStep } from '../src/sim/ultimatum';
 import { relation } from '../src/sim/diplomacy';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -78,4 +79,14 @@ it('Ein gewonnener Kriegsgrund verfällt ohne Strafe, ein leeres Ultimatum nicht
     expect(s.countries[p].stab! < stab).toBe(vow);
     expect((s.countries[p].bluff ?? 0) > s.day).toBe(vow);
   }
+});
+
+it('Blickduell: einmal ab der zweiten Runde, und nur zwei geschlossene Augen lohnen sich ganz', () => {
+  for (const [v, hit] of [[0.05, 0], [0.5, 1], [1, 2], [-1, -1]] as const) {
+    const { s, p } = setup({ nerve: 10 }), run = (x: number) => applyCommand(s, p, { t: 'showdown', act: 'stare', v: x }), was = sdChance(s, s.showdown!);
+    expect(run(v)).toBe(false); s.showdown!.round = 1; expect(run(2)).toBe(false); expect(run(NaN)).toBe(false); expect(run(v)).toBe(true); expect(run(v)).toBe(false);
+    expect(s.showdown!.nerve).toBe(10 + (hit === -1 ? 0 : STARE_NERVE[hit])); if (hit === 2) expect(sdChance(s, s.showdown!)).toBeGreaterThan(was);
+  }
+  // Zwinkern und Zusammenkneifen täuschen nur: Zu sind die Augen einmal je Runde, dafür lange genug
+  for (let w = 0; w < BLINK_WAYS; w++) { const { shut } = blinkSpan(w); expect(shut).toBeGreaterThan(1.3); expect(shut).toBeLessThan(2); expect(stareHit(lidShut(w, 0.5))).toBe(0); }
 });

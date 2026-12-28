@@ -22,7 +22,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, fibOf, FIB_CP, FIB_XP, type FibId, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, tuneFree, tuneOpen, TUNES, TUNE_BAD, TUNE_GOOD, STARE_NERVE, stareHit, stareOpen, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -420,6 +420,8 @@ import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, par
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
+import { BLINK_WAYS } from './blink';
+import { tuneSpot } from './tune';
 import { CLAP_WAYS } from './clap';
 import { pocketSpot } from './pockets';
 import { tripSpot, type EveningShot } from './evening';
@@ -578,6 +580,12 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   const line = (id: 'r' | 'w' | 'l' | 'd', n: number): Shot => ({ k: 'redline', id: `${id}${n}` as RedlineId, own: land(s, p), other: foe }), spice = `${s.day}|${c}`; // redline.ts
   if (fresh) { const n = at, say = t('ft_ring' + (n || '')); yield { shot: n ? line('r', n) : room(0), chap, text: say, sound: 'ring', ms: n ? Math.max(3400, long(say)) : 2600 }; yield { shot: room(0), chap, who, talk: true, text: t(inTurn('ft_' + d0.stake, 3, spice), { d: third }) }; }
   while (s.showdown) {
+    if (stareOpen(s)) { // Wer zuerst blinzelt: Zwinkern und Zusammenkneifen zählen nicht, erst wenn beide Augen zufallen
+      const way = turnAt('stz_way', BLINK_WAYS, spice), clock = { v: 0 }, gaze = (hit?: number): Shot => ({ ...room(1), blink: { clock, way, hit } }) as Shot; let v = -2;
+      yield { shot: gaze(), chap: t('stz_t'), tap: true, grip: true, text: t(inTurn('stz_ask', 3, spice), { who: f.name }), hint: { face: castHtml('mara'), text: t(inTurn('stz_tip', 2, spice)) }, picks: [{ icon: 'Eye', label: t('stz_now'), sub: t('stz_now_s', { n: -STARE_NERVE[2] }), go: () => { v = clock.v; o.run({ t: 'showdown', act: 'stare', v }); } }, { icon: 'X', cls: 'quiet', label: t('stz_no'), go: () => { v = -1; o.run({ t: 'showdown', act: 'stare', v }); } }] };
+      if (v === -2 || !s.showdown) return;
+      if (v >= 0) { const hit = stareHit(v); yield { shot: gaze(hit), chap, grip: true, title: t('stz_t' + hit), text: t(inTurn('stz_r' + hit, 2, spice), { who: f.name }), hint: { face: '', text: t('stz_e' + hit, { n: Math.abs(STARE_NERVE[hit]) }) }, sound: hit > 1 ? 'triumph' : hit ? 'cheer' : 'boo', ms: 4200 }; }
+    }
     const d = s.showdown, round = d.round, last = round === SD_ROUNDS - 1, [lo, hi] = sdSeen(s, d).map((x) => Math.round(x * 100)), tell = sdTell(s, d); let act: ShowdownAct | '' = '';
     const pick = (a: ShowdownAct, icon: string, label: string, sub: string, cls = ''): Pick => { const b = sdBlock(s, a); return { icon, label, cls, off: !!b, sub: b === 'gold' ? t('bb_gold') : b === 'early' ? t('sdEarly') : sub, go: () => { act = a; outcome = ''; o.run({ t: 'showdown', act: a }); } }; };
     const odds = lo === hi ? t('sdOdds', { v: lo }) : t('sdGuess', { lo, hi });
@@ -1604,6 +1612,13 @@ export const coupFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   yield { chap, text: t('pun_2'), hint: { face: castHtml('otto'), text: t('pu_lose', { fx: fxText(JUNTA_FX) }) }, ...pinWall(['night:radio', 'night:guard', 'night:deal'], [
     pick('radio', 'Megaphone', t('pu_s_radio', { n: pct(coupChance(s, 'radio')) })), pick('guard', 'Shield', t('pu_s_guard', { n: pct(coupChance(s, 'guard')), v: pct(coupGuard(s)) })), pick('deal', 'Handshake', t('pu_s_deal', { v: o.fmt(coupDeal(s)), n: -DEAL_STAB }))], land(s, p)) };
   const how = act as CoupNight | ''; if (!how || s.coup !== x || !coupNight(s)) return;
+  if (how === 'radio' && tuneOpen(s)) { // Erst den Sender finden, den der Oberst nicht stört
+    const free = tuneFree(s), set = (n?: number): Shot => ({ k: 'palace', what: 'radio', color, tune: { free, pick: n } }); let to = -2;
+    yield { shot: set(), chap: t('ptu_t'), grip: true, text: t('ptu_ask'), hint: { face: castHtml('mara'), text: t('ptu_tip') }, picks: [...Array.from({ length: TUNES }, (_, i): Pick => ({ spot: tuneSpot(i), bare: true, icon: '', label: t('ptu_n', { n: i + 1 }), go: () => { to = i; o.run({ t: 'coup', act: 'tune', n: i }); } })), { icon: 'X', cls: 'quiet', label: t('ptu_no'), go: () => { to = -1; o.run({ t: 'coup', act: 'tune', n: -1 }); } }] };
+    if (to === -2 || s.coup !== x || !coupNight(s)) return;
+    if (to >= 0) { const ok = to === free; yield { shot: set(to), chap: t('ptu_t'), grip: true, title: t(ok ? 'ptu_ok_t' : 'ptu_bad_t'), text: t(ok ? 'ptu_ok' : 'ptu_bad'), hint: { face: '', text: t(ok ? 'ptu_ok_s' : 'ptu_bad_s', { n: pct(ok ? TUNE_GOOD : TUNE_BAD) }) }, sound: ok ? 'triumph' : 'loss', ms: 4600 }; }
+    if (s.coup !== x || !coupNight(s)) return;
+  }
   const was = s.junta; o.run({ t: 'coup', act: how }); const lost = s.junta !== undefined && s.junta !== was;
   if (how !== 'deal') { const text = t('pun_' + how); yield { shot: pic(how), chap, text, ms: long(text) + 900, sound: how === 'radio' ? 'flash' : 'jet' }; const turn = t(`pun_${how}_${lost ? 'bad' : 'ok'}`); yield { shot: how === 'guard' ? { k: 'palace', what: 'guard', color, turn: lost ? 'bad' : 'ok' } : pic(lost ? 'radio' : 'crowd'), chap, text: turn, ms: long(turn), sound: lost ? 'alarm' : 'cheer' }; }
   yield* coupEnd(o, how === 'deal' ? 'deal' : lost ? 'lost' : 'won');
