@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
+import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, untried } from '../src/ui/sagaalbum';
@@ -395,6 +395,12 @@ it('Die Figurenliste sagt, was aus Marschall, Voss, Nummer Sieben und dem Verrä
   for (const v of ['joined', 'named', 'seized'] as const) { g.voss = v; has('sg_st_voss_' + v); }
   for (const v of ['safe', 'spy', 'used'] as const) { g.seven = v; has('sg_st_seven_' + v); }
   g.found = true; g.turned = true; has('sg_st_mole_turned'); g.turned = false; has('sg_st_mole_tried'); g.mercy = true; has('sg_st_mole_mercy');
+});
+it('Nach der Verhaftung spricht in keinem Zwischenspiel mehr, wer sitzt', () => {
+  const people = ['mara', 'emil', 'otto'] as const;
+  for (const mole of people) for (const blamed of [undefined, ...people.filter((q) => q !== mole)]) for (const q of SAGA_SCENES.filter((q) => q.during && q.ch >= 5 && q.who !== 'mole')) { // der Doppelagent darf reden
+    const who = speaker({ at: q.id, mole, blamed, log: [] } as unknown as Parameters<typeof speaker>[0]); expect([mole, blamed], `${q.id} ${mole}`).not.toContain(who);
+  }
 });
 it('Jede Postkarte nach der Kampagne hat ihren Text', () => {
   const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;

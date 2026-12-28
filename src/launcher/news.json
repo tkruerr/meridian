@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-fuenf-vor-gestern",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Fünf vor gestern",
+      "en": "Campaign: five to yesterday"
+    },
+    "text": {
+      "de": "Eine neue Szene kurz vor dem Schluss: Eine Grundschule stellt im Palast alle Uhren zurück. Außerdem spricht in den neuen Szenen vor Gericht und an der Front nicht mehr versehentlich jemand, der gerade in Haft sitzt.",
+      "en": "A new scene shortly before the end: a primary school turns back every clock in the palace. Also, someone who is in custody no longer speaks by mistake in the new scenes in court and at the front."
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-leichter",
     "date": "2026-12-28",
     "image": "dawn",
