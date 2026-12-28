@@ -3,7 +3,7 @@
 // Züge und Kamele kommen gern zu spät. Wer nicht rechtzeitig daheim ist, verliert den halben Koffer und die Wette. Ohne Zufallsstrom.
 
 import { addRelation } from './diplomacy';
-import { quiet } from './pace';
+import { debut, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { Continent, GameState, VoyageAct, VoyageMode, VoyageStop } from './types';
@@ -104,7 +104,7 @@ export function meetVoyage(s: GameState, act: VoyageAct, at = 0): boolean {
 }
 export function voyageStep(s: GameState): void {
   if (!here(s)) { delete s.voyage; return; }
-  if (!s.voyage) { if (s.day < 5) return; s.voyage = { n: 0, next: Math.max(s.day + 20, VOY_FIRST) }; }
+  if (!s.voyage) { if (s.day < 5) return; s.voyage = { n: 0, next: debut(s, 'voyage', Math.max(s.day + 20, VOY_FIRST)) }; }
   const v = s.voyage;
   if (v.card) { // Keine Antwort: das Angebot verfällt, unterwegs geht es heim
     if (s.day >= v.until!) meetVoyage(s, v.card === 'offer' ? 'no' : v.card === 'stop' ? 'home' : 'show');

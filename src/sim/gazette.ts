@@ -4,7 +4,7 @@
 
 import { addRelation } from './diplomacy';
 import type { Fx } from './mods';
-import { dire, quiet } from './pace';
+import { debut, dire, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar } from './state';
 import type { GameState, GazetteAct, GazetteTale, GazetteTone } from './types';
@@ -105,7 +105,7 @@ export function meetGazette(s: GameState, act: GazetteAct, at = 0): boolean {
 }
 export function gazetteStep(s: GameState): void {
   if (!here(s)) { delete s.gazette; return; }
-  if (!s.gazette) { if (s.day < 5) return; s.gazette = { n: 0, next: Math.max(s.day + 20, GAZ_FIRST), fans: GAZ_START, news: [] }; }
+  if (!s.gazette) { if (s.day < 5) return; s.gazette = { n: 0, next: debut(s, 'gazette', Math.max(s.day + 20, GAZ_FIRST)), fans: GAZ_START, news: [] }; }
   const g = s.gazette, p = s.player;
   if (g.oops && s.day >= g.oops) { // Erwischt: Gegendarstellung auf Seite eins
     const lost = Math.round(g.fans * GAZ_OOPS); g.fans = Math.max(5, g.fans - lost); delete g.oops;

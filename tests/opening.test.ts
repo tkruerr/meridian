@@ -14,5 +14,5 @@ it('jede Partie beginnt anders, und dieselbe Partie gleich', () => {
   for (let i = 0; i < 5; i++) expect(new Set(l.map((x) => x[i])).size).toBeGreaterThan(2);
   expect(new Set(l.map((x) => x.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map((y) => y[1]).join())).size).toBeGreaterThan(1); // auch die Reihenfolge
   expect(plan(3)).toEqual(l[2]);
-  for (const x of l) for (const v of x) { expect(v).toBeGreaterThan(20); expect(v).toBeLessThan(185); }
+  for (const x of l) for (const v of x) { expect(v).toBeGreaterThan(20); expect(v < 185 || (v === x[4] && v > 300)).toBe(true); } // Fini kommt in der Hälfte der Partien erst ab dem zweiten Jahr (debut)
 });
