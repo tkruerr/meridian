@@ -116,6 +116,13 @@ describe('Kampagne', () => {
     const b = start('POL', 'mara'); b.x.at = 'bluff'; b.x.due = b.s.day; b.x.ch = 2; pick(b.s, 1); run(b.s); expect(b.x.at).toBe('post'); applyCommand(b.s, b.p, { t: 'saga', opt: 0 }); expect(b.x.at).toBe('war');
     const h = start('POL', 'mara'); h.x.at = 'wrong'; h.x.due = h.s.day; h.x.ch = 5; h.x.blamed = 'emil'; pick(h.s, 1); const until = h.x.task!.until; run(h.s); expect(h.x.at).toBe('suitcase'); applyCommand(h.s, h.p, { t: 'saga', opt: 1 }); expect(h.x.task!.until).toBe(until + 60);
   });
+  it('In der letzten langen Aufgabe kommt noch einmal ein ruhiger Moment, und Schlaf bringt Zeit', () => {
+    for (const [at, side] of [['table', 0], ['table', 1], ['price', 0], ['price', 1], ['press', 0], ['press', 1], ['decoy', 0], ['decoy', 1]] as const) {
+      const { s, p, x } = start('POL', 'mara'); s.countries[p].treasury = 0; s.countries[p].stab = 40; x.at = at; x.due = s.day; x.ch = 6; if (at === 'press') s.countries[p].treasury = 1e3; pick(s, side); s.countries[p].treasury = 0; const q = x.task!, until = q.until;
+      for (let i = 0; i < 100 && !x.open && x.task; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(x.at, q.id).toBe('eve'); expect(applyCommand(s, p, { t: 'saga', opt: 1 })).toBe(true); expect([x.at, x.task!.until]).toEqual([q.id, until + 40]);
+    }
+  });
   it('Die erste Wahl bestimmt die erste Aufgabe, und Band und Notizbuch zahlen sich später aus', () => {
     for (const [opt, task, scene] of [[0, 'trace', 'wreck'], [1, 'vow', 'hour'], [2, 'order', 'heir']] as const) for (const won of [true, false]) {
       const { s, x } = start(); pick(s, opt); expect(x.task?.id).toBe(task); expect(sagaProgress(s)!.have).toBe(0); settle(s, won); expect(x.at).toBe(won ? scene : 'heirLate');
@@ -250,7 +257,7 @@ describe('Kampagne', () => {
     const v = { pal: 'Tschechien', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', 'press_folk', 'blast_maid', 'r_queue', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
-      const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' ? SUSPECTS.map((m) => 'sg_pal_t_' + m) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];
+      const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];
       for (const k of keys) { const x = t(k, v); expect(x, `${l} ${k}`).not.toBe(k); expect(x, k).not.toContain('{{'); }
     }
   });

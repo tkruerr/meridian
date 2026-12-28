@@ -2291,13 +2291,17 @@ function frontLine(foe: number): number[] | null {
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
 function showPick(c: number) {
   const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
-  const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
+  const phone = sh > sw, dwarf = st.cells <= 60, w = Math.max(dwarf ? 12 : 24, st.labelW) * CELL; // Zwerge wie Luxemburg sieht man erst aus der Nähe
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
-  const fit = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  const low = phone && sw <= 640 ? 0.24 : 0; // am Handy liegt unten der Steckbrief: Das Land soll darüber in der Mitte stehen
+  const cap = dwarf ? 1.7 : 0.9;
+  let fit = Math.min(cap, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  // Länder im Süden: Weit weg schlägt die Karte am unteren Rand an, und das Land bleibt halb verdeckt. Näher heran geht es, solange es ins Bild passt
+  if (low) fit = Math.max(fit, Math.min(cap, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - st.labelY * CELL), (sw * 0.95) / w));
   // Im Spiel nicht unnötig herauszoomen: Passt das Land beim jetzigen Abstand ins Bild, bleibt er
   const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 ? vp.scale.x : fit;
   // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
-  const [dx, dy] = phone && sw <= 640 ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
+  const [dx, dy] = phone && sw <= 640 ? [0, sh * low] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
   vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
