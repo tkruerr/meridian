@@ -2014,7 +2014,7 @@ async function leap(to: number): Promise<void> {
   settle(); leaping = true; if (speed) setSpeed(0); render();
   try {
     const n = await clockLeap(s, to);
-    if (n) { const evs = n.events.splice(0); adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
+    if (n) { const evs = n.events.splice(0); if (s.game) n.game = s.game; adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
   } catch { /* der Stand passt nicht mehr: Dann bleibt alles, wie es ist */ } finally { leaping = false; }
   render();
 }
@@ -3087,8 +3087,8 @@ function tagName(tag: string): string {
 
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.kind === 'auto' && e.player ? tagName(e.player) : e.name)}</b>
+      <span class="hint">${esc(fdateIso(e.gameDate))}${e.kind === 'auto' ? ', ' + esc(t(e.game && saves.find((x) => x.kind === 'auto' && x.game === e.game) === e ? 'sav_last' : 'sav_auto')) : e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);

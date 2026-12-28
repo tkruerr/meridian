@@ -26,6 +26,7 @@ export interface SaveHeader {
   gameDate: string; // Datum im Spiel, z. B. "2031-05-14"
   scenarioId: string;
   player: string | null; // Länderkürzel des Spielers, null = Zuschauer
+  game?: string; // Kennung der Partie, gleich in allen ihren Ständen
   checksum: string; // SHA-256 (hex) des komprimierten Inhalts
 }
 
@@ -65,6 +66,7 @@ export async function encodeSave(s: GameState, name: string, hurry = false): Pro
     gameDate: dateOf(s),
     scenarioId: s.scenarioId,
     player: s.player >= 0 ? (s.countries[s.player]?.tag ?? null) : null,
+    ...(s.game ? { game: s.game } : {}),
   };
   const payload = await gzip(await packing, rest);
   const header: SaveHeader = {
