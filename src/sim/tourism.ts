@@ -54,6 +54,14 @@ export function adGain(s: GameState, c: number): number {
   const n = tally(s), x = s.stats[c], now = part(s, c, n, false);
   return now ? ((x.visit ?? 0) / part(s, c, n)) * (part(s, c, n, true) - now) * AD_DAYS : 0;
 }
+/** Was ein erster Hafen in dieser Stadt am Tag durch Badegäste einbringt; 0, wenn es dort zu kalt ist oder genug Strände da sind. */
+export function beachGain(s: GameState, c: number, city: number): number {
+  const y = s.cities![city], n = tally(s), k = c * KINDS + 2;
+  if (y.b.port || n[k] >= BEACH_MAX || Math.abs(cellLat((y.cell / s.W) | 0, s.H)) > BEACH_LAT) return 0;
+  const now = part(s, c, n);
+  n[k]++;
+  return Math.max(0, own(s, c) - (s.stats[c].visit ?? 0) - (s.stats[c].tradeIncome ?? 0)) * (part(s, c, n) - now);
+}
 export type AdBlock = '' | 'runs' | 'war' | 'gold';
 export function adBlock(s: GameState, c: number): AdBlock {
   if (adRuns(s, c)) return 'runs';
