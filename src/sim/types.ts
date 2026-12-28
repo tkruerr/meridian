@@ -825,7 +825,7 @@ export type GameEvent =
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'nation'; id: string; crown: boolean }
-  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'soon' | 'clue' | 'hint' | 'end'; id: string; opt?: number }
+  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'soon' | 'clue' | 'hint' | 'end' | 'mail'; id: string; opt?: number }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
   | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
@@ -889,7 +889,7 @@ export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
   log: { id: string; opt: number; day: number }[]; task?: { id: string; from?: number; until: number; goal: number; base: number; held?: number; down?: number; soon?: true };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd; mail?: { id: string; day: number }[]; mailNext?: number; // Post nach dem Ende: angekommen, Tag der nächsten
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }

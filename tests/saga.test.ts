@@ -255,6 +255,14 @@ describe('Kampagne', () => {
       expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
     }
   });
+  it('Nach dem Ende kommt Post, jede Karte einmal, nach einer Niederlage keine', () => {
+    const { s, x } = start('POL', 'mara'); x.fate = 'tried'; x.bird = true; x.at = 'chair'; x.due = s.day; x.ch = 6; pick(s, 0); expect(x.end).toBeTruthy();
+    s.result = { won: true } as unknown as typeof s.result; s.events = []; // nach dem Sieg läuft die Partie weiter
+    for (let i = 0; i < 900; i++) { s.day++; sagaStep(s); }
+    expect(x.mail?.map((m) => m.id)).toEqual(['emil', 'marshal', 'bird', 'unknown']); expect(x.mailNext).toBeUndefined();
+    expect(s.events.filter((e) => e.type === 'saga' && e.how === 'mail')).toHaveLength(4); expect(x.mail![0].day).toBeGreaterThanOrEqual(90);
+    const z = start('POL', 'mara'); z.x.end = 'zero'; for (let i = 0; i < 300; i++) { z.s.day++; sagaStep(z.s); } expect(z.x.mail).toBeUndefined();
+  });
   it('Die Pizza vor dem Schloss kann jemanden entlasten', () => {
     for (const opt of [0, 1, 2]) {
       const { s, p, x } = start('POL', 'mara'); skip(x, 'hedge'); skip(x, 'sugar'); s.countries[p].treasury = 100; x.at = 'ball'; x.due = s.day; x.ch = 4; pick(s, 2);
