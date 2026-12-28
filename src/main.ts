@@ -1974,7 +1974,8 @@ function adopt(n: GameState): void {
   s = n; day.drop();
   attachWorld(s, scn);
   openCity = -1; setAim('');
-  gameOver = false; stopFilms();
+  // Gespeichert, als das Land schon untergegangen war: Dann geht es am Ende weiter (zuschauen, neu anfangen), nicht mit Ratschlägen
+  gameOver = s.player >= 0 && !s.exile && !s.countries[s.player].alive; overExile = false; stopFilms();
   clearBulletins();
   speed = 0;
   selected.clear();
