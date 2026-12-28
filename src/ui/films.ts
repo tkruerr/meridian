@@ -864,7 +864,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     const x = said as { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null;
     if (end) yield { ...(end as Beat), hint: x?.fx ? { face: '', text: x.fx } : undefined };
     else if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 2, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 9, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 4, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 9, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
@@ -931,7 +931,7 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
   const mine = (how < 2 && row?.side[how]) || voice, seen = pics[how];
-  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 2, `${s.day}|${d.kind}`)) : '', t(how === 2 ? 'fq_third' : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 9, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 4, `${s.day}|${d.kind}`)) : '', t(how === 2 ? 'fq_third' : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 9, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
@@ -3756,11 +3756,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: g, title: t('fw_title', { c: o.name(c) }), text: t(e.a === p ? 'fw_us' : 'fw_them', { c: o.name(c) }), ms: 5200, sound: 'war' };
     yield { shot: { k: 'scene', kind: o.warScene(e.a, e.b) }, text: t('fw_line'), ms: 3600, sound: 'battle' };
   })()); }
-  if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
+  // Als Dauer zählt nur der Kriegsbeginn, denn der Friede selbst steht auch schon in der Chronik
+  if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => x.key.startsWith('ev_war') && ((x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c))).at(-1)?.day; return reel((function* (): Script {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
     const at = inTurn1('sgn_', SIGNINGS + 1, `${s.day}|${c}`), n = Number(at.slice(4)), said = n > SIGNINGS ? t(inTurn('fp_sign', 4, `${s.day}|${c}`)) : t(at); // jedes Mal ein anderer Ort, zuletzt das Papier in Großaufnahme
     yield { shot: n > SIGNINGS ? { k: 'paper', a: land(s, p), b: land(s, c) } : { k: 'signing', n, a: land(s, p), b: land(s, c) }, text: said, ms: Math.max(5000, long(said)) };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 4, `${s.day}|${c}`), { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
+    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 7, `${s.day}|${c}`), { n: s.day - days }) : t(inTurn('fp_3', 3, `${s.day}|${c}`)), ms: 5000, sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
     yield { shot: globe(s, p, p, true), title: t('fz'), text: t('ff_open', { c: o.name(p) }), ms: 5200, sound: 'triumph' };

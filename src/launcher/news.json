@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-folgen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Folgen, die jedes Mal anders klingen",
+      "en": "Consequences that sound new every time"
+    },
+    "text": {
+      "de": "Was deine Entscheidungen im Land auslösen, wird jetzt viel abwechslungsreicher erzählt: Der Chor übt in der leeren Schatzkammer, und die Zöllner spielen Karten um Gummibärchen. Nach einem Friedensschluss erfährst du wieder, wie lange der Krieg gedauert hat. Beim Pfannkuchen-Frühstück sind die Pfannkuchen dicker und auf dem Handy leichter zu treffen. Wer sich in einer Übung freikauft, bekommt dafür keine Sterne mehr.",
+      "en": "What your decisions set off in the country is now told with far more variety: the choir rehearses in the empty treasury, and the customs officers play cards for gummy bears. After making peace you learn again how long the war lasted. The pancakes at the pancake breakfast are thicker and easier to hit on a phone. Buying your way out of a practice round no longer earns stars."
+    }
+  },
+  {
     "id": "2026-12-28-rednerplatz",
     "date": "2026-12-28",
     "image": "city",
