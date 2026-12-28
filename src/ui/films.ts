@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type AccordId, ACCORDS } from './accord';
 import { viewFrom } from './vista';
 import { pulse, shiftOf, upshotSet, type UpshotShot, type UpshotId } from './upshot';
 import {
@@ -441,7 +442,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   let mood = s.summit!.mood; const spice = `${s.day}|${c}`, vary = (key: string, n = 3): string => t(inTurn(key, n, spice)); // jede Antwort hat mehrere Sätze
   if (fresh) {
     const away = !!s.summit!.away, field: Shot = away ? { k: 'arrival', host: gu, guest: host } : { k: 'arrival', host, guest: gu }, place = t('fs_place', { city: capital(o, away ? c : p), date: o.date() });
-    yield { shot: field, chap: place, text: t(away ? 'hlo_land' : 'fs_land', { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
+    yield { shot: field, chap: place, text: t(inTurn(away ? 'hlo_land' : 'fs_land', 3, spice), { c: o.name(c), city: capital(o, c), who: f.name }), sound: 'jet', ms: 5600 };
     const way = turnAt('fs_walk', WALKS, spice), walk = t('fs_walk' + (way || ''));
     yield { shot: way ? { k: 'carpet', id: `w${way}` as CarpetId, host: away ? gu : host, guest: away ? host : gu } : field, chap: place, text: walk, sound: 'flash', ms: Math.max(5400, long(walk)) };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
@@ -460,7 +461,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
         yield { shot: yard(got > 3), chap: where, text: t(inTurn(`hlo_${act}_${got > 3 ? 'good' : 'bad'}`, 2, spice), { who: f.name }), meter: meter(mood, got), sound: got > 3 ? 'triumph' : 'loss' };
       }
     }
-    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: t('fs_tip_' + style) } };
+    yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style, 2), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
   }
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
@@ -506,7 +507,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
       if (ok) {
-        yield { shot: { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: t('fs_ok_' + asked), sound: 'flash' };
+        const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
+        yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
         yield { shot: { k: 'parting', id: asked as PartingId, own: host, guest: gu }, chap, text: t('fs_after_' + asked), sound: 'cheer' };
       } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
       return;
