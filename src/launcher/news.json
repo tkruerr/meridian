@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-postkarten",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Post nach der Kampagne",
+      "en": "Mail after the campaign"
+    },
+    "text": {
+      "de": "Wer nach dem Ende der Kampagne weiterspielt, bekommt jetzt Postkarten: von einer treuen Figur, vom Marschall und von jemandem ohne Absender. Was darauf steht, hängt davon ab, wie deine Geschichte ausging.",
+      "en": "If you keep playing after the campaign ends, postcards now arrive: from a loyal friend, from the marshal and from somebody who leaves no name. What they say depends on how your story ended."
+    }
+  },
+  {
     "id": "2026-12-28-schluss-in-ruhe",
     "date": "2026-12-28",
     "image": "dawn",
@@ -153,6 +166,19 @@
     "text": {
       "de": "Wer einen Spielstand der Kampagne lädt, sieht im Rückblick jetzt das Kapitel, die laufende Aufgabe mit ihrem Stand und die letzten drei Wendungen der Geschichte.",
       "en": "When you load a campaign save, the recap now shows the chapter, the current task and its progress, and the last three turns of the story."
+    }
+  },
+  {
+    "id": "2026-12-28-entenmarsch",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Entenmarsch, Möwenalarm und eine Prinzessin, die nicht schlafen kann",
+      "en": "Duck parade, seagull alarm and a princess who cannot sleep"
+    },
+    "text": {
+      "de": "Sechs weitere Minispiele haben einen zweiten Schauplatz. Du quakst Entenküken zusammen, verteidigst den Fischmarkt gegen Möwen, balancierst zur Katze im Mastkorb und stapelst Matratzen für eine Prinzessin. Im Sommer fliegen am Strand Wasserbomben, und eine Insel wartet auf Post aus der Luft.",
+      "en": "Six more mini-games have a second setting. You quack ducklings together, defend the fish market against seagulls, walk the rope to the cat in the crow's nest and stack mattresses for a princess. In summer there are water balloons on the beach, and an island is waiting for mail from the air."
     }
   },
   {
@@ -1739,6 +1765,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-geistesblitze",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Geistesblitze zum Greifen nah",
+      "en": "Insights within reach"
+    },
+    "text": {
+      "de": "Das Forschungsfenster zeigt jetzt, mit welchem Klick du am schnellsten zum nächsten Geistesblitz kommst, was er kostet und wie viel Zeit er spart. Auch deine Minister denken mit: Sie bauen von selbst ein Vorratslager, beliefern Großaufträge und bauen für Geistesblitze.",
+      "en": "The research window now shows which click gets you to the next insight fastest, what it costs and how much time it saves. Your ministers are thinking ahead too: they build a storehouse on their own, deliver bulk orders and build for insights."
     }
   },
   {

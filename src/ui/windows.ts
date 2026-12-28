@@ -29,6 +29,7 @@ import { tourismHtml } from './tourism';
 import { printHtml } from './print';
 import { scholarHtml } from './scholar';
 import { patentHtml, patentTag, raceHtml } from './patent';
+import { sparksHtml } from './spark';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
 import { spaceHtml } from './space';
@@ -172,7 +173,7 @@ function research(c: WinCtx): Paged {
     const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known }), !done && mate >= 0 && hasTech(s, mate, x.id) ? t('sch_tip', { c: c.name(mate) }) : ''].filter(Boolean).join(', ');
     return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: span(days) }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>${open ? patentTag(c, x.id) : ''}`}</button>`;
   }).join('')}</section>`).join('');
-  return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, swap: scholarHtml(c) + patentHtml(c) + printHtml(c), knall: tinkerHtml(c), feats: spaceHtml(c) + polarHtml(c) } };
+  return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${sparksHtml(c)}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, swap: scholarHtml(c) + patentHtml(c) + printHtml(c), knall: tinkerHtml(c), feats: spaceHtml(c) + polarHtml(c) } };
 }
 
 // ---------- Städte ----------

@@ -248,7 +248,7 @@ const DRILLS: Record<DrillId, Drill> = {
   },
   snowball: {
     film: snowballFilm, pic: (s) => ({ k: 'snowball', what: 'hide', clue: 'stick', spot: snowballSpot(3, 0), round: 5, own: own(s), foe: other(s), face: { name: '', trait: 'attack', level: 1 } }),
-    set: (s, foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openSnowball(s, foe, n); return (e) => { const x = e.find((q) => q.type === 'snowball' && q.how === 'done'); return x?.type === 'snowball' ? x.n ?? 0 : 0; }; },
+    set: (s, foe, n) => { for (const e of [...enemiesOf(s, s.player)]) makePeace(s, s.player, e); openSnowball(s, foe, n, n & 1); return (e) => { const x = e.find((q) => q.type === 'snowball' && q.how === 'done'); return x?.type === 'snowball' ? x.n ?? 0 : 0; }; },
   },
   dud: {
     film: dudFilm, pic: () => ({ k: 'dud', what: 'park' }),

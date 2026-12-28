@@ -231,6 +231,7 @@ export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlo
 export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
 export { AID_SHARE, aidCost, hegemon } from './crisis';
 export { PERKS } from './mods';
+export { sparks, sparkCounsel, SPARK_PAY, type Spark } from './spark';
 export { INSIGHTS, INSIGHT_SHARE, PRINT_SHARE, headStart, hasInsight, insightProgress } from './insight';
 export { STORIES, hasSequel, storyDef } from './story';
 export { NEUTRAL_DAYS, SHIELD_FEE, SHIELD_MAX, SHIELD_REL, isNeutral, neutralBlock, shieldAnswer, shieldCost, shieldOffers, shieldsOf } from './shield';
