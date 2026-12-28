@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-quizshow",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Quizmaster Quizzi und das Empfangskamel",
+      "en": "Quizmaster Quizzi and the welcoming camel"
+    },
+    "text": {
+      "de": "Die Fragen der Schulklasse gibt es jetzt auch als große Fernsehshow. Quizmaster Quizzi hat einen Fernseher als Kopf, und mit dem Preisgeld baust du Spielplätze. Beim Staatsbesuch warten außerdem vier neue Empfänge: ein Kamel statt der Limousine, ein Teppich, der sich selbst aufrollt, eine Kissenschlacht und das langsamste Rennen der Welt.",
+      "en": "The questions of the school class now also come as a big TV show. Quizmaster Quizzi has a television for a head, and the prize money builds playgrounds. Four new welcomes await you on state visits, too: a camel instead of a limousine, a carpet that rolls itself up, a pillow fight and the slowest race in the world."
+    }
+  },
+  {
     "id": "2026-12-28-fuenf-vor-gestern",
     "date": "2026-12-28",
     "image": "city",
