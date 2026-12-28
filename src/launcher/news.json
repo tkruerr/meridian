@@ -1365,6 +1365,19 @@
     }
   },
   {
+    "id": "2026-12-28-stufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was ein Ausbau wirklich bringt",
+      "en": "What an upgrade really earns"
+    },
+    "text": {
+      "de": "Im Stadtfenster steht jetzt bei Fabrik und Hafen, wie viel Gold die nächste Stufe am Tag bringt und wann sie bezahlt ist. Kaserne und Universität nennen ihren Zuwachs je Stufe.",
+      "en": "The city window now shows how much gold a day the next level of a factory or port earns and when it has paid for itself. Barracks and universities show their gain per level."
+    }
+  },
+  {
     "id": "2026-12-28-pfeile",
     "date": "2026-12-28",
     "image": "land",
@@ -1804,6 +1817,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-nachtschicht",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Nachtschicht auf der Baustelle",
+      "en": "Night shift on the building site"
+    },
+    "text": {
+      "de": "Neben jeder laufenden Baustelle leuchtet jetzt ein Mond. Ein Klick darauf kostet Gold und halbiert die übrige Bauzeit. Das hilft vor allem, wenn der Feind schon unterwegs ist und die Festung noch keine Mauern hat.",
+      "en": "A moon now shines next to every running building site. One click costs gold and halves the remaining building time. That helps most when the enemy is on the way and the fortress has no walls yet."
     }
   },
   {

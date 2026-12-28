@@ -120,6 +120,8 @@ Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie
 
 **Bautrupps** (`src/sim/crew.ts`): Für 15 Tage Einkommen wirbt ein Land dauerhaft einen Trupp an und hat damit eine Baustelle mehr, höchstens vier. Jeder weitere kostet 15 Tage mehr als der vorige. Mehr Baustellen als Städte gibt es nicht. „Lage“ weist darauf hin, wenn alle Baustellen belegt sind und danach noch 120 Tage Einkommen in der Kasse lägen; der Wirtschaftsminister und Bots werben dann von selbst an.
 
+**Nachtschicht** (`src/sim/nightshift.ts`): Neben jeder laufenden Baustelle im Städtefenster steht ein Mond. Ein Klick halbiert die übrige Bauzeit, einmal je Ausbau, zum Baupreis anteilig für die noch fehlende Zeit. Im Krieg raten „Lage“ und der Wirtschaftsminister bei Festungen dazu.
+
 **Vorgaben für Minister** (`guideDeputy` in `src/sim/deputy.ts`): Hast du Aufgaben abgegeben, legst du unter den Ministern fest, wie viel Gold sie liegen lassen (10, 60 oder 250 Tage Einkommen) und was der Wirtschaftsminister in den Städten zuerst baut: ausgewogen, Fabriken und Häfen oder Universitäten.
 
 **Tourismus** (`src/sim/tourism.ts`): Besucher bringen jedem Land einen kleinen Anteil am eigenen Einkommen: 0,8 % je fertigem Prachtbau, 1,5 % je Weltwunder, 0,25 % je warmer Hafenstadt (höchstens vier) und 0,15 % je Handelsabkommen (höchstens sechs), zusammen höchstens 6 %. Hohe Stabilität hebt den Anteil bis auf das 1,2-Fache, niedrige senkt ihn, im Krieg bleibt nur ein Fünftel. Reisewerbung kostet zwei Tage Einkommen und verdoppelt die Gäste 180 Tage lang. „Lage“, der Wirtschaftsminister und Bots nutzen sie, wenn sie mindestens das Anderthalbfache ihres Preises einbringt. Im Städtefenster zeigt die Seite „Besucher“, was wie viel ausmacht.

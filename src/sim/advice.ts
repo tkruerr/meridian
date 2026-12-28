@@ -70,6 +70,15 @@ export function grandGoal(s: GameState, p: number): number {
   }
   return best;
 }
+/** Was Land und Städte ohne Fabriken und Häfen einbringen: Nur darauf wirken deren Prozente, nicht auf Handel, Gäste und Zölle. */
+function homeIncome(s: GameState, p: number): number {
+  const st = s.stats[p], list = citiesOf(s, p), part = (b: 'factory' | 'port') => stepGain(s, p, b) * list.reduce((v, i) => v + (s.cities![i].b[b] ?? 0), 0);
+  return Math.max(0, st.income - (st.tradeIncome ?? 0) - (st.visit ?? 0) - (st.road ?? 0) - (st.toll ?? 0)) / (1 + part('factory') + part('port'));
+}
+/** So viel Gold am Tag bringt die nächste Stufe einer Fabrik oder eines Hafens in dieser Stadt. Andere Gebäude: 0. */
+export function stepGold(s: GameState, p: number, city: number, b: BuildingId, land = homeIncome(s, p)): number {
+  return b === 'factory' || b === 'port' ? stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, city) : 0) : 0;
+}
 export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
 export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command }
 /** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
@@ -83,14 +92,12 @@ export function stakes(s: GameState, p: number): Stake[] {
   };
   if ((k.nextInvest ?? 0) <= s.day) offer('invest', '', INVEST_GAIN * core * inc, investCost(s, p), { t: 'invest' });
   if (!k.building) for (const x of ['trade', 'reform'] as const) if (!k.projects?.includes(x)) offer('project', x, (x === 'trade' ? PROJECT_TRADE_GAIN * core : (1 - PROJECT_REFORM_ADMIN) * adminShare(s, p)) * inc, projectCost(s, p), { t: 'build', project: x });
-  // Fabriken und Häfen wirken auf das, was Land und Städte selbst bringen, nicht auf Handel, Gäste und Zölle
-  const list = citiesOf(s, p), part = (b: 'factory' | 'port') => stepGain(s, p, b) * list.reduce((v, i) => v + (s.cities![i].b[b] ?? 0), 0);
-  const land = Math.max(0, st.income - (st.tradeIncome ?? 0) - (st.visit ?? 0) - (st.road ?? 0) - (st.toll ?? 0)) / (1 + part('factory') + part('port'));
+  const list = citiesOf(s, p), land = homeIncome(s, p);
   for (const b of ['factory', 'port'] as const) {
     let pick = -1, cost = 0, gain = 0; // das beste Verhältnis; ein erster Hafen am warmen Meer lockt auch Badegäste
     for (const i of list) {
       if (!['', 'gold'].includes(buildBlock(s, p, i, b))) continue;
-      const v = buildCost(s, p, i, b), g = stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, i) : 0);
+      const v = buildCost(s, p, i, b), g = stepGold(s, p, i, b, land);
       if (pick < 0 || g * cost > gain * v) { pick = i; cost = v; gain = g; }
     }
     if (pick >= 0) offer('build', b, gain, cost, { t: 'city', city: pick, b });

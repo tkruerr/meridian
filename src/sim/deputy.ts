@@ -35,6 +35,7 @@ import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { printOffers } from './blueprint';
+import { nightCounsel } from './nightshift';
 import { sparkCounsel } from './spark';
 import { scholarCost } from './scholar';
 
@@ -251,6 +252,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (bulkBlock(s) === '' && storeHas(s, s.bulk!.r) - s.bulk!.n >= STORE_WARN * storeUse(s, s.bulk!.r)) yield ['bulk', [{ t: 'bulk', gift: false }], 0, undefined, s.bulk!.c];
     // Fehlt für den Auftrag Ware und ist sie billig, kauft er sie dazu
     else if (bulkBlock(s) === 'short' && storeBlock(s, 'fill', s.bulk!.r) === '' && fillCost(s, s.bulk!.r) <= bulkPay(s) / 2) yield ['shed_fill', [{ t: 'store', act: 'fill', r: s.bulk!.r }], fillCost(s, s.bulk!.r), 'res_' + s.bulk!.r];
+    const shift = nightCounsel(s); // im Krieg wird an Festungen auch nachts gebaut
+    if (shift) yield ['night', [{ t: 'night', city: shift.city }], shift.cost];
     const shed = storeCounsel(s);
     if (shed && !(loss && shed.act === 'fill')) yield ['shed_' + shed.act, [{ t: 'store', act: shed.act, r: shed.r }], shed.act === 'fill' ? shed.gold : 0, 'res_' + shed.r];
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
@@ -264,9 +267,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (ad) yield ['advert', [{ t: 'advert' }], ad.cost];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
-    // Nichts Besseres in Sicht, alle Baustellen belegt und viel Gold übrig: ein Bautrupp mehr
     // Ein erstes Vorratslager macht sich durch Großaufträge schneller bezahlt als eine Fabrik
     if (peace && !loss && !s.store && storeBlock(s, 'build') === '') yield ['shed_build', [{ t: 'store', act: 'build' }], storeCost(s)];
+    // Nichts Besseres in Sicht, alle Baustellen belegt und viel Gold übrig: ein Bautrupp mehr
     const crew = peace && !grow ? crewCounsel(s, p) : null;
     if (crew) yield ['crew', [{ t: 'crew' }], crew];
     const grand = peace ? grandCounsel(s) : null;
