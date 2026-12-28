@@ -1209,6 +1209,19 @@
     }
   },
   {
+    "id": "2026-12-28-niederlagen",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Warum ging die Schlacht verloren?",
+      "en": "Why was the battle lost?"
+    },
+    "text": {
+      "de": "Nach jeder Schlacht steht in den Meldungen, was den Ausschlag gab. Nach einer Niederlage kommt ein Rat für das nächste Mal dazu.",
+      "en": "After every battle, the messages say what decided it. After a defeat you also get advice for next time."
+    }
+  },
+  {
     "id": "2026-12-28-belagerung",
     "date": "2026-12-28",
     "image": "fort",

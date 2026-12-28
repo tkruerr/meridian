@@ -741,6 +741,8 @@ let soundOpen = false;
 const soundPanel = Object.assign(document.createElement('div'), { className: 'sound', hidden: true });
 soundPanel.setAttribute('role', 'dialog');
 let battling = new Set<number>();
+/** Was zuletzt für und gegen jede kämpfende eigene Armee sprach. Beim Rückzug ist es zu spät, danach zu fragen. */
+const fightWhy = new Map<number, { cell: number; day: number; plus?: string; minus?: string }>();
 
 const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
@@ -868,6 +870,13 @@ function battleSounds() {
   const now = new Set<number>();
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
+  for (const id of now) {
+    if (s.day - (fightWhy.get(id)?.day ?? -9) < 3) continue; // alle paar Tage genügt
+    const a = s.armies.find((x) => x.id === id)!, why = a.retreating ? [] : (fightInfo(s, new Set([id]))?.why ?? []);
+    fightWhy.set(id, { cell: a.cell, day: s.day, plus: why.find((x) => x.v > 1)?.k, minus: a.retreating ? 'run' : why.find((x) => x.v < 1)?.k });
+  }
+  if (p >= 0) for (const a of s.armies) if (a.owner === p && a.cut && (a.sup ?? 1) < 0.3) fightWhy.set(a.id, { cell: a.cell, day: s.day, minus: 'cut' }); // eingekesselt: verloren auch ohne Gefecht
+  for (const [id, x] of fightWhy) if (s.day - x.day > 9 || s.day < x.day) fightWhy.delete(id);
   battling = now;
   audio.setHeat(now.size);
   audio.setMood(moodFor(s));
@@ -1321,8 +1330,10 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; } } break;
-      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; }
+        const f = [...fightWhy.values()].find((x) => gap(x.cell, e.cell) < 2), why = won ? f?.plus : f?.minus;
+        if (why) keys = { why: (won ? 'fgt_' : 'bwl_') + why }; } break;
+      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; const f = fightWhy.get(e.armyId); if (f?.minus) keys = { why: 'bwl_' + f.minus }; if (f && s.cities) { key += 'Near'; raw = { x: nearestCity(f.cell, p, p) }; } cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
       case 'noPath': if (e.owner === p) { key = e.long ? 'ev_longWay' : e.gate ? 'ev_noGate' : 'ev_noPath'; cls = 'bad'; if (e.gate) { ids = { c: e.by! }; keys = { what: 'sz_' + e.gate }; } } break;
@@ -3476,7 +3487,8 @@ function logText(l: Note): string {
   for (const k in l.keys) o[k] = keyText(l.keys[k], l.gold);
   if (l.list) o.allies = l.list.map(name).join(', ');
   if (l.gold !== undefined) o.gold = fmt(l.gold);
-  return t(l.key, o);
+  const why = l.keys?.why;
+  return t(l.key, o) + (why ? ' ' + (why.startsWith('fgt_') ? t('bwl_won', { w: t(why) }) : t(why)) : '');
 }
 
 /** Aktualisiert Leiste und Seitenpanel, aber nur, wenn sich ihr Inhalt wirklich geändert hat. */
