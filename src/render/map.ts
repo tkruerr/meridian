@@ -10,7 +10,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
+import { bornName, METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -1081,7 +1081,7 @@ export class MapView {
   }
   private showTown(s: GameState, c: City, x: number, y: number, u: number, cap: boolean, own: number, wonders: readonly string[] | undefined, site: boolean): void {
     const young = isYoung(c), hurt = this.hurtOf(s, c.cell), works = this.rebuilding(s, c.cell);
-    const key = young ? `neu${foundStage(c)}|${own}` : `${c.de}|${Math.round(Math.sqrt(c.pop) / 2)}|${cap}|${own}|${wonders?.join() ?? ''}|${site}|${hurt.toFixed(2)}|${works}|${!!c.job}|${c.b.factory ?? 0}.${c.b.university ?? 0}.${c.b.airbase ?? 0}.${c.b.port ?? 0}.${c.b.fort ?? 0}`;
+    const key = young ? `neu${foundStage(c)}|${own}` : `${bornName(c)}|${Math.round(Math.sqrt(c.pop) / 2)}|${cap}|${own}|${wonders?.join() ?? ''}|${site}|${hurt.toFixed(2)}|${works}|${!!c.job}|${c.b.factory ?? 0}.${c.b.university ?? 0}.${c.b.airbase ?? 0}.${c.b.port ?? 0}.${c.b.fort ?? 0}`;
     let t = this.towns.get(c.cell);
     if (!t) {
       if (this.towns.size >= 220) for (const [k, old] of this.towns) if (!old.g.visible) { old.g.destroy(); this.towns.delete(k); this.townTodo.delete(k); }

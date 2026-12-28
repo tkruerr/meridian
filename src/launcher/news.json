@@ -1625,6 +1625,19 @@
     }
   },
   {
+    "id": "2026-12-28-stadtnamen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Deine Stadt, dein Name",
+      "en": "Your city, your name"
+    },
+    "text": {
+      "de": "Ab jetzt darfst du deine Städte umbenennen, auch frisch gegründete und eroberte. Der neue Name steht auf der Karte, in den Meldungen und in den Filmen. Gefällt er dir nicht mehr, bringt ein Klick den alten zurück.",
+      "en": "You can now rename your cities, including newly founded and conquered ones. The new name appears on the map, in messages and in films. If you change your mind, one click brings the old one back."
+    }
+  },
+  {
     "id": "2026-12-28-vorgaben",
     "date": "2026-12-28",
     "image": "vote",
