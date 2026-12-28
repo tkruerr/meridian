@@ -44,5 +44,5 @@ it('Jede Karte tut, was darauf steht', () => {
   k.cp = 10; play(x, 'doves'); expect(k.cp).toBeGreaterThan(10);
   expect(play(x, 'moles')).toBe(false);
   s.armies.find((a) => a.owner === x.p)!.siege = 3; expect(play(x, 'moles')).toBe(true); expect(s.armies.find((a) => a.owner === x.p)!.siege).toBeGreaterThan(3);
-  expect(TRICK_IDS).toHaveLength(9);
+  expect(TRICK_IDS).toHaveLength(13);
 });

@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-heuhaufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Heuhaufen mit Heuschnupfen",
+      "en": "A haystack with hay fever"
+    },
+    "text": {
+      "de": "Alle acht Operationen an der Front haben eine zweite Szene bekommen: Der Feldfriseur kommt mit dem Kochtopf, es regnet warme Socken, und eine Schafherde schläft mitten auf der Straße. Auch bei deinen Reden kann mehr schiefgehen: ein riesiger Hut, ein Drachen im Mikrofon, ein Bienenschwarm und ein Pult, das zusammenbricht.",
+      "en": "All eight operations at the front have a second scene: the field barber arrives with a cooking pot, warm socks rain from the sky, and a flock of sheep sleeps in the middle of the road. More can go wrong at your speeches, too: a giant hat, a kite in the microphone, a swarm of bees and a lectern that collapses."
+    }
+  },
+  {
     "id": "2026-12-28-klavier-und-ball",
     "date": "2026-12-28",
     "image": "beach",
@@ -166,6 +179,19 @@
     "text": {
       "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
       "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
+    }
+  },
+  {
+    "id": "2026-12-28-pinguin",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Pinguin im Palast",
+      "en": "A penguin in the palace"
+    },
+    "text": {
+      "de": "Im Karton vor der Tür warten jetzt fünf Tiere. Neu dabei sind der Pinguin, der auf dem Bauch durch den Spiegelsaal rutscht, und der Igel mit seinem Apfel. General Otto hat außerdem vier neue Trickkarten in der Kiste: Rollschuhe für alle, Schmierseife am Hang, Omas Stricksocken und ein Trampolin vor der Mauer.",
+      "en": "Five animals now wait in the box at the door. New are the penguin, who slides through the hall of mirrors belly first, and the hedgehog with its apple. General Otto also has four new trick cards: roller skates for all, soap on the slope, granny's knitted socks and a trampoline by the wall."
     }
   },
   {
@@ -1378,6 +1404,16 @@
     }
   },
   {
+    "id": "2026-12-28-kabinett-besetzt-sich",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Freie Ämter besetzen sich jetzt von selbst", "en": "Vacant posts now fill themselves" },
+    "text": {
+      "de": "Hast du deinen Ministern das Land anvertraut, dann bleibt keine wichtige Karte mehr liegen. Nach zwölf Tagen ohne Antwort holen sie selbst jemanden ins Kabinett, rufen ein Goldenes Zeitalter aus, nutzen Gelegenheiten und kümmern sich um Handelssperren und Rivalen. Wer lieber selbst entscheidet, hat dafür weiterhin genug Zeit.",
+      "en": "If you have put your ministers in charge, no important card is left lying around any more. After twelve days without an answer they fill cabinet posts, proclaim golden ages, take opportunities and deal with trade bans and rivals themselves. If you prefer to decide yourself, you still have plenty of time."
+    }
+  },
+  {
     "id": "2026-12-28-aussenamt-antwortet",
     "date": "2026-12-28",
     "image": "vote",
@@ -2311,6 +2347,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-steuerrat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Rat zu den Steuern",
+      "en": "Advice on taxes"
+    },
+    "text": {
+      "de": "Geht es deinem Volk richtig gut? Dann rechnet dir die „Lage“ vor, wie viel Gold eine Stufe mehr Steuern bringt und wie hoch die Stabilität danach noch ist. Ein Klick genügt, oder dein Wirtschaftsminister erledigt es.",
+      "en": "Are your people doing really well? The situation list now works out how much gold one step more in taxes brings, and how high stability stays afterwards. One click is enough, or your economy minister takes care of it."
     }
   },
   {

@@ -129,6 +129,7 @@ import { drawEcho, type EchoShot } from './ovation';
 import { drawTale, type TaleShot } from './citytale';
 import { drawSigning, type SigningShot } from './signing';
 import { drawOp, type OpShot } from './opscene';
+import { SCENES_B } from './opsceneb';
 import { drawVerdict, type VerdictShot } from './verdict';
 import { type ConquestShot, drawConquest } from './conquest';
 import { drawFirstDay, type FirstDayShot } from './firstday';
@@ -554,7 +555,7 @@ export class FilmSet {
       case 'echo': drawEcho(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'tale': drawTale(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'signing': drawSigning(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
-      case 'op': drawOp(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'op': drawOp(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), s.more ? SCENES_B : undefined); break;
       case 'conquest': drawConquest(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'firstday': drawFirstDay(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'daybreak': drawDaybreak(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
