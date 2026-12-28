@@ -1,6 +1,6 @@
 // Heimische Firmen: Karte mit der anstehenden Entscheidung und Abschnitt im Handelsfenster.
 
-import { branchGold, BRANCH_GAIN, CUT_STAB, EDGE_MAX, FIRM_FX, FIRM_OUT, FIRM_SHARE, FIRM_TOP, FIRMS_MAX, firmBlock, firmCost, firmGold, firmPay, firmRisk, LAB_GIFT, markets, REFUSE_REL, SOLD_REL, type Firm, type FirmAct, type FirmKind } from '../sim';
+import { branchGold, BRANCH_GAIN, CUT_STAB, EDGE_MAX, FIRM_FX, FIRM_OUT, FIRM_SHARE, FIRM_TOP, FIRMS_MAX, firmBlock, firmCost, firmGold, firmPay, firmPlan, firmRisk, LAB_GIFT, markets, REFUSE_REL, SOLD_REL, type Firm, type FirmAct, type FirmKind } from '../sim';
 import { topicHtml } from './art';
 import { brandHtml } from './brand';
 import { DEAL_FILM } from './dealart';
@@ -43,6 +43,8 @@ export function firmCard(c: WinCtx): string {
 /** Abschnitt im Handelsfenster. */
 export function firmHtml(c: WinCtx): string {
   const { s, esc } = c, l = s.firms ?? [];
-  if (!l.length) return `<h3>${esc(t('fi_head', { n: 0, max: FIRMS_MAX }))}</h3><p class="hint">${esc(t('fi_empty'))}</p>`;
-  return `<h3>${esc(t('fi_head', { n: l.length, max: FIRMS_MAX }))}</h3>${l.map((f) => line(c, f)).join('')}<p class="hint">${esc(t('fi_hint'))}</p>`;
+  const x = firmPlan(s), f = x && l[x.i];
+  const next = !x ? '' : `<p class="firmnext">${c.icon(x.war ? 'Swords' : 'Hourglass')}<span>${esc(x.war ? t('fi_next_war') : f ? t('fi_next', { date: c.fdate(x.day), f: firmName(f), n: pct(firmRisk(f)) }) : t('fi_next_none', { date: c.fdate(x.day) }))}</span></p>`;
+  if (!l.length) return `<h3>${esc(t('fi_head', { n: 0, max: FIRMS_MAX }))}</h3><p class="hint">${esc(t('fi_empty'))}</p>${next}`;
+  return `<h3>${esc(t('fi_head', { n: l.length, max: FIRMS_MAX }))}</h3><div class="firmlist">${l.map((f) => `<section>${line(c, f)}</section>`).join('')}</div>${next}<p class="hint">${esc(t('fi_hint'))}</p>`;
 }

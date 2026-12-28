@@ -130,6 +130,13 @@ function upkeepFirms(s: GameState): void {
     if (home === undefined || f.level < 2) { drop(s, f); tell(s, 'lost', f); } else { f.city = home; f.level--; tell(s, 'fled', f); }
   }
 }
+/** Wann frühestens die nächste Entscheidung ansteht und bei welcher Firma; -1, wenn es noch keine gibt. Im Krieg ruht alles. */
+export function firmPlan(s: GameState): { day: number; i: number; war: boolean } | null {
+  if (!s.cities || !active(s) || s.firmAsk) return null;
+  return { day: Math.max(s.day + 1, s.firmNext ?? FIRM_FIRST), i: nextUp(s.firms ?? []), war: enemiesOf(s, s.player).length > 0 };
+}
+/** Dran ist, wer am längsten nicht gefragt wurde. */
+const nextUp = (l: readonly Firm[]): number => l.reduce((b, f, k) => (b < 0 || f.seen < l[b].seen ? k : b), -1);
 export function firmStep(s: GameState): void {
   if (!s.cities || !active(s)) return;
   upkeepFirms(s);
@@ -143,7 +150,7 @@ export function firmStep(s: GameState): void {
   if (s.day < (s.firmNext ?? FIRM_FIRST) || !quiet(s) || enemiesOf(s, p).length) return;
   const list = s.firms ?? [], until = s.day + FIRM_DAYS, r = roll(s, 1);
   const fresh = list.length < FIRMS_MAX && list.every((f) => f.level >= 2) && (!list.length || roll(s, 2) < 0.45);
-  const i = list.reduce((b, f, k) => (b < 0 || f.seen < list[b].seen ? k : b), -1), f = list[i];
+  const i = nextUp(list), f = list[i];
   s.firmNext = s.day + FIRM_GAP + Math.floor(roll(s, 3) * FIRM_SPREAD);
   const by = buyer(s);
   if (f && r < firmRisk(f)) s.firmAsk = { how: 'slump', i, until, ...(by >= 0 ? { by } : {}) };
