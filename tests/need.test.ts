@@ -1,11 +1,13 @@
 // Stunde der Not: Auslöser, drei Wege, höchstens einmal in fünf Jahren.
 import fs from 'node:fs';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, homeShare, loadGame, needOpen, relation, saveGame } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { mods, refreshMods } from '../src/sim/mods';
 import { needStep } from '../src/sim/need';
+import { needCounsel } from '../src/ui/need';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -54,4 +56,14 @@ it('Hilferuf wendet Nachbarn gegen den Angreifer, Gegenangriff füllt Armeen', (
 it('Texte in beiden Sprachen', () => {
   const de = deFront as Record<string, string>, en = enFront as Record<string, string>;
   for (const k of Object.keys(de).filter((x) => /^(ne[A-Z_]|ev_need)/.test(x))) expect(en[k], k).toBeTruthy();
+});
+
+it('Ottos Rat passt zur Lage', () => {
+  const { s, p, f } = setup(0.4), k = s.countries[p];
+  s.stats[f].armyStrength = 100000; k.stab = 60; k.manpower = 90000; k.treasury = 9999;
+  s.stats[p].armyStrength = 90000; expect(needCounsel(s)).toEqual({ id: 'gamble', why: 'even' });
+  s.stats[p].armyStrength = 30000; expect(needCounsel(s)).toEqual({ id: 'levy', why: 'weak' });
+  k.treasury = 0; expect(needCounsel(s)).toEqual({ id: 'world', why: 'gold' });
+  k.manpower = 0; expect(needCounsel(s)).toEqual({ id: 'levy', why: 'men' });
+  k.stab = 10; expect(needCounsel(s).id).toBe('world'); // ein Aufgebot würde das Volk noch mehr aufbringen
 });
