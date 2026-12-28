@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
+import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, sagaScene, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Kampagne', () => {
@@ -14,7 +14,7 @@ it('Kampagne', () => {
     const p = s.player, k = s.countries[p], x = s.saga!, do_ = (c: Command) => applyCommand(s, p, c), line: string[] = [];
     for (let d = 1; d <= 365 * 16 && !s.result; d++) {
       tick(s);
-      for (const e of s.events) if (e.type === 'saga' && (e.how === 'won' || e.how === 'lost')) line.push(`${s.day}:${e.id}${e.how === 'won' ? '+' : '-'}`); else if (e.type === 'war' && (e.a === p || e.b === p)) line.push(`${s.day}:Krieg ${s.countries[e.a === p ? e.b : e.a].tag} ${Math.round(s.stats[p].armyStrength / 1000)}k/${Math.round(s.stats[e.a === p ? e.b : e.a].armyStrength / 1000)}k`); else if (e.type === 'exile') line.push(`${s.day}:Exil ${e.what}`);
+      for (const e of s.events) if (e.type === 'saga' && (e.how === 'won' || e.how === 'lost')) line.push(`${s.day}:${e.id}${e.how === 'won' ? '+' : '-'}`); else if (e.type === 'saga' && e.how === 'scene' && sagaScene(e.id)?.during) line.push(`${s.day}:(${e.id})`); else if (e.type === 'war' && (e.a === p || e.b === p)) line.push(`${s.day}:Krieg ${s.countries[e.a === p ? e.b : e.a].tag} ${Math.round(s.stats[p].armyStrength / 1000)}k/${Math.round(s.stats[e.a === p ? e.b : e.a].armyStrength / 1000)}k`); else if (e.type === 'exile') line.push(`${s.day}:Exil ${e.what}`);
       if (x.open) { const n = x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'brink' ? 0 : way; do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
       if (s.exile) { do_({ t: 'exile', act: 'rise' }) || do_({ t: 'exile', act: 'cells' }) || do_({ t: 'exile', act: 'appeal' }); continue; }
       if (d % 5 || !k.alive) continue;

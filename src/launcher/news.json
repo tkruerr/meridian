@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-papagei",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Der Papagei weiß etwas",
+      "en": "Campaign: the parrot knows something"
+    },
+    "text": {
+      "de": "Lange Aufgaben der Kampagne werden jetzt je Kapitel höchstens einmal von einem kurzen Zwischenspiel unterbrochen. Hinter dem Vorhang sitzt der Papagei deines Vorgängers, der Marschall schickt ein Schachbrett, Helena Voss eine Rechnung, und Mara legt dir drei Masken neben das Frühstücksei. Manches davon kommt später zurück, also überleg gut, wen du dem Zoo überlässt.",
+      "en": "Long campaign tasks are now interrupted by a short interlude, at most once per chapter. Your predecessor’s parrot sits behind the curtain, the Marshal sends a chessboard, Helena Voss an invoice, and Mara puts three masks beside your breakfast egg. Some of it comes back later, so think carefully about whom you give to the zoo."
+    }
+  },
+  {
     "id": "2026-12-28-letztes-kapitel",
     "date": "2026-12-28",
     "image": "dawn",
