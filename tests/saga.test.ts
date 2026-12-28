@@ -45,7 +45,7 @@ describe('Kampagne', () => {
     const { s, p, x } = start('DEU', 'emil');
     pick(s, 1); settle(s, true); pick(s, 0);
     pick(s, 0); expect(x.clear).toEqual(['mara']);
-    pick(s, 1); settle(s, true); expect(relation(s, p, x.foe)).toBeLessThan(0);
+    pick(s, 1); settle(s, true); expect(relation(s, p, x.foe)).toBeLessThan(0); expect(x.at).toBe('soup'); pick(s, 1);
     pick(s, 0); expect(x.fate).toBe('peace');
     off(s, 1, 0); expect(x.bond).toBe('emil');
     pick(s, 1); settle(s, true); expect(x.at).toBe('baker'); pick(s, 0); pick(s, 2); expect(x.clear).toEqual(['mara', 'otto']); book(s);
@@ -77,7 +77,7 @@ describe('Kampagne', () => {
   });
   it('Wer den Falschen verhaftet, kann den Verräter noch jagen, und ein alter Freund hebt in letzter Minute ab', () => {
     const { s, p, x } = start('POL', 'otto');
-    pick(s, 0); settle(s, true); pick(s, 0); pick(s, 0); pick(s, 0); settle(s, true);
+    pick(s, 0); settle(s, true); pick(s, 0); pick(s, 0); pick(s, 0); settle(s, true); pick(s, 0);
     pick(s, 2); expect(x.fate).toBe('sold'); expect(x.clear).toEqual(['mara', 'emil']); off(s, 0, 0);
     pick(s, 1); settle(s, true); pick(s, 0); pick(s, 0); book(s); pick(s, 0); expect(sagaProgress(s)!.goal).toBeGreaterThanOrEqual(40); settle(s, true); pick(s, 2); pick(s, 1); pick(s, 0);
     pick(s, 0); pick(s, 1); expect(x.at).toBe('wrong'); pick(s, 0); expect(sagaProgress(s)!.goal).toBe(1); settle(s, true);
@@ -172,6 +172,17 @@ describe('Kampagne', () => {
     expect(go(0, 'poker', 1).x.clear).toEqual(['emil']); expect(go(1, 'waltz', 1).x.clear).toEqual(['emil']);
     const late = (g: ReturnType<typeof go>, way: number) => { g.x.at = 'clock'; g.x.due = g.s.day; g.x.ch = 6; pick(g.s, way); return g.x.task!.goal; };
     expect([0, 2].map((a) => late(go(1, 'waltz', a), 1))).toEqual([1, 2]); expect([1, 2].map((a) => late(go(2, 'siege', a), 2))).toEqual([1, 2]);
+  });
+  it('Jeder Weg zur Brücke hat in Kapitel 2 eine eigene Szene, und ihre Antworten wirken nach', () => {
+    const men = (s: GameState) => s.armies.reduce((n, q) => n + (q.owner === s.saga!.foe ? q.strength : 0), 0);
+    const go = (opt: number, scene: string, answer: number) => {
+      const g = start('POL', 'mara'), { s, p, x } = g; s.countries[p].treasury = 1e4; x.at = 'coup'; x.due = s.day; x.ch = 2; pick(s, opt); settle(s, true); wait(s); expect(x.at).toBe(scene);
+      const was = men(s); expect(applyCommand(s, p, { t: 'saga', opt: answer })).toBe(true); expect(x.at).toBe('bluff'); return { ...g, was };
+    };
+    for (const [answer, share] of [[1, 0.9], [2, 1]] as const) { const g = go(2, 'rails', answer); expect(men(g.s)).toBeCloseTo(g.was * share, 0); }
+    for (const [answer, share] of [[1, 0.85], [2, 1]] as const) { const g = go(0, 'drill', answer); pick(g.s, 1); expect(g.x.task?.id).toBe('war'); expect(men(g.s)).toBeCloseTo(g.was * share, 0); }
+    const late = (answer: number) => { const { s, p, x } = go(1, 'soup', answer); addRelation(s, p, x.foe, -relation(s, p, x.foe)); x.at = 'table'; x.due = s.day; x.ch = 6; pick(s, 1); return x.task!.goal; };
+    expect([0, 1].map(late)).toEqual([20, 30]);
   });
   it('Aus der Asche wird mit einer Forschung doch noch ein Notizbuch, und wer die Wanze foppt, jagt leichter', () => {
     for (const won of [true, false]) { const { s, x } = start('POL', 'mara'); x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); expect(x.task?.id).toBe('glue'); settle(s, won); expect(x.at).toBe(won ? 'cipher' : 'ball'); }
@@ -268,7 +279,7 @@ describe('Kampagne', () => {
   it('Der Weg ins Innere stellt am Ende noch einmal vor die Wahl', () => {
     for (const [opt, end] of [[0, 'master'], [1, 'ash']] as const) {
       const { s, x } = start('TUR', 'mara');
-      pick(s, 0); settle(s, true); pick(s, 0); pick(s, 1); pick(s, 2); settle(s, true); pick(s, 1);
+      pick(s, 0); settle(s, true); pick(s, 0); pick(s, 1); pick(s, 2); settle(s, true); expect(x.at).toBe('rails'); pick(s, 0); pick(s, 1);
       expect(atWar(s, s.player, x.foe)).toBe(true); settle(s, true); pick(s, 1); off(s, 2);
       pick(s, 0); settle(s, true); expect(x.at).toBe('vote'); pick(s, 2); pick(s, 1); book(s); pick(s, 0); settle(s, true); pick(s, 2); pick(s, 2); pick(s, 0); pick(s, 1);
       pick(s, 0); pick(s, 0); expect(x.at).toBe('lie'); pick(s, 0); settle(s, true); pick(s, 0);
@@ -294,5 +305,12 @@ describe('Kampagne', () => {
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];
       for (const k of keys) { const x = t(k, v); expect(x, `${l} ${k}`).not.toBe(k); expect(x, k).not.toContain('{{'); }
     }
+  });
+  it('zählt neue Partner auch dann, wenn alte Freunde abkühlen', () => {
+    const { s, p, x } = start('POL', 'mara'), others = s.countries.filter((c) => c.alive && c.id !== p && c.id !== x.foe).slice(0, 4).map((c) => c.id), to = (c: number, v: number) => addRelation(s, p, c, v - relation(s, p, c));
+    for (const c of s.countries) if (c.alive && c.id !== p) to(c.id, 0);
+    to(others[0], 60); to(others[1], 60); x.at = 'table'; x.ch = 6; x.open = true; delete x.due; pick(s, 0); expect(x.task).toMatchObject({ id: 'swing', base: 2, goal: 2 });
+    to(others[0], 0); to(others[1], 0); s.day++; sagaStep(s); expect(sagaProgress(s)?.have).toBe(0);
+    to(others[2], 60); s.day++; sagaStep(s); expect(sagaProgress(s)?.have).toBe(1); to(others[3], 60); s.day++; sagaStep(s); expect(x.at).toBe('door');
   });
 });

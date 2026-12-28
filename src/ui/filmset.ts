@@ -42,6 +42,7 @@ import { drawRaft, type RaftShot } from './raft';
 import { drawQuiz, type QuizShot } from './quiz';
 import { drawFour, type FourShot } from './four';
 import { drawTour, type TourShot } from './tour';
+import { drawMatch, type MatchShot } from './matchday';
 import { drawFloe, type FloeShot } from './floe';
 import { drawStill, type StillShot } from './still';
 import { drawSpan, type SpanShot } from './span';
@@ -155,6 +156,7 @@ import { drawLander, type LandShot } from './lander';
 import { drawEncore } from './caperb';
 import { type AfieldShot, drawAfield } from './afield';
 import { castBust } from './cast';
+import { drawPodium, type PodiumShot } from './podia';
 import { drawUpshot, type UpshotShot } from './upshot';
 import { drawHomeward, type HomewardShot } from './homeward';
 import { drawEvening, type EveningShot } from './evening';
@@ -219,6 +221,7 @@ export type Shot =
   | ({ k: 'quiz' } & QuizShot)
   | ({ k: 'four' } & FourShot)
   | ({ k: 'tour' } & TourShot)
+  | ({ k: 'match'; face: Face } & MatchShot)
   | ({ k: 'floe' } & FloeShot)
   | ({ k: 'still' } & StillShot)
   | ({ k: 'span' } & SpanShot)
@@ -317,6 +320,7 @@ export type Shot =
   | ({ k: 'midnight' } & MidnightShot)
   | ({ k: 'parting' } & PartingShot)
   | ({ k: 'caper' } & CaperShot)
+  | ({ k: 'plaza' } & PodiumShot)
   | ({ k: 'afield' } & AfieldShot)
   | ({ k: 'square' } & SquareShot)
   | ({ k: 'exact' } & ExactShot)
@@ -537,6 +541,7 @@ export class FilmSet {
       case 'daybreak': drawDaybreak(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'carpet': drawCarpet(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'afield': drawAfield(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
+      case 'plaza': drawPodium(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'redline': drawRedline(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
       case 'rung': drawRung(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'bows': drawBows(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
@@ -623,6 +628,7 @@ export class FilmSet {
       case 'still': drawStill(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
+      case 'match': { const w = (t + 1.4) % 4.1; drawMatch(c, s, t, f.still ? 4 : f.b, { foe: (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, s.id)), own: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'praline': { const w = (t + 1.4) % 4.1; drawPraline(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'snowball': { const w = (t + 1.4) % 4.1; drawSnowball(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'four': { const w = (t + 1.4) % 4.1; drawFour(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }

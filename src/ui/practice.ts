@@ -48,7 +48,9 @@ import { openSoda } from '../sim/soda';
 import { openCargo } from '../sim/cargo';
 import { openCave } from '../sim/cave';
 import { openFair } from '../sim/fair';
+import { castHtml } from './cast';
 import { cupHtml } from './cup';
+import { DUEL_LEN, noteRival, rivalStars, rivalWins, rivalsDone, RIVALS, type Rival } from './matchday';
 import { openJunction } from '../sim/junction';
 import { openConga } from '../sim/conga';
 import { openRoof } from '../sim/roof';
@@ -110,7 +112,7 @@ import type { GameEvent, GameState } from '../sim/types';
 import { later, ready } from './art';
 import { dayId, daySeed } from '../sim/daily';
 import type { Beat, Film } from './cinema';
-import { agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, radioFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, diveFilm, movieFilm, incogFilm, prankFilm, darkFilm, barterFilm, loafFilm, circusFilm, sheepFilm, bikeFilm, morseFilm, seekFilm, dudFilm, snowballFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
+import { face, agentFilm, bandFilm, blazeFilm, fakeFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, questPic, sweepFilm, coinFilm, veilFilm, glyphFilm, raftFilm, fleeFilm, radioFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, diveFilm, movieFilm, incogFilm, prankFilm, darkFilm, barterFilm, loafFilm, circusFilm, sheepFilm, bikeFilm, morseFilm, seekFilm, dudFilm, snowballFilm, pralineFilm, pancakeFilm, heistFilm, penpalFilm, ratFilm, bridgeFilm, captiveFilm, cipherFilm, countFilm, feastFilm, forgeFilm, huntFilm, kickFilm, laneFilm, moleFilm, noteOutcome, outageFilm, plotFilm, type Studio } from './films';
 import { FilmSet, type Shot } from './filmset';
 import { t } from './i18n';
 import type { WinCtx } from './windows';
@@ -605,6 +607,38 @@ export function tourFilm(o: Studio, seed: number, day?: string, noted: () => voi
   })();
   return { playable: true, next: () => film.next().value ?? null };
 }
+// ---------- Palastliga: drei Abenteuer gegen eine Figur ----------
+/** Zwei Abenteuer zur Wahl: eines aus dem Lieblingsfach der Figur und eines aus einem anderen Regal */
+export function matchPicks(r: Rival, seed: number, had: readonly DrillId[]): [DrillId, DrillId] {
+  const free = (l: readonly DrillId[]) => l.filter((id) => !had.includes(id)), home = free(SHELVES[r.best]), away = free(DRILL_IDS.filter((id) => !SHELVES[r.best].includes(id)));
+  return [away[(seed >>> 3) % away.length], home[(seed >>> 7) % home.length]];
+}
+export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.floor(Math.random() * 1e9), noted: () => void = () => {}): Film {
+  const r = RIVALS[i], name = t('plg_n_' + r.id), chap = t('plg_vs', { c: name }), who = { name, face: castHtml(r.id, 'big') }, say = (k: string) => t(`plg_${r.id}_${k}`);
+  const film = (function* (): Generator<Beat, void, undefined> {
+    for (let again = true, first = true; again; first = false) {
+      again = false; const mine: number[] = [], theirs: number[] = [], plus: boolean[] = [], had: DrillId[] = [], own = face(o.s(), o.s().player), total = (l: number[]) => l.reduce((a, b) => a + b, 0), talk = { up: 0, dn: 0 };
+      const board = (end?: 'won' | 'lost'): Shot => ({ k: 'match', id: r.id, name, you: t('plg_you'), face: own, mine: [...mine], theirs: [...theirs], plus: [...plus], end });
+      if (first) yield { shot: board(), chap, grip: true, who: { ...who, sub: t('plg_w_' + r.id) }, text: say('hi'), sound: 'curtain' };
+      for (let n = 0; n < DUEL_LEN; n++) {
+        const h = seed(), two = matchPicks(r, h, had); let at = -1;
+        yield { shot: board(), grip: true, chap: `${chap} · ${t('plg_round', { n: n + 1, m: DUEL_LEN })}`, text: t('plg_pick' + n), sound: 'select', picks: [...two.map((id, k): NonNullable<Beat['picks']>[number] => ({ icon: k ? 'Star' : 'Play', label: t('prc_' + id), sub: k ? t('plg_home', { c: name }) : t(`prc_${id}_s`), go: () => { at = k; } })), { icon: 'X', cls: 'quiet', label: t('plg_stop'), go: () => {} }] };
+        if (at < 0) return;
+        const id = two[at], q = round(o, id, h % 1e6, t('plg_round', { n: n + 1, m: DUEL_LEN })); had.push(id); for (let b = q.next(); b; b = q.next()) yield b;
+        const a = q.score(), b = rivalStars(r, at === 1, h); note(id, a); noted(); mine.push(a + at); theirs.push(b); plus.push(at === 1);
+        const d = a + at - b, side = d < 0 ? 'up' : 'dn', res = t('plg_res', { a: a + at, b, c: name }); if (n < DUEL_LEN - 1) yield { shot: board(), chap, grip: true, who, text: `${res} ${d ? say(side + ((talk[side]++ % 2) + 1)) : t('plg_even')}`, sound: d < 0 ? 'notify' : 'cheer' };
+      }
+      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()]; noted();
+      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh ? (next ? t('plg_next', { c: t('plg_n_' + next.id) }) : t('plg_champ')) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
+    }
+  })();
+  return { playable: true, next: () => film.next().value ?? null };
+}
+/** Acht Figuren in einer Reihe: geschlagen, als Nächstes dran oder noch gesperrt */
+function leagueHtml(c: WinCtx): string {
+  const { esc } = c, n = rivalsDone();
+  return `<h3>${esc(t('plg_t'))} · ${n} / ${RIVALS.length}</h3><p class="hint">${esc(t(n < RIVALS.length ? 'plg_about' : 'plg_all'))}</p><div class="rivals">${RIVALS.map((r, i) => { const name = t('plg_n_' + r.id), w = rivalWins(r.id), sub = i > n ? t('plg_lock') : w ? t('plg_won', { n: w }) : t('plg_new'); return `<button data-a="rival" data-v="${i}" class="${i < n ? 'done' : i === n ? 'on' : ''}" ${i > n ? 'disabled' : ''} aria-label="${esc(`${t('plg_dare', { c: name })}, ${sub}`)}">${castHtml(r.id)}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`; }).join('')}</div>`;
+}
 /** Knöpfe für Tagesrunde und Zufallsrunde */
 function tourHtml(c: WinCtx): string {
   const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day));
@@ -642,5 +676,5 @@ export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => p
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
 }

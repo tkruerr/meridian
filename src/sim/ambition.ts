@@ -26,12 +26,13 @@ const cityCount = (s: GameState, p: number) => s.stats[p].cityCount ?? 0;
 const levelGoal = (want: number, b: BuildingId) => (s: GameState, p: number) => Math.min(levels(s, p, b) + want, Math.max(levels(s, p, b) + 1, 3 * cityCount(s, p)));
 const roomFor = (b: BuildingId) => (s: GameState, p: number) => levels(s, p, b) < 3 * cityCount(s, p);
 
+const free = (s: GameState, p: number): boolean => s.countries[p].overlord < 0; // ein Vasall darf keine Kriege erklären
 export const AMBITIONS: readonly Def[] = [
-  { id: 'realm', years: 8, goal: (s, p) => Math.max(40, Math.round(s.stats[p].cells * 0.4)), now: (s, p) => s.stats[p].cells, delta: true },
-  { id: 'rival', years: 6, goal: () => 1, arg: rivalOf, now: (s, p, r) => (!s.countries[r]?.alive || s.countries[r].overlord === p || s.owner[s.countries[r].capital] === p ? 1 : 0) },
-  { id: 'sword', years: 5, goal: () => 15, now: (s) => counter(s, 'battles'), delta: true },
-  { id: 'dictate', years: 6, goal: () => 3, now: (s) => counter(s, 'treaties') + counter(s, 'ultimata'), delta: true },
-  { id: 'lords', years: 8, goal: (s, p) => vassalsOf(s, p).length + 2, now: (s, p) => vassalsOf(s, p).length, when: (s, p) => s.countries[p].overlord < 0 },
+  { id: 'realm', years: 8, goal: (s, p) => Math.max(40, Math.round(s.stats[p].cells * 0.4)), now: (s, p) => s.stats[p].cells, delta: true, when: free },
+  { id: 'rival', years: 6, goal: () => 1, arg: rivalOf, now: (s, p, r) => (!s.countries[r]?.alive || s.countries[r].overlord === p || s.owner[s.countries[r].capital] === p ? 1 : 0), when: free },
+  { id: 'sword', years: 5, goal: () => 15, now: (s) => counter(s, 'battles'), delta: true, when: free },
+  { id: 'dictate', years: 6, goal: () => 3, now: (s) => counter(s, 'treaties') + counter(s, 'ultimata'), delta: true, when: free },
+  { id: 'lords', years: 8, goal: (s, p) => vassalsOf(s, p).length + 2, now: (s, p) => vassalsOf(s, p).length, when: free },
   { id: 'league', years: 5, goal: () => 3, now: (s, p) => alliesOf(s, p).filter((a) => relation(s, p, a) >= 40).length, when: (s, p) => s.countries[p].overlord < 0 && alliesOf(s, p).length < 3 },
   { id: 'traders', years: 5, goal: () => 3, now: (s, p) => pactsOf(s, p).length, when: (s, p) => pactsOf(s, p).length < 3 },
   { id: 'savants', years: 6, goal: () => 9, now: (s, p) => s.countries[p].techs?.length ?? 0, delta: true, when: (s, p) => (s.countries[p].techs?.length ?? 0) <= 20 },

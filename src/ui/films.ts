@@ -177,6 +177,7 @@ import { EXILE_ACTS } from '../sim/exile';
 import { FAILS, PARTINGS, type PartingId } from './farewells';
 import { MIDNIGHTS } from './midnight';
 import { ECHO_ID, ECHOES, type Echo } from './ovation';
+import { podiumOf } from './podia';
 import { TALES } from './citytale';
 import { SIGNINGS } from './signing';
 import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
@@ -408,7 +409,7 @@ function* cupped(o: Studio, id: CupId, g: Script): Script {
   yield { shot: { k: 'cup', own: land(s, s.player), foe: land(s, foe), w: x.w, l: x.l, how: x.how, end: x.end }, chap: t('cup_t'), title: x.end ? t('cup_e_' + x.end) : undefined, text: t(x.end ? 'cup_r_' + x.end : x.w > x.l ? 'cup_s_lead' : x.w < x.l ? 'cup_s_back' : 'cup_s_even', { c, w: x.w, l: x.l, a: CUP_STAB }), sound: x.end === 'won' ? 'triumph' : x.end ? 'cheer' : 'ring' };
 }
 const land = (s: GameState, c: number) => ({ tag: s.countries[c].tag, color: s.countries[c].color });
-const face = (s: GameState, c: number): Face => ({ name: summitName(s, c), trait: LOOK[styleOf(s, c)], level: 4 });
+export const face = (s: GameState, c: number): Face => ({ name: summitName(s, c), trait: LOOK[styleOf(s, c)], level: 4 });
 const guest = (o: Studio, c: number): Beat['who'] => ({ name: summitName(o.s(), c), sub: `${o.name(c)}, ${t('style_' + styleOf(o.s(), c))}`, flag: flagHtml(o.s().countries[c], 'big') });
 /** Standzeit eines Satzes: Tippen und in Ruhe zu Ende lesen. */
 const long = (text: string): number => 2600 + Math.round((text.length / 52) * 1000);
@@ -551,14 +552,15 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Rede an die Nation ----------
-/** Kriege gibt es viele: Vier Anfänge wechseln sich ab, Karte und Szene zeigen denselben */
-export const speechIntro = (q: { why: string; until: number }): string => (q.why === 'war' ? inTurn('sp_i_war', 4, q.until) : 'sp_i_' + q.why);
+/** Reden gibt es viele: Die Anfänge wechseln sich ab, Karte und Szene zeigen denselben */
+export const speechIntro = (q: { why: string; until: number }): string => (q.why === 'first' ? 'sp_i_first' : inTurn('sp_i_' + q.why, q.why === 'war' ? 4 : 3, q.until));
 export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   const pic = (what: 'one' | 'cards', ids: string[]): Shot => ({ k: 'question', what, id: 'speech:' + ids[0], ids: ids.map((x) => 'speech:' + x), own: host }); // was jede Antwort auf dem Platz bewirkt
-  if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t(speechIntro(q), { c: foe }) };
+  const spot = (key: string, crowd: number): Shot => { const id = podiumOf(key); return id ? { k: 'plaza', id, own: host } : square(crowd); }; // mitten auf dem Platz oder am Pult
+  if (fresh) { const key = speechIntro(q); yield { shot: spot(key, q.crowd), chap, title: t('sp_t_' + why), text: t(key, { c: foe }) }; }
   while (s.speech) {
     if (heckleOpen(s)) {
       const v = s.speech.crowd, id = s.speech.heckle!, oops: Shot = { ...square(v), heckle: id } as Shot; let act: SlipAct | '' = '';
@@ -579,7 +581,8 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     if (!said) return;
     const now = m.crowd, d = now - was;
     yield { shot: pic('one', [said]), chap, who: you(o), text: t(inTurn('sp_q_' + said, 4, s.day * 8 + m.said.length)), ms: 2800 };
-    yield { shot: square(now), chap, text: t(inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length)), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
+    const heard = inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length);
+    yield { shot: spot(heard, now), chap, text: t(heard), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') { // wie die Rede nachwirkt: jedes Mal ein anderes Bild
       const n = Number(inTurn1(`sp_x_${outcome}_`, ECHOES[outcome] + 1, s.day).slice(`sp_x_${outcome}_`.length)), v = { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }, told = n > ECHOES[outcome];
       yield { shot: told ? square(outcome === 'great' ? 100 : now) : { k: 'echo', id: (ECHO_ID[outcome] + n) as Echo, own: host }, chap, title: t('sp_e_' + outcome), text: told ? t(`sp_e_${outcome}_s`, v) : `${t(`sp_x_${outcome}_${n}`)} ${t(outcome === 'flat' ? 'sp_x_down' : 'sp_x_up', v)}`, sound: outcome === 'flat' ? undefined : 'cheer' };
@@ -3897,7 +3900,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   const stand = (war = false): Shot => rally(s, p, 94, war);
   if (e.type === 'found' && (e.how === 'new' || e.how === 'done' || e.how === 'seat')) return pair(e.how === 'seat' ? { k: 'tiding', id: 'move', own: land(s, p) } : poster(s, e.how === 'new' ? 'camp' : 'train'), t('fv_found_' + e.how), e.how === 'done' ? poster(s, 'skycity') : grand(s, e.how === 'seat' ? 'smile' : 'cranesoff'), t('bl_nc_' + e.how, { city: s.cities![e.city][lang()] }), t(`bl_nc_${e.how}_s`), 'triumph');
   if (e.type === 'strait' && (e.how === 'got' || e.how === 'lost' || e.how === 'shut')) return pair(grand(s, 'strait_' + e.how, e.by), t('fv_strait_' + e.how), e.how === 'got' || e.by < 0 ? poster(s, 'canal') : globe(s, e.by, p), t('sz_' + e.id), t('bl_sz_' + e.how, { c: e.by >= 0 ? o.name(e.by) : '' }), e.how === 'got' ? 'cheer' : 'loss');
-  if (e.type === 'tech' && e.country === p && !s.cogs && PREMIERES[e.tech]) { const n = s.countries[p].techs?.length ?? 0, shot = (what: 'veil' | 'show'): Shot => ({ k: 'premiere', what, id: e.tech, own: land(s, p) }); return pair(shot('veil'), t(e.tech === 'nuclear' ? 'prm_in_x' : 'prm_in' + (n % 4)), shot('show'), t('tech_' + e.tech), t('prm_' + e.tech), e.tech === 'nuclear' ? 'war' : 'cheer', 'curtain'); }
+  if (e.type === 'tech' && e.country === p && !s.cogs && PREMIERES[e.tech]) { const n = e.tech === 'nuclear' ? 0 : turnAt('prm_in', 11, `${s.day}|${e.tech}`), shot = (what: 'veil' | 'show'): Shot => ({ k: 'premiere', what, id: e.tech, own: land(s, p), act: n > 3 ? n - 3 : undefined }); return pair(shot('veil'), t(e.tech === 'nuclear' ? 'prm_in_x' : 'prm_in' + n), shot('show'), t('tech_' + e.tech), t('prm_' + e.tech), e.tech === 'nuclear' ? 'war' : 'cheer', 'curtain'); }
   if (e.type === 'coal' && e.how === 'broken') return pair(globe(s, p, p, true), t('fv_coal'), hour('apart'), t('bl_coal'), t('bl_coal_s'), 'triumph');
   if (e.type === 'frost' && (e.how === 'start' || e.how === 'won')) return pair(grand(s, e.how === 'won' ? 'thaw' : 'snow'), t('fv_frost_' + e.how), e.how === 'won' ? hour('spring') : poster(s, 'frost'), t('bl_fr_' + e.how), t(`bl_fr_${e.how}_s`, { own: o.fmt(e.own ?? 0), foe: o.fmt(e.foe ?? 0) }), e.how === 'won' ? 'cheer' : 'alarm');
   if (e.type === 'cold' && e.how === 'hot' && s.cold) { const [a, b] = s.cold.lead; return pair(globe(s, a, b), t('fv_cold_hot', { a: o.name(a), b: o.name(b) }), grand(s, 'worldwar'), t('co_100'), t('ev_co_hot'), 'war', 'alarm'); }
