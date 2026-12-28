@@ -66,6 +66,8 @@ export function mountCinema(h: typeof hooks): void {
   }, true);
 }
 export const filmOpen = (): boolean => !!film;
+/** Was im Film gerade zu sehen ist: Kulisse oder Art der Einstellung. */
+export const filmKind = (): string => (beat ? (beat.shot.k === 'scene' ? beat.shot.kind : beat.shot.k) : '');
 /** Millisekunden seit dem letzten Film; hält kurze Filme auf Abstand. */
 export const sinceFilm = (): number => (film ? 0 : performance.now() - lastEnd);
 export function playFilm(f: Film, first = false): void {
