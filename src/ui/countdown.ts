@@ -10,7 +10,7 @@ const INK = '#0b1220', IVORY = '#f4ead2', GREEN = '#58b368', GOLD = '#e6b93f', R
 export const needle = (b: number, speed: number): number => 50 - 50 * Math.cos(b * speed);
 const rnd = (i: number) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); };
 
-function rocket(c: Ctx, color: string, x: number, y: number, t: number, fire: number): void {
+export function rocket(c: Ctx, color: string, x: number, y: number, t: number, fire: number): void {
   c.save(); c.translate(x, y);
   if (fire > 0) { glow(c, `rgba(255,190,90,${0.75 * fire})`, 0, 30, 190); for (let i = 0; i < 3; i++) { const l = (90 + 26 * Math.sin(t * 31 + i * 2)) * fire * (1 - i * 0.25); c.fillStyle = ['#ff7a3c', '#ffc04d', '#fff4cf'][i]; c.beginPath(); c.moveTo(-17 + i * 5, 0); c.quadraticCurveTo(-13 + i * 4, l * 0.6, 0, l); c.quadraticCurveTo(13 - i * 4, l * 0.6, 17 - i * 5, 0); c.fill(); } }
   for (const d of [-1, 1]) { c.fillStyle = color; c.beginPath(); c.moveTo(d * 24, -72); c.quadraticCurveTo(d * 52, -40, d * 48, 6); c.lineTo(d * 22, -12); c.fill(); }
