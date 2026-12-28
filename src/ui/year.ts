@@ -10,7 +10,7 @@ export const OMEN_ICON: Record<OmenId, string> = { crown: 'Crown', bread: 'Coins
 type Eye = { s: () => GameState; fmt: (v: number) => string };
 const num = (o: Eye, x: OmenId, v: number) => (x === 'crown' || x === 'star' || x === 'heart' || x === 'dove' ? String(v) : o.fmt(v));
 /** Was für diese Deutung zu tun ist. */
-export const omenGoal = (o: Eye, x: OmenId): string => t(`om_${x}_goal`, { v: num(o, x, omenAt(o.s(), x).goal) });
+export const omenGoal = (o: Eye, x: OmenId): string => (x === 'crown' && omenAt(o.s(), x).goal <= 1 ? t('om_crown_top') : t(`om_${x}_goal`, { v: num(o, x, omenAt(o.s(), x).goal) }));
 /** Zeile für die Lageübersicht: das eigene Blei und wie weit es ist. */
 export function omenSituation(c: WinCtx): { cls: string; text: string }[] {
   const s = c.s, id = s.year?.omen, q = id && s.player >= 0 ? omenState(s) : null; if (!id || !q) return [];
