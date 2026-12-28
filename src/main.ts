@@ -201,6 +201,7 @@ import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
 import { UPSHOT_ICON, upshotSet } from './ui/upshot';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
+import { safeCell } from './ui/breakout';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { MapKeys, mapKey } from './ui/mapkeys';
 import { lookup } from './ui/lookup';
@@ -2588,6 +2589,16 @@ function act(a: string, v: number) {
     case 'budget': win = 'state'; pageOf.state = 'purse'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); clearView(); break;
+    case 'breakOut': {
+      let went = 0;
+      for (const a of s.armies) if (selected.has(a.id) && a.owner === p && a.cut && !a.retreating) {
+        if (safeCell(s, a, (cell) => applyCommand(s, p, { t: 'move', ids: [a.id], cell })) >= 0) went++;
+      }
+      s.events = s.events.filter((e) => e.type !== 'noPath'); // die Suche selbst meldet nichts
+      audio.play(went ? 'move' : 'deny');
+      if (!went) { note({ day: s.day, key: 'brk_none', ids: {}, cls: 'bad' }); logOpen = true; logWorld = false; }
+      break;
+    }
     case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
     case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
