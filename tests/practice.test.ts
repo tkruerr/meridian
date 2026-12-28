@@ -8,7 +8,7 @@ import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n, setLang } from '../src/ui/i18n';
 import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
-import { DUEL_LEN, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
+import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -50,6 +50,14 @@ it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören z�
 it('stellt jedes Abenteuer in genau ein Regal', () => {
   expect(Object.values(SHELVES).flat().sort()).toEqual([...DRILL_IDS].sort());
 });
+it('Nach einer guten Übung lädt die nächste Figur der Palastliga ein, danach geht es dort weiter', () => {
+  const seen = new Set<number>();
+  for (let seed = 1; seed < 40 && seen.size < 2; seed++) {
+    const f = practiceFilm(o, 'kick', () => seed); let b = f.next(), n = 0; while (b && !end(b) && n++ < 160) { b.picks?.find((p) => !p.off)!.go(); b = f.next(); }
+    const good = (b!.title!.match(/★/g) ?? []).length > 1; seen.add(+good); expect(b!.picks).toHaveLength(good ? 3 : 2); if (good) { b!.picks![2].go(); expect(f.next()!.shot.k).toBe('match'); }
+  }
+  expect(seen.size).toBe(2);
+});
 it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Aufgeben zählt nicht', () => {
   const mean = RIVALS.map((r) => { let n = 0; for (let i = 0; i < 3000; i++) n += rivalStars(r, false, i * 7919 + 13); return n / 3000; }); for (let i = 1; i < mean.length; i++) expect(mean[i]).toBeGreaterThan(mean[i - 1]); expect(mean[0]).toBeLessThan(1); expect(mean[7]).toBeGreaterThan(2);
   for (const r of RIVALS) { const had = [...SHELVES[r.best].slice(0, 2)]; for (let i = 0; i < 60; i++) { const [a, b] = matchPicks(r, i * 1e6 + 77 * i, had); expect(SHELVES[r.best]).toContain(b); expect(SHELVES[r.best]).not.toContain(a); expect(had).not.toContain(b); } }
@@ -57,6 +65,11 @@ it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Au
   expect(rivalsDone()).toBe(0); expect(play(0, 1)).toBeNull(); expect(rivalsDone()).toBe(0);
   let won = 0; for (let i = 0; i < 2; i++) { const e = play(i, -1); if (e?.shot.k !== 'match') throw new Error(); expect(e.shot.mine).toHaveLength(DUEL_LEN); expect(e.shot.theirs).toHaveLength(DUEL_LEN); const a = e.shot.mine.reduce((x, y) => x + y, 0), b = e.shot.theirs.reduce((x, y) => x + y, 0); expect(e.shot.end).toBe(a >= b ? 'won' : 'lost'); expect(rivalWins(RIVALS[i].id)).toBe(a >= b ? 1 : 0); if (a >= b) won++; }
   expect(rivalsDone()).toBeLessThanOrEqual(won); expect(saveGame(s)).toBe(was);
+});
+it('Palastliga: Nach dem achten Sieg gibt es die Siegerehrung, und zwar nur einmal', () => {
+  for (const r of RIVALS.slice(0, 7)) while (!rivalWins(r.id)) noteRival(r.id);
+  const play = () => { let k = 0, n = 0, party = 0, won = false; const f = matchFilm(o, 7, () => 5 + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'champs') party++; if (b.shot.k === 'match' && b.shot.end) { won = b.shot.end === 'won'; b.picks!.at(-1)!.go(); } else b.picks?.find((p) => !p.off)!.go(); } return { party, won }; };
+  const a = play(), done = rivalsDone(); expect(a.party).toBe(a.won ? 1 : 0); expect(done).toBe(a.won ? 8 : 7); if (!a.won) noteRival('mara'); expect(rivalsDone()).toBe(8); expect(play().party).toBe(0);
 });
 it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute', () => {
   setLang('de');

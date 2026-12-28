@@ -584,15 +584,16 @@ function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => B
 }
 /** Ein Abenteuer zum Üben; am Ende gibt es Sterne und die Frage nach einer weiteren Runde. */
 export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Math.random() * 1e6), noted: () => void = () => {}): Film {
-  let r = round(o, id, seed(), t('prc_tag')), over = false, again = false;
+  let r = round(o, id, seed(), t('prc_tag')), over = false, again = false, match: Film | null = null;
   return {
     playable: true,
     next: () => {
+      if (match) return match.next();
       if (over) { if (!again) return null; over = again = false; r = round(o, id, seed(), t('prc_tag')); }
       const b = r.next(); if (b) return b;
       over = true; const last = r.last(); if (!last) return null;
-      const n = r.score(), top = note(id, n); noted();
-      return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }] };
+      const n = r.score(), top = note(id, n), foe = n > 1 ? RIVALS[rivalsDone()] : undefined; noted(); // wer gut spielt, bekommt eine Herausforderung aus der Palastliga
+      return { shot: last.shot, chap: t('prc_tag'), title: row(n), text: t('prc_n' + n) + (top && n ? ' ' + t('prc_top') : ''), sound: n === 3 ? 'triumph' : n ? 'cheer' : 'notify', picks: [{ icon: 'RefreshCw', label: t('prc_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('prc_done'), go: () => {} }, ...(foe ? [{ icon: 'Trophy', label: t('plg_dare', { c: t('plg_n_' + foe.id) }), sub: t('plg_hint'), go: () => { match = matchFilm(o, RIVALS.indexOf(foe), undefined, noted); } }] : [])] };
     },
   };
 }
@@ -647,8 +648,9 @@ export function matchFilm(o: Studio, i: number, seed: () => number = () => Math.
         const a = q.score(), b = rivalStars(r, at === 1, h); note(id, a); noted(); mine.push(a + at); theirs.push(b); plus.push(at === 1);
         const d = a + at - b, side = d < 0 ? 'up' : 'dn', res = t('plg_res', { a: a + at, b, c: name }); if (n < DUEL_LEN - 1) yield { shot: board(), chap, grip: true, who, text: `${res} ${d ? say(side + ((talk[side]++ % 2) + 1)) : t('plg_even')}`, sound: d < 0 ? 'notify' : 'cheer' };
       }
-      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()]; noted();
-      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh ? (next ? t('plg_next', { c: t('plg_n_' + next.id) }) : t('plg_champ')) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
+      const won = total(mine) >= total(theirs), tie = total(mine) === total(theirs), fresh = won && noteRival(r.id), next = RIVALS[rivalsDone()], all = fresh && !next; noted();
+      yield { shot: board(won ? 'won' : 'lost'), chap, grip: true, title: t(won ? 'plg_e_won' : 'plg_e_lost'), who, text: [tie ? t('plg_tie') : '', say(won ? 'won' : 'lost'), won ? (fresh && next ? t('plg_next', { c: t('plg_n_' + next.id) }) : '') : t('plg_retry')].filter(Boolean).join(' '), sound: won ? 'triumph' : 'notify', picks: all ? [{ icon: 'Trophy', label: t('plg_party'), go: () => {} }] : [{ icon: 'RefreshCw', label: t('plg_again'), go: () => { again = true; } }, { icon: 'Check', cls: 'quiet', label: t('plg_done'), go: () => {} }] };
+      if (all) yield { shot: { k: 'champs', you: t('plg_you'), face: own }, chap: t('plg_t'), grip: true, text: t('plg_party_t') + ' ' + t('plg_champ') + ' ' + t('plg_party_s'), sound: 'triumph' };
     }
   })();
   return { playable: true, next: () => film.next().value ?? null };

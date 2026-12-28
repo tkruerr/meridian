@@ -42,7 +42,7 @@ import { drawRaft, type RaftShot } from './raft';
 import { drawQuiz, type QuizShot } from './quiz';
 import { drawFour, type FourShot } from './four';
 import { drawTour, type TourShot } from './tour';
-import { drawMatch, type MatchShot } from './matchday';
+import { drawChamps, drawMatch, type ChampShot, type MatchShot } from './matchday';
 import { drawFloe, type FloeShot } from './floe';
 import { drawStill, type StillShot } from './still';
 import { drawSpan, type SpanShot } from './span';
@@ -222,6 +222,7 @@ export type Shot =
   | ({ k: 'four' } & FourShot)
   | ({ k: 'tour' } & TourShot)
   | ({ k: 'match'; face: Face } & MatchShot)
+  | ({ k: 'champs'; face: Face } & ChampShot)
   | ({ k: 'floe' } & FloeShot)
   | ({ k: 'still' } & StillShot)
   | ({ k: 'span' } & SpanShot)
@@ -628,6 +629,7 @@ export class FilmSet {
       case 'still': drawStill(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
+      case 'champs': drawChamps(c, s, t, f.still ? 4 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)), own: (x, y, k) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: 1, talk: 0, blink: 0 })) }); break;
       case 'match': { const w = (t + 1.4) % 4.1; drawMatch(c, s, t, f.still ? 4 : f.b, { foe: (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, s.id)), own: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'praline': { const w = (t + 1.4) % 4.1; drawPraline(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'snowball': { const w = (t + 1.4) % 4.1; drawSnowball(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
