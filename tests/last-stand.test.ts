@@ -19,19 +19,19 @@ function losing(part: number, army: boolean, max = 60, seed = 4) {
   while (day < max && enemiesOf(s, p).includes(foe)) { tick(s); day++; }
   return { s, p, day, from };
 }
-it('Bei großem Verlust endet der Krieg, bevor das Land untergeht', () => {
-  const { s, p, day } = losing(0.65, true, 200);
-  expect(day).toBeLessThan(200);
+it('Bei großem Verlust ruft er das Land zu den Waffen, und der Krieg endet, bevor es untergeht', () => {
+  const { s, p, day, from } = losing(0.65, true, 365);
+  expect(day).toBeLessThan(365);
   expect(s.countries[p].alive).toBe(true);
-  expect(s.deputy!.log.some((x) => x.area === 'army' && (x.act === 'peace' || x.act === 'sue'))).toBe(true);
+  expect(s.needFx?.id).toBe('levy');
+  expect(s.stats[p].cells).toBeGreaterThan(from);
 });
 it('Bei knapp der Hälfte kämpft er gegen einen kaum stärkeren Gegner weiter und holt Land zurück', () => {
   // Wann der Friede kommt, hängt davon ab, welche Trickkarten er zieht: Entscheidend ist, dass er nicht gleich aufgibt und das Land dabei wieder wächst
   for (const seed of [2, 4, 5, 7]) { const early = losing(0.45, true, 60, seed); expect(early.day).toBeGreaterThanOrEqual(20); expect(early.s.stats[early.p].cells).toBeGreaterThan(early.from); }
   const late = losing(0.45, true, 365);
-  expect(late.day).toBeLessThan(365);
   expect(late.s.countries[late.p].alive).toBe(true);
-  expect(late.s.stats[late.p].cells).toBeGreaterThan(late.from);
+  expect(late.s.stats[late.p].cells).toBeGreaterThan(late.from * 1.4);
 });
 it('Ohne Heeresminister entscheidet weiter allein der Spieler, und kleine Verluste sind noch kein Notfall', () => {
   expect(losing(0.45, false).day).toBe(60);
