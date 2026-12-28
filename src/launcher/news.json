@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-radio-heimat",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Radio Heimat: Musik aus dem Exil",
+      "en": "Radio Home: music from exile"
+    },
+    "text": {
+      "de": "Ist dein Land besetzt, gehst du jetzt vom Dachboden aus auf Sendung. Schau dir an, wie der Störwagen von Haus zu Haus fährt, und schick deine Lieder dorthin, wo viele zuhören und er gleich nicht hält. Je mehr mitsingen, desto größer wird der Rückhalt für deine Rückkehr. Üben kannst du im Abenteuerbuch.",
+      "en": "When your country is occupied, you now go on air from an attic. Watch how the jamming van moves from house to house, and send your songs where many people are listening and it is not about to stop. The more people sing along, the more support you gain for your return. You can practise in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-28-feldpost",
     "date": "2026-12-28",
     "image": "land",
@@ -2922,6 +2935,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-beute",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Wer bekommt die Beute?", "en": "Who gets the spoils?" },
+    "text": {
+      "de": "Bittest du einen Verbündeten um Kriegshilfe, macht ihr jetzt vorher ab, wem das eroberte Land gehört: halbe-halbe, alles für dich oder alles für den Freund. Und befreit ein Freund deine Heimat, bekommst du sie sofort zurück.",
+      "en": "When you ask an ally to join your war, you now agree beforehand who gets the conquered land: half each, all for you or all for your friend. And when a friend frees your homeland, you get it back at once."
     }
   },
   {

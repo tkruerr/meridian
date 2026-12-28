@@ -284,6 +284,8 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type NextAct = 'take' | 'wing' | 'home' | 'no';
+export type SpoilsDeal = 'half' | 'mine' | 'keep';
+export type SpoilsAct = SpoilsDeal | 'ask' | 'off' | 'take' | 'waive';
 export type GivebackAct = 'sell' | 'ally' | 'gift' | 'no';
 export type RegainAct = 'vow' | 'grow' | 'peace' | 'strike' | 'buy' | 'later';
 export type AmassAct = 'go' | 'wait' | 'off';
@@ -626,6 +628,7 @@ export type GameEvent =
   | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
+  | { type: 'radio'; how: 'start' | 'done'; n?: number }
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
   | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
@@ -686,6 +689,7 @@ export type GameEvent =
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
   | { type: 'nextdoor'; how: 'start' | NextAct | 'safe' | 'thanks' | 'fight'; v: number; foe: number; n: number }
   | { type: 'amass'; how: 'start' | 'saw' | 'ready' | AmassAct; foe: number; n: number }
+  | { type: 'spoils'; how: 'cut' | 'take' | 'waive'; ally: number; foe: number; n: number }
   | { type: 'giveback'; how: 'start' | GivebackAct; foe: number; n: number; gold: number }
   | { type: 'regain'; how: 'start' | 'chance' | 'won' | 'lost' | RegainAct; foe: number; n: number }
   | { type: 'tide'; how: 'start' | 'won' | TideAct; foe: number; n: number }
@@ -927,6 +931,8 @@ export interface FireworksJob { until: number; seed: number; lit: number[]; got:
 export interface SoapboxJob { until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
 /** Gänsealarm im Palastgarten; done nur im Film nach dem Ende (geese.ts) */
 export interface GeeseJob { until: number; seed: number; done?: number }
+/** Radio Heimat; done nur im Film nach dem Ende (radio.ts) */
+export interface RadioJob { until: number; seed: number; done?: number }
 /** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
 export interface CanteenJob { until: number; seed: number; done?: number }
 /** Der Drahtseilakt; done nur im Film nach dem Ende (rope.ts) */
@@ -1170,6 +1176,7 @@ export interface GameState {
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number }; next?: number }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
+  spoils?: { deals: { ally: number; foe: number; deal: SpoilsDeal; had: number[]; mine: number }[]; ask?: { ally: number; foe: number }; cut?: { ally: number; foe: number; cells: number[]; all: number; until: number } }; // Wer bekommt die Beute? (spoils.ts)
   giveback?: { at: Record<number, number>; foe?: number; until?: number; next?: number }; // Der Besiegte klopft an (giveback.ts); at: ab wann wer wieder fragt
   regain?: { foe: number; from: number; ask?: number; grown?: number; goal?: number; land?: number[]; until?: number; chance?: number; busy?: boolean; next?: number }; // Verlorenes Land zurückholen (regain.ts)
   amass?: { foe: number; day: number; ids: number[]; auto?: number[]; seen?: boolean; until?: number; again?: number }; // Erst aufmarschieren (amass.ts)
@@ -1293,6 +1300,7 @@ export interface GameState {
   four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
+  radio?: RadioJob; radioNext?: number; // Radio Heimat im Exil (radio.ts)
   raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
