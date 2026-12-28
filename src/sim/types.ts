@@ -151,7 +151,7 @@ export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
-export type SiteKind = 'mine' | 'port' | 'heart';
+export type SiteKind = 'mine' | 'port' | 'heart' | 'near';
 export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
   de: string;
