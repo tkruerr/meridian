@@ -9,6 +9,8 @@ import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
 import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim';
 import { drawField } from './fields';
+import { drawChat, type ChatShot } from './chatform';
+import { drawScout, type ScoutState } from './scout';
 import { drawBlink, type BlinkState } from './blink';
 import { clapLoud, drawClap, type ClapState } from './clap';
 import { drawPockets, type PocketShot } from './pockets';
@@ -214,7 +216,7 @@ export type Shot =
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number; blink?: BlinkState }
   | ({ k: 'pockets' } & PocketShot)
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number; clap?: ClapState }
-  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number }
+  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number; scout?: ScoutState }
   | { k: 'plot'; at?: number; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
   | { k: 'crisis'; own: Land; foe: Land; map: Home; /** 1 U-Bahn-Station, 2 Weinkeller (hideaway.ts) */ at?: number }
@@ -224,7 +226,7 @@ export type Shot =
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
   | { k: 'lead'; id?: OmenId }
-  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind; view?: View }
+  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind; view?: View; chat?: ChatShot }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
@@ -543,7 +545,7 @@ export class FilmSet {
       case 'leave': this.leave(c, s, t, res); break;
       case 'phone': if (s.blink) drawBlink(c, s.blink, s.face.name, t, f.b); else this.phone(c, s, t, res, f.talk); break;
       case 'podium': this.podium(c, s.clap && s.clap.hit === undefined ? { ...s, crowd: 100 * clapLoud(s.clap.way, f.b) } : s, t, res); if (s.clap) drawClap(c, s.clap, t, f.b); break;
-      case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
+      case 'battle': if (s.scout) drawScout(c, s.scout, t, f.b, rgb(s.own), rgb(s.foe)); else this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
       case 'paper': this.paper(c, s, t, res); break;
       case 'ballot': this.ballot(c, s, t, res); break;
@@ -1124,7 +1126,8 @@ export class FilmSet {
     if (tall) high.forEach((x, i) => { c.save(); c.translate(x + 7, 27); c.scale(0.6, 0.6); moveView(c, 0, 0, 240, 153, view, i, t); c.restore(); c.fillStyle = '#1b2440'; c.fillRect(x + 76, 20, 6, 106); });
     standard(c, s.own, 214, 150, 250, t);
     const w = (t + 0.4) % 3.9, speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, step = 1 - span(t, 0, 0.9);
-    const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: s.chat?.form === 'tired' && !s.chat.hit ? 0.62 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    if (s.chat && who) drawChat(c, s.chat, t, t, who.name, who.trait);
     // Worum es geht: ein Bild wie eine Denkblase
     const a = s.put ? null : topicArt(s.kind), z = span(t, 0.7, 1.3);
     if (a && z > 0) {
