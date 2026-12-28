@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-neuer-kurs",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein neuer Kurs verändert den Marktplatz",
+      "en": "A new course changes the market square"
+    },
+    "text": {
+      "de": "Wählst du einen neuen Staatskurs, siehst du sofort, was er im Land auslöst: Der General und der Bäcker wippen um die Wette, die Wache strickt am geschlossenen Tor, und beim Gleichschritt trägt einer den Kochtopf statt des Helms. Sieben Kurse, sieben kleine Szenen.",
+      "en": "When you choose a new national course, you now see at once what it stirs up: the general and the baker ride the seesaw, the guard knits at the closed gate, and one marcher wears a cooking pot instead of a helmet. Seven courses, seven small scenes."
+    }
+  },
+  {
     "id": "2026-12-28-exil-szenen",
     "date": "2026-12-28",
     "image": "revolt",
