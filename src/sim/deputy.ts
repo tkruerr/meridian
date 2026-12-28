@@ -4,6 +4,7 @@
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
 import { crewCounsel } from './crew';
+import { storeCounsel } from './store';
 import { handsFeast, handsOpen } from './hands';
 import { phoenixBlock, phoenixOpen } from './phoenix';
 import { napBlock, napOpen } from './nap';
@@ -226,6 +227,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     const sell = sellRemedy(s, p, 1); // eine Einheit bleibt als Reserve, falls der Bedarf wächst
     if (sell) yield ['sell', sell.cmds, 0];
+    const shed = storeCounsel(s);
+    if (shed && !(loss && shed.act === 'fill')) yield ['shed_' + shed.act, [{ t: 'store', act: shed.act, r: shed.r }], shed.act === 'fill' ? shed.gold : 0, 'res_' + shed.r];
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     const up = pactUpgrade(s, p, true); // Dritte verdrängt er nicht
