@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { VENUES } from './venues';
 import { type AshoreId, LANDINGS, UPROARS } from './ashore';
 import { type PollId, POLLS } from './poll';
 import { FLOPS, type LiftId } from './liftoff';
@@ -453,8 +454,8 @@ export const sagaIntro = (o: Studio): Film => reel((function* (): Script {
 const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront', karaoke: 'Music', wheel: 'FerrisWheel', clay: 'Palette', sled: 'Snowflake', sauna: 'Flame', cinema: 'Play', camp: 'Tent', maze: 'Footprints' };
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().summit) return;
-  const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), chap = t('fs_hall', { date: o.date() });
-  const table = (mood: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: Math.max(-1, Math.min(1, (mood - 5) / 45)) });
+  const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), spot = turnAt('su_venue', VENUES, `${s.summit!.until}|${c}`), chap = t(spot ? 'vn_' + spot : 'fs_hall', { date: o.date() });
+  const table = (mood: number): Shot => ({ k: 'table', at: spot, host, guest: gu, face: f, mood: Math.max(-1, Math.min(1, (mood - 5) / 45)) });
   const meter = (m: number, d?: number) => ({ label: t('su_mood'), v: m + 15, text: d === undefined ? tail(m) : `${tail(m)} (${tail(d)})`, delta: d });
   const me: Face = { name: summitName(s, p), trait: 'trade', level: 3 }, tint = (l: Land): string => `rgb(${l.color.map((q) => Math.round(q * 0.62)).join()})`, tints = [tint(host), tint(gu)] as const;
   let mood = s.summit!.mood; const spice = `${s.day}|${c}`, vary = (key: string, n = 3): string => t(inTurn(key, n, spice)); // jede Antwort hat mehrere Sätze
@@ -464,10 +465,10 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     const way = turnAt('fs_walk', WALKS, spice), walk = t('fs_walk' + (way || ''));
     yield { shot: way ? { k: 'carpet', id: `w${way}` as CarpetId, host: away ? gu : host, guest: away ? host : gu } : field, chap: place, text: walk, sound: 'flash', ms: Math.max(5400, long(walk)) };
     if (gripOpen(s)) { // Der Händedruck vor den Kameras
-      const clock = { v: 0 }, hand = (what: EveningShot['what'], hit?: number): Shot => ({ k: 'evening', what, own: me, guest: f, tints, style, clock, hit }); let v = -2;
-      yield { shot: hand('grip'), chap: place, tap: true, grip: true, text: t('grp_ask', { who: f.name }), hint: { face: castHtml('emil'), text: t('grp_tip_' + style) }, picks: [{ icon: 'Hand', label: t('grp_now'), sub: t('grp_now_s', { n: GRIP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'summit', act: 'grip', v }); } }, { icon: 'X', cls: 'quiet', label: t('grp_no'), go: () => { v = -1; o.run({ t: 'summit', act: 'grip', v }); } }] };
+      const clock = { v: 0 }, way = turnAt('grp_way', 2, spice), g = way ? '_' + way : '', hand = (what: EveningShot['what'], hit?: number): Shot => ({ k: 'evening', what, own: me, guest: f, tints, style, way, clock, hit }); let v = -2;
+      yield { shot: hand('grip'), chap: place, tap: true, grip: true, text: t('grp_ask' + g, { who: f.name }), hint: { face: castHtml('emil'), text: t('grp_tip_' + style + g) }, picks: [{ icon: 'Hand', label: t('grp_now' + g), sub: t('grp_now_s', { n: GRIP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'summit', act: 'grip', v }); } }, { icon: 'X', cls: 'quiet', label: t('grp_no'), go: () => { v = -1; o.run({ t: 'summit', act: 'grip', v }); } }] };
       if (v === -2 || !s.summit) return;
-      if (v >= 0) { const hit = gripHit(style, v); mood = s.summit.mood; yield { shot: hand('shake', hit), chap: place, grip: true, title: t('grp_t' + hit), text: t(hit ? 'grp_r' + hit : v > gripAim(style) ? 'grp_hard' : 'grp_soft', { who: f.name }), meter: meter(mood, GRIP_GAIN[hit]), sound: hit > 1 ? 'cheer' : hit ? 'flash' : 'loss' }; }
+      if (v >= 0) { const hit = gripHit(style, v); mood = s.summit.mood; yield { shot: hand('shake', hit), chap: place, grip: true, title: t('grp_t' + hit + g), text: t((hit ? 'grp_r' + hit : v > gripAim(style) ? 'grp_hard' : 'grp_soft') + g, { who: f.name }), meter: meter(mood, GRIP_GAIN[hit]), sound: hit > 1 ? 'cheer' : hit ? 'flash' : 'loss' }; }
     }
     if (helloOpen(s)) { // Staatsbesuch: Der Gastgeber hat sich etwas ausgedacht
       const id = s.summit!.hello!, yard = (good?: boolean): Shot => ({ k: 'evening', what: 'hello', hello: id, own: me, guest: f, tints, good }), where = t('hlo_place', { city: capital(o, c) }); let act = '';
@@ -484,7 +485,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
   while (s.summit) {
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
     if (slipOpen(s)) {
-      const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
+      const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', at: spot, host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
       yield { shot: oops(-0.2), chap, title: t(`sl_${id}_t`), text: what, sound: 'alarm' };
       if (!slipOpen(s)) continue;
       yield { chap, text: what, hint: { face: castHtml('emil'), text: t('sl_tip') }, ...pinWall(SLIP_ACTS.map((x) => `slip:${id}_${x}`), SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`sl_${id}_${x}`), go: () => { act = x; o.run({ t: 'summit', act: 'slip', id: x }); } })), land(s, s.player), land(s, c)) };
@@ -540,12 +541,13 @@ let outcome = '';
 export function noteOutcome(e: GameEvent): void { if (e.type === 'summit' || e.type === 'showdown' || e.type === 'speech' || e.type === 'clash' || e.type === 'captive') outcome = e.how; }
 
 // ---------- Machtprobe am roten Telefon ----------
+let rang = 0; // wo dich der letzte Anruf erwischt hat: Dort wird auch verhandelt
 export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().showdown) return;
-  const s = o.s(), p = s.player, d0 = s.showdown!, c = d0.foe, foe = land(s, c), f = face(s, c), who = guest(o, c), chap = t('ft_place', { date: o.date() }), inc = s.stats[p].income, third = d0.third >= 0 ? o.name(d0.third) : '';
-  const room = (heat: number, tell?: TellId | null): Shot => ({ k: 'phone', foe, face: f, heat, tell: tell ?? undefined });
+  const s = o.s(), p = s.player, d0 = s.showdown!, c = d0.foe, foe = land(s, c), f = face(s, c), who = guest(o, c), hour = `${s.day}|${c}`, at = fresh ? (rang = turnAt('ft_ring', RINGS, hour)) : rang, chap = t(at ? 'ft_place' + at : 'ft_place', { date: o.date() }), inc = s.stats[p].income, third = d0.third >= 0 ? o.name(d0.third) : '';
+  const room = (heat: number, tell?: TellId | null): Shot => ({ k: 'phone', at, foe, face: f, heat, tell: tell ?? undefined });
   const line = (id: 'r' | 'w' | 'l' | 'd', n: number): Shot => ({ k: 'redline', id: `${id}${n}` as RedlineId, own: land(s, p), other: foe }), spice = `${s.day}|${c}`; // redline.ts
-  if (fresh) { const n = turnAt('ft_ring', RINGS, spice), say = t('ft_ring' + (n || '')); yield { shot: n ? line('r', n) : room(0), chap, text: say, sound: 'ring', ms: n ? Math.max(3400, long(say)) : 2600 }; yield { shot: room(0), chap, who, talk: true, text: t(inTurn('ft_' + d0.stake, 3, spice), { d: third }) }; }
+  if (fresh) { const n = at, say = t('ft_ring' + (n || '')); yield { shot: n ? line('r', n) : room(0), chap, text: say, sound: 'ring', ms: n ? Math.max(3400, long(say)) : 2600 }; yield { shot: room(0), chap, who, talk: true, text: t(inTurn('ft_' + d0.stake, 3, spice), { d: third }) }; }
   while (s.showdown) {
     const d = s.showdown, round = d.round, last = round === SD_ROUNDS - 1, [lo, hi] = sdSeen(s, d).map((x) => Math.round(x * 100)), tell = sdTell(s, d); let act: ShowdownAct | '' = '';
     const pick = (a: ShowdownAct, icon: string, label: string, sub: string, cls = ''): Pick => { const b = sdBlock(s, a); return { icon, label, cls, off: !!b, sub: b === 'gold' ? t('bb_gold') : b === 'early' ? t('sdEarly') : sub, go: () => { act = a; outcome = ''; o.run({ t: 'showdown', act: a }); } }; };
@@ -655,13 +657,14 @@ function pinWall(ids: (string | null)[], picks: Pick[], own: Land, foe?: Land): 
 const sceneWall = (of: Shot[], picks: Pick[]): Omit<Beat, 'text'> => ({ shot: { k: 'wall', of }, grip: true, hold: true, picks: picks.map((q, i) => ({ ...q, spot: sceneSpot(i, of.length) })) });
 
 // ---------- Verschwörung im Keller ----------
+let den = 0; // Treffpunkt der Verschwörer, passt zur Spur, durch die sie aufgeflogen sind (hideouts.ts)
 export const plotFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(); if (!plotCard(s)) return;
   const kind = s.plot!.kind && s.plot!.kind !== 'war' ? '_' + s.plot!.kind : ''; // Handelssperre oder bezahlte Aufstände statt Krieg
-  const p = s.player, own = land(s, p), chap = t('fv_place', { date: o.date() }), mara = castHtml('mara'), tag = `${s.plot!.day}|${p}`;
-  const room = (gone?: number): Shot => ({ k: 'plot', own, foes: (s.plot?.members ?? []).slice(0, 6).map((m) => land(s, m)), gone: gone === undefined ? undefined : land(s, gone) });
+  const p = s.player, own = land(s, p), at = fresh ? (den = turnAt('fv_open', TIPOFFS, `${s.plot!.day}|${p}`)) : den, chap = t('fv_place' + (at || ''), { date: o.date() }), mara = castHtml('mara'), tag = `${s.plot!.day}|${p}`;
+  const room = (gone?: number): Shot => ({ k: 'plot', at, own, foes: (s.plot?.members ?? []).slice(0, 6).map((m) => land(s, m)), gone: gone === undefined ? undefined : land(s, gone) });
   if (fresh) {
-    const clue = turnAt('fv_open', TIPOFFS, tag), found = t('fv_open' + (clue || '')); // Jede Runde fliegt durch eine andere Spur auf (tipoff.ts)
+    const clue = at, found = t('fv_open' + (clue || '')); // Jede Runde fliegt durch eine andere Spur auf (tipoff.ts)
     yield { shot: clue ? { k: 'tipoff', id: `t${clue}` as TipoffId } : room(), chap: clue ? t('fv_clue', { date: o.date() }) : chap, text: found, sound: 'alarm', ms: Math.max(4600, long(found)) };
     const head = plotHead(s); yield { shot: room(), chap, who: guest(o, head), text: t(inTurn('fv_say' + kind, 3, tag), { c: o.name(p) }) };
   }
