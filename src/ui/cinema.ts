@@ -119,7 +119,7 @@ function type(): void {
 /** Weiter: erst den Text zu Ende zeigen, dann die nächste Einstellung. */
 function advance(): void {
   if (!film || !beat) return;
-  if (beat.tap && beat.picks) { if (performance.now() - beatAt > 350) choose(0); return; }
+  if (beat.tap && beat.picks) { if (performance.now() - beatAt > 600) choose(0); return; }
   if (beat.hold && beat.ms) return;
   if (shown < beat.text.length) { shown = beat.text.length; type(); return; }
   if (!beat.picks) show(film.next());

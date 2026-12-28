@@ -219,7 +219,7 @@ export * from './lead';
 export * from './luck';
 export * from './cabal';
 export { bubbleBlock, bubbleOn, bubbleOpen, bubbleSigns, bubbleWorth, CRASH_LEFT, guardCost, SLUMP, SLUMP_DAYS, slumpLoss, stakeCost, STAKES } from './bubble';
-export { canSwap, captiveBlock, captiveOpen, FOE_ACTS, FREE_REL, FREE_THREAT, HERO_FAIL, HERO_STAB, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold, SNEAK_ACTS, SNEAK_BEST, SNEAK_IDS, SNEAK_STEPS, SNEAKS, sneakNow } from './captive';
+export { canSwap, captiveBlock, captiveOpen, FOE_ACTS, FREE_REL, FREE_THREAT, HERO_FAIL, HERO_STAB, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold, SNEAK_ACTS, SNEAK_BEST, SNEAK_IDS, SNEAK_STEPS, SNEAKS, sneakNow, FIB_CP, FIB_XP, fibOf, FIBS } from './captive';
 export { FIX_DAYS, FORGE_DAYS, FORGE_FIELDS, FORGE_FX, FORGE_KINDS, FORGE_MAX, FORGE_NAMES, FORGE_POINTS, forgeBlock, forgeCost, forgeOdds, forgeOpen, forgePts, lapField, lapOpen, LAP_GAIN, LAP_LOSS, LAP_MAX, LAP_RISK, forgeValid } from './forge';
 export { FILL_MODES, FILL_RICH, fillMode, fillRoom, fillShort } from './fill';
 export { campAtStart, drowsy, REST_FIGHT, REST_UPKEEP, restBlock, resting, restLure, rouseCost, WAKE_DAYS } from './rest';

@@ -20,9 +20,9 @@ import {
   ADVANCE_BACK, advanceGold, BREAK_STAB, demandDef, demandGold, FACTIONS, REFUSE, RIVAL, type FactionId,
   guestBlock, guestEffect, guestGood, guestOpen, leagueOf, sagaOpen, sagaProgress, sagaScene, mottoOpen, OMEN_STAB, omenGold, omenOpen, omenPicks, type OmenId, MOTTOS, MOTTO_FX, type MottoId,
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
-  captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
+  captiveBlock, captiveOpen, fibOf, FIB_CP, FIB_XP, type FibId, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, clapHit, CLAP_GAIN, pauseOpen, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -418,6 +418,8 @@ import { COUNT_SPEED, COUNT_STEPS, countOpen, countZone, launchRisk, manned, par
 import type { MoleClue, SneakAct, SneakId } from '../sim/types';
 import { BEACH_SUPPLY, STEER_DAYS, STEER_STEPS, steerDays, steerFree, steerOpen } from '../sim/beach';
 import { SNEAK_ACTS, SNEAK_BEST, SNEAK_STEPS, sneakNow, SNEAKS } from '../sim/captive';
+import { CLAP_WAYS } from './clap';
+import { pocketSpot } from './pockets';
 import { tripSpot, type EveningShot } from './evening';
 import { ASK_ICON, LOOK, SLIP_ICON, TONE_ICON } from './summit';
 
@@ -494,7 +496,24 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     }
     yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
   }
+  const close = function* (asked: string, ok: boolean): Script {
+    if (ok) {
+      const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
+      yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
+      const then = inTurn('fs_after_' + asked, 2, spice); yield { shot: { k: 'parting', id: then.slice(9) as PartingId, own: host, guest: gu }, chap, text: t(then), sound: 'cheer' };
+    } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
+  };
   while (s.summit) {
+    if (doorOpen(s)) { // Der Gast geht schon, da hält ihn an der Tür etwas auf: eine Geste, und aus dem Nein kann noch ein Ja werden
+      const id = doorId(s), want = s.summit.door!, at = (good?: boolean): Shot => ({ k: 'evening', what: 'door', door: id, own: me, guest: f, tints, good }), where = t('dor_place', { city: capital(o, s.summit.away ? c : p) }), what = t(`dor_${id}_1`, { who: f.name }); let act = '';
+      yield { shot: at(), chap: where, title: t(`dor_${id}_t`), text: what, sound: 'notify', ms: Math.max(5200, long(what)) };
+      if (!doorOpen(s)) return;
+      yield { shot: at(), chap: where, grip: true, text: t('dor_ask', { who: f.name }), hint: { face: castHtml('emil'), text: t('dor_tip_' + style) }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`dor_${id}_${x}`), go: () => { act = x; outcome = ''; o.run({ t: 'summit', act: 'door', id: x }); } })) };
+      if (!act) return;
+      const ok = outcome === want, line = inTurn(ok ? 'dor_good' : 'dor_bad', 3, spice);
+      yield { shot: at(ok), chap: where, grip: true, title: t(ok ? 'dor_yes' : 'dor_no'), text: t(line, { who: f.name }), sound: ok ? 'triumph' : 'loss', ms: 4200 };
+      yield* close(want, ok); return;
+    }
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
     if (slipOpen(s)) {
       const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', at: spot, host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
@@ -520,7 +539,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const no = toneBlock(s, x), v = o.fmt(toneCost(s, x));
       return { icon: TONE_ICON[x], label: t('su_t_' + x), sub: no === 'gold' ? t('su_no_gold', { v }) : no ? t('su_nobody') : t('sud_' + x, { v, n: x === 'firm' ? FIRM_THREAT : x === 'yield' ? YIELD_STAB : SECRET_REL, c: d }), off: !!no, go: () => { said = x; o.run({ t: 'summit', act: 'say', id: x }); } };
     });
-    const asks: Pick[] = ASKS.filter((a) => askOk(s, a)).map((a) => ({ icon: ASK_ICON[a], cls: 'ask', label: t('su_a_' + a), sub: `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: o.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`, go: () => { asked = a; o.run({ t: 'summit', act: 'ask', id: a }); } }));
+    const asks: Pick[] = ASKS.filter((a) => askOk(s, a)).map((a) => ({ icon: ASK_ICON[a], cls: 'ask', label: t('su_a_' + a), sub: `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: o.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`, go: () => { asked = a; outcome = ''; o.run({ t: 'summit', act: 'ask', id: a }); } }));
     // Solange geredet wird, hängt der Ton als Bild an der Wand, danach die Bitten
     const pics = talk ? summitTones(s).map((x) => 'talk:' + x) : ASKS.filter((a) => askOk(s, a)).map((a) => 'ask:' + a), acts: Pick[] = [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }];
     const seen = (id: string): Shot => ({ k: 'question', what: 'one', id, own: host, foe: gu });
@@ -538,12 +557,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const lull = turnAt('fs_wait', WAITS, spice), hush = t('fs_wait' + (lull || ''), { who: f.name });
       yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
-      if (ok) {
-        const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
-        yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
-        const then = inTurn('fs_after_' + asked, 2, spice); yield { shot: { k: 'parting', id: then.slice(9) as PartingId, own: host, guest: gu }, chap, text: t(then), sound: 'cheer' };
-      } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
-      return;
+      if (doorOpen(s)) continue;
+      yield* close(asked, ok); return;
     } else if (left) { const n = Number(inTurn1('fs_bye', PARTINGS, `${s.day}|${c}`).slice(6)); yield { shot: { k: 'parting', id: `bye${n}` as PartingId, own: host, guest: gu }, text: t('fs_bye' + n), ms: 5200 }; return; }
     else return;
   }
@@ -606,6 +621,13 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       if (!act || !s.speech) return;
       const d = HECKLES[id][act];
       yield { shot: pic('one', [`${id}_${act}`]), chap, text: t(d >= HECKLE_BEST ? `hk_${id}_good` : inTurn(d > 0 ? 'hk_ok' : 'hk_bad', d > 0 ? 4 : 3, `${s.day}|${id}`)), meter: meter(s.speech.crowd, s.speech.crowd - v), sound: d > 0 ? 'cheer' : 'boo', ms: 4200 };
+      continue;
+    }
+    if (pauseOpen(s)) { // Der Beifall schwillt an: Wer im lautesten Augenblick die Hände hebt, hat den Platz in der Tasche
+      const way = turnAt('spp_way', CLAP_WAYS, `${q.until}|${why}`), clock = { v: 0 }, was = s.speech.crowd; let v = -2;
+      yield { shot: { ...square(was), clap: { clock, way } } as Shot, chap, tap: true, grip: true, text: t(inTurn('spp_ask', 3, q.until)), hint: { face: castHtml('emil'), text: t(inTurn('spp_tip', 2, q.until)) }, picks: [{ icon: 'Hand', label: t('spp_now'), sub: t('spp_now_s', { n: CLAP_GAIN[2] }), go: () => { v = clock.v; o.run({ t: 'speech', act: 'pause', v }); } }, { icon: 'X', cls: 'quiet', label: t('spp_no'), go: () => { v = -1; o.run({ t: 'speech', act: 'pause', v }); } }] };
+      if (v === -2 || !s.speech) return;
+      if (v >= 0) { const hit = clapHit(v), now = s.speech.crowd, line = inTurn('spp_r' + hit, 2, q.until); yield { shot: { ...square(hit > 1 ? 100 : hit ? 60 : 12), clap: { clock, way, hit } } as Shot, chap, grip: true, title: t('spp_t' + hit), text: t(line), meter: meter(now, now - was), sound: hit > 1 ? 'triumph' : hit ? 'cheer' : 'boo', ms: 3600 }; }
       continue;
     }
     const m = s.speech, was = m.crowd, tones = speechTones(s), all = tones.length + (m.said.length ? 0 : 1), turn = Math.floor(s.day / 3) + m.said.length; let said: SpeechTone | '' = '';
@@ -760,13 +782,20 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
   }
   if (captiveOpen(s) !== side) return;
-  let act: CaptiveAct | '' = ''; outcome = '';
+  let act: CaptiveAct | '' = '', miss = false; outcome = '';
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
   const acts = [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)];
   if (!x.sneak) yield {
     chap, text: t(inTurn('fc_ask_' + side, 2, tag), n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t(inTurn('fc_tip_' + side, 2, tag)) },
-    ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
+    ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; if (a !== 'quiz') o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
   };
+  if ((act as CaptiveAct | '') === 'quiz') { // Der General flunkert, und die Taschen verraten es
+    if (captiveOpen(s) !== 'foe') return;
+    const { id, ids } = fibOf(s), pockets = (hit?: FibId): Shot => ({ k: 'pockets', face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) }, ids, hit, ok: hit && hit === id }); let item: FibId | '' = '';
+    yield { shot: pockets(), chap, who, talk: true, grip: true, hold: true, text: t('fib_' + id), hint: { face: castHtml('otto'), text: t(inTurn('fib_tip', 2, tag)) }, picks: ids.map((q, i): Pick => ({ icon: '', bare: true, spot: pocketSpot(i), label: t(`fib_${q}_n`), go: () => { item = q; o.run({ t: 'captive', act: 'quiz', item: q }); } })) };
+    if (!item) return;
+    yield { shot: pockets(item), chap, title: t(item === id ? 'fib_yes' : 'fib_no'), text: t(item === id ? `fib_${id}_ok` : inTurn('fib_bad', 3, tag), n), hint: item === id ? { face: '', text: t('fib_more', { v: FIB_CP, x: Math.round(FIB_XP * 100) }) } : undefined, sound: item === id ? 'triumph' : 'deny', ms: 5200 }; miss = item !== id;
+  }
   if (!act && !x.sneak) return;
   // Der Trupp schleicht an drei Hindernissen vorbei; jede gute Wahl hebt die Aussicht, am Ende entscheidet die Nacht
   if (x.sneak) {
@@ -785,7 +814,7 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   }
   const how = outcome || act;
   if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t(inTurn('fc_end_home', 3, tag), n), sound: 'cheer' }; return; }
-  if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t(inTurn('fc_quiz', 3, tag), n), ms: 3600 };
+  if (how === 'quiz' && !miss) yield { shot: room(), chap, who, talk: true, text: t(inTurn('fc_quiz', 3, tag), n), ms: 3600 };
   yield { shot: how === 'dead' ? grand(s, 'fewer') : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t(inTurn('fc_end_' + how, 2, tag), n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
 export const SNEAK_ICON: Record<SneakAct, string> = { soft: 'Feather', lure: 'Bell', dash: 'FastForward' };

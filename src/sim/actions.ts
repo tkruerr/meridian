@@ -166,7 +166,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { DeputyLean, GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DeputyLean, GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, FibId, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -285,8 +285,8 @@ import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
-import { speechAide, speechCalm, speechSay, speechSkip } from './speech';
-import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
+import { speechAide, speechCalm, speechPause, speechSay, speechSkip } from './speech';
+import { summitAsk, summitHello, summitDoor, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
@@ -400,11 +400,13 @@ export type Command =
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'slip'; id: SlipAct }
   | { t: 'summit'; act: 'hello'; id: SlipAct }
+  | { t: 'summit'; act: 'door'; id: SlipAct } // zweiter Anlauf an der Tür
   | { t: 'summit'; act: 'grip'; v: number } // Händedruck, 0 sanft bis 1 fest, -1 nur nicken
   | { t: 'summit'; act: 'trip'; id: TripId | 'home' }
   | { t: 'summit'; act: 'leave' }
   | { t: 'speech'; act: 'say'; id: SpeechTone }
   | { t: 'speech'; act: 'calm'; id: SlipAct }
+  | { t: 'speech'; act: 'pause'; v: number } // Pause im Beifall, 0 still bis 1 tosend, -1 redet weiter
   | { t: 'speech'; act: 'skip' | 'aide' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
@@ -574,7 +576,7 @@ export type Command =
   | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
   | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' | 'lap' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
-  | { t: 'captive'; act: CaptiveAct }
+  | { t: 'captive'; act: CaptiveAct; item?: FibId }
   | { t: 'sneak'; act: SneakAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
   | { t: 'squeeze'; target: number; aim: SqueezeAim }
@@ -839,8 +841,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
-    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
-    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
+    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'pause' ? speechPause(s, cmd.v) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'door' ? summitDoor(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
@@ -896,7 +898,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'talks': return who === s.player && meetTalks(s, cmd.act, cmd.id);
     case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);
     case 'fallen': return who === s.player && meetFallen(s, cmd.act);
-    case 'captive': return who === s.player && meetCaptive(s, cmd.act);
+    case 'captive': return who === s.player && meetCaptive(s, cmd.act, cmd.item);
     case 'sneak': return who === s.player && sneakMove(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);

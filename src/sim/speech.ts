@@ -86,6 +86,15 @@ export function speechCalm(s: GameState, x: SlipAct): boolean {
   m.calm = x;
   return true;
 }
+// ---------- Die Pause im Beifall, vor dem letzten Teil ----------
+export const CLAP_GAIN = [-4, 3, 8] as const, CLAP_BEST = 0.82, CLAP_OK = 0.45;
+export const clapHit = (v: number): 0 | 1 | 2 => (v >= CLAP_BEST ? 2 : v >= CLAP_OK ? 1 : 0);
+/** Nur in der Szene, und nur einmal je Rede; wer die Karte benutzt, redet einfach weiter */
+export const pauseOpen = (s: GameState): boolean => !!s.speech && s.speech.said.length === SPEECH_PARTS - 1 && s.speech.pause === undefined;
+export function speechPause(s: GameState, v: number): boolean {
+  if (!speechOpen(s) || !pauseOpen(s) || !(v === -1 || (v >= 0 && v <= 1))) return false;
+  const m = s.speech!; m.pause = v; if (v >= 0) m.crowd = clamp(m.crowd + CLAP_GAIN[clapHit(v)], 0, 100); return true;
+}
 export function speechSkip(s: GameState): boolean {
   if (!s.speech) return false;
   s.events.push({ type: 'speech', how: 'skip', why: s.speech.why, foe: s.speech.foe });
