@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, drawIdea, IDEA_FX, IDEA_HAND, IDEA_IDS, IDEA_PIG_DAYS, IDEA_REST, IDEA_START, ideaAdvice, ideaBlock, ideaGain, ideaNeighbors, ideaPower, ideasNews, ideasOpen, ideaAwe, MIX_FIRST, MIXES, mixGain, mixOf, mixOpen, ideasStep, STAR_AT, STAR_IDS, STAR_PICK, starsOpen, loadGame, mods, relation, saveGame, tick, type IdeaId } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
+import { IDEA_WARM } from '../src/sim/ideas';
 import { refreshMods } from '../src/sim/mods';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
 function start() { const s = createGame(scn, 4), p = (s.player = s.countries.findIndex((c) => c.tag === 'POL')); tick(s); s.day = 40; s.events = []; ideasStep(s); return { s, p, k: s.countries[p] }; }
@@ -48,4 +49,14 @@ it('Zwei passende Karten nacheinander ergeben eine geheime Kombi, beim ersten Ma
   const x = start(), { s, k } = x, i = mixOf('market', 'tidy'); expect(i).toBe(mixOf('tidy', 'market')); expect(new Set(MIXES.map((q) => [...q.pair].sort().join())).size).toBe(MIXES.length); s.ideas!.gifts = 99;
   play(x, 'tidy'); expect(mixOpen(s)).toBe(false); k.treasury = 0; play(x, 'market'); const once = mixGain(s, i); expect(mixOpen(s)).toBe(true); expect(s.ideas!.mix!.v).toBeCloseTo(once * MIX_FIRST, 0); expect(s.ideas!.found).toEqual([i]); expect(s.ideas!.hand).toHaveLength(1); expect(loadGame(saveGame(s)).ideas).toEqual(s.ideas);
   expect(applyCommand(s, x.p, { t: 'mix' })).toBe(true); expect(mixOpen(s)).toBe(false); play(x, 'rainbow'); play(x, 'tidy'); expect(mixOpen(s)).toBe(false); expect(s.ideas!.found).toEqual([i]); expect(s.events.filter((e) => e.type === 'idea' && e.how === 'mix')).toHaveLength(2);
+});
+
+it('Feste und Kuchen machen Nachbarn nicht beliebig freundlich', () => {
+  const x = start(), { s, p } = x, n = s.countries.length, all = ideaNeighbors(s);
+  for (const c of all) s.relations[p * n + c] = s.relations[c * n + p] = 28;
+  s.relations[p * n + all[1]] = s.relations[all[1] * n + p] = 80;
+  play(x, 'party');
+  expect(relation(s, p, all[0])).toBe(IDEA_WARM); expect(relation(s, p, all[1])).toBe(80);
+  s.ideas!.hand = ['party', 'cake']; s.ideas!.next = s.day;
+  expect(ideaBlock(s, 'party')).toBe('friends'); expect(ideaBlock(s, 'cake')).toBe('');
 });

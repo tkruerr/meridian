@@ -18,7 +18,7 @@ export const IDEA_FX: Partial<Record<IdeaId, { days: number; fx: Fx }>> = { boot
 export const IDEA_FIRST = 18, IDEA_START = 3, IDEA_HAND = 4, IDEA_REST = 14, IDEA_EVERY = 45, IDEA_SITES = 2;
 /** Jede weitere Karte derselben Farbe wirkt um so viel stärker, bis zur vierten */
 export const IDEA_RUN = 0.25, IDEA_RUN_MAX = 4;
-export const IDEA_MARKET = 9, IDEA_PIG = 12, IDEA_PIG_DAYS = 60, IDEA_ICE = 4, IDEA_PARTY = 8, IDEA_CAKE = 25, IDEA_OPEN = 0.12, IDEA_NIGHT = 14, IDEA_CRANE = 25;
+export const IDEA_MARKET = 9, IDEA_PIG = 12, IDEA_PIG_DAYS = 60, IDEA_ICE = 4, IDEA_PARTY = 8, IDEA_CAKE = 25, IDEA_WARM = 30, IDEA_SWEET = 60, IDEA_OPEN = 0.12, IDEA_NIGHT = 14, IDEA_CRANE = 25;
 /** Sternkarten: nach so vielen gespielten Karten gibt es die nächste Auswahl; Bedenkzeit, Auswahl, Wirkungen */
 export const STAR_AT = [4, 10, 18, 28, 40, 54, 70, 88] as const, STAR_DAYS = 30, STAR_PICK = 3, STAR_MAGNET = 2, STAR_FREE = 2, STAR_SCARE = 0.2, STAR_GNOME = 4, STAR_JAM_STAB = 3, STAR_JAM = 6, STAR_TWIN = 2;
 
@@ -78,11 +78,13 @@ export function mixGain(s: GameState, i: number, first = false): number {
 }
 export const mixOpen = (s: GameState): boolean => !!s.ideas?.mix && here(s);
 export function closeMix(s: GameState): boolean { if (!mixOpen(s)) return false; delete s.ideas!.mix; return true; }
+/** Feste und Kuchen machen freundlich, aber nicht beliebig: Wer dich schon so sehr mag, den ändert keine Karte mehr. Sonst hätte bald niemand mehr Grund zum Streit. */
+const warm = (s: GameState, c: number, n: number, top: number): void => { const v = Math.min(n, top - relation(s, s.player, c)); if (v > 0) addRelation(s, s.player, c, v); };
 function mixUp(s: GameState, i: number): void {
   const x = s.ideas!, p = s.player, k = s.countries[p], first = !x.found?.includes(i), n = mixGain(s, i, first), kind = MIXES[i].kind;
   if (kind === 'gold') k.treasury += n;
   else if (kind === 'stab') addStab(s, p, n);
-  else if (kind === 'rel') for (const c of ideaNeighbors(s)) addRelation(s, p, c, n);
+  else if (kind === 'rel') for (const c of ideaNeighbors(s)) warm(s, c, n, IDEA_WARM);
   else if (kind === 'lab') { if (k.research) k.research.left = Math.max(0.01, k.research.left - n * researchRate(s, p)); }
   else k.manpower = Math.min(Math.max(k.manpower, s.stats[p].manpowerCap), k.manpower + n);
   if (first) { (x.found ??= []).push(i); x.mix = { i, v: n, until: s.day + MIX_DAYS }; drawIdea(s); }
@@ -90,18 +92,18 @@ function mixUp(s: GameState, i: number): void {
 }
 /** Einsatz fürs Sparschwein */
 export const ideaPig = (s: GameState): number => near(Math.max(4, income(s) * IDEA_PIG));
-export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'blank' {
+export function ideaBlock(s: GameState, id: IdeaId): '' | 'none' | 'war' | 'rest' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'friends' | 'blank' {
   if (!s.ideas?.hand.includes(id)) return 'none';
   if (!ideasOpen(s)) return 'war';
   return s.day < s.ideas.next ? 'rest' : unfit(s, id);
 }
-function unfit(s: GameState, id: IdeaId): '' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'blank' {
+function unfit(s: GameState, id: IdeaId): '' | 'gold' | 'lab' | 'site' | 'land' | 'full' | 'friends' | 'blank' {
   const p = s.player, k = s.countries[p];
   if (id === 'copy') return s.ideas!.base ? unfit(s, s.ideas!.base) : 'blank';
   if (id === 'pig') return s.ideas!.pig ? 'full' : k.treasury < ideaPig(s) ? 'gold' : '';
   if (id === 'night') return k.research ? '' : 'lab';
   if (id === 'crane') return sites(s).length ? '' : 'site';
-  if (id === 'party' || id === 'cake') return ideaNeighbors(s).length ? '' : 'land';
+  if (id === 'party' || id === 'cake') { const c = ideaNeighbors(s)[0]; return c === undefined ? 'land' : relation(s, p, c) >= (id === 'party' ? IDEA_WARM : IDEA_SWEET) ? 'friends' : ''; } // der grimmigste Nachbar entscheidet
   if (id === 'open') return k.manpower < s.stats[p].manpowerCap * 0.98 ? '' : 'full';
   return '';
 }
@@ -140,8 +142,8 @@ function effect(s: GameState, id: IdeaId, n: number, m: number): number {
   else if (id === 'market') k.treasury += n;
   else if (id === 'pig') { k.treasury -= ideaPig(s); x.pig = { due: s.day + IDEA_PIG_DAYS, v: n }; }
   else if (id === 'ice') addStab(s, p, n);
-  else if (id === 'party') for (const c of ideaNeighbors(s)) addRelation(s, p, c, n);
-  else if (id === 'cake') { who = ideaNeighbors(s)[0]; addRelation(s, p, who, n); }
+  else if (id === 'party') for (const c of ideaNeighbors(s)) warm(s, c, n, IDEA_WARM);
+  else if (id === 'cake') { who = ideaNeighbors(s)[0]; warm(s, who, n, IDEA_SWEET); }
   else if (id === 'open') k.manpower = Math.min(Math.max(k.manpower, s.stats[p].manpowerCap), k.manpower + n);
   else if (id === 'night') k.research!.left = Math.max(0.01, k.research!.left - n * researchRate(s, p));
   else if (id === 'crane') for (const j of sites(s)) j.done = Math.max(s.day + 1, j.done - n);
