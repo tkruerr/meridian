@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-irrgarten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Verlaufen im Heckenlabyrinth",
+      "en": "Lost in the hedge maze"
+    },
+    "text": {
+      "de": "Ein neues Abenteuer: Drei Gipfelgäste irren durch den Schlossgarten, und der Tee wird kalt. Du siehst den Garten einmal von oben, danach nur noch, was deine Laterne beleuchtet. Außerdem hat jedes neue Gebäude und jeder Handel jetzt eine zweite Szene. Pass auf die Melone auf!",
+      "en": "A new adventure: three summit guests are wandering through the palace garden, and the tea is getting cold. You see the garden once from above, then only what your lantern lights up. Every new building and every trade deal also has a second scene now. Mind the melon!"
+    }
+  },
+  {
     "id": "2026-12-28-punkt-sechzehn-uhr",
     "date": "2026-12-28",
     "image": "sea",

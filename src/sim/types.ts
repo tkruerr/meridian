@@ -646,6 +646,7 @@ export type GameEvent =
   | { type: 'golf'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'roof'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'conga'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'maze'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -985,6 +986,8 @@ export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; u
 export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
 export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Heckenlabyrinth nach dem Gipfel; done nur im Film nach dem Ende (maze.ts) */
+export interface MazeJob { /** 1: Schulklasse im Maisfeld */ kit?: number; until: number; seed: number; done?: number }
 /** Polonaise auf dem Staatsball; done nur im Film nach dem Ende (conga.ts) */
 export interface CongaJob { /** 1: Entenküken im Stadtpark */ kit?: number; until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
@@ -1335,6 +1338,7 @@ export interface GameState {
   rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
   roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
+  maze?: MazeJob; mazeNext?: number; mazeKit?: number; // Heckenlabyrinth (maze.ts)
   conga?: CongaJob; congaNext?: number; congaKit?: number; // Polonaise (conga.ts)
   junction?: JunctionJob; junctionNext?: number; junctionKit?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
