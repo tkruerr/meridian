@@ -1165,7 +1165,7 @@ export interface GameState {
   mandate?: { kind: 'strong' | 'narrow' | 'coal'; until: number; v: number; f?: FactionId; name?: string };
   talks?: { a: number; b: number; terms: MediateTerms; until: number; moves: number; plusA: number; plusB: number; paidA?: number; paidB?: number; troops?: true }; // Vermittlung in einem fremden Krieg (mediate.ts)
   talksNext?: number;
-  legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
+  legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number }; next?: number }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
   regain?: { foe: number; from: number; ask?: number; grown?: number; goal?: number; land?: number[]; until?: number; chance?: number; busy?: boolean; next?: number }; // Verlorenes Land zurückholen (regain.ts)
