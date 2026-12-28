@@ -56,6 +56,7 @@ export interface Country {
   capitalName: string | null;
   treasury: number; // Gold
   manpower: number; // verfügbare Soldaten
+  guests?: number; // Männer aus dem Ausland, die über die eigene Obergrenze hinaus in der Reserve stehen
   tech: number; // Kampfkraft-Faktor (≈0.5 … 1.1)
   dev: number; // Wohlstand pro Kopf (Tsd. USD) – bestimmt Einkommen der Kerngebiete
   costFactor: number; // Kostenfaktor für Armeen
@@ -172,6 +173,8 @@ export interface City {
 }
 
 export type GrandId = 'opera' | 'bourse' | 'planet' | 'fair' | 'gate';
+/** Großauftrag: Besteller, Rohstoff, Menge, letzter Tag. */
+export interface Bulk { c: number; r: Res; n: number; until: number }
 export type StoreAct = 'build' | 'fill' | 'sell';
 export interface Trade {
   a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
@@ -531,6 +534,7 @@ export type GameEvent =
   | { type: 'war'; a: number; b: number; rel?: number } // rel: Beziehung vor der Kriegserklärung
   | { type: 'peace'; a: number; b: number }
   | { type: 'follow'; foes: number[] }
+  | { type: 'volunteers'; by: number; men: number; foe: number }
   | { type: 'corps'; men: number; foe: number }
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }
@@ -794,6 +798,7 @@ export type GameEvent =
   | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
+  | { type: 'bulk'; how: 'ask' | 'sent' | 'gift' | 'gone'; c: number; r: Res; n: number; gold: number } // Großaufträge (bulk.ts)
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
@@ -1396,6 +1401,8 @@ export interface GameState {
   patents?: Patent[]; // laufende Patente aller Länder (patent.ts)
   sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
+  bulk?: Bulk; // offener Großauftrag an den Spieler (bulk.ts)
+  bulkNext?: number; // Tag des nächsten Großauftrags
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
   loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold

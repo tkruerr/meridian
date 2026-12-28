@@ -167,7 +167,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -1051,6 +1051,7 @@ function handleEvents(evs: GameEvent[]) {
     switch (e.type) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
+      case 'volunteers': key = 'ev_volunteers'; ids = { by: e.by, c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
       case 'corps': key = 'ev_corps'; ids = { c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
       case 'follow': key = 'ev_follow' + (e.foes.length > 1 ? 's' : ''); ids = { c: e.foes[0] }; raw = { l: names(e.foes) }; cls = 'good'; for (const c of e.foes) dropOffers(c, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
@@ -1357,6 +1358,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
+      case 'bulk': key = 'ev_bulk_' + e.how; ids = { c: e.c }; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.gold) }; cls = e.how === 'gone' ? '' : 'good'; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
       case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
       case 'pactSwap': key = 'ev_pactSwap'; ids = { c: e.by, h: e.out }; cls = ''; break;
@@ -1678,6 +1680,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'sister': return e.how === 'on' ? 'peace' : 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
+    case 'bulk': return e.how === 'gone' ? null : 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
@@ -1788,7 +1791,7 @@ function bindInput() {
   const unlock = () => audio.unlock();
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
-  let downAt: { x: number; y: number; button: number } | null = null;
+  let downAt: { x: number; y: number; button: number; t: number } | null = null;
   const el = view.app.canvas;
   // Rahmenauswahl: Umschalt + Ziehen wählt alle eigenen Armeen im Rahmen.
   let box: { x: number; y: number } | null = null;
@@ -1798,7 +1801,7 @@ function bindInput() {
   el.addEventListener('pointerdown', (e) => {
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
     window.focus();
-    downAt = { x: e.clientX, y: e.clientY, button: e.button };
+    downAt = { x: e.clientX, y: e.clientY, button: e.button, t: performance.now() };
     if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse' && started && s.player >= 0 && !gameOver) {
       box = local(e);
       view.viewport.plugins.pause('drag');
@@ -1827,7 +1830,7 @@ function bindInput() {
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
     // Maus: links wählt aus, rechts schickt Armeen los. Touch: Tippen schickt ausgewählte Armeen los.
     const mode = downAt.button === 2 ? 'move' : e.pointerType === 'mouse' ? 'select' : 'tap';
-    onTap(q.x, q.y, e.shiftKey, mode);
+    onTap(q.x, q.y, e.shiftKey || (mode === 'tap' && selected.size > 0 && performance.now() - downAt.t > HOLD_MS), mode); // langer Druck: dazu wählen
   });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keyup', (e) => { const k = mapKey(e.key, e.code); if (k) keysHeld.lift(k); });
@@ -2150,7 +2153,7 @@ async function actSave(a: string, id: string) {
   await refreshSaves();
 }
 
-const FINGER_RADIUS = 22;
+const FINGER_RADIUS = 22, HOLD_MS = 450;
 /** Eigene (oder beliebige) Armee unter einer Bildschirmposition, gemessen am gezeichneten Kreis. */
 function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): number {
   // Mit dem Finger mindestens 44 px Trefferfläche (22 px Radius), auch wenn der Kreis kleiner gezeichnet ist
@@ -2169,6 +2172,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
   return hit;
 }
 
+let addArmies = false; // „Weitere Armee“ gedrückt: Tippen auf eigene Armeen nimmt sie zur Auswahl dazu
 function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
   if (bareOn()) return; // hier wird nur geschaut
   if (soundOpen) { soundOpen = false; renderSound(); } // wer auf die Karte tippt, ist mit den Einstellungen fertig
@@ -2184,14 +2188,15 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     return;
   }
   // Großzügige Fingerfläche nur, solange nichts gewählt ist: sonst würde ein Tipp neben die Armee als Marschziel sie neu wählen
-  const hit = armyAt(sx, sy, true, mode === 'tap' && !canMove);
+  const more = addArmies && canMove, hit = armyAt(sx, sy, true, mode === 'tap' && (!canMove || more || shift));
+  if (hit < 0) addArmies = false;
   if (hit >= 0) {
     // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
     const own = s.armies.find((a) => a.id === hit)!;
     // Einführung: Liegt die Flotte im Hafen neben der Armee, zählt ein Tipp auf sie für die Armee. Otto will sie gleich über Land schicken.
     const h = introOpen && COACH_STEPS[coachAt] === 'army' && own.owner === s.player && own.kind === 'fleet' ? coachArmy() ?? own : own;
     const stack = s.armies.filter((a) => a.owner === h.owner && a.cell === h.cell && a.next === h.next).map((a) => a.id);
-    if (!shift) selected.clear();
+    if (!shift && !more) selected.clear();
     if (stack.every((id) => selected.has(id))) for (const id of stack) selected.delete(id);
     else { for (const id of stack) selected.add(id); audio.play('select'); }
     render();
@@ -2365,7 +2370,7 @@ function pickSquad(i: number): void {
   selected.clear(); for (const id of ids) selected.add(id);
   view.selectedCountry = -1; view.invalidate();
 }
-const squads = (): string => squadBar(s, selected, { esc, icon: (n) => icon(n as keyof typeof ICONS), fmt, touch: touchUI() });
+const squads = (): string => squadBar(s, selected, { adding: addArmies && selected.size > 0, esc, icon: (n) => icon(n as keyof typeof ICONS), fmt, touch: touchUI() });
 function nextIdleArmy() {
   const idle = s.armies.filter((a) => a.owner === s.player && a.next < 0 && !a.battle && !a.retreating);
   const list = idle.length ? idle : s.armies.filter((a) => a.owner === s.player);
@@ -2690,6 +2695,7 @@ function act(a: string, v: number) {
     case 'armyList': armyListOpen = !armyListOpen; break;
     case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); clearView(); } break; }
     case 'squad': pickSquad(v); break;
+    case 'addArmy': addArmies = !addArmies; break;
     case 'squadKeep': if (keepSquad(s, selected) >= 0) audio.play('select'); break;
     case 'squadDrop': dropSquad(s, v); break;
     case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); clearView(); } break; }
@@ -3815,12 +3821,13 @@ function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
+  if (!selected.size) addArmies = false;
   if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selWord(s.armies.filter((a) => selected.has(a.id))), { n: selected.size }) : t('situation'))}</h2>`;
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}${sideName()}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
@@ -3998,6 +4005,7 @@ function situationNow(): string {
     }
     const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
     if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', pg: 'goods', fix: spare.cmds, k: 'spare' });
+    if (s.bulk && bulkBlock(s) !== 'none') items.push({ cls: 'good', text: t(bulkBlock(s) ? 'sit_bulk_short' : 'sit_bulk', { c: name(s.bulk.c), n: s.bulk.n, r: t('res_' + s.bulk.r), v: fmt(bulkPay(s)), date: fdate(s.bulk.until) }), c: s.bulk.c, w: 'trade', pg: 'goods', ...(bulkBlock(s) ? {} : { fix: [{ t: 'bulk', gift: false }] }), k: 'bulk' });
     const shed = seldom('shed', () => storeCounsel(s));
     if (shed) items.push({ cls: 'good', text: t('sit_shed_' + shed.act, { r: t('res_' + shed.r), v: fmt(shed.gold) }), w: 'trade', pg: 'goods', fix: [{ t: 'store', act: shed.act, r: shed.r }], k: 'shed' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });

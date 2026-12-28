@@ -27,7 +27,10 @@ describe('Gruppen von Armeen', () => {
   });
   it('bietet das Merken erst bei mehreren Armeen an', () => {
     const s = world();
-    expect(squadBar(s, new Set([1]), c)).toBe('');
+    expect(squadBar(s, new Set(), c)).toBe('');
+    expect(squadBar(s, new Set([1]), c)).toContain('addArmy');
+    expect(squadBar(s, new Set([1]), c)).not.toContain('squadKeep');
+    expect(squadBar(s, new Set([1, 2, 3]), c)).not.toContain('addArmy');
     expect(squadBar(s, new Set([1, 2]), c)).toContain('squadKeep');
     keepSquad(s, [1, 2]);
     expect(squadBar(s, new Set([1, 2]), c)).toContain('squadDrop');

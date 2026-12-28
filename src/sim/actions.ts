@@ -71,6 +71,7 @@ import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
+import { bulkSend } from './bulk';
 import { patentGift } from './patent';
 import { sisterJoin, sisterLeave } from './sister';
 import { advertise } from './tourism';
@@ -612,6 +613,7 @@ export type Command =
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
+  | { t: 'bulk'; gift: boolean } // Großauftrag ausliefern, für Gold oder als Geschenk
   | { t: 'store'; act: StoreAct; r?: Res }
   | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
   | { t: 'scholar'; target: number } // -1: austreten
@@ -836,6 +838,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       if (ok) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
       return ok;
     }
+    case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);

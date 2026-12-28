@@ -8,6 +8,7 @@ import { STRAIT_IDS, straitOwner, straitsOf } from './strait';
 import { alliesOf, vassalsOf } from './diplomacy';
 import { pactsOf } from './trade';
 import type { GameState, Mission } from './types';
+import { addMen } from './volunteers';
 
 export const MISSION_SLOTS = 3;
 interface Def { id: string; reward: 'gold' | 'men' | 'research' | 'stab'; goal: (s: GameState, p: number, lvl: number) => number; now: (s: GameState, p: number) => number; delta?: boolean; when?: (s: GameState, p: number) => boolean }
@@ -69,7 +70,7 @@ export function missionStep(s: GameState): void {
     if (have < goal) continue;
     const { reward } = missionDef(m.id);
     if (reward === 'gold') k.treasury += missionGold(s);
-    else if (reward === 'men') k.manpower += s.stats[p].manpowerCap * 0.2;
+    else if (reward === 'men') addMen(k, s.stats[p].manpowerCap * 0.2);
     else if (reward === 'research') { if (k.research) k.research.left = Math.max(0, k.research.left - k.research.total * 0.5); }
     else k.stab = Math.min(100, (k.stab ?? 60) + 15);
     s.missions.splice(s.missions.indexOf(m), 1);
