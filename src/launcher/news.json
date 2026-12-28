@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-stadtgeschichten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Schlüssel unter der Linde",
+      "en": "The key under the lime tree"
+    },
+    "text": {
+      "de": "Geht eine Stadt verloren, erzählt das Spiel jetzt eine kleine Geschichte: von Kindern, die den Stadtschlüssel vergraben, von einem Esel voller Bücher oder von einer Katze, die nicht mitkommen will. Holst du die Stadt zurück, siehst du, wie sie ausgeht.",
+      "en": "When a city is lost, the game now tells a small story: about children who bury the key to the city, a donkey loaded with books or a cat that refuses to leave. Take the city back and you will see how it ends."
+    }
+  },
+  {
+    "id": "2026-12-28-frieden-orte",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Frieden an neun Orten",
+      "en": "Peace in nine places"
+    },
+    "text": {
+      "de": "Ein Friedensvertrag wird jetzt jedes Mal woanders unterschrieben: im Ruderboot, im Stadion, unter einem einzigen Regenschirm, bei Oma in der Küche, im Speisewagen oder mit einer Feder, die man nur zu zweit heben kann.",
+      "en": "Every peace treaty is now signed somewhere else: in a rowing boat, in a stadium, under a single umbrella, in grandma's kitchen, in a dining car or with a quill that takes two to lift."
+    }
+  },
+  {
     "id": "2026-12-28-operationen-szenen",
     "date": "2026-12-28",
     "image": "fort",
