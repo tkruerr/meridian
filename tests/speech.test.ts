@@ -97,3 +97,8 @@ it('Nach dem ersten Teil gibt es einen Zwischenfall, auf den man genau einmal an
   for (const id of HECKLE_IDS) expect(SLIP_ACTS.filter((x) => HECKLES[id][x] >= HECKLE_BEST)).toHaveLength(1);
   expect(new Set(HECKLE_IDS.map((id) => SLIP_ACTS.find((x) => HECKLES[id][x] >= HECKLE_BEST))).size).toBe(3);
 });
+it('Kein Zwischenfall wiederholt sich, bevor alle dran waren', () => {
+  const { s, run } = game(), seen: string[] = [];
+  for (const _ of HECKLE_IDS) { openSpeech(s, 'holiday'); run({ t: 'speech', act: 'say', id: speechWish(s) }); seen.push(s.speech!.heckle!); delete s.speech; }
+  expect(new Set(seen).size).toBe(HECKLE_IDS.length);
+});

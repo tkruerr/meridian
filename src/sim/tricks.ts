@@ -8,9 +8,9 @@ import { enemiesOf } from './state';
 import type { Army, GameState, TrickId } from './types';
 import { isFleet } from './units';
 
-export const TRICK_IDS: readonly TrickId[] = ['soup', 'bus', 'fog', 'balloon', 'cake', 'alarm', 'band', 'moles', 'doves'];
+export const TRICK_IDS: readonly TrickId[] = ['soup', 'bus', 'fog', 'balloon', 'cake', 'alarm', 'band', 'moles', 'doves', 'skates', 'soap', 'socks', 'tramp'];
 /** Karten mit Wirkung auf Zeit: Tage und Boni */
-export const TRICK_FX: Partial<Record<TrickId, { days: number; fx: Fx }>> = { bus: { days: 14, fx: { speed: 0.6, hostile: 0.4 } }, fog: { days: 14, fx: { def: 0.25 } }, band: { days: 12, fx: { dmg: 0.15 } } };
+export const TRICK_FX: Partial<Record<TrickId, { days: number; fx: Fx }>> = { bus: { days: 14, fx: { speed: 0.6, hostile: 0.4 } }, fog: { days: 14, fx: { def: 0.25 } }, band: { days: 12, fx: { dmg: 0.15 } }, skates: { days: 12, fx: { speed: 0.3, dmg: 0.08 } }, soap: { days: 14, fx: { def: 0.15, dmg: 0.08 } }, socks: { days: 40, fx: { regen: 0.25, weary: -0.25 } }, tramp: { days: 16, fx: { siege: 0.5 } } };
 export const TRICK_START = 3, TRICK_HAND = 4, TRICK_REST = 12, TRICK_EVERY = 75, TRICK_WINS = 3;
 export const TRICK_SOUP = 0.25, TRICK_ALARM = 0.15, TRICK_STUN = 12, TRICK_CAKE = 0.25, TRICK_MOLES = 10, TRICK_DOVES = 25, TRICK_NEAR = 12;
 /** So viele durchschaute Streiche, bis Baron Bluff (baron.ts) zu Otto überläuft, und die Pause danach */
@@ -69,7 +69,7 @@ export function playTrick(s: GameState, id: TrickId): boolean {
 export function trickAdvice(s: GameState): TrickId | null {
   if (!tricksOpen(s) || s.day < s.tricks!.next) return null;
   const own = land(s), foes = trickFoes(s), tired = own.filter((a) => a.morale < 0.65).length > own.length / 3, fight = own.some((a) => a.battle), home = foes.some((a) => s.owner[a.cell] === s.player);
-  const good: Record<TrickId, boolean> = { moles: true, soup: tired, balloon: home, cake: foes.length > 0, alarm: fight, band: fight, fog: home && fight, bus: !home && foes.length > 0, doves: cpOf(s, s.player) < 30 };
+  const good: Record<TrickId, boolean> = { moles: true, soup: tired, balloon: home, cake: foes.length > 0, alarm: fight, band: fight, fog: home && fight, bus: !home && foes.length > 0, doves: cpOf(s, s.player) < 30, skates: !home && foes.length > 0, soap: fight, socks: (s.countries[s.player].weary ?? 0) > 0.25, tramp: sieges(s).length > 0 };
   return TRICK_IDS.find((id) => !trickBlock(s, id) && good[id]) ?? null;
 }
 export function tricksStep(s: GameState): void {

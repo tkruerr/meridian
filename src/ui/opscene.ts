@@ -6,18 +6,18 @@ import { figure, type Look } from './folk';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
+export type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
 /** own: eigenes Land; other: der Gegner, falls die Operation einen hat */
-export interface OpShot { op: OpId; own: Land; other?: Land }
+export interface OpShot { op: OpId; own: Land; other?: Land; /** zweite Fassung aus opsceneb.ts */ more?: boolean }
 const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
 const SKIN = ['#e4b48c', '#a8704c', '#d8a078'], HAIR = ['#4a3028', '#c8a060', '#2c2430'], OWN = '#5c6650', CAP = '#4a5240';
-const unit = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: OWN, hat: CAP, skin: SKIN[i % 3], hair: HAIR[i % 3], i, mood: 'glad', ...o });
-function land(c: Ctx, sky: string, sun: string, hill: string, ground: string): void { box(c, sky, -60, -60, 1120, 700, 0); glow(c, sun, 500, 340, 430); poly(c, hill, -60, 640, -60, 320, 140, 256, 310, 324, 480, 272, 660, 332, 840, 262, 1060, 320, 1060, 640); box(c, ground, -60, 384, 1120, 270, 0); }
-const DUSK = ['#6a5c8c', 'rgba(255,180,120,.8)', '#6a5a78'] as const, NIGHT = ['#26284a', 'rgba(120,140,210,.45)', '#30345a'] as const;
-const puff = (c: Ctx, x: number, y: number, r: number, a: number, f = '#d8c0a0'): void => { c.globalAlpha = a; oval(c, f, x, y, r, r * 0.7); c.globalAlpha = 1; };
+export const unit = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: OWN, hat: CAP, skin: SKIN[i % 3], hair: HAIR[i % 3], i, mood: 'glad', ...o });
+export function land(c: Ctx, sky: string, sun: string, hill: string, ground: string): void { box(c, sky, -60, -60, 1120, 700, 0); glow(c, sun, 500, 340, 430); poly(c, hill, -60, 640, -60, 320, 140, 256, 310, 324, 480, 272, 660, 332, 840, 262, 1060, 320, 1060, 640); box(c, ground, -60, 384, 1120, 270, 0); }
+export const DUSK = ['#6a5c8c', 'rgba(255,180,120,.8)', '#6a5a78'] as const, NIGHT = ['#26284a', 'rgba(120,140,210,.45)', '#30345a'] as const;
+export const puff = (c: Ctx, x: number, y: number, r: number, a: number, f = '#d8c0a0'): void => { c.globalAlpha = a; oval(c, f, x, y, r, r * 0.7); c.globalAlpha = 1; };
 function bush(c: Ctx, x: number, y: number, k: number, f: string): void { for (const [a, b, r] of [[-34, -26, 26], [0, -42, 34], [34, -26, 26], [-14, -18, 28], [18, -18, 28]]) oval(c, f, x + a * k, y + b * k, r * k, r * k * 0.86); for (const [a, b] of [[-26, -40], [6, -62], [30, -36], [-4, -30]]) oval(c, 'rgba(255,230,170,.16)', x + a * k, y + b * k, 9 * k, 6 * k); }
-function jeep(c: Ctx, x: number, y: number, k: number, t: number, i: number): void {
-  const b = 3 * Math.sin(t * 13 + i); c.save(); c.translate(x, y); c.scale(k, k); oval(c, 'rgba(0,0,0,.3)', 0, 4, 84, 8); unit(c, -14, -8 + b, 0.92, i, { up: 0.42 }); unit(c, -48, -10 + b, 0.92, i + 1, { up: i ? 0.4 : 0.9 }); poly(c, '#5a6a4a', -78, -22 + b, -78, -54 + b, 18, -54 + b, 26, -46 + b, 76, -42 + b, 80, -18 + b); poly(c, '#74865e', -78, -54 + b, 18, -54 + b, 26, -46 + b, -78, -46 + b); line(c, '#3a4432', 5, 16, -54 + b, 28, -86 + b); oval(c, '#ffe9a8', 76, -32 + b, 6, 7); for (const d of [-48, 48]) { oval(c, '#24202a', d, -14, 19); oval(c, '#8a8890', d, -14, 8); line(c, '#24202a', 3, d + 7 * Math.cos(t * 12), -14 + 7 * Math.sin(t * 12), d - 7 * Math.cos(t * 12), -14 - 7 * Math.sin(t * 12)); } c.restore();
+export function jeep(c: Ctx, x: number, y: number, k: number, t: number, i: number): void {
+  const b = 3 * Math.sin(t * 13 + i); c.save(); c.translate(x, y); c.scale(k, k); oval(c, 'rgba(0,0,0,.3)', 0, 4, 84, 8); c.save(); c.beginPath(); c.rect(-90, -200, 180, 176); c.clip(); unit(c, -14, -8 + b, 0.92, i, { up: 0.42 }); unit(c, -48, -10 + b, 0.92, i + 1, { up: i ? 0.4 : 0.9 }); c.restore(); poly(c, '#5a6a4a', -78, -22 + b, -78, -54 + b, 18, -54 + b, 26, -46 + b, 76, -42 + b, 80, -18 + b); poly(c, '#74865e', -78, -54 + b, 18, -54 + b, 26, -46 + b, -78, -46 + b); line(c, '#3a4432', 5, 16, -54 + b, 28, -86 + b); oval(c, '#ffe9a8', 76, -32 + b, 6, 7); for (const d of [-48, 48]) { oval(c, '#24202a', d, -14, 19); oval(c, '#8a8890', d, -14, 8); line(c, '#24202a', 3, d + 7 * Math.cos(t * 12), -14 + 7 * Math.sin(t * 12), d - 7 * Math.cos(t * 12), -14 - 7 * Math.sin(t * 12)); } c.restore();
 }
 const SCENES: Record<OpId, (c: Ctx, t: number, s: OpShot, flag: Flag) => void> = {
   blitz: (c, t, s, flag) => { // zwei Geländewagen, dahinter die Feldküche auf dem Fahrrad
@@ -66,4 +66,4 @@ const SCENES: Record<OpId, (c: Ctx, t: number, s: OpShot, flag: Flag) => void> =
     if (s.other) flag(s.other, 176, 300, 34, 22); line(c, '#3a2c34', 4, 174, 346, 174, 298); figure(c, 206, 372, 0.6, { coat: '#6a4a4a', skin: SKIN[1], hair: HAIR[0], i: 0, up: 0.55, mood: 'oh', hat: '#5a3c3c' });
   },
 };
-export function drawOp(c: Ctx, s: OpShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; SCENES[s.op](c, t, s, flag); c.restore(); }
+export function drawOp(c: Ctx, s: OpShot, t: number, flag: Flag, more?: typeof SCENES): void { c.save(); c.lineCap = c.lineJoin = 'round'; (more ?? SCENES)[s.op](c, t, s, flag); c.restore(); }
