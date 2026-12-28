@@ -7,7 +7,7 @@ import { declareWar } from '../src/sim/actions';
 import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n, setLang } from '../src/ui/i18n';
-import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
+import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourStreak, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
 import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone, GOLD, noteGold, rivalGold } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -45,6 +45,10 @@ it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören z�
   expect(play(5, '2026-12-26', 1)).toHaveLength(2); expect(tourBook().runs).toBeUndefined();
   const a = play(5, '2026-12-26'); expect(a).toHaveLength(TOUR_LEN + 1); const end = a[TOUR_LEN].shot; if (end.k !== 'tour') throw new Error(); const n = end.got.reduce((x, y) => x + y, 0); expect(end.got).toHaveLength(TOUR_LEN); expect(tourBook()).toMatchObject({ day: '2026-12-26', score: n, top: n, runs: 1 });
   play(99); expect(tourBook().runs).toBe(2); expect(tourBook().day).toBe('2026-12-26'); expect(tourBook().score).toBe(n); expect(saveGame(s)).toBe(was);
+  expect(tourStreak('2026-12-27')).toBe(1); expect(tourStreak('2026-12-28')).toBe(0);
+  play(5, '2026-12-27'); expect(tourBook().row).toBe(2); play(5, '2026-12-27'); expect(tourBook().row).toBe(2);
+  for (const d of ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']) play(5, d); expect(tourBook().row).toBe(7);
+  play(5, '2027-01-03'); expect(tourBook().row).toBe(1);
 });
 
 it('stellt jedes Abenteuer in genau ein Regal', () => {

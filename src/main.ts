@@ -904,7 +904,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   if (e.type === 'keep' && e.mark && filmMode === 2 && filmOpen()) { const g = s, wait = (): void => { if (s === g) { if (filmOpen()) setTimeout(wait, 400); else bulletin(e, p); } }; setTimeout(wait, 400); return false; } // Besuchertag erst nach dem laufenden Abenteuer
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = stale(s, e) ? null : shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
-  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean, go?: () => void) => { shown = true; const g = s; showBulletin({ date: fdate(), go: go && (() => { if (s === g) { clearView(); go(); render(); } }), scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean, go?: () => void, goText?: string) => { shown = true; const g = s; showBulletin({ date: fdate(), goText, go: go && (() => { if (s === g) { clearView(); go(); render(); } }), scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
   if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true, frontLine(c) ? () => focusFront(c) : undefined); }
   else if (e.type === 'capital' && e.by === p) { dropBulletin(`war:${e.country}`); show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell)); } // die Kriegserklärung ist damit überholt
   else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p, e.cell) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true, toCell(e.cell));
@@ -918,6 +918,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'saga' && e.how === 'chapter' && !filmMode) show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
+  else if (e.type === 'saga' && e.how === 'soon') show('dawn', t('sg_soon'), sagaSituation(winCtx())[0]?.text ?? '', [], true, () => { win = 'missions'; pageOf[win] = 'saga'; savesOpen = rankOpen = false; }, t('sg_now'));
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
   else if (e.type === 'coal' && e.how === 'broken') show('parade', t('bl_coal'), t('bl_coal_s'), [p], false);
@@ -1042,7 +1043,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'saga':
         if (e.how === 'chapter' && Number(e.id) > 1) keepChapter(Number(e.id));
         if (e.how === 'scene') break;
-        key = 'ev_sg_' + e.how; cls = e.how === 'lost' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
+        key = 'ev_sg_' + e.how; cls = e.how === 'lost' || e.how === 'soon' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
         raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
         if (e.how === 'end') keepEnd(e.id as SagaEnd);
         if (s.saga) keepPicks(s.saga);

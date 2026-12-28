@@ -415,7 +415,17 @@ export function sagaProgress(s: GameState): { id: string; have: number; goal: nu
   const have = x.task!.held ?? (SAGA_DAYS.has(q.id) ? 0 : q.have(s, x));
   return { id: q.id, have: Math.max(0, Math.min(x.task!.goal, have)), goal: x.task!.goal, left: Math.max(0, x.task!.until - s.day) };
 }
+/** Ab so wenigen Tagen Spielraum mahnt die Geschichte einmal, frühestens nach ebenso vielen Tagen. */
+const SOON = 60;
+/** Tage, die höchstens noch verloren gehen dürfen: Aufgaben mit guten Tagen brauchen den Rest der Frist selbst. */
+const sagaSlack = (s: GameState): number => { const q = sagaProgress(s); return q ? q.left - (SAGA_DAYS.has(q.id) ? q.goal - q.have : 0) : Infinity; };
+function remind(s: GameState, x: Saga): void {
+  const k = x.task!;
+  if (k.soon || s.day - began(k) < SOON || sagaSlack(s) > SOON) return;
+  k.soon = true; s.events.push({ type: 'saga', how: 'soon', id: k.id });
+}
 function interlude(s: GameState, x: Saga): void {
+  remind(s, x);
   const side = sideScene(s, x);
   if (side) { x.at = side.id; x.open = true; s.events.push({ type: 'saga', how: 'scene', id: side.id }); }
 }
