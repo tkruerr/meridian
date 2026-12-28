@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-tandem",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Tandem für zwei Länder",
+      "en": "A tandem for two countries"
+    },
+    "text": {
+      "de": "Zwölf neue Szenen, wenn ein Bündnis oder ein Krieg beginnt. Freunde feiern mit zwei Kapellen, zwei Bällen und einem Spaten mit zwei Griffen. Beim Kriegsausbruch siehst du öfter, wie es den Leuten zu Hause geht.",
+      "en": "Twelve new scenes for when an alliance or a war begins. Friends celebrate with two bands, two footballs and a spade with two handles. When war breaks out, you see more often how people at home are doing."
+    }
+  },
+  {
     "id": "2026-12-28-letztes-kapitel",
     "date": "2026-12-28",
     "image": "dawn",
