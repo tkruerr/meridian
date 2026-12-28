@@ -185,6 +185,8 @@ export interface General { name: string; trait: GeneralTrait; xp: number; extra?
 
 export interface Mission { id: string; goal: number; from: number; arg?: number }
 
+export interface Sister { mine: number; theirs: number; since: number } // Partnerstädte: Nummern beider Städte, Beginn
+
 export interface CountryStats {
   cityCount?: number;
   cityIncome?: number; // davon Fabriken und Häfen
@@ -784,6 +786,7 @@ export type GameEvent =
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'bloom'; city: number; n: number } // eigene Stadt erreicht n Tsd. Einwohner (bloom.ts)
   | { type: 'print'; from: number; to: number; tech: string; gold: number } // Bauplan verkauft (blueprint.ts)
+  | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
@@ -1383,6 +1386,7 @@ export interface GameState {
   trades?: Trade[];
   market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
   printNext?: number; // frühester nächster Verkauf eines Bauplans durch den Spieler (blueprint.ts)
+  sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
