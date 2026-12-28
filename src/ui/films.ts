@@ -52,6 +52,7 @@ import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/r
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
 import { lionSpot, type LionShot } from './lion';
+import { AIRINGS } from './airing';
 import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars, yardTip } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
 import { BOAT_N, BOAT_STAB, boatOpen, boatStars, boatWay } from '../sim/boat';
@@ -3988,8 +3989,8 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
   const tide = tiding(s, e, o.again); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
-    const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
-    yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n }, chap: t('tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
+    const { id, other = -1, n, good } = tide, stamp = `${s.day}|${id}|${other}`, w = turnAt('air_at', 2 * AIRINGS - 1, stamp), at = w % 2 ? (w + 1) / 2 : undefined, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' }) + (at ? ' ' + t(inTurn1(`air_${at}${good ? 'g' : 'b'}`, 2, stamp)) : ''); // jede zweite Meldung sieht man mit den Leuten zusammen
+    yield { shot: { k: 'tiding', id, own: land(s, p), other: other >= 0 ? land(s, other) : undefined, n, at, good }, chap: t(at ? 'air_' + at : 'tid_chap', { date: o.date() }), title: t('tid_' + id + '_t'), text: say, sound: good ? 'cheer' : 'deny', ms: long(say) + 900 };
   })());
   if (e.type === 'exact') return s.exile ? reel((function* (): Script { // was die Exilregierung gerade ausgelöst hat
     const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;
