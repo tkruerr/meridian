@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { groupDeals } from '../src/ui/deals';
+import { freeFirst, groupDeals } from '../src/ui/deals';
 
 const b = (attrs: string, text: string) => `<button ${attrs}><svg></svg><span>${text}<small>1</small></span></button>`;
 test('Knöpfe zu einem Land: jede Aktion landet in genau einer Gruppe, im Krieg steht Krieg zuerst', () => {
@@ -10,4 +10,7 @@ test('Knöpfe zu einem Land: jede Aktion landet in genau einer Gruppe, im Krieg 
   expect(g.reduce((n, x) => n + x.html.length, 0)).toBe(all.join('').length);
   expect(groupDeals(all.join(''), true)[0].id).toBe('war');
   expect(groupDeals(b('data-a="ally"', 'Bündnis'), false).length).toBe(1);
+});
+test('stellt gesperrte Knöpfe nach hinten und lässt die übrige Reihenfolge stehen', () => {
+  expect(freeFirst('<button data-a="a" disabled title="x > y">A</button><button title="disabled">B</button><p>C</p><button>D</button>')).toBe('<button title="disabled">B</button><p>C</p><button>D</button><button data-a="a" disabled title="x > y">A</button>');
 });

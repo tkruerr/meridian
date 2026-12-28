@@ -156,7 +156,7 @@ import { drawPoster, moments } from './ui/poster';
 import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
-import { DEAL_MANY, groupDeals } from './ui/deals';
+import { DEAL_MANY, freeFirst, groupDeals } from './ui/deals';
 import { allyFear, clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, moreToGet, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
@@ -4175,7 +4175,7 @@ function diploButtons(c: number): string {
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
     else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
-    if (s.countries[c].overlord !== p && !allied(s, p, c) && s.stats[p].neighbors.includes(c)) {
+    if (s.countries[c].overlord < 0 && !allied(s, p, c) && s.stats[p].neighbors.includes(c) && tributeAmount(s, c) >= 1) { // Vasallen zahlen schon ihrem Herrn, und wo nichts zu holen ist, lohnt der Knopf nicht
       const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
       const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
       const say = next > s.day ? '' : ans.ok ? 'yes' : 'no';
@@ -4232,7 +4232,7 @@ function diploButtons(c: number): string {
   const deal = b.join('').replace(/>([^<>()]+) \(([^<>()]+)\)<\/button>/g, '><span>$1<small>$2</small></span></button>');
   const many = (deal.match(/<button/g)?.length ?? 0) >= DEAL_MANY;
   const ally = allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : '';
-  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${deal}</div>`;
+  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${freeFirst(deal)}</div>`;
   return `${atWar(s, p, c) ? jointHtml(winCtx(), c) : ''}${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
 }
 

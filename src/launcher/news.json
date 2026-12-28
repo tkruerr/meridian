@@ -559,6 +559,19 @@
     }
   },
   {
+    "id": "2026-12-28-knoepfe-vorn",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was geht, steht vorn",
+      "en": "What works comes first"
+    },
+    "text": {
+      "de": "Tippst du ein Land an, siehst du zuerst, was du gerade tun kannst. Gesperrte Knöpfe rücken nach hinten.",
+      "en": "Tap a country and you first see what you can do right now. Locked buttons move to the back."
+    }
+  },
+  {
     "id": "2026-12-28-wunder-warnung",
     "date": "2026-12-28",
     "image": "city",
@@ -3747,7 +3760,10 @@
     "id": "2026-12-28-sonderbefehle",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "General Otto nutzt Sonderbefehle", "en": "General Otto uses special orders" },
+    "title": {
+      "de": "General Otto nutzt Sonderbefehle",
+      "en": "General Otto uses special orders"
+    },
     "text": {
       "de": "Führt General Otto dein Heer, verfallen Befehlspunkte nicht mehr. Er setzt sie selbst ein: für „Bis zuletzt“, die Luftbrücke, Partisanen oder den Blitzvorstoß. In 160 Probekriegen blieb so mehr Land übrig. Neue Fragen gibt es dafür nicht.",
       "en": "When General Otto leads your army, command points no longer go to waste. He spends them himself: on a last stand, an airlift, partisans or a blitz. In 160 test wars this left you with more land. It adds no new questions."
