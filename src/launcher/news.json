@@ -195,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-pfoten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was deine Entscheidungen anrichten",
+      "en": "What your decisions stir up"
+    },
+    "text": {
+      "de": "Nach einer Entscheidung siehst du jetzt 26 neue Szenen aus deinem Land. Der Chor übt in der leeren Schatzkammer, eine Katze unterschreibt im frischen Beton, und zwei Wachen setzen sich auf die übervolle Truhe.",
+      "en": "After a decision you now see 26 new scenes from your country. The choir rehearses in the empty treasury, a cat signs the wet concrete, and two guards sit down on the overflowing chest."
+    }
+  },
+  {
     "id": "2026-12-28-weniger-fragen",
     "date": "2026-12-28",
     "image": "dawn",
