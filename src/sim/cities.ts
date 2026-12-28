@@ -85,7 +85,10 @@ export function harborCell(s: GameState, i: number): number {
   return m[i];
 }
 /** Wasserzellen, die zu einem großen Gewässer gehören. */
+const seas = new WeakMap<Uint8Array, Uint8Array>();
 function openSea(s: GameState): Uint8Array {
+  const old = seas.get(s.terrain);
+  if (old) return old;
   const { W, H, terrain } = s, out = new Uint8Array(W * H), seen = new Uint8Array(W * H);
   for (let start = 0; start < W * H; start++) {
     if (terrain[start] || seen[start]) continue;
@@ -97,6 +100,7 @@ function openSea(s: GameState): Uint8Array {
     }
     if (part.length >= SEA_MIN) for (const c of part) out[c] = 1;
   }
+  seas.set(s.terrain, out);
   return out;
 }
 
