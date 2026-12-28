@@ -51,7 +51,7 @@ import {
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
-  techCounsel, MIN_RECRUIT, bareLand } from '../sim';
+  techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
 import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
 import { standingHtml } from './standing';
@@ -344,8 +344,11 @@ function military(c: WinCtx): Paged {
     return `<li>${artHtml(w)}<span class="grow"><b>${esc(t('k_' + w))}</b> <span class="hint">${count[w]}</span><small>${esc(t('kd_' + w))}</small></span>${(b === 'tech' ? teach(c, need[w], i) : null) ?? cmdBtn(c, `<span>${esc(t('tradeBuy'))}<small class="price">${esc(t('cost', { v: fmt(weaponCost(s, p, w)) }))}</small></span>`, { t: 'weapon', kind: w }, why)}${n ? `<button class="war" data-a="aim" data-v="${i}" ${no ? 'disabled' : ''} title="${esc(no)}">${c.icon('Crosshair')}${esc(t(w === 'air' ? 'aimAir' : w === 'missile' ? 'aimMissile' : 'aimNuke'))}</button>` : ''}</li>`;
   }).join('');
   const top = (k.blockade ?? 0) > 0.005 ? hint(c, t('blockaded', { v: Math.round(k.blockade! * 100) }), 'bad') : '';
+  // Söldner sind keine eigene Gattung, stehen aber dort, wo man Truppen sucht
+  const pay = mercCost(s, p), free = mercsAvailable(s, p), poor = k.treasury < pay;
+  const mercs = `<li>${artHtml('merc')}<span class="grow"><b>${esc(t('u_merc'))}</b> <span class="hint">${esc(t('mercsFree', { n: free, max: MERC_POOL }))}</span><small>${esc(t('mercHint'))}</small></span><button data-a="mercs" ${free < 1 || poor ? 'disabled' : ''} title="${esc(free > 0 && poor ? t('bb_gold') : '')}">${free < 1 ? esc(t('raiseFrom', { date: c.fdate(nextMercDay(s, p)) })) : `<span>${esc(t('mercHire'))}<small class="price">${esc(t('cost', { v: fmt(pay) }))}</small></span>`}</button></li>`;
   // Ohne eigene Armee gibt es nichts zu befehligen: Dann steht das Aufstellen vor den Befehlen
-  const bare = bareLand(s), raise = `<h3>${esc(t('st_raise'))}</h3>${bare ? `<p class="hint bad">${esc(t(bare === 'raise' ? 'mil_bare' : 'sit_noArmy_' + bare))}</p>` : ''}${traitsKey(c)}<ul class="rows">${units}</ul>`;
+  const bare = bareLand(s), raise = `<h3>${esc(t('st_raise'))}</h3>${bare ? `<p class="hint bad">${esc(t(bare === 'raise' ? 'mil_bare' : 'sit_noArmy_' + bare))}</p>` : ''}${traitsKey(c)}<ul class="rows">${bare === 'men' ? mercs + units : units + mercs}</ul>`;
   const forces = `${bare ? raise : ''}${staffHtml(c)}${standingHtml(c)}${bare ? '' : raise}${hint(c, t('combined'))}
     <h3>${esc(t('generals', { n: generalCount(s, p), max: generalSlots(s, p) }))}</h3>${gens ? `<ul class="rows">${gens}</ul>` : hint(c, t('genNone'))}${picked.length === 1 && !picked[0]!.gen ? generalPicker(c, picked[0]!.id) : ''}${hint(c, t('genHint'))}${fillHtml(c)}${restHtml(c)}${loreHtml(c)}`;
   return { top, pages: { forces, dragon: dragonHtml(c), plans: schemeHtml(c) + beachHtml(c) + ringHtml(c) + drillHtml(c), works: wallHtml(c) + baseHtml(c) + forgeHtml(c), arms: `<h3>${esc(t('weapons'))}</h3><ul class="rows">${arms}</ul>` } };
