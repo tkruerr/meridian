@@ -21,7 +21,7 @@ import { aiTreaty, aiTreatyParts, rumpLand } from './treaty';
 import { canDemandTribute, demandTribute, tributeAnswer } from './tribute';
 import { canIncite, incite, inciteCost } from './revolt';
 import { canSubsidize, subsidize, subsidyCost } from './subsidy';
-import { enemiesOf, findWar } from './state';
+import { enemiesOf, findWar, standingOf } from './state';
 import type { Army, GameState, War } from './types';
 import { aiExtra } from './ai-world';
 import { aiFront, stances } from './ai-front';
@@ -186,7 +186,7 @@ function schemes(s: GameState, id: number, war: boolean): void {
  * (guard) oder greifen auch an (attack). „Halten“ und Kaserne gelten als Befehl, ein Marsch des Spielers sowieso.
  */
 function standingStep(s: GameState, p: number, enemies: number[]): void {
-  const mode = s.standing ?? 'guard';
+  const mode = standingOf(s);
   if (!s.cities || mode === 'near' || !enemies.length) { for (const a of s.armies) if (a.led) delete a.led; return; }
   const free = (a: Army): boolean => a.owner === p && !a.auto && !isFleet(a) && !a.rest && (a.stance !== 'hold' || !!a.ownStance) && (a.led || (a.next < 0 && !a.path.length && !a.siege))
     && (mode === 'attack' || !!a.led || s.owner[a.cell] === p || s.core[a.cell] === p);
@@ -212,7 +212,7 @@ function homeStep(s: GameState, p: number): void {
   if (s.day % 20 < 2) garrison(s, p, (a) => !!a.auto);
 }
 /** Handelt die Armee gerade nach dem Dauerbefehl, oder wartet sie auf ihn? */
-const waits = (s: GameState, a: Army): boolean => !!a.led || ((s.standing ?? 'guard') !== 'near' && !a.rest && !a.siege && a.next < 0 && !a.path.length);
+const waits = (s: GameState, a: Army): boolean => !!a.led || (s.standing !== 'near' && !a.rest && !a.siege && a.next < 0 && !a.path.length);
 /** Wie viele Armeen gerade ohne Befehl des Spielers handeln. */
 export const ledArmies = (s: GameState): number => s.armies.reduce((n, a) => n + (a.owner === s.player && a.led ? 1 : 0), 0);
 
