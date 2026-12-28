@@ -1,25 +1,26 @@
-// Was in einer Stadt geschieht, die verloren geht (l1 bis l4) oder zurückkommt (b1 bis b4). Die Bilder gehören paarweise zusammen: Was beim Abschied beginnt, geht bei der Rückkehr gut aus.
+// Was in einer Stadt geschieht, die verloren geht (l1 bis l10) oder zurückkommt (b1 bis b10). Die Bilder gehören paarweise zusammen: Was beim Abschied beginnt, geht bei der Rückkehr gut aus.
 // 1000 breit, das Handy zeigt etwa 290 bis 710; oben liegt der Titel bis y 162, unten ab y 440 der Text.
 
 import type { Land } from './filmset';
 import { figure, type Look } from './folk';
+import { KEEPSAKES } from './keepsakes';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type Flag = (l: Land, x: number, y: number, w: number, h: number) => void;
-export const TALES = 4;
-/** back: Die Stadt kommt zurück; n: 1 Schlüssel, 2 Bäcker, 3 Bücher, 4 Katze */
+export const TALES = 10;
+/** back: Die Stadt kommt zurück; n: 1 Schlüssel, 2 Bäcker, 3 Bücher, 4 Katze, ab 5 siehe keepsakes.ts */
 export interface TaleShot { back: boolean; n: number; own: Land }
 const poly = (c: Ctx, f: string, ...q: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < q.length; i += 2) c.lineTo(q[i], q[i + 1]); c.fill(); };
 const COAT = ['#b8503e', '#4e7a86', '#c49a4a', '#7a5a86', '#5a8a5e', '#a86a4a'], SKIN = ['#e4b48c', '#a8704c', '#d8a078'], HAIR = ['#4a3028', '#c8a060', '#2c2430', '#d8d4cc'];
 const man = (c: Ctx, x: number, y: number, k: number, i: number, o: Partial<Look> = {}): void => figure(c, x, y, k, { coat: COAT[i % 6], skin: SKIN[i % 3], hair: HAIR[(i * 3) % 4], i, mood: 'glad', ...o });
 /** Abschied am trüben Abend, Rückkehr am hellen Morgen */
-function town(c: Ctx, back: boolean): void {
+export function town(c: Ctx, back: boolean): void {
   box(c, back ? '#86b0cc' : '#4c4a68', -60, -60, 1120, 700, 0); glow(c, back ? 'rgba(255,235,180,.95)' : 'rgba(230,130,90,.6)', 500, 330, 430);
   for (let i = 0; i < 10; i++) { const x = -20 + i * 106, h = 104 + ((i * 53) % 52), y = 392 - h, f = (back ? ['#d8a07c', '#c88a8c', '#e0b888', '#a894ac'] : ['#6a5460', '#5a4a62', '#705a5e', '#54486a'])[i % 4]; box(c, f, x, y, 104, h, 0); poly(c, back ? '#a85a48' : '#46364a', x - 5, y + 2, x + 52, y - 42, x + 109, y + 2); for (let q = 0; q < 6; q++) box(c, back ? '#fff0c0' : (i * 5 + q) % 11 === 0 ? '#ffd890' : '#363048', x + 15 + (q % 3) * 28, y + 18 + (q > 2 ? 38 : 0), 16, 22, 2); }
   box(c, back ? '#a89878' : '#58505c', -60, 384, 1120, 270, 0);
 }
-const bag = (c: Ctx, x: number, y: number, f = '#8a5e3e'): void => { box(c, f, x - 17, y - 28, 34, 28, 4); box(c, 'rgba(0,0,0,.25)', x - 17, y - 17, 34, 3, 0); c.strokeStyle = '#3a2c34'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 28, 8, Math.PI, 0); c.stroke(); };
+export const bag = (c: Ctx, x: number, y: number, f = '#8a5e3e'): void => { box(c, f, x - 17, y - 28, 34, 28, 4); box(c, 'rgba(0,0,0,.25)', x - 17, y - 17, 34, 3, 0); c.strokeStyle = '#3a2c34'; c.lineWidth = 3; c.beginPath(); c.arc(x, y - 28, 8, Math.PI, 0); c.stroke(); };
 function tree(c: Ctx, x: number, back: boolean): void { box(c, '#5a4030', x - 15, 266, 30, 142, 4); for (const [a, b, r] of [[-52, 262, 54], [50, 254, 56], [0, 206, 62]]) oval(c, back ? '#6e9a52' : '#4a5a4c', x + a, b, r, r * 0.84); }
 function tin(c: Ctx, x: number, y: number, open: boolean, t: number): void { if (open) { glow(c, 'rgba(255,230,140,.9)', x, y - 34, 62); poly(c, '#7a9ab0', x - 34, y - 32, x + 34, y - 32, x + 40, y - 48, x - 28, y - 48); } box(c, '#5a7a92', x - 34, y - 32, 68, 32, 4); box(c, '#e6b93f', x - 34, y - 21, 68, 6, 0); const ky = open ? y - 74 + 4 * Math.sin(t * 2) : y - 44; line(c, '#e6b93f', 6, x - 6, ky, x + 30, ky); line(c, '#e6b93f', 5, x + 28, ky, x + 28, ky + 11); line(c, '#e6b93f', 5, x + 18, ky, x + 18, ky + 9); c.strokeStyle = '#e6b93f'; c.lineWidth = 5; c.beginPath(); c.arc(x - 15, ky, 9, 0, 7); c.stroke(); }
 function shop(c: Ctx, back: boolean): void { box(c, back ? '#e8c8a0' : '#7a626a', 556, 186, 330, 214, 3); poly(c, back ? '#a85a48' : '#46364a', 540, 190, 720, 116, 902, 190); box(c, '#3a2c34', 584, 262, 128, 86, 3); box(c, back ? '#ffe8b0' : '#ffca7a', 590, 268, 116, 80, 2); box(c, '#8a5e3e', 574, 344, 148, 14, 3); for (let i = 0; i < 7; i++) { const f = i % 2 ? '#fffaf0' : '#c4523c'; poly(c, f, 578 + i * 20, 232, 598 + i * 20, 232, 598 + i * 20 + (i - 2.5) * 3, 264, 578 + i * 20 + (i - 3.5) * 3, 264); } c.strokeStyle = '#c89a48'; c.lineWidth = 9; c.beginPath(); c.arc(640, 206, 13, 2.5, 7); c.stroke(); oval(c, '#c89a48', 640, 206, 4); }
@@ -42,4 +43,4 @@ const SCENES: Record<'l' | 'b', ((c: Ctx, t: number, s: TaleShot, flag: Flag) =>
     (c, t, s, flag) => { town(c, true); door(c, true); flag(s.own, 772, 214, 74, 47); cat(c, 606, 398, t, true); for (let i = 0; i < 3; i++) { const u = (t * 0.5 + i / 3) % 1, x = 606 + 12 * Math.sin(i * 2 + u * 3), y = 306 - 56 * u; c.globalAlpha = 1 - u; oval(c, '#e0607a', x - 4, y, 5); oval(c, '#e0607a', x + 4, y, 5); poly(c, '#e0607a', x - 9, y + 2, x + 9, y + 2, x, y + 13); c.globalAlpha = 1; } man(c, 340, 424, 1.55, 4, { up: 0.8 }); man(c, 406, 420, 1.55, 3, { up: 0.75 }); man(c, 486 + 5 * Math.sin(t * 6), 426 - 5 * Math.abs(Math.sin(t * 6)), 1.1, 0, { up: 0.95 }); bag(c, 308, 430, '#5a6a8a'); bag(c, 374, 432); },
   ],
 };
-export function drawTale(c: Ctx, s: TaleShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; SCENES[s.back ? 'b' : 'l'][s.n - 1](c, t, s, flag); c.restore(); }
+export function drawTale(c: Ctx, s: TaleShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; (SCENES[s.back ? 'b' : 'l'][s.n - 1] ?? KEEPSAKES[s.n - 5])(c, t, s, flag); c.restore(); }
