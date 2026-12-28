@@ -48,7 +48,8 @@ export const loafStuck = (g: LoafTown, path: readonly number[], backs: number): 
 export const loafScore = (towns: number, backs: number): number => (towns < LOAF_ROUNDS ? 1 : backs <= LOAF_FINE ? 3 : 2);
 export const loafOpen = (s: GameState): boolean => !!s.loaf && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openLoaf(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'loaf'); s.loaf = { until: s.day + LOAF_DAYS, seed, round: 0, path: [loafTown(seed, 0).start], backs: 0 }; s.loafNext = s.day + LOAF_GAP + jitter(s, 473, LOAF_SPREAD); s.events.push({ type: 'loaf', how: 'start' });
+  began(s, 'loaf'); const kit = (s.loafKit = s.loafKit === 0 ? 1 : 0); // Brot und Schulhof wechseln sich ab
+  s.loaf = { ...(kit ? { kit } : {}), until: s.day + LOAF_DAYS, seed, round: 0, path: [loafTown(seed, 0).start], backs: 0 }; s.loafNext = s.day + LOAF_GAP + jitter(s, 473, LOAF_SPREAD); s.events.push({ type: 'loaf', how: 'start', kit });
 }
 /** Feld, zu dem der Wagen fährt, -1: die Nachbarn machen lassen */
 export function loafGo(s: GameState, cell: number): boolean {
@@ -58,7 +59,7 @@ export function loafGo(s: GameState, cell: number): boolean {
   x.path = to; if (back) x.backs++;
   const all = loafAll(g, to); if (!all && !loafStuck(g, to, x.backs)) return true;
   if (all) { x.round++; if (x.round < LOAF_ROUNDS) { x.path = [loafTown(x.seed, x.round).start]; return true; } }
-  const n = loafScore(x.round, x.backs); delete s.loaf; addStab(s, s.player, LOAF_STAB[n]); s.events.push({ type: 'loaf', how: 'done', n }); return true;
+  const n = loafScore(x.round, x.backs); delete s.loaf; addStab(s, s.player, LOAF_STAB[n]); s.events.push({ type: 'loaf', how: 'done', n, kit: x.kit }); return true;
 }
 export function loafStep(s: GameState): void {
   const p = s.player;

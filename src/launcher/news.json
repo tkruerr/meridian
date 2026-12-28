@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-froschchor",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Maskenball, Froschchor und eine verhexte Ministerin",
+      "en": "A masked ball, a frog choir and a bewitched minister"
+    },
+    "text": {
+      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Auf dem Maskenball behaupten zwei Kinder unter einem Mantel, sie regieren ein Land. Unter dem Fenster der schlafenden Botschafterin quakt ein Froschchor, im Zauberturm sitzt die Ministerin als Frosch im Kessel, ein grauer Schulhof wird kunterbunt, und Pinguine schlittern übers Glatteis.",
+      "en": "Five more mini-games have a second setting. At the masked ball two children under one coat claim to govern a country. A frog choir croaks under the window of the sleeping ambassador, in the wizard’s tower the minister sits in a cauldron as a frog, a grey schoolyard turns colourful, and penguins slither across the ice."
+    }
+  },
+  {
     "id": "2026-12-28-klavier-und-ball",
     "date": "2026-12-28",
     "image": "beach",
