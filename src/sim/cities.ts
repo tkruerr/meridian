@@ -2,6 +2,7 @@
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
 import { DUTY, dutyOf, pactValue } from './duty';
+import { bloomIncome } from './bloom';
 import { grandStep, grandTaken } from './grand';
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
@@ -197,20 +198,20 @@ export function stepGain(s: GameState, c: number, b: BuildingId): number {
   const full = b === 'university' ? 0.6 : b === 'factory' || b === 'port' || b === 'barracks' ? FULL[b] : 0;
   return full / Math.max(1, (s.stats[c].cityCount ?? 0) * MAX_LEVEL);
 }
-const CITY_FIELDS = 6;
+const CITY_FIELDS = 8;
 /**
  * Teil von updateStats: Städte, Rohstoffe, Handel, Stabilität, Sanktionen und Blockaden auf Einkommen, Unterhalt
  * und Rekruten anrechnen. `x.income` enthält bis hierher das Einkommen der Gebiete.
  */
 export function applyWorldStats(s: GameState): void {
   const n = s.countries.length;
-  const acc = new Float64Array(n * CITY_FIELDS); // Zahl, Fabrik, Kaserne, Universität, Hafen, Flugplatz
+  const acc = new Float64Array(n * CITY_FIELDS); // Zahl, Fabrik, Kaserne, Universität, Hafen, Flugplatz, Einwohner jetzt und am Anfang
   for (const x of s.cities ?? []) {
     const o = s.owner[x.cell];
     if (o === NONE || isYoung(x)) continue; // im Aufbau: zählt noch nicht zum Ausbaugrad
     const k = o * CITY_FIELDS;
     acc[k]++;
-    acc[k + 1] += x.b.factory ?? 0; acc[k + 2] += x.b.barracks ?? 0; acc[k + 3] += x.b.university ?? 0; acc[k + 4] += x.b.port ?? 0; acc[k + 5] += x.b.airbase ?? 0;
+    acc[k + 1] += x.b.factory ?? 0; acc[k + 2] += x.b.barracks ?? 0; acc[k + 3] += x.b.university ?? 0; acc[k + 4] += x.b.port ?? 0; acc[k + 5] += x.b.airbase ?? 0; acc[k + 6] += x.pop; acc[k + 7] += x.from ?? x.pop;
   }
   const uni = new Float64Array(n);
   const sanctioned = new Set((s.resolutions ?? []).filter((r) => r.kind === 'sanction').map((r) => r.target));
@@ -222,7 +223,7 @@ export function applyWorldStats(s: GameState): void {
     const base = x.income;
     const port = (acc[k + 4] / cap) * FULL.port * (s.worldEvent?.kind === 'pirates' ? 0 : 1);
     const duty = DUTY[dutyOf(s, c.id)];
-    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port) * (1 + duty.city);
+    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port) * (1 + duty.city) + base * (acc[k + 7] > 0 ? bloomIncome(acc[k + 6] / acc[k + 7] - 1) : 0);
     let f = 1 + m.income + duty.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
     if (sanctioned.has(c.id)) f -= 0.12;
     if (s.slump) f -= slumpLoss(s, c.id);

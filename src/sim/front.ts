@@ -73,14 +73,20 @@ export function supplyMap(s: GameState): SupplyMap {
   if (stamp.length !== s.W * s.H) { stamp = new Int32Array(s.W * s.H); mark = 0; }
   return { from: mark + 1, patches: [], fleets: new Map() };
 }
+/** So viele feindliche Flotten sperren dieses Seefeld für die Boote von `me`. */
+function guards(s: GameState, me: number, cell: number, m: SupplyMap): number {
+  let l = m.fleets.get(me);
+  if (!l) m.fleets.set(me, (l = s.armies.filter((b) => b.kind === 'fleet' && !b.retreating && b.strength >= COAST_MEN && atWar(s, me, b.owner))));
+  let n = 0;
+  for (const f of l) if (cellDistance(f.cell, cell, s.W) <= COAST_GUARD) n++;
+  return n;
+}
 const flood: number[] = [];
 /** Gebiet um `start` für die Armeen von `me`: versorgt, wenn es die Hauptstadt, eine freie Küste oder genug Hinterland hat. */
 function patchOf(s: GameState, me: number, start: number, m: SupplyMap): Patch {
   const known = (c: number): Patch | undefined => { const g = stamp[c] - m.from; return g >= 0 && m.patches[g].me === me ? m.patches[g] : undefined; };
   const old = known(start);
   if (old) return old;
-  let fleets = m.fleets.get(me);
-  if (!fleets) m.fleets.set(me, (fleets = s.armies.filter((b) => b.kind === 'fleet' && !b.retreating && b.strength >= COAST_MEN && atWar(s, me, b.owner))));
   const sea = openSea(s), cap = s.countries[me].capital, { W, H, owner, terrain } = s, q = flood;
   const patch: Patch = { me, ok: false, size: 0 }, id = ++mark;
   m.patches[id - m.from] = patch;
@@ -92,7 +98,7 @@ function patchOf(s: GameState, me: number, start: number, m: SupplyMap): Patch {
     for (const [dx, dy] of DIRS8) {
       const n = neighbor(c, dx, dy, W, H);
       if (n < 0 || stamp[n] === id) continue;
-      if (sea[n]) { const by = fleets.reduce((v, f) => v + (cellDistance(f.cell, n, W) <= COAST_GUARD ? 1 : 0), 0); if (!by) { patch.ok = true; return patch; } if (by === 1) patch.thin = true; continue; }
+      if (sea[n]) { const by = guards(s, me, n, m); if (!by) { patch.ok = true; return patch; } if (by === 1) patch.thin = true; continue; }
       const o = owner[n];
       if (terrain[n] === 0 || (o !== me && (o === NONE || !hasAccess(s, me, o)))) continue;
       const other = known(n); // stößt an ein Gebiet, das schon jemand geprüft hat: dasselbe Gebiet
@@ -109,10 +115,12 @@ export const supplied = (s: GameState, a: Army, m = supplyMap(s)): boolean => su
 /** ok: versorgt, thin: Nur eine Flotte liegt davor, ein Teil kommt durch, none: abgeschnitten */
 function supplyOf(s: GameState, a: Army, m: SupplyMap): 'ok' | 'thin' | 'none' {
   if (isFleet(a) || s.terrain[a.cell] === 0) return 'ok';
-  const me = a.owner, seen = new Set<Patch>();
-  let sum = 0;
+  const me = a.owner, seen = new Set<Patch>(), sea = openSea(s);
+  let sum = 0, boats = Infinity;
   for (let k = -1; k < 8; k++) {
     const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], s.W, s.H);
+    // Wer selbst am Strand steht, wird von Schiffen versorgt, auch wenn ihm dort noch kein Feld gehört (etwa vor einer Hafenstadt)
+    if (c >= 0 && sea[c]) { boats = Math.min(boats, guards(s, me, c, m)); if (!boats) return 'ok'; }
     if (c < 0 || s.terrain[c] === 0) continue;
     const o = s.owner[c];
     if (o !== me && (o === NONE || !hasAccess(s, me, o))) continue;
@@ -122,7 +130,7 @@ function supplyOf(s: GameState, a: Army, m: SupplyMap): 'ok' | 'thin' | 'none' {
     seen.add(x);
     sum += x.size;
   }
-  return sum > SUPPLY_ENOUGH ? 'ok' : [...seen].some((x) => x.thin) ? 'thin' : 'none';
+  return sum > SUPPLY_ENOUGH ? 'ok' : boats === 1 || [...seen].some((x) => x.thin) ? 'thin' : 'none';
 }
 
 export const isCut = (a: Army): boolean => (a.cut ?? 0) > 0;
