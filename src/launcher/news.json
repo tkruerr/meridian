@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-album-aufgaben",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Das Album kennt jetzt auch Aufgaben",
+      "en": "Campaign: the album now lists tasks too"
+    },
+    "text": {
+      "de": "Klapp im Album der Geschichte ein Kapitel auf: Ganz unten siehst du, welche Aufgaben du schon geschafft hast. Zu jeder, die du noch nie versucht hast, steht dort, nach welcher Szene sie kommt.",
+      "en": "Open a chapter in the story album: at the very bottom you can see which tasks you have already done. For every task you have never tried, it says which scene comes before it."
+    }
+  },
+  {
     "id": "2026-12-28-torte-golf-fliege",
     "date": "2026-12-28",
     "image": "duel",
