@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-28-obst",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Die Obstwand",
+      "en": "The wall of fruit"
+    },
+    "text": {
+      "de": "Ein neues Minispiel: Auf dem Erntemarkt liegt alles durcheinander. Tippe auf gleiche Früchte, die sich berühren, und sie purzeln zusammen in den Korb. Schaffst du es, dass nichts übrig bleibt? Beim zweiten Mal lässt du Luftballons aus dem Festzelt fliegen, sogar welche mit Hasenohren.",
+      "en": "A new mini-game: everything at the harvest market is in a jumble. Tap matching fruit that touches, and it tumbles into the basket together. Can you leave nothing behind? The second time you release balloons from a marquee, even some with bunny ears."
+    }
+  },
+  {
     "id": "2026-12-28-beifall",
     "date": "2026-12-28",
     "image": "vote",
