@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, allied, clauseCost, clauseOptions, borderLand, cityLand, createGame, isGive, loadGame, relation, saveGame, tick, treatyBudget, treatyRest, ultimatumAnswer, ultimatumOptions, type GameState } from '../src/sim';
 import { updateGeography, updateStats } from '../src/sim/state';
-import { aiTreaty, applyClause, offeredDeal, treatyStep } from '../src/sim/treaty';
+import { aiTreaty, applyClause, fairSwap, offeredDeal, treatyStep } from '../src/sim/treaty';
+import { cheapPeace } from '../src/sim/ways';
 import { ultimatumStep } from '../src/sim/ultimatum';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -202,3 +203,37 @@ it('zwei Jahre mit KI laufen ohne Fehler und bleiben reproduzierbar', () => {
   expect(a).not.toContain('NaN');
   expect(run()).toBe(a);
 }, 120000);
+
+describe('Heimat zurück', () => {
+  /** Beide halten Land des anderen. */
+  const mixed = (mine: number, theirs: number) => {
+    const { s, p, e } = peaceful();
+    applyCommand(s, p, { t: 'declareWar', target: e });
+    const w = s.wars.find((x) => x.a === p && x.b === e)!;
+    const take = (from: number, to: number, n: number) => { const l = cells(s, from, from).filter((i) => i !== s.countries[from].capital && !s.cities!.some((c) => c.cell === i)).slice(0, n); for (const i of l) s.owner[i] = to; return l.length; };
+    w.takenA = take(e, p, mine); w.takenB = take(p, e, theirs);
+    s.ownerVersion++; updateStats(s); updateGeography(s);
+    return { s, p, e, w };
+  };
+  it('wer klar vorn liegt, bekommt mit dem Frieden auch das eigene Land zurück', () => {
+    const { s, p, e } = mixed(40, 6);
+    expect(cheapPeace(s, e)).toEqual(['back']);
+    expect(applyCommand(s, p, { t: 'treaty', target: e, list: ['back'] })).toBe(true);
+    expect(atWar(s, p, e)).toBe(false);
+    expect(cells(s, e, p)).toHaveLength(0);
+    expect(cells(s, p, e).length).toBeGreaterThan(30);
+  });
+  it('zwei Bots mit ausgeglichener Bilanz tauschen besetztes Land zurück', () => {
+    const { s, p, e, w } = mixed(12, 12);
+    s.player = id(s, 'BRA'); w.start = s.day - 1600;
+    s.armies = s.armies.filter((x) => x.owner !== p && x.owner !== e);
+    updateStats(s);
+    expect(fairSwap(s, p, e)).toBe(true);
+    expect(aiTreaty(s, p, e)).toBe(true);
+    expect(cells(s, e, p).length + cells(s, p, e).length).toBe(0);
+  });
+  it('viel gegen wenig wird nicht getauscht', () => {
+    const { s, p, e } = mixed(40, 6);
+    expect(fairSwap(s, p, e)).toBe(false);
+  });
+});

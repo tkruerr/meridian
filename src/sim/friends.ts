@@ -10,9 +10,9 @@ import { cellDistance } from './grid';
 import { pleaBlock } from './plea';
 import { shieldCost, shieldOffers, shieldsOf } from './shield';
 import { atWar, enemiesOf, findWar } from './state';
-import { pickClauses, treatyBudget, treatyRest } from './treaty';
+import { isGive, pickClauses, treatyBudget, treatyRest, type Clause } from './treaty';
 import type { GameState } from './types';
-import { cheapPeace, foeRatio, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe, helpersOf, sideRatio } from './ways';
+import { cheapPeace, foeRatio, homePeace, inTrouble, lostShare, STRONG, STRONG_LOST, sueList, sueBlock, worstFoe, helpersOf, sideRatio } from './ways';
 
 export const WOO_VISITS = 4; // mehr Besuche dauern zu lange, um noch zu schützen
 export const SUE_LOST = 0.1; // ab so viel verlorenem Kernland bittet der Außenminister um Frieden
@@ -59,10 +59,12 @@ export function backed(s: GameState): boolean {
  *  jemand vor der Hauptstadt steht. Gemessen in 288 Kriegen: Durchhalten war dreizehnmal besser und zweimal schlechter. */
 export const HOPE_RATIO = 0.8, HOPE_LOST = 0.35, HOPE_DAYS = 150, HOPE_FREE = 0.02;
 const hopeful = (s: GameState, start: number): boolean => foeRatio(s) < HOPE_RATIO && lostShare(s) < HOPE_LOST && s.day - start < HOPE_DAYS;
+/** Der billigste Frieden; bliebe dabei Heimat beim Gegner, lieber einer, der sie zurückbringt. */
+const homely = (s: GameState, foe: number): Clause[] | null => { const l = cheapPeace(s, foe); return l && !l.includes('back') && !l.some(isGive) ? homePeace(s, foe) ?? l : l; };
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
-  for (const e of foes) if (atWar(s, p, e) && s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.length === 0) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: [] }] };
+  for (const e of foes) if (atWar(s, p, e) && s.day - findWar(s, p, e)!.start >= STALE_DAYS && !s.owner.some((o, c) => o === p && s.core[c] === e) && cheapPeace(s, e)?.some(isGive) === false) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list: homely(s, e)! }] };
   // Gewonnen und nichts geht mehr voran: Der Minister erntet, statt noch Jahre zu belagern. Wem wir halfen, der hat vielleicht längst Frieden
   if (!bad) for (const e of foes) {
     if (!atWar(s, p, e)) continue;
@@ -77,10 +79,10 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const held = backed(s), firm = held || foeRatio(s) < FIRM && lostShare(s) < (foeRatio(s) < STRONG ? STRONG_LOST : SUE_LOST) && !capitalBesieged(s, p);
   for (const e of [...foes].sort((a, b) => power(s, b) - power(s, a) || a - b)) {
     if (!atWar(s, p, e)) continue;
-    const list = cheapPeace(s, e);
+    const list = homely(s, e);
     const w = findWar(s, p, e)!;
-    if (hopeful(s, w.start) && (list?.length || lostShare(s) > HOPE_FREE)) continue;
-    if (firm && (list?.length || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;
+    if (hopeful(s, w.start) && (list?.some(isGive) || lostShare(s) > HOPE_FREE)) continue;
+    if (firm && (list?.some(isGive) || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;
     // Den Krieg wollte der Spieler selbst: Solange daheim nichts brennt, bekommt er Zeit, bevor der Minister ihn beendet
     if (!bad && w.a === p && w.help === undefined && s.day - w.start < OWN_WAR) continue;
     if (list && (bad || !list.includes('land'))) yield { act: 'peace', c: e, cmds: [{ t: 'treaty', target: e, list }] };
