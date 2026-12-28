@@ -4,7 +4,7 @@
 import type { GameState } from '../sim';
 
 /** Kleine Abenteuer und Nebensachen: Sie schlagen sich nicht von selbst auf, wer mag, tippt sie an. */
-export const INVITES: ReadonlySet<string> = new Set(('radio conga roof golf rope canteen geese soapbox fireworks suitcase marbles atlas passes angling tug parcel tower shadow zodiac cake magic capsule dive movie incog prank pet dark barter loaf circus sheep bike morse seek dud snowball praline penpal heist pancake junction fair cave cargo soda gourd egg curl span still floe four quiz raft glyph veil coin sweep quest lamp sock dog cogs boat coon shred museum balloon lion tvduel guest rat fake band blaze outage feast kick cipher mole ' +
+export const INVITES: ReadonlySet<string> = new Set(('radio conga maze roof golf rope canteen geese soapbox fireworks suitcase marbles atlas passes angling tug parcel tower shadow zodiac cake magic capsule dive movie incog prank pet dark barter loaf circus sheep bike morse seek dud snowball praline penpal heist pancake junction fair cave cargo soda gourd egg curl span still floe four quiz raft glyph veil coin sweep quest lamp sock dog cogs boat coon shred museum balloon lion tvduel guest rat fake band blaze outage feast kick cipher mole ' +
   'lander train crane photo town salvo crest luck worldgames bazaar bazaarBid oracle gears mix stars joust dragon alien broker clock baron judge gazette thief voyage fini ladder pirate pirateWon meteor meteorWon grum lore mate').split(' '));
 
 /** Diese Karten begleiten etwas, das über Wochen läuft: Stünde die Zeit, ginge es nicht weiter. */

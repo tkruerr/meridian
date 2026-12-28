@@ -345,6 +345,8 @@ import { bootAngle, bootFar, bootForce, RACE_MAX, RACE_THROWS, raceAt, raceEnd, 
 import { type Paws, ROOF_FLOP, ROOF_JUMP, ROOF_LIVES, ROOF_STAB, ROOF_TIME, roofBars, roofFree, roofOpen, roofTrip } from '../sim/roof';
 import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, congaMove, congaOpen, congaPace, type Way } from '../sim/conga';
 import { congaSpot } from './conga';
+import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
+import { MAZE_LIGHT, MAZE_PACE, mazeSpot, type MazeShot } from './maze';
 import { JUNCTION_MISS, JUNCTION_PLAN, JUNCTION_ROUNDS, JUNCTION_STAB, junctionHits, junctionOpen, junctionScore } from '../sim/junction';
 import { junctionMs, junctionSpot, type JunctionShot } from './junction';
 import { ALBUM_DAYS, ALBUM_IDS, ALBUM_STAB, albumFull, albumHave, type AlbumId } from '../sim/album';
@@ -2975,6 +2977,28 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
+// ---------- Heckenlabyrinth ----------
+export const mazeFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.maze; if (!x || !mazeOpen(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('mze_place' + kit, { date: o.date() }), chap = t('mze_t' + kit), on = () => s.maze === x && mazeOpen(s), f = mazeField(x.seed), shot = (what: MazeShot['what'], more: Partial<MazeShot> = {}): Shot => ({ k: 'maze', kit: x.kit, what, seed: x.seed, ...more }); let go = false;
+  yield { shot: shot('scene'), chap: place, title: chap, text: t('mze_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('mze_go' + kit), sub: t('mze_go_s' + kit, { a: MAZE_STAB[3], n: MAZE_GUESTS }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mze_no' + kit), go: () => o.run({ t: 'maze', home: null }) }] };
+  if (!go || !on()) return;
+  yield { shot: shot('above'), chap, grip: true, text: t('mze_see' + kit), hint: { face: castHtml('mara'), text: t('mze_tip' + kit) }, sound: 'notify', picks: [{ icon: 'Play', key: 'Enter', label: t('mze_run' + kit), go: () => undefined }] };
+  const seen = new Set<number>(), look = (at: number): void => { for (let q = 0; q < f.open.length; q++) if (Math.hypot((q % MAZE_W) - (at % MAZE_W), Math.floor(q / MAZE_W) - Math.floor(at / MAZE_W)) < MAZE_LIGHT) seen.add(q); };
+  const names = ['up', 'right', 'down', 'left'] as const, keys = ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'] as const, trail = [f.home], got: number[] = [], home: number[] = []; let left = f.time, line = t('mze_first' + kit), sound: Beat['sound']; look(f.home);
+  while (left > 0 && home.length < MAZE_GUESTS) {
+    if (!on()) return; const at = trail[trail.length - 1], [hx, hy] = mazeSpot(at), meter = { label: t('mze_time' + kit), v: (100 * left) / f.time, text: t('mze_n', { n: home.length + got.length, m: MAZE_GUESTS }) }; let way = -1;
+    const area = (w: number): [number, number, number, number] => (w === 0 ? [hx - 34, 50, 68, hy - 58] : w === 2 ? [hx - 34, hy + 8, 68, 384 - hy] : w === 3 ? [205, 50, hx - 34 - 205, 342] : [hx + 34, 50, 795 - hx - 34, 342]);
+    yield { shot: shot('field', { trail: [...trail], got: [...got], home: [...home], seen, ways: mazeWays(f, at) }), chap, grip: true, hold: true, text: line, sound, meter, picks: mazeWays(f, at).map((w) => ({ icon: keys[w], key: keys[w], label: t('cga_' + names[w]), spot: area(w), go: () => { way = w; } })) };
+    if (way < 0 || !on()) return; const stops = f.guests.filter((_, g) => !got.includes(g) && !home.includes(g)), path = mazeRun(f, at, way, stops).slice(0, left); if (!path.length) continue;
+    left -= path.length; yield { shot: shot('field', { trail: [...trail], path, got: [...got], home: [...home], seen: new Set(seen) }), chap, grip: true, hold: true, text: line, meter: { ...meter, v: (100 * left) / f.time }, sound: 'move', ms: 1000 * MAZE_PACE * path.length + 40 };
+    for (const q of path) look(q); trail.push(...path); const to = path[path.length - 1], g = f.guests.indexOf(to); sound = undefined; line = t('mze_on' + kit);
+    if (g >= 0 && stops.includes(to)) { got.push(g); sound = 'cheer'; line = t(`mze_got${got.length + home.length}` + kit); } else if (to === f.home && got.length) { home.push(...got.splice(0)); sound = 'note3'; line = t('mze_back' + kit); } else if (mazeWays(f, to).length === 1) { sound = 'deny'; line = t('mze_dead' + kit); } else if (left < f.time * 0.25) line = t('mze_late' + kit);
+  }
+  if (!on()) return; o.run({ t: 'maze', home: home.length }); const n = x.done; if (!n) return;
+  yield { shot: shot('end', { n, home }), chap: place, title: t('mze_e' + n + kit), text: t(`mze_e${n}_s${kit}`, { a: MAZE_STAB[n], n: home.length }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
@@ -3949,11 +3973,12 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     return pair(e.how === 'kept' ? open('deal', e.by) : e.how === 'cut' ? open('fog') : { k: 'leave', guest: land(s, e.by) }, t('fv_px_' + e.how, n), e.how === 'kept' ? hour('kept', e.by) : e.how === 'cut' ? poster(s, 'order_gold') : globe(s, e.by, e.foe), t(`fv_px_${e.how}_t`), t('ev_px_' + e.how, n), e.how === 'broken' ? 'alarm' : 'cheer');
   }
   const turn = turnOf({ p, name: o.name, fmt: o.fmt, city: (i) => s.cities?.[i]?.[lang()] ?? '', ours: (i) => { const x = s.cities?.[i]; return !!x && s.core[x.cell] === p && x.pop >= CAPTURE_POP; }, deal: (a, b) => ({ k: 'deal', host: land(s, a), guest: land(s, b) }), leave: (c) => ({ k: 'leave', guest: land(s, c) }), globe: (a, b) => globe(s, a, b), stand: (c) => rally(s, c, 94), hour, open, extra, poster: (kind) => poster(s, kind), grand: (id, foe) => grand(s, id, foe) }, e);
+  const again = (id: string): string => (turnAt('rbn_' + id, 1, JSON.stringify(e) + s.day) ? id + '_2' : id); // zweite Fassung aus ribbonb.ts
   const ribbon = (what: RibbonShot['what'], id: string, other?: number): Shot => ({ k: 'ribbon', what, id, own: land(s, p), other: other === undefined ? undefined : land(s, other) });
   if (turn?.key === 'ally' && e.type === 'allianceBroken') turn.one = ribbon('show', 'broken', e.a === p ? e.b : e.a); else if (turn?.key === 'annex') turn.two = ribbon('show', 'annexed'); else if (turn?.key === 'pocket') turn.two = ribbon('show', 'pocket');
-  if (e.type === 'cityBuilt' && e.country === p && s.cities?.[e.city]) { const n = Math.min(3, e.level), city = s.cities[e.city][lang()]; return pair(ribbon('cut', e.b), t('rbn_cut' + ((e.city + e.level) % 4)), ribbon('show', e.b), t('rbn_t', { b: t('b_' + e.b), city }), t(`rbn_${e.b}`) + (n > 1 ? ' ' + t('rbn_lv' + n) : ''), 'cheer', 'curtain'); }
+  if (e.type === 'cityBuilt' && e.country === p && s.cities?.[e.city]) { const n = Math.min(3, e.level), city = s.cities[e.city][lang()], b = again(e.b); return pair(ribbon('cut', e.b), t('rbn_cut' + ((e.city + e.level) % 4)), ribbon('show', b), t('rbn_t', { b: t('b_' + e.b), city }), t(`rbn_${b}`) + (n > 1 ? ' ' + t('rbn_lv' + n) : ''), 'cheer', 'curtain'); }
   if (e.type === 'project' && e.country === p && e.done) return pair(ribbon('cut', 'p_' + e.project), t('rbn_big'), ribbon('show', 'p_' + e.project), t('proj_' + e.project), t('rbn_p_' + e.project), 'triumph', 'curtain');
-  if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, text = t(e.r < 0 ? 'rbn_pact' : 'rbn_r' + e.r), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', 'r' + e.r, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
+  if (e.type === 'trade' && e.on && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, id = again('r' + e.r), text = t('rbn_' + id.replace('r-1', 'pact')), get = e.b === p; return reel((function* (): Script { yield { shot: ribbon('show', id, c), title: t('rbn_deal', { c: o.name(c) }), text: e.r < 0 ? text : `${t(get ? 'rbn_in' : 'rbn_out', { x: t('res_' + e.r) })} ${text}`, sound: 'cheer', ms: long(text) + 1200 }; })()); }
   if (e.type === 'promoted' && e.by === undefined) { const text = t('rbn_medal'); return reel((function* (): Script { yield { shot: ribbon('show', 'promoted'), title: e.name, text, sound: 'triumph', ms: long(text) }; })()); }
   if (turn) {
     const tale = e.type === 'cityTaken' && (turn.key === 'cityLost' || turn.key === 'cityBack') ? taleOf(e.city, turn.key === 'cityBack', s.day) : 0;

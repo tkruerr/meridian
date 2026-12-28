@@ -55,6 +55,7 @@ import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
 import { drawConga, type CongaShot } from './conga';
+import { drawMaze, type MazeShot } from './maze';
 import { drawRoof, type RoofShot } from './roof';
 import { drawGolf, type GolfShot } from './golf';
 import { drawRope, type RopeShot } from './rope';
@@ -100,6 +101,7 @@ import { drawIncog, type IncogShot } from './incog';
 import { drawPrank, type PrankShot } from './prank';
 import { drawPremiere, type PremiereShot } from './premiere';
 import { drawRibbon, type RibbonShot } from './ribbon';
+import { RIBBONS_B } from './ribbonb';
 import { drawMoment, type MomentShot } from './moments';
 import { drawPet, drawPetShot, type PetShot } from './pet';
 import type { PetKind } from '../sim/types';
@@ -245,6 +247,7 @@ export type Shot =
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
   | ({ k: 'conga' } & CongaShot)
+  | ({ k: 'maze' } & MazeShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
   | ({ k: 'rope' } & RopeShot)
@@ -590,7 +593,7 @@ export class FilmSet {
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
       case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'moment': drawMoment(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
-      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
+      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), RIBBONS_B); break;
       case 'premiere': drawPremiere(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'prank': { const w = (t + 0.7) % 4.1; drawPrank(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), bust: (a, x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, a.name, a.trait, a.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'incog': drawIncog(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
@@ -636,6 +639,7 @@ export class FilmSet {
       case 'golf': drawGolf(c, s, t, f.b); break;
       case 'roof': drawRoof(c, s, t, f.b); break;
       case 'conga': drawConga(c, s, t, f.b); break;
+      case 'maze': drawMaze(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
