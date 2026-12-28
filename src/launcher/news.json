@@ -1196,6 +1196,19 @@
     }
   },
   {
+    "id": "2026-12-28-belagerung",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Belagerungen auf einen Blick",
+      "en": "Sieges at a glance"
+    },
+    "text": {
+      "de": "Belagernde Armeen zeigen, wann die Stadt fällt. Steht noch ein Verteidiger in der Nähe, sagt das Spiel es dir.",
+      "en": "Besieging armies show when the city will fall. If a defender is still nearby, the game tells you."
+    }
+  },
+  {
     "id": "2026-12-28-gefecht",
     "date": "2026-12-28",
     "image": "parade",
