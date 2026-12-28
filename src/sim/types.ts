@@ -519,7 +519,7 @@ export type GameEvent =
   | { type: 'peace'; a: number; b: number }
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }
-  | { type: 'capital'; country: number; by: number }
+  | { type: 'capital'; country: number; by: number; /** wo sie lag: Beim Anzeigen ist sie schon verlegt */ cell?: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
