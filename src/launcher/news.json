@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-bademantel",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Kampagne: Bademantel statt Tarnanzug",
+      "en": "Campaign: bathrobes instead of camouflage"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele im letzten Kapitel: Deine Fallschirmjäger landen im Kurhotel des Gegners und möchten verlängern. Und für die Nullstunde liegen drei Reden bereit, eine davon besteht aus einem einzigen Wort.",
+      "en": "Two new interludes in the last chapter: your paratroopers land in the enemy’s spa hotel and would like to extend their stay. And there are three speeches ready for the zero hour, one of them just a single word long."
+    }
+  },
+  {
     "id": "2026-12-28-was-es-bringt",
     "date": "2026-12-28",
     "image": "vote",

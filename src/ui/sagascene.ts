@@ -3,11 +3,11 @@
 
 import { boss } from './cheek';
 import { crate, emil, hood, otto, say, tank, type Draw } from './dealart';
-import { troop } from './frontart';
+import { house, troop } from './frontart';
 import { folk, hop, lawn, out, poly, smoke, wall } from './intern';
 import { bang, palace, party, print, sky } from './newsroom';
 import { drawPet } from './pet';
-import { scraps, tulip, wanted, bowl, glasses, mother, railway, ballroom, card, waiter, baker, bun, chief, diners, sewer, flask, goat, bugbox, cactus, cake, beach, crab, recorder, beast, board, sugar, luggage, bridge, chart, clock, castle, court, crow, crowd, cup, garden, globe, key, kitchen, lamp, mara, marshal, mask, masked, night, paper, parrot, roof, room, ruin, seven, table, voss } from './sagaart';
+import { scraps, guest, steam, tulip, wanted, bowl, glasses, mother, railway, ballroom, card, waiter, baker, bun, chief, diners, sewer, flask, goat, bugbox, cactus, cake, beach, crab, recorder, beast, board, sugar, luggage, bridge, chart, clock, castle, court, crow, crowd, cup, garden, globe, key, kitchen, lamp, mara, marshal, mask, masked, night, paper, parrot, roof, room, ruin, seven, table, voss } from './sagaart';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
@@ -70,6 +70,8 @@ export const SCENE_ART: Record<string, Draw> = {
   'scene:fitting': (c, t) => { room(c); mara(c, 92, 114, 0.66, 0.6); table(c, 150, 126, 116); for (let i = 0; i < 3; i++) beast(c, 124 + i * 30, 86 + Math.sin(t * 2 + i), 0.95, i); box(c, '#ffffff', 196, 94, 8, 8, 2); oval(c, '#fff4e0', 200, 91, 4, 5.4); },
   'scene:tulips': (c, t) => { sky(c, t); lawn(c); tank(c, 172, 119, 1.05); for (let i = 0; i < 10; i++) if (i < 4 || i > 7) tulip(c, 74 + i * 16, 128, 0.85, i, t); else line(c, '#4c8c4c', 2, 74 + i * 16, 128, 84 + i * 16, 126); mother(c, 102, 118, 0.64, 0.75, true); },
   'scene:poster': (c) => { wall(c, '#c8ccd4', '#bcc0c8', '#7c8490'); wanted(c, 142, 64, 1.45, true); for (const [x, i] of [[86, 0], [200, 1]] as const) { folk(c, x, 124, 0.58, i, { up: 0.6, oh: true }); box(c, '#2a2430', x + (i ? -13 : 9), 80, 5, 11, 2); } },
+  'scene:spa': (c, t) => { sky(c, t); lawn(c); house(c, 158, 74, 58, 40, 1); print(c, 'SPA', 187, 62, 40, 13, undefined, '#7c2848'); box(c, '#d8d0c0', 72, 100, 142, 28, 12); box(c, '#5cb4d8', 78, 103, 130, 22, 10); for (let i = 0; i < 3; i++) { const x = 104 + i * 38, y = 126 + 1.5 * Math.sin(t * 2 + i); c.save(); c.beginPath(); c.rect(60, 0, 170, 113); c.clip(); guest(c, x, y, 0.56, i, 0.5); c.restore(); } steam(c, 142, 96, 110, t); poly(c, '#e8e4d0', 70, 46, 100, 30, 126, 48); for (const x of [72, 98, 124]) line(c, '#8c8478', 1, x, 46, 98, 76); },
+  'scene:draft': (c, t) => { lamp(c, t); boss(c, 142, 108, 0.66, 0.3, { oh: true }); table(c, 142, 126, 140); for (let i = 0; i < 8; i++) box(c, i % 2 ? '#fffaf0' : '#e8dcc0', 78, 98 - i * 4, 32, 4, 0); c.save(); c.translate(188, 88); c.rotate(0.08); box(c, '#fffaf0', -14, -18, 28, 32, 1); print(c, '!!!', 0, -3, 24, 15, undefined, '#c8283c'); c.restore(); box(c, '#fffaf0', 126, 92, 32, 10, 1); print(c, say('Bitte.', 'Please.'), 142, 97.5, 28, 7); },
   'scene:puzzle': (c, t) => { room(c); for (let i = 0; i < 4; i++) folk(c, 84 + i * 29, 100, 0.44, i, { up: 0.15 + 0.1 * Math.sin(t * 2 + i) }); box(c, '#c89868', 66, 92, 152, 34, 2); for (const [x, y] of [[100, 110], [142, 118], [184, 110]] as const) scraps(c, x, y, 0.6, t + x); emil(c, 214, 122, 0.62, 0.7, true); paper(c, 164, 38, 0.06, say('LINSEN', 'LENTILS'), 0.9); },
   'scene:file': (c, t) => { room(c); boss(c, 86, 120, 0.64, 0.5, { oh: true }); table(c, 152, 126, 104); cake(c, 146, 101, 1.15, t); for (const [x, a] of [[128, -0.35], [146, 0.05], [164, 0.4]] as const) { c.save(); c.translate(x, 74); c.rotate(a); box(c, '#8c94a8', -2.4, -22, 4.8, 24, 1); if (x === 146) poly(c, '#6c7484', -7, -22, 7, -22, 5, -34, 0, -38, -5, -34); else box(c, '#8a5438', -3, -30, 6, 10, 2); c.restore(); } box(c, '#fffaf0', 178, 84, 24, 14, 1); print(c, '11 kg', 190, 91.5, 22, 8); },
   'scene:cat': (c, t) => { out(c, t, true); palace(c, 142); box(c, '#4c5470', -20, 98, 320, 160, 0); drawPet(c, 'cat', 142, 124, 0.66, t); box(c, '#dfe4ee', 122, 110, 40, 12, 3); print(c, say('NULL', 'ZERO'), 142, 116.5, 34, 9); for (let i = 0; i < 26; i++) { const u = (t * 1.6 + i * 0.37) % 1; line(c, 'rgba(180,205,240,.55)', 1.2, 60 + (i * 47) % 165 - 6 * u, 10 + 118 * u, 58 + (i * 47) % 165 - 6 * u, 18 + 118 * u); } },
