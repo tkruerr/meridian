@@ -1583,3 +1583,6 @@ html.noredgreen{--good:#7cc7f7}
 @keyframes cardmore{0%,80%{opacity:1}100%{opacity:0}}
 /* Niedriges Fenster am Rechner (kleiner Laptop): dieselbe engere Anordnung, dazu eine etwas breitere Karte, damit weniger Zeilen umbrechen. */
 @media (min-width:641px) and (min-height:501px) and (max-height:760px){.right:has(>.offer:not(.fold)){width:350px}.right .offer.waraim:not(.fold)>img.topic:first-child{height:64px}.right .after .landmap{display:none}}
+/* Palastliga im Abenteuerbuch */
+.rivals{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:8px 0 4px}.rivals button{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 6px;height:auto;text-align:center}.rivals .portrait{width:64px;height:64px;border-radius:50%}.rivals b{font-size:15px;line-height:1.15}.rivals small{color:var(--dim);font-size:13px}.rivals .on{border-color:var(--gold)}.rivals .on small{color:var(--gold)}.rivals button:disabled .portrait{filter:grayscale(1) brightness(.6)}
+@media (max-width:640px){.rivals{grid-template-columns:repeat(4,1fr);gap:6px}.rivals button{padding:8px 2px}.rivals .portrait{width:52px;height:52px}.rivals b{font-size:13px}.rivals small{font-size:12px}}

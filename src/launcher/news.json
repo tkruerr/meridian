@@ -247,6 +247,19 @@
     }
   },
   {
+    "id": "2026-12-28-palastliga",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Die Palastliga: Schlägst du Mara?",
+      "en": "The Palace League: can you beat Mara?"
+    },
+    "text": {
+      "de": "Im Abenteuerbuch fordern dich jetzt acht Figuren heraus, von Waldi bis Mara. Drei Minispiele, die meisten Sterne gewinnen. Traust du dich an ihr Lieblingsfach, gibt es einen Extrastern.",
+      "en": "In the adventure book, eight characters now challenge you, from Waldi to Mara. Three mini-games, most stars wins. Dare to pick their favourite and you get an extra star."
+    }
+  },
+  {
     "id": "2026-12-28-flugschreiber",
     "date": "2026-12-28",
     "image": "sea",
