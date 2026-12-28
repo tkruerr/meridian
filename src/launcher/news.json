@@ -1872,6 +1872,19 @@
     }
   },
   {
+    "id": "2026-12-28-weltausstellung",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Die Weltausstellung kommt",
+      "en": "The World Expo is coming"
+    },
+    "text": {
+      "de": "Etwa alle vier Jahre sucht die Welt einen Gastgeber für die Weltausstellung. Bewirb dich mit deiner schönsten Stadt, empfange ein halbes Jahr lang Besucher aus aller Welt und behalte Turm und Riesenrad für immer. Klappt es nicht, schickst du einfach einen Pavillon.",
+      "en": "About every four years the world looks for a host for the World Expo. Put in a bid with your finest city, welcome visitors from all over the world for half a year, and keep the tower and the big wheel for good. If it does not work out, just send a pavilion."
+    }
+  },
+  {
     "id": "2026-12-28-routenrat",
     "date": "2026-12-28",
     "image": "land",

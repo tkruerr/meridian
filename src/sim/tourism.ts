@@ -2,12 +2,13 @@
 // Handelsabkommen und Partnerstädte. Unzufriedenheit schreckt ab, im Krieg bleibt fast jeder zu Hause. Reisewerbung lockt eine Zeit lang doppelt so viele
 // Gäste an und lohnt sich nur, wenn es etwas zu sehen gibt. Ohne Zufallsstrom.
 
+import { expoShare } from './expo';
 import { cellLat } from './grid';
 import { grandDone } from './grand';
 import { enemiesOf } from './state';
 import { NONE, type GameState } from './types';
 
-export const SIGHTS = { grand: 0.008, wonder: 0.015, beach: 0.0025, pact: 0.0015, sister: 0.004 }; // Anteil am Einkommen je Stück
+export const SIGHTS = { grand: 0.008, wonder: 0.015, beach: 0.0025, pact: 0.0015, sister: 0.004, expo: 0.01 }; // Anteil am Einkommen je Stück
 export type Sight = keyof typeof SIGHTS;
 export const BEACH_MAX = 4, PACT_MAX = 6, BEACH_LAT = 42;
 export const VISIT_CAP = 0.06, VISIT_WAR = 0.2; // höchster Anteil am Einkommen, Rest an Gästen im Krieg
@@ -22,6 +23,7 @@ function tally(s: GameState): Uint16Array {
     const o = s.owner[x.cell];
     if (o === NONE) continue;
     if (grandDone(s, x)) out[o * KINDS]++;
+    if (x.expo !== undefined) out[o * KINDS + 5]++;
     if (x.b.port && Math.abs(cellLat((x.cell / s.W) | 0, s.H)) <= BEACH_LAT) out[o * KINDS + 2]++;
   }
   for (const x of s.trades ?? []) if (x.r < 0) { out[x.a * KINDS + 3]++; out[x.b * KINDS + 3]++; }
@@ -34,7 +36,7 @@ export const adRuns = (s: GameState, c: number): boolean => (s.countries[c].adUn
 /** Anteil am Einkommen, den Gäste bringen. */
 function part(s: GameState, c: number, n: Uint16Array, ad = adRuns(s, c)): number {
   const sum = IDS.reduce((v, id, i) => v + n[c * KINDS + i] * SIGHTS[id], 0);
-  return sum ? Math.min(VISIT_CAP, sum * mood(s, c) * (ad ? 1 + AD_GAIN : 1)) * (enemiesOf(s, c).length ? VISIT_WAR : 1) : 0;
+  return sum || expoShare(s, c) ? (Math.min(VISIT_CAP, sum * mood(s, c) * (ad ? 1 + AD_GAIN : 1)) + expoShare(s, c)) * (enemiesOf(s, c).length ? VISIT_WAR : 1) : 0;
 }
 /** Teil von applyWorldStats: Einnahmen aller Länder, nach allen Zu- und Abschlägen auf das eigene Einkommen und vor Handel und Raten. */
 export function visitIncome(s: GameState): void {
