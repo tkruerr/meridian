@@ -79,10 +79,12 @@ function ultimatumHtml(c: WinCtx, to: number): string {
 }
 
 /** Knopf für Vertrag oder Ultimatum in der passenden Gruppe, solange das Schriftstück zugeklappt ist. */
-export function treatyButton(c: WinCtx, target: number): string {
+/** Gibt der Gegner jetzt mehr her als bloßen Frieden? */
+export const moreToGet = (s: GameState, foe: number): boolean => !!s.cities && !!bestTerms(s, foe)?.length;
+export function treatyButton(c: WinCtx, target: number, more = false): string {
   const { s, esc } = c, p = s.player;
   if (open || !s.cities || p < 0 || target === p) return '';
-  if (atWar(s, p, target)) return `<button data-g="war" data-a="treatyFold" aria-expanded="false">${c.icon('Feather')}${esc(t('trOpen'))}</button>`;
+  if (atWar(s, p, target)) return `<button data-g="war" data-a="treatyFold" aria-expanded="false">${c.icon('Feather')}${more ? `<span>${esc(t('trOpen'))}<small>${esc(t('trMore'))}</small></span>` : esc(t('trOpen'))}</button>`;
   if (ultimatumBlock(s, p, target) === 'no') return '';
   return `<button data-g="press" data-a="treatyFold" aria-expanded="false" title="${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}">${c.icon('Flag')}${esc(t('ulTitle'))}</button>`;
 }
@@ -147,8 +149,8 @@ export function treatyLog(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, key: s
   const [, by, on, ...rest] = key.split(':');
   return rest.join(':').split('|').filter(Boolean).map((x) => clauseText(c, Number(by), Number(on), x, false)).join(', ');
 }
-export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number }[] {
-  const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
+export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number; deal?: number }[] {
+  const { s } = c, p = s.player, out: { cls: string; text: string; c?: number; deal?: number }[] = [];
   const bet = ladderLine(c);
   if (bet) out.push(bet);
   const trip = voyageLine(c);
@@ -162,7 +164,12 @@ export function treatySituation(c: WinCtx): { cls: string; text: string; c?: num
   // Lange Kriege ohne Ergebnis machen nur müde: sagen, wer zum Frieden bereit ist
   if (p >= 0) for (const e of enemiesOf(s, p)) {
     const w = findWar(s, p, e)!;
-    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) out.push({ cls: 'good', text: t(coldWar(s, w) ? 'sit_cold' : 'sit_peace', { c: c.name(e) }), c: e });
+    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) {
+      // Gibt der Gegner etwas her, führt der Hinweis an den Verhandlungstisch, statt den Sieg zu verschenken
+      const best = s.cities && !coldWar(s, w) ? bestTerms(s, e) ?? [] : [];
+      if (best.length) out.push({ cls: 'good', text: t('sit_peaceBest', { c: c.name(e), list: best.map((x) => clauseText(c, p, e, x)).join(', ') }), c: e, deal: e });
+      else out.push({ cls: 'good', text: t(coldWar(s, w) ? 'sit_cold' : 'sit_peace', { c: c.name(e) }), c: e });
+    }
   }
   return out;
 }
