@@ -448,7 +448,7 @@ export const sagaIntro = (o: Studio): Film => reel((function* (): Script {
 })());
 
 // ---------- Gipfel ----------
-const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront', karaoke: 'Music', wheel: 'FerrisWheel', clay: 'Palette', sled: 'Snowflake' };
+const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront', karaoke: 'Music', wheel: 'FerrisWheel', clay: 'Palette', sled: 'Snowflake', sauna: 'Flame', cinema: 'Play', camp: 'Tent', maze: 'Footprints' };
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().summit) return;
   const s = o.s(), p = s.player, c = s.summit!.with, host = land(s, p), gu = land(s, c), f = face(s, c), who = guest(o, c), style = styleOf(s, c), chap = t('fs_hall', { date: o.date() });
