@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-panzer-aus-pappe",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Panzer aus Pappe",
+      "en": "Campaign: cardboard tanks"
+    },
+    "text": {
+      "de": "Ist das Heer des Zirkels vor dem letzten Krieg zu groß? Dann halte jetzt erst ein Manöver ab. Wer rechtzeitig genug Armeen aufstellt, trifft danach auf einen viel kleineren Gegner.",
+      "en": "Is the Circle’s army too big before the last war? You can now hold a manoeuvre first. Raise enough armies in time and you will face a much smaller enemy."
+    }
+  },
+  {
     "id": "2026-12-28-unterste-schublade",
     "date": "2026-12-28",
     "image": "safe",
