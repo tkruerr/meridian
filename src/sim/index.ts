@@ -67,7 +67,7 @@ export { GAMBLE_MEN, homeShare, LEVY_MEN, LEVY_STAB, NEED_FX, NEED_IDS, needGold
 export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCost, PUSH_DAYS, PUSH_STAB, raceBlock, raceRival, SABOTAGE_DAYS, type OpeningId, type RaceAct } from './race';
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';
-export { ACHIEVEMENTS, earned } from './achievements';
+export { ACHIEVEMENTS, earned, markGiven } from './achievements';
 export { siegeNeed, siegeInfo, type SiegeInfo, byTrain, fullSteam, LINER_SPEED, marchDays, TRAIN_FAST, TRAIN_SPEED } from './war';
 export { fightInfo, type FightInfo } from './fightinfo';
 export { WONDER_GOAL, spaceProgress } from './victory';

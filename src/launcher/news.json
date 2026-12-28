@@ -1264,7 +1264,10 @@
     "id": "2026-12-28-heimat-zurueck",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Frieden bringt die Heimat zurück", "en": "Peace brings your homeland back" },
+    "title": {
+      "de": "Frieden bringt die Heimat zurück",
+      "en": "Peace brings your homeland back"
+    },
     "text": {
       "de": "Beim Friedensschluss hat dein Außenminister bisher vergessen, nach besetzten Teilen deiner Heimat zu fragen, obwohl der Gegner sie hergegeben hätte. Jetzt fordert er sie zurück, wenn es geht auch im Tausch. Andere Länder machen es genauso.",
       "en": "When making peace, your foreign minister used to forget to ask for the occupied parts of your homeland, even when the enemy would have given them back. Now they ask for them, by way of a swap if need be. Other countries do the same."
@@ -1580,6 +1583,32 @@
     "text": {
       "de": "Im Geheimdienst siehst du jetzt bei jedem Land, wie viele Technologien du dort stehlen könntest. Und vor jedem Auftrag steht, was er in genau diesem Land bringt.",
       "en": "In the secret service you now see for every country how many technologies you could steal there. And before every mission you can read what it brings in that very country."
+    }
+  },
+  {
+    "id": "2026-12-28-reporter",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Beim Zuschauen fliegt die Kamera mit",
+      "en": "When watching, the camera flies along"
+    },
+    "text": {
+      "de": "Wähle im Hauptmenü „Nur zuschauen“ und lehn dich zurück: Die Kamera fliegt von selbst zu neuen Kriegen, Gefechten und gefallenen Hauptstädten. Schiebst du die Karte selbst, hält sie still.",
+      "en": "Choose “Just watch” in the main menu and lean back: the camera flies to new wars, battles and fallen capitals by itself. If you move the map yourself, it holds still."
+    }
+  },
+  {
+    "id": "2026-12-28-verdient",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Orden nur noch für eigene Taten",
+      "en": "Medals only for your own deeds"
+    },
+    "text": {
+      "de": "Wer mit vielen Technologien oder Verbündeten startet, bekommt dafür keinen Orden mehr geschenkt. Es zählt, was du selbst schaffst.",
+      "en": "If you start with many technologies or allies, you no longer get a medal for that as a gift. What counts is what you achieve yourself."
     }
   },
   {
