@@ -1420,7 +1420,10 @@
     "id": "2026-12-28-kabinett-besetzt-sich",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Freie Ämter besetzen sich jetzt von selbst", "en": "Vacant posts now fill themselves" },
+    "title": {
+      "de": "Freie Ämter besetzen sich jetzt von selbst",
+      "en": "Vacant posts now fill themselves"
+    },
     "text": {
       "de": "Hast du deinen Ministern das Land anvertraut, dann bleibt keine wichtige Karte mehr liegen. Nach zwölf Tagen ohne Antwort holen sie selbst jemanden ins Kabinett, rufen ein Goldenes Zeitalter aus, nutzen Gelegenheiten und kümmern sich um Handelssperren und Rivalen. Wer lieber selbst entscheidet, hat dafür weiterhin genug Zeit.",
       "en": "If you have put your ministers in charge, no important card is left lying around any more. After twelve days without an answer they fill cabinet posts, proclaim golden ages, take opportunities and deal with trade bans and rivals themselves. If you prefer to decide yourself, you still have plenty of time."
@@ -2347,6 +2350,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-stadtrollen-rat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Die richtige Stadt für die richtige Rolle",
+      "en": "The right city for the right role"
+    },
+    "text": {
+      "de": "Welche Stadt taugt zur Messestadt, welche zum Bollwerk? Ist eine Stadtrolle frei, nennt dir die „Lage“ jetzt die passende Stadt und was sie bringt. Dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "Which city makes a good trade fair city, and which a bulwark? When a city role is free, the situation list now names the right city and what it brings. Your economy minister can take care of it too."
     }
   },
   {

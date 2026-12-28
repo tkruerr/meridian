@@ -50,6 +50,7 @@ import { scholarCost } from './scholar';
 const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
 const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
+import { roleCounsel } from './role';
 import { taxCounsel } from './taxtip';
 import { pactUpgrade, renewCounsel } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
@@ -346,6 +347,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
       if (r && why === '' && has(s, roadPay(s) + save)) yield ['road_build', [{ t: 'road', act: 'build' }], roadPay(s), undefined, r.path[r.built]];
       if (r && detour(s)) yield ['road_detour', [{ t: 'road', act: 'detour' }], 0, undefined, r.path[r.path.length - 1]];
     }
+    const part = loss ? null : roleCounsel(s); // eine freie Stadtrolle macht sich schnell bezahlt
+    if (part) yield ['role', [{ t: 'role', city: part.city, role: part.role }], part.cost, 'ro_' + part.role];
     const town = charterDue(s), site = peace && !loss ? foundCounsel(s) : null;
     if (town >= 0) yield ['charter', [{ t: 'charter', city: town, id: s.deputy?.lean === 'mind' ? 'science' : 'trade' }], 0, s.deputy?.lean === 'mind' ? 'nc_c_science' : 'nc_c_trade'];
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];

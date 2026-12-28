@@ -282,7 +282,7 @@ export { ANSWERS, answerGold, answerOpen, answersFor, type Answer } from './answ
 export { AFTER_COST, AFTER_IDS, DOZE_DAYS, HOME_SHARE, HOME_STAB, LESSON_XP, MEMORIAL_REL, MEMORIAL_WEARY, PARADE_STAB, PARADE_THREAT, afterBlock, afterCost, afterOpen, afterOutcome, afterShrunk } from './aftermath';
 export * from './showdown';
 export { ADVANCE_BACK, advanceGold, ANGRY, BREAK, BREAK_STAB, DEMANDS, ENVY, FACTIONS, FACTION_FX, HAPPY, KEEP, REFUSE, RIVAL, answerDemand, demandDef, demandGold, demandState, factionTarget } from './faction';
-export { BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_COST, ROLE_DAYS, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleFx, roleSlots } from './role';
+export { roleCounsel, type RoleTip, BULWARK_COVER, CAMPUS_LEVEL, DEPOT_FACTOR, MARKET_MAX, MARKET_SHARE, MEETING_STAB, ROLES, ROLE_COST, ROLE_DAYS, ROLE_LOOT, ROLE_RANGE, marketGain, marketReach, roleActive, roleBlock, roleCities, roleCost, roleFx, roleSlots } from './role';
 export { OCC, OCC_IDS, SETTLED, foreignShare, settledShare } from './occupation';
 export { warMotive } from './ai-war';
 export { ledArmies } from './ai';
