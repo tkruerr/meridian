@@ -109,7 +109,7 @@ export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: strin
   const { s } = c, x = s.saga!, q = sagaScene(x.at)!, st = s.stats[s.player], v = vars(c, x), fresh = untried(q.id, q.opt.length), needs = sagaNeeds(q.id);
   return q.opt.map((o, i) => {
     const no = sagaBlock(s, i), fx = o.fx ? effectText(o.fx, st.income, st.manpowerCap, c.fmt) : q.id === 'poker' && !i ? t('sg_orElse', { a: effectText({ gold: POT }, st.income, st.manpowerCap, c.fmt), b: effectText({ gold: STAKE_LOST }, st.income, st.manpowerCap, c.fmt) }) : '', sub = no ? t('sg_x_' + no) : [o.tone && t('sg_tone_' + o.tone), fx, GAIN[`${q.id}_${i}`] && t('sg_gain_' + GAIN[`${q.id}_${i}`], v), needs[i] && t('sg_then', { a: t('sg_need_' + needs[i]) })].filter(Boolean).join(' · ');
-    const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 && x.clear.includes(SUSPECTS[i]) ? t('sg_free') : '';
+    const mark = (q.id === 'blast' || q.id === 'hearing' || q.id === 'trap') && i < 3 ? (x.clear.includes(SUSPECTS[i]) ? t('sg_free') : q.id !== 'trap' && status(x, SUSPECTS[i]) === 'hot' ? t('sg_hot') : '') : '';
     return { label: t(q.id === 'brink' && i === 2 && x.mercy ? 'sg_brink_cell' : `sg_${q.id}_${i}`, v), sub: [mark, fresh.includes(i) ? t('sg_al_fresh') : '', sub].filter(Boolean).join(' · '), svg: q.id === 'trust' || q.id === 'evening' || q.id === 'trap' || ((q.id === 'blast' || q.id === 'hearing') && i < 3) ? castHtml(SUSPECTS[i]) : q.id === 'brink' && i < 2 ? castHtml(i ? 'seven' : 'marshal') : o.tone ? c.icon(TONE_ICON[o.tone]) : '', off: !!no };
   });
 }
@@ -160,7 +160,11 @@ export function sagaRecap(c: WinCtx, n = 3): { now: string; past: { day: number;
 function status(x: Saga, id: Suspect): string {
   if (x.found && id === x.mole) return 'guilty';
   if (x.blamed === id && id !== x.mole) return 'jailed';
-  return x.clear.includes(id) || x.found ? 'free' : 'open';
+  return x.clear.includes(id) || x.found ? 'free' : x.tail === id && id === x.mole ? 'hot' : 'open';
+}
+/** Woher man das weiß, etwa „Der Kellner …“; ältere Spielstände haben die Szene nicht notiert. */
+function reason(x: Saga, id: Suspect, st: string): string {
+  return st === 'hot' ? t('sg_why_hot') : st === 'free' && x.why?.[id] ? t('sg_why_' + x.why[id]) : '';
 }
 /** Text einer Postkarte nach dem Ende. Was der Marschall schreibt, hängt davon ab, was aus ihm wurde. */
 export const mailText = (c: WinCtx, x: Saga, id: string): string => t(id === 'marshal' ? 'sg_mail_marshal_' + (x.fate ?? 'fled') : 'sg_mail_' + id, vars(c, x));
@@ -176,8 +180,8 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
     : `<p class="hint">${esc(t('sg_next'))}</p>`;
   const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : id === 'seven' ? !!x.seven || x.at === 'seven' : true);
   const cast = (['mara', 'emil', 'otto', 'marshal', 'voss', 'seven', ...(x.bird ? ['bird' as const] : [])] as const).map((id) => {
-    const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' || id === 'bird' ? '' : status(x, id);
-    return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed) ? `<em>${esc(t('sg_' + st))}</em>` : ''}</span></li>`;
+    const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' || id === 'bird' ? '' : status(x, id), why = st && reason(x, id as Suspect, st);
+    return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed || x.tail) ? `<em>${esc(t('sg_' + st))}</em>${why ? `<small>${esc(why)}</small>` : ''}` : ''}</span></li>`;
   }).join('');
   // Der Verlauf nach Kapiteln, das jüngste zuerst. Ein Zwischenspiel zählt zu dem Kapitel, in dem es kam.
   let last = 1, head = 0;
