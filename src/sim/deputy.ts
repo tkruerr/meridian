@@ -27,6 +27,7 @@ import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { scholarCost } from './scholar';
+import { dutyCounsel, dutyOf } from './duty';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
@@ -215,6 +216,9 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
+    // Zölle senkt er, wenn es sich klar lohnt; Schutzzölle verärgern Partner und bleiben deine Sache
+    const duty = dutyCounsel(s, p, 0.03);
+    if (duty !== null && duty < dutyOf(s, p)) yield ['duty', [{ t: 'duty', v: duty }], 0, 'du_' + duty];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
     const grand = peace ? grandCounsel(s) : null;

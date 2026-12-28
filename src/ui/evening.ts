@@ -4,6 +4,8 @@
 import { gripAim } from '../sim/summit';
 import type { HelloId, TripId } from '../sim/types';
 import type { Face } from './filmset';
+import { greetProp } from './greetings';
+import { OUT_BACK, OUT_FRONT } from './outings';
 import { child } from './quiz';
 import { box, ease, glow, line, oval } from './slips';
 
@@ -18,6 +20,7 @@ const shape = (c: Ctx, col: string, p: readonly number[]): void => { c.fillStyle
 const flat = (c: Ctx, col: string, y0: number, y1: number): void => { c.fillStyle = col; c.fillRect(-60, y0, 1120, y1 - y0); };
 /** Alles hinter den beiden */
 const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
+  ...OUT_BACK,
   lake: (c, t) => {
     fill(c, ['#f6a86a', '#ffd79a', '#ffeec8'], -60, 250); oval(c, '#fff3c4', 500, 176, 54); glow(c, 'rgba(255,240,190,.7)', 500, 176, 210); for (const [x, w, h] of [[80, 340, 110], [420, 380, 74], [860, 420, 128]] as const) { c.fillStyle = '#7a7a9a'; c.beginPath(); c.moveTo(x - w / 2, 250); c.quadraticCurveTo(x, 250 - h * 2, x + w / 2, 250); c.fill(); }
     for (let i = 0; i < 26; i++) { const x = -50 + i * 44, h = 26 + ((i * 37) % 30); shape(c, '#3f5a58', [x - 15, 252, x, 252 - h, x + 15, 252]); } fill(c, ['#e8a874', '#5a86a0', '#2a5270'], 250, 700); for (let i = 0; i < 26; i++) { const x = ((i * 173) % 1040) - 20 + 10 * Math.sin(t + i), y = 262 + ((i * 53) % 150); line(c, 'rgba(255,240,200,.45)', 3, x, y, x + 30 + (i % 4) * 12, y); }
@@ -46,6 +49,7 @@ const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
 };
 /** Alles vor den beiden, ab etwa y 285 */
 const FRONT: Record<TripId, (c: Ctx, t: number, good: boolean) => void> = {
+  ...OUT_FRONT,
   lake: (c, t, good) => {
     const y = 4 * Math.sin(t * 1.6); c.save(); c.translate(0, y); for (const [x, d] of [[300, -1], [700, 1]] as const) { line(c, '#5a3a24', 6, x, 300, x + d * 96, 176); line(c, 'rgba(255,255,255,.8)', 1.6, x + d * 96, 176, x + d * 100, 330 + 5 * Math.sin(t * 3)); } c.fillStyle = '#8a4a2a'; c.beginPath(); c.moveTo(214, 288); c.lineTo(786, 288); c.quadraticCurveTo(760, 392, 660, 396); c.lineTo(340, 396); c.quadraticCurveTo(240, 392, 214, 288); c.fill(); box(c, '#c87a44', 206, 280, 588, 15, 7); line(c, '#6f3a20', 4, 240, 328, 760, 328); line(c, '#6f3a20', 4, 262, 360, 738, 360); c.restore();
     for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(90,134,160,.85)'; c.beginPath(); c.ellipse(-20 + i * 130, 398 + 4 * Math.sin(t * 2 + i), 84, 13, 0, 0, 7); c.fill(); } flat(c, '#33607c', 398, 700); const x = 800, q = (t * 0.6) % 1, h = 330 - 70 * Math.sin(q * Math.PI);
@@ -107,6 +111,7 @@ function hello(c: Ctx, s: EveningShot, t: number, bust: BustFn): void {
   else if (id === 'goat') { const nod = 5 * Math.sin(t * 2.6); c.save(); c.translate(508, 322); c.scale(0.92, 0.92); oval(c, '#f4f0e6', 14, -26, 66, 38); for (const d of [-26, -8, 38, 56]) line(c, '#e2dccc', 11, d, -6, d, 34); line(c, '#f4f0e6', 15, 74, -42, 86, -60 + nod); oval(c, '#f4f0e6', -52, -66 + nod, 25, 29, 0.3); for (const d of [-1, 1]) { c.strokeStyle = '#8a7a64'; c.lineWidth = 8; c.beginPath(); c.arc(-50 + d * 24, -98 + nod, 19, d < 0 ? 0.2 : 1.6, d < 0 ? 1.6 + 1.8 : 3.0, false); c.stroke(); oval(c, '#e2dccc', -52 + d * 30, -74 + nod, 13, 6, d * 0.4); } for (const d of [-9, 9]) { oval(c, '#ffd36b', -55 + d, -72 + nod, 6, 5); box(c, INKY, -59 + d, -73.5 + nod, 8, 3, 1); } oval(c, '#e8b8a8', -58, -52 + nod, 12, 8); shape(c, '#d8d0be', [-66, -44 + nod, -48, -44 + nod, -58, -18 + nod]); box(c, CREAM, -98, -58 + nod, 38, 27, 2); for (let i = 0; i < 3; i++) line(c, '#8a90a6', 2, -93, -51 + i * 7 + nod, -68, -51 + i * 7 + nod); shape(c, col, [-34, -44, -6, -58, -6, -30]); shape(c, col, [22, -44, -6, -58, -6, -30]); oval(c, '#ffd36b', -6, -44, 7); c.restore(); }
   else if (id === 'choir') { for (let i = 0; i < 5; i++) child(c, 340 + i * 80, 346 + (i % 2) * 6, 1.1, i + 1, t + i, 'oh'); for (let i = 0; i < 8; i++) { const u = (t * 0.32 + i / 8) % 1, x = 320 + ((i * 131) % 370) + 16 * Math.sin(t * 3 + i), y = 240 - 200 * u; c.globalAlpha = Math.sin(u * Math.PI); c.save(); c.translate(x, y); c.rotate(0.5 * Math.sin(t * 4 + i)); const f = ['#23303c', col, '#c8301f'][i % 3]; oval(c, f, 0, 0, 10, 7, -0.4); line(c, f, 4, 8, -3, 8, -34); line(c, f, 5, 8, -34, 20, -24); c.restore(); } c.globalAlpha = 1; }
   else if (id === 'dance') for (let i = 0; i < 3; i++) { const x = 266 + i * 234 + 14 * Math.sin(t * 2.5 + i), y = 326 - 16 * Math.abs(Math.sin(t * 5 + i)); child(c, x, y, 1.15, i + 2, t + i, 'glad'); line(c, col, 5, x + 24, y - 78, x + 50 + 8 * Math.sin(t * 7 + i), y - 104); shape(c, '#ffd36b', [x + 24, y - 80, x + 56, y - 120 + 6 * Math.sin(t * 7 + i), x + 62, y - 88]); }
+  else greetProp(c, id, t, col, good);
   if (good) for (let i = 0; i < 26; i++) { const u = (t * 0.3 + i * 0.137) % 1; box(c, [col, '#f0c04a', '#fff6e2', '#2f9a8a'][i % 4], 210 + ((i * 97) % 580), -10 + 330 * u, 8, 11, 2); }
 }
 export function drawEvening(c: Ctx, s: EveningShot, t: number, b: number, bust: BustFn): void {

@@ -248,7 +248,27 @@ function drawUfo(g: Graphics, s: GameState, u: number): void {
 /** Grundstücke der Maklerin: goldene Felder mit derselben Nummer wie auf der Karte */
 function drawPlots(g: Graphics, s: GameState, u: number): void {
   const b = s.broker!, list = b.card === 'list' ? b.list! : [b.pick!], land = list.map((n) => brokerLand(s, n));
-  for (const l of land) for (const c of l) g.rect((c % s.W) * CELL, Math.floor(c / s.W) * CELL, CELL, CELL).fill({ color: GOLD, alpha: 0.55 });
+  for (const l of land) {
+    // Abgesteckt wie auf einem Lageplan: zarte Fläche, ringsum eine klare Linie. Ecken sind gebrochen, sonst sähe man das Raster
+    const own = new Set(l), x0 = (c: number) => (c % s.W) * CELL, y0 = (c: number) => Math.floor(c / s.W) * CELL, q = CELL * 0.45;
+    for (const c of l) g.rect(x0(c), y0(c), CELL, CELL);
+    if (l.length) g.fill({ color: GOLD, alpha: 0.3 });
+    const line = (): void => { for (const c of l) {
+      const x = x0(c), y = y0(c), z = x + CELL, w = y + CELL, up = !own.has(c - s.W), down = !own.has(c + s.W), left = !own.has(c - 1), right = !own.has(c + 1);
+      const a = left && up ? q : 0, b = right && up ? q : 0, d = right && down ? q : 0, e = left && down ? q : 0;
+      if (up) g.moveTo(x + a, y).lineTo(z - b, y);
+      if (b) g.lineTo(z, y + b);
+      if (right) g.moveTo(z, y + b).lineTo(z, w - d);
+      if (d) g.lineTo(z - d, w);
+      if (down) g.moveTo(z - d, w).lineTo(x + e, w);
+      if (e) g.lineTo(x, w - e);
+      if (left) g.moveTo(x, w - e).lineTo(x, y + a);
+      if (a) g.lineTo(x + a, y);
+    } };
+    if (!l.length) continue;
+    line(); g.stroke({ color: INK, width: 3.4 * u, alpha: 0.7, cap: 'round' });
+    line(); g.stroke({ color: GOLD, width: 1.8 * u, cap: 'round' });
+  }
   drawPins(g, s, u, land.map((l) => l[0] ?? -1), list.map((n) => (b.list ?? list).indexOf(n)));
 }
 function drawPins(g: Graphics, s: GameState, u: number, cells: readonly number[], nums?: readonly number[]): void {

@@ -16,7 +16,7 @@ export type Sfx =
   | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
   | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
   | 'whisper' | 'paper' | 'seal' | 'shipbell' | 'signal' // Nachrichten nach Thema (cues.ts)
-  | 'sting' | 'splash' | 'sizzle' | 'whistle' // Minispiele (filmCue in cues.ts)
+  | 'aha' | 'womp' | 'sting' | 'splash' | 'sizzle' | 'whistle' // Minispiele (filmCue in cues.ts)
   | 'bells' // Jahreswechsel
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
@@ -54,7 +54,7 @@ export const SFX_GAP: Record<Sfx, number> = {
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
   build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   whisper: 600, paper: 400, seal: 500, shipbell: 900, signal: 700,
-  bells: 3000, sting: 300, splash: 250, sizzle: 700, whistle: 500,
+  bells: 3000, sting: 300, aha: 400, womp: 400, splash: 250, sizzle: 700, whistle: 500,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
@@ -68,6 +68,7 @@ class AudioEngine {
   private sfx!: GainNode;
   private ambient!: GainNode;
   private beds: Partial<Record<keyof Scene, GainNode>> = {};
+  private wired = new Map<keyof Scene, number>(); // hörbare Umgebungen; 0 oder der Wecker, der die verklungene abhängt
   private scene: Scene = SILENCE;
   private herd: FaunaKind | '' = '';
   private struck = -1e9;
@@ -296,7 +297,7 @@ class AudioEngine {
         break;
       case 'alarm': this.tone(n(69), t, 0.35, 0.1, 'triangle', this.sfx, 0, 0.01, 0.3); this.tone(n(65), t + 0.3, 0.7, 0.1, 'triangle', this.sfx, 0, 0.01, 0.4); this.drum(t, 0.4, 60); break;
       case 'notify': [[81, 88], [83, 86], [79, 86]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.12, 0.5 + i * 0.2, 0.07 - i * 0.01, 'sine', this.sfx, 0, 0.005, 0.5)); break;
-      case 'loss': this.tone(n(57), t, 0.6, 0.09, 'triangle', this.sfx, n(52), 0.01, 0.4); break;
+      case 'loss': { const m = [57, 55, 59][ver]; this.tone(n(m), t, 0.6, 0.09, 'triangle', this.sfx, n(m - 5), 0.01, 0.4); break; }
       case 'deny': this.tone(180, t, 0.12, 0.08, 'square', this.lowpass(900, t, 0.15)); this.tone(150, t + 0.1, 0.15, 0.08, 'square', this.lowpass(900, t + 0.1, 0.2)); break;
       case 'whisper': [[50, 53, 56], [50, 56, 55], [53, 52, 50]][ver].forEach((m, i) => { this.tone(n(m), t + i * 0.16, 0.34, 0.13, 'triangle', this.sfx, 0, 0.004, 0.5); this.hiss(t + i * 0.16, 0.03, 0.05, 'highpass', 5000); }); break;
       case 'paper': for (const [d, l, v] of [[0, 0.16, 0.1], [0.13, 0.09, 0.07], [0.24, 0.2, 0.09]]) this.hiss(t + d * wob, l, v, 'bandpass', 3400 * wob, 0.7); this.tone(n(76), t + 0.3, 0.35, 0.04, 'sine', this.sfx, 0, 0.005, 0.5); break;
@@ -311,7 +312,15 @@ class AudioEngine {
       case 'jet': this.hiss(t, 3.2, 0.34, 'lowpass', 520, 0.5, this.sfx, 0.4); this.hiss(t, 2.4, 0.08, 'bandpass', 2600, 2, this.sfx, 0.3); break;
       case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
       case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;
-      case 'cheer': this.hiss(t, 2.6, 0.3, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.2, 'bandpass', 900, 0.8, this.sfx, 0.5); for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.09, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25); break;
+      case 'cheer': { // Applaus; reihum mit Hurra oder mit Pfiffen
+        this.hiss(t, 2.6, 0.3, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.2, 'bandpass', 900, 0.8, this.sfx, 0.5);
+        for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.09, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25);
+        if (ver === 1) for (let i = 0; i < 7; i++) { const f = 170 + Math.random() * 190; this.cry(this.sfx, t + 0.1 + Math.random() * 0.12, 0.8, 0.05, f, f * 1.25, 700 + Math.random() * 300, 0); }
+        if (ver === 2) for (const d of [0.4, 1.05]) this.tone(1500 * wob, t + d, 0.4, 0.035, 'sine', this.sfx, 2300 * wob, 0.04, 0.4);
+        break;
+      }
+      case 'aha': [[67, 72, 76], [69, 74, 78], [64, 69, 73]][ver].forEach((m, i) => { this.tone(n(m), t + i * 0.13, i === 2 ? 1.1 : 0.4, 0.08, 'sine', this.sfx, 0, 0.012, 0.5); this.tone(n(m + 12), t + i * 0.13, 0.3, 0.025, 'triangle', this.sfx, 0, 0.004, 0.5); }); break;
+      case 'womp': [[60, 56], [58, 53], [62, 57]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.24, i ? 0.55 : 0.22, 0.09, 'triangle', this.sfx, n(m - i * 2), 0.015, 0.3)); break;
       case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.05, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.1, 'bandpass', 420, 1, this.sfx, 0.4); break;
       case 'curtain': this.drum(t, 0.5, 62); for (const m of [50, 57, 62]) this.tone(n(m), t + 0.03, 2.4, 0.05, 'triangle', this.sfx, 0, 0.3, 0.6); break;
       case 'note0': this.drum(t, 0.55, 98); this.tone(n(43), t, 0.5, 0.1, 'sine', this.sfx, n(41), 0.004, 0.3); break;
@@ -372,7 +381,7 @@ class AudioEngine {
         o.frequency.value = hz; g.gain.value = depth * part;
         o.connect(g).connect(swell.gain); o.start();
       }
-      src.connect(f).connect(swell).connect(out).connect(this.ambient);
+      src.connect(f).connect(swell).connect(out); // an den Ausgang erst, wenn man es hört (setScene)
       src.start(0, Math.random() * 6);
       this.beds[key] = out;
     };
@@ -390,7 +399,13 @@ class AudioEngine {
     this.scene = q; this.herd = herd;
     if (!this.ctx) return;
     const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075, snow: 0.3, town: 0.06, crowd: 0.11, fire: 0.07 } as const;
-    for (const k of ['sea', 'wind', 'rain', 'snow', 'town', 'crowd', 'fire'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+    for (const k of ['sea', 'wind', 'rain', 'snow', 'town', 'crowd', 'fire'] as const) {
+      const out = this.beds[k], v = this.settings.ambient === 0 ? 0 : q[k] * loud[k], off = this.wired.get(k);
+      if (!out) continue;
+      if (v > 0) { if (off === undefined) out.connect(this.ambient); else if (off) window.clearTimeout(off); this.wired.set(k, 0); }
+      else if (off === 0) this.wired.set(k, window.setTimeout(() => { out.disconnect(); this.wired.delete(k); }, 9000)); // was nicht am Ausgang hängt, rechnet der Browser nicht mit
+      out.gain.setTargetAtTime(v, t, 0.9);
+    }
   }
 
   /** Einzelne Rufe aus der Landschaft; läuft einmal je Sekunde. */

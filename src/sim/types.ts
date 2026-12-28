@@ -95,6 +95,9 @@ export interface Country {
   draft?: number; // -1 Berufsheer, 0 Wehrpflicht, 1 Mobilmachung
   course?: CourseId; // Staatskurs
   nextCourse?: number;
+  duty?: -1 | 1; // Zollpolitik: -1 Freihandel, 1 Schutzzölle (duty.ts)
+  nextDuty?: number;
+  badDebt?: number; // hat einen Kredit platzen lassen: bis zu diesem Tag leiht ihm kein Computerland mehr
   wonders?: string[]; // fertige Weltwunder
   wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
@@ -396,8 +399,8 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
-export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir'; // Empfang beim Staatsbesuch
-export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train'; // Der gemeinsame Abend beim Gipfel
+export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue'; // Empfang beim Staatsbesuch
+export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
@@ -563,7 +566,7 @@ export type GameEvent =
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
-  | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
+  | { type: 'loan'; how: 'claim' | 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
@@ -774,6 +777,7 @@ export type GameEvent =
   | { type: 'market'; r: Res; up: boolean }
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
+  | { type: 'duty'; country: number; how: 'up' | 'down' }
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
@@ -857,12 +861,12 @@ export interface Wall { foe: number; cells: number[]; full: number; works: WallW
 export type Suspect = 'mara' | 'emil' | 'otto';
 export type SagaTone = 'might' | 'voice' | 'shade';
 export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'drawer' | 'call' | 'zero';
-/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `bird`: der Papagei des Vorgängers ist noch im Büro; `chess`: die Schachpartie mit dem Marschall läuft; `mask`: Maske für den Ball; `lie`: was der Doppelagent dem Zirkel weismacht; `mercy`: Milde vor Gericht; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
+/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `bird`: der Papagei des Vorgängers ist noch im Büro; `tape`: das Band aus dem Flugschreiber wird gereinigt; `code`: das Versteck aus dem Notizbuch ist gefunden; `bug`: der Zirkel wird über seine eigene Wanze gefoppt; `chess`: die Schachpartie mit dem Marschall läuft; `mask`: Maske für den Ball; `lie`: was der Doppelagent dem Zirkel weismacht; `mercy`: Milde vor Gericht; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
 export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
   log: { id: string; opt: number; day: number }[]; task?: { id: string; from?: number; until: number; goal: number; base: number; held?: number; down?: number };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd;
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
@@ -1359,6 +1363,7 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
+  works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest

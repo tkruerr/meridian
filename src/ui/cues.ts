@@ -47,10 +47,13 @@ export function topicCue(e: GameEvent, snd: Sfx | null, p: number): Sfx | null {
 }
 
 const kinds = (l: string) => new Set(l.split(' '));
+/** Hier schaut niemand zu, also klatscht und buht auch niemand. */
+const ALONE = kinds('cipher safe atlas lander lead suitcase glyph coin veil sneak flee zodiac scent lamp morse coon shred heist dud quest cogs outage marbles prank radio rat seek cave hunt photo lion fake floe boat angling climb salvo lanes junction capsule album dive caper cell plot drake tick');
 const WATER = kinds('dive raft boat floe angling'), STOVE = kinds('pancake canteen feast cake loaf praline'), WHISTLE = kinds('kick race bike train junction snowball');
 /** Klang einer Einstellung im Film: Zwischenerfolge bekommen eine kurze Tonfolge statt langem Jubel, und Wasser, Herd und Sportplatz klingen nach sich selbst. short: gleich geht es weiter. */
 export function filmCue(kind: string, snd: Sfx, short: boolean): Sfx {
-  if (snd === 'cheer') return short ? 'sting' : snd;
+  if (snd === 'cheer') return short ? 'sting' : ALONE.has(kind) ? 'aha' : snd;
+  if (snd === 'boo' && ALONE.has(kind)) return 'womp';
   if (snd === 'move') return WATER.has(kind) ? 'splash' : STOVE.has(kind) ? 'sizzle' : snd;
   if (snd === 'notify') return WHISTLE.has(kind) ? 'whistle' : snd;
   return snd;
