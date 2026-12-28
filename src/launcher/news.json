@@ -3796,6 +3796,16 @@
     }
   },
   {
+    "id": "2026-12-28-strand",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": { "de": "Am Strand sitzt niemand mehr im Kessel", "en": "Nobody is cut off on the beach any more" },
+    "text": {
+      "de": "Landete deine Armee auf einer Insel und belagerte dort eine Hafenstadt, hieß es oft: „Wir sitzen im Kessel!“ Jetzt bringen Schiffe den Nachschub direkt an den Strand. Erst feindliche Flotten vor der Küste sperren ihn. So kommt diese Frage bei Landungen kaum noch.",
+      "en": "When your army landed on an island and besieged a port there, you often heard that it was cut off. Now ships bring supplies straight to the beach. Only enemy fleets off the coast can block them. So this question hardly ever comes up in landings any more."
+    }
+  },
+  {
     "id": "2026-12-28-sonderbefehle",
     "date": "2026-12-28",
     "image": "land",
