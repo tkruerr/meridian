@@ -33,9 +33,23 @@ it('Drei Ideen aus drei Bereichen, die Wahl wirkt für immer', () => {
   expect(labOffer(s, p)).not.toContain(offer[0]);
   expect(loadGame(saveGame(s)).countries[p].labs).toEqual([offer[0]]);
 });
-it('Bots forschen allein weiter, bis nichts mehr übrig ist', () => {
-  const { s, bot } = start();
-  for (let k = 0; k < LABS.length; k++) { for (let d = 0; d < 6 && !s.countries[bot].research; d++) { s.day++; researchStep(s); } finish(s, bot); }
-  expect(new Set(s.countries[bot].labs).size).toBe(LABS.length);
-  expect(labOffer(s, bot)).toEqual([]);
+it('Bots forschen allein weiter, und nach den großen Ideen folgen kleine ohne Ende', () => {
+  const { s, bot } = start(), big = LABS.filter((x) => !x.again).length;
+  for (let k = 0; k < big + 12; k++) { for (let d = 0; d < 6 && !s.countries[bot].research; d++) { s.day++; researchStep(s); } finish(s, bot); }
+  const had = s.countries[bot].labs!;
+  expect(had).toHaveLength(big + 12);
+  for (const x of LABS) if (!x.again) expect(had.filter((id) => id === x.id).length).toBeLessThanOrEqual(1);
+  expect(labOffer(s, bot)).toHaveLength(3);
+});
+it('Kleine Verbesserungen gibt es erst, wenn der Bereich ausgeschöpft ist, und sie zählen mehrfach', () => {
+  const { s, p } = start(), k = s.countries[p];
+  k.labs = LABS.filter((x) => x.field === 'wealth' && !x.again).map((x) => x.id);
+  const offer = labOffer(s, p);
+  expect(offer.filter((id) => LAB_BY_ID[id].again)).toEqual(['x_patent']);
+  refreshMods(s);
+  const before = mods(s, p).income;
+  for (let n = 0; n < 2; n++) { expect(applyCommand(s, p, { t: 'research', id: 'x_patent' })).toBe(true); finish(s, p); }
+  refreshMods(s);
+  expect(mods(s, p).income - before).toBeCloseTo(2 * LAB_BY_ID.x_patent.fx.income!);
+  expect(loadGame(saveGame(s)).countries[p].labs).toEqual(k.labs);
 });

@@ -988,6 +988,19 @@
     }
   },
   {
+    "id": "2026-12-28-forschung-ohne-ende",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Deine Labore werden nie fertig",
+      "en": "Your labs never run out of ideas"
+    },
+    "text": {
+      "de": "In sehr langen Partien war irgendwann alles erfunden, und die Forscher saßen herum. Jetzt geht es weiter: Mit Feinschliff, neuen Patenten oder besseren Schulen holst du in jeder Runde noch ein kleines Stück heraus, so oft du willst. Jede Runde dauert etwas länger als die letzte.",
+      "en": "In very long games everything was invented at some point, and your scientists had nothing to do. Now it goes on: fine tuning, new patents or better schools give you a small gain every round, as often as you like. Each round takes a little longer than the last."
+    }
+  },
+  {
     "id": "2026-12-28-bautrupps",
     "date": "2026-12-28",
     "image": "city",
@@ -4040,6 +4053,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-angebote",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Das Außenamt sagt selbst Ja", "en": "The foreign office says yes by itself" },
+    "text": {
+      "de": "Führt dein Außenamt die Geschäfte, nimmt es Bündnisse, das Gold und den Schutz einer Großmacht und Einladungen in Staatenbünde jetzt selbst an. Das Spiel hält dafür nicht mehr an. Kommt das Angebot von deinem Rivalen oder von einem Land, gegen das du etwas planst, fragt es dich weiterhin.",
+      "en": "When your foreign office is in charge, it now accepts alliances, gold and protection from a great power, and invitations to leagues by itself. The game no longer stops for them. If the offer comes from your rival or from a country you are planning something against, it still asks you."
     }
   },
   {
