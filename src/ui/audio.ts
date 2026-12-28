@@ -58,6 +58,8 @@ export const SFX_GAP: Record<Sfx, number> = {
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
+const HOLD = 20, LAGE = new Set<Mood>(['peace', 'war', 'gloom', 'golden']);
+
 class AudioEngine {
   settings: AudioSettings;
   private ctx: AudioContext | null = null;
@@ -80,6 +82,7 @@ class AudioEngine {
   private pieceAt: Partial<Record<Mood, number>> = {}; // wo die Stimmung beim nächsten Mal weitermacht
   private take: GainNode | null = null; // das laufende Stück; beim Wechsel der Stimmung wird es ausgeblendet
   private wet = new WeakMap<AudioNode, GainNode>(); // Weg in den Hall je Ausgang, damit der Hall denselben Reglern folgt
+  private since = -HOLD;
   private heat = 0; // 0 bis 1: wie viele eigene Armeen gerade kämpfen
   private film = false;
   private hush = 0; // bis dahin tritt die Musik für Töne zurück, auf die es ankommt
@@ -149,7 +152,15 @@ class AudioEngine {
 
   onChange(f: () => void): void { this.listeners.add(f); }
 
-  setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.tune(m); }
+  setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.follow(); }
+  /** Zur Lage wechseln. Schwankt sie im Tagestakt (Belagerung ja, nein, ja), bleibt ein Stück mindestens HOLD Sekunden. */
+  private follow(): void {
+    if (this.base === this.mood) return;
+    const now = this.ctx?.currentTime ?? 0;
+    if (this.ctx && LAGE.has(this.base) && LAGE.has(this.mood) && now - this.since < HOLD) return; // schedule() holt es nach
+    this.since = now;
+    this.tune(this.base);
+  }
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
   /** Spielt gerade die eigene Musik einer Szene? */
@@ -485,6 +496,7 @@ class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     this.rumble();
     this.life();
+    if (!this.film) this.follow();
     if (this.settings.muted || this.settings.music === 0 || this.settings.master === 0) {
       this.nextChord = Math.max(this.nextChord, ctx.currentTime + 0.5);
       return;
