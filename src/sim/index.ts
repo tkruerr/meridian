@@ -245,6 +245,7 @@ export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challeng
 export * from './loan';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
 export { adBlock, adCost, adCounsel, adGain, adRuns, advertise, AD_DAYS, AD_GAIN, BEACH_MAX, PACT_MAX, SIGHTS, visitOf, VISIT_CAP, type Sight } from './tourism';
+export { prizeBlock, prizeCost, prizeCounsel, prizeDays, PRIZE_SHARE } from './prize';
 export { nightBlock, nightCost, nightCounsel, nightLeft } from './nightshift';
 export { bornName, CITY_NAME_MAX } from './christen';
 export * from './expo';

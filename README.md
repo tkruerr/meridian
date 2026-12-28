@@ -122,6 +122,8 @@ Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie
 
 **Nachtschicht** (`src/sim/nightshift.ts`): Neben jeder laufenden Baustelle im Städtefenster steht ein Mond. Ein Klick halbiert die übrige Bauzeit, einmal je Ausbau, zum Baupreis anteilig für die noch fehlende Zeit. Im Krieg raten „Lage“ und der Wirtschaftsminister bei Festungen dazu.
 
+**Forschungspreis** (`src/sim/prize.ts`): Unter der laufenden Forschung schreibst du einen Preis aus. Er spart ein Viertel der ganzen Arbeit, einmal je Fach, und kostet einen halben Tag Einkommen je gespartem Tag. „Lage“ und der Forschungsminister raten im Frieden dazu, wenn danach noch 90 Tage Einkommen in der Kasse liegen. Der Minister verkauft außerdem Baupläne an Freunde, wenn sie mindestens 4 Tage Einkommen bringen.
+
 **Vorgaben für Minister** (`guideDeputy` in `src/sim/deputy.ts`): Hast du Aufgaben abgegeben, legst du unter den Ministern fest, wie viel Gold sie liegen lassen (10, 60 oder 250 Tage Einkommen) und was der Wirtschaftsminister in den Städten zuerst baut: ausgewogen, Fabriken und Häfen oder Universitäten.
 
 **Tourismus** (`src/sim/tourism.ts`): Besucher bringen jedem Land einen kleinen Anteil am eigenen Einkommen: 0,8 % je fertigem Prachtbau, 1,5 % je Weltwunder, 0,25 % je warmer Hafenstadt (höchstens vier) und 0,15 % je Handelsabkommen (höchstens sechs), zusammen höchstens 6 %. Hohe Stabilität hebt den Anteil bis auf das 1,2-Fache, niedrige senkt ihn, im Krieg bleibt nur ein Fünftel. Reisewerbung kostet zwei Tage Einkommen und verdoppelt die Gäste 180 Tage lang. „Lage“, der Wirtschaftsminister und Bots nutzen sie, wenn sie mindestens das Anderthalbfache ihres Preises einbringt. Im Städtefenster zeigt die Seite „Besucher“, was wie viel ausmacht.

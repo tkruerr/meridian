@@ -34,14 +34,16 @@ import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
-import { printOffers } from './blueprint';
+import { printBuyers, printOffers } from './blueprint';
 import { expoCounsel, pavilionBlock, pavilionCost } from './expo';
 import { nightCounsel } from './nightshift';
+import { prizeCounsel } from './prize';
 import { detour, giftPay, nextBlock, roadAsk, roadCounsel, roadPay } from './road';
 import { sparkCounsel } from './spark';
 import { scholarCost } from './scholar';
 
 const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
+const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
 import { pactUpgrade } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
@@ -301,8 +303,12 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (mate >= 0) yield ['scholar', [{ t: 'scholar', target: mate }], scholarCost(s), undefined, mate];
     const plan = printOffers(s, 1)[0];
     if (plan && plan.id === k.research?.id && plan.days >= PRINT_LONG) yield ['print', [{ t: 'print', target: plan.from, id: plan.id, sell: false }], plan.gold, 'tech_' + plan.id, plan.from];
+    const sale = s.day >= (s.printNext ?? 0) ? printBuyers(s, 1)[0] : undefined;
+    if (sale && sale.gold >= PRINT_SALE * st.income) yield ['print_sell', [{ t: 'print', target: sale.to, id: sale.id, sell: true }], 0, 'tech_' + sale.id, sale.to];
     const flash = loss ? null : sparkCounsel(s); // ein Bau, der über einen Geistesblitz viel Zeit spart
     if (flash) yield ['spark', [flash.cmd], flash.cost, 'tech_' + flash.id];
+    const prize = loss ? null : prizeCounsel(s);
+    if (prize) yield ['prize', [{ t: 'prize' }], prize.cost, 'tech_' + prize.id];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
     const vow = !loss && s.factions?.demand?.yes ? promiseStep(s) : null;
