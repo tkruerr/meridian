@@ -271,11 +271,11 @@ class AudioEngine {
     switch (name) {
       case 'click': this.tone(1500 * wob, t, 0.045, 0.11, 'sine', this.sfx, 900); break;
       case 'select': this.tone(n(76), t, 0.08, 0.09, 'triangle'); this.tone(n(83), t + 0.05, 0.1, 0.08, 'triangle'); break;
-      case 'move': this.hiss(t, 0.18, 0.12, 'bandpass', 700, 1.5); this.tone(n(64), t, 0.12, 0.05, 'triangle', this.sfx, n(67)); break;
+      case 'move': this.hiss(t, 0.18, 0.19, 'bandpass', 700, 1.5); this.tone(n(64), t, 0.12, 0.08, 'triangle', this.sfx, n(67)); break;
       case 'build': for (const [d, v] of [[0, 1], [0.17, 0.75], [0.34, 1]]) { this.hiss(t + d, 0.05, 0.16 * v, 'bandpass', 2100 * wob, 1.2); this.tone(620 * wob, t + d, 0.09, 0.07 * v, 'triangle', this.sfx, 380, 0.002, 0.2); } break;
       case 'coins': for (const [d, m] of [[[0, 96], [0.06, 100], [0.14, 103]], [[0, 100], [0.08, 96], [0.13, 105]], [[0, 98], [0.05, 103], [0.16, 101]]][ver]) this.tone(n(m), t + d, 0.22, 0.065, 'triangle', this.sfx, 0, 0.002, 0.25); break;
       case 'study': this.hiss(t, 0.16, 0.07, 'highpass', 2600, 0.6); this.tone(n(79), t + 0.1, 0.3, 0.05, 'sine', this.sfx, 0, 0.01, 0.4); break;
-      case 'march': for (let i = 0; i < 4; i++) { this.hiss(t + i * 0.16, 0.07, i % 2 ? 0.11 : 0.15, 'lowpass', 620, 0.8); this.tone(i % 2 ? 105 : 120, t + i * 0.16, 0.08, 0.12, 'sine', this.sfx, 70, 0.003); } break;
+      case 'march': for (let i = 0; i < 4; i++) { this.hiss(t + i * 0.16, 0.07, i % 2 ? 0.2 : 0.27, 'lowpass', 620, 0.8); this.tone(i % 2 ? 105 : 120, t + i * 0.16, 0.08, 0.16, 'sine', this.sfx, 70, 0.003); } break;
       case 'engine': { const lp = this.lowpass(850, t, 1); this.tone(44, t, 1, 0.13, 'sawtooth', lp, 68, 0.15); this.tone(66.5, t, 1, 0.07, 'square', lp, 101, 0.15); this.hiss(t, 0.8, 0.07, 'bandpass', 240, 1); break; }
       case 'horn': for (const m of [41, 48]) this.tone(n(m), t, 1.1, 0.09, 'sawtooth', this.lowpass(900, t, 1.2), 0, 0.12, 0.5); break;
       case 'recruit': for (let i = 0; i < 3; i++) this.drum(t + i * 0.11, i === 2 ? 0.45 : 0.25, 140); break;
@@ -297,12 +297,12 @@ class AudioEngine {
         break;
       case 'alarm': this.tone(n(69), t, 0.35, 0.1, 'triangle', this.sfx, 0, 0.01, 0.3); this.tone(n(65), t + 0.3, 0.7, 0.1, 'triangle', this.sfx, 0, 0.01, 0.4); this.drum(t, 0.4, 60); break;
       case 'notify': [[81, 88], [83, 86], [79, 86]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.12, 0.5 + i * 0.2, 0.07 - i * 0.01, 'sine', this.sfx, 0, 0.005, 0.5)); break;
-      case 'loss': { const m = [57, 55, 59][ver]; this.tone(n(m), t, 0.6, 0.09, 'triangle', this.sfx, n(m - 5), 0.01, 0.4); break; }
-      case 'deny': this.tone(180, t, 0.12, 0.08, 'square', this.lowpass(900, t, 0.15)); this.tone(150, t + 0.1, 0.15, 0.08, 'square', this.lowpass(900, t + 0.1, 0.2)); break;
+      case 'loss': { const m = [57, 55, 59][ver]; this.tone(n(m), t, 0.6, 0.14, 'triangle', this.sfx, n(m - 5), 0.01, 0.4); break; }
+      case 'deny': this.tone(180, t, 0.12, 0.11, 'square', this.lowpass(900, t, 0.15)); this.tone(150, t + 0.1, 0.15, 0.11, 'square', this.lowpass(900, t + 0.1, 0.2)); break;
       case 'whisper': [[50, 53, 56], [50, 56, 55], [53, 52, 50]][ver].forEach((m, i) => { this.tone(n(m), t + i * 0.16, 0.34, 0.13, 'triangle', this.sfx, 0, 0.004, 0.5); this.hiss(t + i * 0.16, 0.03, 0.05, 'highpass', 5000); }); break;
       case 'paper': for (const [d, l, v] of [[0, 0.16, 0.1], [0.13, 0.09, 0.07], [0.24, 0.2, 0.09]]) this.hiss(t + d * wob, l, v, 'bandpass', 3400 * wob, 0.7); this.tone(n(76), t + 0.3, 0.35, 0.04, 'sine', this.sfx, 0, 0.005, 0.5); break;
       case 'seal': this.hiss(t, 0.14, 0.07, 'bandpass', 3000, 0.7); this.tone(150, t + 0.2, 0.16, 0.34, 'sine', this.sfx, 62, 0.003, 0.2); this.hiss(t + 0.2, 0.06, 0.2, 'lowpass', 900, 0.7); for (const m of [62, 69]) this.tone(n(m), t + 0.32, 0.7, 0.045, 'triangle', this.sfx, 0, 0.01, 0.5); break;
-      case 'shipbell': for (const d of ver ? [0, 0.24] : [0, 0.24, 0.8, 1.04]) for (const [k, v] of [[1, 0.06], [2.01, 0.035], [2.76, 0.022], [5.4, 0.01]]) this.tone(1050 * k, t + d, 1.3 / Math.sqrt(k), v, 'sine', this.sfx, 0, 0.002, 0.4); break;
+      case 'shipbell': for (const d of ver ? [0, 0.24] : [0, 0.24, 0.8, 1.04]) for (const [k, v] of [[1, 0.045], [2.01, 0.026], [2.76, 0.016], [5.4, 0.007]]) this.tone(1050 * k, t + d, 1.3 / Math.sqrt(k), v, 'sine', this.sfx, 0, 0.002, 0.4); break;
       case 'signal': [0, 0.11, 0.3].slice(0, 2 + (ver & 1)).forEach((d, i) => this.tone(i === 1 ? 1318 : 988, t + d, 0.09, 0.07, 'sine', this.sfx, 0, 0.004, 0.5)); this.hiss(t, 0.42, 0.018, 'bandpass', 2400, 1.5); break;
       case 'sting': [[72, 76, 79], [74, 79, 83], [67, 72, 76, 79]][ver].forEach((m, i, l) => { const last = i === l.length - 1; this.tone(n(m), t + i * 0.085, last ? 0.6 : 0.16, 0.085, 'triangle', this.sfx, 0, 0.004, 0.4); if (last) this.tone(n(m + 12), t + i * 0.085, 0.5, 0.025, 'sine', this.sfx, 0, 0.004, 0.5); }); break;
       case 'splash': this.hiss(t, 0.5, 0.2, 'bandpass', 900 * wob, 0.6, this.sfx, 0.3); this.hiss(t + 0.05, 0.35, 0.08, 'highpass', 3200, 0.6); for (let i = 0; i < 4; i++) { const f = 500 + Math.random() * 500; this.tone(f, t + 0.16 + i * 0.09 + Math.random() * 0.04, 0.07, 0.045, 'sine', this.sfx, f * 1.9, 0.006, 0.3); } break;
@@ -313,15 +313,15 @@ class AudioEngine {
       case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
       case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;
       case 'cheer': { // Applaus; reihum mit Hurra oder mit Pfiffen
-        this.hiss(t, 2.6, 0.3, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.2, 'bandpass', 900, 0.8, this.sfx, 0.5);
-        for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.09, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25);
+        this.hiss(t, 2.6, 0.14, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.1, 'bandpass', 900, 0.8, this.sfx, 0.5);
+        for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.07, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25);
         if (ver === 1) for (let i = 0; i < 7; i++) { const f = 170 + Math.random() * 190; this.cry(this.sfx, t + 0.1 + Math.random() * 0.12, 0.8, 0.05, f, f * 1.25, 700 + Math.random() * 300, 0); }
         if (ver === 2) for (const d of [0.4, 1.05]) this.tone(1500 * wob, t + d, 0.4, 0.035, 'sine', this.sfx, 2300 * wob, 0.04, 0.4);
         break;
       }
       case 'aha': [[67, 72, 76], [69, 74, 78], [64, 69, 73]][ver].forEach((m, i) => { this.tone(n(m), t + i * 0.13, i === 2 ? 1.1 : 0.4, 0.08, 'sine', this.sfx, 0, 0.012, 0.5); this.tone(n(m + 12), t + i * 0.13, 0.3, 0.025, 'triangle', this.sfx, 0, 0.004, 0.5); }); break;
-      case 'womp': [[60, 56], [58, 53], [62, 57]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.24, i ? 0.55 : 0.22, 0.09, 'triangle', this.sfx, n(m - i * 2), 0.015, 0.3)); break;
-      case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.05, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.1, 'bandpass', 420, 1, this.sfx, 0.4); break;
+      case 'womp': [[60, 56], [58, 53], [62, 57]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.24, i ? 0.55 : 0.22, 0.14, 'triangle', this.sfx, n(m - i * 2), 0.015, 0.3)); break;
+      case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.08, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.16, 'bandpass', 420, 1, this.sfx, 0.4); break;
       case 'curtain': this.drum(t, 0.5, 62); for (const m of [50, 57, 62]) this.tone(n(m), t + 0.03, 2.4, 0.05, 'triangle', this.sfx, 0, 0.3, 0.6); break;
       case 'note0': this.drum(t, 0.55, 98); this.tone(n(43), t, 0.5, 0.1, 'sine', this.sfx, n(41), 0.004, 0.3); break;
       case 'note1': for (const d of [0, 0.07]) this.tone(n(52 + d), t, 0.5, 0.1, 'sawtooth', this.lowpass(620, t, 0.6), 0, 0.03, 0.3); break;
