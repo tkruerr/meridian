@@ -80,6 +80,27 @@ function ranks(c: Ctx, s: Sky, rows: [n: number, y: number, k: number, col: stri
 }
 
 const ART: Record<string, (c: Ctx) => void> = {
+  // Hilfe „Einstellungen“: ein Schaltpult mit drei Reglern und einem Drehknopf
+  desk(c) {
+    sky(c, ['#0f1830', '#27365a', '#c98a52'], true, 64, 34, 24);
+    c.fillStyle = '#1b2a44'; poly(c, 8, 52, 120, 52, 128, 82, 0, 82); c.fillStyle = '#263a5c'; poly(c, 8, 52, 120, 52, 121, 55, 7, 55);
+    [[24, 16], [42, 8], [60, 13]].forEach(([x, v]) => { c.fillStyle = '#0d1728'; c.fillRect(x - 1, 57, 2, 20); c.fillStyle = '#e6b93f'; c.fillRect(x - 1, 57 + v, 2, 20 - v); c.fillStyle = '#f4efe3'; c.fillRect(x - 5, 55 + v, 10, 4); });
+    c.fillStyle = '#0d1728'; c.beginPath(); c.arc(95, 67, 11, 0, 7); c.fill(); c.fillStyle = '#d9d2c0'; c.beginPath(); c.arc(95, 67, 8, 0, 7); c.fill();
+    c.strokeStyle = '#c0492f'; c.lineWidth = 2; c.beginPath(); c.moveTo(95, 67); c.lineTo(100, 61.5); c.stroke();
+    c.fillStyle = '#e6b93f'; for (let i = 0; i < 7; i++) { const a = 2.4 + i * 0.76; c.beginPath(); c.arc(95 + Math.cos(a) * 14, 67 + Math.sin(a) * 13, 0.9, 0, 7); c.fill(); }
+  },
+  // Hilfe „Das Spiel ruckelt“: eine Schnecke mit der Weltkugel als Haus
+  snail(c) {
+    sky(c, ['#152844', '#3f6a80', '#f0c98a'], false); ground(c, 66, '#2c4a3a');
+    c.strokeStyle = '#f4efe355'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 71); c.lineTo(34, 70); c.stroke();
+    c.fillStyle = '#d9a66c'; c.beginPath(); c.moveTo(28, 71); c.quadraticCurveTo(44, 60, 62, 62); c.quadraticCurveTo(80, 64, 86, 50); c.quadraticCurveTo(90, 42, 97, 45); c.quadraticCurveTo(103, 49, 99, 58); c.quadraticCurveTo(94, 71, 80, 71); c.closePath(); c.fill();
+    c.strokeStyle = '#d9a66c'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(94, 46); c.lineTo(93, 35); c.moveTo(98, 47); c.lineTo(103, 37); c.stroke();
+    for (const [x, y] of [[93, 34], [103, 36]]) { c.fillStyle = '#f4efe3'; c.beginPath(); c.arc(x, y, 2.6, 0, 7); c.fill(); c.fillStyle = '#0d1728'; c.beginPath(); c.arc(x + 0.9, y, 1.1, 0, 7); c.fill(); }
+    c.strokeStyle = '#8a5a34'; c.lineWidth = 1.1; c.beginPath(); c.arc(97, 52, 3, 0.3, 1.9); c.stroke();
+    c.fillStyle = '#f0e6cf'; c.beginPath(); c.arc(58, 44, 20, 0, 7); c.fill();
+    c.strokeStyle = '#a9804c'; c.lineWidth = 0.8; for (const r of [7, 14]) { c.beginPath(); c.ellipse(58, 44, r, 20, 0, 0, 7); c.stroke(); } for (const d of [-10, 0, 10]) { const w = Math.sqrt(400 - d * d); c.beginPath(); c.moveTo(58 - w, 44 + d); c.lineTo(58 + w, 44 + d); c.stroke(); }
+    c.strokeStyle = '#e6b93f'; c.lineWidth = 2; c.beginPath(); c.moveTo(58, 22); c.lineTo(58, 64); c.stroke(); c.fillStyle = '#e6b93f'; c.beginPath(); c.arc(58, 21, 2.2, 0, 7); c.fill();
+  },
   ...PLAY_ART,
   // Pinguine in der Badewanne
   bathtub(c) {
@@ -1025,7 +1046,7 @@ export const topicHtml = (kind: string, pic?: string, foe = -1): string => (pic 
 /** Zeichner und Maße des Bildes zu einer Entscheidung, für die Zwischensequenz. */
 export const topicArt = (kind: string): { w: number; h: number; draw: (c: Ctx) => void } | null => { const id = (TOPIC[kind] ?? '') in ART ? TOPIC[kind] : kind; return id in ART ? { w: W, h: H, draw: ART[id] } : null; };
 /** Blickhöhe im flachen Streifen (0 oben, 100 unten) für Bilder, deren Hauptsache nicht in der Mitte liegt. */
-const FOCUS: Record<string, number> = { garage: 66, market: 72, cracks: 62, labspill: 50, claim: 52, officeEco: 42, officeWar: 42, officeDip: 42, palace: 34, worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 16, trophy: 30, marshal: 27, medal: 78, laurel: 34, shake: 80, homecoming: 49, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 54, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 14, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 43, plot: 50, fort: 42, barracks: 60, inf: 48, lab: 40,
+const FOCUS: Record<string, number> = { desk: 92, garage: 66, market: 72, cracks: 62, labspill: 50, claim: 52, officeEco: 42, officeWar: 42, officeDip: 42, palace: 34, worldmap: 40, allies: 42, roundtable: 62, goldport: 60, sail: 80, bourse: 72, crash: 40, split: 48, march: 36, torch: 16, trophy: 30, marshal: 27, medal: 78, laurel: 34, shake: 80, homecoming: 49, speaker: 36, riot: 66, picket: 50, vault: 74, bribe: 40, lotto: 58, boxes: 34, relic: 44, youth: 62, taxlow: 92, taxmid: 92, taxhigh: 88, draftpro: 62, draftreg: 54, draftall: 62, kingpin: 32, penalty: 42, court: 24, pill: 45, oven: 58, woo: 46, invite: 80, missile: 14, mtn: 24, triumph: 32, headline: 22, crowd: 38, need: 40, agent: 43, plot: 50, fort: 42, barracks: 60, inf: 48, lab: 40,
   canal: 82, polar: 74, polarFlag: 70, frost: 68, farewell: 92, launchpad: 42, orbit: 45, firm: 62, ballot: 46, telescope: 40, stadium: 54, balloons: 34, concert: 40, gallery: 44, funfair: 48, parklion: 44, lemonade: 50, easter: 60, sniffer: 54, confetti: 56, runway: 66, tracker: 54, pumpkins: 46, ark: 42, wildfire: 58, snowfight: 40, cavern: 58, pancakes: 54, curling: 74, beacon: 58, truce: 52, freight: 46, lighthouse: 52, socks: 46, raccoon: 34, shredder: 52, workshop: 48, tvstage: 38, temple: 44, scales: 54, squirrel: 42, olduxb: 58, icebreaker: 48, treasure: 50, townplan: 50, satfall: 50, exchange: 40, memoir: 46, asylum: 46, elephant: 42, bikes: 46, praline: 56, fourrow: 50, memorial: 24, spy: 34, oil: 44, chess: 38, university: 58, factory: 50, port: 62, standoff: 40, patron: 40, farm: 74, expo: 56, pirate: 70, jail: 42, bridge: 40, wreck: 56, shaft: 74, wall: 80, train: 56, letters: 68, hacker: 34, reactor: 64, school: 36, loom: 62, tariff: 62, stamp: 88, smuggle: 88, blockade: 78, cold0: 26, cold1: 48, cold2: 34, trawler: 54, merc: 34, nuke: 26, exo: 12, brain: 34, wind: 38, putsch: 52, crown: 26, health: 44, drone: 36, quake: 74, safe: 42, skycity: 50, seedvault: 40, summit: 52, air: 48, fusion: 50, airbase: 34, fallen: 38, clash: 68, rail: 74, truck: 60, moon: 66, trek: 57, tank: 70, mine: 24, dome: 75, joint: 42, plague: 60, camp: 54, mast: 58, fleet: 68 };
 /** Dasselbe breite Bild nach Bildnamen, etwa für Weltwunder. */
 export const wideArt = (id: string): string => (ART[id] ? `<img class="topic" alt="" decoding="sync" data-art="${id}"${focus(id)} src="${make(id + '+', W, H, 5, ART[id], true)}">` : '');

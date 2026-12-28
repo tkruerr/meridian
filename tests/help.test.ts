@@ -47,6 +47,10 @@ describe('Spielhilfe', () => {
     expect(ids('aufstand')).toContain('land');
     expect(ids('alliance', 'en')[0]).toBe('friends');
     expect(ids('qqq')).toEqual([]);
+    expect(ids('wie gewinne ich?')[0]).toBe('goal');
+    expect(ids('')).toEqual([]);
+    const asked = { de: 'siegen spielstand laden schwierigkeit,zu schwer,garantie,handelsabkommen,raumfahrt,ruckelt,grafik,musik,sprache,englisch,hauptmenü,ultimatum,liga,drache,minispiele,eisenbahn,mehr gold,gold bekommen,armee teilen,kampagne,szenario,bevölkerung,vollbild,luftangriff,wetter,warum hassen mich alle nachbarn', en: 'save,difficulty,guarantee,trade deal,stutter,graphics,sound,language,main menu,ultimatum,split army,shortcuts,fullscreen,campaign,population,how do i win' } as const;
+    for (const l of ['de', 'en'] as const) expect(asked[l].split(',').filter((q) => !ids(q, l).length), l).toEqual([]);
   });
   it('macht Begriffe in Listen antippbar, sonst nichts', () => {
     const html = linkTerms(`<dt title="x">${t('threat')}</dt><dt>Fremdes</dt><p>${t('threat')}</p>`, String);
