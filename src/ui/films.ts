@@ -780,21 +780,21 @@ export const yearFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   if (!mottoOpen(s)) return;
   const lead = (x?: OmenId): Shot => ({ k: 'lead', id: x });
-  if (fresh && y.told) yield { shot: lead(y.told.id), chap, title: t(inTurn(y.told.won ? 'om_true' : 'om_false', 3, s.day)), text: t(`om_${y.told.id}_${y.told.won ? 'won' : 'lost'}`), hint: y.told.won ? { face: '', text: t('om_pay', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) } : undefined, sound: y.told.won ? 'cheer' : undefined };
+  if (fresh && y.told) yield { shot: lead(y.told.id), chap, title: t(inTurn(y.told.won ? 'om_true' : 'om_false', 3, s.day)), text: t(oneOf(`om_${y.told.id}_${y.told.won ? 'won' : 'lost'}`, 2, Math.round(y.start / 365))), hint: y.told.won ? { face: '', text: t('om_pay', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) } : undefined, sound: y.told.won ? 'cheer' : undefined };
   if (omenOpen(s)) {
     let see: OmenId | '' = '';
     if (fresh) yield { shot: lead(), chap, title: t('om_title'), text: t(oneOf('om_open', 4, Math.round(y.start / 365) - 1)) };
     if (omenOpen(s)) {
       yield { chap, text: t('om_ask'), hint: { face: castHtml('emil'), text: t('om_tip', { v: o.fmt(omenGold(s)), n: OMEN_STAB }) }, ...pinWall(omenPicks(s).map((x) => 'lead:' + x), omenPicks(s).map((x): Pick => ({ icon: OMEN_ICON[x], label: t('om_' + x), sub: omenGoal(o, x), go: () => { see = x; o.run({ t: 'omen', id: x }); } })), own) };
       if (!see) return;
-      yield { shot: lead(see), chap, title: t('om_' + see), text: t(`om_${see}_say`), ms: 5200 };
+      yield { shot: lead(see), chap, title: t('om_' + see), text: t(oneOf(`om_${see}_say`, 2, Math.round(y.start / 365) - 1)), ms: 5200 };
     }
   }
   if (!mottoOpen(s)) return;
   let id: MottoId | '' = '';
   const icon: Record<MottoId, string> = { work: 'Coins', unity: 'Heart', guard: 'Shield', mind: 'FlaskConical' };
   yield { chap, text: t('yrPick'), ...pinWall(MOTTOS.map((m) => 'motto:' + m), MOTTOS.map((m): Pick => ({ icon: icon[m], label: t('yrm_' + m), sub: m === y.last ? t('yrLast') : fxText(MOTTO_FX[m]), off: m === y.last, go: () => { id = m; o.run({ t: 'motto', id: m }); } })), own) };
-  if (id) yield { shot: rally(s, s.player, 88), chap, who: you(o), title: t('yrm_' + id), text: t('fj_say_' + id), sound: 'cheer' };
+  if (id) yield { shot: rally(s, s.player, 88), chap, who: you(o), title: t('yrm_' + id), text: t(oneOf('fj_say_' + id, 3, Math.round(y.start / 365) - 1)), sound: 'cheer' };
 })(), true);
 
 // ---------- Kampagne „Der Nullmeridian“ ----------

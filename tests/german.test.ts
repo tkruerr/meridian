@@ -12,6 +12,8 @@ it('setzt Artikel nach Fall und Geschlecht', () => {
     ['Drücke das Heer von Iran unter 5 Mann', 'Drücke das Heer des Iran unter 5 Mann'],
     ['Cardiff wird von USA erobert', 'Cardiff wird von den USA erobert'],
     ['In Irak ist es unruhig', 'Im Irak ist es unruhig'],
+    ['Eine Kapelle aus St. Vincent und die Grenadinen spielt', 'Eine Kapelle aus St. Vincent und den Grenadinen spielt'],
+    ['Krieg gegen St. Vincent und die Grenadinen', 'Krieg gegen St. Vincent und die Grenadinen'],
     ['Du schickst Hilfe nach Türkei', 'Du schickst Hilfe in die Türkei'],
     ['Krieg gegen Sudan, Kredit an Niederlande', 'Krieg gegen den Sudan, Kredit an die Niederlande'],
     ['Soldaten aus <b>Ukraine</b>', 'Soldaten aus der <b>Ukraine</b>'],
