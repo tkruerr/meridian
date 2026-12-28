@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-dritte-antwort",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Sieben neue Antworten",
+      "en": "Campaign: seven new answers"
+    },
+    "text": {
+      "de": "Wo du in der Kampagne bisher nur zwischen zwei Antworten wählen konntest, gibt es jetzt oft eine dritte. Lass die Köche zweier Armeen gemeinsam kochen, gib einem Reporter für einen Tag dein Amt oder warte im Dunkeln, wer seine Maske abholt.",
+      "en": "Where the campaign used to offer only two answers, there is now often a third. Have the cooks of two armies make dinner together, let a reporter govern for a day, or wait in the dark to see who comes back for a mask."
+    }
+  },
+  {
     "id": "2026-12-28-album",
     "date": "2026-12-28",
     "image": "dawn",
