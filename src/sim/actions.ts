@@ -270,7 +270,7 @@ import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
 import { chooseAmbition } from './ambition';
 import { startNation } from './nation';
-import { answerSaga } from './saga';
+import { SAGA_CHAPTERS, answerSaga } from './saga';
 import { answerPlea, plea } from './plea';
 import { askCover } from './cover';
 import { answerYield, surrender } from './surrender';
@@ -1109,9 +1109,10 @@ export { hasTruce };
 
 /** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
 export const SPARE_DAYS = 3 * 365;
-/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt. */
+/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt.
+ * In der Kampagne gilt das außer auf „Meister“ bis zum letzten Kapitel, damit kein fremder Krieg die Geschichte abbricht. */
 export const spared = (s: GameState, c: number): boolean =>
-  c === s.player && s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge' && !counter(s, 'declared');
+  c === s.player && !counter(s, 'declared') && ((s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge') || (!!s.saga && !s.saga.end && s.saga.ch < SAGA_CHAPTERS && s.settings.aiSkill !== 2));
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&

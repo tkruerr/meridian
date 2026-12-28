@@ -284,7 +284,7 @@ it('Nachrichtenbilder: Jedes gerufene Bild ist gezeichnet, und keines liegt unge
 });
 it('Große Bilder: Jedes gerufene ist gezeichnet, und keines liegt ungenutzt', () => {
   const src = ['films', 'turns'].map((f) => fs.readFileSync(`src/ui/${f}.ts`, 'utf8')).join('\n'), at = [...src.matchAll(/grand\((?:s, )?([^()]*'[^()]*)\)/g)].map((m) => m[1].replace(/=== '\w+'/g, ''));
-  const used = at.flatMap((x) => [...x.matchAll(/'(\w+)'/g)].map((q) => q[1])).filter((x) => x !== 'strait_'), made = ['peace', 'iron', 'master', 'ash', 'truth', 'zero'].flatMap((x) => [x + 1, x + 2]).concat(['strait_got', 'strait_lost', 'strait_shut']);
+  const used = at.flatMap((x) => [...x.matchAll(/'(\w+)'/g)].map((q) => q[1])).filter((x) => x !== 'strait_'), made = [...SAGA_ENDS].flatMap((x) => [x + 1, x + 2]).concat(['strait_got', 'strait_lost', 'strait_shut']);
   expect([...new Set([...used, ...made])].map((x) => 'grand:' + x).sort()).toEqual(Object.keys(GRAND_ART).sort());
 });
 it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch', () => {
@@ -394,7 +394,7 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
 
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
-  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' ? ['mara', 'emil', 'otto'].map((m) => 'judge_' + m) : [q.id])).map((x) => 'scene:' + x)).sort());
+  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' ? ['mara', 'emil', 'otto'].map((m) => 'judge_' + m) : [q.id])).map((x) => 'scene:' + x)).sort());
 });
 
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
