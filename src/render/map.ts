@@ -43,7 +43,7 @@ import { BURN_DAYS, hurtNow, type Hurt, type HurtKind } from './ruins';
 import { holdSpan } from './span';
 import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
-import { gfxLevel } from './quality';
+import { gfxBare, gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
@@ -391,6 +391,7 @@ export class MapView {
   night = true;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
+  private bare = false; // einfache Zeichnung auch ohne das, was still auf der Karte steht
   private cityG = new Graphics();
   /** Nahe Stadtbilder: je Stadt eine fertige Form, die beim Schieben und Zoomen nur verschoben und vergrößert wird. */
   private townRoot = new Container({ sortableChildren: true });
@@ -508,7 +509,7 @@ export class MapView {
   applyQuality(): void {
     const res = this.resolution();
     if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
-    this.low = gfxLevel() === 0;
+    this.low = gfxLevel() === 0; this.bare = gfxBare();
     this.land.simple = this.low;
     this.roadKey = this.cityKey = '-';
   }
@@ -716,7 +717,7 @@ export class MapView {
 
   /** Flüsse nur neu zeichnen, wenn sich Zoom oder Ausschnitt spürbar geändert haben. */
   private drawRivers(): void {
-    this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.5;
+    this.riverG.visible = !this.bare; this.riverG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.5;
     this.lakeG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.75;
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
@@ -738,13 +739,13 @@ export class MapView {
     this.lakeIce = iceKey((this.lakes ??= lakeShapes(CELL)), this.riverBox, CELL, season);
     // Beim Zoomen kommen Seen und Straßen je ein Bild nach den Flüssen dran, damit nicht alles auf einmal anfällt
     if (inside) this.redrawn = this.lakeDue = true; else lakes();
-    if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
+    if (!this.bare) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
   /** Flussnamen, entlang des Laufs geneigt. Texte entstehen erst, wenn sie zum ersten Mal im Bild sind. */
   private drawRiverNames(): void {
     const v = this.viewport, scale = v.scale.x, box = this.riverNames;
-    box.visible = !this.low && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
+    box.visible = !this.bare && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
     if (!box.visible) return;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = v.getVisibleBounds();
     if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length + LAKE_NAMES.length; i++) box.addChild(new Container()); }
@@ -855,7 +856,7 @@ export class MapView {
   }
   /** Bewuchs: steht fest auf der Karte, hier ändert sich nur, wie kräftig er zu sehen ist. */
   private drawFlora(s: GameState): void {
-    const scale = this.viewport.scale.x, on = !this.low && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
+    const scale = this.viewport.scale.x, on = !this.bare && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
     if (on) this.plant(s);
     if (!this.flora) return;
     this.flora.view.visible = on;
@@ -874,7 +875,7 @@ export class MapView {
   }
   /** Tierherden: rund 12 Bilder in der Sekunde reichen für ihren Gang. */
   private drawFauna(s: GameState, scale: number): void {
-    const on = this.flora!.view.visible && scale > FAUNA_ZOOM, now = performance.now();
+    const on = !this.low && this.flora!.view.visible && scale > FAUNA_ZOOM, now = performance.now();
     if (on) this.settle(s);
     if (!this.fauna) return;
     this.fauna.view.visible = on;
@@ -899,7 +900,7 @@ export class MapView {
     return side;
   }
   private drawPeaks(s: GameState): void {
-    const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.low && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
+    const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.bare && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
     g.clear();
     g.visible = names.visible = on;
     if (!on) return;
@@ -943,7 +944,7 @@ export class MapView {
 
   /** Flüsse, Seen, Straßen und Brücken in ruhigen Momenten vorbereiten, damit das erste Hineinzoomen nicht hängt. */
   warm(s: GameState): void {
-    const jobs = [() => { if (!this.low && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { if (!this.low && this.app.renderer.name !== 'canvas') this.settle(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
+    const jobs = [() => { if (!this.bare && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { if (!this.bare && this.app.renderer.name !== 'canvas') this.settle(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
     const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     const next = () => { jobs.shift()?.(); if (jobs.length) later(next); };
     later(next);
@@ -957,7 +958,7 @@ export class MapView {
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
   private drawRoads(s: GameState): void {
-    const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.low && this.mode !== 'resources';
+    const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.bare && this.mode !== 'resources';
     // Straßen folgen dem Ausschnitt und der Zoomstufe der Flüsse
     const key = on ? String(this.riverDraw) : '';
     if (key === this.roadKey || (key && this.roadKey && this.redrawn)) return;
@@ -1048,7 +1049,7 @@ export class MapView {
   /** Firmenlogos auf der Karte: groß am Sitz, klein an der Hauptstadt eines Landes mit Filiale. */
   private drawBrands(s: GameState): void {
     const box = this.brandBox, scale = this.viewport.scale.x, W = s.W;
-    box.visible = !!s.firms?.length && !!s.cities && scale >= SKYLINE_ZOOM && !this.low && this.mode === 'political';
+    box.visible = !!s.firms?.length && !!s.cities && scale >= SKYLINE_ZOOM && !this.bare && this.mode === 'political';
     if (!box.visible) return;
     const key = s.firms!.map((f) => `${f.kind}${f.name}${f.city}>${f.out.map((o) => `${o}@${s.countries[o].capital}`)}`).join('|');
     if (key !== this.brandKey) {
@@ -1106,7 +1107,7 @@ export class MapView {
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
     // Neu nur, wenn sich an den Städten etwas geändert hat, oder beim Zoomen
-    const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
+    const skyline = show && scale >= SKYLINE_ZOOM && !this.bare;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
     const drk = s.cities && dragonHere(s) ? `d${s.dragon!.kind ?? 0}${s.dragon!.job ? s.dragon!.job.act + (s.dragon!.job.act === 'guard' ? 0 : s.day) : ''}${s.countries[s.player].capital}` : '', ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', fair = s.cities && (s.bazaar?.lot || s.bazaar?.arts) ? `b${s.bazaar.lot ? s.countries[s.player].capital : ''}.${(s.bazaar.arts ?? []).map((a) => a.cell + (s.owner[a.cell] === s.player ? '+' : '')).join()}` : '', wish = s.cities && meteorOn(s) ? `m${s.meteor!.cell}.${Math.round(Math.max(0, ...s.meteor!.work!.map((w) => w[1])))}` : '', gale = s.cities && stormOn(s) ? `w${stormCell(s)}.${s.storm!.at}.${s.storm!.path!.length}.${Math.round(stormSize(s))}` : '', corsair = s.cities && (pirateHere(s) || piratePal(s)) ? `k${s.pirate!.cell ?? 'p' + pirateHome(s)}.${s.pirate!.sail ? '' : s.pirate!.opts?.join() ?? ''}.${s.pirate!.trap ?? ''}.${!!s.pirate!.hunt}.${s.pirate!.card === 'won'}` : '', hill = s.cities && (grumHere(s) || grumPal(s)) ? `g${s.grum!.cell ?? 'z' + s.countries[s.player].capital}.${s.grum!.to ?? ''}.${s.grum!.rest ?? ''}.${(s.grum!.mad ?? 0) > 45}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
@@ -1130,7 +1131,7 @@ export class MapView {
         g.moveTo(x - q * 0.36, y - q * 0.6).lineTo(x - q * 0.36, y + q * 0.6).moveTo(x + q * 0.36, y - q * 0.6).lineTo(x + q * 0.36, y + q * 0.6).stroke({ color: col, width: 1.6 * u });
       }
       if (show) {
-        const min = minCityPop(scale), home = !vb && !this.low && scale >= HOME_SKYLINE, wonders = vb || home ? wonderSites(s) : new Map<City, string[]>();
+        const min = minCityPop(scale), home = !vb && !this.bare && scale >= HOME_SKYLINE, wonders = vb || home ? wonderSites(s) : new Map<City, string[]>();
         for (const c of s.cities!) {
           const o = s.owner[c.cell], cap = o !== NONE && s.countries[o].capital === c.cell;
           if (c.pop < min && !cap && c.grow === undefined) continue;
@@ -1178,7 +1179,7 @@ export class MapView {
       }
     }
     const far = scale < CITY_NAME_ZOOM; // noch weit weg: nur die größten eigenen Städte tragen Namen, passend zu ihren Stadtbildern
-    const names = show && (!far || (!this.low && scale >= HOME_SKYLINE && s.player >= 0));
+    const names = show && (!far || (!this.bare && scale >= HOME_SKYLINE && s.player >= 0));
     const b = names ? this.viewport.getVisibleBounds() : null;
     const step = 120 / this.zoom;
     const nameKey = b ? `${far ? s.cities!.reduce((n, c) => n + (s.owner[c.cell] === s.player ? 1 : 0), 0) : ''}|${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
