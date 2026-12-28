@@ -11,7 +11,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { marchDays, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { marchDays, fightInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -3691,7 +3691,15 @@ function troopStrip(list: GameState['armies']): string {
     if (them.length) foes.set(c, { us: fighting.filter((a) => them.some((b) => near(a.cell, b.cell))).reduce((x, a) => x + a.strength, 0), them: them.reduce((x, a) => x + a.strength, 0) });
   }
   const fights = [...foes].map(([c, v]) => `<div class="clash"><span>${flagHtml(s.countries[list[0].owner])}${esc(fmt(v.us))}</span><b>${esc(t('trClash', { c: name(c) }))}</b><span>${esc(fmt(v.them))}${flagHtml(s.countries[c])}</span><i class="tug"><i style="width:${Math.round((v.us / Math.max(1, v.us + v.them)) * 100)}%"></i></i></div>`).join('');
-  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
+  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}${fighting.length && list[0].owner === s.player ? fightHtml(fighting) : ''}`;
+}
+/** Wie das Gefecht steht: wer wohl zuerst weicht, Verluste am Tag und was den Ausschlag gibt. */
+function fightHtml(list: GameState['armies']): string {
+  const x = fightInfo(s, new Set(list.map((a) => a.id)));
+  if (!x) return '';
+  const q = x.own / Math.max(0.1, x.foe), word = q > 1.25 ? 'good' : q < 0.8 ? 'bad' : 'even';
+  const men = (v: number) => (v < 0.5 ? '0' : fmt(v));
+  return `<div class="course ${word}"><b>${esc(t('fgt_' + word))}</b><small>${esc(t('fgt_loss', { a: men(x.take), b: men(x.deal) }))}</small>${x.why.length ? `<ul>${x.why.slice(0, 5).map(({ k, v }) => `<li class="${v > 1 ? 'good' : 'bad'}" title="${esc(t(`fgt_${k}_t`))}">${icon(v > 1 ? 'ArrowUp' : 'ArrowDown')}${esc(t(`fgt_${k}`))}</li>`).join('')}</ul>` : ''}</div>`;
 }
 
 /** Nächste Stadt desselben Landes, höchstens so viele Felder entfernt. */
