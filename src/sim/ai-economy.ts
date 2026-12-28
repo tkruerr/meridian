@@ -26,7 +26,8 @@ import { REPAR_SHARE } from './treaty';
 import { UNITS } from './units';
 import { ruleOf, RULES } from './vassal';
 import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost, wonderSize } from './wonders';
-import type { BuildingId, CourseId, GameState, UnitKind } from './types';
+import { cellDistance } from './grid';
+import type { Army, BuildingId, CourseId, GameState, UnitKind } from './types';
 
 /** Wert eines Bündels von Boni, gemessen in Anteilen des eigenen Einkommens. `war` 0…1: wie kriegerisch das Land denkt. */
 export function fxValue(fx: Fx, p: AiParams, war: number): number {
@@ -117,6 +118,24 @@ const HOARD_DAYS = 400;
 /** Womit das Land planen darf: das bleibende Einkommen oder, bei einem großen Schatz, was dieser auf Dauer hergibt. */
 const means = (s: GameState, id: number): number => Math.max(netIncome(s, id), s.countries[id].treasury / HOARD_DAYS);
 
+const RICH_INCOME = 10, RICH_STEP = 3, RICH_ARMIES = 25, REFIT_DAYS = 45;
+/** So viele Landarmeen führt ein Bot höchstens. Reiche Großmächte dürfen mehr, sonst liegen Geld und Rekruten brach. */
+export const armyCap = (s: GameState, id: number): number =>
+  AI_MAX_ARMIES + (s.cities ? Math.max(0, Math.min(RICH_ARMIES, Math.floor((netIncome(s, id) - RICH_INCOME) / RICH_STEP))) : 0);
+
+/** Reiche Länder rüsten im Frieden um: Eine alte Infanterie geht nach Hause, dafür kommen Panzer, Geschütze oder Gebirgsjäger. */
+function refit(s: GameState, id: number, spare: number, p: AiParams): void {
+  const c = s.countries[id], cap = c.capital, kind = pickKind(s, id, p);
+  if (kind === 'inf' || c.manpower < ARMY_SIZE || UNITS[kind].upkeep * armyUpkeep(s, id) > spare || c.treasury < recruitCost(s, id, ARMY_SIZE, kind) + REFIT_DAYS * means(s, id)) return;
+  let old: Army | undefined, bd = Infinity;
+  for (const a of s.armies) {
+    if (a.owner !== id || (a.kind ?? 'inf') !== 'inf' || a.battle || a.gen || a.lore || a.retreating || s.owner[a.cell] !== id) continue;
+    const d = cellDistance(a.cell, cap, s.W); // die nächste an der Hauptstadt, die Grenze bleibt besetzt
+    if (d < bd) { bd = d; old = a; }
+  }
+  if (old && disbandArmy(s, id, old.id)) recruit(s, id, false, kind);
+}
+
 /** Heer auf die Größe bringen, die sich das Land leisten will. `prep`: ein Krieg steht bevor. */
 export function raiseArmies(s: GameState, id: number, enemies: number[], prep: boolean, p: AiParams): void {
   const c = s.countries[id], st = s.stats[id], war = enemies.length > 0;
@@ -126,8 +145,10 @@ export function raiseArmies(s: GameState, id: number, enemies: number[], prep: b
   let up = armyUpkeep(s, id) * land;
   if (st.kinds) for (const k in st.kinds) if (k !== 'fleet') up += (UNITS[k as UnitKind].upkeep - 1) * st.kinds[k as UnitKind]! * armyUpkeep(s, id);
   const reserve = war ? 0 : inc * 15;
+  const most = armyCap(s, id);
+  if (s.cities && !war && !prep && land >= AI_MAX_ARMIES / 2 && (land >= most || up + armyUpkeep(s, id) > share * inc)) refit(s, id, share * inc * 1.3 - up, p);
   for (let k = 0, n = land; k < (war ? 3 : 1); k++) {
-    if (n >= AI_MAX_ARMIES || c.manpower < MIN_RECRUIT * (war ? 1 : 4) || (n > 0 && up + armyUpkeep(s, id) > share * inc)) break;
+    if (n >= most || c.manpower < MIN_RECRUIT * (war ? 1 : 4) || (n > 0 && up + armyUpkeep(s, id) > share * inc)) break;
     // Im Krieg lieber volle Verbände als viele Splitter, außer in der Not
     if (n > 1 && c.manpower < ARMY_SIZE * 0.5) break;
     const kind = pickKind(s, id, p);
