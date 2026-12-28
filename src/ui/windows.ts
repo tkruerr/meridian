@@ -24,6 +24,7 @@ import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
 import { dutyHtml, dutyTag } from './duty';
 import { grandPick, grandSummary, grandTag } from './grand';
+import { bloomHtml, bloomSum } from './bloom';
 import { printHtml } from './print';
 import { scholarHtml } from './scholar';
 import { electionHtml } from './election';
@@ -229,13 +230,13 @@ function cities(c: WinCtx): Paged {
   const plans = (s.works ?? []).map((x, at) => `<li>${cmdBtn(c, `${c.icon(B_ICON[x.b])}<span><b>${esc(t('cityWork', { b: t('b_' + x.b), city: cityName(s, x.city, c.lang) }))}</b><small>${c.icon('Coins')}${esc(fmt(buildCost(s, p, x.city, x.b)))}</small></span>${c.icon('X')}`, { t: 'unplan', at }, '', t('bq_drop'))}</li>`).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
   const at = own.includes(c.city) ? c.city : own.find((i) => s.cities![i].cell === s.countries[p].capital) ?? own[0], v = s.cities![at];
-  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>`;
+  const view = `<figure class="cityhead">${cityView(v, harborCell(s, at) >= 0, esc(v[c.lang]), { snow: snowy(s, v.cell) })}<figcaption><b>${esc(v[c.lang])}</b><span>${esc(t('cityPop', { pop: fmt(v.pop * 1000) }))}</span></figcaption></figure>${bloomHtml(c, at)}`;
   // Was gerade gebaut wird, wo und wie weit es ist
   const works = own.filter((i) => s.cities![i].job).sort((x, y) => s.cities![x].job!.done - s.cities![y].job!.done).map((i) => {
     const x = s.cities![i], b = x.job!.b, left = Math.max(0, x.job!.done - s.day), all = BUILD_DAYS + 60 * (x.b[b] ?? 0);
     return `<li><button class="link" data-a="openCity" data-v="${i}">${c.icon(B_ICON[b])}<span><b>${esc(t('cityWork', { b: t('b_' + b), city: x[c.lang] }))}</b><i class="bar"><i style="width:${Math.round(Math.min(1, Math.max(0.02, 1 - left / all)) * 100)}%"></i></i></span><small>${esc(t('cityWorkLeft', { n: Math.max(1, left) }))}</small></button></li>`;
   }).join('');
-  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>${works ? `<ul class="works">${works}</ul>` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}
+  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}${bloomSum(c)}</p>${works ? `<ul class="works">${works}</ul>` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
     ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
   return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
