@@ -54,6 +54,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }] },
   // Kapitel 4: Zwölf Masken
   { id: 'ball', ch: 4, who: 'voss', art: 'salon0', opt: [{ tone: 'shade', fx: { gold: -5 }, next: 'stake' }, { tone: 'voice', fx: { stab: 3, threat: -3 }, next: 'calmly' }, { tone: 'might', fx: { men: 0.15, threat: 4 }, next: 'ring' }] },
+  { id: 'poker', ch: 4, who: 'mara', art: 'salon0', opt: [{ tone: 'might', next: 'seven' }, { tone: 'shade', fx: { gold: -5 }, next: 'seven' }, { tone: 'voice', fx: { stab: 4 }, next: 'seven' }] },
+  { id: 'waltz', ch: 4, who: 'voss', art: 'salon0', opt: [{ tone: 'voice', fx: { gold: -5 }, next: 'seven' }, { tone: 'shade', fx: { stab: -2 }, next: 'seven' }, { tone: 'might', fx: { stab: 4, threat: 2 }, next: 'seven' }] },
+  { id: 'siege', ch: 4, who: 'otto', art: 'draftall', opt: [{ tone: 'might', fx: { gold: 25, stab: -4 }, next: 'seven' }, { tone: 'shade', fx: { gold: -5 }, next: 'seven' }, { tone: 'voice', fx: { stab: 4, threat: -4 }, next: 'seven' }] },
   { id: 'seven', ch: 4, who: 'seven', art: 'vault', opt: [{ tone: 'voice', fx: { gold: -15, stab: 3 }, next: 'gift' }, { tone: 'shade', next: 'gift' }, { tone: 'might', fx: { stab: -5 }, next: 'gift' }] },
   { id: 'empty', ch: 4, who: 'otto', art: 'fallen', opt: [{ fx: { gold: -10, research: 0.2 }, next: 'gift' }, { tone: 'voice', fx: { stab: 5 }, next: 'gift' }] },
   { id: 'gift', ch: 4, who: 'otto', art: 'bread', opt: [{ tone: 'voice', fx: { stab: 5 }, next: 'trap' }, { tone: 'shade', fx: { gold: -5 }, next: 'trap' }, { tone: 'might', fx: { gold: 10, threat: 2 }, next: 'trap' }] },
@@ -153,6 +156,9 @@ export function sagaPrey(s: GameState): number {
   return s.countries.filter((c) => c.alive && c.id !== p && c.id !== f && c.overlord < 0 && !atWar(s, p, c.id)).sort((a, b) => far(a.id) - far(b.id) || power(s, a.id) - power(s, b.id) || a.id - b.id)[0]?.id ?? -1;
 }
 const WARNED = 30;
+/** Blufft Nummer Vier am Spieltisch? Das wechselt von Partie zu Partie, und Maras Hinweis verrät es. */
+export const sagaBluff = (x: Saga): boolean => (x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % 2 === 0;
+const POT = 40, STAKE_LOST = -20;
 
 /** Wer jede Woche zuhört, dem glaubt das Volk am Ende schneller. */
 const calmer = (_s: GameState, x: Saga): number => Math.round(120 * (x.folk ? EASE : 1));
@@ -169,19 +175,19 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'baker', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
   { id: 'seize', ch: 3, art: 'factory', days: 600, goal: 200, won: 'floor', lost: 'burnt', have: steady(SEIZE_STAB) },
   { id: 'glue', ch: 3, art: 'boxes', days: 400, goal: 1, won: 'cipher', lost: 'ball', have: plus('tech') },
-  { id: 'stake', ch: 4, art: 'safe', days: 420, goal: STAKE_DAYS, won: 'seven', lost: 'empty', have: saved, size: (s, x) => Math.max(ease(x, STAKE_DAYS), saved(s) + ease(x, 20)) },
-  { id: 'calmly', ch: 4, art: 'woo', days: 480, goal: 150, won: 'seven', lost: 'empty', have: (s, x) => { const q = x.task!; q.held = fighting(s) ? 0 : (q.held ?? 0) + 1; return q.held; }, size: (_s, x) => ease(x, 150) },
-  { id: 'ring', ch: 4, art: 'draftall', days: 420, goal: 15, won: 'seven', lost: 'empty', have: (s, x) => Math.round((s.stats[s.player].armyStrength / Math.max(1, x.task!.base) - 1) * 100), size: (_s, x) => ease(x, 15) },
+  { id: 'stake', ch: 4, art: 'safe', days: 420, goal: STAKE_DAYS, won: 'poker', lost: 'empty', have: saved, size: (s, x) => Math.max(ease(x, STAKE_DAYS), saved(s) + ease(x, 20)) },
+  { id: 'calmly', ch: 4, art: 'woo', days: 480, goal: 150, won: 'waltz', lost: 'empty', have: (s, x) => { const q = x.task!; q.held = fighting(s) ? 0 : (q.held ?? 0) + 1; return q.held; }, size: (_s, x) => ease(x, 150) },
+  { id: 'ring', ch: 4, art: 'draftall', days: 420, goal: 15, won: 'siege', lost: 'empty', have: (s, x) => Math.round((s.stats[s.player].armyStrength / Math.max(1, x.task!.base) - 1) * 100), size: (_s, x) => ease(x, 15) },
   { id: 'hunt', ch: 5, art: 'spy', days: 360, goal: 2, won: 'judge', lost: 'clock', have: (s, x) => helpers(s) - (x.task!.base ?? 0), size: (_s, x) => (did(x, 'wrong', 1) ? 3 : 2) - (sagaHelper(x) || x.bug ? 1 : 0) },
   { id: 'bait', ch: 5, art: 'spy', days: 420, goal: 2, won: 'bite', lost: 'stale', have: plus('spy') },
   { id: 'court', ch: 5, art: 'court', days: 420, goal: 100, won: 'trial', lost: 'closed', have: steady(SEIZE_STAB) },
   { id: 'strike', ch: 6, art: 'tank', days: 1100, goal: 45, won: 'hall', lost: 'brink', have: (s, x) => { const w = gone(s, x.foe) ? undefined : findWar(s, s.player, x.foe); return gone(s, x.foe) ? 45 : w ? Math.round(warScore(s, w, s.player) * 100) : 0; } },
   { id: 'comb', ch: 6, art: 'clash', days: 300, goal: 60, won: 'hall', lost: 'brink', have: (s, x) => { const q = x.task!; q.held = gone(s, x.foe) || s.owner[x.seat ?? -1] === s.player ? (q.held ?? 0) + 1 : 0; return q.held; } },
   { id: 'scent', ch: 6, art: 'spy', days: 360, goal: 2, won: 'hall', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.seven === 'spy' ? 1 : 2) },
-  { id: 'pact', ch: 6, art: 'woo', days: 600, goal: 2, won: 'table', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0) },
+  { id: 'pact', ch: 6, art: 'woo', days: 600, goal: 2, won: 'table', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (did(x, 'waltz', 0) ? 1 : 2) },
   { id: 'swing', ch: 6, art: 'woo', days: 540, goal: 2, won: 'door', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (x.voss === 'named' ? 1 : 2) },
   { id: 'handshake', ch: 6, art: 'summit', days: 540, goal: 30, won: 'door', lost: 'brink', have: (s, x) => (gone(s, x.foe) ? 30 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)), size: (s, x) => Math.max(10, Math.min(30, 60 - relation(s, s.player, x.foe))) },
-  { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' || x.lie === 'weak' ? 1 : 2) },
+  { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' || x.lie === 'weak' || did(x, 'siege', 1) ? 1 : 2) },
   { id: 'proof', ch: 6, art: 'spy', days: 540, goal: 2, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.turned || x.seven === 'spy' ? 1 : 2) },
   { id: 'dues', ch: 6, art: 'safe', days: 480, goal: STAKE_DAYS, won: 'chair', lost: 'brink', have: saved, size: (s) => Math.max(STAKE_DAYS, saved(s) + 20) },
   { id: 'light', ch: 6, art: 'paper', days: 480, goal: 120, won: 'press', lost: 'brink', have: steady(LIGHT_STAB), size: calmer },
@@ -344,6 +350,8 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bluff' && opt === 2) { x.fate = 'sold'; clue(s, x); }
   else if (q.id === 'archive' && opt === 2) clue(s, x);
   else if (q.id === 'vote') { const c = sagaPrey(s); if (opt === 0 && c >= 0) addRelation(s, s.player, c, WARNED); else if (opt === 1) clue(s, x); }
+  else if (q.id === 'poker') { if (opt === 0) applyEffect(s, { gold: sagaBluff(x) ? POT : STAKE_LOST }, x.foe); else if (opt === 1) clue(s, x); }
+  else if (q.id === 'waltz') { if (opt === 1) clue(s, x); }
   else if (q.id === 'hour') { if (opt === 0) x.folk = true; else if (opt === 1) x.tape = true; } // die Zeugin hat die Stimme gehört, wie das Band
   else if (q.id === 'wreck') { if (opt === 0) x.tape = true; }
   else if (q.id === 'cipher') { if (opt === 3 || opt === sagaHide(x)) x.code = true; }

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-maskenball",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Eine Nacht auf dem Maskenball",
+      "en": "Campaign: a night at the masked ball"
+    },
+    "text": {
+      "de": "Den Maskenball in Kapitel 4 erlebst du jetzt selbst. Am Spieltisch geht es um Flughäfen und Halbinseln, und wer genau hinsieht, erkennt den Bluff. Auf der Tanzfläche bittet dich Helena Voss zum Tanz. Und vor dem umstellten Schloss erscheint ein Kellner mit Lachshäppchen.",
+      "en": "You now get to see the masked ball in chapter 4 for yourself. At the card table they play for airports and peninsulas, and if you look closely you can spot the bluff. On the dance floor Helena Voss asks you to dance. And outside the surrounded castle a waiter turns up with salmon canapés."
+    }
+  },
+  {
     "id": "2026-12-28-tagesordnung",
     "date": "2026-12-28",
     "image": "vote",
