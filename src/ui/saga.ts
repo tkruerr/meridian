@@ -68,7 +68,7 @@ function speaker(x: Saga): CastId {
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' && x.at === 'hearing' ? t('sg_logName') : id === 'voss' ? 'Helena Voss' : id === 'bird' ? t('sg_birdName') : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
-const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', baker: 'oven', floor: 'shift' };
+const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', tulips: 'garden', poster: 'phoneline', baker: 'oven', floor: 'shift' };
 /** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
 const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t('sg_r_' + (NOTE[x.at] ?? 'note')) : castRole(c, x, id));
 /** Welches Detail des Anschlags nur der Verräter kennen kann, wechselt von Partie zu Partie. */
@@ -160,7 +160,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'puzzle_0', 'file_2', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);

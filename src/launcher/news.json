@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tulpenbeet",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Ein Panzer im Tulpenbeet",
+      "en": "Campaign: a tank in the tulips"
+    },
+    "text": {
+      "de": "Mehr Abwechslung in der Kampagne: Im Krieg gegen den Marschall beschwert sich eine alte Dame über einen sehr höflichen Panzer. Und bei der Jagd nach dem Verräter hat das Fahndungsplakat ein kleines Problem mit einem großen Eis.",
+      "en": "More variety in the campaign: during the war against the Marshal an old lady complains about a very polite tank. And in the hunt for the traitor, the wanted poster has a small problem with a large ice cream."
+    }
+  },
+  {
     "id": "2026-12-28-elf-kilo-kuchen",
     "date": "2026-12-28",
     "image": "safe",
