@@ -1284,6 +1284,8 @@ export class MapView {
 
   /** Zellen, die der Spieler in der Einführung finden soll: Ein goldener Ring bleibt dort, bis er getippt hat. */
   beacons: readonly { cell: number; army?: number }[] = [];
+  /** Wie Gefechte eigener Armeen stehen: Pfeil neben dem Schild. */
+  courses: ReadonlyMap<number, 'good' | 'bad'> = new Map();
   private drawMarks(s: GameState): void {
     if (!this.marks.length && !this.beacons.length && !this.markG.visible) return;
     const now = performance.now();
@@ -1666,6 +1668,9 @@ export class MapView {
       if (a.rest && mine && a.kind !== 'fleet' && scale > 0.25) tent(g, x - r * 0.9, y - r * 0.92, r * 0.62, 0xe9dfc6);
       // Gemerkte Gruppe: goldene römische Zahl links am Schild
       if (mine && s.squads && r * scale >= 6) { const q = s.squads.findIndex((l) => l.includes(a.id)); if (q >= 0) numeral(g, x - r * 1.72, y + r * 0.1, r * 0.76, q); }
+      // Gefecht: Pfeil nach oben, wo der Gegner wohl zuerst weicht, nach unten, wo es für uns schlecht steht
+      const course = mine && a.battle && r * scale >= 6 ? this.courses.get(a.id) : undefined;
+      if (course) { const d = course === 'good' ? -1 : 1, ax = x + r * 1.95, ay = y + r * 0.1, q = r * 0.62; g.poly([ax, ay + d * q, ax + q * 0.95, ay - d * q * 0.1, ax + q * 0.38, ay - d * q * 0.1, ax + q * 0.38, ay - d * q, ax - q * 0.38, ay - d * q, ax - q * 0.38, ay - d * q * 0.1, ax - q * 0.95, ay - d * q * 0.1]).fill({ color: d < 0 ? 0x8fdc9a : 0xff6a4a }).stroke({ color: INK, width: r * 0.16, join: 'round' }); }
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
       if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
         const n = 3 + Math.round((a.dig ?? 0) * 4);

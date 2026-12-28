@@ -1313,6 +1313,19 @@
     }
   },
   {
+    "id": "2026-12-28-pfeile",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Pfeile zeigen, wer gewinnt",
+      "en": "Arrows show who is winning"
+    },
+    "text": {
+      "de": "Neben kämpfenden Armeen steht jetzt ein Pfeil: grün nach oben, wenn es gut aussieht, rot nach unten, wenn Hilfe nötig ist.",
+      "en": "Fighting armies now carry an arrow: green pointing up when things look good, red pointing down when help is needed."
+    }
+  },
+  {
     "id": "2026-12-28-ausbrechen",
     "date": "2026-12-28",
     "image": "land",
