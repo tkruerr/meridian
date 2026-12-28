@@ -789,7 +789,7 @@ function* sagaEnding(o: Studio): Script {
 }
 export const sagaFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), c = o.win?.(); if (!c || !sagaOpen(s)) return;
-  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
+  const x = s.saga!, q = sagaTold(c), look = (id: string): Shot => ({ k: 'question', what: 'one', id: 'scene:' + id, own: land(s, s.player), foe: land(s, q.foe) }), shot = look(q.id === 'judge' ? `judge_${x.mole}` : q.id === 'pal' ? `pal_${x.pal ?? 'mara'}` : q.id), chap = `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}, ${o.date()}`, who: Beat['who'] = { name: q.name, sub: q.role, face: q.face };
   if (fresh && q.first) yield { shot: q.ch === 2 ? globe(s, q.foe, s.player) : look('ch' + q.ch), chap: t('sg_menu'), title: `${t('sg_chapter', { n: q.ch })}: ${t('sg_ch' + q.ch)}`, text: t(`sg_ch${q.ch}_t`, { foe: o.name(q.foe) }), ms: 5200, sound: 'alarm' };
   if (fresh) for (let i = 0; i < q.lines.length; i++) yield { shot, chap, who, talk: true, title: i ? undefined : t('sg_' + q.id), text: q.lines[i] };
   if (!sagaOpen(s) || x.at !== q.id) return;

@@ -794,7 +794,7 @@ export type GameEvent =
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'nation'; id: string; crown: boolean }
-  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'clue' | 'end'; id: string; opt?: number }
+  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'clue' | 'hint' | 'end'; id: string; opt?: number }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
   | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
@@ -852,13 +852,13 @@ export type WallWork = 'bunker' | 'mines' | 'guns';
 export interface Wall { foe: number; cells: number[]; full: number; works: WallWork[]; doing?: { id: WallWork; until: number }; hurt: number }
 export type Suspect = 'mara' | 'emil' | 'otto';
 export type SagaTone = 'might' | 'voice' | 'shade';
-export type SagaEnd = 'peace' | 'iron' | 'master' | 'ash' | 'truth' | 'zero';
-/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn. */
+export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'call' | 'zero';
+/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
 export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
-  log: { id: string; opt: number; day: number }[]; task?: { id: string; until: number; goal: number; base: number; held?: number };
+  log: { id: string; opt: number; day: number }[]; task?: { id: string; until: number; goal: number; base: number; held?: number; down?: number };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }

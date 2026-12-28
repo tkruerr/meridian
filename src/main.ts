@@ -1014,7 +1014,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'saga':
         if (e.how === 'scene') break;
         key = 'ev_sg_' + e.how; cls = e.how === 'lost' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
-        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
+        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
         if (e.how === 'end') keepEnd(e.id as SagaEnd);
         break;
       case 'nation': key = e.crown ? 'ev_nationCrown' : 'ev_nation'; raw = { x: t('nw_' + e.id), fx: nationGain(winCtx(), nationStepDef(e.id)!) }; cls = 'good'; break;
