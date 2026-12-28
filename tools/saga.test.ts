@@ -32,7 +32,7 @@ it('Kampagne', () => {
       if (!keep && q !== 'stake' && q !== 'dues') for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
       if (foes.length) do_({ t: 'auto', ids: s.armies.filter((a) => a.owner === p).map((a) => a.id), on: true });
       if (q !== 'strike' && q !== 'comb') for (const e of foes) if (s.day - findWar(s, p, e)!.start > 200 && aiAcceptsPeace(s, e, p)) do_({ t: 'offerPeace', target: e });
-      if (process.env.LOUD && s.day > 2300 && d % 60 === 0) line.push(`\n     ${s.day}:${q} Felder ${st.cells} Heer ${Math.round(st.armyStrength / 1000)}k Gold ${Math.round(k.treasury)} Stab ${Math.round(k.stab ?? 0)} gegen ${foes.map((e) => `${s.countries[e].tag} ${Math.round(s.stats[e].armyStrength / 1000)}k`).join(', ')}`);
+      if (process.env.LOUD && s.day > Number(process.env.LOUD) && d % 30 === 0) line.push(`\n     ${s.day}:${q} Felder ${st.cells} Heer ${Math.round(st.armyStrength / 1000)}k Gold ${Math.round(k.treasury)} Stab ${Math.round(k.stab ?? 0)} gegen ${foes.map((e) => `${s.countries[e].tag} ${Math.round(s.stats[e].armyStrength / 1000)}k`).join(', ')}`);
       if (q === 'strike' && d % 200 === 0 && findWar(s, p, x.foe)) line.push(`${s.day}:Bilanz ${Math.round(100 * warScore(s, findWar(s, p, x.foe)!, p))}`);
     }
     out.push(`${tag} Weg ${way} gegen ${s.countries[x.foe].tag}: Ende ${x.end ?? '-'} Jahr ${(s.day / 365).toFixed(1)}, Felder ${s.stats[p].cells}, Rel ${relation(s, p, x.foe)}, offen ${x.at}\n   ${line.join(' ')}`);
