@@ -10,7 +10,7 @@ import type { GameState, MoleClue, MoleRole } from './types';
 export const MOLE_FIRST = 260, MOLE_GAP = 520, MOLE_SPREAD = 160, MOLE_DAYS = 25, MOLE_ASKS = 2, MOLE_FOE = -10;
 export const MOLE_STAB = 5, MOLE_SWAP = 15, MOLE_WRONG = 4, MOLE_LEAK = 8, MOLE_REL = 8;
 export const MOLE_CLUES: readonly MoleClue[] = ['hat', 'glass', 'brolly'];
-export const MOLE_ROLES: readonly MoleRole[] = ['car', 'cook', 'word', 'garden', 'files', 'coat'];
+export const MOLE_ROLES: readonly MoleRole[] = ['car', 'cook', 'word', 'garden', 'files', 'coat', 'band', 'pane', 'mail', 'comb'];
 
 const hash = (a: number, b: number): number => {
   let h = Math.imul(a + 0x71b, 0x9e3779b1) ^ Math.imul(b + 0x4c3, 0xc2b2ae35);
@@ -27,7 +27,7 @@ export const moleLeft = (s: GameState): number[] => s.mole!.looks.map((_, i) => 
 export const moleGold = (s: GameState, days: number): number => days * inc(s);
 
 export function openMole(s: GameState, by: number): void {
-  const seed = hash(s.day, (s.relSeed ?? 0) + by), odd = seed % 3, lone = (seed >>> 4) % 4, flip = (seed >>> 7) & 1, from = (seed >>> 9) % MOLE_ROLES.length, step = (seed >>> 13) & 1 ? 5 : 1;
+  const seed = hash(s.day, (s.relSeed ?? 0) + by), odd = seed % 3, lone = (seed >>> 4) % 4, flip = (seed >>> 7) & 1, from = (seed >>> 9) % MOLE_ROLES.length, step = (seed >>> 13) & 1 ? 3 : 1;
   const [a, b] = [0, 1, 2].filter((x) => x !== odd);
   const looks = [0, 1, 2, 3].map((i) => { const j = i ^ ((seed >>> 16) & 3); return ((j & 1) << a) | ((j >> 1) << b) | (((i === lone ? 1 : 0) ^ flip) << odd); });
   s.mole = { by, who: (seed >>> 20) % 4, looks, roles: looks.map((_, i) => MOLE_ROLES[(from + i * step) % MOLE_ROLES.length]), asked: [], until: s.day + MOLE_DAYS };
