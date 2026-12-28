@@ -20,7 +20,7 @@ function split(total: number, rest: string, parts: [string, number][]): [string,
 export function ledger(s: GameState, c: number): Ledger {
   const st = s.stats[c], me = c === s.player, bases = s.bases ?? [], sum = (l: { pay: number }[]) => l.reduce((x, y) => x + y.pay, 0);
   const inc = split(st.income, 'land', [
-    ['trade', st.tradeIncome ?? 0], ['road', st.road ?? 0], ['toll', st.toll ?? 0], ['credit', sum(creditsOf(s, c))],
+    ['trade', st.tradeIncome ?? 0], ['visit', st.visit ?? 0], ['road', st.road ?? 0], ['toll', st.toll ?? 0], ['credit', sum(creditsOf(s, c))],
     ['host', bases.filter((b) => b.host === c).length * baseRent(s)], ['city', st.cityIncome ?? 0], ['won', st.incOther ?? 0],
   ]);
   const out = split(st.upkeep, 'army', [

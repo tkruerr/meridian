@@ -9,6 +9,7 @@ import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, inve
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
 import { crewCounsel, hireCrew } from './crew';
+import { adCounsel, advertise } from './tourism';
 import { buildSlots, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
 import { buildGrand, cityLevels, GRAND_IDS, GRAND_LEVELS, GRANDS, grandBlock, grandCities, grandCost, grandSlots } from './grand';
 import { linked, relation } from './diplomacy';
@@ -212,7 +213,7 @@ export function govern(s: GameState, id: number, enemies: number[], p: AiParams)
   if ((c.weary ?? 0) > 0.35 && canRally(s, id) && c.treasury > (war ? 1.5 : 3) * rallyCost(s, id)) rally(s, id);
   if (!s.cities) return;
   botBorrow(s, id, war);
-  if (!war) { botPrint(s, id); if (Math.floor(s.day / 5) % 6 === id % 6 && crewCounsel(s, id) !== null) hireCrew(s, id); }
+  if (!war) { botPrint(s, id); if (Math.floor(s.day / 5) % 6 === id % 6 && crewCounsel(s, id) !== null) hireCrew(s, id); if (Math.floor(s.day / 5) % 12 === id % 12 && adCounsel(s, id)) advertise(s, id); }
   if ((c.nextPolicy ?? 0) <= s.day) {
     const now = c.tax ?? 0;
     const tax = stab < 30 ? -1 : now === 1 ? (stab < p.taxHigh - 17 ? 0 : 1) : stab > p.taxHigh ? 1 : 0;
