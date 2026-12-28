@@ -2,6 +2,7 @@
 
 import { bump } from './counters';
 import { addRelation, relation } from './diplomacy';
+import { DEAL_LEAVE, dealPrice, resPrice } from './market';
 import { mods } from './mods';
 import { atWar, updateStats } from './state';
 import type { GameState, Res, Trade } from './types';
@@ -54,7 +55,7 @@ export function goodsBlock(s: GameState, a: number, b: number, r: number, need: 
 }
 
 function sign(s: GameState, a: number, b: number, r: Res | -1): void {
-  (s.trades ??= []).push({ a, b, r, since: s.day });
+  (s.trades ??= []).push(r < 0 ? { a, b, r, since: s.day } : { a, b, r, since: s.day, p: resPrice(s, r) }); // der Preis gilt ein Jahr (market.ts)
   if (r < 0) addRelation(s, a, b, 8);
   if (a === s.player || b === s.player) { bump(s, 'trades'); s.events.push({ type: 'trade', a, b, r, on: true }); }
   // Angebot und Bedarf sofort nachführen, damit derselbe Überschuss nicht zweimal verkauft wird
@@ -83,12 +84,14 @@ export function makeDeal(s: GameState, who: number, other: number, r: Res, sell:
   if (who === s.player) updateStats(s);
   return true;
 }
-/** Kündigt einen Vertrag mit `other`; Abkommen zu brechen kostet Beziehungen. */
+/** Kündigt einen Vertrag mit `other`, bei mehreren gleichen den ungünstigsten. Das kostet Beziehungen, bei einem Abkommen mehr. */
 export function cancelTrade(s: GameState, who: number, other: number, r: number): boolean {
-  const i = (s.trades ?? []).findIndex((t) => t.r === r && ((t.a === who && t.b === other) || (t.b === who && t.a === other)));
+  const worth = (t: Trade) => (t.r < 0 ? 0 : t.a === who ? dealPrice(s, t) : -dealPrice(s, t));
+  let i = -1;
+  (s.trades ?? []).forEach((t, k) => { if (t.r === r && ((t.a === who && t.b === other) || (t.b === who && t.a === other)) && (i < 0 || worth(t) < worth(s.trades![i]))) i = k; });
   if (i < 0) return false;
   const [t] = s.trades!.splice(i, 1);
-  if (r < 0) addRelation(s, who, other, -12);
+  addRelation(s, who, other, r < 0 ? -12 : DEAL_LEAVE);
   s.events.push({ type: 'trade', a: t.a, b: t.b, r, on: false });
   updateStats(s);
   return true;

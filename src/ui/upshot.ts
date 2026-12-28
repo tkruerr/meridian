@@ -41,6 +41,8 @@ export function upshotSet(kind: string, fx: readonly (Effect | null)[], other: b
   fx.forEach((e, i) => { const l = ranked(kind, i, e, other); out.push(l.find((x) => !out.includes(x)) ?? l[0] ?? null); });
   return out;
 }
+/** Dasselbe als kleines Zeichen für die Knöpfe auf der Karte */
+export const UPSHOT_ICON: Readonly<Record<UpshotId, string>> = { rich: 'PiggyBank', spent: 'Coins', recruits: 'Users', leave: 'Footprints', joy: 'Heart', anger: 'Flame', friends: 'Handshake', cold: 'Snowflake', lab: 'FlaskConical', build: 'Building2', worry: 'Eye', calm: 'Feather', spirit: 'Flag', bread: 'CookingPot', loot: 'Gift', guns: 'Swords' };
 
 /** Stand des Landes vor einer Wahl, um danach zu sehen, was sich bewegt hat */
 export interface Pulse { gold: number; men: number; stab: number; weary: number; threat: number; morale: number; rel: number[] }
