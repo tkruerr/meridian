@@ -923,6 +923,19 @@
     }
   },
   {
+    "id": "2026-12-28-abenteuer-suchen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Finde dein Lieblingsabenteuer sofort",
+      "en": "Find your favourite adventure at once"
+    },
+    "text": {
+      "de": "Das Abenteuerbuch hat jetzt eine Suche und klappt erst auf Wunsch ganz auf. Auch die Erfolge sind kürzer und zeigen zuerst, was du fast geschafft hast.",
+      "en": "The adventure book now has a search and only opens fully when you ask. Achievements are shorter too and show first what you have almost done."
+    }
+  },
+  {
     "id": "2026-12-28-alles-wartende",
     "date": "2026-12-28",
     "image": "vote",
@@ -4332,7 +4345,10 @@
     "id": "2026-12-28-kurs",
     "date": "2026-12-28",
     "image": "sea",
-    "title": { "de": "Fremde Heere halten Kurs", "en": "Foreign armies stay on course" },
+    "title": {
+      "de": "Fremde Heere halten Kurs",
+      "en": "Foreign armies stay on course"
+    },
     "text": {
       "de": "Heere anderer Länder kehrten bisher oft mitten auf dem Meer um, manchmal mehrmals. Jetzt fahren sie dorthin, wohin sie wollten. Und wer nicht klar stärker ist, schickt seine Soldaten nicht mehr um die halbe Welt.",
       "en": "Armies of other countries often turned around in the middle of the sea, sometimes several times. Now they go where they meant to go. And those who are not clearly stronger no longer send their soldiers halfway around the world."

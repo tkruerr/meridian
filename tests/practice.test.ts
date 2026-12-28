@@ -6,8 +6,8 @@ import { createGame, saveGame } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
-import { initI18n } from '../src/ui/i18n';
-import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks } from '../src/ui/practice';
+import { initI18n, setLang } from '../src/ui/i18n';
+import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
 import { DUEL_LEN, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -57,4 +57,10 @@ it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Au
   expect(rivalsDone()).toBe(0); expect(play(0, 1)).toBeNull(); expect(rivalsDone()).toBe(0);
   let won = 0; for (let i = 0; i < 2; i++) { const e = play(i, -1); if (e?.shot.k !== 'match') throw new Error(); expect(e.shot.mine).toHaveLength(DUEL_LEN); expect(e.shot.theirs).toHaveLength(DUEL_LEN); const a = e.shot.mine.reduce((x, y) => x + y, 0), b = e.shot.theirs.reduce((x, y) => x + y, 0); expect(e.shot.end).toBe(a >= b ? 'won' : 'lost'); expect(rivalWins(RIVALS[i].id)).toBe(a >= b ? 1 : 0); if (a >= b) won++; }
   expect(rivalsDone()).toBeLessThanOrEqual(won); expect(saveGame(s)).toBe(was);
+});
+it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute', () => {
+  setLang('de');
+  expect(seekDrills('schaf')[0]).toBe('sheep'); expect(seekDrills('  ')).toEqual([]); expect(seekDrills('qqq')).toEqual([]);
+  expect(seekDrills('elfmeter')).toEqual(['kick']); expect(seekDrills('ratsel')).toContain('coon'); // Schreibtisch-Rätsel
+  expect(seekDrills('Torwart lehnt')).toEqual(['kick']); // Wörter aus der Beschreibung
 });

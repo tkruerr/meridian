@@ -163,7 +163,7 @@ import { allyFear, clauseText, fillBest, offerMap, offerStand, offerTerms, peace
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
-import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
+import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
   CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, storeCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
@@ -215,7 +215,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, drillShot, pickShelf, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, drillShot, pickShelf, openBook, findDrill, bookHtml, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -1851,7 +1851,7 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-drill]')) { findDrill(el.value); const box = ui.querySelector('.drillbook')!; box.innerHTML = bookHtml(winCtx()); touched(ui, box); return; } if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
@@ -2567,7 +2567,10 @@ function act(a: string, v: number) {
     case 'film': playFilm(FILMS[v](studio, false)); return;
     case 'rival': playFilm(matchFilm(studio, v, undefined, render)); return;
     case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
-    case 'shelf': pickShelf(v); break;
+    case 'shelf': { pickShelf(v); const f = ui.querySelector<HTMLInputElement>('[data-drill]'); if (f) f.value = ''; break; }
+    case 'bookAll': openBook(); break;
+    case 'bookGo': ui.querySelector('.win .find')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+    case 'achAll': openAch(v); break;
     case 'snaps': pickSnaps(v); break;
     case 'snapFlip': flipSnap(v); break;
     case 'snap': { const f = snapFilm(v); if (f) playFilm(f); return; }
