@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-zweite-strophe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Die zweite Strophe",
+      "en": "Campaign: the second verse"
+    },
+    "text": {
+      "de": "Auch die Kriege der Kampagne haben jetzt stille Momente. An der Front singen beide Seiten dasselbe Lied, ein Brief an eine Großmutter landet auf dem falschen Schreibtisch, Otto baut ein Schloss aus Würfelzucker, und auf der Jagd nach dem Verräter wartet in Schließfach 31 ein Koffer. Deine Antwort bringt dir mehr Zeit, einen Helfer oder ein schwächeres Heer gegenüber.",
+      "en": "The wars of the campaign now have quiet moments, too. At the front both sides sing the same song, a letter to a grandmother lands on the wrong desk, Otto builds a castle out of sugar cubes, and during the hunt for the traitor a suitcase is waiting in locker 31. Your answer can win you more time, a helper or a weaker army on the other side."
+    }
+  },
+  {
+    "id": "2026-12-28-verhoer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Wer hat zu viel gesagt?",
+      "en": "Campaign: who said too much?"
+    },
+    "text": {
+      "de": "Nach dem Anschlag kannst du Mara, Emil und Otto die ganze Nacht verhören. Lies das Protokoll genau: Nur der Verräter erwähnt etwas, das nicht in der Zeitung stand. Hast du ihn überführt, geht es weiter. Als Doppelagent erzählt er dem Zirkel eine Lüge deiner Wahl, und jede hilft dir im letzten Kapitel anders. Vor Gericht entscheidest du, ob er Milde verdient.",
+      "en": "After the attack you can question Mara, Emil and Otto all night long. Read the record closely: only the traitor mentions something that was not in the newspaper. Once you have caught them, the story goes on. As a double agent they tell the Circle a lie of your choice, and each one helps you in a different way in the final chapter. In court you decide whether they deserve mercy."
+    }
+  },
+  {
     "id": "2026-12-28-papagei",
     "date": "2026-12-28",
     "image": "safe",
@@ -182,10 +208,26 @@
     }
   },
   {
+    "id": "2026-12-28-folgen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Folgen, die jedes Mal anders klingen",
+      "en": "Consequences that sound new every time"
+    },
+    "text": {
+      "de": "Was deine Entscheidungen im Land auslösen, wird jetzt viel abwechslungsreicher erzählt: Der Chor übt in der leeren Schatzkammer, und die Zöllner spielen Karten um Gummibärchen. Nach einem Friedensschluss erfährst du wieder, wie lange der Krieg gedauert hat. Beim Pfannkuchen-Frühstück sind die Pfannkuchen dicker und auf dem Handy leichter zu treffen. Wer sich in einer Übung freikauft, bekommt dafür keine Sterne mehr.",
+      "en": "What your decisions set off in the country is now told with far more variety: the choir rehearses in the empty treasury, and the customs officers play cards for gummy bears. After making peace you learn again how long the war lasted. The pancakes at the pancake breakfast are thicker and easier to hit on a phone. Buying your way out of a practice round no longer earns stars."
+    }
+  },
+  {
     "id": "2026-12-28-rednerplatz",
     "date": "2026-12-28",
     "image": "city",
-    "title": { "de": "Runter vom Balkon", "en": "Down from the balcony" },
+    "title": {
+      "de": "Runter vom Balkon",
+      "en": "Down from the balcony"
+    },
     "text": {
       "de": "Gesprochen wird jetzt auch auf dem Markt, vom Heuwagen, am Hafen, im Stadion, vom Dach der Straßenbahn oder im Musikpavillon. Die Möwe hat leider den Spickzettel. Und nach einer Eroberung wartet jedes Mal etwas anderes: eine riesige Badewanne, 214 Schlüssel oder eine Katze auf den Akten.",
       "en": "Speeches now also happen at the market, on a hay wagon, at the harbour, in the stadium, on top of a tram or in the park pavilion. Sadly, the seagull has the cue cards. And every conquest now holds a different surprise: a giant bathtub, 214 keys or a cat asleep on the files."
@@ -208,7 +250,10 @@
     "id": "2026-12-28-elefantenbesuch",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Besuch mit Rüssel", "en": "A visitor with a trunk" },
+    "title": {
+      "de": "Besuch mit Rüssel",
+      "en": "A visitor with a trunk"
+    },
     "text": {
       "de": "Gesandte kommen jetzt auf dem Elefanten, mit Blaskapelle oder im Heißluftballon. Auch Tribut, Kriegshilfe, Neutralität und Unruhestifter haben ein eigenes Bild. Wer keinen Tribut zahlt, schickt Rüben.",
       "en": "Envoys now arrive on an elephant, with a brass band or by hot-air balloon. Tribute, war aid, neutrality and troublemakers have their own pictures too. Those who refuse tribute send turnips."
@@ -231,7 +276,10 @@
     "id": "2026-12-28-beschluesse",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Limbo am Schlagbaum", "en": "Limbo at the border" },
+    "title": {
+      "de": "Limbo am Schlagbaum",
+      "en": "Limbo at the border"
+    },
     "text": {
       "de": "Nach einer Abstimmung im Weltrat siehst du jetzt, was sich ändert: Kanonen werden zu Blumentöpfen, eine Rakete wird zur Rutsche, und der Schlagbaum taugt noch für Limbo. Geht ein Antrag schief, fliegen Papierflieger.",
       "en": "After a vote in the world council you now see what changes: cannons become flower pots, a rocket becomes a slide, and the border barrier is still good for limbo. When a motion fails, paper planes fly."
@@ -313,6 +361,32 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-orden-warten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Erst der Krieg, dann der Orden",
+      "en": "War news first, medals later"
+    },
+    "text": {
+      "de": "Fällt eine Hauptstadt, erfährst du es sofort. Orden warten jetzt, bis die wichtigen Nachrichten gezeigt sind.",
+      "en": "When a capital falls, you hear about it right away. Medals now wait until the important news has been shown."
+    }
+  },
+  {
+    "id": "2026-12-28-eilmeldung",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Eilmeldung antippen, Ort sehen",
+      "en": "Tap the breaking news, see the place"
+    },
+    "text": {
+      "de": "Greift dich jemand an oder fällt eine Hauptstadt, bringt dich ein Klick auf die Eilmeldung direkt dorthin. Außerdem nennt sie jetzt immer die richtige Stadt.",
+      "en": "If someone attacks you or a capital falls, one click on the breaking news takes you right there. It also always names the right city now."
     }
   },
   {
@@ -3309,7 +3383,10 @@
     "id": "2026-12-28-buendnis",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Andere Länder bieten dir jetzt Bündnisse an", "en": "Other countries now offer you alliances" },
+    "title": {
+      "de": "Andere Länder bieten dir jetzt Bündnisse an",
+      "en": "Other countries now offer you alliances"
+    },
     "text": {
       "de": "Bisher schlossen die anderen Länder untereinander Hunderte Bündnisse, dich fragte fast nie eines. Jetzt meldet sich ab und zu ein Land, das einen Nachbarn fürchtet. Die Karte zeigt dir, vor wem es Angst hat und wie viele Soldaten es mitbringt.",
       "en": "Until now other countries formed hundreds of alliances among themselves and hardly ever asked you. Now a country that fears a neighbour gets in touch from time to time. The card shows whom it fears and how many soldiers it brings."

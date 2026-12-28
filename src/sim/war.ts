@@ -72,7 +72,7 @@ export function captureCell(s: GameState, cell: number, hand: number): void {
     const loot = Math.max(0, Math.min(loser.treasury * CAPITAL_LOOT, s.cities ? LOOT_DAYS * Math.max(0.05, s.stats[by].income) : Infinity));
     loser.treasury -= loot;
     s.countries[by].treasury += loot;
-    if (loser.capitalName !== null) s.events.push({ type: 'capital', country: prev, by }); // nur die ursprüngliche Hauptstadt melden
+    if (loser.capitalName !== null) s.events.push({ type: 'capital', country: prev, by, cell }); // nur die ursprüngliche Hauptstadt melden
     relocateCapital(s, prev);
   }
 }

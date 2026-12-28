@@ -34,7 +34,7 @@ import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
-import { sagaLines } from '../src/ui/saga';
+import { sagaFact, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -217,6 +217,7 @@ it('Staatsbankett: umsetzen geht, und am Ende gibt es ein Fest oder Erbsen', () 
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();
   const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'allianceFormed', a: p, b: foe }, { type: 'vassalized', vassal: foe, overlord: p }, { type: 'vassalized', vassal: p, overlord: foe }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
+  const past = s.chronicle; s.chronicle = [{ day: s.day - 40, key: 'ev_warOnUs_weak', ids: { a: foe, b: p }, cls: 'bad' }, { day: s.day, key: 'ev_peace', ids: { a: foe, b: p }, cls: 'good' }]; expect(play(shortFilm(o, { type: 'peace', a: foe, b: p })!).at(-1)!.text).toContain('40'); s.chronicle = past; // Der Friede nennt die Dauer des Krieges
   for (const e of own) for (const b of play(shortFilm(o, e)!)) { expect(b.ms).toBeGreaterThan(0); expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); }
   s.finale = { path: 'war', since: s.day, foes: [foe] };
   const big = [{ type: 'finale', how: 'open' }, { type: 'finale', how: 'strike' }, ...(['war', 'pact', 'gold'] as const).map((path) => ({ type: 'finale', how: 'won', path })), { type: 'victory', won: true, goal: 'rank' }, { type: 'exile', what: 'start', by: foe }, { type: 'exile', what: 'back', by: foe }, ...(['strong', 'narrow', 'lost'] as const).map((how) => ({ type: 'vote', how, v: how === 'lost' ? 44.2 : 61 })), { type: 'beach', how: 'hit', foe, cell: 1 }, { type: 'polar', how: 'pole', foe }, { type: 'polar', how: 'second', foe }, { type: 'strike', kind: 'nuke', by: foe, on: p, cell: 1, lost: 9, shot: false }, { type: 'strike', kind: 'nuke', by: p, on: foe, cell: 1, lost: 9, shot: false }, { type: 'wonder', country: p, wonder: 'expo', done: true }] as GameEvent[];
@@ -327,6 +328,16 @@ it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   } }
   const { o, g } = start();
   for (const end of SAGA_ENDS) for (const who of SUSPECTS) { g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
+});
+it('Ein Verhör der Kampagne lässt sich lösen: Nur eine Aussage kennt das geheime Detail', () => {
+  const secret = [/Brücke/, /vier/, /Geige|Musiker|Noten/], x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true);
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, seen = new Set<number>();
+  g.at = 'hearing';
+  for (const mole of SUSPECTS) for (const m of ['Jan', 'Igor', 'Pavel']) {
+    g.mole = mole; g.marshal = m; const n = sagaFact(g), l = sceneText(c, g); seen.add(n);
+    expect(l).toHaveLength(5); expect(l[1]).toMatch(secret[n]); expect(l.slice(2).map((q) => secret[n].test(q))).toEqual(SUSPECTS.map((w) => w === mole));
+  }
+  expect(seen.size).toBe(3);
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';

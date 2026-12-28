@@ -384,6 +384,8 @@ button.busy{border-color:var(--gold)}
 .bulletin h2{font-size:29px;max-width:80%}.bulletin p{color:#dcd8cc;font-size:16px}
 .bulletin .flags{display:flex;gap:8px}
 .bulletin button{position:absolute;right:8px;top:8px;padding:4px 8px;background:rgba(6,13,25,.6)}.bulletin .more{right:52px;padding:4px 12px;border-color:var(--gold);color:var(--gold-2)}.bulletin .more[hidden]{display:none}
+.bulletin.goes{cursor:pointer}.bulletin h2>svg.i{width:.72em;height:.72em;margin-left:8px;color:var(--gold);vertical-align:-.04em}.bulletin .show{display:none}
+@media (min-width:641px) and (min-height:561px){.bulletin h2>svg.i{display:none}.bulletin .show{display:flex;align-items:center;gap:8px;top:auto;bottom:14px;right:14px;padding:6px 12px;background:rgba(6,13,25,.82);border-color:var(--gold)}.bulletin .show svg.i{color:var(--gold)}}
 .bulletin .time{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold);transform-origin:0 50%;opacity:.8}.bulletin.badnews .time{background:var(--war)}
 @keyframes drop{from{transform:translate(-50%,-24px);opacity:0}}
 .art{flex:none;width:99px;height:63px;border-radius:2px;display:block;background:var(--navy-2)}
