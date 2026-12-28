@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-punkt-sechzehn-uhr",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Kampagne: Punkt 16 Uhr am Hafen",
+      "en": "Campaign: four o’clock sharp at the harbour"
+    },
+    "text": {
+      "de": "Ein neues Rätsel in Kapitel 5: Der Verräter muss auf die Minute genau am Hafen sein. Drei Züge fahren dorthin, und du kannst nur einen anhalten.",
+      "en": "A new riddle in chapter 5: the traitor has to be at the harbour to the minute. Three trains go there, and you can only stop one."
+    }
+  },
+  {
     "id": "2026-12-28-drei-maentel",
     "date": "2026-12-28",
     "image": "sea",
@@ -2279,6 +2292,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-neu-verhandeln",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Verträge neu verhandeln",
+      "en": "Renegotiate your contracts"
+    },
+    "text": {
+      "de": "Verkaufst du Öl weit unter dem Tagespreis? Unter „Handel“, „Waren“ verhandelst du einen Rohstoffvertrag jetzt mit einem Klick neu. Dein Partner ist danach etwas verstimmt, dafür stimmt der Preis wieder ein Jahr lang.",
+      "en": "Selling oil far below the market price? Under “Trade”, “Goods” you can now renegotiate a resource contract with one click. Your partner will be a little annoyed, but the price is right again for a year."
     }
   },
   {
