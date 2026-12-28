@@ -390,13 +390,19 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
 
-**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
 
 **Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
 
 **Orte des Friedens:** Die Unterschrift nach einem Krieg wechselt zwischen neun Bildern (`src/ui/signing.ts`), damit sich die häufigste Szene nicht wiederholt.
 
 **Stadtgeschichten:** Eine verlorene Großstadt erzählt eine von vier kleinen Geschichten (`src/ui/citytale.ts`). Kommt dieselbe Stadt zurück, geht ihre Geschichte gut aus.
+
+**Nachwirkung der Reden:** Jede Rede endet mit einem von mehreren Bildern je Ausgang (`src/ui/ovation.ts`).
+
+**Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
+
+**Ausgang eines Gipfels:** Vier Bilder für den Erfolg (eines je Bitte), drei für das Scheitern, zwei für den höflichen Abschied (`src/ui/farewells.ts`).
 
 **Der Zoo zieht um:** Ein friedliches Abenteuer (`src/sim/raft.ts`), frühestens ab Tag 55. Räuber, Pflanzenfresser und Futter müssen über den Fluss, ins Boot passt nur einer. Unbeaufsichtigt wird genascht, dann geht es zurück vor die Fahrt. Der kürzeste Weg braucht sieben Fahrten. Ohne Missgeschick und ohne große Umwege gibt es 3 Stabilität, sonst 2 oder 1. Nach drei Missgeschicken oder 15 Fahrten hilft ein großer Kahn. Es gibt zwei Besetzungen.
 

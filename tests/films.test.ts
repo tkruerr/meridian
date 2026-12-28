@@ -78,7 +78,7 @@ it('Gipfel: drei Runden, dann eine Bitte mit klarem Ausgang', () => {
     run({ t: 'summit', act: 'invite', target: foe });
     const l = play(summitFilm(o, true), (_, n) => (n < 3 ? k : 0));
     expect(l[0].shot.k).toBe('arrival');
-    expect(['deal', 'leave']).toContain(l.at(-1)!.shot.k);
+    expect(l.at(-1)!.shot.k).toBe('parting');
     expect(s.summit).toBeUndefined();
   }
 });
@@ -89,7 +89,7 @@ it('Gipfel: Abreisen und Weiterspielen einer begonnenen Runde', () => {
   b!.picks![0].go(); // danach auf später gelegt
   const l = play(summitFilm(o, false), (x) => x.picks!.length - 1);
   expect(l[0].picks).toBeTruthy();
-  expect(l.at(-1)!.shot.k).toBe('leave');
+  expect(l.at(-1)!.shot).toMatchObject({ k: 'parting', id: expect.stringMatching(/^bye/) });
   expect(s.summit).toBeUndefined();
 });
 it('Machtprobe: jede Antwort führt zu einem Ende', () => {
