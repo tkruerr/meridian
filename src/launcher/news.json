@@ -1742,6 +1742,19 @@
     }
   },
   {
+    "id": "2026-12-28-nachtschicht",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Nachtschicht auf der Baustelle",
+      "en": "Night shift on the building site"
+    },
+    "text": {
+      "de": "Neben jeder laufenden Baustelle leuchtet jetzt ein Mond. Ein Klick darauf kostet Gold und halbiert die übrige Bauzeit. Das hilft vor allem, wenn der Feind schon unterwegs ist und die Festung noch keine Mauern hat.",
+      "en": "A moon now shines next to every running building site. One click costs gold and halves the remaining building time. That helps most when the enemy is on the way and the fortress has no walls yet."
+    }
+  },
+  {
     "id": "2026-12-28-geistesblitze",
     "date": "2026-12-28",
     "image": "dawn",

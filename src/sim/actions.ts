@@ -72,6 +72,7 @@ import { dropRole, setRole } from './role';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
 import { nameCity } from './christen';
+import { nightShift } from './nightshift';
 import { bulkSend } from './bulk';
 import { patentGift } from './patent';
 import { sisterJoin, sisterLeave } from './sister';
@@ -620,6 +621,7 @@ export type Command =
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
   | { t: 'seat'; city: number }
+  | { t: 'night'; city: number } // Nachtschicht: übrige Bauzeit halbieren
   | { t: 'cityName'; city: number; name: string } // eigene Stadt umbenennen, leer: alter Name
   | { t: 'base'; city: number; on: boolean }
   | { t: 'strait'; id: StraitId; mode: StraitMode }
@@ -845,6 +847,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
+    case 'night': return who === s.player && nightShift(s, who, cmd.city);
     case 'cityName': return who === s.player && nameCity(s, who, cmd.city, cmd.name);
     case 'seat': return who === s.player && moveSeat(s, cmd.city);
     case 'base': return who === s.player && (cmd.on ? rentBase(s, cmd.city) : leaveBase(s, cmd.city));
