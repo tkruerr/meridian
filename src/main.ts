@@ -2368,15 +2368,18 @@ function showPick(c: number) {
   const phone = sh > sw, dwarf = st.cells <= 60, w = Math.max(dwarf ? 12 : 24, st.labelW) * CELL; // Zwerge wie Luxemburg sieht man erst aus der Nähe
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
   const low = phone && sw <= 640 ? 0.24 : 0; // am Handy liegt unten der Steckbrief: Das Land soll darüber in der Mitte stehen
-  const cap = dwarf ? 1.7 : 0.9;
+  // Hohe, schmale Länder wie Norwegen oder Italien: Auch oben und unten soll nichts abgeschnitten sein
+  const rows = st.samples.filter((i) => Math.abs((((i % s.W) - st.labelX + s.W * 1.5) % s.W) - s.W / 2) <= st.labelW * 2 + 6).map((i) => Math.floor(i / s.W)).sort((a, b) => a - b), at = (q: number) => rows[Math.floor((rows.length - 1) * q)] ?? st.labelY;
+  const h = (at(0.95) - at(0.05) + 4) * CELL, room = (sh * (phone && sw <= 640 ? 0.27 : 0.62)) / h, tall = !dwarf && h > w * 1.2, y = tall ? (at(0.95) + at(0.05) + 1) / 2 : st.labelY;
+  const cap = dwarf ? 1.7 : tall ? Math.min(0.9, Math.max(world * 1.25, room)) : 0.9;
   let fit = Math.min(cap, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
   // Länder im Süden: Weit weg schlägt die Karte am unteren Rand an, und das Land bleibt halb verdeckt. Näher heran geht es, solange es ins Bild passt
-  if (low) fit = Math.max(fit, Math.min(cap, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - st.labelY * CELL), (sw * 0.95) / w));
+  if (low) fit = Math.max(fit, Math.min(dwarf ? 1.7 : 0.9, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - y * CELL), (sw * 0.95) / w));
   // Im Spiel nicht unnötig herauszoomen: Passt das Land beim jetzigen Abstand ins Bild, bleibt er
-  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 ? vp.scale.x : fit;
+  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 && (!tall || vp.scale.x <= room) ? vp.scale.x : fit;
   // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
   const [dx, dy] = phone && sw <= 640 ? [0, sh * low] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
-  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
+  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: y * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 let idleIdx = 0;
