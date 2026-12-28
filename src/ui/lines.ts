@@ -12,6 +12,25 @@ export function pickLines<T extends { cls: string }>(items: readonly T[], all: b
   return { list: all || !rest ? sorted : [...sorted.slice(0, first), ...tips.slice(0, keep)], rest };
 }
 
+export type LineGroup = 'gold' | 'lab' | 'army' | 'abroad' | 'home';
+export const GROUPS_FROM = 6; // ab so vielen Vorschlägen bekommt die aufgeklappte Liste Überschriften
+const BY_KEY: Record<string, LineGroup> = Object.fromEntries((Object.entries({
+  gold: 'advert bulk city course crew expo found grand grow levy night pavilion print quarter renew repay road role shed spare', lab: 'prize scholar spend_research study',
+  army: 'arm attack drill ease risk shielded strike target', abroad: 'council lobby pact partner ripe sister', home: 'era goal path promise',
+}) as [LineGroup, string][]).flatMap(([g, l]) => l.split(' ').map((k) => [k, g])));
+const BY_WINDOW: Record<string, LineGroup> = { research: 'lab', cities: 'gold', trade: 'gold', military: 'army', spy: 'abroad', council: 'abroad', wonders: 'gold' };
+interface Topic { k?: string; w?: string; c?: number; a?: number; raise?: number }
+/** Zu welchem Thema ein Vorschlag gehört: nach seiner Art, sonst nach dem Fenster, das er öffnet. */
+export const lineGroup = (x: Topic): LineGroup => BY_KEY[x.k ?? ''] ?? (x.k?.startsWith('spend_') ? 'gold' : undefined) ?? (x.a !== undefined || x.raise ? 'army' : undefined) ?? BY_WINDOW[x.w ?? ''] ?? (x.c !== undefined ? 'abroad' : 'home');
+/** Die aufgeklappte Liste nach Themen: Warnungen und Laufendes bleiben oben, darunter jedes Thema mit seinem ersten Vorschlag voran. Bei wenigen Vorschlägen bleibt alles, wie es ist. */
+export function groupLines<T extends Topic & { cls: string }>(list: readonly T[]): { group: LineGroup | null; items: T[] }[] {
+  const tip = (x: T): boolean => x.cls === 'good' || x.cls === 'idle', tips = list.filter(tip), top = list.filter((x) => !tip(x));
+  if (tips.length < GROUPS_FROM) return [{ group: null, items: [...list] }];
+  const by = new Map<LineGroup, T[]>();
+  for (const x of tips) { const g = lineGroup(x), l = by.get(g); if (l) l.push(x); else by.set(g, [x]); }
+  return [...(top.length ? [{ group: null, items: top }] : []), ...[...by].map(([group, items]) => ({ group, items }))];
+}
+
 /** Woran ein Vorschlag wiedererkannt wird: an seiner Art, sonst am Text ohne Zahlen. */
 export const lineKey = (x: { text: string; k?: string }): string => x.k ?? x.text.replace(/[\d.,\s]+/g, ' ').trim().slice(0, 120);
 const WAR_TIPS = new Set(['strike', 'attack', 'arm', 'ripe']);
