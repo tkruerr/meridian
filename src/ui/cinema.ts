@@ -8,7 +8,7 @@ import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
 import { filmCue } from './cues';
 import { t } from './i18n';
-import { sceneMood } from './score';
+import { type Mood, sceneMood } from './score';
 import { snap, snapParty } from './snaps';
 
 export interface Pick { icon: string; /** Taste, die diese Antwort sofort wählt */ key?: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
@@ -27,6 +27,7 @@ export interface Beat {
   ms?: number; // läuft von selbst weiter
   hold?: boolean; // mit ms: Tippen überspringt nichts, hier heißt es zuschauen
   sound?: Sfx;
+  score?: Mood; // Musik ab hier, sonst entscheidet die Kulisse
 }
 export interface Film { next: () => Beat | null; playable?: boolean }
 
@@ -92,7 +93,7 @@ function show(b: Beat | null): void {
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
-  audio.setFilm(true, sceneMood(shotKey(b.shot)));
+  audio.setFilm(true, b.score ?? sceneMood(shotKey(b.shot)));
   if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;

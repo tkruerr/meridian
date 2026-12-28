@@ -9,14 +9,17 @@ import {
   KEPT_GAMES,
   SaveError,
   autosave,
+  chapterOf,
   decodeSave,
   encodeSave,
   fileNameFor,
   importFile,
+  loadChapter,
   loadFromSlot,
   loadNewest,
   migrate,
   readHeader,
+  saveChapter,
   saveToSlot,
 } from '../src/save';
 
@@ -187,4 +190,14 @@ describe('IndexedDB-Slots', () => {
   it('Dateinamen sind sauber', () => {
     expect(fileNameFor({ name: 'Mein Reich / Test!', gameDate: '2030-02-01' })).toBe('Mein-Reich-Test-2030-02-01.meridian');
   });
+});
+
+it('Kapitelanfänge der Kampagne: je Kapitel ein Stand, der keine Autosaves verdrängt und als eigene Partie weitergeht', async () => {
+  const store = freshStore(), s = game(3, 2), auto = await autosave(store, s);
+  await saveChapter(store, s, 2); tick(s); await saveChapter(store, s, 2); await saveChapter(store, s, 3);
+  const all = await store.list(), day = s.day;
+  expect(all.filter((e) => chapterOf(e.id)).map((e) => chapterOf(e.id)).sort()).toEqual([2, 3]);
+  expect(['auto-1', 'saga-3@v4', 'saga-x', 'slot-saga-3'].map(chapterOf)).toEqual([0, 0, 0, 0]);
+  const { state } = await loadChapter(store, 'saga-2'); expect(state.day).toBe(day); expect(state.game).toBeUndefined();
+  await autosave(store, state); expect(state.game).not.toBe(s.game); expect(await store.get(auto.id)).toBeTruthy(); expect(await store.get('saga-3')).toBeTruthy();
 });

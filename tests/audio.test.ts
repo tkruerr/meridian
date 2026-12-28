@@ -85,6 +85,7 @@ describe('Klang', () => {
     audio.setMood('peace'); audio.hear('march'); expect(now()).toBe('war'); expect(audio.wished).toBe('march');
     audio.setMood('golden'); expect(now()).toBe('war');
     audio.setFilm(true); expect(audio.wished).toBe(''); expect(now()).toBe('golden'); audio.setFilm(false);
+    audio.setFilm(true, 'play'); audio.setFilm(true, 'end'); expect(now()).toBe('end'); audio.setFilm(true, 'play'); expect(now()).toBe('end'); audio.setFilm(false); expect(now()).toBe('golden'); // die Schlussmusik geht vor
     audio.hear('gibt es nicht'); expect(audio.wished).toBe('');
     expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
     initI18n();

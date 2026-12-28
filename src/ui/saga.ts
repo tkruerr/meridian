@@ -34,7 +34,12 @@ export const sagaTitle = (id: string): string => t('sg_' + id);
 export const sagaPick = (c: WinCtx, id: string, opt: number): string => t(id === 'brink' && opt === 2 && c.s.saga!.mercy ? 'sg_brink_cell' : `sg_${id}_${opt}`, vars(c, c.s.saga!));
 
 // ---------- Startbildschirm ----------
-export interface SagaPick { esc: (x: string) => string; icon: (n: string) => string; flag: (tag: string) => string; country: (tag: string) => string; tags: string[]; tag: string; skill: number }
+export interface SagaPick { esc: (x: string) => string; icon: (n: string) => string; flag: (tag: string) => string; country: (tag: string) => string; tags: string[]; tag: string; skill: number; chapters: string }
+/** Kapitel, von denen aus sich die Geschichte neu erzählen lässt. */
+export function sagaChapters(list: { id: string; ch: number; land: string; flag: string; date: string }[], esc: (x: string) => string): string {
+  if (!list.length) return '';
+  return `<div class="rechapter"><h3>${esc(t('sg_again'))}</h3><p class="hint">${esc(t('sg_again_t'))}</p><div class="lands">${[...list].sort((a, b) => a.ch - b.ch).map((x) => `<button data-a="load" data-id="${esc(x.id)}">${x.flag}<span>${esc(`${t('sg_chapter', { n: x.ch })}: ${t('sg_ch' + x.ch)}`)}<small>${esc(`${x.land}, ${x.date}`)}</small></span></button>`).join('')}</div></div>`;
+}
 export function sagaStart(c: SagaPick): string {
   const got = seenEnds(), { esc } = c, own = !(SAGA_TAGS as readonly string[]).includes(c.tag);
   const lands = SAGA_TAGS.map((tag, i) => `<button data-a="sagaLand" data-v="${i}" aria-pressed="${c.tag === tag}">${c.flag(tag)}<span>${esc(c.country(tag))}</span></button>`).join('');
@@ -46,7 +51,7 @@ export function sagaStart(c: SagaPick): string {
     <h3>${esc(t('sg_pick'))}</h3><div class="lands">${lands}</div><label class="other"><span>${esc(t('sg_other'))}</span><select name="sagaTag"><option value="">${esc(t('sg_choose'))}</option>${more}</select></label>
     <h3>${esc(t('skillPick'))}</h3><div class="row skills">${skills}</div><p class="hint">${esc(t('skillDesc_' + c.skill))}</p>
     <button class="begin" data-a="sagaGo" aria-pressed="true">${c.icon('Play')}${esc(t('sg_go'))}</button>
-    <p class="hint">${esc(t('sg_how'))}</p><h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul></div>`;
+    <p class="hint">${esc(t('sg_how'))}</p>${c.chapters}<h3>${esc(t('sg_ends'))} <small>${got.length}/${SAGA_ENDS.length}</small></h3><ul class="endings">${ends}</ul></div>`;
 }
 
 // ---------- Szene ----------
@@ -155,7 +160,7 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
   const wrong = x.blamed && x.blamed !== x.mole ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
   const later = x.end === 'zero' ? [] : x.log.map((l) => `${l.id}_${l.opt}`).filter((k) => AFTER.includes(k)).slice(-AFTER_MAX);
   const tone = x.end === 'zero' ? undefined : sagaTone(x), pal = SUSPECTS.find((id) => id !== x.mole && id !== x.blamed); // wer dir treu blieb, sagt, wie man sich an dich erinnert
-  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...(pal ? later.map((k) => [pal, t('sg_fin_' + k)] as [CastId, string]) : []), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
+  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...later.map((k) => { const who = sagaScene(k.split('_')[0])!.who; return [who === 'unknown' || who === 'mole' ? 'mara' : who, t('sg_fin_' + k)] as [CastId, string]; }), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
 }
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
 export function sagaEpilogue(c: WinCtx): string {
