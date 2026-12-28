@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, researchRate, saveGame, scholarBlock, scholarCost, scholarMate, scholarPicks, TECHS, type GameState } from '../src/sim';
+import { applyCommand, createGame, loadGame, researchRate, saveGame, scholarBlock, scholarCost, scholarCounsel, scholarGives, scholarMate, scholarPicks, TECHS, type GameState } from '../src/sim';
 import { addRelation, relation } from '../src/sim/diplomacy';
+import { updateStats } from '../src/sim/state';
+import { LABS } from '../src/sim/techtree';
 import { SCHOLAR_BASE, SCHOLAR_KNOWS, SCHOLAR_LEAVE, SCHOLAR_SAME, SCHOLAR_WAIT, scholarStep } from '../src/sim/scholar';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -65,4 +67,20 @@ it('Ein Zerwürfnis beendet den Bund', () => {
   scholarStep(s);
   expect(scholarMate(s)).toBe(-1);
   expect(s.events.some((e) => e.type === 'scholar' && e.how === 'lost' && e.by === f)).toBe(true);
+});
+it('Am Ende des Baums hilft der Bund bei Durchbrüchen', () => {
+  const { s, p, f } = start(), all = TECHS.map((x) => x.id), lab = LABS.filter((x) => !x.again);
+  s.countries[p].techs = [...all]; s.countries[f].techs = [...all];
+  updateStats(s);
+  expect(scholarPicks(s)[0]).toBe(f);
+  expect(scholarCounsel(s)).toBe(f);
+  const alone = researchRate(s, p, lab[0].id);
+  applyCommand(s, p, { t: 'scholar', target: f });
+  expect(researchRate(s, p, lab[0].id) / alone).toBeCloseTo(1 + SCHOLAR_SAME);
+  s.countries[f].labs = [lab[0].id];
+  expect(researchRate(s, p, lab[0].id) / alone).toBeCloseTo(1 + SCHOLAR_KNOWS);
+  expect(scholarGives(s, f, p)).toBe(1);
+  s.countries[p].techs = all.slice(1); // wer noch nicht so weit ist, lernt erst die Technologie
+  expect(scholarGives(s, f, p)).toBe(1);
+  expect(researchRate(s, p, lab[1].id) / researchRate(s, p, all[0])).toBeCloseTo((1 + SCHOLAR_BASE) / (1 + SCHOLAR_KNOWS));
 });
