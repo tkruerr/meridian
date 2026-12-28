@@ -37,7 +37,7 @@ import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
-import { albumCount, albumHint, albumHtml, keepPicks, seenPicks } from '../src/ui/sagaalbum';
+import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -513,6 +513,7 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     keepPicks({ log: [{ id: 'coup', opt: 0, day: 1 }, { id: 'gibtesnicht', opt: 0, day: 2 }] as never }); keepPicks({ log: [{ id: 'coup', opt: 1, day: 1 }, { id: 'coup', opt: 0, day: 9 }] as never });
     expect([...seenPicks()].sort()).toEqual(['coup_0', 'coup_1']); expect(albumCount()).toMatchObject({ n: 1, a: 2 });
     const at = SAGA_SCENES.findIndex((q) => q.id === 'coup') + 1, page = albumHtml(2, at, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(page).toContain(t('sg_coup_0')); expect(page).toContain(t('sg_al_untried')); expect(page).not.toContain(t('sg_coup_2'));
+    expect(untried('coup', 3)).toEqual([2]); expect(untried('soup', 3)).toEqual([]);
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
   } finally { vi.unstubAllGlobals(); }

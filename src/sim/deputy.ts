@@ -4,6 +4,7 @@
 // Freunde suchen. Kriegserklärungen und Forderungen der Kräfte bleiben beim Spieler.
 
 import { crewCounsel } from './crew';
+import { adCounsel } from './tourism';
 import { storeCounsel } from './store';
 import { handsFeast, handsOpen } from './hands';
 import { phoenixBlock, phoenixOpen } from './phoenix';
@@ -249,6 +250,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     // Zölle senkt er, wenn es sich klar lohnt; Schutzzölle verärgern Partner und bleiben deine Sache
     const duty = dutyCounsel(s, p, 0.03);
     if (duty !== null && duty < dutyOf(s, p)) yield ['duty', [{ t: 'duty', v: duty }], 0, 'du_' + duty];
+    const ad = peace ? adCounsel(s, p) : null;
+    if (ad) yield ['advert', [{ t: 'advert' }], ad.cost];
     // Das Lohnendste zuerst: Reicht das Gold noch nicht, wird darauf gespart statt es für Kleines auszugeben
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
     // Nichts Besseres in Sicht, alle Baustellen belegt und viel Gold übrig: ein Bautrupp mehr

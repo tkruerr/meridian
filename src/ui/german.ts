@@ -60,6 +60,8 @@ const LEAD = new RegExp(`(^|[.!?:] )${TAGS}(${NAME})(?=(?:<[^>]+>)* und [^.!?:]*
 const AMID = new RegExp(`((?:^|[^\\p{L}])zwischen [^.!?:]*? und )${TAGS}(${NAME})${END}`, 'giu');
 const NOM = { f: 'die', m: 'der', p: 'die' };
 
+// „aus St. Vincent und die Grenadinen“ → „aus St. Vincent und den Grenadinen“
+const ISLES = /((?<!\p{L})(?:zwischen|vor|von|aus|mit|in|zu|bei|gegenüber|nach) (?:<[^>]+>)*St\. Vincent und )die Grenadinen/giu;
 export function withArticles(text: string): string {
   return text
     .replace(YOU, (_, and: string, tags: string, n: string) => `${and}${NOM[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
@@ -67,6 +69,7 @@ export function withArticles(text: string): string {
     .replace(LEAD, (_, start: string, tags: string, n: string) => `${start}${tags}${NOM[ARTICLE_NAMES.get(n)!] === 'der' ? 'Der' : 'Die'} ${n}`)
     .replace(AMID, (all, pre: string, tags: string, n: string) => { const g = ARTICLE_NAMES.get(n); return g ? `${pre}${DAT[g]} ${tags}${n}${n === 'Niederlande' ? 'n' : ''}` : all; })
     .replace(OWNER, (_, tags: string, n: string) => `${GEN[ARTICLE_NAMES.get(n)!]} ${tags}${n}`)
+    .replace(ISLES, '$1den Grenadinen')
     .replace(AFTER, (all, word: string, tags: string, n: string) => {
       const g = ARTICLE_NAMES.get(n), low = word.toLowerCase();
       if (!g) return all;

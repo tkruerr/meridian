@@ -17,6 +17,11 @@ export function keepPicks(x: Pick<Saga, 'log'>): void {
   try { localStorage.setItem(KEY, JSON.stringify([...all])); } catch { /* ohne Speicher bleibt das Album leer */ }
 }
 const tried = (got: Set<string>, id: string, n: number): number => Array.from({ length: n }, (_, i) => +got.has(`${id}_${i}`)).reduce((a, b) => a + b, 0);
+/** Antworten einer Szene, die in früheren Partien liegen blieben; leer, wenn die Szene selbst neu ist. */
+export function untried(id: string, n: number): number[] {
+  const got = seenPicks(), left = Array.from({ length: n }, (_, i) => i).filter((i) => !got.has(`${id}_${i}`));
+  return left.length < n ? left : [];
+}
 /** Was davor kommt, als Hinweis auf eine Szene, die noch fehlt. */
 export function albumHint(id: string): string {
   const q = SAGA_SCENES.find((k) => k.id === id)!, task = SAGA_TASKS.find((k) => k.won === id || k.lost === id), last = SAGA_SCENES.find((k) => k.opt.some((o) => o.next === id));

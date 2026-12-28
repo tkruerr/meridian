@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-elf-kilo-kuchen",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Elf Kilo Kuchen",
+      "en": "Campaign: eleven kilos of cake"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele: Brennt dir in Kapitel 3 das Archiv ab, puzzeln vierzig Leute den Speiseplan der Kantine zusammen. Und während des Prozesses in Kapitel 5 kann jemand einen Kuchen abgeben, der für einen Kuchen viel zu schwer ist.",
+      "en": "Two new interludes: if the archive burns down in chapter 3, forty people piece together the canteen menu. And during the trial in chapter 5 somebody may hand in a cake that is far too heavy for a cake."
+    }
+  },
+  {
+    "id": "2026-12-28-katze-null",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Eine Katze namens Null",
+      "en": "Campaign: a cat called Zero"
+    },
+    "text": {
+      "de": "Im letzten Kapitel kann jetzt eine Katze vor deinem Palast sitzen. Sie gehört Helena Voss, heißt Null und bringt eine schwere Frage mit: behalten, heimlich verfolgen oder Finderlohn verlangen?",
+      "en": "In the last chapter a cat may now turn up outside your palace. She belongs to Helena Voss, she is called Zero, and she brings a difficult question: keep her, follow her in secret or demand a finder’s reward?"
+    }
+  },
+  {
+    "id": "2026-12-28-noch-nie-probiert",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Was hast du noch nie probiert?",
+      "en": "Campaign: what have you never tried?"
+    },
+    "text": {
+      "de": "Spielst du die Kampagne ein zweites Mal, steht bei bekannten Szenen jetzt, welche Antworten du noch nie probiert hast. So findest du beim nächsten Mal leichter einen anderen Weg durch die Geschichte.",
+      "en": "When you play the campaign a second time, scenes you already know now show which answers you have never tried. That makes it easier to find a different way through the story."
+    }
+  },
+  {
     "id": "2026-12-28-admiral-lernt",
     "date": "2026-12-28",
     "image": "safe",
@@ -897,6 +936,19 @@
     }
   },
   {
+    "id": "2026-12-28-alles-wartende",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Beantworte Fragen in deiner Reihenfolge",
+      "en": "Answer questions in any order"
+    },
+    "text": {
+      "de": "Warten mehrere Fragen auf dich, tippst du auf „und 5 weitere“ und siehst sie alle. Such dir aus, womit du anfängst.",
+      "en": "When several questions are waiting, tap “and 5 more” to see them all and pick where to start."
+    }
+  },
+  {
     "id": "2026-12-28-vasall-sichtbar",
     "date": "2026-12-28",
     "image": "revolt",
@@ -1193,6 +1245,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-tourismus",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Die Welt kommt zu Besuch",
+      "en": "The world comes to visit"
+    },
+    "text": {
+      "de": "Prachtbauten, Weltwunder, warme Hafenstädte und Handelsabkommen locken jetzt Gäste an, und die bringen Gold mit. Im Krieg bleiben sie zu Hause. Mit Reisewerbung kommen ein halbes Jahr lang doppelt so viele. Alles dazu steht im Städtefenster auf der neuen Seite „Besucher“.",
+      "en": "Grand buildings, world wonders, warm port cities and trade agreements now attract guests, and they bring gold. During a war they stay at home. Travel advertising brings twice as many for half a year. You will find it all in the cities window on the new “Visitors” page."
     }
   },
   {
