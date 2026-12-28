@@ -17,7 +17,7 @@ import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS, MASTER } from './ai-params';
 import { deputyOps } from './ai-front';
 import { applyCommand, canRally, rallyCost, type Command } from './actions';
-import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
+import { bestGrowth, bestPact, GROW_STUDY, neighborRisk, type Growth } from './advice';
 import { spoilsCut } from './spoils';
 import { givebackBlock, givebackOpen } from './giveback';
 import { regainOpen, ripeBlock, ripeOpen } from './regain';
@@ -93,7 +93,7 @@ import { enemiesOf } from './state';
 import { bestStrike, strikeVictim, weaponBlock, weaponCost } from './strikes';
 import { ambitionStride, STRIDE_AREA } from './stride';
 import { forgetAsk } from './pace';
-import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, GameEvent, GameState, GiantAct } from './types';
+import type { LadderAct, WorldgamesAct, LiegeAct, WarbondAct, YokeAct, FallAct, CabalAct, DeputyArea, DeputyLean, GameEvent, GameState, GiantAct } from './types';
 import { promiseStep } from './promise';
 import { mottoOpen } from './year';
 
@@ -105,7 +105,10 @@ export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK 
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
-const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income);
+export const DEPUTY_KEEP: readonly number[] = [DEPUTY_RESERVE, 60, 250]; // Rücklage in Tagen Einkommen, zur Auswahl
+export const deputyKeep = (s: GameState): number => DEPUTY_KEEP[s.deputy?.keep ?? 0] * Math.max(0.05, s.stats[s.player].income);
+const LEAN: Record<DeputyLean, number> = { even: GROW_STUDY, gold: 0, mind: 1 }; // so viel zählt eine Universität gegenüber einer Fabrik
+const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= deputyKeep(s);
 /** Offene Fragen eines Bereichs mit den Antworten in der Reihenfolge, in der ein Minister sie versucht. */
 function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks: Pick[], what?: string, c?: number]> {
   const when = (ok: boolean, act: string, cmd: Command): Pick[] => (ok ? [[act, cmd]] : []);
@@ -232,7 +235,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
   }
 }
 /** Worauf der Wirtschaftsminister hinarbeitet; im Krieg geht alles Gold ans Heer. */
-const growPlan = (s: GameState): Growth | null => enemiesOf(s, s.player).length ? null : bestGrowth(s, s.player, DEPUTY_RESERVE * Math.max(0.05, s.stats[s.player].income));
+const growPlan = (s: GameState): Growth | null => enemiesOf(s, s.player).length ? null : bestGrowth(s, s.player, deputyKeep(s), LEAN[s.deputy?.lean ?? 'even']);
 type Job = [act: string, cmds: Command[], cost: number, what?: string, c?: number];
 /** Der Alltag eines Bereichs: Was ein Minister von sich aus anpackt, das Dringende zuerst. */
 function* chores(s: GameState, area: DeputyArea): Generator<Job> {
@@ -316,6 +319,14 @@ function work(s: GameState, area: DeputyArea): void {
     d.log = [{ day: s.day, area, topic: 'work', act, ...(what ? { what } : {}), ...(c === undefined ? {} : { c }) }, ...(same ? d.log.slice(1) : d.log)].slice(0, DEPUTY_LOG);
     return; // eins nach dem anderen
   }
+}
+/** Vorgabe für alle Minister: wie viel liegen bleibt, und was der Wirtschaftsminister in den Städten zuerst baut. */
+export function guideDeputy(s: GameState, keep: number, lean: DeputyLean): boolean {
+  if (!s.deputy || DEPUTY_KEEP[keep] === undefined || LEAN[lean] === undefined) return false;
+  if ((s.deputy.keep ?? 0) === keep && (s.deputy.lean ?? 'even') === lean) return false;
+  if (keep) s.deputy.keep = keep; else delete s.deputy.keep;
+  if (lean !== 'even') s.deputy.lean = lean; else delete s.deputy.lean;
+  return true;
 }
 export const deputyOn = (s: GameState, a: DeputyArea): boolean => !!s.deputy?.on.includes(a);
 export function setDeputy(s: GameState, area: DeputyArea, on: boolean): boolean {
