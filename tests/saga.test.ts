@@ -207,6 +207,10 @@ describe('Kampagne', () => {
     for (const q of [...SAGA_SCENES, ...SAGA_TASKS]) expect(hit.has(q.id), q.id).toBe(true);
     for (const e of SAGA_ENDS) expect(hit.has('end:' + e), e).toBe(true);
   });
+  it('Nach jeder Antwort, die keine neue Aufgabe stellt, steht, was gleich darauf geschieht', () => {
+    initI18n();
+    for (const l of ['en', 'de'] as const) { setLang(l); const seen = new Set<string>(); for (const q of SAGA_SCENES) q.opt.forEach((o, i) => { if (sagaTask(o.next) || o.next.startsWith('end:')) return; const k = `sg_re_${q.id}_${i}`, text = t(k); expect(text, k).not.toBe(k); expect(seen.has(text), k).toBe(false); seen.add(text); }); }
+  });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
     const v = { foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
