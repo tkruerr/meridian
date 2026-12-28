@@ -126,6 +126,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'clocks', ch: 6, who: 'emil', during: ['muster', 'swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'summit', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { threat: -6 }, next: 'back' }] },
   { id: 'draft', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, morale: 1 }, next: 'back' }, { tone: 'shade', next: 'back' }] },
   { id: 'hamster', ch: 3, who: 'mara', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'back' }] },
+  { id: 'robot', ch: 3, who: 'otto', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
+  { id: 'stars', ch: 5, who: 'mole', during: ['bait'], art: 'letters', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
+  { id: 'detour', ch: 6, who: 'emil', during: ['strike'], art: 'tank', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, gold: -5 }, next: 'back' }] },
   { id: 'icing', ch: 2, who: 'otto', during: ['war'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'golf', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 3, threat: -2 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { morale: 1, gold: 10 }, next: 'back' }] },
   { id: 'paint', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'patron', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { gold: 20, threat: 1 }, next: 'back' }] },
@@ -469,7 +472,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bird') { if (opt !== 1) x.bird = true; }
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
-  else if ((q.id === 'phone' || q.id === 'trophy') && x.task) { if (opt === 0) x.task.base--; }
+  else if ((q.id === 'phone' || q.id === 'trophy' || q.id === 'stars') && x.task) { if (opt === 0) x.task.base--; }
   else if (q.id === 'coats') { if (opt === 3 || opt === sagaCoats(x).hit) clue(s, x); }
   else if (q.id === 'week' && x.task) { if (opt === 3 || opt === sagaWeek(x).hit) x.task.until += REST_DAYS; }
   else if (q.id === 'queue') { if (opt === 3 || opt === sagaQueue(x).hit) thin(s, x.foe, CAUGHT); }
@@ -483,8 +486,9 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'suitcase' && x.task) { if (opt === 0) x.task.base--; else if (opt === 1) x.task.until += CASE_DAYS; }
   else if ((q.id === 'eve' || q.id === 'draft' || q.id === 'clocks' || q.id === 'paint') && x.task) { if (opt === (q.id === 'eve' ? 1 : q.id === 'draft' ? 2 : 0)) x.task.until += REST_DAYS; } // ausgeschlafen geht alles leichter
   else if (q.id === 'poster' && x.task) { if (opt === 0) x.task.base--; } // einer der vierhundert Anrufer hat recht
+  else if (q.id === 'robot') { if (opt === 0 && x.task) x.task.until += CASE_DAYS; } // unter den Schränken lag noch mehr
   else if (q.id === 'puzzle') { if (opt === 1) clue(s, x); else if (opt === 2 && x.task) x.task.until += CASE_DAYS; }
-  else if (q.id === 'choir' || q.id === 'spa' || q.id === 'icing' || q.id === 'match' || q.id === 'movers') { if (opt === (q.id === 'movers' ? 0 : 1)) thin(s, x.foe, LEAVE); }
+  else if (q.id === 'choir' || q.id === 'spa' || q.id === 'icing' || q.id === 'detour' || q.id === 'match' || q.id === 'movers') { if (opt === (q.id === 'movers' ? 0 : 1)) thin(s, x.foe, LEAVE); }
   else if (q.id === 'words' && opt === 0 && x.task) { if (x.task.id === 'light') x.task.held = (x.task.held ?? 0) + SIDE_GIFT; else x.task.base--; } // ein alter Freund meldet sich
   else if (q.id === 'silence') x.fate = 'fled';
   else if (q.id === 'voss') x.voss = (['joined', 'named', 'seized'] as const)[opt];
