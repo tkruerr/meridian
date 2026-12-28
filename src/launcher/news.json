@@ -1157,6 +1157,19 @@
     }
   },
   {
+    "id": "2026-12-28-tourismus",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Die Welt kommt zu Besuch",
+      "en": "The world comes to visit"
+    },
+    "text": {
+      "de": "Prachtbauten, Weltwunder, warme Hafenstädte und Handelsabkommen locken jetzt Gäste an, und die bringen Gold mit. Im Krieg bleiben sie zu Hause. Mit Reisewerbung kommen ein halbes Jahr lang doppelt so viele. Alles dazu steht im Städtefenster auf der neuen Seite „Besucher“.",
+      "en": "Grand buildings, world wonders, warm port cities and trade agreements now attract guests, and they bring gold. During a war they stay at home. Travel advertising brings twice as many for half a year. You will find it all in the cities window on the new “Visitors” page."
+    }
+  },
+  {
     "id": "2026-12-28-pfaendung",
     "date": "2026-12-28",
     "image": "vote",

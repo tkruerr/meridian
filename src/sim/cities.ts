@@ -10,6 +10,7 @@ import { branchIncome } from './firm';
 import { baseRent } from './base';
 import { isYoung } from './found';
 import { roadIncome } from './road';
+import { visitIncome } from './tourism';
 import { wallRent } from './wall';
 import { storeRelease } from './store';
 import { straitIncome } from './strait';
@@ -261,10 +262,11 @@ export function applyWorldStats(s: GameState): void {
   }
   storeRelease(s);
   if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
+  visitIncome(s);
   const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive && !(l.seized && atWar(s, l.a, l.b)));
   for (const c of s.countries) {
     const x = s.stats[c.id];
-    x.income += x.tradeIncome!;
+    x.income += x.tradeIncome! + x.visit!;
     if (c.prey) x.income += Math.min(c.prey, Math.max(0, x.income) * 0.15); // Beute der Kaperflotten, höchstens 15 %
     x.resCost = Math.max(0, x.income) * RES_BUDGET[c.resBudget ?? 0].cost;
     x.upkeep += x.tradeCost! + x.resCost;

@@ -82,6 +82,7 @@ export interface Country {
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
+  adUntil?: number; // Reisewerbung läuft bis zu diesem Tag (tourism.ts)
   crews?: number; // angeworbene Bautrupps, je eine Baustelle mehr (crew.ts)
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
@@ -204,6 +205,7 @@ export interface CountryStats {
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   asleep?: number; // Männer in der Kaserne, siehe rest.ts
+  visit?: number; // Einnahmen durch Besucher (tourism.ts), im Einkommen enthalten
   road?: number; // Einnahmen der großen Handelsroute (road.ts), im Einkommen enthalten
   toll?: number; // Zoll aus Meerengen (strait.ts), im Einkommen enthalten
   upMerc?: number; // davon Söldnerunterhalt
