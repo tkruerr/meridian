@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type NabbedId, NABBED } from './nabbed';
 import { type MoveInId, MOVEINS } from './movein';
 import { type TipoffId, TIPOFFS } from './tipoff';
 import { type EntranceId, ENTRANCES } from './entrance';
@@ -693,14 +694,14 @@ export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   const p = s.player, foe = s.need!.foe, own = land(s, p), en = land(s, foe), chap = t('fn_place', { date: o.date() }), room: Shot = { k: 'crisis', own, foe: en, map: homeMap(s) }, v = { c: o.name(foe), n: Math.round(homeShare(s) * 100) };
   if (fresh) {
     yield { shot: room, chap, title: t('neTitle'), text: t(inTurn('fn_open_', 4, s.day).replace(/_$/, ''), v), ms: 5200, sound: 'alarm' };
-    yield { shot: room, chap, text: t('fn_open2', v), hint: { face: castHtml('otto'), text: t('fn_otto') } };
+    yield { shot: room, chap, text: t(inTurn('fn_open2', 2, s.day), v), hint: { face: castHtml('otto'), text: t(inTurn('fn_otto', 2, s.day)) } };
   }
   if (!needOpen(s)) return; // der Krieg kann während des Films enden
   let id: NeedId | '' = '';
   const ids = ['levy', 'world', 'gamble'], pic = (what: 'one' | 'cards', x: string): Shot => ({ k: 'question', what, id: 'need:' + x, ids: ids.map((y) => 'need:' + y), own, foe: en });
   const pick = (n: NeedId, icon: string, sub: string, cls = ''): Pick => ({ spot: wallSpot(ids.indexOf(n), 3), icon, cls, label: t('ne_' + n), sub, go: () => { id = n; o.run({ t: 'need', id: n }); } });
   yield {
-    shot: pic('cards', 'levy'), chap, grip: true, hold: true, text: t('fn_ask'), meter: { label: t('fn_left'), v: v.n, text: `${v.n} %` },
+    shot: pic('cards', 'levy'), chap, grip: true, hold: true, text: t(inTurn('fn_ask', 2, s.day)), meter: { label: t('fn_left'), v: v.n, text: `${v.n} %` },
     picks: [
       pick('levy', 'Shield', t('fn_levy_s', { v: o.fmt(needGold(s, 'levy')), m: o.fmt(s.stats[p].manpowerCap * LEVY_MEN), d: Math.round((NEED_FX.levy.fx.def ?? 0) * 100) })),
       pick('world', 'Megaphone', t('fn_world_s', { v: o.fmt(needGold(s, 'world')), c: v.c })),
@@ -709,8 +710,8 @@ export const needFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   };
   if (!id) return;
   const way = id as NeedId, shot: Shot = way === 'levy' ? { k: 'podium', host: own, crowd: 100, war: true } : way === 'world' ? globe(s, p, foe) : { k: 'battle', own, foe: en, share: 0.4, act: 'reserve' };
-  yield { shot: pic('one', way), chap, who: you(o), text: t('fn_say_' + way, { c: o.name(p) }), sound: way === 'levy' ? 'cheer' : way === 'world' ? 'flash' : 'war' };
-  yield { shot, chap, title: t('fn_t_' + way), text: t('fn_end_' + way, v), sound: way === 'gamble' ? 'battle' : undefined };
+  yield { shot: pic('one', way), chap, who: you(o), text: t(inTurn('fn_say_' + way, 2, s.day), { c: o.name(p) }), sound: way === 'levy' ? 'cheer' : way === 'world' ? 'flash' : 'war' };
+  yield { shot, chap, title: t('fn_t_' + way), text: t(inTurn('fn_end_' + way, 2, s.day), v), sound: way === 'gamble' ? 'battle' : undefined };
 })(), true);
 
 // ---------- General in Gefangenschaft ----------
@@ -719,8 +720,10 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const p = s.player, x = s.captives![side]!, g = x.gen, own = land(s, p), foe = land(s, x.land), mine = side === 'own', chap = t(mine ? 'fc_place_own' : 'fc_place_foe', { c: o.name(x.land), date: o.date() });
   const n = { name: g.name, c: o.name(x.land), v: o.fmt(mine ? payCost(s) : sellGold(s)), p: mine ? Math.round(raidOdds(s) * 100) : 0, h: tail(HERO_STAB), f: tail(HERO_FAIL), cp: tail(QUIZ_CP), x: Math.round(QUIZ_XP * 100), qr: tail(QUIZ_REL), r: tail(FREE_REL), th: tail(FREE_THREAT), other: s.captives?.[mine ? 'foe' : 'own']?.gen.name ?? '' };
   const room = (open = false): Shot => ({ k: 'cell', own, foe, side, open, face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) } }), who: Beat['who'] = { name: g.name, sub: o.name(mine ? p : x.land), flag: flagHtml(s.countries[mine ? p : x.land], 'big') };
+  const tag = `${s.day}|${g.name}`, by = mine ? foe : own;
   if (fresh && !x.sneak) {
-    yield { shot: room(), chap, title: t('gf_' + side, n), text: t('fc_open_' + side, n), ms: 5200, sound: mine ? 'loss' : 'war' };
+    const slip = turnAt('fc_open_' + side, NABBED, tag), say = t(`fc_open_${side}${slip || ''}`, n); // Jede Gefangennahme hat ihre eigene Geschichte (nabbed.ts)
+    yield { shot: slip ? { k: 'nabbed', id: `n${slip}` as NabbedId, by: `rgb(${by.color.map((q) => Math.round(q * 0.7)).join()})`, land: by, face: { name: g.name, trait: g.trait, level: generalLevel(g.xp) } } : room(), chap: slip ? o.date() : chap, title: t('gf_' + side, n), text: say, ms: Math.max(5200, long(say)), sound: mine ? 'loss' : 'war' };
     yield { shot: room(), chap, who, talk: true, text: t(`fc_hi_${side}${1 + (hashName(g.name) % 3)}`, n) };
   }
   if (captiveOpen(s) !== side) return;
@@ -728,13 +731,13 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   const icon: Record<string, string> = { pay: 'Coins', raid: 'Eye', hero: 'Medal', sell: 'Coins', quiz: 'Target', free: 'HeartHandshake', swap: 'ArrowLeftRight', wait: 'Eye' };
   const acts = [...(canSwap(s) ? ['swap' as const] : []), ...(mine ? OWN_ACTS : FOE_ACTS)];
   if (!x.sneak) yield {
-    chap, text: t('fc_ask_' + side, n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t('fc_tip_' + side) },
+    chap, text: t(inTurn('fc_ask_' + side, 2, tag), n), hint: { face: castHtml(mine ? 'mara' : 'otto'), text: t(inTurn('fc_tip_' + side, 2, tag)) },
     ...pinWall(acts.map((a) => 'cell:' + a), acts.map((a): Pick => { const no = captiveBlock(s, a); return { icon: icon[a], label: t('gf_' + a, n), sub: t(no === 'gold' ? 'pe_no_gold' : no === 'poor' ? 'gf_poor' : `gf_${a}_s`, n), off: !!no, cls: a === 'raid' ? 'war' : '', go: () => { act = a; outcome = ''; o.run({ t: 'captive', act: a === 'raid' ? 'sneak' : a }); } }; }), own, foe),
   };
   if (!act && !x.sneak) return;
   // Der Trupp schleicht an drei Hindernissen vorbei; jede gute Wahl hebt die Aussicht, am Ende entscheidet die Nacht
   if (x.sneak) {
-    if (act) yield { shot: grand(s, 'jump'), chap, text: t('fc_raid', n), ms: 3600, sound: 'jet' };
+    if (act) yield { shot: grand(s, 'jump'), chap, text: t(inTurn('fc_raid', 2, tag), n), ms: 3600, sound: 'jet' };
     act = 'raid';
     const odds = (d?: number) => { const v = Math.round((s.captives?.own === x ? raidOdds(s) : last) * 100); return { label: t('snk_odds'), v, text: d === undefined ? `${v} %` : `${v} % (${tail(d)})`, delta: d }; };
     let last = raidOdds(s);
@@ -748,9 +751,9 @@ export const captiveFilm = (o: Studio, fresh: boolean): Film => reel((function* 
     if (!outcome) return;
   }
   const how = outcome || act;
-  if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t('fc_end_home', n), sound: 'cheer' }; return; }
-  if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t('fc_quiz', n), ms: 3600 };
-  yield { shot: how === 'dead' ? grand(s, 'fewer') : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t('fc_end_' + how, n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
+  if (['pay', 'raid', 'swap'].includes(how)) { yield { shot: room(true), chap, title: t('fc_t_home'), text: t(inTurn('fc_end_home', 3, tag), n), sound: 'cheer' }; return; }
+  if (how === 'quiz') yield { shot: room(), chap, who, talk: true, text: t(inTurn('fc_quiz', 3, tag), n), ms: 3600 };
+  yield { shot: how === 'dead' ? grand(s, 'fewer') : how === 'hero' ? { k: 'podium', host: own, crowd: 80, war: true } : how === 'quiz' ? room() : { k: 'leave', guest: foe }, chap, title: t('fc_t_' + how), text: t(inTurn('fc_end_' + how, 2, tag), n), sound: how === 'dead' ? 'loss' : how === 'hero' ? 'cheer' : undefined };
 })(), true);
 export const SNEAK_ICON: Record<SneakAct, string> = { soft: 'Feather', lure: 'Bell', dash: 'FastForward' };
 // ---------- Jahreswechsel ----------
