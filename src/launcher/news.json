@@ -3939,6 +3939,16 @@
     }
   },
   {
+    "id": "2026-12-28-zusagen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Mara hält deine Versprechen", "en": "Mara keeps your promises" },
+    "text": {
+      "de": "Heer, Wirtschaft, Volk und Wissenschaft fordern oft etwas von dir. Führt Mara das Innere, sagt sie jetzt selbst zu, wenn das Gold reicht, und lässt gleich bauen oder ernennt den General. Früher blieb fast jede Forderung liegen und alle waren beleidigt. Große Fragen entscheidest weiter du.",
+      "en": "The army, business, the people and science often demand something from you. When Mara runs home affairs, she now agrees by herself if there is enough gold, and has things built or appoints the general right away. Before, almost every demand was left lying and everyone took offence. The big questions are still yours."
+    }
+  },
+  {
     "id": "2026-12-28-strand",
     "date": "2026-12-28",
     "image": "beach",
