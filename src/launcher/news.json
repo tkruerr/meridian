@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kapitel-noch-einmal",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: das letzte Kapitel noch einmal",
+      "en": "Campaign: replay the last chapter"
+    },
+    "text": {
+      "de": "Kam die Nullstunde doch? Auf der Schlussseite führt jetzt ein Knopf zurück an den Anfang des letzten Kapitels. Von dort lässt sich auch nach einem Sieg gleich das nächste Ende suchen.",
+      "en": "Did Zero Hour strike after all? A button on the final page now takes you back to the start of the last chapter. It is also the quickest way to look for another ending after a win."
+    }
+  },
+  {
     "id": "2026-12-28-schnell-geschafft",
     "date": "2026-12-28",
     "image": "dawn",
