@@ -796,14 +796,21 @@ export class MapView {
   /** Was gerade im Bild ist, für den Umgebungsklang. */
   sight(s: GameState): Sight {
     const vb = this.viewport.getVisibleBounds(), scale = this.viewport.scale.x, N = 6;
+    const land = [0, 0, 0, 0, 0]; // Zellen je Geländeart, siehe relief
     let sea = 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = Math.floor((vb.x + (vb.width * (i + 0.5)) / N) / CELL), y = Math.floor((vb.y + (vb.height * (j + 0.5)) / N) / CELL);
-      if (y >= 0 && y < s.H && !s.terrain[y * s.W + (((x % s.W) + s.W) % s.W)]) sea++;
+      if (y < 0 || y >= s.H) continue;
+      const cell = y * s.W + (((x % s.W) + s.W) % s.W);
+      if (s.terrain[cell]) land[s.relief?.[cell] ?? 0]++; else sea++;
     }
     const inside = (x: number, y: number) => x > vb.x && x < vb.x + vb.width && y > vb.y && y < vb.y + vb.height;
     const rain = this.low || this.mode !== 'political' || !this.clouds.view.renderable ? [] : showers(performance.now() / 1000, s.day, s.W, s.H).filter((q) => q.sky !== 'snow' && inside(q.x * CELL, q.y * CELL)).map((q) => q.force);
-    return { scale, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
+    const at = (x: number, y: number) => inside((x + 0.5) * CELL, (y + 0.5) * CELL), mx = (vb.x + vb.width / 2) / CELL, my = (vb.y + vb.height / 2) / CELL;
+    let people = 0, herd: FaunaKind | '' = '', best = Infinity;
+    if (scale > 2.5) for (const c of s.cities ?? []) if (c.pop > people && at(c.cell % s.W, Math.floor(c.cell / s.W))) people = c.pop;
+    if (this.fauna?.view.visible) for (const h of this.fauna.list) { const d = Math.hypot(h.x - mx, h.y - my); if (d < best && at(h.x, h.y)) { best = d; herd = h.kind; } }
+    return { scale, green: land[0] / (N * N), desert: land[2] / (N * N), jungle: land[3] / (N * N), lat: 90 - (my * 360) / s.W, season: this.land.season, people, herd, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
   }
 
   /** Regen, Schnee und Gewitter aus der Nähe; in den Datenansichten bleibt der Himmel klar. */

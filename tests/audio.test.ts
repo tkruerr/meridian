@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_AUDIO, SFX_GAP, audio, parseSettings } from '../src/ui/audio';
 import { PIECES, midiHz, moodFor, phrase } from '../src/ui/score';
+import { SILENCE } from '../src/ui/ambience';
 import type { GameState } from '../src/sim';
 
 describe('Klang', () => {
@@ -13,7 +14,7 @@ describe('Klang', () => {
   });
 
   it('ist ohne AudioContext still und wirft nicht', () => {
-    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); audio.setFilm(true); audio.setFilm(false); audio.setScene({ sea: 1, wind: 1, rain: 1, front: 1 }); audio.thunder(); }).not.toThrow();
+    expect(() => { audio.unlock(); audio.play('war'); audio.play('battle'); audio.setMood('war'); audio.setFilm(true); audio.setFilm(false); audio.setScene({ ...SILENCE, sea: 1, birds: 1 }, 'cow'); audio.thunder(); }).not.toThrow();
     audio.set({ muted: true, music: 0.25 });
     expect(audio.settings.muted).toBe(true);
     expect(audio.settings.music).toBe(0.25);

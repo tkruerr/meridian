@@ -3,10 +3,11 @@
 //
 // - Effekte: kurze Synthese-Klänge (Klick, Auswahl, Kriegserklärung, Gefecht, Frieden …).
 // - Musik: Flächen, Melodie und Begleitung nach den Noten in score.ts, passend zur Lage im Spiel.
-// - Umgebung: Brandung, Wind, Regen, Donner und ferne Front, je nachdem, was auf der Karte zu sehen ist (ambience.ts).
+// - Umgebung: Brandung, Wind, Regen, Donner, Vögel, Grillen, Tierherden, Städte und ferne Front, je nachdem, was auf der Karte zu sehen ist (ambience.ts).
 // - Einstellungen (Gesamt, Musik, Effekte, Umgebung, Stumm) liegen in localStorage.
 // Ohne AudioContext (Tests, alte Browser) sind alle Funktionen still.
 
+import type { FaunaKind } from '../render/fauna';
 import { SILENCE, type Scene } from './ambience';
 import { BREATH, midiHz, phrase, PIECES, type Lead, type Mood, type Piece } from './score';
 
@@ -14,6 +15,7 @@ export type Sfx =
   | 'click' | 'select' | 'move' | 'recruit' | 'war' | 'battle' | 'peace'
   | 'triumph' | 'alarm' | 'notify' | 'loss' | 'deny'
   | 'build' | 'coins' | 'study' | 'march' | 'engine' | 'horn' // Befehle (cues.ts)
+  | 'whisper' | 'paper' | 'seal' | 'shipbell' | 'signal' // Nachrichten nach Thema (cues.ts)
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
   | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
 
@@ -49,6 +51,7 @@ export const SFX_GAP: Record<Sfx, number> = {
   click: 40, select: 60, move: 120, recruit: 200, war: 600, battle: 700, peace: 600,
   triumph: 800, alarm: 800, notify: 500, loss: 500, deny: 300,
   build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
+  whisper: 600, paper: 400, seal: 500, shipbell: 900, signal: 700,
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
@@ -61,6 +64,9 @@ class AudioEngine {
   private ambient!: GainNode;
   private beds: Partial<Record<keyof Scene, GainNode>> = {};
   private scene: Scene = SILENCE;
+  private herd: FaunaKind | '' = '';
+  private quiet = 0; // so lange schweigt die Herde nach einem Ruf
+  private turn: Partial<Record<Sfx, number>> = {}; // reihum andere Fassungen
   private verb!: ConvolverNode;
   private noise!: AudioBuffer;
   private last: Partial<Record<Sfx, number>> = {};
@@ -99,7 +105,9 @@ class AudioEngine {
     // Fängt laute Augenblicke ab, wenn Musik, Jubel und Schlacht zusammenkommen
     const limit = ctx.createDynamicsCompressor();
     limit.threshold.value = -6; limit.knee.value = 4; limit.ratio.value = 12; limit.attack.value = 0.003; limit.release.value = 0.2;
-    this.master.connect(limit).connect(ctx.destination);
+    const trim = ctx.createGain();
+    trim.gain.value = 0.8; // der Begrenzer hebt alles etwas an
+    this.master.connect(limit).connect(trim).connect(ctx.destination);
     // Hall: kurz abklingendes Rauschen als Impulsantwort.
     this.verb = ctx.createConvolver();
     const len = Math.floor(ctx.sampleRate * 2.4);
@@ -216,16 +224,17 @@ class AudioEngine {
     this.last[name] = now;
     const t = this.ctx!.currentTime + 0.01;
     const n = midiHz;
+    const ver = (this.turn[name] = (this.turn[name] ?? Math.floor(Math.random() * 3)) + 1) % 3, wob = 0.96 + Math.random() * 0.08; // drei Fassungen reihum, dazu leicht andere Tonhöhe
     if (name.startsWith('note')) { // Staatsorchester und andere Spiele nach Gehör
       if (t > this.hush) window.setTimeout(() => this.unhush(), 2600);
       this.hush = t + 2.5; this.applyGains();
     }
     switch (name) {
-      case 'click': this.tone(1500, t, 0.045, 0.08, 'sine', this.sfx, 900); break;
+      case 'click': this.tone(1500 * wob, t, 0.045, 0.11, 'sine', this.sfx, 900); break;
       case 'select': this.tone(n(76), t, 0.08, 0.09, 'triangle'); this.tone(n(83), t + 0.05, 0.1, 0.08, 'triangle'); break;
       case 'move': this.hiss(t, 0.18, 0.12, 'bandpass', 700, 1.5); this.tone(n(64), t, 0.12, 0.05, 'triangle', this.sfx, n(67)); break;
-      case 'build': for (const [d, v] of [[0, 1], [0.17, 0.75], [0.34, 1]]) { this.hiss(t + d, 0.05, 0.16 * v, 'bandpass', 2100, 1.2); this.tone(620, t + d, 0.09, 0.07 * v, 'triangle', this.sfx, 380, 0.002, 0.2); } break;
-      case 'coins': for (const [d, m] of [[0, 96], [0.06, 100], [0.14, 103]]) this.tone(n(m), t + d, 0.22, 0.04, 'triangle', this.sfx, 0, 0.002, 0.25); break;
+      case 'build': for (const [d, v] of [[0, 1], [0.17, 0.75], [0.34, 1]]) { this.hiss(t + d, 0.05, 0.16 * v, 'bandpass', 2100 * wob, 1.2); this.tone(620 * wob, t + d, 0.09, 0.07 * v, 'triangle', this.sfx, 380, 0.002, 0.2); } break;
+      case 'coins': for (const [d, m] of [[[0, 96], [0.06, 100], [0.14, 103]], [[0, 100], [0.08, 96], [0.13, 105]], [[0, 98], [0.05, 103], [0.16, 101]]][ver]) this.tone(n(m), t + d, 0.22, 0.065, 'triangle', this.sfx, 0, 0.002, 0.25); break;
       case 'study': this.hiss(t, 0.16, 0.07, 'highpass', 2600, 0.6); this.tone(n(79), t + 0.1, 0.3, 0.05, 'sine', this.sfx, 0, 0.01, 0.4); break;
       case 'march': for (let i = 0; i < 4; i++) { this.hiss(t + i * 0.16, 0.07, i % 2 ? 0.11 : 0.15, 'lowpass', 620, 0.8); this.tone(i % 2 ? 105 : 120, t + i * 0.16, 0.08, 0.12, 'sine', this.sfx, 70, 0.003); } break;
       case 'engine': { const lp = this.lowpass(850, t, 1); this.tone(44, t, 1, 0.13, 'sawtooth', lp, 68, 0.15); this.tone(66.5, t, 1, 0.07, 'square', lp, 101, 0.15); this.hiss(t, 0.8, 0.07, 'bandpass', 240, 1); break; }
@@ -237,30 +246,36 @@ class AudioEngine {
         this.drum(t + 0.45, 0.5, 65);
         break;
       case 'battle':
-        this.hiss(t, 0.35, 0.22, 'bandpass', 1800, 0.8, this.sfx, 0.3);
+        this.hiss(t, 0.35, 0.22, 'bandpass', 1800 * wob, 0.8, this.sfx, 0.3);
+        if (ver) for (let i = 0; i < 4 + ver * 2; i++) this.hiss(t + 0.12 + i * (ver === 1 ? 0.075 : 0.11) + Math.random() * 0.03, 0.05, 0.13, 'bandpass', 1300, 0.9, this.sfx, 0.35);
         for (const f of [1870, 2630, 3410]) this.tone(f * (0.97 + Math.random() * 0.06), t + 0.01, 0.25, 0.03, 'square', this.lowpass(5000, t, 0.3));
         this.drum(t + 0.02, 0.25, 110);
         break;
-      case 'peace': [62, 66, 69, 74].forEach((m, i) => this.tone(n(m), t + i * 0.09, 1.4, 0.09, 'triangle', this.sfx, 0, 0.01, 0.5)); break;
+      case 'peace': [[62, 66, 69, 74], [62, 69, 74, 78], [67, 71, 74, 69]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.09, 1.4, 0.09, 'triangle', this.sfx, 0, 0.01, 0.5)); break;
       case 'triumph':
         this.drum(t, 0.5, 90);
-        [[60, 0], [64, 0.12], [67, 0.24], [72, 0.36]].forEach(([m, d]) => this.tone(n(m), t + d, d === 0.36 ? 1.2 : 0.2, 0.07, 'sawtooth', this.lowpass(2200, t + d, 1.2), 0, 0.02, 0.4));
+        [[[60, 0], [64, 0.12], [67, 0.24], [72, 0.36]], [[67, 0], [67, 0.12], [67, 0.24], [72, 0.36], [76, 0.36]], [[62, 0], [66, 0.18], [69, 0.36], [74, 0.36]]][ver].forEach(([m, d]) => this.tone(n(m), t + d, d === 0.36 ? 1.2 : 0.2, 0.07, 'sawtooth', this.lowpass(2200, t + d, 1.2), 0, 0.02, 0.4));
         break;
       case 'alarm': this.tone(n(69), t, 0.35, 0.1, 'triangle', this.sfx, 0, 0.01, 0.3); this.tone(n(65), t + 0.3, 0.7, 0.1, 'triangle', this.sfx, 0, 0.01, 0.4); this.drum(t, 0.4, 60); break;
-      case 'notify': this.tone(n(81), t, 0.5, 0.07, 'sine', this.sfx, 0, 0.005, 0.5); this.tone(n(88), t + 0.12, 0.7, 0.06, 'sine', this.sfx, 0, 0.005, 0.5); break;
+      case 'notify': [[81, 88], [83, 86], [79, 86]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.12, 0.5 + i * 0.2, 0.07 - i * 0.01, 'sine', this.sfx, 0, 0.005, 0.5)); break;
       case 'loss': this.tone(n(57), t, 0.6, 0.09, 'triangle', this.sfx, n(52), 0.01, 0.4); break;
       case 'deny': this.tone(180, t, 0.12, 0.08, 'square', this.lowpass(900, t, 0.15)); this.tone(150, t + 0.1, 0.15, 0.08, 'square', this.lowpass(900, t + 0.1, 0.2)); break;
+      case 'whisper': [[50, 53, 56], [50, 56, 55], [53, 52, 50]][ver].forEach((m, i) => { this.tone(n(m), t + i * 0.16, 0.34, 0.13, 'triangle', this.sfx, 0, 0.004, 0.5); this.hiss(t + i * 0.16, 0.03, 0.05, 'highpass', 5000); }); break;
+      case 'paper': for (const [d, l, v] of [[0, 0.16, 0.1], [0.13, 0.09, 0.07], [0.24, 0.2, 0.09]]) this.hiss(t + d * wob, l, v, 'bandpass', 3400 * wob, 0.7); this.tone(n(76), t + 0.3, 0.35, 0.04, 'sine', this.sfx, 0, 0.005, 0.5); break;
+      case 'seal': this.hiss(t, 0.14, 0.07, 'bandpass', 3000, 0.7); this.tone(150, t + 0.2, 0.16, 0.34, 'sine', this.sfx, 62, 0.003, 0.2); this.hiss(t + 0.2, 0.06, 0.2, 'lowpass', 900, 0.7); for (const m of [62, 69]) this.tone(n(m), t + 0.32, 0.7, 0.045, 'triangle', this.sfx, 0, 0.01, 0.5); break;
+      case 'shipbell': for (const d of ver ? [0, 0.24] : [0, 0.24, 0.8, 1.04]) for (const [k, v] of [[1, 0.06], [2.01, 0.035], [2.76, 0.022], [5.4, 0.01]]) this.tone(1050 * k, t + d, 1.3 / Math.sqrt(k), v, 'sine', this.sfx, 0, 0.002, 0.4); break;
+      case 'signal': [0, 0.11, 0.3].slice(0, 2 + (ver & 1)).forEach((d, i) => this.tone(i === 1 ? 1318 : 988, t + d, 0.09, 0.07, 'sine', this.sfx, 0, 0.004, 0.5)); this.hiss(t, 0.42, 0.018, 'bandpass', 2400, 1.5); break;
       case 'jet': this.hiss(t, 3.2, 0.34, 'lowpass', 520, 0.5, this.sfx, 0.4); this.hiss(t, 2.4, 0.08, 'bandpass', 2600, 2, this.sfx, 0.3); break;
       case 'flash': this.hiss(t, 0.05, 0.12, 'highpass', 4200, 0.7); this.hiss(t + 0.07, 0.07, 0.09, 'highpass', 3000, 0.7); break;
       case 'ring': for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 960, t + i * 0.055, 0.07, 0.06, 'triangle', this.sfx, 0, 0.004, 0.2); break;
       case 'cheer': this.hiss(t, 2.6, 0.3, 'bandpass', 1500, 0.5, this.sfx, 0.5); this.hiss(t + 0.15, 2.2, 0.2, 'bandpass', 900, 0.8, this.sfx, 0.5); for (let i = 0; i < 26; i++) this.hiss(t + Math.random() * 1.8, 0.04, 0.09, 'bandpass', 1500 + Math.random() * 1600, 1.6, this.sfx, 0.25); break;
       case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.05, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.1, 'bandpass', 420, 1, this.sfx, 0.4); break;
       case 'curtain': this.drum(t, 0.5, 62); for (const m of [50, 57, 62]) this.tone(n(m), t + 0.03, 2.4, 0.05, 'triangle', this.sfx, 0, 0.3, 0.6); break;
-      case 'note0': this.drum(t, 0.9, 98); this.tone(n(43), t, 0.5, 0.12, 'sine', this.sfx, n(41), 0.004, 0.3); break;
+      case 'note0': this.drum(t, 0.55, 98); this.tone(n(43), t, 0.5, 0.1, 'sine', this.sfx, n(41), 0.004, 0.3); break;
       case 'note1': for (const d of [0, 0.07]) this.tone(n(52 + d), t, 0.5, 0.1, 'sawtooth', this.lowpass(620, t, 0.6), 0, 0.03, 0.3); break;
       case 'note2': for (const d of [-0.05, 0.06]) this.tone(n(64 + d), t, 0.55, 0.055, 'sawtooth', this.lowpass(2400, t, 0.6), 0, 0.06, 0.45); break;
       case 'note3': for (const d of [0, 12.04]) this.tone(n(72 + d), t, 0.45, d ? 0.03 : 0.08, 'sawtooth', this.lowpass(3600, t, 0.5), 0, 0.015, 0.35); break;
-      case 'voice': this.tone(150 + Math.random() * 40, t, 0.05, 0.022, 'triangle', this.sfx, 120, 0.005); break;
+      case 'voice': this.tone(150 + Math.random() * 40, t, 0.05, 0.035, 'triangle', this.sfx, 120, 0.005); break;
     }
   }
 
@@ -278,7 +293,7 @@ class AudioEngine {
 
   // ---------- Umgebung ----------
 
-  /** Drei Rauschflächen laufen leise mit; setScene blendet sie ein und aus. */
+  /** Rauschflächen laufen leise mit; setScene blendet sie ein und aus. */
   private makeBeds(): void {
     const ctx = this.ctx!, len = ctx.sampleRate * 7, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
     let low = 0;
@@ -304,14 +319,80 @@ class AudioEngine {
     bed('sea', 'lowpass', 620, 0.4, 0.8, 0.12, 0.45);
     bed('wind', 'bandpass', 420, 1.6, 0.6, 0.07, 0.5);
     bed('rain', 'highpass', 2600, 0.3, 1, 0.21, 0.12);
-    this.setScene(this.scene);
+    bed('snow', 'bandpass', 760, 5, 0.7, 0.09, 0.6); // pfeift
+    bed('town', 'lowpass', 240, 0.7, 0.5, 0.05, 0.2);
+    this.setScene(this.scene, this.herd);
   }
 
-  setScene(q: Scene): void {
-    this.scene = q;
+  setScene(q: Scene, herd: FaunaKind | '' = ''): void {
+    this.scene = q; this.herd = herd;
     if (!this.ctx) return;
-    const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075 } as const;
-    for (const k of ['sea', 'wind', 'rain'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+    const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075, snow: 0.3, town: 0.06 } as const;
+    for (const k of ['sea', 'wind', 'rain', 'snow', 'town'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+  }
+
+  /** Einzelne Rufe aus der Landschaft; läuft einmal je Sekunde. */
+  private life(): void {
+    if (this.settings.ambient === 0 || this.silent()) return;
+    const q = this.scene, r = Math.random, at = this.ctx!.currentTime + 0.05 + r() * 0.8, pan = () => this.side(at, r() * 1.4 - 0.7);
+    if (r() < q.birds * 0.4) this.bird(at, pan(), 0.5 + 0.5 * q.birds);
+    if (r() < q.gulls * 0.16) { const o = pan(), f = 1150 + r() * 250; for (let i = 0; i < 2 + r() * 3; i++) this.cry(o, at + i * 0.34, 0.28, 0.08 * q.gulls, f * 1.25, f * 0.8, 1900, 0); }
+    if (r() < q.bugs * 0.5) { const o = pan(), f = 4100 + r() * 500; for (let i = 0; i < 6; i++) for (let k = 0; k < 3; k++) this.tone(f, at + i * 0.2 + k * 0.035, 0.03, 0.022 * q.bugs, 'sine', o); }
+    if (r() < q.jungle * 0.4) {
+      const o = pan(), f = 380 + r() * 500;
+      if (r() < 0.5) for (let i = 0; i < 3 + r() * 3; i++) this.tone(f, at + i * 0.21, 0.17, 0.032 * q.jungle, 'sine', o, f * 1.5, 0.03, 0.8);
+      else this.bird(at, o, q.jungle, 0.6);
+    }
+    if (r() < q.town * 0.03) { const o = pan(); for (let i = 0; i < 3; i++) for (const [k, v] of [[1, 0.02], [2.4, 0.01], [3.9, 0.005]]) this.tone(392 * k, at + i * 1.3, 2.4 / k, v * q.town, 'sine', o, 0, 0.004, 0.8); } // Glocken
+    if (this.herd && this.ctx!.currentTime > this.quiet && r() < 0.14 && q.front < 0.4) { this.quiet = this.ctx!.currentTime + 7; this.animal(this.herd, at, pan()); }
+  }
+
+  /** Ausgang, der etwas links oder rechts liegt; hängt sich nach dem Ruf ab. */
+  private side(at: number, x: number): AudioNode {
+    const p = this.ctx!.createStereoPanner();
+    p.pan.value = x;
+    p.connect(this.ambient);
+    this.wet.set(p, this.wet.get(this.ambient)!);
+    window.setTimeout(() => p.disconnect(), (at - this.ctx!.currentTime + 7) * 1000);
+    return p;
+  }
+
+  /** Vogelstimme: Triller, Ruf aus zwei Tönen oder kurze Strophe. */
+  private bird(at: number, o: AudioNode, loud: number, low = 1): void {
+    const r = Math.random, f = (2300 + r() * 1700) * low, v = 0.04 * loud, kind = r();
+    if (kind < 0.35) for (let i = 0; i < 5 + r() * 6; i++) this.tone(f, at + i * 0.075, 0.06, v, 'sine', o, f * 1.22, 0.012, 0.5);
+    else if (kind < 0.6) { this.tone(f * 0.62, at, 0.22, v, 'sine', o, f * 0.6, 0.03, 0.8); this.tone(f * 0.5, at + 0.3, 0.32, v, 'sine', o, f * 0.49, 0.03, 0.8); }
+    else for (let i = 0, d = 0; i < 4 + r() * 4; i++) { const g = f * (0.8 + r() * 0.5), l = 0.07 + r() * 0.13; this.tone(g, at + d, l, v, 'sine', o, g * (0.8 + r() * 0.5), 0.015, 0.6); d += l + 0.03 + r() * 0.06; }
+  }
+
+  /** Stimme eines Tiers: rauer Ton mit Gleiten, gefiltert wie durch ein Maul. shake: Zittern in Hertz. */
+  private cry(out: AudioNode, at: number, dur: number, vol: number, from: number, to: number, mouth: number, shake: number, deep = 0.12): void {
+    const ctx = this.ctx!, o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(from, at); o.frequency.exponentialRampToValueAtTime(to, at + dur);
+    f.type = 'bandpass'; f.frequency.value = mouth; f.Q.value = 1.4;
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + dur * 0.2); g.gain.setValueAtTime(vol, at + dur * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    if (shake) { const l = ctx.createOscillator(), a = ctx.createGain(); l.frequency.value = shake; a.gain.value = from * deep; l.connect(a).connect(o.frequency); l.start(at); l.stop(at + dur); }
+    o.connect(f).connect(g).connect(out);
+    this.echo(g, out, 0.6);
+    o.start(at); o.stop(at + dur + 0.05);
+  }
+
+  /** Die Herde im Bild meldet sich. Giraffen, Kängurus, Lamas und Pandas sind still. */
+  private animal(k: FaunaKind, at: number, o: AudioNode): void {
+    const w = 0.92 + Math.random() * 0.16;
+    switch (k) {
+      case 'sheep': for (const d of [0, 1.1]) this.cry(o, at + d, 0.7, 0.05, 330 * w * (d ? 1.25 : 1), 300 * w * (d ? 1.25 : 1), 1100, 9, 0.06); break;
+      case 'cow': this.cry(o, at, 1.7, 0.1, 118 * w, 150 * w, 420, 0); break;
+      case 'bison': this.cry(o, at, 1.1, 0.12, 82 * w, 66 * w, 260, 17, 0.2); break;
+      case 'horse': this.cry(o, at, 1.2, 0.05, 1050 * w, 420 * w, 1500, 13, 0.1); break;
+      case 'deer': case 'reindeer': this.cry(o, at, 1.5, 0.08, 170 * w, 120 * w, 520, 24, 0.12); break;
+      case 'camel': case 'dromedary': this.cry(o, at, 1.4, 0.08, 140 * w, 105 * w, 600, 19, 0.2); break;
+      case 'elephant': this.cry(o, at, 1.2, 0.06, 380 * w, 620 * w, 1300, 31, 0.1); break;
+      case 'lion': case 'tiger': for (const d of [0, 1.5]) this.cry(o, at + d, 1.3, 0.13, 125 * w, 62 * w, 380, 28, 0.3); break;
+      case 'bear': case 'polar': this.cry(o, at, 1.3, 0.12, 92 * w, 70 * w, 340, 23, 0.3); break;
+      default: break;
+    }
   }
 
   /** Fernes Grollen der Front: unregelmäßig, je lauter das Gefecht, desto dichter. */
@@ -367,6 +448,7 @@ class AudioEngine {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
     this.rumble();
+    this.life();
     if (this.settings.muted || this.settings.music === 0 || this.settings.master === 0) {
       this.nextChord = Math.max(this.nextChord, ctx.currentTime + 0.5);
       return;

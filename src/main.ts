@@ -176,7 +176,7 @@ import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, 
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
-import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz } from './ui/cues';
+import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz, topicCue } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
 import { moodFor } from './ui/score';
 import { mix, SILENCE } from './ui/ambience';
@@ -442,7 +442,11 @@ const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, 
 const view = new MapView();
 view.onThunder = () => { if (started) audio.thunder(); };
 // Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
-window.setInterval(() => { if (!document.hidden) audio.setScene(started ? mix(view.sight(s)) : SILENCE); }, 700);
+window.setInterval(() => {
+  if (document.hidden) return;
+  const q = started && !filmOpen() ? view.sight(s) : null;
+  audio.setScene(q ? mix(q) : SILENCE, q?.herd);
+}, 700);
 const day = new DayLoop(); // rechnet Spieltage in kleinen Teilen
 let inLoop = false, fullDue = false; // Meldungen aus der Spielschleife zeichnen die Oberfläche höchstens einmal je Bild
 let lastFull = 0, lastPanel = 0;
@@ -1357,6 +1361,9 @@ function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): str
 }
 
 function eventSound(e: GameEvent, p: number): Sfx | null {
+  return topicCue(e, rawSound(e, p), p);
+}
+function rawSound(e: GameEvent, p: number): Sfx | null {
   if (p < 0) return null; // Zuschauer: nur Musik
   switch (e.type) {
     case 'war': return e.a === p || e.b === p ? 'war' : null;
