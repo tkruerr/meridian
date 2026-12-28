@@ -155,11 +155,22 @@ class AudioEngine {
   setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.follow(); }
   /** Zur Lage wechseln. Schwankt sie im Tagestakt (Belagerung ja, nein, ja), bleibt ein Stück mindestens HOLD Sekunden. */
   private follow(): void {
-    if (this.base === this.mood) return;
+    if (this.wish || this.base === this.mood) return;
     const now = this.ctx?.currentTime ?? 0;
     if (this.ctx && LAGE.has(this.base) && LAGE.has(this.mood) && now - this.since < HOLD) return; // schedule() holt es nach
     this.since = now;
     this.tune(this.base);
+  }
+  private wish = ''; // Stück, das der Spieler in den Einstellungen gewählt hat
+  get wished(): string { return this.wish; }
+  /** Ein Stück zum Anhören; '' oder das Ende des Stücks kehrt zur Musik der Lage zurück. */
+  hear(id: string): void {
+    const m = (Object.keys(PIECES) as Mood[]).find((k) => PIECES[k].some((x) => x.id === id));
+    this.wish = m ? id : '';
+    if (this.ctx) { this.endTake(1); this.nextChord = this.ctx.currentTime + 0.6; }
+    this.mood = m ?? this.base;
+    if (m) this.pieceAt[m] = PIECES[m].findIndex((x) => x.id === id);
+    for (const f of this.listeners) f();
   }
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
@@ -174,6 +185,7 @@ class AudioEngine {
   }
   /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss. */
   setFilm(on: boolean, own: Mood | null = null): void {
+    if (on && this.wish) this.hear('');
     if (own && !this.own()) this.tune(own); else if (!on) this.tune(this.base);
     if (on !== this.film) { this.film = on; this.applyGains(); }
   }
@@ -523,11 +535,12 @@ class AudioEngine {
       const p = this.piece;
       this.playChord(this.nextChord, p, this.take!);
       this.nextChord += p.sec;
-      if (this.chordIdx < p.chords.length * p.rounds || this.mood === 'title') continue; // das Startthema läuft durch
+      if (this.chordIdx < p.chords.length * p.rounds || (this.mood === 'title' && !this.wish)) continue; // das Startthema läuft durch
       this.nextChord += BREATH;
       const old = this.take!; // klingt von selbst aus
       window.setTimeout(() => { old.disconnect(); this.wet.get(old)?.disconnect(); }, (p.sec + BREATH + 6) * 1000);
       this.take = null;
+      if (this.wish) { this.wish = ''; this.mood = this.base; for (const f of this.listeners) f(); }
     }
   }
 
