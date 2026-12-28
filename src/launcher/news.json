@@ -3601,6 +3601,16 @@
     }
   },
   {
+    "id": "2026-12-28-flotte",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Deine Flotte legt von selbst ab", "en": "Your fleet sets sail on its own" },
+    "text": {
+      "de": "Im Krieg griffen deine Armeen schon ohne Befehl an, deine Schiffe lagen aber im Hafen. Jetzt fahren auch sie los, versenken feindliche Schiffe und blockieren feindliche Häfen. Eigene Befehle gehen immer vor. Wer das nicht will, stellt „Armeen ohne Befehl“ auf „Land verteidigen“.",
+      "en": "In war your armies already attacked without orders, but your ships stayed in port. Now they set sail too, sink enemy ships and blockade enemy ports. Your own orders always come first. If you do not want this, set “Armies without orders” to “Defend the country”."
+    }
+  },
+  {
     "id": "2026-12-28-luftwaffe",
     "date": "2026-12-28",
     "image": "air",
