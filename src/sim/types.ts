@@ -1363,6 +1363,7 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
+  works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest

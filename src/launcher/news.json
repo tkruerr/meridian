@@ -468,6 +468,19 @@
     }
   },
   {
+    "id": "2026-12-28-bauliste",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Bauliste: Städte bauen von selbst weiter",
+      "en": "Building list: cities keep building on their own"
+    },
+    "text": {
+      "de": "Sind alle Baustellen belegt oder fehlt gerade Gold, setzt du den nächsten Ausbau jetzt einfach auf die Bauliste. Er beginnt von selbst, sobald es geht, und kostet erst dann Gold.",
+      "en": "If all building sites are in use or gold is short, you can now simply put the next upgrade on the building list. It starts by itself as soon as possible and only costs gold then."
+    }
+  },
+  {
     "id": "2026-12-28-schuldscheine",
     "date": "2026-12-28",
     "image": "port",
@@ -3435,7 +3448,10 @@
     "id": "2026-12-28-durchhalten",
     "date": "2026-12-28",
     "image": "shield",
-    "title": { "de": "Dein General wartet auf die Verbündeten", "en": "Your general waits for the allies" },
+    "title": {
+      "de": "Dein General wartet auf die Verbündeten",
+      "en": "Your general waits for the allies"
+    },
     "text": {
       "de": "Hast du General Otto das Heer überlassen, schloss er manchmal einen teuren Frieden, obwohl Verbündete schon mitkämpften. Jetzt hält er dann durch. In Probekriegen endete das nie schlechter und oft viel besser.",
       "en": "If you left the army to General Otto, he sometimes made a costly peace although allies were already fighting. Now he holds out in that case. In test wars this never ended worse and often much better."

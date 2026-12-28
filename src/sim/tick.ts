@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { workStep } from './worklist';
 import { leagueStep } from './league';
 import { nationStep } from './nation';
 import { sagaStep } from './saga';
@@ -298,7 +299,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function* worldParts(s: GameState): Generator<void, void> {
-  cityStep(s); yield;
+  cityStep(s); workStep(s); yield;
   insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
