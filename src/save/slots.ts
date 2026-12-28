@@ -21,7 +21,12 @@ export async function saveToSlot(store: SaveStore, id: string, s: GameState, nam
 export const chapterOf = (id: string): number => Number(/^saga-(\d)$/.exec(id)?.[1] ?? 0);
 export const saveChapter = (store: SaveStore, s: GameState, ch: number) => saveToSlot(store, `saga-${ch}`, s, `Saga ${ch}`, 'backup', true);
 /** Von einem Kapitel aus beginnt eine eigene Partie: Ihre Autosaves verdrängen die der alten nicht. */
-export async function loadChapter(store: SaveStore, id: string) { const r = await loadFromSlot(store, id); delete r.state.game; return r; }
+export async function loadChapter(store: SaveStore, id: string) { const r = await loadFromSlot(store, id); if (r.state.saga && r.state.game) r.state.saga.root = r.state.game; delete r.state.game; return r; }
+/** Der jüngste Kapitelanfang dieser Kampagne, auch wenn sie selbst schon ab einem Kapitel neu erzählt wird. */
+export function lastChapter(list: readonly SaveEntry[], s: GameState): SaveEntry | undefined {
+  const own = [s.game, s.saga?.root].filter(Boolean);
+  return list.filter((e) => chapterOf(e.id) && chapterOf(e.id) <= (s.saga?.ch ?? 0) && own.includes(e.game)).sort((a, b) => chapterOf(b.id) - chapterOf(a.id))[0];
+}
 
 const autos = async (store: SaveStore) => (await store.list()).filter((e) => e.kind === 'auto').sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 /** Stände ohne Kennung stammen aus der Zeit, als alle Partien sich drei Plätze teilten. */

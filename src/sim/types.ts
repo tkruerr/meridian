@@ -895,7 +895,7 @@ export interface Saga {
   ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; /** Szene, die jemanden entlastet hat */ why?: Partial<Record<Suspect, string>>; tone: Record<SagaTone, number>;
   log: { id: string; opt: number; day: number }[]; task?: { id: string; from?: number; until: number; goal: number; base: number; held?: number; down?: number; soon?: true };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; /** Szene, die nach einem späten Zwischenspiel folgt */ after?: string; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd; mail?: { id: string; day: number }[]; mailNext?: number; known?: string[]; // known: Zwischenspiele aus früheren Partien, die neuen kommen zuerst. Post nach dem Ende: angekommen, Tag der nächsten
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; /** Szene, die nach einem späten Zwischenspiel folgt */ after?: string; /** ab einem Kapitel neu erzählt: Kennung der Partie, aus der der Stand stammt */ root?: string; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd; mail?: { id: string; day: number }[]; mailNext?: number; known?: string[]; // known: Zwischenspiele aus früheren Partien, die neuen kommen zuerst. Post nach dem Ende: angekommen, Tag der nächsten
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
 export interface CogJob { /** 1: Laternendrache */ kit?: number; until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
@@ -1394,7 +1394,7 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
-  cash?: { sum: number; m: { at: number; v: Partial<Record<string, [number, number]>> }[]; last: [number, string, number][] }; // Kassenbuch des Spielers (cashbook.ts)
+  cash?: { sum: number; m: { at: number; v: Partial<Record<string, [number, number]>>; by?: Partial<Record<string, [number, number]>> }[]; last: [number, string, number, string?][] }; // Kassenbuch des Spielers (cashbook.ts)
   works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
@@ -1459,6 +1459,7 @@ export interface GameState {
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean } }; // Jahresbilanz und Losung
+  wild?: [number, number][]; // fast menschenleere Länder und was ein Feld davon für Eroberer zählt (wild.ts)
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg
   showdown?: Showdown; // laufende Machtprobe des Spielers

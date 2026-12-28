@@ -1,6 +1,7 @@
 // Staatshaushalt als Bild: Links fließt das Einkommen in die Schatzkammer, rechts fließen die Ausgaben hinaus.
 import { t } from './i18n';
-import { cashTotals } from '../sim';
+import { cashParts, cashTotals, type CashKey } from '../sim';
+import { cashName } from './cashname';
 import { stakesHtml } from './stakes';
 import { ledger } from './ledger';
 import { hint, wholeGold, type WinCtx } from './windows';
@@ -27,11 +28,18 @@ export function budgetHtml(c: WinCtx): string {
   return `<h3>${esc(t('lg'))}</h3><div class="ledger" style="--n:${n}"><div class="lsum"><span>${esc(t('lg_in'))} <b>${esc(fmt(sum(L.inc)))}</b></span><span>${esc(t('lg_out'))} <b>${esc(fmt(sum(L.out)))}</b></span></div>
     <div class="flows">${list(left, t('lg_in'))}<div class="pic"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${flow(left, 0, W / 2)}${flow(right, W, W / 2)}</svg><i class="coin${over ? ' over' : ''}">${c.icon('Coins')}<b>${esc(fmt(wholeGold(s.countries[s.player].treasury)))}</b></i></div>${list(right, t('lg_out'))}</div></div><p class="${over && !filling ? 'bad' : ''}">${esc(text)}</p>${hint(c, t('lg_hint'))}${stakesHtml(c)}${cashHtml(c)}`;
 }
+const PARTS = 3; // so viele Posten nennt jeder Bereich
+function partsHtml(c: WinCtx, key: CashKey): string {
+  const sum = new Map<string, number>();
+  for (const [tag, v] of cashParts(c.s, key)) { const n = cashName(key, tag); if (n !== t('kbk_' + key)) sum.set(n, (sum.get(n) ?? 0) + v); } // gleiche Namen zusammen
+  const top = [...sum].filter(([, v]) => Math.abs(v) >= 0.05).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, PARTS);
+  return top.length ? `<small>${top.map(([n, v]) => `<span>${c.esc(n)} <i class="${v > 0 ? 'good' : 'bad'}">${v > 0 ? '+' : '−'}${c.esc(c.fmt(Math.abs(v)))}</i></span>`).join('')}</small>` : '';
+}
 /** Kassenbuch: einmalige Zahlungen, die im täglichen Haushalt nicht vorkommen. */
 function cashHtml(c: WinCtx): string {
   const { s, esc, fmt } = c, rows = cashTotals(s), last = s.cash?.last ?? [];
   if (!rows.length) return '';
   const amount = (v: number, sign: string, cls: string) => `<b class="${cls}">${v < 0.05 ? '' : sign + esc(fmt(v))}</b>`;
-  return `<h3>${esc(t('kbk'))}</h3><div class="cashbook"><div class="head"><span>${esc(t('kbk_year'))}</span><span>${esc(t('kbk_in'))}</span><span>${esc(t('kbk_out'))}</span></div>${rows.map((r) => `<div title="${esc(t('kbk_h_' + r.key))}"><span>${esc(t('kbk_' + r.key))}</span>${amount(r.in, '+', 'good')}${amount(r.out, '−', 'bad')}</div>`).join('')}</div>
-    <div class="cashbook last"><div class="head"><span>${esc(t('kbk_last'))}</span></div>${last.map(([day, key, v]) => `<div><span>${esc(c.fdate(day))} · ${esc(t('kbk_' + key))}</span>${amount(Math.abs(v), v > 0 ? '+' : '−', v > 0 ? 'good' : 'bad')}</div>`).join('')}</div>${hint(c, t('kbk_hint'))}`;
+  return `<h3>${esc(t('kbk'))}</h3><div class="cashbook"><div class="head"><span>${esc(t('kbk_year'))}</span><span>${esc(t('kbk_in'))}</span><span>${esc(t('kbk_out'))}</span></div>${rows.map((r) => `<div title="${esc(t('kbk_h_' + r.key))}"><span>${esc(t('kbk_' + r.key))}</span>${amount(r.in, '+', 'good')}${amount(r.out, '−', 'bad')}${partsHtml(c, r.key)}</div>`).join('')}</div>
+    <div class="cashbook last"><div class="head"><span>${esc(t('kbk_last'))}</span></div>${last.map(([day, key, v, tag]) => `<div><span>${esc(c.fdate(day))} · ${esc(cashName(key, tag))}</span>${amount(Math.abs(v), v > 0 ? '+' : '−', v > 0 ? 'good' : 'bad')}</div>`).join('')}</div>${hint(c, t('kbk_hint'))}`;
 }

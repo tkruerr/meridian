@@ -178,7 +178,7 @@ import {
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
-import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, chapterOf, exportSlot, importFile, loadChapter, loadFromSlot, loadNewest, requestPersistence, saveChapter, saveToSlot, type SaveEntry } from './save';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, chapterOf, exportSlot, importFile, lastChapter, loadChapter, loadFromSlot, loadNewest, requestPersistence, saveChapter, saveToSlot, type SaveEntry } from './save';
 import { askCityName } from './ui/christen';
 import { initI18n, lang, setLang, t, nth, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
@@ -2106,6 +2106,11 @@ function keepChapter(ch: number): void {
   setTimeout(() => { if (s.saga?.ch !== ch || !s.saga.open) return; settle(); void saveChapter(store, s, ch).then(afterSave).catch(console.error); });
 }
 const chapterRow = (): string => sagaChapters(saves.filter((e) => chapterOf(e.id)).map((e) => ({ id: e.id, ch: chapterOf(e.id), land: tagName(e.player ?? ''), flag: tagFlag(e.player ?? ''), date: fdateIso(e.gameDate) })), esc);
+/** Nach dem Ende der Kampagne: zurück zum Anfang des letzten Kapitels statt ganz von vorn. */
+function chapterAgain(gold: boolean): string {
+  const e = s.saga && lastChapter(saves, s);
+  return e ? `<button data-a="load" data-id="${esc(e.id)}"${gold ? ' aria-pressed="true"' : ''}>${icon('BookOpen')}${esc(t('sg_redo', { n: chapterOf(e.id) }))}</button>` : '';
+}
 async function saveNow() {
   settle();
   const who = s.player >= 0 ? name(s.player) : t('watch');
@@ -4608,7 +4613,7 @@ function overPanel(): string {
   const again = s.settings.victory.type === 'challenge' || s.saga;
   return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
     <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${lessonHtml(s, overExile, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
-    <div class="row resrow"><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
+    <div class="row resrow"><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${chapterAgain(false)}${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
 }
 function resultPanel(): string {
   const r = s.result!;
@@ -4617,7 +4622,7 @@ function resultPanel(): string {
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive, tale = s.saga?.end;
   // Der naheliegende Schritt steht vorn und ist golden: nach dem Sieg weiterspielen, nach einer verlorenen Herausforderung noch einmal
-  const again = ch || tale ? `<button data-a="chalRetry"${r.won && alive ? '' : ' aria-pressed="true"'}>${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : '';
+  const redo = tale ? chapterAgain(!r.won) : '', again = ch || tale ? `${redo}<button data-a="chalRetry"${(r.won && alive) || redo ? '' : ' aria-pressed="true"'}>${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : '';
   const keep = alive ? `<button data-a="keep"${again && !r.won ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('keepPlaying'))}</button>` : '';
   return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) + chapterRow() : ''}${alive ? resultStats() : r.won ? '' : lessonHtml(s, false, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow">${again && !r.won ? again + keep : keep + again}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${menuButton()}${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
