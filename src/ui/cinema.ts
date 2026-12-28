@@ -93,7 +93,7 @@ function show(b: Beat | null): void {
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
-  audio.setFilm(true, b.score ?? sceneMood(shotKey(b.shot)));
+  audio.setFilm(true, b.score ?? sceneMood(shotKey(b.shot)), b.shot.k === 'band');
   if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
