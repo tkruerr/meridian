@@ -284,6 +284,8 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type NextAct = 'take' | 'wing' | 'home' | 'no';
+export type SpoilsDeal = 'half' | 'mine' | 'keep';
+export type SpoilsAct = SpoilsDeal | 'ask' | 'off' | 'take' | 'waive';
 export type GivebackAct = 'sell' | 'ally' | 'gift' | 'no';
 export type RegainAct = 'vow' | 'grow' | 'peace' | 'strike' | 'buy' | 'later';
 export type AmassAct = 'go' | 'wait' | 'off';
@@ -686,6 +688,7 @@ export type GameEvent =
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
   | { type: 'nextdoor'; how: 'start' | NextAct | 'safe' | 'thanks' | 'fight'; v: number; foe: number; n: number }
   | { type: 'amass'; how: 'start' | 'saw' | 'ready' | AmassAct; foe: number; n: number }
+  | { type: 'spoils'; how: 'cut' | 'take' | 'waive'; ally: number; foe: number; n: number }
   | { type: 'giveback'; how: 'start' | GivebackAct; foe: number; n: number; gold: number }
   | { type: 'regain'; how: 'start' | 'chance' | 'won' | 'lost' | RegainAct; foe: number; n: number }
   | { type: 'tide'; how: 'start' | 'won' | TideAct; foe: number; n: number }
@@ -1170,6 +1173,7 @@ export interface GameState {
   legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number }; next?: number }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
+  spoils?: { deals: { ally: number; foe: number; deal: SpoilsDeal; had: number[]; mine: number }[]; ask?: { ally: number; foe: number }; cut?: { ally: number; foe: number; cells: number[]; all: number; until: number } }; // Wer bekommt die Beute? (spoils.ts)
   giveback?: { at: Record<number, number>; foe?: number; until?: number; next?: number }; // Der Besiegte klopft an (giveback.ts); at: ab wann wer wieder fragt
   regain?: { foe: number; from: number; ask?: number; grown?: number; goal?: number; land?: number[]; until?: number; chance?: number; busy?: boolean; next?: number }; // Verlorenes Land zurückholen (regain.ts)
   amass?: { foe: number; day: number; ids: number[]; auto?: number[]; seen?: boolean; until?: number; again?: number }; // Erst aufmarschieren (amass.ts)

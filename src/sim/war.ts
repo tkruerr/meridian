@@ -20,6 +20,7 @@ import {
   SPEED_LAND,
   SPEED_SEA, ROUT_LOSS, RETREAT_DAMAGE, RETREAT_SEARCH, FLANK_BONUS, LANDING_PENALTY } from './balance';
 import { homePort, orderMove, teleportHome } from './actions';
+import { linked } from './diplomacy';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { gateAt } from './strait';
@@ -42,15 +43,22 @@ import { NONE as NO_ONE, type Army, type GameState } from './types';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
+/** Befreit ein Verbündeter, Vasall oder Lehnsherr Heimatland eines Freundes vom gemeinsamen Feind, gehört es gleich wieder dem Freund. Früher
+ *  behielten Helfer es für immer, und wer mit Freunden gewann, hatte danach weniger Land als vorher.
+ *  Nur wo der Spieler beteiligt ist: Zwischen Bots gab es damit in drei Probewelten ein Viertel weniger Kriege, weil alte Rechnungen fehlen. */
+export function freedFor(s: GameState, cell: number, by: number): number {
+  const home = s.core[cell], prev = s.owner[cell];
+  return s.cities && (home === s.player || by === s.player) && home !== by && home !== prev && prev !== NONE && s.countries[home]?.alive && atWar(s, home, prev) && linked(s, home, by) ? home : by;
+}
 /** Übergibt eine Zelle an einen neuen Besitzer und führt die Kriegsbilanz. */
-export function captureCell(s: GameState, cell: number, by: number): void {
-  const prev = s.owner[cell];
+export function captureCell(s: GameState, cell: number, hand: number): void {
+  const prev = s.owner[cell], by = freedFor(s, cell, hand);
   if (prev === by || s.terrain[cell] === 0) return;
   s.owner[cell] = by;
   if (s.settled) s.settled[cell] = 0;
   s.ownerVersion++;
   if (prev === NONE) return;
-  if (by === s.player) bump(s, 'cells');
+  if (hand === s.player) bump(s, 'cells');
   onCityTaken(s, cell, prev, by);
   const war = findWar(s, by, prev);
   if (war) {
