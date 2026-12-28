@@ -2899,6 +2899,16 @@
     }
   },
   {
+    "id": "2026-12-28-beute",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Wer bekommt die Beute?", "en": "Who gets the spoils?" },
+    "text": {
+      "de": "Bittest du einen Verbündeten um Kriegshilfe, macht ihr jetzt vorher ab, wem das eroberte Land gehört: halbe-halbe, alles für dich oder alles für den Freund. Und befreit ein Freund deine Heimat, bekommst du sie sofort zurück.",
+      "en": "When you ask an ally to join your war, you now agree beforehand who gets the conquered land: half each, all for you or all for your friend. And when a friend frees your homeland, you get it back at once."
+    }
+  },
+  {
     "id": "2026-12-28-anfang",
     "date": "2026-12-28",
     "image": "dawn",

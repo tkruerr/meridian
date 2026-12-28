@@ -12,6 +12,7 @@ import { bestLab, labOpen } from './lab';
 import { DEFAULT_PARAMS } from './ai-params';
 import { applyCommand, canRally, rallyCost, type Command } from './actions';
 import { bestGrowth, bestPact, neighborRisk, type Growth } from './advice';
+import { spoilsCut } from './spoils';
 import { givebackBlock, givebackOpen } from './giveback';
 import { regainOpen, ripeBlock, ripeOpen } from './regain';
 import { afterBlock, afterCost, afterOpen } from './aftermath';
@@ -152,6 +153,7 @@ function* asked(s: GameState, area: DeputyArea): Generator<[topic: string, picks
     if (regainOpen(s)) yield ['regain', [...when(!s.regain!.grown, 'grow', { t: 'regain', act: 'grow' }), ['peace', { t: 'regain', act: 'peace' }]]];
     if (afterOpen(s)) yield ['after', [...when(!afterBlock(s, 'memorial') && has(s, afterCost(s, 'memorial')), 'memorial', { t: 'aftermath', id: 'memorial' }), ['home', { t: 'aftermath', id: 'home' }]]];
   } else if (area === 'abroad') {
+    if (spoilsCut(s)) yield ['spoils', [['take', { t: 'spoils', act: 'take' }]]];
     // Fremde Heimat lieber gegen ein Bündnis zurückgeben oder verkaufen als auf Dauer einen Feind behalten
     if (givebackOpen(s)) yield ['giveback', (['ally', 'sell', 'no'] as const).filter((act) => !givebackBlock(s, act)).map((act): Pick => [act, { t: 'giveback', act }])];
     const gear = gearAdvice(s);

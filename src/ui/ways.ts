@@ -1,6 +1,6 @@
 // „Was jetzt hilft“: Auswege aus einem Krieg, der schlecht läuft. Steht im Seitenfeld über den eigenen Kriegen.
 
-import { PLEA_COST, alliesOf, cheapPeace, enemiesOf, foeRatio, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, greedyFoe, worstFoe, pleaBlock, yieldBlock, type Command } from '../sim';
+import { PLEA_COST, alliesOf, cheapPeace, enemiesOf, foeRatio, inTrouble, lostShare, SUE_KINDS, SUE_STAB, sueBlock, sueList, greedyFoe, worstFoe, spoilsAny, yieldBlock, type Command } from '../sim';
 import { t } from './i18n';
 import { clauseText } from './peace';
 import { sureAsked } from './sure';
@@ -36,7 +36,7 @@ export function waysHtml(c: WinCtx, offers: readonly number[] = []): string {
     seen.add(key);
     deal(kind === 'land' ? 'MapPin' : kind === 'gold' ? 'Coins' : 'Shield', t('wy_sue_' + kind, { c: c.name(worst) }), t('wy_sue_s', { list: list.map((x) => clauseText(c, worst, p, x)).join(', '), st: signed(SUE_STAB) }), { t: 'sue', target: worst, kind });
   }
-  plea: for (const a of alliesOf(s, p)) for (const e of foes) if (pleaBlock(s, p, a, e) === '') { way('HeartHandshake', t('wy_plea', { a: c.name(a) }), t('wy_plea_s', { c: c.name(e), n: PLEA_COST }), cmd({ t: 'plea', target: a, foe: e })); break plea; }
+  plea: for (const a of alliesOf(s, p)) for (const e of foes) if (spoilsAny(s, a, e)) { way('HeartHandshake', t('wy_plea', { a: c.name(a) }), t('wy_plea_s', { c: c.name(e), n: PLEA_COST }), cmd({ t: 'spoils', act: 'ask', target: a, foe: e })); break plea; }
   const lord = foes.find((e) => yieldBlock(s, p, e) === '');
   if (lord !== undefined) way('Crown', t('wy_yield', { c: c.name(lord) }), t('wy_yield_s'), `data-a="pick" data-v="${lord}"`);
   const lost = Math.round(lostShare(s) * 100), r = foeRatio(s), facts = [r >= 1.2 ? t('wy_ratio', { v: (r >= 10 ? Math.round(r) : Math.round(r * 10) / 10).toLocaleString(c.lang) }) : '', lost ? t('wy_lost', { n: lost }) : ''].filter(Boolean).join(' ');
