@@ -41,8 +41,9 @@ export function pactSwap(s: GameState, b: number): number {
 export function pactBlock(s: GameState, a: number, b: number, room = false): TradeBlock {
   if (a === b || !s.countries[a]?.alive || !s.countries[b]?.alive || atWar(s, a, b)) return 'war';
   if (sanctioned(s, a) || sanctioned(s, b) || cutOff(s, a, b)) return 'sanction';
-  if (pactsOf(s, a).some((t) => t.a === b || t.b === b)) return 'have';
-  if (!room && pactsOf(s, a).length >= pactSlots(s, a)) return 'slots';
+  const mine = pactsOf(s, a);
+  if (mine.some((t) => t.a === b || t.b === b)) return 'have';
+  if (!room && mine.length >= pactSlots(s, a)) return 'slots';
   if (pactsOf(s, b).length >= pactSlots(s, b) && (a !== s.player || pactSwap(s, b) < 0)) return 'slotsOther';
   return relation(s, a, b) < PACT_REL ? 'relation' : '';
 }

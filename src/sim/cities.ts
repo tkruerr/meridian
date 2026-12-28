@@ -49,8 +49,8 @@ export function cityAt(s: GameState, cell: number): number {
 
 export const cityOwner = (s: GameState, i: number): number => s.owner[s.cities![i].cell];
 export function citiesOf(s: GameState, c: number): number[] {
-  const out: number[] = [];
-  (s.cities ?? []).forEach((x, i) => { if (s.owner[x.cell] === c) out.push(i); });
+  const out: number[] = [], all = s.cities, owner = s.owner;
+  if (all) for (let i = 0; i < all.length; i++) if (owner[all[i].cell] === c) out.push(i);
   return out;
 }
 
