@@ -130,6 +130,58 @@
     }
   },
   {
+    "id": "2026-12-28-kurswechsel",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Neuer Kurs, neue Bilder",
+      "en": "New course, new pictures"
+    },
+    "text": {
+      "de": "Wer einen neuen Regierungskurs einschlägt, sieht jetzt auch andere Szenen: Frühsport mit Dackel im Park, eine Kiste voller Gummienten im Hafen oder das Telefon unter drei Kissen. Und bei Entscheidungen, die im Krieg öfter kommen, hat jede Antwort einen zweiten Ausgang zum Lesen.",
+      "en": "Whoever sets a new course for the government now gets to see other scenes too: morning exercise with a dachshund in the park, a crate full of rubber ducks in the harbour or the phone under three cushions. And for decisions that come up often in war, every answer has a second little ending to read."
+    }
+  },
+  {
+    "id": "2026-12-28-mosaik",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Das hundertste kleine Spiel",
+      "en": "The hundredth little game"
+    },
+    "text": {
+      "de": "Im Palastkeller liegt ein uraltes Mosaik, und nur die Zahlen am Rand sind geblieben. Sie sagen, wie viele Steine nebeneinander liegen. Tipp dorthin, wo sicher einer liegt, und am Ende erkennst du das Bild. Später leuchtet dir sogar ein ganzes Hochhaus eines vor. Raten musst du nie.",
+      "en": "There is an ancient mosaic in the palace cellar, and only the numbers at the edge are left. They say how many tiles lie side by side. Tap where there is surely a tile, and in the end you will see the picture. Later a whole tower block lights one up for you. You never have to guess."
+    }
+  },
+  {
+    "id": "2026-12-28-tischtennis",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Tischtennis-Diplomatie",
+      "en": "Table tennis diplomacy"
+    },
+    "text": {
+      "de": "Der Staatsgast bringt statt Akten einen Schläger mit. Ein Ring zeigt, wo der Ball ankommt: Tipp links, Mitte oder rechts. Wer genau tippt, wenn sich der Ring schließt, schmettert. Vier Punkte gewinnen, und auf Wunsch kommen die Bälle gemütlich. Und im Seniorenheim wartet Oma Hilde, bisher ungeschlagen.",
+      "en": "The state guest brings a bat instead of files. A ring shows where the ball will land: tap left, centre or right. Tap exactly when the ring closes and you smash. First to four points wins, and you can ask for slow balls. And at the retirement home Granny Hilde is waiting, unbeaten so far."
+    }
+  },
+  {
+    "id": "2026-12-28-schlachtfeld",
+    "date": "2026-12-28",
+    "image": "desert",
+    "title": {
+      "de": "Jede Schlacht hat ihre Landschaft",
+      "en": "Every battle has its landscape"
+    },
+    "text": {
+      "de": "Vom Feldherrnhügel siehst du jetzt, wo gekämpft wird: Schnee im Norden, Dünen in der Wüste, Wasserfälle im Dschungel, Klippen an der Küste oder grüne Hügel mit Windmühle. Reden hältst du auch am Hafen, in der Altstadt, vor den Bergen und am alten Stadttor. Und gefangene Generäle sitzen mal im Schiffsbauch, mal im Burgturm.",
+      "en": "From the commander’s hill you now see where the fighting is: snow in the north, dunes in the desert, waterfalls in the jungle, cliffs on the coast or green hills with a windmill. You also give speeches at the harbour, in the old town, before the mountains and at the old city gate. And captured generals sit in a ship’s hold one time and a castle tower the next."
+    }
+  },
+  {
     "id": "2026-12-28-was-wurde-aus",
     "date": "2026-12-28",
     "image": "safe",
@@ -2464,6 +2516,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-stadtrollen-rat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Die richtige Stadt für die richtige Rolle",
+      "en": "The right city for the right role"
+    },
+    "text": {
+      "de": "Welche Stadt taugt zur Messestadt, welche zum Bollwerk? Ist eine Stadtrolle frei, nennt dir die „Lage“ jetzt die passende Stadt und was sie bringt. Dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "Which city makes a good trade fair city, and which a bulwark? When a city role is free, the situation list now names the right city and what it brings. Your economy minister can take care of it too."
     }
   },
   {
