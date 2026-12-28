@@ -784,8 +784,7 @@ async function boot() {
   // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
-  s = createGame(scn, (Date.now() % 1e9) | 0);
-  // Die Karte braucht auf einem Handy über eine Sekunde: Das Menü erscheint vorher. Klicks darauf warten so lange
+  // Welt und Karte brauchen auf einem Handy über eine Sekunde: Das Menü erscheint vorher. Klicks darauf warten so lange
   let ready = () => {};
   if (titleOpen && !bootsInto()) {
     applyUiScale();
@@ -794,6 +793,7 @@ async function boot() {
     ready = holdClicks(ui);
     await painted();
   }
+  s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
@@ -3340,6 +3340,7 @@ function followFocus(): void {
   if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
 }
 function render() {
+  if (!s) return; // beim Start: Die Welt entsteht erst, das Menü steht schon
   view.invalidateArmies();
   if (soundOpen && (win || rankOpen || savesOpen || helpOpen)) { soundOpen = false; renderSound(); } // die Einstellungen lägen sonst über dem gerade geöffneten Fenster
   if (inLoop || day.busy) { fullDue = true; return; }
@@ -3439,6 +3440,7 @@ function syncTopHeight() {
 
 // Spielstände speichern das Länderkürzel; angezeigt wird der Name in der aktuellen Sprache.
 function tagName(tag: string): string {
+  if (!s) { const c = scn?.countries.find((x) => x.tag === tag); return c ? countryName({ tag, name: { de: c.de, en: c.en } }, lang()) : tag; } // das Menü steht schon, bevor die Welt fertig ist
   const c = s.countries.find((x) => x.tag === tag);
   return c ? countryName(c, lang()) : tag;
 }
