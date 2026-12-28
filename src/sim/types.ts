@@ -97,6 +97,7 @@ export interface Country {
   nextCourse?: number;
   duty?: -1 | 1; // Zollpolitik: -1 Freihandel, 1 Schutzzölle (duty.ts)
   nextDuty?: number;
+  badDebt?: number; // hat einen Kredit platzen lassen: bis zu diesem Tag leiht ihm kein Computerland mehr
   wonders?: string[]; // fertige Weltwunder
   wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
@@ -565,7 +566,7 @@ export type GameEvent =
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
-  | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
+  | { type: 'loan'; how: 'claim' | 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }

@@ -1,6 +1,7 @@
 // Haushalt der KI: Sie vergleicht alle Ausbauten nach Ertrag je Goldstück und spart auf den besten,
 // statt zufällig zu bauen. Dazu Heeresgröße, Steuern, Staatskurs und Forschungsziele.
 
+import { botBorrow } from './loan';
 import { dutyCounsel, setDuty } from './duty';
 import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TECH, PROJECT_TRADE_GAIN, UPKEEP_PER_1000_PER_DAY } from './balance';
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
@@ -208,6 +209,7 @@ export function govern(s: GameState, id: number, enemies: number[], p: AiParams)
   const inc = Math.max(0.05, st.income), days = c.treasury / inc, stab = c.stab ?? 60;
   if ((c.weary ?? 0) > 0.35 && canRally(s, id) && c.treasury > (war ? 1.5 : 3) * rallyCost(s, id)) rally(s, id);
   if (!s.cities) return;
+  botBorrow(s, id, war);
   if ((c.nextPolicy ?? 0) <= s.day) {
     const now = c.tax ?? 0;
     const tax = stab < 30 ? -1 : now === 1 ? (stab < p.taxHigh - 17 ? 0 : 1) : stab > p.taxHigh ? 1 : 0;

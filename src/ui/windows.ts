@@ -52,7 +52,7 @@ import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
-  lobbyCost, mineBlock, mineCost, pactValue, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
+  lobbyCost, debtsOf, loanLeft, mineBlock, mineCost, pactValue, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
 import { PACT_REL } from '../sim/trade';
@@ -524,7 +524,7 @@ export function effectText(e: Partial<Record<string, number>>, income: number, c
 
 /** Kurzdaten der Erweiterung für das Seitenpanel eines Landes. */
 export function countryRows(c: WinCtx, id: number): string {
-  const { s, esc } = c, k = s.countries[id];
+  const { s, esc, fmt } = c, k = s.countries[id];
   if (!s.cities || !k.alive) return '';
   const st = Math.round(k.stab ?? 60);
   const rows = [
@@ -532,6 +532,8 @@ export function countryRows(c: WinCtx, id: number): string {
     `<dt>${esc(t('techCount'))}</dt><dd>${k.techs?.length ?? 0} / ${TECHS.length}</dd>`,
     `<dt>${esc(t('course'))}</dt><dd>${esc(t('c_' + (k.course ?? 'balance')))}</dd>`,
   ];
+  const owes = debtsOf(s, id);
+  if (owes.length) rows.push(`<dt>${esc(t('loOwes'))}</dt><dd>${esc(`${fmt(owes.reduce((n, l) => n + loanLeft(l), 0))} ${t('loOwesTo', { c: owes.map((l) => c.name(l.a)).join(', ') })}`)}</dd>`);
   if ((k.air ?? 0) + (k.missiles ?? 0) + (k.nukes ?? 0) > 0) rows.push(`<dt>${esc(t('weaponsRow'))}</dt><dd class="${(k.nukes ?? 0) > 0 && id !== s.player ? 'bad' : ''}">${k.air ?? 0} / ${k.missiles ?? 0} / ${k.nukes ?? 0}</dd>`);
   if (k.wonders?.length) rows.push(`<dt>${esc(t('w_wonders'))}</dt><dd>${esc(k.wonders.map((w) => t('wo_' + w)).join(', '))}</dd>`);
   return rows.join('');

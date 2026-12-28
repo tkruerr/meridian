@@ -1237,9 +1237,9 @@ function handleEvents(evs: GameEvent[]) {
       case 'showdown': key = 'ev_sd_' + e.how; ids = { c: e.foe }; cls = e.how === 'won' || e.how === 'deal' ? 'good' : e.how === 'lost' || e.how === 'war' ? 'bad' : ''; break;
       case 'loan': {
         const mine = e.b === p; // der Spieler ist Schuldner
-        if (!mine && e.a !== p) break;
+        if (!mine && e.a !== p) { if (e.how === 'new' && p >= 0 && atWar(s, p, e.b)) { key = 'ev_loan_enemy'; ids = { by: e.a, to: e.b }; gold = e.gold; cls = 'bad'; } break; }
         ids = { c: mine ? e.a : e.b };
-        key = 'ev_loan_' + (e.how === 'new' ? (mine ? 'in' : 'out') : e.how === 'done' ? (mine ? 'paid' : 'back') : e.how === 'default' ? (mine ? 'stop' : 'lost') : e.how === 'forgive' ? 'forgive' : mine ? 'voidb' : 'voida');
+        key = 'ev_loan_' + (e.how === 'new' ? (mine ? 'in' : 'out') : e.how === 'done' ? (mine ? 'paid' : 'back') : e.how === 'default' ? (mine ? 'stop' : 'lost') : e.how === 'claim' ? 'claim' : e.how === 'forgive' ? 'forgive' : mine ? 'voidb' : 'voida');
         cls = e.how === 'default' || (e.how === 'void' && !mine) ? 'bad' : 'good';
         break;
       }
