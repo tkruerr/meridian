@@ -3828,18 +3828,18 @@ function situationNow(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
+  const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   // Der nächste Zug im Krieg: erst die bedrohte eigene Stadt, dann ein lohnendes Ziel
   const { guard, strike } = warMoves();
   if (guard) items.push({ cls: 'bad', text: t(guard.ids.length === 1 ? 'mv_guard1' : 'mv_guard', { city: s.cities![guard.city][lang()], n: guard.ids.length, foe: fmt(guard.theirs), own: fmt(guard.mine) }), c: guard.foe, fix: [{ t: 'move', ids: guard.ids, cell: guard.cell }], look: guard.cell });
   if (strike) items.unshift({ cls: 'good', text: `${t(strike.theirs ? 'mv_weak' : 'mv_open', { city: s.cities![strike.city][lang()], c: name(strike.foe), foe: fmt(strike.theirs), own: fmt(strike.mine) })} ${t(strike.ids.length === 1 ? 'mv_go1' : 'mv_go', { n: strike.ids.length })}`, c: strike.foe, fix: [{ t: 'move', ids: strike.ids, cell: strike.cell }], look: strike.cell, k: 'strike' });
-  const go = strike || guard ? null : goAhead(s);
+  const go = strike || guard || !calm ? null : goAhead(s); // steht der Feind im eigenen Land, rät niemand zum Marsch auf seine Hauptstadt
   if (go) items.unshift({ cls: 'good', text: t('mv_attack', { c: name(go.c), city: capitalName(go.c), v: (Math.round(Math.min(go.odds, 10) * 10) / 10).toLocaleString(lang()) }), c: go.c, fix: [{ t: 'standing', mode: 'attack' }], k: 'attack' });
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');
     items.unshift({ cls: 'good', text: `${t('ripe_' + ripe.why)} ${t(list ? 'ripe_deal' : 'ripe_plain', { c: name(ripe.foe), list })}`, c: ripe.foe, deal: ripe.foe, k: 'ripe' });
   }
-  const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill', 'mediate']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '') || items[i].k?.startsWith('mail')) items.splice(i, 1); }
   // Das Heer wächst mit dem Reich: im Krieg ab einer Armee, im Frieden erst, wenn der Schatz wirklich mehr hergibt
   const arm = short ? null : armCounsel(s), atPeace = !enemiesOf(s, p).length;
@@ -3857,7 +3857,7 @@ function situationNow(): string {
   if (ideasFull({ s })) items.push({ cls: 'good', text: t('sit_ide'), w: 'missions', pg: 'ideas' });
   if (dragonReady(s)) items.push({ cls: 'good', text: t('sit_dgn'), w: 'military', pg: 'dragon' });
   if (houseOpen(s) && s.house!.plans.length) items.push({ cls: 'good', text: t('sit_hse'), w: 'state', pg: 'house' });
-  if (tinkerOpen(s) && s.tinker!.ideas >= 3) items.push({ cls: 'good', text: t('sit_tnk', { n: s.tinker!.ideas }), w: 'research', pg: 'knall' });
+  if (calm && tinkerOpen(s) && s.tinker!.ideas >= 3) items.push({ cls: 'good', text: t('sit_tnk', { n: s.tinker!.ideas }), w: 'research', pg: 'knall' });
   if (path) items.push({ cls: 'good', text: t(s.nation?.cur ? 'nw_sitSwap' : s.nation?.done.length ? 'nw_sitNext' : 'nw_sitFirst', { x: t('nw_' + path), fx: nationGain(winCtx(), nationStepDef(path)!), old: s.nation?.cur ? t('nw_' + s.nation.cur) : '' }), w: 'missions', pg: 'path', ...(s.nation?.done.length || s.nation?.cur ? { fix: [{ t: 'nation', id: path }] } : {}), k: 'path' });
   const era = calm && s.era && s.day - s.era.from > 20 ? seldom('era', () => eraCounsel(s)) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
