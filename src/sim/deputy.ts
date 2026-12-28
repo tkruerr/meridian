@@ -43,7 +43,7 @@ import { SD_COST, SD_DAYS, SD_ROUNDS, sdSeen } from './showdown';
 import { fallenBlock, fallenOpen, loreChoices, loreDue, raiseCost } from './legend';
 import { nationCounsel } from './nation';
 import { openingDue, pushCost, raceRival } from './race';
-import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy } from './remedy';
+import { bestSpend, buyRemedy, calmRemedy, mineRemedy, purseRemedy, sellRemedy } from './remedy';
 import { launchRisk, spaceCost, spaceOpen } from './space';
 import { cabalBlock, cabalCost, cabalOpen } from './cabal';
 import { fallBlock, fallCost, fallOpen } from './fall';
@@ -219,6 +219,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const buy = buyRemedy(s, p), purse = loss ? purseRemedy(s, p) : null, pact = bestPact(s, p), grow = growPlan(s), loan = grow ? null : bestSpend(s, p, ['loan']);
     if (buy) yield ['buy', buy.cmds, 0];
     else { const mine = mineRemedy(s, p); if (mine) yield ['mine', mine.cmds, mine.cost]; }
+    const sell = sellRemedy(s, p, 1); // eine Einheit bleibt als Reserve, falls der Bedarf wächst
+    if (sell) yield ['sell', sell.cmds, 0];
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     const up = pactUpgrade(s, p, true); // Dritte verdrängt er nicht
