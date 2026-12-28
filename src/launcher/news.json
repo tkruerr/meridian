@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-dritte-antwort",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Sieben neue Antworten",
+      "en": "Campaign: seven new answers"
+    },
+    "text": {
+      "de": "Wo du in der Kampagne bisher nur zwischen zwei Antworten wählen konntest, gibt es jetzt oft eine dritte. Lass die Köche zweier Armeen gemeinsam kochen, gib einem Reporter für einen Tag dein Amt oder warte im Dunkeln, wer seine Maske abholt.",
+      "en": "Where the campaign used to offer only two answers, there is now often a third. Have the cooks of two armies make dinner together, let a reporter govern for a day, or wait in the dark to see who comes back for a mask."
+    }
+  },
+  {
+    "id": "2026-12-28-album",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das Album der Geschichte",
+      "en": "Campaign: the story album"
+    },
+    "text": {
+      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen.",
+      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding."
+    }
+  },
+  {
+    "id": "2026-12-28-suppe",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Der Marschall ganz privat",
+      "en": "Campaign: the Marshal in private"
+    },
+    "text": {
+      "de": "In Kapitel 2 lernst du den Marschall jetzt besser kennen. Wer rüstet, hält eine Parade vor seinem Fernglas ab. Wer verhandelt, isst Suppe bei seiner Mutter. Und wer seine Agenten schickt, findet im Keller keine Raketen, sondern achtzig Meter Modelleisenbahn.",
+      "en": "In chapter 2 you now get to know the Marshal better. If you arm, you hold a parade in front of his binoculars. If you negotiate, you eat soup at his mother’s. And if you send your agents, they find no missiles in his cellar, but eighty metres of model railway."
+    }
+  },
+  {
     "id": "2026-12-28-rat",
     "date": "2026-12-28",
     "image": "vote",
@@ -195,6 +234,32 @@
     }
   },
   {
+    "id": "2026-12-28-gans",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Eine Gans klaut deine Rede",
+      "en": "A goose steals your speech"
+    },
+    "text": {
+      "de": "Auf dem Platz kann jetzt noch mehr dazwischenkommen: Ein Handy klingelt, der Eiswagen fährt vorbei, das Mikrofon fällt aus, oder ein Brautpaar will durch. Du entscheidest, wie du reagierst, und der Platz zeigt dir, ob es ankam.",
+      "en": "There are more surprises on the square: a phone rings, the ice cream van drives by, the microphone dies, or a bridal couple needs to get through. You decide how to react, and the square shows you how it went down."
+    }
+  },
+  {
+    "id": "2026-12-28-platz",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Bei deiner Rede ist der Platz voller Leben",
+      "en": "The square comes alive during your speech"
+    },
+    "text": {
+      "de": "Hältst du eine Rede, siehst du jetzt, was auf dem Platz passiert: Hüte fliegen, Fremde umarmen sich, und wenn ein Satz danebengeht, hustet jemand in die Stille. 18 neue Szenen sind dabei.",
+      "en": "When you give a speech, you now see what happens on the square: hats fly, strangers hug, and when a line falls flat, someone coughs into the silence. There are 18 new scenes."
+    }
+  },
+  {
     "id": "2026-12-28-verhoer",
     "date": "2026-12-28",
     "image": "safe",
@@ -205,6 +270,32 @@
     "text": {
       "de": "Nach dem Anschlag kannst du Mara, Emil und Otto die ganze Nacht verhören. Lies das Protokoll genau: Nur der Verräter erwähnt etwas, das nicht in der Zeitung stand. Hast du ihn überführt, geht es weiter. Als Doppelagent erzählt er dem Zirkel eine Lüge deiner Wahl, und jede hilft dir im letzten Kapitel anders. Vor Gericht entscheidest du, ob er Milde verdient.",
       "en": "After the attack you can question Mara, Emil and Otto all night long. Read the record closely: only the traitor mentions something that was not in the newspaper. Once you have caught them, the story goes on. As a double agent they tell the Circle a lie of your choice, and each one helps you in a different way in the final chapter. In court you decide whether they deserve mercy."
+    }
+  },
+  {
+    "id": "2026-12-28-quer",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Minispiele im Querformat: freie Sicht",
+      "en": "Mini-games sideways: a clear view"
+    },
+    "text": {
+      "de": "Hältst du das Handy quer, steht das Spielfeld jetzt ganz frei auf der linken Seite. Text, Tipps und Knöpfe stehen rechts daneben und verdecken nichts mehr.",
+      "en": "Hold your phone sideways and the playing field now sits in full view on the left. Text, tips and buttons stand next to it on the right and no longer cover anything."
+    }
+  },
+  {
+    "id": "2026-12-28-uhr",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Der Goldfisch reist im Einmachglas",
+      "en": "The goldfish travels in a jam jar"
+    },
+    "text": {
+      "de": "Verlierst du eine Stadt, siehst du sechs neue kleine Abschiede. Holst du sie zurück, geht genau diese Geschichte gut aus: Die Turmuhr bekommt ihren Zeiger wieder, und die Schachpartie vor dem Café geht weiter.",
+      "en": "When you lose a city, you now see six new little farewells. Win it back, and that very story ends well: the tower clock gets its hand back, and the chess game outside the café goes on."
     }
   },
   {
@@ -1050,6 +1141,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-pfaendung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Schulden verschwinden nicht mehr einfach",
+      "en": "Debts no longer just vanish"
+    },
+    "text": {
+      "de": "Bisher konntest du dir viel Gold leihen, die Zahlung einstellen und das meiste behalten. Jetzt pfändet der Geldgeber drei Viertel der Restschuld in kleinen Raten. In der Not hilft das immer noch, weil die Raten viel niedriger sind. Verschenktes Gold ist es nicht mehr.",
+      "en": "Until now you could borrow a lot of gold, stop paying and keep most of it. Now the lender seizes three quarters of what is left in small instalments. It still helps in an emergency, because the instalments are much lower. But it is no longer free gold."
     }
   },
   {

@@ -5,6 +5,7 @@ import { box, ease, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 const SKIN = '#e8b98c', INK = '#101a2e', GOLD = '#e6b93f', RED = '#e8583f', IVORY = '#f4ead2';
+const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const eyes = (c: Ctx, y: number, w: number, r: number): void => { for (const d of [-1, 1]) oval(c, INK, d * w, y, r); };
 /** Schallwellen in eine Richtung (dir -1 oder 1), oder ringsum. */
 const waves = (c: Ctx, x: number, y: number, t: number, col: string, a = -0.6, b = 0.6): void => { for (let i = 0; i < 3; i++) { const q = (t * 0.9 + i / 3) % 1; c.globalAlpha = 1 - q; c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.arc(x, y, 18 + 58 * q, a, b); c.stroke(); } c.globalAlpha = 1; };
@@ -53,6 +54,26 @@ const ART: Record<HeckleId, (c: Ctx, t: number) => void> = {
     for (let i = 0; i < 9; i++) oval(c, i % 2 ? '#3a4258' : '#4b546c', 60 + i * 112 + 10 * Math.sin(t * 0.6 + i), 46 + 16 * (i % 3), 100, 40);
     c.strokeStyle = 'rgba(175,210,240,.6)'; c.lineWidth = 2.4; c.beginPath(); for (let i = 0; i < 150; i++) { const x = (i * 137.5) % 1060 - 20, y = ((i * 71.3 + t * 900) % 520) + 60; c.moveTo(x, y); c.lineTo(x - 7, y + 26); } c.stroke();
     for (let i = 0; i < 6; i++) { const w = (t * 1.6 + i / 6) % 1; oval(c, `rgba(200,225,245,${1 - w})`, 500 + (i - 2.5) * 16, 296 - 12 * Math.sin(Math.PI * w), 3); } c.globalAlpha = 1;
+  },
+  phone: (c, t) => {
+    const b = Math.sin(t * 34) * 3 * (Math.sin(t * 3) > -0.2 ? 1 : 0); c.save(); c.translate(622, 384); bust(c, '#4e7a86', '#2c2430'); eyes(c, -2, 8, 3.4); oval(c, '#7a1f1a', 0, 10, 5, 6); line(c, '#4e7a86', 12, 28, 44, 44, 8); oval(c, SKIN, 44, 2, 8); c.translate(44 + b, -30); c.rotate(b * 0.03); box(c, INK, -20, -40, 40, 70, 8); box(c, '#8fe0b8', -15, -33, 30, 50, 3); oval(c, SKIN, 0, -10, 9, 10); oval(c, '#d8d4cc', 0, -18, 10, 6); c.restore(); waves(c, 666, 346, t, GOLD, -0.9, 0.5); waves(c, 666, 346, t, GOLD, 2.6, 4);
+  },
+  snore: (c, t) => {
+    const u = 0.5 + 0.5 * Math.sin(t * 2.2); c.save(); c.translate(384, 372); c.rotate(-0.22); bust(c, '#7a5a86', '#d8d4cc'); for (const d of [-1, 1]) line(c, INK, 3, d * 12, -3, d * 5, -1); oval(c, '#7a1f1a', 0, 11, 5 + 4 * u, 3 + 6 * u); oval(c, 'rgba(190,230,250,.75)', 10, 6, 5 + 9 * u); c.restore(); for (let i = 0; i < 4; i++) { const q = (t * 0.3 + i / 4) % 1; c.globalAlpha = Math.min(1, 3 * (1 - q)); c.fillStyle = IVORY; c.font = `800 ${22 + 34 * q}px sans-serif`; c.textAlign = 'center'; c.fillText('Z', 370 + 40 * Math.sin(q * 5), 330 - 170 * q); } c.globalAlpha = 1;
+  },
+  goose: (c, t) => {
+    const q = ease(t, 0.2, 1.2), w = Math.sin(t * 8) * 4; c.save(); c.translate(548 + 78 * q, 392 - 6 * Math.abs(Math.sin(t * 8))); for (const d of [-7, 7]) line(c, '#f09a3c', 5, d, 20, d + w * (d > 0 ? 1 : -1), 40); poly(c, '#e8ecf2', -34, -4, -56, -22, -30, -20); oval(c, '#f8fafc', 0, 0, 38, 24, -0.1); oval(c, '#d8e0ea', -6, 0, 22, 13, -0.2); line(c, '#f8fafc', 15, 26, -8, 34, -54); oval(c, '#f8fafc', 36, -62, 15, 13); poly(c, '#f09a3c', 46, -68, 68, -60, 46, -53); oval(c, INK, 39, -66, 2.8); for (let i = 0; i < 3; i++) { c.save(); c.translate(64, -54); c.rotate(-0.3 + i * 0.34 + 0.08 * Math.sin(t * 9 + i)); box(c, '#fffdf4', -4, 0, 30, 42, 1); for (let k = 0; k < 4; k++) box(c, '#8a8498', 0, 8 + k * 8, 20, 2.4, 0); c.restore(); } c.restore(); for (let i = 0; i < 3; i++) { const u = (t * 0.4 + i / 3) % 1; c.save(); c.translate(520 + 90 * u + i * 8, 270 + 120 * u); c.rotate(t * 2 + i); box(c, '#fffdf4', -10, -13, 20, 26, 1); c.restore(); }
+  },
+  ice: (c, t) => {
+    const q = ease(t, 0, 1.2); c.save(); c.translate(616 + 240 * (1 - q), 398 + Math.abs(Math.sin(t * 9)) * -2); box(c, '#f4b8c8', -74, -84, 148, 84, 12); box(c, '#fff4f0', -74, -40, 148, 12, 0); box(c, '#5a3a4a', -58, -74, 76, 32, 3); for (let i = 0; i < 6; i++) poly(c, i % 2 ? '#fff' : RED, -64 + i * 15, -84, -49 + i * 15, -84, -51 + i * 15, -64, -66 + i * 15, -64); box(c, '#bfe4f0', 30, -74, 36, 32, 5); for (const x of [-44, 44]) { oval(c, INK, x, 2, 17); oval(c, '#8a8690', x, 2, 7); } poly(c, '#d8a058', -18, -112, 18, -112, 0, -84); oval(c, '#fff0c8', -10, -118, 14); oval(c, '#f08aa8', 10, -118, 14); oval(c, '#8a5a3c', 0, -134, 14); c.restore(); waves(c, 616 + 240 * (1 - q), 262, t, GOLD, -2.6, -0.5);
+  },
+  mic: (c, t) => {
+    const z = Math.sin(t * 13) > 0.1; c.strokeStyle = '#1c1822'; c.lineWidth = 7; c.beginPath(); c.moveTo(500, 352); c.quadraticCurveTo(560, 400, 606, 372); c.stroke(); c.beginPath(); c.moveTo(648, 360); c.quadraticCurveTo(690, 372, 720, 410); c.stroke(); box(c, '#2a2438', 598, 360, 18, 20, 3); box(c, '#2a2438', 640, 350, 18, 20, 3); for (const d of [0, 9]) line(c, '#d8dce4', 3, 640, 355 + d, 628, 357 + d); if (z) { line(c, '#ffe45e', 5, 618, 366, 624, 352, 630, 368, 640, 350); for (let i = 0; i < 5; i++) line(c, '#fff4b0', 3, 628 + 16 * Math.cos(i * 1.26 + t), 358 + 16 * Math.sin(i * 1.26 + t), 628 + 28 * Math.cos(i * 1.26 + t), 358 + 28 * Math.sin(i * 1.26 + t)); }
+    c.save(); c.translate(500, 274); c.scale(0.8, 0.8); for (const d of [-1, 1]) line(c, RED, 9, -24 * d, -24, 24 * d, 24); c.restore();
+  },
+  bride: (c, t) => {
+    const q = ease(t, 0, 1.6), x = 640 - 20 * q; for (const [d, coat] of [[-1, '#2a2a3a'], [1, '#fffdf8']] as const) { c.save(); c.translate(x + d * 34 + 90 * (1 - q), 376 - 5 * Math.abs(Math.sin(t * 4 + d))); if (d > 0) { poly(c, 'rgba(255,255,255,.75)', -22, -18, 22, -18, 44, 88, -40, 88); } bust(c, coat, d > 0 ? '#c8a060' : '#4a3028'); eyes(c, -2, 8, 2.8); c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath(); c.arc(0, 4, 8, 0.4, 2.7); c.stroke(); if (d > 0) { for (let i = 0; i < 5; i++) oval(c, i % 2 ? '#f8c0d0' : '#fff', -16 + i * 8, -24, 5.5); for (let i = 0; i < 6; i++) oval(c, ['#f08aa8', '#fff', '#e8583f'][i % 3], -34 + (i % 3) * 11, 52 + ((i / 3) | 0) * 9, 7); } else { poly(c, '#fff', -8, 26, 8, 26, 0, 46); poly(c, RED, -9, 28, 9, 38, 9, 28, -9, 38); } c.restore(); }
+    for (let i = 0; i < 14; i++) { const u = (t * 0.5 + i / 14) % 1; c.globalAlpha = 1 - u * 0.6; oval(c, ['#f8c0d0', '#fff', GOLD][i % 3], 540 + ((i * 47) % 200), 250 + 150 * u, 5, 3.4, i); } c.globalAlpha = 1;
   },
 };
 export function drawHeckle(c: Ctx, id: HeckleId, t: number): void { c.save(); c.lineCap = c.lineJoin = 'round'; ART[id](c, t); c.restore(); }

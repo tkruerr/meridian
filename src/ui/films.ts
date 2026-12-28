@@ -177,6 +177,7 @@ import { EXILE_ACTS } from '../sim/exile';
 import { FAILS, PARTINGS, type PartingId } from './farewells';
 import { MIDNIGHTS } from './midnight';
 import { ECHO_ID, ECHOES, type Echo } from './ovation';
+import { podiumOf } from './podia';
 import { TALES } from './citytale';
 import { SIGNINGS } from './signing';
 import { type ConquestId, EXITS, HALLS, MAPS } from './conquest';
@@ -551,14 +552,15 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Rede an die Nation ----------
-/** Kriege gibt es viele: Vier Anfänge wechseln sich ab, Karte und Szene zeigen denselben */
-export const speechIntro = (q: { why: string; until: number }): string => (q.why === 'war' ? inTurn('sp_i_war', 4, q.until) : 'sp_i_' + q.why);
+/** Reden gibt es viele: Die Anfänge wechseln sich ab, Karte und Szene zeigen denselben */
+export const speechIntro = (q: { why: string; until: number }): string => (q.why === 'first' ? 'sp_i_first' : inTurn('sp_i_' + q.why, q.why === 'war' ? 4 : 3, q.until));
 export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   const pic = (what: 'one' | 'cards', ids: string[]): Shot => ({ k: 'question', what, id: 'speech:' + ids[0], ids: ids.map((x) => 'speech:' + x), own: host }); // was jede Antwort auf dem Platz bewirkt
-  if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t(speechIntro(q), { c: foe }) };
+  const spot = (key: string, crowd: number): Shot => { const id = podiumOf(key); return id ? { k: 'plaza', id, own: host } : square(crowd); }; // mitten auf dem Platz oder am Pult
+  if (fresh) { const key = speechIntro(q); yield { shot: spot(key, q.crowd), chap, title: t('sp_t_' + why), text: t(key, { c: foe }) }; }
   while (s.speech) {
     if (heckleOpen(s)) {
       const v = s.speech.crowd, id = s.speech.heckle!, oops: Shot = { ...square(v), heckle: id } as Shot; let act: SlipAct | '' = '';
@@ -579,7 +581,8 @@ export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     if (!said) return;
     const now = m.crowd, d = now - was;
     yield { shot: pic('one', [said]), chap, who: you(o), text: t(inTurn('sp_q_' + said, 4, s.day * 8 + m.said.length)), ms: 2800 };
-    yield { shot: square(now), chap, text: t(inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length)), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
+    const heard = inTurn(d >= 10 || now >= 100 && d <= 0 ? 'sp_r_good' : d > 0 ? 'sp_r_ok' : 'sp_r_bad', 4, s.day * 8 + m.said.length);
+    yield { shot: spot(heard, now), chap, text: t(heard), meter: meter(now, d), sound: d > 0 || now >= 100 ? 'cheer' : 'boo', ms: 3000 };
     if (outcome === 'great' || outcome === 'good' || outcome === 'flat') { // wie die Rede nachwirkt: jedes Mal ein anderes Bild
       const n = Number(inTurn1(`sp_x_${outcome}_`, ECHOES[outcome] + 1, s.day).slice(`sp_x_${outcome}_`.length)), v = { n: outcome === 'great' ? GREAT_STAB : outcome === 'good' ? GOOD_STAB : FLAT_STAB }, told = n > ECHOES[outcome];
       yield { shot: told ? square(outcome === 'great' ? 100 : now) : { k: 'echo', id: (ECHO_ID[outcome] + n) as Echo, own: host }, chap, title: t('sp_e_' + outcome), text: told ? t(`sp_e_${outcome}_s`, v) : `${t(`sp_x_${outcome}_${n}`)} ${t(outcome === 'flat' ? 'sp_x_down' : 'sp_x_up', v)}`, sound: outcome === 'flat' ? undefined : 'cheer' };
