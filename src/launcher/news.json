@@ -533,6 +533,19 @@
     }
   },
   {
+    "id": "2026-12-28-unterwerfung",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Klar gesagt: wer wird Vasall?",
+      "en": "Plainly told: who becomes a vassal?"
+    },
+    "text": {
+      "de": "Endet ein Krieg mit einer Unterwerfung, sagt die große Meldung jetzt genau das und was es für dich heißt.",
+      "en": "When a war ends in submission, the big bulletin now says exactly that and what it means for you."
+    }
+  },
+  {
     "id": "2026-12-28-exil-kopf",
     "date": "2026-12-28",
     "image": "defeat",
@@ -3682,7 +3695,10 @@
     "id": "2026-12-28-flotte",
     "date": "2026-12-28",
     "image": "sea",
-    "title": { "de": "Deine Flotte legt von selbst ab", "en": "Your fleet sets sail on its own" },
+    "title": {
+      "de": "Deine Flotte legt von selbst ab",
+      "en": "Your fleet sets sail on its own"
+    },
     "text": {
       "de": "Im Krieg griffen deine Armeen schon ohne Befehl an, deine Schiffe lagen aber im Hafen. Jetzt fahren auch sie los, versenken feindliche Schiffe und blockieren feindliche Häfen. Eigene Befehle gehen immer vor. Wer das nicht will, stellt „Armeen ohne Befehl“ auf „Land verteidigen“.",
       "en": "In war your armies already attacked without orders, but your ships stayed in port. Now they set sail too, sink enemy ships and blockade enemy ports. Your own orders always come first. If you do not want this, set “Armies without orders” to “Defend the country”."
@@ -3692,7 +3708,10 @@
     "id": "2026-12-28-luftwaffe",
     "date": "2026-12-28",
     "image": "air",
-    "title": { "de": "General Otto fliegt jetzt Luftangriffe", "en": "General Otto now flies air strikes" },
+    "title": {
+      "de": "General Otto fliegt jetzt Luftangriffe",
+      "en": "General Otto now flies air strikes"
+    },
     "text": {
       "de": "Führt General Otto dein Heer, schickt er im Krieg deine Flugzeuge los, sobald sie bereit sind, und feuert Raketen auf große Heere. Ist die Kasse voll, kauft er beides nach. Atomwaffen rührt er nie an. Dazu ist der Kriegsrat jetzt an 258 neuen Probekriegen geeicht.",
       "en": "When General Otto leads your army, he sends your aircraft into war as soon as they are ready and fires missiles at large armies. When the treasury is full, he buys more of both. He never touches nuclear weapons. The war council is now also calibrated on 258 new test wars."
