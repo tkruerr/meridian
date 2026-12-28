@@ -17,7 +17,7 @@ import { drillAwe } from './drill';
 import { dragonAwe } from './dragon';
 import { ideaAwe } from './ideas';
 import { feudBold } from './feud';
-import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
+import { defendersOf, linked, wantsBack, relation, vassalsOf } from './diplomacy';
 import { COAST_GUARD, COAST_MEN, digCover } from './front';
 import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
@@ -145,6 +145,14 @@ export const HOME = -2;
 export const DWARF_ARMIES = 2, DWARF_RATIO = 2.5, DWARF_LANDING = 1.5; // Landung bei so einem Zwerg: weniger Aufschlag, er kommt nicht an den Strand
 const dwarfed = (s: GameState, id: number, e: number, help: number): boolean =>
   !!s.cities && s.stats[id].armies <= DWARF_ARMIES && s.stats[e].armyStrength > DWARF_RATIO * (s.stats[id].armyStrength + help);
+const SAIL_FAR = 40, HOME_WATCH = 0.35, EXPOSED = 0.15;
+/** Wohin eine Armee unterwegs ist. */
+const headed = (a: Army): number => (a.path.length ? a.path[a.path.length - 1] : a.next >= 0 ? a.next : a.cell);
+/** Hat das Land einen Nachbarn auf der eigenen Landmasse, der ein leeres Kernland nehmen könnte? */
+const exposed = (s: GameState, id: number): boolean => {
+  const home = landmass(s, s.countries[id].capital), mine = power(s, id);
+  return s.stats[id].neighbors.some((n) => s.countries[n]?.alive && !linked(s, id, n) && power(s, n) > EXPOSED * mine && landmass(s, s.countries[n].capital) === home);
+};
 const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   for (const _ of commandParts(s, id, enemies, p, only, focus)) { /* ohne Pause weiter */ }
@@ -320,6 +328,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   }
 
   // 4. Aufgaben verteilen, die wertvollste (nach Nähe) zuerst
+  const homeland = landmass(s, c.capital), ownPow = own.reduce((v, x) => v + x.pow, 0), watchful = !!s.cities && own.length > 2 && exposed(s, id);
   while (free.length && tasks.length) {
     let bi = -1, bs = 0;
     for (let i = 0; i < tasks.length; i++) {
@@ -344,6 +353,11 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       team.push(x); sum += x.pow;
     }
     if (!team.length || sum < need) continue; // nicht zu schaffen: nächste Aufgabe
+    // Weit übers Meer geht nie das ganze Heer: Daheim bleibt eine Wache, sonst nimmt der Nachbar das leere Kernland
+    if (landing && watchful && t.kind !== 'defend' && cellDistance(c.capital, t.cell, W) > SAIL_FAR) {
+      const left = own.reduce((v, x) => v + (team.includes(x) || landmass(s, headed(x.a)) !== homeland ? 0 : x.pow), 0);
+      if (left < HOME_WATCH * ownPow) continue;
+    }
     // Schon dort, und trotzdem gehört das Feld dem Feind: Ein Trupp nebenan deckt es. Der muss weg, sonst wartet man hier ewig
     if (t.kind !== 'defend' && team[0].cell === t.cell && s.countries[s.owner[t.cell]]?.capital !== t.cell && atWar(s, id, s.owner[t.cell])) {
       const k = clusters.filter((q) => cellDistance(q.cell, t.cell, W) <= COVERED && s.terrain[q.cell] !== 0).sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W))[0];
