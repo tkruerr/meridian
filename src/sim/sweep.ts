@@ -50,7 +50,8 @@ export const sweepStars = (resets: number): number => (resets <= 1 ? 3 : resets 
 export const sweepOpen = (s: GameState): boolean => !!s.sweep && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 const fresh = (seed: number, round: number): Pick<SweepJob, 'house' | 'done' | 'tries'> => { const m = sweepMap(seed, round); return { house: m.house, done: [m.start], tries: 0 }; };
 export function openSweep(s: GameState, seed = s.day * 79 + (s.relSeed ?? 0)): void {
-  began(s, 'sweep'); s.sweep = { until: s.day + SWEEP_DAYS, seed, round: 0, resets: 0, ...fresh(seed, 0) }; s.sweepNext = s.day + SWEEP_GAP + jitter(s, 251, SWEEP_SPREAD); s.events.push({ type: 'sweep', how: 'start' });
+  began(s, 'sweep'); const kit = (s.sweepKit = s.sweepKit === 0 ? 1 : 0); // Konfetti und Schaum wechseln sich ab
+  s.sweep = { ...(kit ? { kit } : {}), until: s.day + SWEEP_DAYS, seed, round: 0, resets: 0, ...fresh(seed, 0) }; s.sweepNext = s.day + SWEEP_GAP + jitter(s, 251, SWEEP_SPREAD); s.events.push({ type: 'sweep', how: 'start', kit });
 }
 /** dir: 0 oben, 1 rechts, 2 unten, 3 links; -1: die Stadtreinigung machen lassen */
 export function sweepGo(s: GameState, dir: number): boolean {
@@ -61,7 +62,7 @@ export function sweepGo(s: GameState, dir: number): boolean {
   x.done.push(...run); if (sweepStuck(x)) { x.resets++; if (++x.tries < SWEEP_TRIES) { x.done = [x.done[0]]; return true; } } else if (sweepLeft(x)) return true;
   if (++x.round < SWEEP_ROUNDS) { Object.assign(x, fresh(x.seed, x.round)); return true; }
   const n = sweepStars(x.resets); delete s.sweep; addStab(s, s.player, SWEEP_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + SWEEP_MOOD);
-  s.events.push({ type: 'sweep', how: 'done', n });
+  s.events.push({ type: 'sweep', how: 'done', n, kit: x.kit });
   return true;
 }
 export function sweepStep(s: GameState): void {

@@ -30,7 +30,8 @@ export function boatTown(seed: number): Town {
 export const boatStars = (n: number): number => Math.max(0, n - 2);
 export const boatOpen = (s: GameState): boolean => !!s.boat && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openBoat(s: GameState, seed = s.day * 53 + (s.relSeed ?? 0)): void {
-  began(s, 'boat'); const q = boatTown(seed); s.boat = { until: s.day + BOAT_DAYS, ...q, clock: 0, pos: q.start, got: [], gone: [] }; s.boatNext = s.day + BOAT_GAP + jitter(s, 223, BOAT_SPREAD); s.events.push({ type: 'boat', how: 'start' });
+  began(s, 'boat'); const q = boatTown(seed), kit = (s.boatKit = s.boatKit === 0 ? 1 : 0); // Hochwasser und Hitzewelle wechseln sich ab
+  s.boat = { ...(kit ? { kit } : {}), until: s.day + BOAT_DAYS, ...q, clock: 0, pos: q.start, got: [], gone: [] }; s.boatNext = s.day + BOAT_GAP + jitter(s, 223, BOAT_SPREAD); s.events.push({ type: 'boat', how: 'start', kit });
 }
 /** at: Haus 0 bis 4; -1: die Feuerwehr machen lassen */
 export function boatGo(s: GameState, at: number): boolean {
@@ -41,7 +42,7 @@ export function boatGo(s: GameState, at: number): boolean {
   for (let i = 0; i < BOAT_N; i++) if (x.left[i] < x.clock && !x.got.includes(i) && !x.gone.includes(i)) x.gone.push(i);
   if (x.got.length + x.gone.length < BOAT_N) return true;
   const n = boatStars(x.got.length); delete s.boat; addStab(s, s.player, BOAT_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + BOAT_MOOD);
-  s.events.push({ type: 'boat', how: 'done', n });
+  s.events.push({ type: 'boat', how: 'done', n, kit: x.kit });
   return true;
 }
 export function boatStep(s: GameState): void {
