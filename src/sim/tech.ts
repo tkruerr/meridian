@@ -9,7 +9,7 @@ import { scholarBoost, scholarStep } from './scholar';
 import { pickTech } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
-import { INSIGHT_SHARE } from './insight';
+import { headStart } from './insight';
 import type { GameState } from './types';
 
 /** Anteil des Einkommens und Tempo je Budgetstufe. */
@@ -61,7 +61,7 @@ function begin(s: GameState, c: number, id: string): boolean {
   // Beim Wechsel bleibt die Hälfte des Fortschritts als Vorsprung erhalten
   const carry = k.research ? (k.research.total - k.research.left) * 0.5 : 0;
   const total = techCost(s, id);
-  const gift = k.insights?.includes(id) ? total * INSIGHT_SHARE : 0;
+  const gift = total * headStart(s, c, id);
   k.research = { id, total, left: Math.max(total * 0.1, total - carry - gift) };
   return true;
 }
@@ -86,6 +86,7 @@ export function grantTech(s: GameState, c: number, id: string): void {
   if (hasTech(s, c, id) || k.labs?.includes(id)) return;
   if (LAB_BY_ID[id]) (k.labs ??= []).push(id); else (k.techs ??= []).push(id);
   if (k.research?.id === id) delete k.research;
+  if (k.prints) { k.prints = k.prints.filter((x) => x !== id); if (!k.prints.length) delete k.prints; }
   if (c === s.player) bump(s, 'tech');
   s.events.push({ type: 'tech', country: c, tech: id });
   if (id === 'moonbase' && s.spaceWinner === undefined) s.spaceWinner = c;

@@ -88,6 +88,7 @@ export interface Country {
   labs?: string[]; // Durchbrüche danach (lab.ts)
   research?: { id: string; left: number; total: number };
   resQueue?: string[]; // vom Spieler vorgemerkte Technologien
+  prints?: string[]; // gekaufte Baupläne noch nicht erforschter Technologien (blueprint.ts)
   insights?: string[]; // Technologien mit Geistesblitz (insight.ts)
   resBudget?: number; // 0 normal, 1 erhöht, 2 maximal
   stab?: number; // Stabilität 0…100 (fehlt = 60)
@@ -776,6 +777,7 @@ export type GameEvent =
   | { type: 'mine'; r: Res }
   | { type: 'market'; r: Res; up: boolean }
   | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
+  | { type: 'print'; from: number; to: number; tech: string; gold: number } // Bauplan verkauft (blueprint.ts)
   | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
   | { type: 'duty'; country: number; how: 'up' | 'down' }
   | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
@@ -1374,6 +1376,7 @@ export interface GameState {
   deposits?: [number, number][];
   trades?: Trade[];
   market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
+  printNext?: number; // frühester nächster Verkauf eines Bauplans durch den Spieler (blueprint.ts)
   scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
   store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
