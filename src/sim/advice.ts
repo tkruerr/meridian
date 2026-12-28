@@ -14,6 +14,7 @@ import { musterRoom } from './muster';
 import { bulkGain } from './bulk';
 import { storeBlock, storeCost } from './store';
 import { nextBlock, roadPay, roadShare } from './road';
+import { canPlan, planned } from './worklist';
 import { AD_DAYS, adBlock, adCost, adGain, beachGain } from './tourism';
 import { calmCells, takeable } from './restraint';
 import { projectCost } from './projects';
@@ -80,27 +81,28 @@ export function stepGold(s: GameState, p: number, city: number, b: BuildingId, l
   return b === 'factory' || b === 'port' ? stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, city) : 0) : 0;
 }
 export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
-export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command }
+export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command; later?: true } // later: Alle Baustellen sind belegt, der Klick merkt den Bau vor
 /** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
  *  `wait`: so viele Tage muss das Land dafür noch sparen, Infinity heißt nie. Nur Vorhaben, denen höchstens das Gold fehlt. */
 export function stakes(s: GameState, p: number): Stake[] {
   const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = dayNet(s, p), out: Stake[] = [];
   if (!s.cities || !k?.alive) return out;
-  const offer = (id: Stake['id'], what: string, gain: number, cost: number, cmd: Command) => {
+  const offer = (id: Stake['id'], what: string, gain: number, cost: number, cmd: Command, later = false) => {
     const miss = cost - k.treasury;
-    if (gain > 0 && cost / gain <= STAKE_TOP) out.push({ id, what, cost, gain, back: cost / gain, wait: miss <= 0 ? 0 : net > 0 ? Math.ceil(miss / net) : Infinity, cmd });
+    if (gain > 0 && cost / gain <= STAKE_TOP) out.push({ id, what, cost, gain, back: cost / gain, wait: miss <= 0 ? 0 : net > 0 ? Math.ceil(miss / net) : Infinity, cmd, ...(later ? { later } : {}) });
   };
   if ((k.nextInvest ?? 0) <= s.day) offer('invest', '', INVEST_GAIN * core * inc, investCost(s, p), { t: 'invest' });
   if (!k.building) for (const x of ['trade', 'reform'] as const) if (!k.projects?.includes(x)) offer('project', x, (x === 'trade' ? PROJECT_TRADE_GAIN * core : (1 - PROJECT_REFORM_ADMIN) * adminShare(s, p)) * inc, projectCost(s, p), { t: 'build', project: x });
   const list = citiesOf(s, p), land = homeIncome(s, p);
   for (const b of ['factory', 'port'] as const) {
     let pick = -1, cost = 0, gain = 0; // das beste Verhältnis; ein erster Hafen am warmen Meer lockt auch Badegäste
+    const full = p === s.player && list.some((i) => buildBlock(s, p, i, b) === 'slots'); // dann warten alle Städte, und der Bau kommt auf die Bauliste
     for (const i of list) {
-      if (!['', 'gold'].includes(buildBlock(s, p, i, b))) continue;
+      if (full ? buildBlock(s, p, i, b) !== 'slots' || !canPlan(s, i, b) || planned(s, i, b) : !['', 'gold'].includes(buildBlock(s, p, i, b))) continue;
       const v = buildCost(s, p, i, b), g = stepGold(s, p, i, b, land);
       if (pick < 0 || g * cost > gain * v) { pick = i; cost = v; gain = g; }
     }
-    if (pick >= 0) offer('build', b, gain, cost, { t: 'city', city: pick, b });
+    if (pick >= 0) offer('build', b, gain, cost, { t: full ? 'plan' : 'city', city: pick, b }, full);
   }
   if (p === s.player && ['', 'gold'].includes(nextBlock(s))) offer('road', '', (roadShare(s, s.road!.built + 1) - roadShare(s, s.road!.built)) * inc, roadPay(s), { t: 'road', act: 'build' });
   if (p === s.player && ['', 'gold'].includes(storeBlock(s, 'build'))) offer('store', '', bulkGain(s), storeCost(s), { t: 'store', act: 'build' }); // die nächste Stufe bringt bessere Großaufträge
