@@ -81,6 +81,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   // Zwischenspiele
   { id: 'bird', ch: 1, who: 'bird', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ fx: { stab: 2 }, next: 'back' }, { fx: { gold: 10 }, next: 'back' }] },
   { id: 'chess', ch: 2, who: 'marshal', during: ['arms', 'calm', 'spies'], art: 'letters', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { stab: 2, rel: -3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, rel: -6 }, next: 'back' }] },
+  { id: 'goat', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { research: 0.1, rel: -3 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
+  { id: 'perfume', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'salon0', opt: [{ tone: 'shade', fx: { gold: 20, stab: -2 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, threat: 2 }, next: 'back' }] },
+  { id: 'tango', ch: 4, who: 'emil', during: ['stake', 'calmly'], art: 'salon0', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
   { id: 'bill', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'shade', fx: { threat: -3 }, next: 'back' }, { tone: 'might', fx: { gold: 15, threat: 3 }, next: 'back' }] },
   { id: 'fitting', ch: 4, who: 'mara', during: ['stake', 'calmly'], art: 'salon0', opt: [{ tone: 'might', fx: { men: 0.05 }, next: 'back' }, { tone: 'voice', fx: { stab: 2 }, next: 'back' }, { tone: 'shade', fx: { gold: 5 }, next: 'back' }] },
   { id: 'post', ch: 2, who: 'unknown', during: ['war'], art: 'letters', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }, { fx: { gold: -5, weary: -0.1 }, next: 'back' }] },
@@ -107,7 +110,10 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   const q = x.task!;
   const run = s.day - began(q);
   if (run < SIDE_AFTER || q.until - s.day < SIDE_LEFT || (fighting(s) && q.id !== 'war' && q.id !== 'strike' && q.id !== 'comb') || (!quiet(s) && run < SIDE_AFTER + PATIENCE)) return undefined;
-  return SAGA_SCENES.find((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
+  // Je Aufgabe höchstens eins; stehen mehrere bereit, wechselt es von Partie zu Partie
+  if (x.log.some((l) => l.day >= began(q) && sagaScene(l.id)?.during)) return undefined;
+  const list = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
+  return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
 

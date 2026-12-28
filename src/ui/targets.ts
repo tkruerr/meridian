@@ -4,10 +4,13 @@ import { relation } from '../sim';
 import { capitalPic, flag, type WinCtx } from './windows';
 
 export const TARGETS = 5;
-/** Die ersten passenden Länder, Feinde (foe) mit der schlechtesten, Partner mit der besten Beziehung zuerst. */
+/** Größe zählt mit: Zehnmal so viel Einkommen wiegt so viel wie 25 Punkte Beziehung. Sonst stünden Inselzwerge vor den echten Nachbarn. */
+const SIZE = 25;
+/** Die ersten passenden Länder, Feinde (foe) mit der schlechtesten, Partner mit der besten Beziehung zuerst, große vor winzigen. */
 export function fitting(c: WinCtx, foe: boolean, fits: (id: number) => boolean, from?: readonly number[]): number[] {
   const { s } = c, p = s.player, sign = foe ? 1 : -1, out: number[] = [];
-  const list = (from ?? s.countries.map((k) => k.id)).filter((x) => x !== p && s.countries[x]?.alive).sort((a, b) => sign * (relation(s, p, a) - relation(s, p, b)) || a - b);
+  const rank = (x: number) => sign * relation(s, p, x) - SIZE * Math.log10(Math.max(0.01, s.stats[x].income));
+  const list = (from ?? s.countries.map((k) => k.id)).filter((x) => x !== p && s.countries[x]?.alive).map((x) => [rank(x), x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[1]);
   for (const x of list) { if (out.length >= TARGETS) break; if (fits(x)) out.push(x); }
   return out;
 }
