@@ -31,12 +31,20 @@ export function albumCount(): { n: number; m: number; a: number; b: number } {
 }
 /** Verräter und Freunde wechseln, das Album zeigt je eine Fassung. */
 const PIC: Record<string, string> = { judge: 'judge_mara', pal: 'pal_mara', eve: 'eve_mara' };
-export function albumHtml(open: number, own: Land, esc: (x: string) => string, icon: (n: string) => string): string {
+/** Aufgeschlagene Szene: die eigenen Antworten mit Bild und Folge. Was noch keiner probiert hat, bleibt ein Fragezeichen. */
+function albumPage(q: (typeof SAGA_SCENES)[number], got: Set<string>, own: Land, esc: (x: string) => string): string {
+  const v = { foe: t('sg_al_foe'), pal: t('sg_al_pal'), m: 'Dragan' };
+  return `<li class="page"><ul>${q.opt.map((_, i) => { const k = `${q.id}_${i}`, after = t('sg_re_' + k); return got.has(k)
+    ? `<li>${cardPic('', 'saga:' + k, own, own)}<span><b>${esc(t('sg_' + k, v))}</b>${after === 'sg_re_' + k ? '' : `<small>${esc(after)}</small>`}</span></li>`
+    : `<li class="off"><i>?</i><span><b>${esc(t('sg_al_untried'))}</b></span></li>`; }).join('')}</ul></li>`;
+}
+/** open: aufgeklapptes Kapitel. page: aufgeschlagene Szene (Platz in SAGA_SCENES, ab 1) */
+export function albumHtml(open: number, page: number, own: Land, esc: (x: string) => string, icon: (n: string) => string): string {
   const got = seenPicks(), all = albumCount();
   const chapters = Array.from({ length: SAGA_CHAPTERS }, (_, i) => i + 1).map((ch) => {
     const list = SAGA_SCENES.filter((q) => q.ch === ch), have = list.filter((q) => tried(got, q.id, q.opt.length)).length;
     const tiles = ch !== open ? '' : `<ul class="storybook">${list.map((q) => { const n = tried(got, q.id, q.opt.length); return n
-      ? `<li class="got">${cardPic('', 'scene:' + (PIC[q.id] ?? q.id), own, own)}<b>${esc(t('sg_' + q.id))}</b><small>${esc(t('sg_al_opt', { n, m: q.opt.length }))}</small></li>`
+      ? `<li class="got"><button data-a="sagaPage" data-v="${SAGA_SCENES.indexOf(q) + 1}" aria-expanded="${SAGA_SCENES[page - 1] === q}">${cardPic('', 'scene:' + (PIC[q.id] ?? q.id), own, own)}<b>${esc(t('sg_' + q.id))}</b><small>${esc(t('sg_al_opt', { n, m: q.opt.length }))}</small></button></li>${SAGA_SCENES[page - 1] === q ? albumPage(q, got, own, esc) : ''}`
       : `<li><i>${icon('Lock')}</i><b>${esc(t('sg_al_none'))}</b><small>${esc(albumHint(q.id))}</small></li>`; }).join('')}</ul>`;
     return `<button data-a="sagaAlbum" data-v="${ch}" aria-expanded="${ch === open}">${icon(ch === open ? 'ArrowDown' : 'ArrowRight')}<span>${esc(`${t('sg_chapter', { n: ch })}: ${have ? t('sg_ch' + ch) : '?'}`)}</span><small>${have}/${list.length}</small></button>${tiles}`;
   }).join('');
