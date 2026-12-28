@@ -386,6 +386,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
 
+**Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
+
 **Der Zoo zieht um:** Ein friedliches Abenteuer (`src/sim/raft.ts`), frühestens ab Tag 55. Räuber, Pflanzenfresser und Futter müssen über den Fluss, ins Boot passt nur einer. Unbeaufsichtigt wird genascht, dann geht es zurück vor die Fahrt. Der kürzeste Weg braucht sieben Fahrten. Ohne Missgeschick und ohne große Umwege gibt es 3 Stabilität, sonst 2 oder 1. Nach drei Missgeschicken oder 15 Fahrten hilft ein großer Kahn. Es gibt zwei Besetzungen.
 
 **Die alte Inschrift:** Ein friedliches Abenteuer (`src/sim/glyph.ts`), frühestens ab Tag 110. Drei Tafeln zeigen erfundene Zeichen mit Bild. Daraus lässt sich eindeutig ablesen, was jedes Zeichen heißt: Anzahl, Farbe oder Ding. Die Reihenfolge der Zeichen wechselt. In der dritten Runde geht es umgekehrt vom Bild zu den Zeichen. Drei richtige Zeilen geben 3 Stabilität, zwei geben 2, sonst 1.
