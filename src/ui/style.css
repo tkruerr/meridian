@@ -432,7 +432,7 @@ button.opt:has(.art){flex-direction:column;padding:0;overflow:hidden;gap:0}
 button.opt:has(.art)>span{padding:7px 11px 9px}
 button.opt .art{width:100%;height:46px;object-fit:cover;object-position:50% 60%;border-radius:0;opacity:.8}
 button.opt[aria-pressed=true] .art{opacity:1}
-@media (max-width:760px){.win ul.rows li:has(>.art){display:grid;grid-template-columns:64px 1fr auto}.win ul.rows li>.art{width:64px;height:48px;object-fit:cover}}
+@media (max-width:760px),(max-height:500px){.win ul.rows li:has(>.art){display:grid;grid-template-columns:64px 1fr auto}.win ul.rows li>.art{width:64px;height:48px;object-fit:cover}}
 
 /* Länderwahl: Szenarien als Bildkarten, das Ziel mit Motiv */
 .picks small{text-align:right;line-height:1.3}
@@ -451,7 +451,7 @@ button.opt[aria-pressed=true] .art{opacity:1}
 body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 .win b>.res{display:inline-block;width:10px;height:10px;margin:0 8px 0 2px}
 .win .duo{display:flex;gap:8px;flex:none}
-@media (max-width:760px){.win ul.rows li:has(>.art)>.duo{grid-column:2/-1}.win ul.rows li:has(>.art)>.duo>button{flex:1;justify-content:center}.win ul.rows li:has(>.art)>button{max-width:132px;white-space:normal}}
+@media (max-width:760px),(max-height:500px){.win ul.rows li:has(>.art)>.duo{grid-column:2/-1}.win ul.rows li:has(>.art)>.duo>button{flex:1;justify-content:center}.win ul.rows li:has(>.art)>button{max-width:132px;white-space:normal}.win ul.rows li:has(>.art)>button~button{grid-column:2/-1;max-width:none;justify-content:center}}
 
 /* Stadtansicht oben im Städtefenster */
 .cityhead{position:relative;margin:0 0 12px;border:1px solid var(--line);border-radius:3px;overflow:hidden}
@@ -1245,6 +1245,8 @@ button.find[hidden],.findsay[hidden]{display:none}.findsay{pointer-events:none}
 /* Handy quer: Reiter stehen in der Kopfzeile, das lässt mehr Platz für den Inhalt */
 @media (max-height:500px) and (min-width:641px){.win>.pages{margin:-46px 54px 0 168px;height:46px;border-bottom:0;z-index:1;padding:0}.win>.pages button{padding:4px 7px 2px;font-size:14.5px;gap:6px}.win:has(>.pages)>h2 .headart{opacity:.25}.win .cold .topic,.win .exhead .topic{height:88px!important}}
 @media (max-height:500px) and (min-width:641px) and (max-width:780px){.win>.pages{margin-left:178px}.win>.pages button{padding:4px 5px 2px;font-size:14px}.win>.pages svg.i{display:none}.win>h2{font-size:19px}}
+/* Handy quer neben der Einführung: Vier und mehr Reiter passen nicht neben den Titel, nur der offene zeigt seinen Namen */
+@media (max-height:500px) and (min-width:641px){.win>.pages{container-type:inline-size}@container (max-width:380px){.pages:has(button:nth-child(4)) button{padding:4px 6px 2px!important}.pages:has(button:nth-child(5)){gap:0}.pages:has(button:nth-child(5)) button{padding:4px 4px 2px!important}.pages:has(button:nth-child(4)) button:not([aria-current=true]) span{font-size:0}.pages:has(button:nth-child(4)) button:not([aria-current=true]) svg.i{display:block;width:19px;height:19px}.pages:has(button:nth-child(4)) [aria-current=true] svg.i{display:none}}}
 @media (max-height:500px) and (min-width:641px){.right .offer .genline{margin:0 0 4px;padding:5px 8px}.right .offer .genline .portrait{width:44px;height:44px}}
 
 .luck{display:block;color:#f2c94c;font-size:26px;line-height:1.2;letter-spacing:4px}.luck i{font-style:normal;opacity:.4}

@@ -260,7 +260,7 @@ function trade(c: WinCtx): Paged {
     const block = d < 0 && r !== 3 ? mineBlock(s, p, r) : 'enough', pay = fmt(mineCost(s, p));
     const grow = cmdBtn(c, `<span>${esc(t('mineGrow'))}</span><small>${c.icon('Coins')}${esc(pay)}</small>`, { t: 'mine', r }, block === 'gold' ? t('bb_gold') : block === 'none' ? t('mineNone', { r: rn }) : '', t('mineGrowTip', { r: rn, v: pay }));
     const status = r === 3 ? '' : d < 0 ? `<b class="bad">${esc(t('tradeShort', { n: Math.ceil(-d) }))}</b>` : d > 0 ? `<b class="good">${esc(t('tradeSpare', { n: d }))}</b>` : `<b>${esc(t('tradeOk'))}</b>`;
-    return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : `, ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small></span>${status}<span class="duo">${buy}${block === 'enough' ? sell : grow}</span></li>`;
+    return `<li>${planHtml('r_' + r)}<span class="grow"><b><span class="res r${r}"></span>${esc(rn)}</b> <span class="hint">${esc(t('tradeHave'))} ${have}${r === 3 ? '' : `, ${esc(t('tradeNeed'))} ${Math.ceil(need)}`}</span><small>${esc(t('resHint_' + r))}</small>${d < 0 && r !== 3 && seller === undefined ? `<small class="bad">${esc([t('tradeNoSeller'), block === 'none' ? t('mineNone', { r: rn }) : ''].filter(Boolean).join(' '))}</small>` : ''}</span>${status}<span class="duo">${buy}${block === 'enough' ? sell : grow}</span></li>`;
   }).join('');
   const pacts = pactsOf(s, p), max = pactSlots(s, p);
   const mine = pacts.map((x) => { const o = x.a === p ? x.b : x.a; return `<li>${capitalPic(s, o)}<span class="grow with">${flag(c, o)}<button class="link" data-a="pick" data-v="${o}">${esc(c.name(o))}</button>${dutyTag(c, o)}</span>${pactEarn(s, p, o) < 0.005 ? '' : `<b class="good">+${fmt(pactEarn(s, p, o))}</b>`}${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: o, r: -1 })}</li>`; }).join('');
@@ -432,14 +432,16 @@ function wonders(c: WinCtx): string {
     const right = o >= 0 ? `<b class="${o === p ? 'good' : ''}">${esc(o === p ? t('wonderYou') : t('wonderBy', { c: c.name(o) }))}</b>`
       : mine ? `<b>${esc(t('wonderUntil', { date: c.fdate(k.wonder!.done) }))}</b>`
       : b === 'tech' ? teach(c, w.tech, 0) ?? '' : cmdBtn(c, esc(t('wonderBuild', { v: cost })), { t: 'wonder', id: w.id }, b ? t('wob_' + b, { tech: t('tech_' + w.tech), v: cost }) : '');
-    const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(', ') : '';
+    // Wer zu spät dran ist, soll es sehen, bevor das Gold weg ist
+    const late = o < 0 && rival && rival.wonder!.done <= (mine ? k.wonder!.done : s.day + WONDER_DAYS) ? t(mine ? 'wonderBehind' : 'wonderLate', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : '';
+    const note = o < 0 ? [b === 'tech' && !mine ? t('wob_tech', { tech: t('tech_' + w.tech) }) : '', rival && !late ? t('wonderRivalAt', { c: c.name(rival.id), date: c.fdate(rival.wonder!.done) }) : ''].filter(Boolean).join(', ') : '';
     const left = mine ? Math.max(0, Math.min(1, 1 - (k.wonder!.done - s.day) / WONDER_DAYS)) : 0;
-    return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;
+    return `<li class="${o === p ? 'mine' : mine ? 'now' : ''}">${artHtml(w.id)}${o >= 0 ? flagHtml(s.countries[o]) : ''}<span class="grow"><b>${esc(t('wo_' + w.id))}</b><small>${fxHtml(w.fx, c)}</small>${note ? `<small>${esc(note)}</small>` : ''}${late ? `<small class="bad">${esc(late)}</small>` : ''}</span>${mine ? bar(left) : ''}${right}</li>`;
   }).join('');
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = dayNet(s, p), days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(fmt(k.treasury) === cost ? t('wonderAlmost', { v: fmt(Math.max(1, goal - k.treasury)) }) : t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${s.bazaar?.lot ? bazaarHtml(c) : ''}${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>${s.bazaar?.lot ? '' : bazaarHtml(c)}`;
 }
 
@@ -500,7 +502,7 @@ export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
     const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
     first = on === list[0]; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
     body = raw.top + (raw.pages[on] ?? '');
-    nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
+    nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" title="${c.esc(t('pg_' + x))}" aria-label="${c.esc(t('pg_' + x))}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
   }
   return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(id, c.esc, c.icon) : ''}${body}</div>`;
 }
