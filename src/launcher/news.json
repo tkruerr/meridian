@@ -78,6 +78,19 @@
     }
   },
   {
+    "id": "2026-12-28-tonregler",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Tonregler wirken ganz",
+      "en": "Volume sliders work fully"
+    },
+    "text": {
+      "de": "Stellst du Effekte, Musik oder Umgebung leiser, wird jetzt auch ihr Nachhall leiser. Bisher klang er weiter. Und wenn vieles zugleich passiert, kratzt der Ton nicht mehr.",
+      "en": "When you turn down effects, music or ambience, their echo now gets quieter too. Until now it kept ringing. And when a lot happens at once, the sound no longer crackles."
+    }
+  },
+  {
     "id": "2026-12-27-drache-mit-laune",
     "date": "2026-12-27",
     "image": "land",
@@ -2954,7 +2967,10 @@
     "id": "2026-12-28-angriff",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Deine Armeen ziehen von selbst los", "en": "Your armies set out on their own" },
+    "title": {
+      "de": "Deine Armeen ziehen von selbst los",
+      "en": "Your armies set out on their own"
+    },
     "text": {
       "de": "Erklärst du einem Land den Krieg, greifen deine Armeen jetzt an, auch wenn du nichts befiehlst. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
       "en": "When you declare war, your armies now attack even if you give no orders. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."
