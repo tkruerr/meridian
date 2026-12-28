@@ -1,7 +1,7 @@
 // Vorratslager (nur Spieler): Was das Land selbst nicht braucht, wandert ins Lager, bis es voll ist. Fehlt später etwas, springt das Lager
 // ein, solange es reicht. Bei niedrigen Preisen lässt es sich am Weltmarkt auffüllen, bei hohen verkaufen. Ohne Zufallsstrom.
 
-import { resPrice } from './market';
+import { marketLevel, marketTrend, MARKET_CHEAP, resPrice } from './market';
 import { lacks, updateStats } from './state';
 import type { GameState, Res, StoreAct } from './types';
 
@@ -51,6 +51,22 @@ export function storeAct(s: GameState, act: StoreAct, r: Res = 0): boolean {
   s.events.push({ type: 'store', how: act, r, n: Math.round(gold * 10) / 10 });
   updateStats(s);
   return true;
+}
+
+export const STORE_DEAR = 1.3, STORE_KEEP = 30; // ab diesem Preis lohnt der Verkauf; so viele Tage Einkommen bleiben beim Einkauf in der Kasse
+/** Was sich im Lager gerade lohnt: verkaufen, wenn der Preis hoch ist und nicht weiter steigt; auffüllen, wenn er niedrig ist, nicht weiter fällt und nichts von selbst nachkommt. */
+export interface StoreTip { act: 'fill' | 'sell'; r: Res; gold: number }
+export function storeCounsel(s: GameState): StoreTip | null {
+  if (!s.store || s.player < 0) return null;
+  const inc = Math.max(0.05, s.stats[s.player].income), gold = s.countries[s.player].treasury, st = s.stats[s.player];
+  const list = STORE_RES.flatMap((r): StoreTip[] => {
+    const v = marketLevel(s, r), up = marketTrend(s, r);
+    if (v >= STORE_DEAR && up <= 0 && storeHas(s, r) >= storeRoom(s) / 2 && storeBlock(s, 'sell', r) === '') return [{ act: 'sell', r, gold: sellGain(s, r) }];
+    const own = (st.sup?.[r] ?? 0) - (st.dem?.[r] ?? 0) >= 1; // füllt sich von selbst
+    if (v <= MARKET_CHEAP && up >= 0 && !own && storeHas(s, r) < storeRoom(s) / 2 && storeBlock(s, 'fill', r) === '' && gold >= fillCost(s, r) + STORE_KEEP * inc) return [{ act: 'fill', r, gold: fillCost(s, r) }];
+    return [];
+  });
+  return list.sort((a, b) => Number(b.act === 'sell') - Number(a.act === 'sell') || b.gold - a.gold)[0] ?? null;
 }
 
 /** Teil von applyWorldStats: Fehlt dem Spieler etwas, legt das Lager es dazu. Ändert den Bestand nicht, das macht storeStep einmal am Tag. */

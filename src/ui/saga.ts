@@ -1,11 +1,12 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaBluff, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
 import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
+import { sagaAid } from './sagaaid';
 import { effectText, type WinCtx } from './windows';
 
 const KEY = 'meridian.saga';
@@ -76,11 +77,13 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
   const v = vars(c, x), id = x.at, key = id === 'judge' ? 'sg_judge_t_' + x.mole : id === 'pal' ? 'sg_pal_t_' + (x.pal ?? 'mara') : id === 'eve' ? 'sg_eve_t_' + sagaMate(x) : id === 'doubt' && x.mole === 'mara' ? 'sg_doubt_mara' : `sg_${id}_t`;
   const night = id === 'blast' && x.tail ? t(x.tail === x.mole ? 'sg_blast_out' : 'sg_blast_in', { ...v, who: suspectName(x.tail) }) : '', tone = id === 'seven' ? sagaTone(x) : undefined;
   const pal = sagaHelper(x), extra = tone ? 'sg_seven_x_' + tone : id === 'table' && (x.fate === 'peace' || x.fate === 'serves') ? 'sg_table_known' : id === 'price' && x.seven === 'spy' ? 'sg_price_seven' : id === 'page' && x.bond && x.bond !== x.mole ? 'sg_page_bond' : id === 'ball' && x.voss ? 'sg_ball_v_' + x.voss : id === 'coup' && x.leak ? 'sg_coup_leak' : id === 'voss' && x.fate ? 'sg_voss_f_' + x.fate : id === 'judge' && x.bond === x.mole ? 'sg_judge_bond' : (id === 'wrong' || id === 'doubt') && pal ? 'sg_help' : (id === 'clock' || id === 'archive') && x.voss ? `sg_${id}_v_` + x.voss : '';
-  const mask = id === 'seven' && x.mask ? t('sg_mask_' + x.mask) : id === 'clock' && x.lie ? t('sg_lie_' + x.lie, v) : id === 'press' && x.folk ? t('sg_press_folk') : id === 'blast' && x.tape ? t(x.log.some((l) => l.id === 'hour') ? 'sg_blast_maid' : 'sg_blast_tape') : id === 'cipher' ? t('sg_cipher_w' + sagaHide(x)) : id === 'ball' && x.log.some((l) => l.id === 'cipher') ? t(x.code ? 'sg_ball_code' : 'sg_ball_dust') : '';
+  const mask = id === 'poker' ? t(sagaBluff(x) ? 'sg_poker_hum' : 'sg_poker_wipe') : id === 'waltz' && x.log.some((l) => l.id === 'tango' && l.opt < 2) ? t('sg_waltz_tango') : id === 'seven' && x.mask ? t('sg_mask_' + x.mask) : id === 'clock' && x.lie ? t('sg_lie_' + x.lie, v) : id === 'press' && x.folk ? t('sg_press_folk') : id === 'blast' && x.tape ? t(x.log.some((l) => l.id === 'hour') ? 'sg_blast_maid' : 'sg_blast_tape') : id === 'cipher' ? t('sg_cipher_w' + sagaHide(x)) : id === 'ball' && x.log.some((l) => l.id === 'cipher') ? t(x.code ? 'sg_ball_code' : 'sg_ball_dust') : '';
   if (id === 'hearing') return [t(key), t('sg_fact_' + sagaFact(x)), ...SUSPECTS.map((w) => `${FIRST[w]}: ${t(w === x.mole ? `sg_says_${w}_${sagaFact(x)}` : 'sg_says_' + w)}`)];
   const odds = id === 'clock' ? t('sg_odds_' + sagaOdds(c.s), { who: suspectName(loyal(x)) }) : '';
   return [t(key, v), ...(mask ? [mask] : []), ...(extra ? [t(extra, extra === 'sg_help' ? { ...v, who: suspectName(pal!) } : v)] : []), ...(night ? [night] : []), ...(odds ? [odds] : [])];
 }
+/** Was gleich nach einer Antwort geschieht; am Spieltisch hängt es davon ab, ob Nummer Vier geblufft hat. */
+export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : `sg_re_${id}_${opt}`);
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Die Antworten der offenen Szene mit Zeichen und Folgen, für Karte und Film. */
 export function sagaChoices(c: WinCtx): { label: string; sub: string; svg: string; off: boolean }[] {
@@ -140,7 +143,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
   const go = q && GO[q.id];
   const now = x.end
     ? `<div class="now pic">${artHtml('newyear')}<b>${esc(t('sg_e_' + x.end))}</b><span class="hint">${esc(t(`sg_e_${x.end}_t`))}</span></div>`
-    : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span></div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}`
+    : q ? `<div class="now pic">${artHtml(sagaTask(q.id)!.art)}<b>${esc(sagaTitle(q.id))}</b><span class="hint">${esc(taskText(c, q.id, q.goal))}</span><span class="bar ok"><i style="width:${Math.round((q.have / q.goal) * 100)}%"></i></span><span class="hint">${esc(`${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}`)}</span></div>${go ? `<div class="row"><button data-a="win" data-v="${winIndex(go[0])}" data-p="${go[1]}">${c.icon('ArrowRight')}${esc(t('w_' + go[0]))}</button></div>` : ''}${sagaAid(c)}`
     : `<p class="hint">${esc(t('sg_next'))}</p>`;
   const met = (id: CastId) => (id === 'marshal' ? x.ch >= 2 : id === 'voss' ? x.ch >= 3 : id === 'seven' ? !!x.seven || x.at === 'seven' : true);
   const cast = (['mara', 'emil', 'otto', 'marshal', 'voss', 'seven', ...(x.bird ? ['bird' as const] : [])] as const).map((id) => {
@@ -156,7 +159,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['heir_0', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'baker_0', 'floor_0', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['heir_0', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);

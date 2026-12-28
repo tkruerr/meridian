@@ -36,6 +36,7 @@ import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
+import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -491,4 +492,15 @@ it('Sätze der Reihe nach: erst alle anderen, dann wieder derselbe, und derselbe
     expect(new Set(got.slice(0, 3)).size).toBe(3); expect(got[3]).toBe(got[0]);
   }
   expect(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((x) => inTurn1('zaehl', 9, x)).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'zaehl' + n));
+});
+it('Der Rat zur Aufgabe sagt, woran es hakt, und hilft mit einem Klick', () => {
+  const read = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8')), s = createGame(buildScenario(read('modern'), read('modern-extras')), 3); startSaga(s, 'POL');
+  const p = s.player, k = s.countries[p], st = s.stats[p], x = s.saga!, c = { s, esc: (q: unknown) => String(q), fmt: (v: number) => String(Math.round(v)), name: (i: number) => s.countries[i].tag, icon: () => '', fdate: String };
+  const at = (scene: string, opt: number) => { delete x.task; delete x.due; x.at = scene; x.open = true; k.treasury = 1e5; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); return sagaAid(c); };
+  expect(at('start', 0)).toBe(''); expect(x.task?.id).toBe('trace');
+  k.treasury = 0; st.upkeep = 0; const poor = sagaAid(c); st.upkeep = st.income; const army = sagaAid(c); expect(poor).not.toBe(''); expect(army).not.toBe(poor);
+  k.stab = 80; k.tax = 1; k.weary = 0; const vow = at('start', 1); expect(x.task?.id).toBe('vow'); k.stab = 30; k.weary = 0.9; const low = sagaAid(c); expect(low).not.toBe(vow); expect(low).toContain('30'); expect(low).toContain('data-cmd');
+  const pals = at('voss', 1), ids = nearest(s, 25); expect(x.task?.id).toBe('witness'); expect(ids.length).toBe(3); for (const i of ids) expect(pals).toContain(`data-a="improve" data-v="${i}"`);
+  expect(at('coup', 1)).toContain(`data-v="${x.foe}"`);
+  for (const text of [poor, army, low, pals, sagaAid(c)]) { expect(text).not.toContain('{{'); expect(text).not.toMatch(/sg_|sp_|NaN|undefined/); }
 });

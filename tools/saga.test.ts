@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, sagaScene, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
+import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, canInvest, canSpy, citiesOf, createGame, enemiesOf, findWar, recruitCost, relation, sagaProgress, sagaScene, spyCost, startSaga, TECHS, tick, warScore, type Command } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Kampagne', () => {
@@ -24,6 +24,7 @@ it('Kampagne', () => {
       do_({ t: 'tax', v: q === 'light' || q === 'stand' || q === 'seize' || q === 'vow' || q === 'court' ? 0 : 1 });
       if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
       if (q === 'trace' || q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt' || q === 'bait') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
+      if (keep && st.upkeep > 0.7 * st.income && k.treasury < spyCost(s, p)) { const a = s.armies.find((a) => a.owner === p); if (a) do_({ t: 'disband', id: a.id }); } // der Rat aus dem Fenster „Kampagne“
       if (q === 'calm' || q === 'handshake') do_({ t: 'improveRelations', target: x.foe });
       if (q === 'witness' || q === 'pact' || q === 'swing' || q === 'echo' || q === 'hunt') { const c = s.countries.filter((c) => c.alive && c.id !== p && relation(s, p, c.id) < 40).sort((a, b) => relation(s, p, b.id) - relation(s, p, a.id))[0]; if (c) do_({ t: 'improveRelations', target: c.id }); }
       if (q === 'seat') for (const c of s.countries) if (c.id !== p && c.alive && do_({ t: 'pact', target: c.id })) break;
