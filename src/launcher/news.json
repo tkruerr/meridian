@@ -1905,6 +1905,19 @@
     }
   },
   {
+    "id": "2026-12-28-kassenbuch-namen",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Das Kassenbuch nennt Namen",
+      "en": "The cash book names names"
+    },
+    "text": {
+      "de": "Unter „Staat“, Seite „Haushalt“, steht jetzt genau, woher einmaliges Gold kam und wofür es ging: Nachtschicht, Weltspiele, Ideenkarten oder die Entscheidung von letzter Woche. Bisher hieß vieles davon nur „Ereignisse“.",
+      "en": "Under “State”, page “Budget”, you now see exactly where one-off gold came from and where it went: night shift, World Games, idea cards or last week’s decision. Until now much of it was just called “Events”."
+    }
+  },
+  {
     "id": "2026-12-28-weltausstellung",
     "date": "2026-12-28",
     "image": "parade",
