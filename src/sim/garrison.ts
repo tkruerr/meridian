@@ -2,16 +2,19 @@
 // Eroberung das ganze Heer am falschen Ende des Reichs und käme im nächsten Krieg erst nach Monaten an die Front.
 // Gilt für alle Bots und für Armeen des Spielers, die selbst vorrücken dürfen.
 
-import { orderMove } from './actions';
+import { orderMove, teleportHome } from './actions';
 import { power } from './ai-diplomacy';
+import { landmass } from './ai-war';
 import { linked, relation } from './diplomacy';
 import { cellDistance } from './grid';
-import { hasTruce } from './state';
+import { enemiesOf, hasTruce } from './state';
 import type { Army, GameState } from './types';
 import { isFleet } from './units';
 
 export const GARRISON_FAR = 15; // näher beieinander liegende Posten deckt dieselbe Garnison ab
 export const GARRISON_CAPITAL = 0.3; // dieser Teil des Heeres bleibt bei der Hauptstadt
+const OVERSEAS = 0.2; // Grenzen in Übersee binden nur wenige: Das Kernland geht vor
+const RECALL_SEARCH = 60000;
 const MOVES = 2, POSTS_AGE = 30, MARCH = 0.9; // Märsche auf einmal, so alt dürfen die Grenzposten sein, Felder am Tag
 
 const borders = new WeakMap<GameState, { day: number; at: Map<number, { cell: number; d: number }> }>();
@@ -41,11 +44,12 @@ function borderMap(s: GameState): Map<number, { cell: number; d: number }> {
 export function posts(s: GameState, id: number): { cell: number; w: number }[] {
   const n = s.countries.length, cap = s.countries[id].capital, at = borderMap(s), list: { cell: number; w: number }[] = [];
   if (s.owner[cap] !== id) return [];
+  const home = s.cities ? landmass(s, cap) : 0;
   let sum = 0;
   for (const x of s.stats[id].neighbors) {
     const b = at.get(id * n + x);
     if (!b || !s.countries[x].alive || s.owner[b.cell] !== id || linked(s, id, x)) continue;
-    const r = relation(s, id, x), w = power(s, x) * (hasTruce(s, id, x) || r > 25 ? 0.25 : r < -15 ? 1.5 : 1) * (id === s.player && s.scheme?.foe === x ? 4 : 1);
+    const r = relation(s, id, x), w = power(s, x) * (hasTruce(s, id, x) || r > 25 ? 0.25 : r < -15 ? 1.5 : 1) * (id === s.player && s.scheme?.foe === x ? 4 : 1) * (home && landmass(s, b.cell) !== home ? OVERSEAS : 1);
     sum += w; list.push({ cell: b.cell, w });
   }
   const out = [{ cell: cap, w: sum > 0 ? GARRISON_CAPITAL : 1 }];
@@ -76,6 +80,26 @@ export function garrison(s: GameState, id: number, mine: (a: Army) => boolean = 
     if (best < 0) return;
     if (!orderMove(s, list[best], at[to].cell, 20000)) { list[best].wait = s.day + 90; return; }
     have[spot[best]]--; have[to]++; spot[best] = to;
+  }
+}
+/**
+ * Rückruf aus Übersee, auch mitten im Krieg: Wer auf einer fremden Landmasse nichts mehr zu tun hat, fährt heim. Je Landmasse
+ * bleibt eine Armee als Besatzung. Sonst lag nach einem Inselkrieg das ganze Heer in der Karibik, während das Kernland fiel.
+ */
+export function recall(s: GameState, id: number, mine: (a: Army) => boolean = () => true): void {
+  const cap = s.countries[id].capital, home = landmass(s, cap);
+  if (!s.cities || s.owner[cap] !== id || !home) return;
+  const foes = enemiesOf(s, id), busy = new Set<number>(), kept = new Set<number>();
+  for (const e of foes) busy.add(landmass(s, s.countries[e].capital));
+  if (s.countries[id].plan) busy.add(landmass(s, s.countries[id].plan!.cell));
+  let n = 0;
+  for (const a of s.armies) {
+    if (a.owner !== id || isFleet(a) || !mine(a) || a.battle || a.retreating || a.siege || a.next >= 0 || a.path.length || s.bases?.some((b) => b.host === s.owner[a.cell])) continue;
+    const m = landmass(s, a.cell);
+    if (!m || m === home || busy.has(m)) continue;
+    if (!kept.has(m) && s.owner[a.cell] === id) { kept.add(m); continue; }
+    if (!orderMove(s, a, cap, RECALL_SEARCH)) teleportHome(s, a);
+    if (++n >= MOVES) return;
   }
 }
 /** Wie viel des Heeres steht weit weg von der Grenze zu `foe`, und wie lange braucht es dorthin? */

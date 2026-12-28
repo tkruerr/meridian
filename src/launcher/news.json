@@ -1014,6 +1014,16 @@
     }
   },
   {
+    "id": "2026-12-28-heer-kommt-heim",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": { "de": "Das Heer kommt nach Hause", "en": "The army comes home" },
+    "text": {
+      "de": "Nach einem Krieg auf einer fernen Insel blieb dein Heer bisher dort stehen, und zu Hause marschierte der Nachbar ein. Führt dein Armeeminister die Truppen, holt er sie jetzt zurück und lässt nur eine Armee als Besatzung da. Bei fernen Kriegen bleibt eine Wache daheim. Armeen mit dem Befehl „Halten“ rührt er nicht an.",
+      "en": "After a war on a distant island, your army used to stay there while a neighbour marched into your homeland. If your army minister leads the troops, they are now brought back and only one army stays as a garrison. For distant wars, a guard remains at home. Armies ordered to hold are left alone."
+    }
+  },
+  {
     "id": "2026-12-28-freiwillige-aus-der-ferne",
     "date": "2026-12-28",
     "image": "drop",
@@ -1648,6 +1658,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-stadtnamen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Deine Stadt, dein Name",
+      "en": "Your city, your name"
+    },
+    "text": {
+      "de": "Ab jetzt darfst du deine Städte umbenennen, auch frisch gegründete und eroberte. Der neue Name steht auf der Karte, in den Meldungen und in den Filmen. Gefällt er dir nicht mehr, bringt ein Klick den alten zurück.",
+      "en": "You can now rename your cities, including newly founded and conquered ones. The new name appears on the map, in messages and in films. If you change your mind, one click brings the old one back."
     }
   },
   {

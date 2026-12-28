@@ -8,7 +8,7 @@ import { danger, govern, raiseArmies, spend } from './ai-economy';
 import { aiRest } from './rest';
 import { MASTER, paramsOf, type AiParams } from './ai-params';
 import { alertBy, manBorder } from './ai-alert';
-import { garrison } from './garrison';
+import { garrison, recall } from './garrison';
 import { court } from './court';
 import { RIVAL_PLANS, rivalStep } from './rival';
 import { askPlayer, plea } from './plea';
@@ -58,6 +58,7 @@ export function* aiParts(s: GameState): Generator<void, void> {
 function* command(s: GameState, id: number, p: AiParams): Generator<void, void> {
   const enemies = enemiesOf(s, id);
   if (!enemies.length) return;
+  if (s.cities && Math.floor((s.day + id) / AI_PERIOD) % 2 === 0) recall(s, id);
   yield* commandParts(s, id, enemies, p); yield;
   if (s.cities) aiFront(s, id, enemies, p);
 }
@@ -141,7 +142,7 @@ function* think(s: GameState, id: number, p: AiParams): Generator<void, void> {
         paths++;
       }
     }
-    if (s.cities && !c.plan && Math.floor((s.day + id) / AI_PERIOD) % 6 === 0) garrison(s, id);
+    if (s.cities && !c.plan && Math.floor((s.day + id) / AI_PERIOD) % 6 === 0) { recall(s, id); garrison(s, id); }
     return;
   }
   if (p.tempo === 0 && Math.floor((s.day + id) / AI_PERIOD) % 4 !== 0) return; // Einsteiger: nur jedes vierte Mal
@@ -195,6 +196,8 @@ function standingStep(s: GameState, p: number, enemies: number[]): void {
   commandArmies(s, p, enemies, MASTER, (a) => list.has(a), mode === 'attack' ? undefined : HOME);
   for (const a of list) if (a.next >= 0 || a.path.length) a.led = true; else delete a.led;
 }
+/** Führt der Armeeminister das Heer, verlegt er alle, denen du nicht „Halten“ befohlen hast; sonst nur die selbstständigen. */
+const staffArmy = (s: GameState) => (a: Army): boolean => !!a.auto || (!!s.deputy?.on.includes('army') && !a.rest && (a.stance !== 'hold' || !!a.ownStance));
 /**
  * Frieden: Armeen des Spielers, die selbst gehandelt haben, kommen aus fremdem Land und vom Meer zurück, wie bei den Bots.
  * Sonst stünden sie beim nächsten Krieg noch auf der anderen Seite der Welt. Wer im Gastland eines Stützpunkts steht, bleibt.
@@ -202,14 +205,15 @@ function standingStep(s: GameState, p: number, enemies: number[]): void {
 function homeStep(s: GameState, p: number): void {
   const cap = s.countries[p].capital;
   if (s.owner[cap] !== p) return;
+  const mine = staffArmy(s);
   let paths = 0;
   for (const a of s.armies) {
     const o = s.owner[a.cell];
-    if (a.owner !== p || !(a.auto || a.led) || isFleet(a) || o === p || a.next >= 0 || a.path.length || s.bases?.some((b) => b.host === o)) continue;
+    if (a.owner !== p || !(mine(a) || a.led) || isFleet(a) || o === p || a.next >= 0 || a.path.length || s.bases?.some((b) => b.host === o)) continue;
     if (!orderMove(s, a, cap, 20000)) teleportHome(s, a);
     if (++paths >= MAX_PATHS_PER_COUNTRY) return;
   }
-  if (s.day % 20 < 2) garrison(s, p, (a) => !!a.auto);
+  if (s.day % 20 < 2) garrison(s, p, mine);
 }
 /** Handelt die Armee gerade nach dem Dauerbefehl, oder wartet sie auf ihn? */
 const waits = (s: GameState, a: Army): boolean => !!a.led || (s.standing !== 'near' && !a.rest && !a.siege && a.next < 0 && !a.path.length);
@@ -225,6 +229,7 @@ export function autoStep(s: GameState): void {
   if (p < 0 || !s.countries[p].alive || (s.day + p) % AI_PERIOD % 2) return;
   const enemies = enemiesOf(s, p);
   if (s.cities && !enemies.length) homeStep(s, p);
+  if (s.cities) recall(s, p, staffArmy(s));
   standingStep(s, p, enemies);
   for (const a of s.armies) if (a.ownStance && a.owner === p && (!(a.auto || waits(s, a)) || !enemies.length)) { delete a.stance; delete a.ownStance; }
   if (enemies.length === 0) return;
