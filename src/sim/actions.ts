@@ -83,7 +83,7 @@ import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
 import { countHit, meetSpace } from './space';
 import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
-import { setDeputy } from './deputy';
+import { guideDeputy, setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
 import { bridgeStep, polarAct } from './polar';
@@ -160,7 +160,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DeputyLean, GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -627,6 +627,7 @@ export type Command =
   | { t: 'mate'; act: MateAct }
   | { t: 'prep'; id: PrepId | 'drop'; who?: number }
   | { t: 'deputy'; area: DeputyArea; on: boolean }
+  | { t: 'guide'; keep: number; lean: DeputyLean } // Vorgabe für die Minister
   | { t: 'space'; act: SpaceAct }
   | { t: 'count'; v: number }
   | { t: 'steer'; lane: number }
@@ -849,6 +850,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'mate': return who === s.player && (cmd.act === 'ask' ? askMate(s, cmd.target, cmd.deal) : settleMate(s, cmd.act));
     case 'scheme': return who === s.player && startScheme(s, cmd.foe);
     case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id, cmd.who));
+    case 'guide': return who === s.player && guideDeputy(s, cmd.keep, cmd.lean);
     case 'deputy': return who === s.player && setDeputy(s, cmd.area, cmd.on);
     case 'steer': return who === s.player && steer(s, cmd.lane);
     case 'count': return who === s.player && countHit(s, cmd.v);

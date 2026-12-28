@@ -272,6 +272,7 @@ export type StraitMode = 'free' | 'toll' | 'high';
 export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
 export type MateDeal = 'gold' | 'promise';
 export type MateAct = 'pay' | 'lie';
+export type DeputyLean = 'even' | 'gold' | 'mind'; // was der Wirtschaftsminister zuerst baut
 export type DeputyArea = 'eco' | 'science' | 'home' | 'army' | 'abroad';
 export type SpaceAct = 'go' | 'rush' | 'no' | 'launch' | 'test' | 'steal' | 'joint' | 'mourn' | 'hush' | 'halt' | 'shut' | 'open';
 export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
@@ -1203,7 +1204,7 @@ export interface GameState {
   pals?: number[]; // Länder, in denen der Spieler eine befreundete Regierung eingesetzt hat
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat
-  deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
+  deputy?: { on: DeputyArea[]; keep?: number; lean?: DeputyLean; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
   firms?: Firm[];
   firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };
   firmNext?: number;

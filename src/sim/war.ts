@@ -116,6 +116,20 @@ export function speedOf(s: GameState, a: Army): number {
   return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : trainSpeed(s, a)) * frostSpeed(s, a) * stormSpeed(s, a);
 }
 
+/** Reine Auskunft für die Anzeige: Tage bis zum Ziel, wenn nichts dazwischenkommt, und ob der Weg durch Feindesland führt. */
+export function marchDays(s: GameState, a: Army): { days: number; to: number; hostile: boolean } | null {
+  if (a.next < 0) return null;
+  const way = [a.next, ...a.path];
+  let days = 0, cell = a.cell, hostile = false;
+  for (let i = 0; i < way.length; i++) {
+    const v = speedOf(s, { ...a, cell, next: way[i], path: way.slice(i + 1) });
+    days += (i ? 1 : 1 - a.progress) / Math.max(0.01, v);
+    hostile ||= s.terrain[way[i]] !== 0 && atWar(s, a.owner, s.owner[way[i]]);
+    cell = way[i];
+  }
+  return { days: Math.max(1, Math.ceil(days)), to: cell, hostile };
+}
+
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
 // im Umkreis von GUARD_RADIUS steht. Solche Zellen können weder besetzt noch umgeklappt werden –
 // wer Land will, muss erst die Armee schlagen. Die Werte gelten für den aktuellen Spieltag.
@@ -394,7 +408,7 @@ export function battleStep(s: GameState): void {
 }
 
 export const FORT_COVER = 0.12; // je Festungsstufe weniger Schaden für Verteidiger in oder neben der Stadt
-function nearFort(s: GameState, a: Army): number {
+export function nearFort(s: GameState, a: Army): number {
   if (!s.cities || isFleet(a)) return 0;
   let best = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -404,7 +418,7 @@ function nearFort(s: GameState, a: Army): number {
   return best;
 }
 /** Steht eine eigene Landarmee anderer Gattung auf derselben oder einer Nachbarzelle? */
-function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
+export function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
   if (!s.cities || isFleet(a)) return false;
   for (let k = -1; k < DIRS8.length; k++) {
     const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], s.W, s.H);
