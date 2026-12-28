@@ -49,3 +49,12 @@ it('Frist und Krieg beenden den Auftrag ohne Strafe', () => {
   declareWar(b.s, b.p, b.x.c); bulkStep(b.s);
   expect(b.s.bulk).toBeUndefined();
 });
+it('Der Wirtschaftsminister baut das Lager und liefert, kleine Länder bekommen kleinere Aufträge', () => {
+  const s = createGame(scn, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'POL'));
+  tick(s); applyCommand(s, p, { t: 'deputy', area: 'eco', on: true });
+  const how: string[] = [], n: number[] = [];
+  for (let i = 0; i < 700; i++) { tick(s); for (const e of s.events) if (e.type === 'bulk') { how.push(e.how); n.push(e.n); } s.events = []; }
+  expect(s.store?.lv).toBeGreaterThan(0);
+  expect(how).toContain('sent');
+  expect(Math.min(...n)).toBeLessThan(54);
+}, 120000);
