@@ -30,5 +30,9 @@ it('Ein Tipp zum Krieg gilt nur, solange Krieg ist', () => {
   s.wars.length = 0;
   expect(tipStands(s, p, 'war')).toBe(false);
   expect(tipStands(s, p, 'gold')).toBe(true);
+  expect(tipStands(s, p, 'f_era')).toBe(FEATURES.find((f) => f.id === 'era')!.when(s, p));
+  delete s.era;
+  expect(tipStands(s, p, 'f_era')).toBe(false); // die Frist ist vorbei
+  expect(tipStands(s, p, 'f_loan')).toBe(true);
 });
 it('Texte', () => { for (const f of FEATURES) for (const x of [deFront, enFront] as Record<string, string>[]) expect(x['tip_f_' + f.id], f.id).toBeTruthy(); });
