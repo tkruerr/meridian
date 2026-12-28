@@ -1443,6 +1443,16 @@
     }
   },
   {
+    "id": "2026-12-28-heere-marschieren",
+    "date": "2026-12-28",
+    "image": "launch",
+    "title": { "de": "Die Heere der anderen stehen nicht mehr herum", "en": "Other nations' armies no longer stand around" },
+    "text": {
+      "de": "Bisher bekam in großen Heeren nur ein Teil der Armeen einen Marschbefehl, der Rest wartete mitten im Krieg. Jetzt ziehen deutlich mehr Verbände gemeinsam los, und deine Gegner nutzen ihre Truppen besser. Auf der Stufe Einsteiger bleiben sie so gemächlich wie bisher.",
+      "en": "Until now only some armies of a large force received marching orders while the rest waited in the middle of a war. Now many more units set off together, and your opponents make better use of their troops. On the beginner level they stay as leisurely as before."
+    }
+  },
+  {
     "id": "2026-12-28-kriegsziel-vom-minister",
     "date": "2026-12-28",
     "image": "land",
