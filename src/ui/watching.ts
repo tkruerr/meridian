@@ -1,6 +1,6 @@
 // Nach der Niederlage nur noch zuschauen: Was dem Spieler gehörte oder auf ihn wartete, gibt es ohne ihn nicht mehr.
 
-import type { GameState } from '../sim';
+import { markGiven, type GameState } from '../sim';
 
 type Must = { [K in keyof GameState]-?: Record<never, never> extends Pick<GameState, K> ? never : K }[keyof GameState];
 // Pflichtfelder hat jede Partie. Fehlt hier ein neues, meldet es die Typprüfung.
@@ -36,5 +36,6 @@ export function takeOver(s: GameState, c: number): boolean {
   s.result = null; s.prosperityDays = 0;
   s.player = c;
   s.history = [s.day, s.stats[c].cells, Math.round(s.stats[c].income * 100), Math.round(s.stats[c].armyStrength / 1000)];
+  markGiven(s);
   return true;
 }

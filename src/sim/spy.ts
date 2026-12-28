@@ -31,6 +31,17 @@ export function startSpy(s: GameState, c: number, target: number, op: SpyOp): bo
   if (c === s.player) missionStart(s);
   return true;
 }
+/** Was in diesem Land für den Spieler zu holen ist: ohne Zufall, wie es der Auftrag am Ende auswertet. */
+export function spyLoot(s: GameState, c: number, target: number): { techs: string[]; gold: number; works: number; stab: [number, number]; near: number } {
+  const t = s.countries[target], stab = t.stab ?? 60;
+  return {
+    techs: (t.techs ?? []).filter((x) => canResearch(s, c, x)),
+    gold: Math.max(0, Math.min(t.treasury * 0.15, s.stats[c].income * 30)),
+    works: (s.cities ?? []).filter((x) => s.owner[x.cell] === target && (x.job || Object.keys(x.b).length)).length,
+    stab: [stab, Math.max(0, stab - 15)],
+    near: s.stats[target].neighbors.filter((n) => n !== c).length,
+  };
+}
 export function spyStep(s: GameState): void {
   for (const k of s.countries) {
     const m = k.spy;

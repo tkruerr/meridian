@@ -47,7 +47,7 @@ export { cityLevels, GRAND_DAYS, GRAND_IDS, GRAND_LEVELS, GRAND_PER, GRANDS, gra
 export { SCHOLAR_BASE, SCHOLAR_DAYS, SCHOLAR_KNOWS, SCHOLAR_REL, scholarBlock, scholarCost, scholarGives, scholarMate, scholarPicks } from './scholar';
 export { fillCost, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeCounsel, storeHas, storeLeft, storeRoom, storeUse } from './store';
 export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, airCap, strikeBlock, weaponBlock, weaponCost } from './strikes';
-export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
+export { SPY_OPS, canSpy, spyChance, spyCost, spyLoot } from './spy';
 export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';
 export { ARMS_SHARE, armsFor, captureOpen, mercyCost, PLUNDER_REL, PLUNDER_THREAT, plunderGold } from './capture';
 export { FAME_IDS, FAME_LEVELS, fameFx, famePoints } from './fame';
@@ -67,7 +67,7 @@ export { GAMBLE_MEN, homeShare, LEVY_MEN, LEVY_STAB, NEED_FX, NEED_IDS, needGold
 export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCost, PUSH_DAYS, PUSH_STAB, raceBlock, raceRival, SABOTAGE_DAYS, type OpeningId, type RaceAct } from './race';
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';
-export { ACHIEVEMENTS, earned } from './achievements';
+export { ACHIEVEMENTS, earned, markGiven } from './achievements';
 export { siegeNeed, siegeInfo, type SiegeInfo, byTrain, fullSteam, LINER_SPEED, marchDays, TRAIN_FAST, TRAIN_SPEED } from './war';
 export { fightInfo, type FightInfo } from './fightinfo';
 export { WONDER_GOAL, spaceProgress } from './victory';

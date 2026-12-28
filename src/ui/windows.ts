@@ -24,6 +24,7 @@ import { oracleHtml } from './oracle';
 import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
 import { prizeHtml } from './prize';
+import { orderCities, orderHtml, type CityOrder } from './cityorder';
 import { dutyHtml, dutyTag } from './duty';
 import { grandPick, grandSummary, grandTag } from './grand';
 import { bloomHtml, bloomSum } from './bloom';
@@ -60,7 +61,7 @@ import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, crewBlock, crewCost, crewsOf, CREW_MAX, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, lawShift, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
-  lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
+  lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyLoot, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, nightBlock, nightCost, nightLeft, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay, unitPay, MERC_SIZE } from '../sim';
 import { PACT_REL } from '../sim/trade';
@@ -117,6 +118,7 @@ export interface WinCtx {
   armies: Set<number>; // gewählte Armeen
   city: number; // geöffnete Stadt oder -1
   allCities: boolean;
+  cityOrder: CityOrder;
   achieved: Set<string>;
   icon: (n: string) => string;
   esc: (v: unknown) => string;
@@ -235,10 +237,10 @@ function cities(c: WinCtx): Paged {
   const row = (i: number) => {
     const x = s.cities![i];
     const cap = s.countries[p].capital === x.cell;
-    return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && own.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ', ' + esc(t('cityCapital')) : ''}</span></button>
+    return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && sorted.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ', ' + esc(t('cityCapital')) : ''}</span></button>
       ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}${grandTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? grandPick(c, i) + rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
   };
-  const list = c.allCities ? own : own.slice(0, CITY_SHOW);
+  const sorted = own.length > CITY_SHOW ? orderCities(s, own, c.cityOrder) : own, list = c.allCities ? sorted : sorted.slice(0, CITY_SHOW);
   for (const i of own) if (s.cities![i].grow !== undefined && !s.cities![i].charter && !list.includes(i)) list.push(i); // eigene Gründungen immer zeigen
   if (own.includes(c.city) && !list.includes(c.city)) list.unshift(c.city);
   // Schnellbau für große Reiche: größte Stadt, die noch Platz hat
@@ -260,7 +262,7 @@ function cities(c: WinCtx): Paged {
   }).join('');
   const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}${bloomSum(c)}</p>${works ? `<ul class="works sites">${works}</ul>${works.includes('class="night') ? hint(c, t('nsh_hint')) : ''}` : ''}${plans ? `<h3>${esc(t('bq', { n: s.works!.length, max: WORK_MAX }))}</h3><ul class="works plans">${plans}</ul>${hint(c, t('bq_hint'))}` : ''}${crewHtml(c)}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
+    ${grandSummary(c)}${roleSummary(c)}${own.length > CITY_SHOW ? orderHtml(c) : ''}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
   return { top: '', pages: { towns, guests: tourismHtml(c), hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 
@@ -421,20 +423,28 @@ export function capitalPic(s: GameState, x: number): string {
   return i < 0 ? artHtml('farm') : cityThumb(s.cities![i], harborCell(s, i) >= 0, { snow: snowy(s, s.cities![i].cell) });
 }
 
+/** Was ein Auftrag in genau diesem Land bringt. */
+function lootText(c: WinCtx, target: number, op: (typeof SPY_OPS)[number]): string {
+  const { s } = c, x = spyLoot(s, s.player, target);
+  if (op === 'steal') return x.techs.length ? t(x.techs.length === 1 ? 'agx_tech1' : 'agx_tech', { n: x.techs.length, x: t('tech_' + x.techs[0]) }) : t('agx_gold', { v: c.fmt(x.gold) });
+  if (op === 'sabotage') { const r = s.countries[target].research; return [t(x.works ? 'agx_works' : 'agx_works0', { n: x.works }), r ? t('agx_lab', { x: t('tech_' + r.id) }) : ''].filter(Boolean).join(' '); }
+  return op === 'unrest' ? t('agx_stab', { a: Math.round(x.stab[0]), b: Math.round(x.stab[1]) }) : t(x.near ? 'agx_near' : 'agx_near0', { n: x.near });
+}
 function spy(c: WinCtx): Paged {
   const { s, esc, fmt } = c, p = s.player, k = s.countries[p];
   const cost = spyCost(s, p);
   const target = c.sel >= 0 && c.sel !== p && s.countries[c.sel].alive ? c.sel : -1;
   const near = [...new Set([...enemiesOf(s, p), ...ranking(s).slice(0, 5).map((r) => r.id), ...s.stats[p].neighbors])].filter((x) => x !== p && x !== NONE && s.countries[x]?.alive).slice(0, 12);
-  const tile = (x: number) => `<button data-a="spyPick" data-v="${x}" aria-pressed="${x === target}">${capitalPic(s, x)}${flag(c, x)}<b>${esc(c.name(x))}</b></button>`;
-  const pick = `<h3>${esc(t('spyPick'))}</h3><div class="raise pick lands">${(target >= 0 && !near.includes(target) ? [...near.slice(0, 11), target] : near).map(tile).join('')}</div>`;
+  const booty = (x: number) => spyLoot(s, p, x).techs.length;
+  const tile = (x: number, loot: boolean) => `<button data-a="spyPick" data-v="${x}" aria-pressed="${x === target}">${capitalPic(s, x)}${flag(c, x)}<b>${esc(c.name(x))}</b>${loot && booty(x) ? `<small class="gain">${c.icon('FlaskConical')}${booty(x)}</small>` : ''}</button>`;
+  const pick = (loot: boolean) => `<h3>${esc(t('spyPick'))}</h3><div class="raise pick lands">${(target >= 0 && !near.includes(target) ? [...near.slice(0, 11), target] : near).map((x) => tile(x, loot)).join('')}</div>${loot && near.some(booty) ? hint(c, t('agx_key')) : ''}`;
   let body = '';
   if (k.spy) body = `<div class="now"><b>${c.icon('Eye')}${esc(t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }))}</b>${bar(1 - (k.spy.done - s.day) / 45)}</div>${spyMap(c, k.spy.target, 1 - (k.spy.done - s.day) / 45)}`;
   else if ((k.spyNext ?? 0) > s.day) body = hint(c, t('spyWait', { date: c.fdate(k.spyNext) }), 'warn');
   const chance = target < 0 ? 0 : spyChance(s, p, target);
   // Ohne Ziel trotzdem zeigen, welche Aufträge es gibt
-  const ops = target < 0 ? `${hint(c, t('spyNoTarget'))}<ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span></li>`).join('')}</ul>` : `<div class="dossier">${capitalPic(s, target)}${flagHtml(s.countries[target], 'huge')}<div><b>${esc(c.name(target))}</b><span>${esc(t('spyChance', { v: Math.round(chance * 100) }))}</span>${bar(chance, chance >= 0.6 ? 'ok' : chance < 0.4 ? 'low' : '')}<small>${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0}, ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</small></div></div><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
-  return { top: '', pages: { tasks: `${body}${agentHtml(c)}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick}${ops}`, upset: `${s.upset ? '' : pick}${upsetHtml(c)}` } };
+  const ops = target < 0 ? `${hint(c, t('spyNoTarget'))}<ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small></span></li>`).join('')}</ul>` : `<div class="dossier">${capitalPic(s, target)}${flagHtml(s.countries[target], 'huge')}<div><b>${esc(c.name(target))}</b><span>${esc(t('spyChance', { v: Math.round(chance * 100) }))}</span>${bar(chance, chance >= 0.6 ? 'ok' : chance < 0.4 ? 'low' : '')}<small>${esc(t('techCount'))}: ${s.countries[target].techs?.length ?? 0}, ${esc(t('stab'))}: ${Math.round(s.countries[target].stab ?? 60)}</small></div></div><ul class="rows">${SPY_OPS.map((op) => `<li>${planHtml('op_' + op)}<span class="grow"><b>${esc(t('op_' + op))}</b><small>${esc(t('opd_' + op))}</small><small class="paytag">${esc(lootText(c, target, op))}</small></span>${cmdBtn(c, esc(t('spyGo')), { t: 'spy', target, op }, canSpy(s, p, target) ? '' : k.spy ? t('spyRun', { op: t('op_' + k.spy.op), c: c.name(k.spy.target), date: c.fdate(k.spy.done) }) : (k.spyNext ?? 0) > s.day ? t('spyWait', { date: c.fdate(k.spyNext) }) : t('bb_gold'))}</li>`).join('')}</ul>`;
+  return { top: '', pages: { tasks: `${body}${agentHtml(c)}${hint(c, t('spyIntro', { v: fmt(cost) }))}${pick(true)}${ops}`, upset: `${s.upset ? '' : pick(false)}${upsetHtml(c)}` } };
 }
 
 // ---------- Weltrat ----------

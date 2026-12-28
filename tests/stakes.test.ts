@@ -42,3 +42,14 @@ it('Kaserne und Universität bringen kein Gold', () => {
   const { s, p } = start('DEU'), city = s.cities!.findIndex((x) => s.owner[x.cell] === p);
   expect(stepGold(s, p, city, 'barracks')).toBe(0); expect(stepGold(s, p, city, 'university')).toBe(0);
 });
+it('Sind alle Baustellen belegt, kommt die Fabrik mit einem Klick auf die Bauliste', () => {
+  const { s, p } = start('BRA');
+  s.countries[p].treasury = 1e5;
+  s.cities!.forEach((x, i) => { if (s.owner[x.cell] === p) applyCommand(s, p, { t: 'city', city: i, b: 'barracks' }); });
+  const x = stakes(s, p).find((q) => q.what === 'factory')!;
+  expect(x.later).toBe(true);
+  expect(x.cmd.t).toBe('plan');
+  expect(applyCommand(s, p, x.cmd)).toBe(true);
+  expect(s.works).toEqual([{ city: (x.cmd as { city: number }).city, b: 'factory' }]);
+  expect((stakes(s, p).find((q) => q.what === 'factory')!.cmd as { city: number }).city).not.toBe(s.works![0].city); // als Nächstes eine andere Stadt
+});
