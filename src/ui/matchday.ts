@@ -62,3 +62,21 @@ export function drawMatch(c: Ctx, s: MatchShot, t: number, b: number, art: Match
   if (s.end === 'won') for (let i = 0; i < 54; i++) { const q = (t * 0.22 + i * 0.137) % 1; box(c, ['#e2583c', '#f5c23a', '#4ac0a0', '#5a9cf0'][i % 4], ((i * 97) % 1000) + 14 * Math.sin(t * 2 + i), -20 + 600 * q, 8, 12, 2); }
   c.restore();
 }
+
+/** Siegerehrung: alle acht Geschlagenen klatschen, in der Mitte stehst du mit dem Pokal */
+export interface ChampShot { you: string }
+export function drawChamps(c: Ctx, _s: ChampShot, t: number, b: number, art: { cast: (id: CastId, x: number, y: number, k: number) => void; own: (x: number, y: number, k: number) => void }): void {
+  c.save(); c.lineCap = c.lineJoin = 'round'; const g = c.createLinearGradient(0, -20, 0, 560); g.addColorStop(0, '#1f2a5a'); g.addColorStop(1, '#8a4a5a'); c.fillStyle = g; c.fillRect(-60, -60, 1120, 830);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283 + t * 0.12; c.fillStyle = 'rgba(255,224,150,.10)'; c.beginPath(); c.moveTo(500, 250); c.lineTo(500 + 900 * Math.cos(a), 250 + 900 * Math.sin(a)); c.lineTo(500 + 900 * Math.cos(a + 0.24), 250 + 900 * Math.sin(a + 0.24)); c.fill(); }
+  glow(c, 'rgba(255,214,110,.6)', 500, 230, 260);
+  const hop = (i: number): number => -9 * Math.abs(Math.sin(t * 4 + i * 1.1)), come = (i: number): number => 260 * (1 - ease(b, 0.15 * i, 0.15 * i + 0.6));
+  const bust = (i: number, x: number, y: number, k: number): void => { const id = RIVALS[i].id, q = y + hop(i) + come(i); c.save(); c.beginPath(); c.rect(-60, -80, 1120, y + 80); c.clip(); art.cast(id, x, q, k); c.restore(); };
+  box(c, '#5a2f3a', -60, 258, 1120, 30, 0); for (const [i, x] of [[7, 240], [6, 372], [5, 628], [4, 760]] as const) bust(i, x, 262, 1.25); box(c, '#7a3f4a', -60, 258, 1120, 14, 0);
+  for (const [i, x] of [[3, 212], [2, 338], [1, 662], [0, 788]] as const) bust(i, x, 392, 1.3); box(c, '#6a3642', -60, 388, 1120, 320, 0); box(c, '#94505a', -60, 388, 1120, 12, 0);
+  box(c, '#f2e6c8', 404, 352, 192, 90, 4); box(c, '#d8c49a', 404, 352, 192, 10, 4); c.fillStyle = '#7a3f2a'; c.font = '800 46px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('1', 500, 402);
+  c.save(); c.beginPath(); c.rect(380, -80, 240, 433); c.clip(); art.own(500, 172 + hop(9) * 0.6, 2.1); c.restore();
+  const y = 150 + hop(9) * 0.6; for (const d of [-1, 1]) { line(c, '#4a4a44', 20, 500 + d * 74, 330, 500 + d * 96, 236, 500 + d * 46, 158); oval(c, '#e8b98c', 500 + d * 42, 150 + hop(9) * 0.6, 12); }
+  box(c, '#5a3a24', 474, y - 12, 52, 14, 3); box(c, '#e0a820', 493, y - 34, 14, 24, 2); for (const d of [-1, 1]) { c.strokeStyle = '#e0a820'; c.lineWidth = 7; c.beginPath(); c.arc(500 + 36 * d, y - 70, 14, 0, 7); c.stroke(); } c.fillStyle = '#f5c23a'; c.beginPath(); c.moveTo(462, y - 98); c.lineTo(538, y - 98); c.quadraticCurveTo(534, y - 40, 500, y - 30); c.quadraticCurveTo(466, y - 40, 462, y - 98); c.fill(); oval(c, '#ffe9a8', 500, y - 98, 38, 6); star(c, 500, y - 68, 16, '#fff3c0');
+  for (let i = 0; i < 70; i++) { const q = (t * 0.2 + i * 0.137) % 1; box(c, ['#e2583c', '#f5c23a', '#4ac0a0', '#5a9cf0', '#f6ecd0'][i % 5], ((i * 97) % 1000) + 14 * Math.sin(t * 2 + i), -20 + 600 * q, 8, 12, 2); }
+  c.restore();
+}
