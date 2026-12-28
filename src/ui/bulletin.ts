@@ -4,7 +4,7 @@
 import { Scene, type SceneKind } from '../render/scenes';
 import { enqueue, readMs } from './notices';
 
-export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void }
+export interface Bulletin { scene: SceneKind; title: string; text: string; flags: string; bad: boolean; /** Thema: eine neue Meldung dazu löst die alte ab */ sub?: string; /** kann warten: Orden */ late?: boolean; /** Datum des Ereignisses, steht dabei, wenn die Meldung warten musste */ date?: string; /** Ort zum Hinsehen: Klick auf die Meldung fährt dorthin, sie bleibt dabei stehen */ go?: () => void }
 
 const el = Object.assign(document.createElement('div'), { className: 'bulletin', hidden: true });
 el.setAttribute('role', 'status');
@@ -34,6 +34,7 @@ export const bulletinHold = (f: () => boolean) => { hold = f; };
 export function showBulletin(b: Bulletin): void {
   if (!el.hidden && b.sub && b.sub === now?.sub) { queue.unshift(b); next(); return; } // die offene Meldung ist überholt
   if (!el.hidden && now?.late && !b.late) { const was = now; queue.unshift(b); next(); enqueue(queue, was); syncMore(); return; } // der Orden kommt danach noch einmal
+  if (!el.hidden && b.date) b = { ...b, text: `${b.date}: ${b.text}` }; // bis sie drankommt, ist die Zeit weitergelaufen
   enqueue(queue, b);
   if (el.hidden) next(); else syncMore();
 }
