@@ -103,10 +103,10 @@ describe('Kampagne', () => {
     expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
     expect([x.at, x.task!.until, x.task!.base]).toEqual(['order', until, base]); days(90); expect(x.open).toBeUndefined();
     settle(s, true); expect(x.at).toBe('heir');
-    // Später spricht der Papagei noch einmal, aber nur, wenn er geblieben ist
+    // Später spricht der Papagei noch einmal, aber nur, wenn er geblieben ist; sonst kommt die Katze
     x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
     applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
-    const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('pact');
+    const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
   });
   it('Auch in den Kriegen der Geschichte und bei der Jagd kommt ein Zwischenspiel, und die Antwort wirkt', () => {
     const run = (s: GameState) => { for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
