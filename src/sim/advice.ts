@@ -13,6 +13,7 @@ import { cellDistance } from './grid';
 import { musterRoom } from './muster';
 import { bulkGain } from './bulk';
 import { storeBlock, storeCost } from './store';
+import { foundGold, foundPay, foundSites, FOUND_LAG, newCityBlock } from './found';
 import { nextBlock, roadPay, roadShare } from './road';
 import { canPlan, planned } from './worklist';
 import { AD_DAYS, adBlock, adCost, adGain, beachGain } from './tourism';
@@ -81,7 +82,7 @@ export function stepGold(s: GameState, p: number, city: number, b: BuildingId, l
   return b === 'factory' || b === 'port' ? stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, city) : 0) : 0;
 }
 export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
-export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command; later?: true } // later: Alle Baustellen sind belegt, der Klick merkt den Bau vor
+export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store' | 'found'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command; later?: true } // later: Alle Baustellen sind belegt, der Klick merkt den Bau vor
 /** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
  *  `wait`: so viele Tage muss das Land dafür noch sparen, Infinity heißt nie. Nur Vorhaben, denen höchstens das Gold fehlt. */
 export function stakes(s: GameState, p: number): Stake[] {
@@ -103,6 +104,10 @@ export function stakes(s: GameState, p: number): Stake[] {
       if (pick < 0 || g * cost > gain * v) { pick = i; cost = v; gain = g; }
     }
     if (pick >= 0) offer('build', b, gain, cost, { t: full ? 'plan' : 'city', city: pick, b }, full);
+  }
+  if (p === s.player && ['', 'gold'].includes(newCityBlock(s))) { // sie wächst erst, das zählt bei der Rückzahlung mit
+    offer('found', '', foundGold(s), foundPay(s), { t: 'found', kind: (foundSites(s).find((x) => x.kind === 'heart') ?? foundSites(s)[0]).kind });
+    const x = out[out.length - 1]; if (x?.id === 'found') x.back += FOUND_LAG;
   }
   if (p === s.player && ['', 'gold'].includes(nextBlock(s))) offer('road', '', (roadShare(s, s.road!.built + 1) - roadShare(s, s.road!.built)) * inc, roadPay(s), { t: 'road', act: 'build' });
   if (p === s.player && ['', 'gold'].includes(storeBlock(s, 'build'))) offer('store', '', bulkGain(s), storeCost(s), { t: 'store', act: 'build' }); // die nächste Stufe bringt bessere Großaufträge
