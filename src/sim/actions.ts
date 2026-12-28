@@ -54,7 +54,7 @@ import {
 } from './diplomacy';
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
-import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
+import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, standingOf, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
 import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
@@ -992,8 +992,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       s.hush = Object.fromEntries([...Object.entries(s.hush ?? {}).filter(([, d]) => d > s.day).slice(1 - HUSH_MAX), [cmd.key, s.day + HUSH_DAYS]]);
       return true;
     case 'standing':
-      if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || (s.standing ?? 'guard') === cmd.mode) return false;
-      if (cmd.mode === 'guard') delete s.standing; else s.standing = cmd.mode;
+      if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || s.standing === cmd.mode || (s.standing === undefined && standingOf(s) === cmd.mode && cmd.mode === 'guard')) return false;
+      s.standing = cmd.mode;
       for (const a of s.armies) if (a.owner === who && a.led) { a.path = []; delete a.led; } // mit dem neuen Auftrag neu planen
       return true;
     case 'dilemma':

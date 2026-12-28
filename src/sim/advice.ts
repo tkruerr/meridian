@@ -11,7 +11,7 @@ import { cellDistance } from './grid';
 import { musterRoom } from './muster';
 import { calmCells, takeable } from './restraint';
 import { projectCost } from './projects';
-import { adminShare, enemiesOf, hasTruce } from './state';
+import { adminShare, enemiesOf, hasTruce, standingOf } from './state';
 import { pactBlock, pactSwap, pactSlots, pactsOf } from './trade';
 import type { BuildingId, GameState } from './types';
 
@@ -117,7 +117,7 @@ const GO_ODDS = 1.3; // ab dieser Übermacht gegen alle Gegner zusammen lohnt de
  *  Wer selbst „nur in der Nähe“ gewählt hat, führt lieber von Hand und wird nicht gedrängt. */
 export function goAhead(s: GameState): { c: number; odds: number } | null {
   const p = s.player;
-  if (p < 0 || !s.cities || s.standing !== undefined || !s.armies.some((a) => a.owner === p && a.kind !== 'fleet')) return null;
+  if (p < 0 || !s.cities || standingOf(s) !== 'guard' || !s.armies.some((a) => a.owner === p && a.kind !== 'fleet')) return null;
   const men = (c: number) => s.stats[c].armyStrength, foes = enemiesOf(s, p).filter((e) => s.countries[e].alive);
   const odds = men(p) / Math.max(1, foes.reduce((n, e) => n + men(e), 0));
   return foes.length && odds >= GO_ODDS ? { c: foes.sort((a, b) => men(a) - men(b) || a - b)[0], odds } : null;
