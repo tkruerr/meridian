@@ -31,7 +31,8 @@ export function towerPlanes(seed: number, r: number): Plane[] {
 export const towerScore = (hits: number): number => (hits >= TOWER_ALL ? 3 : hits >= 9 ? 2 : 1);
 export const towerOpen = (s: GameState): boolean => !!s.tower && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openTower(s: GameState, seed = (s.day * 103 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'tower'); s.tower = { until: s.day + TOWER_DAYS, seed, round: 0, order: [], hits: 0 }; s.towerNext = s.day + TOWER_GAP + jitter(s, 495, TOWER_SPREAD); s.events.push({ type: 'tower', how: 'start' });
+  began(s, 'tower'); const kit = (s.towerKit = s.towerKit === 0 ? 1 : 0); // Flughafen und Gartenfest wechseln sich ab
+  s.tower = { ...(kit ? { kit } : {}), until: s.day + TOWER_DAYS, seed, round: 0, order: [], hits: 0 }; s.towerNext = s.day + TOWER_GAP + jitter(s, 495, TOWER_SPREAD); s.events.push({ type: 'tower', how: 'start', kit });
 }
 /** Flugzeug zur Landung rufen; -1 vor der ersten Landung abgesagt */
 export function towerGo(s: GameState, pick: number): boolean {
@@ -39,7 +40,7 @@ export function towerGo(s: GameState, pick: number): boolean {
   const x = s.tower!; if (pick === -1) { if (x.round || x.order.length) return false; delete s.tower; return true; }
   const planes = towerPlanes(x.seed, x.round); if (!towerSky(planes, x.order).open.includes(pick)) return false;
   x.order.push(pick); x.hits++; if (towerSky(planes, x.order).open.length) return true; x.order = []; x.round++; if (x.round < TOWER_N.length) return true;
-  const n = towerScore(x.hits); x.done = n; delete s.tower; addStab(s, s.player, TOWER_STAB[n]); s.events.push({ type: 'tower', how: 'done', n }); return true;
+  const n = towerScore(x.hits); x.done = n; delete s.tower; addStab(s, s.player, TOWER_STAB[n]); s.events.push({ type: 'tower', how: 'done', n, kit: x.kit }); return true;
 }
 export function towerStep(s: GameState): void {
   const p = s.player;
