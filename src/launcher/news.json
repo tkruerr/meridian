@@ -195,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-wohnzimmer",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Oma schaut Nachrichten",
+      "en": "Grandma watches the news"
+    },
+    "text": {
+      "de": "Bei vielen Nachrichten siehst du jetzt auch, wer sie sieht: die Familie im Wohnzimmer, Leute vor dem Schaufenster, der ganze Kinosaal oder die Besatzung der Raumstation. Gute Nachrichten feiern sie mit dir.",
+      "en": "With many news stories you now also see who is watching: the family in the living room, people outside a shop window, a whole cinema or the crew of the space station. When the news is good, they celebrate with you."
+    }
+  },
+  {
     "id": "2026-12-28-zweikampf",
     "date": "2026-12-28",
     "image": "duel",
