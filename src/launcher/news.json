@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-tandem",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Tandem für zwei Länder",
+      "en": "A tandem for two countries"
+    },
+    "text": {
+      "de": "Zwölf neue Szenen, wenn ein Bündnis oder ein Krieg beginnt. Freunde feiern mit zwei Kapellen, zwei Bällen und einem Spaten mit zwei Griffen. Beim Kriegsausbruch siehst du öfter, wie es den Leuten zu Hause geht.",
+      "en": "Twelve new scenes for when an alliance or a war begins. Friends celebrate with two bands, two footballs and a spade with two handles. When war breaks out, you see more often how people at home are doing."
+    }
+  },
+  {
     "id": "2026-12-28-letztes-kapitel",
     "date": "2026-12-28",
     "image": "dawn",
@@ -712,6 +725,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-orden",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Orden kommen gemeinsam",
+      "en": "Medals arrive together"
+    },
+    "text": {
+      "de": "Mehrere neue Orden stehen jetzt auf einem Banner. Vorher kam jeder einzeln, manchmal Monate zu spät.",
+      "en": "Several new medals now share one banner. Before, each came on its own, sometimes months late."
     }
   },
   {
