@@ -2686,6 +2686,7 @@ function act(a: string, v: number) {
     case 'backGo': backOpen = false; setSpeed(1); return;
     case 'backLook': backOpen = false; break;
     case 'cardLater': deck.postpone(); break;
+    case 'pileMore': pileAll = !pileAll; break;
     case 'cardNone': deck.decline(openCards().filter((c) => c.invite).map((c) => c.id)); break;
     case 'notes': logOpen = !logOpen; break;
     case 'noteTab': logWorld = v === 1; break;
@@ -3044,6 +3045,7 @@ function cardAsFilm(c: Card | null | undefined): void {
 }
 
 /** Die offene Karte und darunter die Zeile mit allem, was noch wartet. */
+let pileAll = false; // alles Wartende aufgeklappt
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
   if (lastInput.day > s.day) lastInput.day = s.day; // neue oder ältere Partie geladen
@@ -3059,15 +3061,17 @@ function cardPile(): { card: string; strip: string } {
   askHolds = !!open && !RUNNING.test(open.id) && answerable(card);
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = /^(council:|splask)/.test(open?.id ?? '') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, lead = !!open && open.id.startsWith('clash') && !!s.clash?.lead /* wer gerade selbst befehligt, braucht den Platz für „Angriff!“ */, max = own || lead ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
+  const own = /^(council:|splask)/.test(open?.id ?? '') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, lead = !!open && open.id.startsWith('clash') && !!s.clash?.lead /* wer gerade selbst befehligt, braucht den Platz für „Angriff!“ */, max = own || lead ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open || phone ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const tiny = (phone ? innerHeight <= 740 : !flat && innerHeight <= 680) && !!open && !own; // kurzes Handy oder niedriges Fenster: Der Platz gehört den Antworten der Karte, für das Wartende reicht die Zahl
   const fun = !open && waiting.length > 0 && waiting.every((c) => c.invite); // nur Einladungen: nichts, was drängt
-  const list = waiting.slice(0, tiny ? 0 : fun ? Math.min(max, 2) : max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : c.invite ? ' class="fun"' : ''}>${icon(c.urgent ? 'Bell' : c.invite ? 'Gift' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
+  const brief = tiny ? 0 : fun ? Math.min(max, 2) : max, more = !open && waiting.length > brief; // ohne offene Karte klappt ein Knopf alles Wartende auf
+  if (!more) pileAll = false;
+  const list = waiting.slice(0, pileAll ? undefined : brief).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : c.invite ? ' class="fun"' : ''}>${icon(c.urgent ? 'Bell' : c.invite ? 'Gift' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
   const slow = open && !own && slowOn && (holding() ? speed > 0 : speed > 1 && deck.slow(now)) ? `<p>${icon('Hourglass')}${esc(t(holding() ? 'cardHold' : 'cardSlow'))}</p>` : '';
-  const head = (tiny || lead) && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : fun ? 'cardFun' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
+  const head = (tiny || lead) && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : fun ? 'cardFun' : 'cardWaits'))}</b>${more ? `<button class="link pmore" data-a="pileMore" aria-expanded="${pileAll}">${esc(pileAll ? t('sit_less') : t('cardMore', { n: waiting.length - brief }))}</button>` : ''}` : '';
   const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : fun ? `<button class="link" data-a="cardNone">${esc(t('cardNone'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
-  return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
+  return { card, strip: head || slow || later || ask ? `<div class="pile${pileAll ? ' all' : ''}">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
 
 // Karte mit Pfeiltasten, Plus und Minus bewegen

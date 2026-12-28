@@ -923,6 +923,19 @@
     }
   },
   {
+    "id": "2026-12-28-alles-wartende",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Beantworte Fragen in deiner Reihenfolge",
+      "en": "Answer questions in any order"
+    },
+    "text": {
+      "de": "Warten mehrere Fragen auf dich, tippst du auf „und 5 weitere“ und siehst sie alle. Such dir aus, womit du anfängst.",
+      "en": "When several questions are waiting, tap “and 5 more” to see them all and pick where to start."
+    }
+  },
+  {
     "id": "2026-12-28-vasall-sichtbar",
     "date": "2026-12-28",
     "image": "revolt",
