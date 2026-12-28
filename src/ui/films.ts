@@ -1282,22 +1282,22 @@ export const crestFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Kunstschätze retten ----------
 export const museumFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.museum; if (!x || !museumOpen(s)) return;
-  const c = o.name(x.foe), city = s.cities![x.city][lang()], chap = t('mus_place', { city, date: o.date() }), hearts = museumHearts(x.seed), on = () => s.museum === x && museumOpen(s);
-  let pack = 0, go = false, say = t('mus_look');
-  const shot = (what: MuseumShot['what'], y: Partial<MuseumShot> = {}): Shot => ({ k: 'museum', what, hearts, pack, foe: land(s, x.foe), ...y });
-  yield { shot: shot('look'), chap, text: t('mus_in', { city }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Truck', label: t('mus_go'), sub: t('mus_go_s', { a: MUSEUM_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mus_no'), go: () => o.run({ t: 'museum', pack: -1 }) }] };
+  const kit = x.kit ? '_1' : '', c = o.name(x.foe), city = s.cities![x.city][lang()], chap = t('mus_place' + kit, { city, date: o.date() }), hearts = museumHearts(x.seed), on = () => s.museum === x && museumOpen(s);
+  let pack = 0, go = false, say = t('mus_look' + kit);
+  const shot = (what: MuseumShot['what'], y: Partial<MuseumShot> = {}): Shot => ({ k: 'museum', kit: x.kit, what, hearts, pack, foe: land(s, x.foe), ...y });
+  yield { shot: shot('look'), chap, text: t('mus_in' + kit, { city }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: x.kit ? 'Ship' : 'Truck', label: t('mus_go'), sub: t('mus_go_s', { a: MUSEUM_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mus_no'), go: () => o.run({ t: 'museum', pack: -1 }) }] };
   if (!go) return;
   go = false;
   for (let first = true; on() && !go; first = false) {
     let hit = -1; const free = MUSEUM_ROOM - museumRoom(pack), worth = museumWorth(hearts, pack);
-    yield { shot: shot('look'), chap, text: say, hint: first ? { face: castHtml('mara'), text: t('mus_rule', { n: MUSEUM_ROOM }) } : undefined, picks: [...Array.from({ length: MUSEUM_N }, (_, i): Pick => ({ icon: '', bare: true, spot: museumSpot(i), label: t('mus_i', { x: t('mus_x' + i), h: hearts[i], n: MUSEUM_SIZE[i] }), go: () => { hit = i; } })), { icon: 'Truck', label: t('mus_drive'), sub: t('mus_load', { h: worth, n: free }), off: !pack, go: () => { go = true; } }] };
+    yield { shot: shot('look'), chap, text: say, hint: first ? { face: castHtml('mara'), text: t('mus_rule' + kit, { n: MUSEUM_ROOM }) } : undefined, picks: [...Array.from({ length: MUSEUM_N }, (_, i): Pick => ({ icon: '', bare: true, spot: museumSpot(i), label: t('mus_i', { x: t('mus_x' + i + kit), h: hearts[i], n: MUSEUM_SIZE[i] }), go: () => { hit = i; } })), { icon: x.kit ? 'Ship' : 'Truck', label: t('mus_drive' + kit), sub: t('mus_load', { h: worth, n: free }), off: !pack, go: () => { go = true; } }] };
     if (go || hit < 0) break;
-    if (pack >> hit & 1) { pack &= ~(1 << hit); say = t('mus_out'); } else if (MUSEUM_SIZE[hit] > free) say = t('mus_full', { x: t('mus_x' + hit), n: MUSEUM_SIZE[hit] }); else { pack |= 1 << hit; say = t('mus_c' + hit); }
+    if (pack >> hit & 1) { pack &= ~(1 << hit); say = t('mus_out' + kit); } else if (MUSEUM_SIZE[hit] > free) say = t('mus_full' + kit, { x: t('mus_x' + hit + kit), n: MUSEUM_SIZE[hit] }); else { pack |= 1 << hit; say = t('mus_c' + hit + kit); }
   }
   if (!go || !on()) return;
   o.run({ t: 'museum', pack }); const n = museumStars(hearts, pack);
-  yield { shot: shot('drive'), chap, text: t('mus_way'), sound: 'jet', ms: 2600 };
-  yield { shot: shot('end', { n }), chap: t('mus_day', { city }), title: t('mus_sum', { h: museumWorth(hearts, pack), m: museumBest(hearts) }), text: t('mus_r' + n, { a: MUSEUM_STAB[n], b: MUSEUM_REL[n], c, city }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('drive'), chap, text: t('mus_way' + kit), sound: x.kit ? 'curtain' : 'jet', ms: 2600 };
+  yield { shot: shot('end', { n }), chap: t('mus_day' + kit, { city }), title: t('mus_sum', { h: museumWorth(hearts, pack), m: museumBest(hearts) }), text: t('mus_r' + n + kit, { a: MUSEUM_STAB[n], b: MUSEUM_REL[n], c, city }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Raketenabwehr ----------
@@ -1326,27 +1326,27 @@ export const salvoFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Zerschnittener Bauplan ----------
 export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.shred; if (!x || !shredOpen(s)) return;
-  const chap = t('shr_place', { date: o.date() }), on = () => s.shred === x && shredOpen(s), fits = () => x.order.filter((v, i) => i > 0 && v === x.order[i - 1] + 1).length;
-  const shot = (what: ShredShot['what'], y: Partial<ShredShot> = {}): Shot => ({ k: 'shred', what, plan: x.plan, order: [...x.order], held: -1, ...y });
+  const kit = x.kit ? '_1' : '', chap = t('shr_place' + kit, { date: o.date() }), on = () => s.shred === x && shredOpen(s), fits = () => x.order.filter((v, i) => i > 0 && v === x.order[i - 1] + 1).length;
+  const shot = (what: ShredShot['what'], y: Partial<ShredShot> = {}): Shot => ({ k: 'shred', kit: x.kit, what, plan: x.plan, order: [...x.order], held: -1, ...y });
   if (!x.n) {
     let go = false;
-    yield { shot: shot('desk'), chap, text: t('shr_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'ArrowLeftRight', label: t('shr_go'), sub: t('shr_go_s', { a: SHRED_JUMP[3] * 100 }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shr_no'), go: () => o.run({ t: 'shred', a: -1, b: -1 }) }] };
+    yield { shot: shot('desk'), chap, text: t('shr_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'ArrowLeftRight', label: t('shr_go'), sub: t('shr_go_s', { a: SHRED_JUMP[3] * 100 }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shr_no'), go: () => o.run({ t: 'shred', a: -1, b: -1 }) }] };
     if (!go) return;
   }
   let held = -1, was: number[] | undefined, say = t('shr_look'), first = true;
   while (on()) {
     let at = -1; const now = held, stuck = x.n >= x.par + SHRED_SPARE[1] + 1; // wer hängt, bekommt Hilfe
     const goal = x.n >= x.par ? x.order.findIndex((v, i) => v !== i) : -1, pair = [goal, x.order.indexOf(goal)], rat = goal >= 0 && (now < 0 || pair.includes(now)) ? t('tp_two', { a: t('shr_f', { n: (now < 0 ? goal : now) + 1 }), b: t('shr_f', { n: pair[now === pair[1] ? 0 : 1] + 1 }) }) : '';
-    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? inTurn('shr_held1', 4, x.n) : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip') } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
+    yield { shot: shot('desk', { held, was }), chap, text: now < 0 ? `${say} ${t('shr_n', { n: x.n })}` : t(x.n ? inTurn('shr_held1', 4, x.n) : 'shr_held'), hint: first ? { face: castHtml('mara'), text: t('shr_tip' + kit) } : advice('mara', rat), picks: [...Array.from({ length: SHRED_N }, (_, i): Pick => ({ icon: '', bare: true, spot: shredSpot(i), label: t('shr_f', { n: i + 1 }), go: () => { at = i; } })), ...(stuck ? [{ icon: 'Hand', label: t('shr_help'), go: () => { at = SHRED_N; } }] : [])] };
     if (at < 0 || !on()) return;
     first = false; was = undefined;
     if (at === SHRED_N) { was = [...x.order]; for (let i = 0; i < SHRED_N && on(); i++) if (x.order[i] !== i) o.run({ t: 'shred', a: i, b: x.order.indexOf(i) }); break; }
     if (now < 0) held = at; else if (now === at) held = -1; else { const old = fits(); was = [...x.order]; o.run({ t: 'shred', a: now, b: at }); held = -1; say = t(fits() > old + 1 ? 'shr_two' : inTurn(fits() > old ? 'shr_yes' : fits() < old ? 'shr_bad' : 'shr_hm', 4, x.n)); }
   }
   if (x.order.some((v, i) => v !== i)) return;
-  const k = shredStars(x), n = { x: t('shr_p' + x.plan), a: SHRED_JUMP[k] * 100, n: x.n, p: x.par };
+  const k = shredStars(x), n = { x: t('shr_p' + x.plan + kit), a: SHRED_JUMP[k] * 100, n: x.n, p: x.par };
   yield { shot: shot('desk', { was }), chap, text: t('shr_done'), sound: 'note3', ms: 2200 };
-  yield { shot: shot('end', { n: k }), chap: t('shr_day'), text: t('shr_r' + k, n), sound: k > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n: k }), chap: t('shr_day' + kit), text: t('shr_r' + k + kit, n), sound: k > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Wer war am Schreibtisch? ----------
@@ -2045,32 +2045,32 @@ export const capsuleFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 // ---------- Die Zaubershow ----------
 export const magicFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.magic; if (!x || !magicOpen(s)) return;
-  const place = t('mgc_place', { date: o.date() }), on = () => s.magic === x && magicOpen(s), shot = (what: MagicShot['what'], more: Partial<MagicShot> = {}): Shot => ({ k: 'magic', what, round: x.round, ...more }), total = MAGIC_ROUNDS.length;
+  const kit = x.kit ? '_1' : '', place = t('mgc_place' + kit, { date: o.date() }), on = () => s.magic === x && magicOpen(s), shot = (what: MagicShot['what'], more: Partial<MagicShot> = {}): Shot => ({ k: 'magic', kit: x.kit, what, round: x.round, ...more }), total = MAGIC_ROUNDS.length;
   if (!x.round) {
     let go = false;
-    yield { shot: shot('door'), chap: place, title: t('mgc_t'), text: t('mgc_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('mgc_go'), sub: t('mgc_go_s', { a: MAGIC_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mgc_no'), go: () => o.run({ t: 'magic', pick: -1 }) }] };
+    yield { shot: shot('door'), chap: place, title: t('mgc_t' + kit), text: t('mgc_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('mgc_go' + kit), sub: t('mgc_go_s', { a: MAGIC_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('mgc_no' + kit), go: () => o.run({ t: 'magic', pick: -1 }) }] };
     if (!go || !on()) return;
   }
   while (on()) {
     const r = x.round, d = MAGIC_ROUNDS[r], chap = t('mgc_pts', { n: r + 1, m: total, h: x.hits }), had = x.hits; let pick = -1, go = false;
-    yield { shot: shot('door'), chap, text: t('mgc_r' + r), hint: r > 1 ? undefined : { face: castHtml('emil'), text: t('mgc_tip' + r) }, picks: [{ icon: 'Play', label: t('mgc_ready'), go: () => { go = true; } }] };
+    yield { shot: shot('door'), chap, text: t('mgc_r' + r + kit), hint: r > 1 ? undefined : { face: castHtml('emil'), text: t('mgc_tip' + r + kit) }, picks: [{ icon: 'Play', label: t('mgc_ready'), go: () => { go = true; } }] };
     if (!go || !on()) return;
     if ('hats' in d) {
       const q = hatTrick(x.seed, r), base = { hats: q.hats, from: q.start, swaps: q.swaps, pace: d.pace, right: q.right };
       yield { shot: shot('shuffle', base), chap, grip: true, text: t(oneOf('mgc_watch', 3, r)), sound: 'move', ms: Math.round((MAGIC_WAIT + d.pace * q.swaps.length + 0.35) * 1000), hold: true };
-      yield { shot: shot('hats', base), chap, grip: true, text: t('mgc_where'), picks: Array.from({ length: q.hats }, (_, i): Pick => ({ icon: 'Hand', label: t(`mgc_h${q.hats}${i}`), spot: hatSpot(i, q.hats), go: () => { pick = i; } })) };
+      yield { shot: shot('hats', base), chap, grip: true, text: t('mgc_where' + kit), picks: Array.from({ length: q.hats }, (_, i): Pick => ({ icon: 'Hand', label: t(`mgc_h${q.hats}${i}`), spot: hatSpot(i, q.hats), go: () => { pick = i; } })) };
       if (pick < 0 || !on()) return; o.run({ t: 'magic', pick }); if (x.round === r) return;
-      yield { shot: shot('lift', { ...base, pick, round: r }), chap, grip: true, text: x.hits > had ? t('mgc_yes' + r) : t('mgc_nohat'), sound: x.hits > had ? 'cheer' : 'boo' };
+      yield { shot: shot('lift', { ...base, pick, round: r }), chap, grip: true, text: x.hits > had ? t('mgc_yes' + r + kit) : t('mgc_nohat' + kit), sound: x.hits > had ? 'cheer' : 'boo' };
     } else {
       const q = goneTrick(x.seed, r), base = { items: q.items, gone: q.gone, right: q.right };
-      yield { shot: shot('table', base), chap, grip: true, text: t('mgc_look'), sound: 'move', ms: 2500 + q.items.length * 750, hold: true };
-      yield { shot: shot('gone', base), chap, grip: true, text: t('mgc_which'), sound: 'flash', picks: q.choices.map((i, v): Pick => ({ icon: 'Hand', label: t('mgc_' + MAGIC_THINGS[i]), go: () => { pick = v; } })) };
+      yield { shot: shot('table', base), chap, grip: true, text: t('mgc_look' + kit), sound: 'move', ms: 2500 + q.items.length * 750, hold: true };
+      yield { shot: shot('gone', base), chap, grip: true, text: t('mgc_which' + kit), sound: 'flash', picks: q.choices.map((i, v): Pick => ({ icon: 'Hand', label: t('mgc_' + MAGIC_THINGS[i]), go: () => { pick = v; } })) };
       if (pick < 0 || !on()) return; o.run({ t: 'magic', pick }); if (x.round === r) return;
-      yield { shot: shot('back', { ...base, pick, round: r }), chap, grip: true, text: t(x.hits > had ? 'mgc_yes' + r : 'mgc_nogone', { x: t('mgc_' + MAGIC_THINGS[q.gone]) }), sound: x.hits > had ? 'cheer' : 'boo' };
+      yield { shot: shot('back', { ...base, pick, round: r }), chap, grip: true, text: t((x.hits > had ? 'mgc_yes' + r : 'mgc_nogone') + kit, { x: t('mgc_' + MAGIC_THINGS[q.gone]) }), sound: x.hits > had ? 'cheer' : 'boo' };
     }
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n }), chap: t('mgc_sum', { h: x.hits, m: total }), title: t('mgc_e' + n), text: t(`mgc_e${n}_s`, { a: MAGIC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('mgc_sum', { h: x.hits, m: total }), title: t('mgc_e' + n + kit), text: t(`mgc_e${n}_s${kit}`, { a: MAGIC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Der Tortenkrimi ----------
@@ -3322,23 +3322,23 @@ export const raftFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Die alte Inschrift ----------
 export const glyphFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.glyph; if (!x || !glyphOpen(s)) return;
-  const chap = t('gy_place', { date: o.date() }), on = () => s.glyph === x && glyphOpen(s);
+  const kit = x.kit ? '_1' : '', chap = t('gy_place' + kit, { date: o.date() }), on = () => s.glyph === x && glyphOpen(s);
   if (!x.picks.length) {
     let go = false;
-    yield { shot: { k: 'glyph', what: 'dig' }, chap, text: t('gy_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Search', label: t('gy_go'), sub: t('gy_go_s', { a: GLYPH_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('gy_no'), go: () => o.run({ t: 'glyph', pick: -1 }) }] };
+    yield { shot: { k: 'glyph', kit: x.kit, what: 'dig' }, chap, text: t('gy_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Search', label: t('gy_go' + kit), sub: t('gy_go_s', { a: GLYPH_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('gy_no' + kit), go: () => o.run({ t: 'glyph', pick: -1 }) }] };
     if (!go) return;
   }
   let first = true;
   while (on()) {
     const i = x.picks.length, r = glyphRound(x.seed, i), rev = i === GLYPH_ROUNDS - 1, part = `${chap}, ${t('gy_part', { n: i + 1, m: GLYPH_ROUNDS })}`; let pick = -1;
-    yield { shot: { k: 'glyph', what: 'wall', r, rev }, chap: part, text: t('gy_ask' + i), hint: first ? { face: castHtml('mara'), text: t('gy_tip') } : undefined, picks: r.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: glyphSpot(k), label: t('gy_pick', { n: k + 1 }), go: () => { pick = k; } })) };
+    yield { shot: { k: 'glyph', kit: x.kit, what: 'wall', r, rev }, chap: part, text: t('gy_ask' + i + kit), hint: first ? { face: castHtml('mara'), text: t('gy_tip' + kit) } : undefined, picks: r.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: glyphSpot(k), label: t('gy_pick', { n: k + 1 }), go: () => { pick = k; } })) };
     if (pick < 0 || !on()) return;
     first = false; const good = pick === r.ok; o.run({ t: 'glyph', pick });
-    yield { shot: { k: 'glyph', what: 'wall', r, rev, pick }, chap: part, text: t(good ? 'gy_ok' + i : oneOf('gy_miss', 3, i)), sound: good ? 'cheer' : 'note1', ms: good ? 3600 : 5200 };
+    yield { shot: { k: 'glyph', kit: x.kit, what: 'wall', r, rev, pick }, chap: part, text: t((good ? 'gy_ok' + i : oneOf('gy_miss', 3, i)) + kit), sound: good ? 'cheer' : 'note1', ms: good ? 3600 : 5200 };
   }
   if (x.picks.length < GLYPH_ROUNDS) return;
   const n = x.picks.filter((v, i) => v === glyphRound(x.seed, i).ok).length;
-  yield { shot: { k: 'glyph', what: 'gate', n: Math.max(1, n) }, chap, title: t('gy_sum'), text: t('gy_r' + n, { a: GLYPH_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'glyph', kit: x.kit, what: 'gate', n: Math.max(1, n) }, chap, title: t('gy_sum' + kit), text: t('gy_r' + n + kit, { a: GLYPH_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Tarnnetze ----------
@@ -3663,23 +3663,23 @@ export const feastFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Länderspiel ----------
 export const kickFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'kick', (function* (): Script {
   const s = o.s(), m = s.kick; if (!m || !kickOpen(s)) return;
-  const c = o.name(m.foe), chap = t('kck_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), foe = land(s, m.foe), otto = castHtml('otto');
-  const shot = (what: KickShot['what'], x: Partial<KickShot> = {}): Shot => ({ k: 'kick', me: kickMine(m), lean: kickPlan(m).lean, own, foe, mine: [...m.mine], theirs: [...m.theirs], what, ...x });
+  const kit = m.kit ? '_1' : '', c = o.name(m.foe), chap = t('kck_place' + kit, { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), foe = land(s, m.foe), otto = castHtml('otto');
+  const shot = (what: KickShot['what'], x: Partial<KickShot> = {}): Shot => ({ k: 'kick', kit: m.kit, me: kickMine(m), lean: kickPlan(m).lean, own, foe, mine: [...m.mine], theirs: [...m.theirs], what, ...x });
   if (!m.mine.length) {
     let go = false;
-    yield { shot: shot('aim', { lean: 1 }), chap, text: t('kck_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Trophy', label: t('kck_go'), sub: t('kck_go_s', { a: KICK_STAB }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('kck_no'), go: () => o.run({ t: 'kick', at: -1 }) }] };
+    yield { shot: shot('aim', { lean: 1 }), chap, text: t(m.kit ? 'kck_open_1' : 'kck_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Trophy', label: t('kck_go' + kit), sub: t('kck_go_s', { a: KICK_STAB }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('kck_no'), go: () => o.run({ t: 'kick', at: -1 }) }] };
     if (!go) return;
   }
   while (s.kick === m && kickOpen(s)) {
     const me = kickMine(m), { go, lean } = kickPlan(m), n = m.mine.length + m.theirs.length, late = n >= 6; let at = -1;
-    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' : 'kck_tip2') } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
+    yield { shot: shot('aim'), chap, text: t((me ? 'kck_a' : 'kck_b') + lean + kit), hint: n < 2 || late ? { face: otto, text: t(late ? 'kck_tip3' : me ? 'kck_tip1' + kit : 'kck_tip2' + kit) } : undefined, picks: [0, 1, 2].map((i): Pick => ({ icon: ['ArrowLeft', 'ArrowUp', 'ArrowRight'][i], label: t((me ? 'kck_s' : 'kck_k') + i), spot: goalSpot(i), go: () => { at = i; o.run({ t: 'kick', at: i }); } })) };
     if (at < 0) return;
     const goal = at !== go;
-    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + ((n + s.day) % 3)), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
+    yield { shot: shot('kick', { me, lean, at: me ? at : go, go: me ? go : at }), chap, text: t((me ? (goal ? 'kck_in_' : 'kck_out_') : goal ? 'kck_got_' : 'kck_save_') + ((n + s.day) % 3) + kit), sound: goal === me ? 'cheer' : 'boo', ms: 3100 };
   }
   if (!kickOver(m)) return;
   const [a, b] = kickScore(m), won = Math.sign(a - b), key = won > 0 ? 'won' : won < 0 ? 'lost' : 'draw';
-  yield { shot: shot('end', { won }), chap, title: t('kck_e_' + key, { a, b }), text: t('kck_t_' + key, { c, a: KICK_STAB, m: KICK_MOOD }), sound: won > 0 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { won }), chap, title: t('kck_e_' + key, { a, b }), text: t('kck_t_' + key + kit, { c, a: KICK_STAB, m: KICK_MOOD }), sound: won > 0 ? 'triumph' : 'cheer' };
 })()), true);
 
 // ---------- Geheimcode knacken ----------
