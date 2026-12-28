@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-heuhaufen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Heuhaufen mit Heuschnupfen",
+      "en": "A haystack with hay fever"
+    },
+    "text": {
+      "de": "Alle acht Operationen an der Front haben eine zweite Szene bekommen: Der Feldfriseur kommt mit dem Kochtopf, es regnet warme Socken, und eine Schafherde schläft mitten auf der Straße. Auch bei deinen Reden kann mehr schiefgehen: ein riesiger Hut, ein Drachen im Mikrofon, ein Bienenschwarm und ein Pult, das zusammenbricht.",
+      "en": "All eight operations at the front have a second scene: the field barber arrives with a cooking pot, warm socks rain from the sky, and a flock of sheep sleeps in the middle of the road. More can go wrong at your speeches, too: a giant hat, a kite in the microphone, a swarm of bees and a lectern that collapses."
+    }
+  },
+  {
     "id": "2026-12-28-drei-maentel",
     "date": "2026-12-28",
     "image": "sea",

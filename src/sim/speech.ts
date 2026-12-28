@@ -19,6 +19,7 @@ export const HECKLES: Record<HeckleId, Record<SlipAct, number>> = {
   band: { laugh: 4, polite: -4, bold: 10 }, liar: { laugh: -6, polite: 4, bold: 10 }, kid: { laugh: 10, polite: 5, bold: -6 }, rain: { laugh: -4, polite: 9, bold: 6 },
   phone: { laugh: 4, polite: -4, bold: 10 }, snore: { laugh: 4, polite: 10, bold: -6 }, goose: { laugh: 5, polite: -4, bold: 10 },
   ice: { laugh: 10, polite: 4, bold: -5 }, mic: { laugh: -4, polite: 4, bold: 10 }, bride: { laugh: 5, polite: 10, bold: -6 },
+  hat: { laugh: 10, polite: 5, bold: -5 }, kite: { laugh: 10, polite: 4, bold: -8 }, bees: { laugh: 4, polite: 10, bold: -5 }, desk: { laugh: 5, polite: -4, bold: 10 },
 };
 export const HECKLE_IDS = Object.keys(HECKLES) as HeckleId[], HECKLE_BEST = 9;
 /** Was die Menge zu welchem Anlass hören will, und was dort nie gut ankommt. */
@@ -63,13 +64,18 @@ export function speechSay(s: GameState, x: SpeechTone): boolean {
   else { k.treasury -= unityCost(s); const f = s.factions?.mood; if (f) for (const id of ['people', 'trade'] as const) f[id] = clamp(f[id] + UNITY_MOOD, 0, 100); }
   m.crowd = clamp(m.crowd + m.last, 0, 100);
   m.said.push(x);
-  if (m.said.length === 1) m.heckle = HECKLE_IDS[hash(m.until + 7, s.relSeed ?? 0) % HECKLE_IDS.length];
+  if (m.said.length === 1) { m.heckle = nextHeckle(s); s.heckles = (s.heckles ?? 0) + 1; }
   if (m.said.length < SPEECH_PARTS) return true;
   const how = m.crowd >= CROWD_GREAT ? 'great' : m.crowd >= CROWD_GOOD ? 'good' : 'flat';
   addStab(s, p, how === 'great' ? GREAT_STAB : how === 'good' ? GOOD_STAB : -FLAT_STAB);
   s.events.push({ type: 'speech', how, why: m.why, foe: m.foe });
   delete s.speech;
   return true;
+}
+/** Jeder Zwischenfall kommt einmal dran, bevor sich einer wiederholt */
+function nextHeckle(s: GameState): HeckleId {
+  const n = s.heckles ?? 0, size = HECKLE_IDS.length, round = Math.floor(n / size);
+  return HECKLE_IDS.map((id, i) => ({ id, v: hash(round * 100 + i + 7, s.relSeed ?? 0) })).sort((a, b) => a.v - b.v)[n % size].id;
 }
 export const heckleOpen = (s: GameState): boolean => !!s.speech?.heckle && s.speech.calm === undefined && s.speech.said.length === 1;
 export function speechCalm(s: GameState, x: SlipAct): boolean {

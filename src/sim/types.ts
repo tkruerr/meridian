@@ -417,7 +417,7 @@ export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
-export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride';
+export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride' | 'hat' | 'kite' | 'bees' | 'desk';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
 export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue' | 'camel' | 'carpet' | 'pillow' | 'snail'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled' | 'sauna' | 'cinema' | 'camp' | 'maze'; // Der gemeinsame Abend beim Gipfel
@@ -1254,6 +1254,7 @@ export interface GameState {
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
+  heckles?: number; // so viele Zwischenfälle gab es schon bei Reden
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
   mole?: { by: number; who: number; looks: number[]; roles: MoleRole[]; asked: MoleClue[]; until: number }; moleNext?: number; // Der Maulwurf (mole.ts)
