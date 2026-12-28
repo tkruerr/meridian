@@ -715,6 +715,19 @@
     }
   },
   {
+    "id": "2026-12-28-tablet-karte",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Mehr Karte auf dem Tablet",
+      "en": "More map on tablets"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, wird die große Meldung am Tablet zu einem schmalen Streifen. So siehst du, was auf der Karte los ist.",
+      "en": "While a question is open, the big announcement shrinks to a slim strip on tablets, so you can see what is happening on the map."
+    }
+  },
+  {
     "id": "2026-12-28-orden",
     "date": "2026-12-28",
     "image": "parade",
