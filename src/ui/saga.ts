@@ -68,7 +68,7 @@ function speaker(x: Saga): CastId {
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' && x.at === 'hearing' ? t('sg_logName') : id === 'voss' ? 'Helena Voss' : id === 'bird' ? t('sg_birdName') : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
-const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', tulips: 'garden', poster: 'phoneline', baker: 'oven', floor: 'shift', lift: 'cabin', twin: 'evening' };
+const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', tulips: 'garden', poster: 'phoneline', baker: 'oven', floor: 'shift', lift: 'cabin', bucket: 'van', twin: 'evening' };
 /** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
 const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t('sg_r_' + (NOTE[x.at] ?? 'note')) : castRole(c, x, id));
 /** Welches Detail des Anschlags nur der Verräter kennen kann, wechselt von Partie zu Partie. */
@@ -87,7 +87,7 @@ export function sceneText(c: WinCtx, x: Saga): string[] {
 export const sagaAfter = (x: Saga, id: string, opt: number): string => t(id === 'poker' && !opt && !sagaBluff(x) ? 'sg_re_poker_bad' : `sg_re_${id}_${opt}`);
 export const sagaCardOpen = (c: WinCtx): boolean => sagaOpen(c.s);
 /** Folgen, die nicht in Zahlen stehen: Hinweis, Hilfe bei der Aufgabe, mehr Zeit, ein kleineres Heer drüben, eine leichtere Aufgabe später. */
-const GAIN: Record<string, 'clue' | 'step' | 'time' | 'thin' | 'later'> = { pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', statue_1: 'clue', phone_0: 'step', twin_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', suitcase_1: 'time', eve_1: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
+const GAIN: Record<string, 'clue' | 'step' | 'time' | 'thin' | 'later'> = { pal_0: 'later', bluff_2: 'clue', caught_1: 'clue', archive_2: 'clue', vote_1: 'clue', poker_1: 'clue', waltz_1: 'clue', empty_2: 'clue', puzzle_1: 'clue', statue_1: 'clue', pizza_0: 'clue', phone_0: 'step', twin_0: 'step', trophy_0: 'step', suitcase_0: 'step', poster_0: 'step', words_0: 'step', perch_0: 'step', suitcase_1: 'time', eve_1: 'time', puzzle_2: 'time', rails_1: 'thin', choir_1: 'thin', spa_1: 'thin', draft_2: 'time', drill_1: 'later', floor_1: 'later', soup_0: 'later', baker_1: 'later', waltz_0: 'later', siege_1: 'later' };
 /** Was eine Aufgabe verlangt, in einem Wort: Danach lässt sich ein Weg wählen, der zum eigenen Land passt. */
 export const SAGA_NEEDS: Record<string, 'build' | 'spy' | 'calm' | 'army' | 'gift' | 'war' | 'trade' | 'friends' | 'tech' | 'gold' | 'peace'> = {
   order: 'build', trace: 'spy', vow: 'calm', arms: 'army', calm: 'gift', spies: 'spy', war: 'war', seat: 'trade', witness: 'friends', seize: 'calm', glue: 'tech', stake: 'gold', calmly: 'peace', ring: 'army', hunt: 'spy', bait: 'spy', court: 'calm',
@@ -189,7 +189,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['statue_2', 'twin_1', 'heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['atlas_2', 'bucket_2', 'statue_2', 'twin_1', 'heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
@@ -200,7 +200,12 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
   return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...later.map((k) => { const who = k.startsWith('eve') ? sagaMate(x) : sagaScene(k.split('_')[0])!.who; return [who === 'unknown' || who === 'mole' ? pal ?? 'mara' : who, t('sg_fin_' + k)] as [CastId, string]; }), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
 }
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
+/** Ein Ende, das noch fehlt, als Anreiz für die nächste Partie: das nächste in der Reihe, die beiden Niederlagen zuletzt. */
+export function endToTry(now: SagaEnd, seen: readonly string[]): SagaEnd | undefined {
+  const at = SAGA_ENDS.indexOf(now), list = [...SAGA_ENDS.slice(at + 1), ...SAGA_ENDS.slice(0, at)].filter((e) => !seen.includes(e));
+  return list.find((e) => e !== 'zero' && e !== 'call') ?? list[0];
+}
 export function sagaEpilogue(c: WinCtx): string {
-  const x = c.s.saga!, esc = c.esc;
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p></div>`;
+  const x = c.s.saga!, esc = c.esc, next = endToTry(x.end!, seenEnds());
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p>${next ? `<p class="next">${c.icon('Lightbulb')}<span><b>${esc(t('sg_tryEnd'))}</b> ${esc(t(`sg_e_${next}_s`))}</span></p>` : ''}</div>`;
 }

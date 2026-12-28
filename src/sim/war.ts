@@ -107,12 +107,12 @@ export function byTrain(s: GameState, a: Army): boolean {
   return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind !== 'fleet' && cellDistance(a.cell, b.cell, s.W) <= TRAIN_FOE && atWar(s, a.owner, b.owner));
 }
 export const trainSpeed = (s: GameState, a: Army): number => (byTrain(s, a) ? (s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) : 1);
-export function speedOf(s: GameState, a: Army): number {
+export function speedOf(s: GameState, a: Army, taken = false): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
   if (sea) return stormSpeed(s, a) * SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
   if (a.retreating) return stormSpeed(s, a) * SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
-  const hostile = atWar(s, a.owner, s.owner[a.next]);
+  const hostile = !taken && atWar(s, a.owner, s.owner[a.next]);
   return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : trainSpeed(s, a)) * frostSpeed(s, a) * stormSpeed(s, a);
 }
 
@@ -122,9 +122,11 @@ export function marchDays(s: GameState, a: Army): { days: number; to: number; ho
   const way = [a.next, ...a.path];
   let days = 0, cell = a.cell, hostile = false;
   for (let i = 0; i < way.length; i++) {
-    const v = speedOf(s, { ...a, cell, next: way[i], path: way.slice(i + 1) });
-    days += (i ? 1 : 1 - a.progress) / Math.max(0.01, v);
-    hostile ||= s.terrain[way[i]] !== 0 && atWar(s, a.owner, s.owner[way[i]]);
+    const c = way[i], foe = s.terrain[c] !== 0 && atWar(s, a.owner, s.owner[c]);
+    // Offenes Feindesland nimmt die Armee schon von der Nachbarzelle aus ein, siehe occupyAround; dort bremst es sie nicht mehr
+    const taken = i > 0 && foe && s.terrain[cell] !== 0 && s.countries[s.owner[c]].capital !== c && !isGuarded(s, c) && !fortAt(s, c) && !walled(s, c);
+    days += (i ? 1 : 1 - a.progress) / Math.max(0.01, speedOf(s, { ...a, cell, next: c, path: way.slice(i + 1) }, taken));
+    hostile ||= foe;
     cell = way[i];
   }
   return { days: Math.max(1, Math.ceil(days)), to: cell, hostile };

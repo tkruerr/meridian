@@ -202,6 +202,7 @@ import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
 import { UPSHOT_ICON, upshotSet } from './ui/upshot';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
+import { safeCell } from './ui/breakout';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { MapKeys, mapKey } from './ui/mapkeys';
 import { lookup } from './ui/lookup';
@@ -557,7 +558,9 @@ let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steh
 const holding = (): boolean => slowOn && askHolds && deck.asking();
 /** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
-const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+/** Der Schluss einer Partie liegt über der Karte: Bis „Weiterspielen“ steht die Zeit, sonst liefen dahinter Jahre vorbei und neue Szenen legten sich darüber. */
+const atResult = (): boolean => resultOpen && !!s.result && !gameOver;
+const pace = () => (holding() || inMenus() || atResult() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let arcadeOpen = false; // Abenteuer im Startbildschirm, ohne Partie
@@ -742,6 +745,8 @@ let soundOpen = false;
 const soundPanel = Object.assign(document.createElement('div'), { className: 'sound', hidden: true });
 soundPanel.setAttribute('role', 'dialog');
 let battling = new Set<number>();
+/** Was zuletzt für und gegen jede kämpfende eigene Armee sprach. Beim Rückzug ist es zu spät, danach zu fragen. */
+const fightWhy = new Map<number, { cell: number; day: number; plus?: string; minus?: string }>();
 
 const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
@@ -869,6 +874,13 @@ function battleSounds() {
   const now = new Set<number>();
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
+  for (const id of now) {
+    if (s.day - (fightWhy.get(id)?.day ?? -9) < 3) continue; // alle paar Tage genügt
+    const a = s.armies.find((x) => x.id === id)!, why = a.retreating ? [] : (fightInfo(s, new Set([id]))?.why ?? []);
+    fightWhy.set(id, { cell: a.cell, day: s.day, plus: why.find((x) => x.v > 1)?.k, minus: a.retreating ? 'run' : why.find((x) => x.v < 1)?.k });
+  }
+  if (p >= 0) for (const a of s.armies) if (a.owner === p && a.cut && (a.sup ?? 1) < 0.3) fightWhy.set(a.id, { cell: a.cell, day: s.day, minus: 'cut' }); // eingekesselt: verloren auch ohne Gefecht
+  for (const [id, x] of fightWhy) if (s.day - x.day > 9 || s.day < x.day) fightWhy.delete(id);
   battling = now;
   audio.setHeat(now.size);
   audio.setMood(moodFor(s));
@@ -1322,8 +1334,10 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; } } break;
-      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; }
+        const f = [...fightWhy.values()].find((x) => gap(x.cell, e.cell) < 2), why = won ? f?.plus : f?.minus;
+        if (why) keys = { why: (won ? 'fgt_' : 'bwl_') + why }; } break;
+      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; const f = fightWhy.get(e.armyId); if (f?.minus) keys = { why: 'bwl_' + f.minus }; if (f && s.cities) { key += 'Near'; raw = { x: nearestCity(f.cell, p, p) }; } cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
       case 'noPath': if (e.owner === p) { key = e.long ? 'ev_longWay' : e.gate ? 'ev_noGate' : 'ev_noPath'; cls = 'bad'; if (e.gate) { ids = { c: e.by! }; keys = { what: 'sz_' + e.gate }; } } break;
@@ -1854,7 +1868,7 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
+    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started && !atResult()) { /* wer einen Film mit der Leertaste überspringt, soll den Schluss nicht verpassen */ if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
@@ -2520,7 +2534,7 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && atResult()) { resultOpen = false; finaleEnd = ''; } if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
@@ -2578,6 +2592,16 @@ function act(a: string, v: number) {
     case 'budget': win = 'state'; pageOf.state = 'purse'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
     case 'goCell': centerOn(v); clearView(); break;
+    case 'breakOut': {
+      let went = 0;
+      for (const a of s.armies) if (selected.has(a.id) && a.owner === p && a.cut && !a.retreating) {
+        if (safeCell(s, a, (cell) => applyCommand(s, p, { t: 'move', ids: [a.id], cell })) >= 0) went++;
+      }
+      s.events = s.events.filter((e) => e.type !== 'noPath'); // die Suche selbst meldet nichts
+      audio.play(went ? 'move' : 'deny');
+      if (!went) { note({ day: s.day, key: 'brk_none', ids: {}, cls: 'bad' }); logOpen = true; logWorld = false; }
+      break;
+    }
     case 'goCity': centerOn(s.cities![v].cell); clearView(); break;
     case 'moreSit': moreSit = !moreSit; break;
     case 'look': centerOn(v); view.markTarget(v); win = ''; clearView(); break;
@@ -3478,7 +3502,8 @@ function logText(l: Note): string {
   for (const k in l.keys) o[k] = keyText(l.keys[k], l.gold);
   if (l.list) o.allies = l.list.map(name).join(', ');
   if (l.gold !== undefined) o.gold = fmt(l.gold);
-  return t(l.key, o);
+  const why = l.keys?.why;
+  return t(l.key, o) + (why ? ' ' + (why.startsWith('fgt_') ? t('bwl_won', { w: t(why) }) : t(why)) : '');
 }
 
 /** Aktualisiert Leiste und Seitenpanel, aber nur, wenn sich ihr Inhalt wirklich geändert hat. */
