@@ -474,6 +474,9 @@ export const missionName = (id: string, goal: string) => t('mi_' + id, { n: goal
 /** Stand vor dem Ziel: Rundet er auf denselben Wert, stünde „1,1 / 1,1“ bei einer Aufgabe, die noch offen ist. */
 export const almost = (have: number, goal: number, fmt: (v: number) => string): string =>
   have < goal && fmt(have) === fmt(goal) && goal < 1e4 ? (Math.floor(have * 100) / 100).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 2 }) : fmt(have);
+/** Erfolge je Thema: so viele sind zu sehen, bevor man das Thema aufklappt */
+const ACH_PEEK = 6, achOpen = new Set<number>();
+export const openAch = (g: number): void => { if (!achOpen.delete(g)) achOpen.add(g); };
 function missions(c: WinCtx): Paged {
   const { s, esc, fmt } = c;
   const wait = (s.missionSwap ?? 0) > s.day ? t('swapWait', { date: c.fdate(s.missionSwap) }) : '';
@@ -489,10 +492,11 @@ function missions(c: WinCtx): Paged {
   };
   const near = ACHIEVEMENTS.filter((a) => way(a) >= 0.3).sort((a, b) => way(b) - way(a)).slice(0, 3);
   // Nach Themen geordnet, Erreichtes steht vorn
-  const ach = ACH_GROUPS.map(([id, icons]) => {
+  const ach = ACH_GROUPS.map(([id, icons], g) => {
     const all = ACHIEVEMENTS.filter((a) => icons.includes(ACH_OTHER[a.id] ?? a.icon)), have = all.filter((a) => c.achieved.has(a.id));
-    const cards = [...have, ...all.filter((a) => !c.achieved.has(a.id))].map(card).join('');
-    return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>`;
+    const line = [...have, ...all.filter((a) => !c.achieved.has(a.id)).sort((a, b) => way(b) - way(a))], few = line.length > ACH_PEEK + 2;
+    const cards = (few && !achOpen.has(g) ? line.slice(0, ACH_PEEK) : line).map(card).join('');
+    return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>${few ? `<button class="wide" data-a="achAll" data-v="${g}" aria-expanded="${achOpen.has(g)}">${esc(achOpen.has(g) ? t('sit_less') : t('prc_all', { n: line.length }))}</button>` : ''}`;
   }).join('');
   const aims = `${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
