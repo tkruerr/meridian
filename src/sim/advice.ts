@@ -11,6 +11,8 @@ import { FULL, MAX_LEVEL, buildBlock, buildCost, citiesOf, stepGain } from './ci
 import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
 import { cellDistance } from './grid';
 import { musterRoom } from './muster';
+import { bulkGain } from './bulk';
+import { storeBlock, storeCost } from './store';
 import { nextBlock, roadPay, roadShare } from './road';
 import { AD_DAYS, adBlock, adCost, adGain, beachGain } from './tourism';
 import { calmCells, takeable } from './restraint';
@@ -69,7 +71,7 @@ export function grandGoal(s: GameState, p: number): number {
   return best;
 }
 export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
-export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command }
+export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command }
 /** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
  *  `wait`: so viele Tage muss das Land dafür noch sparen, Infinity heißt nie. Nur Vorhaben, denen höchstens das Gold fehlt. */
 export function stakes(s: GameState, p: number): Stake[] {
@@ -94,6 +96,7 @@ export function stakes(s: GameState, p: number): Stake[] {
     if (pick >= 0) offer('build', b, gain, cost, { t: 'city', city: pick, b });
   }
   if (p === s.player && ['', 'gold'].includes(nextBlock(s))) offer('road', '', (roadShare(s, s.road!.built + 1) - roadShare(s, s.road!.built)) * inc, roadPay(s), { t: 'road', act: 'build' });
+  if (p === s.player && ['', 'gold'].includes(storeBlock(s, 'build'))) offer('store', '', bulkGain(s), storeCost(s), { t: 'store', act: 'build' }); // die nächste Stufe bringt bessere Großaufträge
   if (['', 'gold'].includes(adBlock(s, p))) offer('advert', '', adGain(s, p) / AD_DAYS, adCost(s, p), { t: 'advert' });
   return out.filter((x) => x.id !== 'advert' || x.back < AD_DAYS).sort((a, b) => a.back - b.back);
 }
