@@ -6,10 +6,12 @@ import { soldier } from './homeward';
 import { t as say } from './i18n';
 import { drawPet } from './pet';
 import { child } from './quiz';
+import { ANTICS } from './quirl';
 import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-export interface PremiereShot { what: 'veil' | 'show'; id: string; own: Land }
+/** act: was rund um das Tuch passiert, ab 1 (quirl.ts) */
+export interface PremiereShot { what: 'veil' | 'show'; id: string; own: Land; act?: number }
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
 type Draw = (c: Ctx, t: number, s: PremiereShot, flag: FlagFn) => void;
 const INK = '#17202e', IVORY = '#fbf3e0', GOLD = '#f4c84a', RED = '#d8402f', STEEL = '#8a96a8', WOOD = '#9a6238', F = 372; // F: Boden der Bühne
@@ -76,5 +78,5 @@ export function drawPremiere(c: Ctx, s: PremiereShot, t: number, b: number, flag
   c.save(); c.lineCap = c.lineJoin = 'round'; const grim = s.id === 'nuclear', veil = s.what === 'veil', u = veil ? 0 : ease(b, 0, 0.7); stage(c, grim);
   if (!veil) { c.save(); c.translate(548, F); c.scale(0.86, 0.86); c.translate(-548, -F); c.lineCap = c.lineJoin = 'round'; if (['satellite', 'moonbase'].includes(s.id)) { c.beginPath(); c.rect(380, 0, 330, F); c.clip(); } PREMIERES[s.id]?.(c, t, s, flag); c.restore(); }
   if (u < 1) { c.save(); c.globalAlpha = 1 - u; c.translate(550 + (veil ? 3 * Math.sin(t * 17) * (t % 2 < 1 ? 1 : 0) : 90 * u), F - 240 * u); c.rotate(0.5 * u); c.fillStyle = '#e8e2f4'; c.beginPath(); c.moveTo(-120, 0); c.quadraticCurveTo(-104, -170, -40, -196); c.quadraticCurveTo(6, -240, 46, -190); c.quadraticCurveTo(108, -160, 122, 0); for (let i = 0; i < 6; i++) c.quadraticCurveTo(102 - i * 41, i % 2 ? -14 : 8, 82 - i * 41, 0); c.fill(); for (const x of [-70, -20, 34, 78]) line(c, '#c8c0dc', 5, x, -12, x * 0.72, -140); word(c, '?', 0, -96, 74, '#8a7ab8'); c.restore(); }
-  quirl(c, 344, F + 6, 1.25, t, grim ? -1 : veil ? 0 : 1); line(c, '#d8dce4', 5, 726, F, 726, 196); flag(s.own, 728, 198, 70, 46); c.restore();
+  quirl(c, 344, F + 6, 1.25, t, grim ? -1 : veil ? 0 : 1); line(c, '#d8dce4', 5, 726, F, 726, 196); flag(s.own, 728, 198, 70, 46); if (veil && s.act) ANTICS[s.act - 1]?.(c, t); c.restore();
 }
