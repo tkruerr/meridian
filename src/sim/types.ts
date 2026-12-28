@@ -514,7 +514,7 @@ export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
 export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
 /** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
-export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number; slow?: boolean /* schon einmal gestreckt */ }
+export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number; slow?: boolean /* schon einmal gestreckt */; seized?: boolean /* Zahlung eingestellt, der Geldgeber pfändet */ }
 export interface Truce {
   a: number;
   b: number;
