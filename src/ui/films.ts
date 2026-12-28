@@ -22,7 +22,7 @@ import {
   canChoose, dilemmaCost, dilemmaEffects, dilemmaGain, hasSequel, storyDef, thirdOf, thirdOpen, type Dilemma,
   captiveBlock, captiveOpen, canSwap, FOE_ACTS, FREE_REL, FREE_THREAT, generalLevel, HERO_FAIL, HERO_STAB, homeShare, LEVY_MEN, NEED_FX, needGold, needOpen, OWN_ACTS, payCost, QUIZ_CP, QUIZ_REL, QUIZ_XP, raidOdds, sellGold,
   ASKS, askChance, askFund, askOk, cityAt, clashOpen, clashSides, flankChance, PLOT_BUY_TRUCE, PLOT_CALM_STAB, PLOT_CALM_THREAT, PLOT_FORT_FX, plotBlock, plotCard, plotCost, plotHead, reserveCost, reserveMen, reserveMorale, THREAT_COALITION, FIRE_THREAT, FIRM_THREAT, fireMen, FLAT_STAB, FRIEND_REL, GOOD_STAB, GREAT_STAB, HOPE_STAB, PEACE_YEARS, ranking, SD_COST, SD_GOLD, SD_ROUNDS, SD_SCOUT, sdTell, tellCalm, type TellId, sdBlock, sdFights, sdSeen, SECRET_REL,
-  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
+  type SlipAct, heckleOpen, HECKLES, HECKLE_BEST, speechBlock, speechTones, speechWish, SPEECH_PARTS, styleOf, SUMMIT_TALKS, summitName, slipOpen, SLIP_ACTS, gripAim, gripHit, GRIP_GAIN, gripOpen, helloOpen, doorId, doorOpen, tripOpen, tripPlan, TRIP_GOOD, summitThird, summitTones, summitWish, toneBlock, toneCost, TRUTH_STAB, UNITY_MOOD, unityCost, YIELD_STAB,
   type GuestId, type GuestPick, type CaptiveAct, type NeedId, type ClashAct, type Command, type GameEvent, type GameState, type PlotAct, type ShowdownAct, type SpeechTone, type SummitTone,
 } from '../sim';
 import { WEST } from '../sim/cold';
@@ -351,6 +351,8 @@ import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, 
 import { congaSpot } from './conga';
 import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
 import { PONG_LATE, PONG_STAB, PONG_WIN, pongBall, pongHit, pongOpen, pongReach } from '../sim/pong';
+import { FENCE_ALL, FENCE_STAB, fenceAt, fenceMove, fenceOn, fenceOpen, fenceStart, fenceWins } from '../sim/paddock';
+import { paddockSpot, type PaddockShot } from './paddock';
 import { GRID_ROUNDS, GRID_STAB, gridBlock, gridBoard, gridFree, gridGo, gridLevel, gridMax, gridOpen, gridTip } from '../sim/gridlock';
 import { gridCarSpot, gridNose, gridCell } from './gridlock';
 import { MOSAIC_N, MOSAIC_PICS, MOSAIC_STAB, mosaicCells, mosaicOpen, mosaicPics } from '../sim/mosaic';
@@ -492,7 +494,24 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
     }
     yield { shot: table(mood), chap, who, talk: true, text: vary((s.summit?.away ? 'hlo_hi_' : 'fs_hi_') + style), hint: { face: castHtml('emil'), text: vary('fs_tip_' + style, 2) } };
   }
+  const close = function* (asked: string, ok: boolean): Script {
+    if (ok) {
+      const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
+      yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
+      const then = inTurn('fs_after_' + asked, 2, spice); yield { shot: { k: 'parting', id: then.slice(9) as PartingId, own: host, guest: gu }, chap, text: t(then), sound: 'cheer' };
+    } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
+  };
   while (s.summit) {
+    if (doorOpen(s)) { // Der Gast geht schon, da hält ihn an der Tür etwas auf: eine Geste, und aus dem Nein kann noch ein Ja werden
+      const id = doorId(s), want = s.summit.door!, at = (good?: boolean): Shot => ({ k: 'evening', what: 'door', door: id, own: me, guest: f, tints, good }), where = t('dor_place', { city: capital(o, s.summit.away ? c : p) }), what = t(`dor_${id}_1`, { who: f.name }); let act = '';
+      yield { shot: at(), chap: where, title: t(`dor_${id}_t`), text: what, sound: 'notify', ms: Math.max(5200, long(what)) };
+      if (!doorOpen(s)) return;
+      yield { shot: at(), chap: where, grip: true, text: t('dor_ask', { who: f.name }), hint: { face: castHtml('emil'), text: t('dor_tip_' + style) }, picks: SLIP_ACTS.map((x): Pick => ({ icon: SLIP_ICON[x], label: t(`dor_${id}_${x}`), go: () => { act = x; outcome = ''; o.run({ t: 'summit', act: 'door', id: x }); } })) };
+      if (!act) return;
+      const ok = outcome === want, line = inTurn(ok ? 'dor_good' : 'dor_bad', 3, spice);
+      yield { shot: at(ok), chap: where, grip: true, title: t(ok ? 'dor_yes' : 'dor_no'), text: t(line, { who: f.name }), sound: ok ? 'triumph' : 'loss', ms: 4200 };
+      yield* close(want, ok); return;
+    }
     // Die Panne des Treffens: Sie platzt mitten hinein, und es zählt, wie du reagierst
     if (slipOpen(s)) {
       const id = s.summit.slip!, oops = (v: number): Shot => ({ k: 'table', at: spot, host, guest: gu, face: f, mood: v, slip: id }), what = t(`sl_${id}_1`, { who: f.name }); let act = '';
@@ -518,7 +537,7 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const no = toneBlock(s, x), v = o.fmt(toneCost(s, x));
       return { icon: TONE_ICON[x], label: t('su_t_' + x), sub: no === 'gold' ? t('su_no_gold', { v }) : no ? t('su_nobody') : t('sud_' + x, { v, n: x === 'firm' ? FIRM_THREAT : x === 'yield' ? YIELD_STAB : SECRET_REL, c: d }), off: !!no, go: () => { said = x; o.run({ t: 'summit', act: 'say', id: x }); } };
     });
-    const asks: Pick[] = ASKS.filter((a) => askOk(s, a)).map((a) => ({ icon: ASK_ICON[a], cls: 'ask', label: t('su_a_' + a), sub: `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: o.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`, go: () => { asked = a; o.run({ t: 'summit', act: 'ask', id: a }); } }));
+    const asks: Pick[] = ASKS.filter((a) => askOk(s, a)).map((a) => ({ icon: ASK_ICON[a], cls: 'ask', label: t('su_a_' + a), sub: `${t('sua_' + a, { n: a === 'friend' ? FRIEND_REL : PEACE_YEARS, v: o.fmt(askFund(s)) })} · ${t('su_odds', { v: Math.round(askChance(s, a) * 100) })}`, go: () => { asked = a; outcome = ''; o.run({ t: 'summit', act: 'ask', id: a }); } }));
     // Solange geredet wird, hängt der Ton als Bild an der Wand, danach die Bitten
     const pics = talk ? summitTones(s).map((x) => 'talk:' + x) : ASKS.filter((a) => askOk(s, a)).map((a) => 'ask:' + a), acts: Pick[] = [...tones, ...asks, { icon: 'X', cls: 'quiet', label: t('su_leave'), go: () => { left = true; o.run({ t: 'summit', act: 'leave' }); } }];
     const seen = (id: string): Shot => ({ k: 'question', what: 'one', id, own: host, foe: gu });
@@ -536,12 +555,8 @@ export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (
       const lull = turnAt('fs_wait', WAITS, spice), hush = t('fs_wait' + (lull || ''), { who: f.name });
       yield { shot: lull ? { k: 'carpet', id: `q${lull}` as CarpetId, host, guest: gu } : table(mood), chap, text: hush, ms: Math.max(3000, long(hush)) };
       yield { shot: table(ok ? 60 : -40), chap, who, talk: true, text: vary(ok ? 'fs_yes' : 'fs_no'), ms: 2800 };
-      if (ok) {
-        const way = turnAt('fs_sign', ACCORDS, spice), end = `${t('fs_ok_' + asked)}${way ? ` ${t('fs_sign' + way)}` : ''}`; // Immer eine andere Art zu unterschreiben
-        yield { shot: way ? { k: 'accord', id: `a${way}` as AccordId, own: me, guest: f, lands: [host, gu], tints } : { k: 'deal', host, guest: gu }, title: t('fs_t_ok'), text: end, sound: 'flash', ms: way ? Math.max(5600, long(end)) : undefined };
-        const then = inTurn('fs_after_' + asked, 2, spice); yield { shot: { k: 'parting', id: then.slice(9) as PartingId, own: host, guest: gu }, chap, text: t(then), sound: 'cheer' };
-      } else { const n = Number(inTurn1('fs_fail', FAILS, `${s.day}|${c}`).slice(7)); yield { shot: { k: 'parting', id: `no${n}` as PartingId, own: host, guest: gu }, title: t('fs_t_no'), text: t('fs_fail' + n), sound: 'loss' }; }
-      return;
+      if (doorOpen(s)) continue;
+      yield* close(asked, ok); return;
     } else if (left) { const n = Number(inTurn1('fs_bye', PARTINGS, `${s.day}|${c}`).slice(6)); yield { shot: { k: 'parting', id: `bye${n}` as PartingId, own: host, guest: gu }, text: t('fs_bye' + n), ms: 5200 }; return; }
     else return;
   }
@@ -2994,6 +3009,30 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Der Zaunkönig ----------
+export const paddockFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.paddock; if (!x || !fenceOn(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('zko_place' + kit, { date: o.date() }), chap = t('zko_t' + kit), on = () => s.paddock === x && fenceOn(s); let go = false;
+  yield { shot: { k: 'paddock', kit: x.kit, what: 'scene' }, chap: place, title: chap, text: t('zko_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('zko_go' + kit), sub: t('zko_go_s' + kit, { a: FENCE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zko_no' + kit), go: () => o.run({ t: 'paddock', mine: null }) }] };
+  if (!go || !on()) return;
+  const set = new Set(fenceStart(x.seed)), own: number[] = Array(FENCE_ALL).fill(0), count = (w: number): number => own.filter((q) => q === w).length; let last: number | undefined, by = 0, line = 'zko_rule' + kit, sound: Beat['sound'] = 'notify', taps = 0, wins = 0, lost = 0;
+  const shot = (more: Partial<PaddockShot> = {}): Shot => ({ k: 'paddock', kit: x.kit, what: 'play', set: [...set], own: [...own], last, by, ...more }), meter = (delta?: number): Beat['meter'] => ({ label: t('zko_meter' + kit), v: (100 * count(1)) / FENCE_ALL, text: t('zko_of' + kit, { n: count(1), m: count(2) }), delta });
+  const put = (e: number, who: 1 | 2): number => { const w = fenceWins(set, e); set.add(e); last = e; by = who; for (const b of w) own[b] = who; return w.length; };
+  for (let turn = 1; fenceOpen(set).length; ) {
+    if (!on()) return;
+    if (turn === 1) {
+      let at = -1; yield { shot: shot(), chap, grip: true, hold: true, text: t(line), sound, meter: meter(), hint: taps < 2 ? { face: castHtml('mara'), text: t('zko_tip' + kit) } : undefined, picks: fenceOpen(set).map((e): Pick => ({ icon: '', bare: true, spot: paddockSpot(e), label: t('zko_edge' + (fenceAt(e).down ? '_v' : ''), { a: fenceAt(e).y + 1, b: fenceAt(e).x + 1 }), go: () => { at = e; } })) };
+      if (at < 0 || !on()) return; taps++; if (put(at, 1)) { line = oneOf('zko_mine', 5, wins++) + kit; sound = 'cheer'; } else { turn = 2; sound = 'select'; line = oneOf('zko_wait', 3, taps) + kit; }
+    } else {
+      yield { shot: shot(), chap, grip: true, hold: true, text: t(line), sound, meter: meter(), ms: 850 }; if (!on()) return;
+      const e = fenceMove(set, x.seed); if (put(e, 2)) { line = oneOf('zko_foe', 5, lost++) + kit; sound = 'deny'; } else { turn = 1; sound = 'click'; line = oneOf('zko_on', 6, taps) + kit; }
+    }
+  }
+  const mine = count(1); yield { shot: shot({ what: 'done' }), chap, grip: true, hold: true, text: t((mine > FENCE_ALL / 2 ? 'zko_won' : 'zko_lost') + kit, { n: mine, m: FENCE_ALL - mine }), sound: mine > FENCE_ALL / 2 ? 'cheer' : 'note0', meter: meter(), ms: 3400 };
+  if (!on()) return; o.run({ t: 'paddock', mine }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'paddock', kit: x.kit, what: 'end', n }, chap: place, title: t('zko_e' + n + kit), text: t(`zko_e${n}_s${kit}`, { a: FENCE_STAB[n], n: mine }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Stau an der Grenze ----------

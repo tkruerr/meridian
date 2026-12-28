@@ -11,6 +11,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
+import { cellDistance } from '../sim/grid';
 import { bornName, mightOf, METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
@@ -1606,6 +1607,8 @@ export class MapView {
       if (!c.alive || st.labelCells < (c.id === s.player ? 1 : 12)) continue; // das eigene Land behält seinen Namen, auch als kleiner Rest
       const m = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
       put(c.id, m.x, m.y, m.w, false);
+      // Dänemarks Name steht auf Grönland. Kopenhagen liegt einen halben Erdteil weiter: Dort steht er noch einmal klein
+      if (s.owner[c.capital] === c.id && cellDistance(Math.floor(m.y) * s.W + Math.floor(m.x), c.capital, s.W) > Math.max(60, m.w * 0.6)) put(c.id, (c.capital % s.W) + 0.5, Math.floor(c.capital / s.W) + 0.5, 16, true);
       at.set(c.id, m);
       yield;
     }

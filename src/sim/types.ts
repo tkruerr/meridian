@@ -120,6 +120,8 @@ export interface Country {
   nextOcc?: number;
   neutral?: number; // neutral seit diesem Tag (shield.ts)
   nextNeutral?: number;
+  quarter?: { id: QuarterId; grow: number }; // Viertel im Bau und seine Tage (quarter.ts)
+  quarters?: QuarterId[]; // fertige Viertel
   perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
   aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
@@ -151,6 +153,7 @@ export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
+export type QuarterId = 'bank' | 'campus' | 'old';
 export type SiteKind = 'mine' | 'port' | 'heart' | 'near';
 export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
@@ -419,6 +422,7 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride' | 'hat' | 'kite' | 'bees' | 'desk';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
+export type DoorId = 'rain' | 'hat' | 'car' | 'lift' | 'spin';
 export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue' | 'camel' | 'carpet' | 'pillow' | 'snail'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled' | 'sauna' | 'cinema' | 'camp' | 'maze'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
@@ -650,6 +654,7 @@ export type GameEvent =
   | { type: 'pong'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'mosaic'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'gridlock'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'paddock'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
   | { type: 'cave'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -766,6 +771,7 @@ export type GameEvent =
   | { type: 'polar'; how: 'offer' | 'go' | 'card' | 'good' | 'bad' | 'lost' | 'pole' | 'second' | 'fail' | 'done'; foe: number }
   | { type: 'ring'; how: 'plan' | 'join' | 'out' | 'strike' | 'drop' | 'off' | 'won' | 'over' | 'left'; foe: number; by?: number }
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
+  | { type: 'quarter'; how: 'new' | 'grown' | 'done'; id: QuarterId }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'corridor'; host: number } // eingeschlossene Truppen des Spielers dürfen durchziehen (corridor.ts)
@@ -991,6 +997,8 @@ export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; u
 export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
 export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Käsekästchen um eine Weide; done nur im Film nach dem Ende (paddock.ts) */
+export interface PaddockJob { /** 1: Strand */ kit?: number; until: number; seed: number; done?: number }
 /** Schiebespiel im Stau; done nur im Film nach dem Ende (gridlock.ts) */
 export interface GridlockJob { /** 1: Hafen */ kit?: number; until: number; seed: number; done?: number }
 /** Zahlenbild im Palastkeller; done nur im Film nach dem Ende (mosaic.ts) */
@@ -1265,7 +1273,8 @@ export interface GameState {
   given?: string[]; // Erfolge, die das Land schon beim Start erfüllte: Dafür gibt es keinen Orden (achievements.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
   bigAsk?: number; // Tag der letzten großen Entscheidung (pace.ts)
-  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct }; // Gipfeltreffen (summit.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct; /** abgelehnte Bitte, um die es an der Tür noch einmal geht */ door?: SummitAsk }; // Gipfeltreffen (summit.ts)
+  doorNth?: number; // wie viele Gäste schon an der Tür standen: jedes Mal eine andere Lage
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
   speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
@@ -1349,6 +1358,7 @@ export interface GameState {
   rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
   golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
   roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
+  paddock?: PaddockJob; paddockNext?: number; paddockKit?: number; // Der Zaunkönig (paddock.ts)
   gridlock?: GridlockJob; gridlockNext?: number; gridlockKit?: number; // Stau an der Grenze (gridlock.ts)
   mosaic?: MosaicJob; mosaicNext?: number; mosaicKit?: number; // Das alte Mosaik (mosaic.ts)
   pong?: PongJob; pongNext?: number; pongKit?: number; // Tischtennis (pong.ts)

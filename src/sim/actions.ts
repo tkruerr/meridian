@@ -69,6 +69,8 @@ import { setEraFocus } from './era';
 import { exileAct } from './exile';
 import { answerDemand } from './faction';
 import { dropRole, setRole } from './role';
+import { buildQuarter } from './quarter';
+import type { QuarterId } from './types';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
 import { hireCrew } from './crew';
 import { nameCity } from './christen';
@@ -237,6 +239,7 @@ import { mazeGo } from './maze';
 import { pongGo } from './pong';
 import { mosaicGo } from './mosaic';
 import { gridlockGo } from './gridlock';
+import { paddockGo } from './paddock';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -283,7 +286,7 @@ import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
 import { speechAide, speechCalm, speechSay, speechSkip } from './speech';
-import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
+import { summitAsk, summitHello, summitDoor, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
 import { settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
@@ -397,6 +400,7 @@ export type Command =
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'slip'; id: SlipAct }
   | { t: 'summit'; act: 'hello'; id: SlipAct }
+  | { t: 'summit'; act: 'door'; id: SlipAct } // zweiter Anlauf an der Tür
   | { t: 'summit'; act: 'grip'; v: number } // Händedruck, 0 sanft bis 1 fest, -1 nur nicken
   | { t: 'summit'; act: 'trip'; id: TripId | 'home' }
   | { t: 'summit'; act: 'leave' }
@@ -450,6 +454,7 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'paddock'; mine: number | null } // eigene Felder, null abgesagt
   | { t: 'gridlock'; over: number | null; jam?: number } // Züge zu viel, null abgesagt; jam: so oft half der Schupo
   | { t: 'mosaic'; oops: number | null } // Fehlgriffe, null abgesagt
   | { t: 'pong'; a: number | null; b: number; slow?: boolean } // Endstand, null abgesagt
@@ -633,6 +638,7 @@ export type Command =
   | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
   | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
+  | { t: 'quarter'; id: QuarterId }
   | { t: 'seat'; city: number }
   | { t: 'prize' } // Forschungspreis für das laufende Fach
   | { t: 'night'; city: number } // Nachtschicht: übrige Bauzeit halbieren
@@ -746,6 +752,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'paddock': return who === s.player && paddockGo(s, cmd.mine);
     case 'gridlock': return who === s.player && gridlockGo(s, cmd.over, cmd.jam);
     case 'mosaic': return who === s.player && mosaicGo(s, cmd.oops);
     case 'pong': return who === s.player && pongGo(s, cmd.a, cmd.b, cmd.slow);
@@ -834,7 +841,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'clash': return who === s.player && settleClash(s, cmd.act);
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
     case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
-    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'door' ? summitDoor(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
@@ -867,6 +874,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
     case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
+    case 'quarter': return who === s.player && buildQuarter(s, cmd.id);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
     case 'prize': return who === s.player && givePrize(s, who);
     case 'night': return who === s.player && nightShift(s, who, cmd.city);

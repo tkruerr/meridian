@@ -6,7 +6,7 @@ import { bump } from './counters';
 import { addRelation, allied, canAlly, formAlliance, relation } from './diplomacy';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, lacks } from './state';
-import type { GameState, HelloId, SlipAct, SlipId, SummitAsk, SummitTone, TripId } from './types';
+import type { DoorId, GameState, HelloId, SlipAct, SlipId, SummitAsk, SummitTone, TripId } from './types';
 import { namesOf } from './units';
 
 export const SUMMIT_TALKS = 3, SUMMIT_DAYS = 30, SUMMIT_GAP = 300, SUMMIT_COST = 8, SUMMIT_MIN_REL = -60, INVITE_MOOD = 12;
@@ -109,7 +109,7 @@ export function openSummit(s: GameState, c: number, bonus: number, away = false)
 export function summitSay(s: GameState, x: SummitTone): boolean {
   if (!summitOpen(s)) return false;
   const m = s.summit!, p = s.player, k = s.countries[p];
-  if (m.said.length >= SUMMIT_TALKS || !summitTones(s).includes(x) || toneBlock(s, x) !== '') return false;
+  if (m.door || m.said.length >= SUMMIT_TALKS || !summitTones(s).includes(x) || toneBlock(s, x) !== '') return false;
   const wish = summitWish(s) === x, gain = Math.round(clamp(toneTaste(s, m.with, x) * 7 + (wish ? 8 : 0), -10, 32) * (m.said.includes(x) ? 0.5 : 1));
   if (x === 'gift') { const v = toneCost(s, x); k.treasury -= v; s.countries[m.with].treasury += v; }
   if (x === 'firm') k.threat = Math.min(100, k.threat + FIRM_THREAT);
@@ -125,7 +125,7 @@ export function summitSay(s: GameState, x: SummitTone): boolean {
   return true;
 }
 /** Wartet gerade eine Panne auf deine Reaktion? */
-export const slipOpen = (s: GameState): boolean => !!s.summit?.slip && s.summit.calm === undefined;
+export const slipOpen = (s: GameState): boolean => !!s.summit?.slip && s.summit.calm === undefined && !s.summit.door;
 export function summitSlip(s: GameState, x: SlipAct): boolean {
   if (!summitOpen(s) || !slipOpen(s) || !SLIP_ACTS.includes(x)) return false;
   const m = s.summit!, gain = NERVES[styleOf(s, m.with)][x];
@@ -156,7 +156,7 @@ export function tripPlan(s: GameState): { want: TripId; ids: TripId[] } {
   const m = s.summit!, open = TRIPS.filter((q) => !s.trips?.includes(q)), pool = open.length ? open : TRIPS, want = pool[hash(m.with + 77, m.until) % pool.length], rest = TRIPS.filter((q) => q !== want), a = hash(m.until, m.with + 5), i = a % rest.length, j = (i + 1 + ((a >>> 8) % (rest.length - 1))) % rest.length, ids = [rest[i], rest[j]];
   ids.splice((a >>> 16) % 3, 0, want); return { want, ids };
 }
-export const tripOpen = (s: GameState): boolean => !!s.summit && s.summit.said.length >= SUMMIT_TALKS && !slipOpen(s) && s.summit.trip === undefined;
+export const tripOpen = (s: GameState): boolean => !!s.summit && s.summit.said.length >= SUMMIT_TALKS && !slipOpen(s) && s.summit.trip === undefined && !s.summit.door;
 export function summitTrip(s: GameState, id: TripId | 'home'): boolean {
   if (!summitOpen(s) || !tripOpen(s)) return false;
   const m = s.summit!; if (id === 'home') { m.trip = id; return true; }
@@ -176,8 +176,23 @@ export function askChance(s: GameState, a: SummitAsk): number {
   return clamp(0.5 + (m.mood - NEED[a] - big) / 60, 0.05, 0.95);
 }
 export function summitAsk(s: GameState, a: SummitAsk): boolean {
-  if (!summitOpen(s) || !ASKS.includes(a) || !askOk(s, a)) return false;
-  const m = s.summit!, p = s.player, c = m.with, ok = (hash(m.until * 7 + c, m.mood + ASKS.indexOf(a) * 131) % 1000) / 1000 < askChance(s, a);
+  if (!summitOpen(s) || doorOpen(s) || !ASKS.includes(a) || !askOk(s, a)) return false;
+  const m = s.summit!, c = m.with, ok = (hash(m.until * 7 + c, m.mood + ASKS.indexOf(a) * 131) % 1000) / 1000 < askChance(s, a);
+  if (!ok && askChance(s, a) >= DOOR_MIN) { m.door = a; s.doorNth = (s.doorNth ?? -1) + 1; return true; } // Ganz aussichtslos war es nicht: Der Gast wird an der Tür noch einmal aufgehalten
+  return settle(s, a, ok);
+}
+// ---------- Zweiter Anlauf an der Tür ----------
+export const DOORS: readonly DoorId[] = ['rain', 'hat', 'car', 'lift', 'spin'], DOOR_MIN = 0.15, DOOR_GOOD = 4;
+export const doorOpen = (s: GameState): boolean => !!s.summit?.door;
+export const doorId = (s: GameState): DoorId => DOORS[((s.relSeed ?? 0) + (s.doorNth ?? 0)) % DOORS.length];
+/** Trifft die Geste das Wesen des Gastes (wie bei der Panne am Tisch), wird aus dem Nein ein Ja */
+export function summitDoor(s: GameState, x: SlipAct): boolean {
+  if (!summitOpen(s) || !doorOpen(s) || !SLIP_ACTS.includes(x)) return false;
+  const a = s.summit!.door!; return settle(s, a, askOk(s, a) && NERVES[styleOf(s, s.summit!.with)][x] >= DOOR_GOOD);
+}
+/** Das Treffen endet mit einer Zusage oder einer Absage */
+function settle(s: GameState, a: SummitAsk, ok: boolean): boolean {
+  const p = s.player, c = s.summit!.with;
   if (!ok) addRelation(s, p, c, -FAIL_REL);
   else if (a === 'friend') addRelation(s, p, c, FRIEND_REL);
   else if (a === 'peace') s.truces.push({ a: p, b: c, until: s.day + 365 * PEACE_YEARS });
@@ -190,6 +205,7 @@ export function summitAsk(s: GameState, a: SummitAsk): boolean {
 }
 export function summitLeave(s: GameState): boolean {
   if (!s.summit) return false;
+  if (s.summit.door) return settle(s, s.summit.door, false);
   s.events.push({ type: 'summit', how: 'leave', on: s.summit.with });
   delete s.summit;
   return true;
