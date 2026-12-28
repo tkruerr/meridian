@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-exil-szenen",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Im Exil siehst du jetzt, was du bewirkst",
+      "en": "In exile you now see what you achieve"
+    },
+    "text": {
+      "de": "Aufruf, Widerstand, Waffenschmuggel und Sabotage haben eigene kleine Szenen: Oma salutiert mit der Pfanne, der Brotverein versteckt Nachrichten im Teig, der Wächter wundert sich über schweren Kohl, und der Besatzer steht vor verdrehten Wegweisern.",
+      "en": "Appeals, resistance, weapon smuggling and sabotage now have small scenes of their own: Grandma salutes with her frying pan, the bread club hides messages in the dough, the guard wonders about very heavy cabbage, and the occupier faces twisted signposts."
+    }
+  },
+  {
     "id": "2026-12-28-radio-heimat",
     "date": "2026-12-28",
     "image": "revolt",
@@ -2951,7 +2964,10 @@
     "id": "2026-12-28-beute",
     "date": "2026-12-28",
     "image": "parade",
-    "title": { "de": "Wer bekommt die Beute?", "en": "Who gets the spoils?" },
+    "title": {
+      "de": "Wer bekommt die Beute?",
+      "en": "Who gets the spoils?"
+    },
     "text": {
       "de": "Bittest du einen Verbündeten um Kriegshilfe, macht ihr jetzt vorher ab, wem das eroberte Land gehört: halbe-halbe, alles für dich oder alles für den Freund. Und befreit ein Freund deine Heimat, bekommst du sie sofort zurück.",
       "en": "When you ask an ally to join your war, you now agree beforehand who gets the conquered land: half each, all for you or all for your friend. And when a friend frees your homeland, you get it back at once."

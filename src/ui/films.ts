@@ -172,6 +172,7 @@ import { GEESE_STAB, geeseAt, geeseOpen, geeseShow } from '../sim/geese';
 import { geeseSpot } from './geese';
 import { CANTEEN_N, CANTEEN_SPILL, CANTEEN_STAB, canteenLeft, canteenOpen, canteenQueue } from '../sim/canteen';
 import { type CanteenShot, foodSpot } from './canteen';
+import { EXILE_ACTS } from '../sim/exile';
 import { RADIO_AID, RADIO_HOUSES, RADIO_ROUNDS, RADIO_SENDS, radioBest, radioHeard, radioJam, radioOpen, radioPlan } from '../sim/radio';
 import { homeSpot, RADIO_HOP, radioIntro } from './radio';
 import { type Lean, ROPE_GUST, ROPE_GUSTS, ROPE_KICK, ROPE_NETS, ROPE_STAB, ropeAt, ropeFall, ropeOpen, ropeWind } from '../sim/rope';
@@ -3859,6 +3860,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: { k: 'leave', guest: land(s, e.foe) }, ...say('fum_flee') };
     yield { shot: how === 'free' ? poster(s, 'ballot') : { k: 'podium', host: land(s, e.foe), crowd: how === 'friend' ? 92 : 60, war: false }, title: t(`fum_${how}_t`), ...say('fum_' + how), sound: 'cheer' };
   })()); }
+  if (e.type === 'exact') return s.exile ? reel((function* (): Script { // was die Exilregierung gerade ausgelöst hat
+    const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;
+    yield { shot: { k: 'exact', act: e.act }, title: t('xa_' + e.act), text: say, meter: plus ? { label: t('xs_meter'), v, text: `+${plus}`, delta: plus } : undefined, sound: e.act === 'sabotage' ? 'cheer' : 'notify', ms: long(say) + 900 };
+  })()) : null;
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: grand(s, 'back'), text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: hour('back'), title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };

@@ -95,6 +95,7 @@ export function exileAct(s: GameState, c: number, a: ExileAct | 'rise' | 'quit')
   e.next = s.day + EXILE_WAIT;
   e.support = Math.min(100, e.support + EXILE_ACTS[a].support);
   if (a === 'arms') e.arms++;
+  const did = (e.did ??= {}); s.events.push({ type: 'exact', act: a, n: (did[a] = (did[a] ?? 0) + 1) });
   if (a === 'sabotage' && foe >= 0) s.countries[foe].stab = Math.max(0, stability(s, foe) - SABOTAGE_STAB);
   return true;
 }

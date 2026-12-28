@@ -628,6 +628,7 @@ export type GameEvent =
   | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'quiz'; how: 'start' | 'done'; n?: number }
   | { type: 'flee'; n: number }
+  | { type: 'exact'; act: ExileAct; n: number } // Aktion der Exilregierung, zum wievielten Mal
   | { type: 'radio'; how: 'start' | 'done'; n?: number }
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
@@ -801,7 +802,7 @@ export interface Factions { mood: Record<FactionId, number>; next: number; last?
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
 export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
-export interface Exile { from: number; base: number; support: number; arms: number; next: number }
+export interface Exile { from: number; base: number; support: number; arms: number; next: number; did?: Partial<Record<ExileAct, number>> }
 export type LeagueFocus = 'trade' | 'defence' | 'science';
 /** Staatenbund (league.ts); members[0] führt ihn. */
 export interface League { members: number[]; since: Record<number, number>; focus: LeagueFocus; coh: number; nextInvite?: number; nextFocus?: number; nextUnion?: number; nextFund?: Record<number, number> }
