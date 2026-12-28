@@ -1391,6 +1391,19 @@
     }
   },
   {
+    "id": "2026-12-28-handelsseiten",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Handelsfenster aufgeräumt",
+      "en": "A tidier trade window"
+    },
+    "text": {
+      "de": "Die Seite „Waren“ war lang geworden. Handelsnetz, Abkommen und Zölle haben jetzt ihre eigene Seite „Abkommen“. Unter „Waren“ stehen Rohstoffe, laufende Verträge, Weltmarkt und Vorratslager.",
+      "en": "The “Goods” page had grown long. The trade network, agreements and tariffs now have a page of their own called “Agreements”. “Goods” holds resources, running contracts, the world market and the storehouse."
+    }
+  },
+  {
     "id": "2026-12-28-prachtwelt",
     "date": "2026-12-28",
     "image": "dawn",
