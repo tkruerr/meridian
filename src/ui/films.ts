@@ -1643,25 +1643,25 @@ export const pancakeFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 // ---------- Das letzte Praliné ----------
 export const pralineFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.praline; if (!x || !pralineOpen(s)) return;
-  const c = o.name(x.foe), f = face(s, x.foe), chap = t('chp_place', { date: o.date() }), on = () => s.praline === x && pralineOpen(s), shot = (what: PralineShot['what'], more: Partial<PralineShot> = {}): Shot => ({ k: 'praline', what, own: land(s, s.player), foe: land(s, x.foe), face: f, won: x.won, ...more });
+  const c = o.name(x.foe), f = face(s, x.foe), kit = x.kit ? '_1' : '', chap = t('chp_place' + kit, { date: o.date() }), on = () => s.praline === x && pralineOpen(s), shot = (what: PralineShot['what'], more: Partial<PralineShot> = {}): Shot => ({ k: 'praline', kit: x.kit, what, own: land(s, s.player), foe: land(s, x.foe), face: f, won: x.won, ...more });
   if (!x.round && x.left === PRALINE_PLAN[0]) {
     let go = false;
-    yield { shot: shot('door'), chap, text: t('chp_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('chp_go'), sub: t('chp_go_s', { a: PRALINE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('chp_no'), go: () => o.run({ t: 'praline', take: -1 }) }] };
+    yield { shot: shot('door'), chap, text: t('chp_in' + kit, { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('chp_go' + kit), sub: t('chp_go_s', { a: PRALINE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('chp_no' + kit), go: () => o.run({ t: 'praline', take: -1 }) }] };
     if (!go) return;
   }
   let lost = false;
   while (on()) {
     const { round, left, seed, won } = x, of = PRALINE_PLAN[round], first = left === of, part = `${chap}, ${t('chp_part', { n: round + 1, m: PRALINE_PLAN.length })}`; let take = 0;
-    const hint = first && !round ? { face: castHtml('mara'), text: t('chp_tip') } : first && lost ? { face: castHtml('otto'), text: t('chp_tip2') } : undefined;
-    yield { shot: shot('play', { of, left }), chap: part, text: left === 1 ? t('chp_last') : first ? t('chp_ask' + round, { n: f.name }) : t('chp_left', { n: left }), hint, picks: [1, 2, 3].filter((n) => n <= left).map((n): Pick => ({ icon: left === 1 ? 'Flame' : 'Hand', label: t(left === 1 ? 'chp_hot' : 'chp_k' + n), go: () => { take = n; } })) };
+    const hint = first && !round ? { face: castHtml('mara'), text: t('chp_tip' + kit) } : first && lost ? { face: castHtml('otto'), text: t('chp_tip2' + kit) } : undefined;
+    yield { shot: shot('play', { of, left }), chap: part, text: left === 1 ? t('chp_last' + kit) : first ? t('chp_ask' + round + kit, { n: f.name }) : t('chp_left' + kit, { n: left }), hint, picks: [1, 2, 3].filter((n) => n <= left).map((n): Pick => ({ icon: left === 1 || x.kit ? 'Flame' : 'Hand', label: t((left === 1 ? 'chp_hot' : 'chp_k' + n) + kit), go: () => { take = n; } })) };
     if (!take || !on()) return;
     const q = pralineTurn(left, take, seed, round); o.run({ t: 'praline', take });
     const me = q.end === 'lost' ? take - 1 : take, you = q.end === 'won' ? q.you - 1 : q.you;
-    if (me || you) yield { shot: shot('play', { of, left, me, you, won }), chap: part, text: q.end ? t(q.end === 'won' ? 'chp_his' : 'chp_mine', { n: f.name }) : t('chp_took' + q.you, { n: f.name }), sound: 'move', ms: q.end ? 2300 : 2700 };
-    if (q.end) { lost = q.end === 'lost'; yield { shot: shot('hot', { end: q.end, won: won + (lost ? 0 : 1) }), chap: part, text: t(lost ? 'chp_l' + round : 'chp_w' + round, { n: f.name }), sound: lost ? 'flash' : 'cheer', ms: 5200 }; }
+    if (me || you) yield { shot: shot('play', { of, left, me, you, won }), chap: part, text: q.end ? t((q.end === 'won' ? 'chp_his' : 'chp_mine') + kit, { n: f.name }) : t('chp_took' + q.you + kit, { n: f.name }), sound: 'move', ms: q.end ? 2300 : 2700 };
+    if (q.end) { lost = q.end === 'lost'; yield { shot: shot('hot', { end: q.end, won: won + (lost ? 0 : 1) }), chap: part, text: t((lost ? 'chp_l' + round : 'chp_w' + round) + kit, { n: f.name }), sound: lost ? 'flash' : 'cheer', ms: 5200 }; }
   }
   if (s.praline === x) return; const n = x.won;
-  yield { shot: shot('end'), chap, title: t('chp_sum', { n, m: PRALINE_PLAN.length }), text: t('chp_r' + n, { c, a: PRALINE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end'), chap, title: t('chp_sum', { n, m: PRALINE_PLAN.length }), text: t('chp_r' + n + kit, { c, a: PRALINE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Schneeballschlacht ----------
@@ -1793,23 +1793,23 @@ export const sheepFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Der Tierturm ----------
 export const circusFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.circus; if (!x || !circusOpen(s)) return;
-  const place = t('twr_place', { date: o.date() }), on = () => s.circus === x && circusOpen(s), shot = (what: CircusShot['what'], more: Partial<CircusShot> = {}): Shot => ({ k: 'circus', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('twr_place' + kit, { date: o.date() }), on = () => s.circus === x && circusOpen(s), shot = (what: CircusShot['what'], more: Partial<CircusShot> = {}): Shot => ({ k: 'circus', kit: x.kit, what, ...more });
   if (!x.round && !x.falls && !x.order.length) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('twr_in'), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('twr_go'), sub: t('twr_go_s', { a: CIRCUS_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('twr_no'), go: () => o.run({ t: 'circus', beast: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('twr_in' + kit), sound: fresh ? (x.kit ? 'notify' : 'cheer') : undefined, picks: [{ icon: 'Play', label: t('twr_go' + kit), sub: t('twr_go_s', { a: CIRCUS_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('twr_no' + kit), go: () => o.run({ t: 'circus', beast: -1 }) }] };
     if (!go) return;
   }
   let add = false;
   while (on()) {
-    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind), tip = x.falls > (was.length ? 1 : 0) ? circusWays(cast, was)[0]?.[was.length] : undefined; let pick = -1;
-    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t(x.falls ? 'twr_again' + x.falls : 'twr_ask' + r), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip') } : advice('emil', tip === undefined ? '' : name(tip)), picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
+    const cast = circusCast(x.seed, x.round), r = x.round, was = [...x.order], chap = `${place}, ${t('twr_part', { n: r + 1, m: CIRCUS_ROUNDS })}`, name = (i: number): string => t('twr_b' + cast[i].kind + kit), tip = x.falls > (was.length ? 1 : 0) ? circusWays(cast, was)[0]?.[was.length] : undefined; let pick = -1;
+    yield { shot: shot('tower', { cast, order: was, add }), chap, grip: true, sound: add ? 'move' : undefined, text: was.length ? t('twr_next', { b: name(was[was.length - 1]) }) : t((x.falls ? 'twr_again' + x.falls : 'twr_ask' + r) + kit), hint: !was.length && !r && !x.falls ? { face: castHtml('emil'), text: t('twr_tip' + kit) } : advice('emil', tip === undefined ? '' : name(tip)), picks: cast.map((q, i): Pick => ({ icon: '', bare: true, off: was.includes(i), spot: circusSpot(i, cast.length), label: t('twr_pick', { b: name(i), w: q.weight, p: q.power }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     const order = [...was, pick], ok = circusHolds(cast, order); o.run({ t: 'circus', beast: pick }); add = ok && order.length < cast.length;
-    if (!ok) yield { shot: shot('tower', { cast, order, add: true, fall: true }), chap, grip: true, text: t('twr_fall' + (x.falls % 3)), sound: 'boo', ms: 3800 };
-    else if (order.length === cast.length) yield { shot: shot('tower', { cast, order, add: true, done: true }), chap, grip: true, text: t('twr_up' + r), sound: 'cheer', ms: 4200 };
+    if (!ok) yield { shot: shot('tower', { cast, order, add: true, fall: true }), chap, grip: true, text: t('twr_fall' + (x.falls % 3) + kit), sound: 'boo', ms: 3800 };
+    else if (order.length === cast.length) yield { shot: shot('tower', { cast, order, add: true, done: true }), chap, grip: true, text: t('twr_up' + r + kit), sound: 'cheer', ms: 4200 };
   }
   if (s.circus === x || (x.round < CIRCUS_ROUNDS && x.falls < CIRCUS_FALLS)) return; const n = circusScore(x.falls);
-  yield { shot: shot('end', { n }), chap: place, title: t('twr_sum' + n), text: t('twr_r' + n, { a: CIRCUS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: place, title: t('twr_sum' + n + kit), text: t('twr_r' + n + kit, { a: CIRCUS_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Brot für alle ----------
@@ -3344,23 +3344,23 @@ export const glyphFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Tarnnetze ----------
 export const veilFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.veil; if (!x || !veilOpen(s)) return;
-  const chap = t('vl_place', { date: o.date() }), on = () => s.veil === x && veilOpen(s);
+  const kit = x.kit ? '_1' : '', chap = t('vl_place' + kit, { date: o.date() }), on = () => s.veil === x && veilOpen(s);
   if (!x.picks.length) {
     let go = false;
-    yield { shot: { k: 'veil', what: 'field', land: veilLand(x.seed, 0), car: 0 }, chap, text: t('vl_in', { c: o.name(x.foe) }), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Eye', label: t('vl_go'), sub: t('vl_go_s', { a: VEIL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vl_no'), go: () => o.run({ t: 'veil', pick: -1 }) }] };
+    yield { shot: { k: 'veil', kit: x.kit, what: 'field', land: veilLand(x.seed, 0), car: 0 }, chap, text: t('vl_in' + kit, { c: o.name(x.foe) }), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Eye', label: t('vl_go' + kit), sub: t('vl_go_s', { a: VEIL_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('vl_no' + kit), go: () => o.run({ t: 'veil', pick: -1 }) }] };
     if (!go) return;
   }
   let first = true;
   while (on()) {
-    const i = x.picks.length, land = veilLand(x.seed, i), { nets, ok } = veilNets(x.seed, i), part = `${chap}, ${t('vl_part', { n: i + 1, m: VEIL_ROUNDS })}`; let pick = -1;
-    yield { shot: { k: 'veil', what: 'field', land, car: i, nets }, chap: part, text: t('vl_car' + i), hint: first ? { face: castHtml('otto'), text: t('vl_tip') } : undefined, picks: nets.map((_, k): Pick => ({ icon: '', bare: true, spot: veilSpot(k), label: t('vl_net', { n: k + 1 }), go: () => { pick = k; } })) };
+    const i = x.picks.length, land = veilLand(x.seed, i), { nets, ok } = veilNets(x.seed, i), part = `${chap}, ${t('vl_part' + kit, { n: i + 1, m: VEIL_ROUNDS })}`; let pick = -1;
+    yield { shot: { k: 'veil', kit: x.kit, what: 'field', land, car: i, nets }, chap: part, text: t('vl_car' + i + kit), hint: first ? { face: castHtml('otto'), text: t('vl_tip' + kit) } : undefined, picks: nets.map((_, k): Pick => ({ icon: '', bare: true, spot: veilSpot(k), label: t('vl_net' + kit, { n: k + 1 }), go: () => { pick = k; } })) };
     if (pick < 0 || !on()) return;
     first = false; const good = pick === ok; o.run({ t: 'veil', pick });
-    yield { shot: { k: 'veil', what: 'field', land, car: i, on: nets[pick], ok: good }, chap: part, text: t(good ? 'vl_ok' + i : nets[pick].shape === nets[ok].shape ? 'vl_col' : 'vl_shape'), sound: 'jet', ms: good ? 4800 : 5400 };
+    yield { shot: { k: 'veil', kit: x.kit, what: 'field', land, car: i, on: nets[pick], ok: good }, chap: part, text: t((good ? 'vl_ok' + i : nets[pick].shape === nets[ok].shape ? 'vl_col' : 'vl_shape') + kit), sound: x.kit ? 'move' : 'jet', ms: good ? 4800 : 5400 };
   }
   if (x.picks.length < VEIL_ROUNDS) return;
   const n = x.picks.filter((v, i) => v === veilNets(x.seed, i).ok).length;
-  yield { shot: { k: 'veil', what: 'end', land: 0, car: 0, n }, chap: t('vl_camp'), title: t('vl_sum', { n, m: VEIL_ROUNDS }), text: t('vl_r' + n, { a: VEIL_STAB[n] }), sound: n > 1 ? 'triumph' : n ? 'cheer' : 'loss' };
+  yield { shot: { k: 'veil', kit: x.kit, what: 'end', land: 0, car: 0, n }, chap: t('vl_camp'), title: t('vl_sum', { n, m: VEIL_ROUNDS }), text: t('vl_r' + n + kit, { a: VEIL_STAB[n] }), sound: n > 1 ? 'triumph' : n ? 'cheer' : 'loss' };
 })(), true);
 
 // ---------- Falschgeld ----------
@@ -3454,24 +3454,24 @@ export const townFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Ballonrennen ----------
 export const balloonFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.balloon; if (!x || !airOpen(s)) return;
-  const c = o.name(x.foe), chap = t('air_place', { date: o.date() }), own = land(s, s.player).color, foe = land(s, x.foe).color, on = () => s.balloon === x && airOpen(s);
-  const gap = Math.max(...own.map((v, i) => Math.abs(v - foe[i]))) < 60, shot = (what: BalloonShot['what'], y: Partial<BalloonShot> = {}): Shot => ({ k: 'balloon', what, own, foe: gap ? [90, 96, 120] : foe, x: { wind: x.wind, me: x.me, them: x.them }, ...y });
+  const c = o.name(x.foe), kit = x.kit ? '_1' : '', chap = t('air_place' + kit, { date: o.date() }), own = land(s, s.player).color, foe = land(s, x.foe).color, on = () => s.balloon === x && airOpen(s);
+  const gap = Math.max(...own.map((v, i) => Math.abs(v - foe[i]))) < 60, shot = (what: BalloonShot['what'], y: Partial<BalloonShot> = {}): Shot => ({ k: 'balloon', kit: x.kit, what, own, foe: gap ? [90, 96, 120] : foe, x: { wind: x.wind, me: x.me, them: x.them }, ...y });
   if (!x.n) {
     let go = false;
-    yield { shot: shot('look'), chap, text: t('air_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Trophy', label: t('air_go'), sub: t('air_go_s', { a: AIR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('air_no'), go: () => o.run({ t: 'balloon', row: -1 }) }] };
+    yield { shot: shot('look'), chap, text: t('air_in' + kit, { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Trophy', label: t('air_go' + kit), sub: t('air_go_s', { a: AIR_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('air_no'), go: () => o.run({ t: 'balloon', row: -1 }) }] };
     if (!go) return;
   }
-  let quit = false, say = t('air_look');
+  let quit = false, say = t('air_look' + kit);
   while (on()) {
     const moves = airMoves(x.wind, x.me), from = [x.me, x.them] as const; let row = -9;
-    yield { shot: shot('look', { moves }), chap, text: say, hint: x.n ? undefined : { face: castHtml('otto'), text: t('air_rule', { c }) }, picks: [...moves.map((m): Pick => ({ icon: '', bare: true, spot: airSpot(m), label: t('air_m' + (m[1] - x.me[1] + 1), { n: m[0] - x.me[0] }), go: () => { row = m[1]; o.run({ t: 'balloon', row }); } })), { icon: 'X', cls: 'quiet', label: t('air_stop'), go: () => { quit = true; o.run({ t: 'balloon', row: -1 }); } }] };
+    yield { shot: shot('look', { moves }), chap, text: say, hint: x.n ? undefined : { face: castHtml('otto'), text: t('air_rule' + kit, { c }) }, picks: [...moves.map((m): Pick => ({ icon: '', bare: true, spot: airSpot(m), label: t('air_m' + (m[1] - x.me[1] + 1) + kit, { n: m[0] - x.me[0] }), go: () => { row = m[1]; o.run({ t: 'balloon', row }); } })), { icon: 'X', cls: 'quiet', label: t('air_stop' + kit), go: () => { quit = true; o.run({ t: 'balloon', row: -1 }); } }] };
     if (quit || row === -9) break;
-    const d = x.me[0] - x.them[0], w = x.me[0] - from[0][0]; say = t(airDone(x) ? 'air_last' : !w ? 'air_calm' : d > 0 ? 'air_lead' : d < 0 ? 'air_back' : 'air_even', { c });
-    yield { shot: shot('fly', { from }), chap, text: say, sound: 'jet', ms: 1300, hold: true };
+    const d = x.me[0] - x.them[0], w = x.me[0] - from[0][0]; say = t((airDone(x) ? 'air_last' : !w ? 'air_calm' : d > 0 ? 'air_lead' : d < 0 ? 'air_back' : 'air_even') + kit, { c });
+    yield { shot: shot('fly', { from }), chap, text: say, sound: x.kit ? 'move' : 'jet', ms: 1300, hold: true };
   }
   if (on() || (quit && !x.n)) return;
   const n = quit ? 0 : airStars(x);
-  yield { shot: shot('end', { n }), chap, title: t('air_e' + n), text: t('air_r' + n, { a: AIR_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap, title: t('air_e' + n + kit), text: t('air_r' + n + kit, { a: AIR_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Löwe Leo ----------

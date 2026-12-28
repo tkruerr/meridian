@@ -36,7 +36,8 @@ export function circusCast(seed: number, round: number): CircusBeast[] {
 export const circusScore = (falls: number): number => (falls ? (falls < CIRCUS_FALLS ? 2 : 1) : 3);
 export const circusOpen = (s: GameState): boolean => !!s.circus && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openCircus(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'circus'); s.circus = { until: s.day + CIRCUS_DAYS, seed, round: 0, order: [], falls: 0 }; s.circusNext = s.day + CIRCUS_GAP + jitter(s, 471, CIRCUS_SPREAD); s.events.push({ type: 'circus', how: 'start' });
+  began(s, 'circus'); const kit = (s.circusKit = s.circusKit === 0 ? 1 : 0); // Zirkus und Palastküche wechseln sich ab
+  s.circus = { ...(kit ? { kit } : {}), until: s.day + CIRCUS_DAYS, seed, round: 0, order: [], falls: 0 }; s.circusNext = s.day + CIRCUS_GAP + jitter(s, 471, CIRCUS_SPREAD); s.events.push({ type: 'circus', how: 'start', kit });
 }
 /** Das nächste Tier von unten nach oben, -1: nur zuschauen */
 export function circusGo(s: GameState, beast: number): boolean {
@@ -45,7 +46,7 @@ export function circusGo(s: GameState, beast: number): boolean {
   const cast = circusCast(x.seed, x.round); if (!Number.isInteger(beast) || !cast[beast] || x.order.includes(beast)) return false;
   x.order.push(beast); if (!circusHolds(cast, x.order)) { x.order = []; x.falls++; } else if (x.order.length === cast.length) { x.order = []; x.round++; }
   if (x.falls < CIRCUS_FALLS && x.round < CIRCUS_ROUNDS) return true;
-  const n = circusScore(x.falls); delete s.circus; addStab(s, s.player, CIRCUS_STAB[n]); s.events.push({ type: 'circus', how: 'done', n }); return true;
+  const n = circusScore(x.falls); delete s.circus; addStab(s, s.player, CIRCUS_STAB[n]); s.events.push({ type: 'circus', how: 'done', n, kit: x.kit }); return true;
 }
 export function circusStep(s: GameState): void {
   const p = s.player;

@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-chamaeleons",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Geheimagenten mit Ringelschwanz und ein Schildkrötenrennen",
+      "en": "Secret agents with curly tails and a turtle race"
+    },
+    "text": {
+      "de": "Vier weitere Minispiele haben einen zweiten Schauplatz. Drei Chamäleons verstecken sich vor einem Spionage-Papagei, und am Korallenriff reitest du auf einer Meeresschildkröte um den Pokal. Auf der alten Burg besucht das Gespenst jeden, der die schwarze Kerze auspusten muss, und nachts stapeln sich hungrige Keksmonster.",
+      "en": "Four more mini-games have a second setting. Three chameleons hide from a spy parrot, and at the coral reef you race for the cup on the back of a sea turtle. At the old castle the ghost visits whoever has to blow out the black candle, and at night hungry cookie monsters pile up."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-vorspann",
     "date": "2026-12-28",
     "image": "air",
