@@ -825,6 +825,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .track i.on::before{border-color:var(--gold)}.track i.cut::before{border-color:#e0604c}
 .track i .flag{display:block;width:26px;height:19px;margin:0;box-shadow:0 0 0 1.5px rgba(239,230,210,.55)}.track i.on .flag{box-shadow:0 0 0 1.5px var(--gold)}
 /* Staatshaushalt: Ströme aus Gold */
+.bloom{display:flex;flex-wrap:wrap;gap:4px 14px;margin:-2px 0 8px;font-size:14px;color:var(--dim)}.bloom b{font-weight:600}
 .cashbook{margin:6px 0 8px;padding:6px 12px;border:1px solid var(--line);background:#0e1c34}
 .cashbook>div{display:grid;grid-template-columns:1fr minmax(72px,auto) minmax(72px,auto);gap:10px;padding:4px 0;font-size:14px}.cashbook.last>div{grid-template-columns:1fr auto}
 .cashbook .head{color:var(--dim)}.cashbook .head span+span,.cashbook b{text-align:right;font-variant-numeric:tabular-nums}
