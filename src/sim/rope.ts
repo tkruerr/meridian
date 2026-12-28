@@ -19,12 +19,13 @@ export function ropeFall(l: Lean, w: number, max: number): number { for (let t =
 export const ropeScore = (falls: number): number => (falls ? (falls < ROPE_NETS ? 2 : 1) : 3);
 export const ropeOpen = (s: GameState): boolean => !!s.rope && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openRope(s: GameState, seed = (s.day * 167 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'rope'); s.rope = { until: s.day + ROPE_DAYS, seed }; s.ropeNext = s.day + ROPE_GAP + jitter(s, 519, ROPE_SPREAD); s.events.push({ type: 'rope', how: 'start' });
+  began(s, 'rope'); const kit = (s.ropeKit = s.ropeKit === 0 ? 1 : 0); // Rathaustürme und Schiffsmasten wechseln sich ab
+  s.rope = { ...(kit ? { kit } : {}), until: s.day + ROPE_DAYS, seed }; s.ropeNext = s.day + ROPE_GAP + jitter(s, 519, ROPE_SPREAD); s.events.push({ type: 'rope', how: 'start', kit });
 }
 /** falls: Stürze ins Netz, null abgesagt */
 export function ropeGo(s: GameState, falls: number | null): boolean {
   if (!ropeOpen(s)) return false; const x = s.rope!; if (falls === null) { delete s.rope; return true; } if (!Number.isInteger(falls) || falls < 0 || falls > ROPE_NETS) return false;
-  const n = (x.done = ropeScore(falls)); delete s.rope; addStab(s, s.player, ROPE_STAB[n]); s.events.push({ type: 'rope', how: 'done', n }); return true;
+  const n = (x.done = ropeScore(falls)); delete s.rope; addStab(s, s.player, ROPE_STAB[n]); s.events.push({ type: 'rope', how: 'done', n, kit: x.kit }); return true;
 }
 export function ropeStep(s: GameState): void {
   const p = s.player;
