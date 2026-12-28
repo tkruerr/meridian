@@ -38,6 +38,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'trust', ch: 1, who: 'mara', art: 'vault', opt: [{ next: 'coup' }, { next: 'coup' }, { next: 'coup' }] },
   // Kapitel 2: Der Marschall
   { id: 'coup', ch: 2, who: 'marshal', art: 'putsch', opt: [{ tone: 'might', fx: { men: 0.2 }, next: 'arms' }, { tone: 'voice', fx: { gold: -10, rel: 10 }, next: 'calm' }, { tone: 'shade', fx: { gold: -10 }, next: 'spies' }] },
+  { id: 'drill', ch: 2, who: 'otto', art: 'draftall', opt: [{ tone: 'might', fx: { morale: 1, men: 0.05 }, next: 'bluff' }, { tone: 'shade', fx: { gold: -5 }, next: 'bluff' }, { tone: 'voice', fx: { stab: 5 }, next: 'bluff' }] },
+  { id: 'soup', ch: 2, who: 'marshal', art: 'bread', opt: [{ tone: 'voice', fx: { rel: 10 }, next: 'bluff' }, { tone: 'shade', fx: { research: 0.15 }, next: 'bluff' }, { tone: 'might', fx: { stab: 4, rel: -8 }, next: 'bluff' }] },
+  { id: 'rails', ch: 2, who: 'mara', art: 'spy', opt: [{ tone: 'voice', fx: { gold: -10, rel: 25 }, next: 'bluff' }, { tone: 'shade', next: 'bluff' }, { tone: 'might', fx: { stab: 5, rel: -10 }, next: 'bluff' }] },
   { id: 'bluff', ch: 2, who: 'marshal', art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 30, threat: -5 }, next: 'evening' }, { tone: 'might', fx: { morale: 1, stab: -4 }, next: 'war' }, { tone: 'shade', fx: { rel: 10, stab: -2 }, next: 'evening' }] },
   { id: 'raid', ch: 2, who: 'otto', art: 'need', opt: [{ fx: { men: 0.25, stab: 5 }, next: 'war' }, { tone: 'might', fx: { morale: 1, men: 0.1 }, next: 'war' }] },
   { id: 'caught', ch: 2, who: 'marshal', art: 'triumph', opt: [{ tone: 'voice', fx: { stab: 8, threat: -6 }, next: 'evening' }, { tone: 'shade', fx: { stab: -3 }, next: 'evening' }, { tone: 'might', fx: { men: 0.15, stab: -5 }, next: 'evening' }] },
@@ -156,6 +159,8 @@ export function sagaPrey(s: GameState): number {
   return s.countries.filter((c) => c.alive && c.id !== p && c.id !== f && c.overlord < 0 && !atWar(s, p, c.id)).sort((a, b) => far(a.id) - far(b.id) || power(s, a.id) - power(s, b.id) || a.id - b.id)[0]?.id ?? -1;
 }
 const WARNED = 30;
+/** Wer den Marschall bei der Parade getäuscht hat, trifft im Krieg auf so viel weniger Truppen; ein Marschall ohne Schlaf verliert LEAVE. */
+const FOOLED = 0.15;
 /** Blufft Nummer Vier am Spieltisch? Das wechselt von Partie zu Partie, und Maras Hinweis verrät es. */
 export const sagaBluff = (x: Saga): boolean => (x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % 2 === 0;
 const POT = 40, STAKE_LOST = -20;
@@ -167,9 +172,9 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
   { id: 'trace', ch: 1, art: 'spy', days: 540, goal: 2, won: 'wreck', lost: 'heirLate', have: plus('spy') },
   { id: 'vow', ch: 1, art: 'crowd', days: 480, goal: 120, won: 'hour', lost: 'heirLate', have: steady(SEIZE_STAB) },
-  { id: 'arms', ch: 2, art: 'draftall', days: 365, goal: 4, won: 'bluff', lost: 'raid', have: plus('recruits'), size: (s) => Math.max(1, Math.min(4, Math.floor(s.stats[s.player].manpowerCap / 15000))) },
-  { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'bluff', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
-  { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'bluff', lost: 'raid', have: plus('spy') },
+  { id: 'arms', ch: 2, art: 'draftall', days: 365, goal: 4, won: 'drill', lost: 'raid', have: plus('recruits'), size: (s) => Math.max(1, Math.min(4, Math.floor(s.stats[s.player].manpowerCap / 15000))) },
+  { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'soup', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
+  { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'rails', lost: 'raid', have: plus('spy') },
   { id: 'war', ch: 2, art: 'clash', days: 1000, goal: 1, won: 'caught', lost: 'silence', have: (s, x) => (gone(s, x.foe) || !atWar(s, s.player, x.foe) ? 1 : 0) },
   { id: 'seat', ch: 3, art: 'shake', days: 600, goal: 2, won: 'vote', lost: 'burnt', have: plus('trades') },
   { id: 'witness', ch: 3, art: 'crowd', days: 720, goal: 2, won: 'baker', lost: 'burnt', have: (s, x) => friends(s, WARY) - (x.task!.base ?? 0) },
@@ -186,7 +191,7 @@ export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'scent', ch: 6, art: 'spy', days: 360, goal: 2, won: 'hall', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.seven === 'spy' ? 1 : 2) },
   { id: 'pact', ch: 6, art: 'woo', days: 600, goal: 2, won: 'table', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (did(x, 'waltz', 0) ? 1 : 2) },
   { id: 'swing', ch: 6, art: 'woo', days: 540, goal: 2, won: 'door', lost: 'brink', have: (s, x) => friends(s, FRIEND) - (x.task!.base ?? 0), size: (_s, x) => (x.voss === 'named' ? 1 : 2) },
-  { id: 'handshake', ch: 6, art: 'summit', days: 540, goal: 30, won: 'door', lost: 'brink', have: (s, x) => (gone(s, x.foe) ? 30 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)), size: (s, x) => Math.max(10, Math.min(30, 60 - relation(s, s.player, x.foe))) },
+  { id: 'handshake', ch: 6, art: 'summit', days: 540, goal: 30, won: 'door', lost: 'brink', have: (s, x) => (gone(s, x.foe) ? 30 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)), size: (s, x) => Math.max(10, Math.min(did(x, 'soup', 0) ? 20 : 30, 60 - relation(s, s.player, x.foe))) },
   { id: 'throne', ch: 6, art: 'hacker', days: 600, goal: 2, won: 'price', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.voss === 'joined' || x.lie === 'weak' || did(x, 'siege', 1) ? 1 : 2) },
   { id: 'proof', ch: 6, art: 'spy', days: 540, goal: 2, won: 'chair', lost: 'brink', have: plus('spy'), size: (_s, x) => (x.turned || x.seven === 'spy' ? 1 : 2) },
   { id: 'dues', ch: 6, art: 'safe', days: 480, goal: STAKE_DAYS, won: 'chair', lost: 'brink', have: saved, size: (s) => Math.max(STAKE_DAYS, saved(s) + 20) },
@@ -313,7 +318,7 @@ function begin(s: GameState, x: Saga, id: string): void {
   x.at = id; delete x.due;
   x.task = { id, from: s.day, until: s.day + q.days + (q.ch === 6 && x.lie === 'date' ? LIE_DAYS : 0), goal: q.size?.(s, x) ?? q.goal, base: COUNT[id]?.(s, x) ?? 0 };
   x.land = s.stats[s.player].cells;
-  if (id === 'war') { sagaWar(s, x, 'me'); }
+  if (id === 'war') { if (did(x, 'drill', 1)) thin(s, x.foe, FOOLED); sagaWar(s, x, 'me'); }
   if (id === 'strike') { x.seat = s.countries[x.foe].capital; armFoe(s, x.foe, 0.85 - (x.voss === 'seized' ? 0.15 : 0) - (x.fate === 'serves' ? 0.15 : 0) - (x.seven === 'spy' ? 0.1 : 0) - (x.lie === 'place' ? 0.1 : 0)); if (did(x, 'floor', 1)) thin(s, x.foe, LEAVE); sagaWar(s, x, 'me'); }
   s.events.push({ type: 'saga', how: 'task', id });
 }
@@ -350,6 +355,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'bluff' && opt === 2) { x.fate = 'sold'; clue(s, x); }
   else if (q.id === 'archive' && opt === 2) clue(s, x);
   else if (q.id === 'vote') { const c = sagaPrey(s); if (opt === 0 && c >= 0) addRelation(s, s.player, c, WARNED); else if (opt === 1) clue(s, x); }
+  else if (q.id === 'rails') { if (opt === 1) thin(s, x.foe, LEAVE); }
   else if (q.id === 'poker') { if (opt === 0) applyEffect(s, { gold: sagaBluff(x) ? POT : STAKE_LOST }, x.foe); else if (opt === 1) clue(s, x); }
   else if (q.id === 'waltz') { if (opt === 1) clue(s, x); }
   else if (q.id === 'hour') { if (opt === 0) x.folk = true; else if (opt === 1) x.tape = true; } // die Zeugin hat die Stimme gehört, wie das Band
