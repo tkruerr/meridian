@@ -93,6 +93,18 @@ describe('Kampagne', () => {
     x.end = 'peace'; expect(canDeclareWar(s, rus, p)).toBe(true); delete x.end;
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
+  it('Zwischenspiele unterbrechen eine Aufgabe genau einmal und führen zu ihr zurück', () => {
+    const { s, x } = start(); pick(s, 1);
+    const until = x.task!.until, base = x.task!.base, days = (n: number) => { for (let i = 0; i < n && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
+    days(59); expect(x.open).toBeUndefined(); days(5); expect(x.at).toBe('bird'); expect(sagaProgress(s)!.id).toBe('order');
+    expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
+    expect([x.at, x.task!.until, x.task!.base]).toEqual(['order', until, base]); days(90); expect(x.open).toBeUndefined();
+    settle(s, true); expect(x.at).toBe('heir');
+    // Später spricht der Papagei noch einmal, aber nur, wenn er geblieben ist
+    x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
+    applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
+    const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('pact');
+  });
   it('Auf jedem friedlichen Weg gabelt sich das letzte Kapitel, und beide Abzweigungen führen zur letzten Wahl', () => {
     for (const [way, mid, tasks, last, ends] of [[1, 'table', ['swing', 'handshake'], 'door', ['peace', 'seat']], [2, 'price', ['proof', 'dues'], 'chair', ['master', 'ash']], [3, 'press', ['echo', 'stand'], 'page', ['truth', 'drawer']]] as const) for (const side of [0, 1]) {
       const { s, x } = start('POL', 'mara');
@@ -150,14 +162,14 @@ describe('Kampagne', () => {
     }
   });
   it('Jeder Verweis führt auf eine Szene, eine Aufgabe oder ein Ende, und alles ist erreichbar', () => {
-    const hit = new Set(['start', 'wrong', 'decoy']);
-    for (const n of [...SAGA_SCENES.flatMap((q) => q.opt.map((o) => o.next)), ...SAGA_TASKS.flatMap((q) => [q.won, q.lost])]) { hit.add(n); expect(!!sagaScene(n) || !!sagaTask(n) || SAGA_ENDS.some((e) => n === 'end:' + e), n).toBe(true); }
+    const hit = new Set(['start', 'wrong', 'decoy', ...SAGA_SCENES.filter((q) => q.during).map((q) => q.id)]);
+    for (const n of [...SAGA_SCENES.flatMap((q) => q.opt.map((o) => o.next)), ...SAGA_TASKS.flatMap((q) => [q.won, q.lost])]) { hit.add(n); expect(n === 'back' || !!sagaScene(n) || !!sagaTask(n) || SAGA_ENDS.some((e) => n === 'end:' + e), n).toBe(true); }
     for (const q of [...SAGA_SCENES, ...SAGA_TASKS]) expect(hit.has(q.id), q.id).toBe(true);
     for (const e of SAGA_ENDS) expect(hit.has('end:' + e), e).toBe(true);
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['judge_bond', 'table_known', 'price_seven', 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' ? SUSPECTS.map((m) => 'sg_pal_t_' + m) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

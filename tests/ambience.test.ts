@@ -37,5 +37,7 @@ test('Schneewind im Norden, Grillen in warmen Ländern, Möwen nur an der Küste
 test('Jede Szene des Startbildschirms hat eine Umgebung, Unbekanntes bleibt still', () => {
   for (const k of SCENES) expect(Object.values(airOf(k)).some((v) => v > 0), k).toBe(true);
   expect(airOf('bluff')).toEqual(SILENCE);
+  expect(airOf('parting:peace').birds).toBeGreaterThan(0); // ein Bild von mehreren
+  expect(airOf('kick:2')).toEqual(airOf('kick'));
   expect(airOf('')).toEqual(SILENCE);
 });

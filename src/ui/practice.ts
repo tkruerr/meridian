@@ -559,7 +559,7 @@ function round(o: Studio, id: DrillId, n: number, mark: string): { next: () => B
   const grade: Grade = DRILLS[id].set(c, rival(c), n); c.events.length = 0;
   const run = (cmd: Command): void => { applyCommand(c, p, cmd); for (const e of c.events.splice(0)) { events.push(e); noteOutcome(e); } };
   const film = DRILLS[id].film({ ...o, press: undefined, win: undefined, past: undefined, heard: undefined, s: () => c, run }, false);
-  return { next: () => { const b = film.next(); if (!b) return null; last = b; return { ...b, chap: b.chap ? `${mark} · ${b.chap}` : mark }; }, last: () => last, score: () => Math.max(0, Math.min(3, grade(events))) };
+  return { next: () => { const b = film.next(); if (!b) return null; last = b; return { ...b, chap: b.chap ? `${mark} · ${b.chap}` : mark }; }, last: () => last, score: () => (events.some((e) => 'how' in e && e.how === 'paid') ? 0 : Math.max(0, Math.min(3, grade(events)))) }; // wer sich freikauft, hat nicht gespielt
 }
 /** Ein Abenteuer zum Üben; am Ende gibt es Sterne und die Frage nach einer weiteren Runde. */
 export function practiceFilm(o: Studio, id: DrillId, seed = () => Math.floor(Math.random() * 1e6), noted: () => void = () => {}): Film {

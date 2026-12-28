@@ -21,12 +21,12 @@ export const stale = (s: GameState, e: GameEvent): boolean => (s.reels ?? []).so
 /** Film von damals, null: Er lässt sich nicht mehr erzählen. */
 export function rerun(o: Studio, i: number, fdate: (day?: number) => string): Film | null {
   const x = o.s().reels?.[i];
-  return x ? shortFilm({ ...o, date: () => fdate(x.day) }, x.e) : null;
+  return x ? shortFilm({ ...o, again: true, date: () => fdate(x.day) }, x.e) : null;
 }
 /** Überschrift für übersprungene Filme: einmal still durchgehen. */
 function titleOf(o: Studio, x: NonNullable<GameState['reels']>[number]): string {
   if (x.title) return x.title;
-  const f = shortFilm(o, x.e);
+  const f = shortFilm({ ...o, again: true }, x.e);
   for (let b = f?.next(); b; b = f!.next()) if (b.title) return (x.title = b.title);
   return t('rl_some');
 }

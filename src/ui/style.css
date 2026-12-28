@@ -234,6 +234,7 @@ button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 .sound>*:not(h2){margin-left:16px;margin-right:16px}.sound>*:last-child{margin-bottom:12px}
 .sound h3{margin-top:14px;margin-bottom:4px}.sound .row{gap:4px;margin-top:4px}
 .sound label{display:grid;grid-template-columns:76px 1fr 32px;gap:8px;align-items:center;min-height:36px}
+.sound label.hear{grid-template-columns:76px 1fr}.sound select{min-width:0;width:100%;height:32px;padding:0 8px;background:var(--navy-1);color:inherit;border:1px solid var(--line-2);border-radius:3px;font:inherit}
 .sound label.check{grid-template-columns:auto 1fr}
 .sound output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--gold)}
