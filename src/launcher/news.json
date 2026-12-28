@@ -1326,6 +1326,19 @@
     }
   },
   {
+    "id": "2026-12-28-prachtminister",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Minister denken größer",
+      "en": "Ministers think bigger"
+    },
+    "text": {
+      "de": "In großen Ländern bauten Minister alle Städte gleichmäßig aus, und so wurde keine groß genug für einen Prachtbau. Jetzt machen sie eine Stadt gezielt groß, bis Oper oder Börse hineinpassen. Auch die Tipps unter „Lage“ helfen dir dabei. Der Minister fürs Äußere sucht außerdem selbst nach Partnerstädten.",
+      "en": "In large countries ministers developed all cities evenly, so none grew big enough for a grand building. Now they build up one city on purpose until an opera house or stock exchange fits. The tips in the situation window help you with this too. Your foreign minister also looks for sister cities on their own."
+    }
+  },
+  {
     "id": "2026-12-28-partnerstaedte",
     "date": "2026-12-28",
     "image": "parade",

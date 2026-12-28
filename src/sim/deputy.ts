@@ -5,6 +5,7 @@
 
 import { crewCounsel } from './crew';
 import { adCounsel } from './tourism';
+import { sisterCost, sisterCounsel } from './sister';
 import { storeCounsel } from './store';
 import { handsFeast, handsOpen } from './hands';
 import { phoenixBlock, phoenixOpen } from './phoenix';
@@ -283,6 +284,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const win = lobbyCounsel(s);
     if (win) yield ['lobby', Array.from({ length: win.n }, (): Command => ({ t: 'lobby' })), win.cost];
     for (const x of peaceSteps(s)) yield [x.act, x.cmds, 0, undefined, x.c];
+    const pair = loss ? null : sisterCounsel(s);
+    if (pair) yield ['sister', [{ t: 'sister', mine: pair.mine, theirs: pair.theirs }], sisterCost(s), undefined, s.owner[s.cities![pair.theirs].cell]];
     if (!loss) for (const x of friendSteps(s, p)) yield [x.act, x.cmds, x.cost, undefined, x.c];
   } else {
     // Höchste Not und niemand im Außenamt: Dann handelt der General den Frieden aus, statt das Land untergehen zu lassen
