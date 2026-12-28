@@ -845,6 +845,8 @@ export function inTurn(key: string, n: number, stamp: string | number): string {
 const wordsOf = (b: Element): Element => [...b.querySelectorAll('span')].find((x) => x.textContent!.trim()) ?? b;
 /** Dasselbe für Sätze, die von 1 an gezählt sind */
 export const inTurn1 = (key: string, n: number, stamp: string | number): string => key + (1 + Number(inTurn(key, n, stamp).slice(key.length) || 0));
+/** Satz zu einer Wirkung im Land. Die Reihenfolge wechselt zwischen dem ersten Bild (1, 2) und den eigenen zu 3 und 4 */
+const upsaid = (id: string, stamp: string): number => [1, 3, 2, 4][Number(inTurn1('ups_' + id, 4, stamp).slice(4 + id.length)) - 1];
 /** 0 bis n im Wechsel, 0 ist das alte Bild */
 const turnAt = (key: string, n: number, stamp: string): number => Number(inTurn(key, n + 1, stamp).slice(key.length) || 0);
 /** Wendungen, die in einer Partie öfter kommen: Der erste Satz hat drei Fassungen */
@@ -879,7 +881,7 @@ export function cardFilm(o: Studio, html: string, voice: 'emil' | 'otto' | 'mara
     const x = said as { label: string; sub: string; quiet: boolean; face?: string; fx?: string } | null;
     if (end) yield { ...(end as Beat), hint: x?.fx ? { face: '', text: x.fx } : undefined };
     else if (x?.face && !x.quiet) { const [n, job] = x.label.split(', '); yield { shot, chap, who: { name: n, sub: job, face: x.face }, talk: true, title: x.label, text: t(`fe_hired${1 + (hashName(n) % 3)}`), hint: x.sub ? { face: '', text: x.sub } : undefined, sound: 'cheer' }; } // die gewählte Person meldet sich selbst
-    else if (x && !x.quiet) yield { shot: then ? { k: 'upshot', ...(then as UpshotShot) } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t(inTurn1('ups_' + (then as UpshotShot).id, 4, `${o.s().day}|${title}|${x.label}`)) : '', t(inTurn1('fq_ok_' + voice, 18, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined };
+    else if (x && !x.quiet) { const n = then ? upsaid((then as UpshotShot).id, `${o.s().day}|${title}|${x.label}`) : 0; yield { shot: then ? { k: 'upshot', ...(then as UpshotShot), say: n } : shot, chap: then ? t('ups_at', { date: o.date() }) : chap, who, talk: true, title: x.label, text: [then ? t('ups_' + (then as UpshotShot).id + n) : '', t(inTurn1('fq_ok_' + voice, 18, `${o.s().day}|${title}|${x.label}`))].filter(Boolean).join(' '), hint: x.sub ? { face: '', text: x.sub } : undefined }; }
   })(), true);
 }
 /** Was aus einer Gelegenheit wird: je Weg ein eigenes Bild und ein Wort des Staatschefs. Vor der Antwort gerufen, danach ist sie weg. */
@@ -946,7 +948,8 @@ export const cabinetFilm = (o: Studio, fresh: boolean): Film => reel((function* 
   if (done < 0) return;
   const how = done as 0 | 1 | 2; // die Wahl gilt schon, hier folgt nur die Antwort
   const mine = (how < 2 && row?.side[how]) || voice, seen = pics[how];
-  yield { shot: seen ? { k: 'upshot', id: seen, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: t(`dl${how}_${d.kind}`, v), text: [seen ? t(inTurn1('ups_' + seen, 4, `${s.day}|${d.kind}`)) : '', t(how === 2 ? inTurn('fq_third', 5, `${s.day}|${d.kind}`) : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 18, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: effect[how] ? { face: '', text: effect[how] } : undefined, sound: how === 2 ? 'cheer' : undefined };
+  const said = seen ? upsaid(seen, `${s.day}|${d.kind}`) : 0, gain = effect[how] || t(`dl${how}_${d.kind}`, v).split(': ').slice(1).join(': '); // die Zahlen stehen im Kasten, nicht in der Überschrift
+  yield { shot: seen ? { k: 'upshot', id: seen, say: said, ...lands } : shot, chap: seen ? t('ups_at', { date: o.date() }) : chap, who: head(mine), talk: true, title: advice(how), text: [seen ? t('ups_' + seen + said) : '', t(how === 2 ? inTurn('fq_third', 5, `${s.day}|${d.kind}`) : row ? inTurn1('fq_won_' + mine, 3, `${s.day}|${d.kind}`) : inTurn1('fq_ok_' + voice, 18, `${s.day}|${d.kind}`)), hasSequel(d.kind, how) ? t('fq_more') : ''].filter(Boolean).join(' '), hint: gain ? { face: '', text: gain } : undefined, sound: how === 2 ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Sprechstunde ----------
