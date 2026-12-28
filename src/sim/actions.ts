@@ -164,6 +164,7 @@ import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
 import { storeAct } from './store';
+import { dropWork, planWork } from './worklist';
 import { setDuty, type Duty } from './duty';
 import { buildGrand } from './grand';
 import { scholarJoin, scholarLeave } from './scholar';
@@ -597,6 +598,8 @@ export type Command =
   | { t: 'mine'; r: Res }
   | { t: 'grand'; city: number; id: GrandId }
   | { t: 'duty'; v: Duty }
+  | { t: 'plan'; city: number; b: BuildingId }
+  | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
   | { t: 'store'; act: StoreAct; r?: Res }
   | { t: 'scholar'; target: number } // -1: austreten
@@ -1097,6 +1100,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
+    case 'plan': return who === s.player && planWork(s, cmd.city, cmd.b);
+    case 'unplan': return who === s.player && dropWork(s, cmd.at);
     case 'claim':
       return who === s.player && buyClaim(s, cmd.from, cmd.of);
     case 'repay':
