@@ -14,8 +14,9 @@ export const grandDone = (s: GameState, x: City): boolean => !!x.grand && x.gran
 export const grandSlots = (s: GameState, c: number): number => Math.min(GRAND_MAX, 1 + Math.floor((s.stats[c].cityCount ?? 0) / GRAND_PER));
 export const grandCost = (s: GameState, c: number): number => Math.max(0.5, s.stats[c].income * GRAND_COST);
 export function grandCities(s: GameState, c: number): number[] {
-  const out: number[] = [], l = s.cities ?? []; // schlichte Schleife: Jedes Land fragt das beim Planen seiner Ausgaben mehrmals
-  for (let i = 0; i < l.length; i++) if (l[i].grand && s.owner[l[i].cell] === c) out.push(i);
+  // Läuft für jedes Land über alle Städte: einfache Schleife, flatMap baute je Stadt eine leere Liste
+  const out: number[] = [], all = s.cities;
+  if (all) for (let i = 0; i < all.length; i++) if (all[i].grand && s.owner[all[i].cell] === c) out.push(i);
   return out;
 }
 

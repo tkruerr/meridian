@@ -1,4 +1,4 @@
-// Die Wettkämpfe der Weltspiele zum Selberspielen. Fünf davon sind Rennen: Ein Zeiger pendelt zwischen links und rechts, und wer genau am Rand tippt, macht einen
+// Die Wettkämpfe der Weltspiele zum Selberspielen. Alle außer dem Stiefelwurf sind Rennen: Ein Zeiger pendelt zwischen links und rechts, und wer genau am Rand tippt, macht einen
 // kräftigen Schritt; je schneller man ist, desto schneller pendelt er. Beim Stiefelwurf zählen Winkel und Kraft. Alles ist aus dem Stand zu Beginn eines Abschnitts
 // geschlossen gerechnet, damit Bild und Film dasselbe sehen. Ohne Zufallsstrom.
 
@@ -36,6 +36,6 @@ export const bootForce = (t: number): number => tri(t / 1.3);
 export const bootFar = (a: number, f: number, form = 0): number => Math.round(RACE_BOOT * Math.sin((a * Math.PI) / 90) * (0.25 + 0.75 * f) * (1 + 0.25 * form) * 10) / 10;
 /** Zum Üben: der letzte Wettkampf der Spiele, sofort bereit */
 export function openRace(s: GameState, seed: number): void {
-  const list: WorldSport[] = ['tub', 'cheese', 'boot', 'cycle', 'stairs', 'pull'], near = [...s.stats[s.player].neighbors, ...s.countries.keys()].filter((c, i, l) => c !== s.player && s.countries[c]?.alive && l.indexOf(c) === i).slice(0, 4);
+  const list: WorldSport[] = ['tub', 'cheese', 'boot', 'chair', 'cycle', 'sack', 'stairs', 'waiter', 'pull', 'stilt'], near = [...s.stats[s.player].neighbors, ...s.countries.keys()].filter((c, i, l) => c !== s.player && s.countries[c]?.alive && l.indexOf(c) === i).slice(0, 4);
   s.worldgames = { n: seed % 89, phase: 'run', next: s.day, card: 'event', until: s.day + 25, form: 0, i: WG_EVENTS - 1, mine: 0, foes: near.map((c) => ({ c, p: 0 })), list: [0, 1, 2].map((i) => list[(seed + i) % list.length]) };
 }

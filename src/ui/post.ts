@@ -23,7 +23,7 @@ function letter(c: WinCtx, l: Letter, open: boolean): string {
 export function mailHtml(c: WinCtx): string {
   const { s, esc } = c, list = (s.mail?.list ?? []).filter((l) => s.countries[l.c].alive), open = mailOpen(s);
   if (!s.cities) return '';
-  if (!list.length) return `<div class="exhead">${topicHtml('fieldPost', 'poster:letters')}</div><h3>${esc(t('ml'))}</h3><p class="hint">${esc(t('ml_empty'))}</p>`;
+  if (!list.length) return `<div class="exhead">${topicHtml('fieldPost', 'poster:letters')}</div><h3>${esc(t('ml'))}</h3><p class="hint">${esc(t('ml_empty'))}</p><ul class="rows mailwhen">${([['Swords', 'ml_w_win'], ['Handshake', 'ml_w_ally'], ['Star', 'ml_w_wonder'], ['Coins', 'ml_w_rich'], ['Trophy', 'ml_w_rise']] as const).map(([i, k]) => `<li>${c.icon(i)}<span class="grow"><b>${esc(t(k))}</b><small>${esc(t(`${k}_s`))}</small></span></li>`).join('')}</ul><p class="hint">${esc(t('ml_w_why'))}</p>`;
   return `<h3>${esc(t('ml'))}</h3><p class="hint">${esc(t('ml_t'))}</p><ul class="letters">${list.map((l) => letter(c, l, open.includes(l))).join('')}</ul>`;
 }
 export function mailSituation(s: GameState, name: (c: number) => string): { cls: string; text: string; w: 'council'; pg: 'mail'; k: string }[] {

@@ -17,12 +17,12 @@
     "date": "2026-12-28",
     "image": "safe",
     "title": {
-      "de": "Kampagne: Die Geschichte geht schneller weiter",
-      "en": "Campaign: the story moves on faster"
+      "de": "Kampagne: weniger Leerlauf zwischen den Szenen",
+      "en": "Campaign: less idle time between scenes"
     },
     "text": {
-      "de": "Zwischen zwei Szenen vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Jetzt sind es meist 25 bis 35. Eine ganze Kampagne dauert damit etwa vier bis fünf Spieljahre statt sechs.",
-      "en": "There were almost always 55 days between two scenes, because each scene held up the next. Now it is mostly 25 to 35. A whole campaign therefore takes about four to five game years instead of six."
+      "de": "Zwischen zwei Szenen der Kampagne vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Bei einfacher Geschwindigkeit sind es jetzt etwa 46.",
+      "en": "There were almost always 55 days between two scenes of the campaign, because each scene held up the next. At normal speed it is now about 46."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
       "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
+    }
+  },
+  {
+    "id": "2026-12-28-badeente",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Badeente im Hafen, Palast in Rosa",
+      "en": "Rubber duck in the harbour, palace in pink"
+    },
+    "text": {
+      "de": "Dein Rivale hat vier neue Streiche auf Lager: ein Palast in Rosa, eine riesige Badeente im Hafen, hundert Pizzen auf deinen Namen und ein Kundschafter, der im falschen Garten auftaucht. Für jeden gibt es drei Antworten. Bei den Weltspielen kommen dazu Sackhüpfen, Stelzenlauf, Bürostuhl-Rennen und Kellnerlauf.",
+      "en": "Your rival has four new pranks in store: painting the palace pink, leaving a giant rubber duck in the harbour, ordering a hundred pizzas in your name and sending a scout who pops up in the wrong garden. Each has three answers. The World Games add a sack race, a stilt race, office chair racing and a waiters' race."
     }
   },
   {
@@ -1700,6 +1713,32 @@
     "text": {
       "de": "Wer mit vielen Technologien oder Verbündeten startet, bekommt dafür keinen Orden mehr geschenkt. Es zählt, was du selbst schaffst.",
       "en": "If you start with many technologies or allies, you no longer get a medal for that as a gift. What counts is what you achieve yourself."
+    }
+  },
+  {
+    "id": "2026-12-28-staerker",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Karte: Wer ist stärker?",
+      "en": "New map: who is stronger?"
+    },
+    "text": {
+      "de": "Eine neue Kartenansicht zeigt auf einen Blick, wen du besiegen könntest: Grüne Länder sind schwächer als du, rote sind stärker. Alle, die ihnen helfen würden, sind mitgezählt.",
+      "en": "A new map view shows at a glance whom you could beat: green countries are weaker than you, red ones are stronger. Everyone who would help them is counted in."
+    }
+  },
+  {
+    "id": "2026-12-28-briefkasten",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Wann schreibt dir jemand?",
+      "en": "When does someone write to you?"
+    },
+    "text": {
+      "de": "Ist der Briefkasten im Weltrat noch leer, steht dort jetzt, womit du Post von anderen Staatschefs bekommst. Und Wetterfrosch Quaki sagt bei Sturm nicht jedes Mal dasselbe.",
+      "en": "While the letterbox in the world council is still empty, it now tells you what earns you mail from other heads of state. And Croaky the weather frog no longer says the same thing at every storm."
     }
   },
   {

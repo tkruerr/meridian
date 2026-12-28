@@ -162,7 +162,7 @@ import { dimmed, GOLD_LAND, paintWorld, smooth2x } from './ui/worldpaint';
 import { drawPoster, moments } from './ui/poster';
 import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
-import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, mightTint, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
 import { DEAL_MANY, freeFirst, groupDeals } from './ui/deals';
 import { allyFear, clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, moreToGet, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
@@ -173,7 +173,7 @@ import {
   CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, unitPay, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, markGiven, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
+  ACHIEVEMENTS, markGiven, mightOf, mightRatio, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, tideOpen, amassOpen, regainOpen, ripeOpen, givebackOpen, spoilsAny, spoilsAsk, spoilsCut, napOpen, phoenixOpen, PHOENIX_HEIR, nextOpen, dayNet, handsOpen, lastOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
@@ -1843,7 +1843,7 @@ function fireAt(cell: number) {
 
 /** Nächste Kartenansicht (Taste L); ohne eigenes Land gibt es keine diplomatische. */
 function nextMode(): MapMode {
-  const list = MAP_MODES.filter((m) => (m !== 'diplomacy' || s.player >= 0) && (s.cities || m === 'political' || m === 'diplomacy'));
+  const list = MAP_MODES.filter((m) => ((m !== 'diplomacy' && m !== 'might') || s.player >= 0) && (s.cities || m === 'political' || m === 'diplomacy'));
   return list[(list.indexOf(view.mode) + 1) % list.length];
 }
 
@@ -2553,6 +2553,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
     if (herd) lines.push(`<b>${esc(t('zoo_' + herd))}</b>`, `<span class="hint">${esc(t(`zoo_${herd}_s`))}</span>`);
     if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
     if (army < 0 && o !== 0xffff && view.mode === 'tech') lines.push(`${esc(t('techCount'))}: ${s.countries[o].techs?.length ?? 0}`);
+    if (army < 0 && o !== 0xffff && view.mode === 'might' && p >= 0 && o !== p) { const g = mightOf(s, o); if (g >= 0) lines.push(esc(t('mgt_tip', { v: fmt(mightRatio(s, o)) }))); }
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
   }
   placeTip(cx, cy);
@@ -3627,7 +3628,7 @@ function lookList(): string {
 /** Suche mit G, Schrägstrich oder der Lupe: Menü öffnen und gleich lostippen. */
 function openLookup() { win = ''; lookQ = ''; modeMenu = true; render(); ui.querySelector<HTMLInputElement>('[data-look]')?.focus(); }
 function modeMenuHtml(): string {
-  return `<div class="modes" role="menu"><label class="find">${icon('Search')}<input type="search" data-look enterkeyhint="search" autocomplete="off" placeholder="${esc(t('mapq_find'))}" aria-label="${esc(t('mapq_find'))}"></label><ul class="maphits">${lookList()}</ul><b>${esc(t('mapMode'))}${touchUI() ? '' : ' (L)'}</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
+  return `<div class="modes" role="menu"><label class="find">${icon('Search')}<input type="search" data-look enterkeyhint="search" autocomplete="off" placeholder="${esc(t('mapq_find'))}" aria-label="${esc(t('mapq_find'))}"></label><ul class="maphits">${lookList()}</ul><b>${esc(t('mapMode'))}${touchUI() ? '' : ' (L)'}</b>${MAP_MODES.map((m, i) => (((m === 'diplomacy' || m === 'might') && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
 }
 /** Farbverlauf von niedrig bis hoch, darauf die Fahnen des eigenen und des gewählten Landes. */
 function heatLegend(mode: 'stability' | 'tech'): string {
@@ -3640,6 +3641,7 @@ function heatLegend(mode: 'stability' | 'tech'): string {
 function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   if (view.mode === 'stability' || view.mode === 'tech') return heatLegend(view.mode);
+  if (view.mode === 'might') return s.player < 0 ? '' : `<div class="legend" role="note"><b>${esc(t('mm_might'))}</b>${[0, 1, 2, 3, 4, -1, -2].map((g) => chip(mightTint(g), g < 0 ? t(g === -1 ? 'mgt_you' : 'mgt_friend') : t('mgt_' + g))).join('')}<small>${esc(t('mgt_note'))}</small></div>`;
   // Rohstoffe als Rauten wie auf der Karte, dahinter die eigenen Vorkommen
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
