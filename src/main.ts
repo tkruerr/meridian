@@ -1443,7 +1443,7 @@ function handleEvents(evs: GameEvent[]) {
     note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
-  if (evs.length) putAway(log, (x) => settled(x, s));
+  if (evs.length) putAway(log, (x) => settled(x, s, performance.now()));
   if (autoPause) { pauseNote = storyWaits && introOpen ? 'ev_autoPause_story' : pauseWhy; setBare(false, ui); }
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
