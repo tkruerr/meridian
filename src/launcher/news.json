@@ -624,6 +624,19 @@
     }
   },
   {
+    "id": "2026-12-28-knoepfe-vorn",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was geht, steht vorn",
+      "en": "What works comes first"
+    },
+    "text": {
+      "de": "Tippst du ein Land an, siehst du zuerst, was du gerade tun kannst. Gesperrte Knöpfe rücken nach hinten.",
+      "en": "Tap a country and you first see what you can do right now. Locked buttons move to the back."
+    }
+  },
+  {
     "id": "2026-12-28-wunder-warnung",
     "date": "2026-12-28",
     "image": "city",
