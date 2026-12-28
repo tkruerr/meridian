@@ -3952,6 +3952,16 @@
     }
   },
   {
+    "id": "2026-12-28-angebote",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Das Außenamt sagt selbst Ja", "en": "The foreign office says yes by itself" },
+    "text": {
+      "de": "Führt dein Außenamt die Geschäfte, nimmt es Bündnisse, das Gold und den Schutz einer Großmacht und Einladungen in Staatenbünde jetzt selbst an. Das Spiel hält dafür nicht mehr an. Kommt das Angebot von deinem Rivalen oder von einem Land, gegen das du etwas planst, fragt es dich weiterhin.",
+      "en": "When your foreign office is in charge, it now accepts alliances, gold and protection from a great power, and invitations to leagues by itself. The game no longer stops for them. If the offer comes from your rival or from a country you are planning something against, it still asks you."
+    }
+  },
+  {
     "id": "2026-12-28-zusagen",
     "date": "2026-12-28",
     "image": "parade",
