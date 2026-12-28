@@ -33,7 +33,8 @@ export const bikeRival = (route: readonly number[], i: number): number => Math.r
 export const bikeScore = (lead: number): number => (lead > 0 ? 3 : lead === 0 ? 2 : 1);
 export const bikeOpen = (s: GameState): boolean => !!s.bike && s.player >= 0 && !!s.countries[s.player]?.alive && !!s.countries[s.bike.foe]?.alive && !s.exile && !enemiesOf(s, s.player).includes(s.bike.foe);
 export function openBike(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'bike'); s.bike = { until: s.day + BIKE_DAYS, foe, seed, paces: [] }; s.bikeNext = s.day + BIKE_GAP + jitter(s, 467, BIKE_SPREAD); s.events.push({ type: 'bike', how: 'start', foe });
+  began(s, 'bike'); const kit = (s.bikeKit = s.bikeKit === 0 ? 1 : 0); // Landstraße und Savanne wechseln sich ab
+  s.bike = { ...(kit ? { kit } : {}), until: s.day + BIKE_DAYS, foe, seed, paces: [] }; s.bikeNext = s.day + BIKE_GAP + jitter(s, 467, BIKE_SPREAD); s.events.push({ type: 'bike', how: 'start', foe, kit });
 }
 /** Tempo 0 bis 2 für den nächsten Abschnitt, -1: nur zuschauen */
 export function bikeGo(s: GameState, pace: number): boolean {
@@ -42,7 +43,7 @@ export function bikeGo(s: GameState, pace: number): boolean {
   if (pace !== 0 && pace !== 1 && pace !== 2) return false;
   const route = bikeRoute(x.seed); if (!bikeLeg(bikeRun(route, x.paces), route[x.paces.length], pace)) return false;
   x.paces.push(pace); if (x.paces.length < BIKE_LEN) return true;
-  const n = bikeScore(bikeRun(route, x.paces).way - bikeRival(route, BIKE_LEN)); delete s.bike; addStab(s, s.player, BIKE_STAB[n]); addRelation(s, s.player, x.foe, BIKE_REL); s.events.push({ type: 'bike', how: 'done', foe: x.foe, n }); return true;
+  const n = bikeScore(bikeRun(route, x.paces).way - bikeRival(route, BIKE_LEN)); delete s.bike; addStab(s, s.player, BIKE_STAB[n]); addRelation(s, s.player, x.foe, BIKE_REL); s.events.push({ type: 'bike', how: 'done', foe: x.foe, n, kit: x.kit }); return true;
 }
 export function bikeStep(s: GameState): void {
   const p = s.player;
