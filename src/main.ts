@@ -173,7 +173,7 @@ import {
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
-import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, loadNewest, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
@@ -2052,8 +2052,9 @@ async function actSave(a: string, id: string) {
   if (a !== 'del') pendingDelete = '';
   try {
     if (a === 'load') {
-      const r = await loadFromSlot(store, id);
+      const r = savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
       adopt(r.state);
+      if (r.older) pauseNote = 'sav_older';
       started = true;
       savesOpen = false;
       saveMsg = r.migrated ? t('migrated') : '';
@@ -2063,7 +2064,7 @@ async function actSave(a: string, id: string) {
     else if (a === 'del') {
       if (pendingDelete === id) { await store.delete(id); pendingDelete = ''; } else pendingDelete = id;
     }
-  } catch (e) { saveMsg = saveError(e); }
+  } catch (e) { saveMsg = saveError(e); savesOpen = true; } // sonst passiert am Startbildschirm scheinbar nichts
   await refreshSaves();
 }
 
