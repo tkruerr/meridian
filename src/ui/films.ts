@@ -1,6 +1,7 @@
 // Drehbücher der Zwischensequenzen. Jedes ist ein Generator: Nach einer Frage läuft es mit dem Stand weiter, den die Antwort
 // geschaffen hat. Die Regeln stehen in sim/summit.ts, sim/showdown.ts und sim/speech.ts, hier wird nur erzählt.
 
+import { type PollId, POLLS } from './poll';
 import { FLOPS, type LiftId } from './liftoff';
 import { type StashId, STASHES } from './stash';
 import { type NabbedId, NABBED } from './nabbed';
@@ -3875,9 +3876,9 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     yield { shot: globe(s, e.by, e.on), text: t(e.on === p ? 'fk_in' : 'fk_out', { c: o.name(e.on === p ? e.by : e.on) }), ms: 4600, sound: 'alarm' };
     yield { shot: grand(s, 'after'), title: t('bl_nuke', { c: o.name(e.on) }), text: t('fk_after'), ms: 5600, sound: 'battle' };
   })());
-  if (e.type === 'resolution' && (e.target < 0 || s.countries[e.target].alive)) { const m = motionName(e.kind, e.target, o.name), us = e.target === p && e.kind === 'sanction', chap = t('fe_council', { date: o.date() }), shot: Shot = { k: 'council', yes: e.yes, labels: [t('fe_yes'), t('fe_no')] }; return reel((function* (): Script {
-    yield { shot, chap, text: `${t(inTurn(us ? 'fe_vote_us' : 'fe_vote', us ? 3 : 5, s.day))} ${m}.`, ms: 5600, sound: 'flash' };
-    const n = turnAt('vd_no', NOES - 1, `${s.day}|${e.kind}|${e.target}`) + 1, alt = e.passed && !us ? turnAt('vd_' + e.kind, DECREES[e.kind].length, `${s.day}|${e.target}`) : 0, say = us ? t(e.passed ? 'fe_us_bad' : 'fe_us_ok') : t(e.passed ? 'vd_' + e.kind + (alt || '') : 'vd_no' + n, { c: e.target >= 0 ? o.name(e.target) : '' }); // was sich jetzt ändert (verdict.ts)
+  if (e.type === 'resolution' && (e.target < 0 || s.countries[e.target].alive)) { const m = motionName(e.kind, e.target, o.name), us = e.target === p && e.kind === 'sanction', chap = t('fe_council', { date: o.date() }), labels = [t('fe_yes'), t('fe_no')] as const, way = turnAt('fe_poll', POLLS, `${s.day}|${e.kind}|${e.target}`), shot: Shot = way ? { k: 'poll', id: `p${way}` as PollId, yes: e.yes, labels } : { k: 'council', yes: e.yes, labels }; return reel((function* (): Script {
+    yield { shot, chap, text: `${t(way ? 'pol_p' + way : inTurn(us ? 'fe_vote_us' : 'fe_vote', us ? 3 : 5, s.day))} ${m}.`, ms: 5600, sound: 'flash' };
+    const n = turnAt('vd_no', NOES - 1, `${s.day}|${e.kind}|${e.target}`) + 1, alt = e.passed && !us ? turnAt('vd_' + e.kind, DECREES[e.kind].length, `${s.day}|${e.target}`) : 0, say = us ? t(inTurn(e.passed ? 'fe_us_bad' : 'fe_us_ok', 3, `${s.day}|${e.kind}`)) : t(e.passed ? 'vd_' + e.kind + (alt || '') : 'vd_no' + n, { c: e.target >= 0 ? o.name(e.target) : '' }); // was sich jetzt ändert (verdict.ts)
     yield { shot: { k: 'verdict', id: e.passed ? e.kind : `no${us ? 3 : n}` as VerdictId, alt, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap, title: t(e.passed ? 'fe_passed' : 'fe_failed'), text: say, ms: Math.max(4800, long(say)), sound: us && e.passed ? 'loss' : 'cheer' };
   })()); }
   if (e.type === 'revolt' && e.from === p) return reel((function* (): Script {
