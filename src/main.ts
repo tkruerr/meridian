@@ -167,7 +167,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
@@ -1248,7 +1248,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'dive': key = 'ev_dive_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'capsule': key = e.how === 'done' ? (e.kept ? 'ev_capsule_kept' : 'ev_capsule_broke') : 'ev_capsule_' + e.how; cls = e.how === 'sunk' || e.how === 'done' ? 'good' : ''; break;
       case 'magic': key = 'ev_magic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1257,13 +1257,13 @@ function handleEvents(evs: GameEvent[]) {
       case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'passes': key = 'ev_passes_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'atlas': key = 'ev_atlas_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'radio': key = 'ev_radio_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -4177,6 +4177,8 @@ function situationNow(): string {
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
     if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
     else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
+    const shift = nightCounsel(s);
+    if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
     const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
     if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
     const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;

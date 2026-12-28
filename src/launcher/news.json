@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-klavier-und-ball",
+    "date": "2026-12-28",
+    "image": "beach",
+    "title": {
+      "de": "Kampagne: ein Klavier und ein Ball",
+      "en": "Campaign: a piano and a ball"
+    },
+    "text": {
+      "de": "Zwei neue Szenen für die ersten beiden Kapitel: ein Flügel, bei dem ein Ton fehlt, und elf Leute auf jeder Seite der Front, die ganz unauffällig auf einen Ball schauen.",
+      "en": "Two new scenes for the first two chapters: a grand piano with one note missing, and eleven people on either side of the front, casually looking at a ball."
+    }
+  },
+  {
     "id": "2026-12-28-neues-zuerst",
     "date": "2026-12-28",
     "image": "deep",
@@ -153,6 +166,19 @@
     "text": {
       "de": "Gefundene Enden kannst du jetzt im Startmenü der Kampagne mit Bild noch einmal lesen. Und wenn sich eine Aufgabe lange hinzieht, kommt nach acht Monaten ein zweites Zwischenspiel dazu.",
       "en": "You can now reread the endings you have found, with their picture, in the campaign menu. And if a task drags on, a second interlude turns up after eight months."
+    }
+  },
+  {
+    "id": "2026-12-28-mitternachtsimbiss",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
+      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
+      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
     }
   },
   {
@@ -1817,6 +1843,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-nachtschicht",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Nachtschicht auf der Baustelle",
+      "en": "Night shift on the building site"
+    },
+    "text": {
+      "de": "Neben jeder laufenden Baustelle leuchtet jetzt ein Mond. Ein Klick darauf kostet Gold und halbiert die übrige Bauzeit. Das hilft vor allem, wenn der Feind schon unterwegs ist und die Festung noch keine Mauern hat.",
+      "en": "A moon now shines next to every running building site. One click costs gold and halves the remaining building time. That helps most when the enemy is on the way and the fortress has no walls yet."
     }
   },
   {

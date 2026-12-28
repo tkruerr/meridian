@@ -1,5 +1,5 @@
 // Spielt die Kampagne mit einem einfachen Spieler durch (nicht Teil der normalen Tests; PLAN=0, 1 oder 2 wählt den Plan im Kriegsrat):
-// DICE=1 würfelt die Antworten statt eines festen Wegs.
+// DICE=1 würfelt die Antworten statt eines festen Wegs. WISH=goat:2,page:2 wählt in diesen Szenen genau diese Antwort, KNOWN=chess,atlas stellt bekannte Zwischenspiele zurück.
 // TAG=DEU WAY=0 npx vitest run --mode balance tools/saga.test.ts → Verlauf je Land und Weg. Sind die Aufgaben zu schaffen? WAY=3 legt am Ende alles offen, SIDE=1 nimmt im letzten Kapitel die zweite Abzweigung, WRONG=1 verhaftet den Falschen, OUT nennt die Datei; Länder und Wege lassen sich so nebeneinander rechnen.
 import fs from 'node:fs';
 import { it } from 'vitest';
@@ -8,15 +8,16 @@ import { aiAcceptsPeace, applyCommand, BUILDINGS, buildBlock, calmRemedy, LIGHT_
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 it('Kampagne', () => {
-  const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [];
+  const scn = buildScenario(rd('modern'), rd('modern-extras')), out: string[] = [], wish = new Map((process.env.WISH ?? '').split(',').map((w) => w.split(':')).map(([id, n]) => [id, Number(n)] as const));
   for (const tag of (process.env.TAG ?? 'DEU,POL,TUR,BRA,EGY,THA').split(',')) for (const way of (process.env.WAY ?? '0,1,2').split(',').map(Number)) {
     const s = createGame(scn, Number(process.env.SEED ?? 1));
     startSaga(s, tag); s.settings.aiSkill = Number(process.env.SKILL ?? 1) as 1;
+    if (process.env.KNOWN) s.saga!.known = process.env.KNOWN.split(',');
     const p = s.player, k = s.countries[p], x = s.saga!, do_ = (c: Command) => applyCommand(s, p, c), line: string[] = [];
     for (let d = 1; d <= 365 * 16 && !s.result; d++) {
       tick(s);
       for (const e of s.events) if (e.type === 'saga' && (e.how === 'won' || e.how === 'lost')) line.push(`${s.day}:${e.id}${e.how === 'won' ? '+' : '-'}`); else if (e.type === 'saga' && e.how === 'scene' && sagaScene(e.id)?.during) line.push(`${s.day}:(${e.id})`); else if (e.type === 'war' && (e.a === p || e.b === p)) line.push(`${s.day}:Krieg ${s.countries[e.a === p ? e.b : e.a].tag} ${Math.round(s.stats[p].armyStrength / 1000)}k/${Math.round(s.stats[e.a === p ? e.b : e.a].armyStrength / 1000)}k`); else if (e.type === 'exile') line.push(`${s.day}:Exil ${e.what}`);
-      if (x.open) { const n = process.env.DICE ? (s.day * 7 + way * 13 + x.log.length * 5 + Number(process.env.DICE)) % sagaScene(x.at)!.opt.length : x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'plan' ? Number(process.env.PLAN ?? 0) : x.at === 'brink' ? 0 : way; do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
+      if (x.open) { const n = wish.get(x.at) ?? (process.env.DICE ? (s.day * 7 + way * 13 + x.log.length * 5 + Number(process.env.DICE)) % sagaScene(x.at)!.opt.length : x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'plan' ? Number(process.env.PLAN ?? 0) : x.at === 'brink' ? 0 : way); do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
       if (s.exile) { do_({ t: 'exile', act: 'rise' }) || do_({ t: 'exile', act: 'cells' }) || do_({ t: 'exile', act: 'appeal' }); continue; }
       if (d % 5 || !k.alive) continue;
       const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['trace', 'spies', 'scent', 'throne', 'proof', 'hunt', 'bait', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
