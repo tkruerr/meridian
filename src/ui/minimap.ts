@@ -34,6 +34,7 @@ export interface MiniHost {
 }
 const COLS = 216;
 /** Legt die Übersichtskarte unter die Oberfläche. Zurück kommt eine Funktion für jedes Bild. */
+const SMALL = 14; // so viele Punkte braucht ein Land, um auf der kleinen Karte von selbst aufzufallen
 export function mountMini(host: MiniHost, before: HTMLElement): () => void {
   const el = Object.assign(document.createElement('div'), { className: 'mini', hidden: true }), cv = document.createElement('canvas'), box = document.createElement('i');
   el.append(cv, box); before.before(el);
@@ -59,6 +60,10 @@ export function mountMini(host: MiniHost, before: HTMLElement): () => void {
       const fights = s.armies.filter((a) => a.battle);
       if (fresh || fights.length || cv.dataset.hot) {
         g.putImageData(land!, 0, 0); cv.dataset.hot = fights.length ? '1' : '';
+        const me = s.player >= 0 && s.countries[s.player].alive ? s.stats[s.player] : null;
+        if (me && me.labelCells * (COLS / s.W) ** 2 < SMALL) { // kleines Land: ein goldener Punkt, sonst fände man es nicht
+          g.beginPath(); g.arc((me.labelX / s.W) * COLS, (me.labelY / s.H) * rows, 2.6, 0, 7); g.fillStyle = '#ffd766'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = '#0a1422'; g.stroke();
+        }
         const done = new Set<number>();
         for (const a of fights) { // eigene Kämpfe schlagen größer aus
           const x = Math.round(((a.cell % s.W) / s.W) * COLS), y = Math.round((Math.floor(a.cell / s.W) / s.H) * rows), own = a.owner === s.player, id = (y >> 1) * COLS + (x >> 1);
