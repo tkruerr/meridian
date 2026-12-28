@@ -23,8 +23,11 @@ export function borderSwaps(s: GameState, part = -1): number[] {
   const size = Math.ceil(landCells.length / BORDER_EVERY), from = part < 0 ? 0 : part * size, to = part < 0 ? landCells.length : Math.min(landCells.length, from + size);
   for (let k = from; k < to; k++) {
     const i = landCells[k], x = owner[i], y = core[i];
-    if (x === NONE || y < 0 || y >= n || x === s.player || y === s.player || city[i] || s.countries[x].capital === i) continue;
+    if (x === NONE || y < 0 || y >= n || x === s.player || y === s.player || city[i]) continue;
     const cx = i % W, cy = (i / W) | 0;
+    // Mitten im Land, ringsum derselbe Herr: der Normalfall
+    if (cx > 0 && cx < W - 1 && cy > 0 && cy < H - 1 && owner[i - 1] === x && owner[i + 1] === x && owner[i - W] === x && owner[i + W] === x && owner[i - W - 1] === x && owner[i - W + 1] === x && owner[i + W - 1] === x && owner[i + W + 1] === x) continue;
+    if (s.countries[x].capital === i) continue;
     // Nur besetztes Land und sein Rand: Die gewachsenen Grenzen zwischen zwei Ländern bleiben, wie sie sind
     let edge = false;
     for (let d = 0; d < 8 && !edge; d++) {

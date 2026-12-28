@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, saveGame, tick, type GameState } from '../src/sim';
-import { ROUTE_DAYS, detour, moveRoad, nextBlock, planBlock, roadAsk, roadCounsel, roadGold, roadOpen, roadPath, roadStep, sectionState } from '../src/sim/road';
+import { ROUTE_DAYS, detour, moveRoad, nextBlock, planBlock, roadAsk, roadCounsel, roadGold, roadOpen, roadPath, roadStep, roadWilling, sectionState } from '../src/sim/road';
+import { addRelation, relation } from '../src/sim/diplomacy';
 import { openWar } from '../src/sim/diplomacy';
 import { updateStats } from '../src/sim/state';
 
@@ -101,4 +102,18 @@ it('Der Wirtschaftsminister plant und baut die Route und einigt sich mit den Lä
   for (let i = 0; i < 12; i++) tick(s);
   expect(roadAsk(s)).toBe(-1);
   expect(s.road!.shut).toBeUndefined();
+});
+
+it('Ein Umweg meidet alle, die nicht mitmachen, und springt nicht hin und her', () => {
+  const { s, p, id } = start(), to = id('TUR'), cool = (x: number) => { const d = -30 - relation(s, p, x); addRelation(s, p, x, d); };
+  expect(applyCommand(s, p, { t: 'road', act: 'plan', to })).toBe(true);
+  cool(s.road!.path[0]);
+  let moves = 0;
+  for (; moves < 12 && moveRoad(s, 'detour'); moves++) {
+    expect(s.road!.path.slice(0, -1).every((x) => roadWilling(s, x))).toBe(true); // ein Umweg führt gleich an allen Unwilligen vorbei
+    expect(detour(s)).toBeNull(); // und braucht keinen zweiten
+    if (moves < 2) cool(s.road!.path[0]);
+  }
+  expect(moves).toBeGreaterThan(0);
+  expect(moves).toBeLessThan(4);
 });
