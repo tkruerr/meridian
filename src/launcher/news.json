@@ -468,6 +468,32 @@
     }
   },
   {
+    "id": "2026-12-28-schuldscheine",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Schuldscheine: Kauf dir die Schulden anderer",
+      "en": "Debts for sale: buy what others owe"
+    },
+    "text": {
+      "de": "Computerländer leihen einander jetzt Geld, oft für ihre Kriege. Du siehst, wer deinen Gegner bezahlt, und kannst Schuldscheine kaufen: Dann fließen die Raten an dich, oder du erlässt die Schuld und gewinnst einen Freund.",
+      "en": "Computer countries now lend each other money, often for their wars. You see who pays your enemy, and you can buy debts: the instalments then flow to you, or you forgive the debt and win a friend."
+    }
+  },
+  {
+    "id": "2026-12-28-zollpolitik",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Zollpolitik: Freihandel oder Schutzzölle?",
+      "en": "Tariff policy: free trade or protection?"
+    },
+    "text": {
+      "de": "Im Handelsfenster entscheidest du jetzt, wie offen dein Land handelt. Freihandel macht Abkommen einträglicher und Partner freundlicher, Schutzzölle stärken deine Fabriken. Auch die anderen Länder ändern ihre Zölle.",
+      "en": "In the trade window you now decide how open your country trades. Free trade makes agreements more profitable and partners friendlier, protective tariffs strengthen your factories. Other countries change their tariffs, too."
+    }
+  },
+  {
     "id": "2026-12-28-prachtbauten",
     "date": "2026-12-28",
     "image": "city",

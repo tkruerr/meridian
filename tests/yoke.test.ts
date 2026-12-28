@@ -6,7 +6,8 @@ import { applyCommand, createGame, disarmed, HEAT_DOUBT, LULL_HEAT, relation, ti
 import { updateStats } from '../src/sim/state';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
 function start() {
-  const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('ITA')), foe = id('AUT');
+  // friedliche Welt, damit der Vertragspartner nicht zufällig erobert wird und der Vertrag mit ihm verschwindet
+  const s = createGame(scn, 4, { aiAggression: 0 }), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('ITA')), foe = id('AUT');
   tick(s);
   s.treaties = [{ kind: 'disarm', by: foe, on: p, until: s.day + 1825, cap: Math.round(s.stats[p].armyStrength * 0.6) }];
   s.countries[p].treasury = 5000; s.events = []; delete s.asked;
