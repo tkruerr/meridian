@@ -45,7 +45,7 @@ export { goodsBlock, pactBlock, pactSwap, pactUpgrade, SWAP_FRIEND, SWAP_HATE, S
 export { DEAL_LEAVE, dealPrice, dealUntil, MARKET_KEEP, marketLevel, marketTrend } from './market';
 export { cityLevels, GRAND_DAYS, GRAND_IDS, GRAND_LEVELS, GRAND_PER, GRANDS, grandBlock, grandCities, grandCost, grandDone, grandSlots } from './grand';
 export { SCHOLAR_BASE, SCHOLAR_DAYS, SCHOLAR_KNOWS, SCHOLAR_REL, scholarBlock, scholarCost, scholarGives, scholarMate, scholarPicks } from './scholar';
-export { fillCost, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse } from './store';
+export { fillCost, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeCounsel, storeHas, storeLeft, storeRoom, storeUse } from './store';
 export { AIR_RANGE, AIR_RANGE_CAPITAL, MISSILE_RANGE, MISSILE_MAX, NUKE_MAX, airCap, strikeBlock, weaponBlock, weaponCost } from './strikes';
 export { SPY_OPS, canSpy, spyChance, spyCost } from './spy';
 export { MOTIONS, canPropose, lobbyCost, motionCost, needsTarget, tally, votesOf } from './council';

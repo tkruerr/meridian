@@ -1014,6 +1014,19 @@
     }
   },
   {
+    "id": "2026-12-28-lager-tipp",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Billig kaufen, teuer verkaufen",
+      "en": "Buy low, sell high"
+    },
+    "text": {
+      "de": "Dein Vorratslager meldet sich jetzt, wenn ein Geschäft lohnt: Ist ein Rohstoff gerade teuer, verkaufst du mit einem Klick, ist er billig, füllst du auf. Führt ein Minister deine Wirtschaft, passt er selbst auf die Preise auf.",
+      "en": "Your storehouse now speaks up when there is a good deal. If a resource is expensive, you sell with one click, and if it is cheap, you fill up. If a minister runs your economy, they watch the prices for you."
+    }
+  },
+  {
     "id": "2026-12-28-forschung-ohne-ende",
     "date": "2026-12-28",
     "image": "moon",
