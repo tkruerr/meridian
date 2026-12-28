@@ -426,12 +426,12 @@ export interface RatHunt { /** 0 Wiese, 1 Strand, 2 Bolzplatz */ site?: number; 
 /** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
 export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
 /** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
-export interface Band { until: number; tune: number[]; round: number; pos: number; miss: number }
+export interface Band { /** 1: die Stadtmusikanten (Esel, Hund, Katze, Hahn) */ team?: number; until: number; tune: number[]; round: number; pos: number; miss: number }
 /** Waldbrand: Art und Zustand je Feld, Windrichtung je Runde, gespielte Runden. */
 export interface Blaze { until: number; kind: number[]; st: number[]; wind: number[]; round: number }
 /** Verteilerkasten: grid Anschlüsse je Kabelstück als Bits, par Drehungen reichen, n sind verbraucht. */
 export interface Outage { until: number; grid: number[]; par: number; n: number }
-export interface Feast { until: number; guests: number[]; wishes: FeastWish[] }
+export interface Feast { /** 0 Ballsaal, 1 Schlossgarten, 2 Schiff */ site?: number; until: number; guests: number[]; wishes: FeastWish[] }
 /** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
 export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
@@ -657,11 +657,11 @@ export type GameEvent =
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
   | { type: 'glyph'; how: 'start' | 'done'; n?: number }
   | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'coin'; how: 'start' | 'done'; n?: number }
+  | { type: 'coin'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'sweep'; how: 'start' | 'done'; n?: number }
   | { type: 'quest'; how: 'start' | 'done'; n?: number; gold?: number }
   | { type: 'lamp'; how: 'start' | 'done'; n?: number }
-  | { type: 'sock'; how: 'start' | 'done'; n?: number }
+  | { type: 'sock'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'dog'; how: 'start' | 'done'; n?: number }
   | { type: 'boat'; how: 'start' | 'done'; n?: number }
   | { type: 'train'; how: 'start' | 'done'; c: number; n?: number }
@@ -673,11 +673,11 @@ export type GameEvent =
   | { type: 'town'; how: 'start' | 'done'; city: number; n?: number }
   | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
   | { type: 'shred'; how: 'start' | 'done'; n?: number }
-  | { type: 'coon'; how: 'start' | 'done'; n?: number }
+  | { type: 'coon'; how: 'start' | 'done'; n?: number; who?: number }
   | { type: 'lion'; how: 'start' | 'done'; n?: number; who?: number }
   | { type: 'rat'; how: 'start' | 'done'; n?: number; site?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
-  | { type: 'band'; how: 'start' | 'done'; n?: number }
+  | { type: 'band'; how: 'start' | 'done'; n?: number; team?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
   | { type: 'outage'; how: 'start' | 'done' | 'paid'; n?: number }
   | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
@@ -1016,7 +1016,7 @@ export interface GlyphJob { until: number; seed: number; picks: number[] }
 /** Tarnnetze: gewählte Netze der Reihe nach (veil.ts) */
 export interface VeilJob { until: number; seed: number; foe: number; picks: number[] }
 /** Falschgeld: Beutel, richtig erkannte, Wägungen dieses Beutels (coin.ts) */
-export interface CoinJob { until: number; seed: number; round: number; right: number; log: { l: number[]; r: number[]; tilt: -1 | 0 | 1 }[] }
+export interface CoinJob { /** 1: leere Eier im Hühnerstall */ kit?: number; until: number; seed: number; round: number; right: number; log: { l: number[]; r: number[]; tilt: -1 | 0 | 1 }[] }
 /** Konfetti-Alarm: Häuser, geputzte Felder der Reihe nach (letztes: Kehrmaschine), Versuche dieser Runde, Neustarts (sweep.ts) */
 export interface SweepJob { until: number; seed: number; round: number; house: number[]; done: number[]; tries: number; resets: number }
 /** Alte Schatzkarte: gesuchte Länder mit Antworten, Zettel, Hinweise, Fehler und falsche Antworten dieses Zettels (quest.ts) */
@@ -1024,7 +1024,7 @@ export interface QuestJob { until: number; stops: { c: number; opts: number[] }[
 /** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
 export interface LampJob { until: number; seed: number; round: number; sea: number[]; row: number; best: number; turns: number; over: number }
 /** Sockensalat: Muster hinter den Türen, gefundene Paare, offene Tür (sock.ts) */
-export interface SockJob { until: number; lay: number[]; won: number[]; open: number; tries: number }
+export interface SockJob { /** 1: Handschuhe für die Eishockeymannschaft */ kit?: number; until: number; lay: number[]; won: number[]; open: number; tries: number }
 /** Spürhund Bello: Feld der Kinder und abgesuchte Felder (dog.ts) */
 export interface DogJob { until: number; at: number; seen: number[] }
 /** Hochwasser: Plätze von Startpunkt und Häusern, Minuten je Dach, Uhr, Boot, geholte und verpasste Häuser (boat.ts) */
@@ -1048,7 +1048,7 @@ export interface SalvoJob { by: number; city: number; cell: number; until: numbe
 /** Zerschnittener Bauplan: Streifen je Platz, Tausche bisher und mindestens (shred.ts) */
 export interface ShredJob { until: number; plan: number; order: number[]; n: number; par: number }
 /** Wer war am Schreibtisch: angetippte Plätze je Nacht (coon.ts) */
-export interface CoonJob { until: number; seed: number; picks: number[] }
+export interface CoonJob { /** 0 Waschbär, 1 Elster, 2 Äffchen */ who?: number; until: number; seed: number; picks: number[] }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
 export interface LionHunt { /** 0 Löwe, 1 Pinguin, 2 Elefantin */ who?: number; until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
@@ -1281,7 +1281,7 @@ export interface GameState {
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
-  feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
+  feast?: Feast; feastNext?: number; feastSite?: number; // Staatsbankett (feast.ts)
   boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
   cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
@@ -1340,14 +1340,14 @@ export interface GameState {
   quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
   radio?: RadioJob; radioNext?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
-  raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
+  raft?: RaftJob; raftNext?: number; raftCast?: number; // Der Zoo zieht um (raft.ts)
   glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
   veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
-  coin?: CoinJob; coinNext?: number; // Falschgeld (coin.ts)
+  coin?: CoinJob; coinNext?: number; coinKit?: number; // Falschgeld (coin.ts)
   sweep?: SweepJob; sweepNext?: number; // Konfetti-Alarm (sweep.ts)
   quest?: QuestJob; questNext?: number; // Alte Schatzkarte (quest.ts)
   lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
-  sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)
+  sock?: SockJob; sockNext?: number; sockKit?: number; // Sockensalat (sock.ts)
   dog?: DogJob; dogNext?: number; // Spürhund Bello (dog.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
@@ -1357,7 +1357,7 @@ export interface GameState {
   museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
   shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
-  coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
+  coon?: CoonJob; coonNext?: number; coonWho?: number; // Dieb am Schreibtisch (coon.ts)
   hellos?: HelloId[]; // Empfänge, die schon dran waren
   trips?: TripId[]; // Lieblingsabende, die schon dran waren (summit.ts)
   slips?: SlipId[]; // Pannen beim Gipfel, die schon dran waren (summit.ts)
@@ -1368,7 +1368,7 @@ export interface GameState {
   lander?: Lander; // Mondlandung (lander.ts)
   rat?: RatHunt; ratNext?: number; ratSite?: number; // Spürratte (rat.ts)
   fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
-  band?: Band; bandNext?: number; // Staatsorchester (band.ts)
+  band?: Band; bandNext?: number; bandTeam?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)
   outage?: Outage; outageNext?: number; // Stromausfall (outage.ts)
   kick?: KickMatch; kickNext?: number; // Länderspiel (kick.ts)
