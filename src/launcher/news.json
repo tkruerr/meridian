@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-28-nachrichten-bilder",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Ziege, Streik und Papierflieger",
+      "en": "Goats, strikes and paper planes"
+    },
+    "text": {
+      "de": "Sechs Nachrichten, die bisher nur eine Zeile waren, haben jetzt ein Bild: dein erstes Geschenk an ein Land, der Generalstreik, ein neu ausgebautes Vorkommen, der fertige Stützpunkt, eine Absage zum Bündnis und die Ruhe nach einem Aufstand.",
+      "en": "Six pieces of news that used to be a single line now have a picture: your first present to a country, the general strike, an expanded deposit, the finished base, a refused alliance and the calm after an uprising."
+    }
+  },
+  {
     "id": "2026-12-28-agenten-szenen",
     "date": "2026-12-28",
     "image": "defeat",
@@ -127,6 +140,19 @@
     "text": {
       "de": "Bietest du einem Land ein Bündnis an, forderst Tribut oder schickst Hilfe, steht die Antwort jetzt gleich im Feld des Landes. Sagt es nein, erfährst du auch, was noch fehlt. Am Handy war das bisher kaum zu sehen.",
       "en": "When you offer a country an alliance, demand tribute or send aid, its answer now appears right in the country's panel. If it says no, you also learn what is missing. On phones this was hard to see until now."
+    }
+  },
+  {
+    "id": "2026-12-28-blaettern",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Neuigkeiten zum Blättern",
+      "en": "News you can page through"
+    },
+    "text": {
+      "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
+      "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
     }
   },
   {

@@ -122,6 +122,7 @@ import { drawFlee, type FleeShot } from './flee';
 import { drawExact, type ExactShot } from './exact';
 import { drawSquare, type SquareShot } from './square';
 import { drawCaper, type CaperShot } from './caper';
+import { drawTiding, type TidingShot } from './tidings';
 import { drawRadio, type RadioShot } from './radio';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
@@ -280,6 +281,7 @@ export type Shot =
   | ({ k: 'album' } & AlbumShot)
   | ({ k: 'flee' } & FleeShot)
   | ({ k: 'radio' } & RadioShot)
+  | ({ k: 'tiding' } & TidingShot)
   | ({ k: 'caper' } & CaperShot)
   | ({ k: 'square' } & SquareShot)
   | ({ k: 'exact' } & ExactShot)
@@ -489,6 +491,7 @@ export class FilmSet {
       case 'exact': drawExact(c, s, t); break;
       case 'square': drawSquare(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'caper': drawCaper(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4)); break;
+      case 'tiding': drawTiding(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'radio': drawRadio(c, s, t, f.still ? 3 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
       case 'album': drawAlbum(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), bust: (x, y, k, mood) => at(c, x, y, k, () => drawBust(c, 'Greta Lindner', 'attack', 1, { mood, talk: 0, blink: 0 })) }); break;
