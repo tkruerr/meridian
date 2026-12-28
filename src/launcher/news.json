@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-nachspiel",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Kleine Antworten, spätes Nachspiel",
+      "en": "Campaign: small answers, late echoes"
+    },
+    "text": {
+      "de": "Am Ende der Kampagne erfährst du jetzt auch, was aus deinen kleinen Entscheidungen wurde: aus dem Chor an der Front, dem Brief an die Großmutter, Ottos Zuckerschloss oder dem sechzig Meter hohen Turm. Bis zu drei Erinnerungen aus deiner eigenen Partie sind dabei.",
+      "en": "At the end of the campaign you now also learn what became of your smaller decisions: the choir at the front, the letter to a grandmother, Otto’s sugar castle or the sixty-metre rook. Up to three memories from your own playthrough are included."
+    }
+  },
+  {
     "id": "2026-12-28-antworten",
     "date": "2026-12-28",
     "image": "city",
