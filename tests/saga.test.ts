@@ -214,8 +214,16 @@ describe('Kampagne', () => {
     const run = (s: GameState) => { s.countries[s.player].stab = 40; for (let i = 0; i < 100 && !s.saga!.open && s.saga!.task; i++) { s.day++; delete s.asked; sagaStep(s); } };
     const a = start('POL', 'mara'); a.x.at = 'lie'; a.x.due = a.s.day; a.x.ch = 5; pick(a.s, 0); run(a.s); expect(a.x.at).toBe('phone'); applyCommand(a.s, a.p, { t: 'saga', opt: 0 }); expect([a.x.at, sagaProgress(a.s)!.have]).toEqual(['bait', 1]);
     for (const bird of [true, false]) {
-      const c = start('POL', 'mara'); if (bird) c.x.bird = true; c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'court');
+      const c = start('POL', 'mara'); if (bird) { c.x.bird = true; c.x.log.push({ id: 'file', opt: 0, day: -9 }); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
+    }
+  });
+  it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
+    for (const opt of [1, 2]) {
+      const { s, p, x } = start('POL', 'mara'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
+      for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
+      expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
+      expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);
     }
   });
   it('Auf jedem friedlichen Weg gabelt sich das letzte Kapitel, und beide Abzweigungen führen zur letzten Wahl', () => {
