@@ -263,19 +263,20 @@ export function warJoiners(s: GameState, a: number, b: number): number[] {
   return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b) && !sendsMen(s, j, b, a) && !giftsMen(s, j, b, a));
 }
 const CORPS_NEAR = 45, CORPS_PART = 0.08, CORPS_MEN = 0.3, GIFT_MEN = 0.3;
-/** Ein kleiner oder ferner Vasall zieht nicht selbst in den Krieg seines Herrn: Er käme nie an die Front und schickt ihm lieber Männer. */
+/** Ein kleiner oder ferner Vasall zieht nicht selbst in den Krieg seines Herrn: Er käme nie an die Front und schickt ihm lieber Männer.
+ *  Die Vasallen des Spielers kämpfen eher selbst mit, wenn sie an sein Land grenzen. */
 export function sendsMen(s: GameState, j: number, lord: number, foe: number): boolean {
   if (!s.cities || j === s.player || s.countries[j].overlord !== lord || s.stats[j].neighbors.includes(foe)) return false;
   const far = (x: number): boolean => cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) > CORPS_NEAR;
-  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && (!s.stats[j].neighbors.includes(lord) || (foe === s.player && !topArmy(s, j))));
+  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && (!s.stats[j].neighbors.includes(lord) || (lord !== s.player && !topArmy(s, j))));
 }
-/** Greift der Spieler an, stehen auch schwache und ferne Verbündete dem Opfer nur mit Männern bei: Ihre Kriegserklärung bliebe auf dem Papier, denn gekämpft wird nie. */
+/** Auch schwache und ferne Verbündete stehen dem Opfer nur mit Männern bei: Ihre Kriegserklärung bliebe auf dem Papier, denn gekämpft wird nie. Dem Spieler stehen alle selbst bei. */
 export function giftsMen(s: GameState, j: number, friend: number, foe: number): boolean {
-  if (!s.cities || foe !== s.player || j === foe || s.countries[j].overlord === friend || s.countries[friend].overlord === j || s.stats[j].neighbors.includes(foe)) return false;
+  if (!s.cities || s.player < 0 || friend === s.player || j === s.player || j === foe || s.countries[j].overlord === friend || s.countries[friend].overlord === j || s.stats[j].neighbors.includes(foe)) return false;
   return s.stats[j].armyStrength < JOIN_PART * s.stats[foe].armyStrength || (cellDistance(s.countries[j].capital, s.countries[foe].capital, s.W) > JOIN_NEAR && !topArmy(s, j));
 }
-/** Wer dem Opfer nur Männer schickt, wenn der Spieler es angreift. */
-export const warGivers = (s: GameState, a: number, b: number): number[] => (a !== s.player ? [] : defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && giftsMen(s, j, b, a)));
+/** Wer dem Opfer b nur Männer schickt, wenn a es angreift. */
+export const warGivers = (s: GameState, a: number, b: number): number[] => defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && giftsMen(s, j, b, a));
 const topArmy = (s: GameState, j: number): boolean => s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length < JOIN_BIG;
 /** Die Hilfstruppen dieser Vasallen gehen in die Reserve des Lehnsherrn. */
 function corps(s: GameState, lord: number, foe: number): void {
