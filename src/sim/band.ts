@@ -18,9 +18,10 @@ export const bandOpen = (s: GameState): boolean => !!s.band && s.player >= 0 && 
 export const bandPart = (x: Band): number[] => x.tune.slice(0, BAND_LENS[Math.min(x.round, BAND_ROUNDS - 1)]);
 export function openBand(s: GameState, seed = s.day * 19 + (s.relSeed ?? 0)): void {
   began(s, 'band');
-  s.band = { until: s.day + BAND_DAYS, tune: bandTune(seed), round: 0, pos: 0, miss: 0 };
+  const team = (s.bandTeam = s.bandTeam === 0 ? 1 : 0); // Orchester und Stadtmusikanten wechseln sich ab
+  s.band = { ...(team ? { team } : {}), until: s.day + BAND_DAYS, tune: bandTune(seed), round: 0, pos: 0, miss: 0 };
   s.bandNext = s.day + BAND_GAP + jitter(s, 127, BAND_SPREAD);
-  s.events.push({ type: 'band', how: 'start' });
+  s.events.push({ type: 'band', how: 'start', team });
 }
 /** at: Instrument 0 bis 3, -1: aufhören (vor dem ersten Ton absagen) */
 export function bandPlay(s: GameState, at: number): boolean {
@@ -34,9 +35,9 @@ export function bandPlay(s: GameState, at: number): boolean {
   return true;
 }
 function finish(s: GameState, n: number): void {
-  delete s.band; addStab(s, s.player, BAND_STAB[n]);
+  const team = s.band?.team; delete s.band; addStab(s, s.player, BAND_STAB[n]);
   if (n === BAND_ROUNDS && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + BAND_MOOD);
-  s.events.push({ type: 'band', how: 'done', n });
+  s.events.push({ type: 'band', how: 'done', n, team });
 }
 export function bandStep(s: GameState): void {
   const p = s.player;

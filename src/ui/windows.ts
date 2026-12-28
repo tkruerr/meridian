@@ -32,6 +32,7 @@ import { patentHtml, patentTag, raceHtml } from './patent';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
 import { spaceHtml } from './space';
+import { guideHtml } from './guide';
 import { deputyHtml } from './deputy';
 import { schemeHtml } from './warplan';
 import { straitHtml } from './strait';
@@ -322,7 +323,7 @@ function state(c: WinCtx): Paged {
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
   const laws = `${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c, guideHtml(c)), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -519,15 +520,15 @@ function jumpBar(body: string): string {
 const urgent = (html: string): boolean => /class="(demand|hint (bad|warn))[ "]/.test(html);
 export function windowHtml(id: WindowId, c: WinCtx, want?: PageId): string {
   const { made: raw, show } = holdPics(() => BODY[id](c));
-  let body: string, nav: string, first = true;
+  let body: string, nav: string, first = true, lead: WindowId | 'saga' = id;
   if (typeof raw === 'string') { body = raw; nav = jumpBar(raw); }
   else {
     const list = (Object.keys(raw.pages) as PageId[]).filter((x) => raw.pages[x]), on = pickPage(list, want);
-    first = on === list[0]; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
+    first = on === list[0] || (list[0] === 'saga' && on === 'aims'); lead = on === 'saga' ? on : id; // der Einführungssatz gilt dem ganzen Fenster und steht nur vorn
     body = raw.top + (raw.pages[on] ?? '');
     nav = list.length < 2 ? '' : `<nav class="pages">${list.map((x) => `<button data-a="page" data-p="${x}" title="${c.esc(t('pg_' + x))}" aria-label="${c.esc(t('pg_' + x))}" aria-current="${x === on}">${c.icon(PAGE_ICON[x])}<span>${c.esc(t('pg_' + x))}${x !== on && urgent(raw.pages[x]!) ? '<i class="dot"></i>' : ''}</span></button>`).join('')}</nav>`;
   }
-  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(id, c.esc, c.icon) : ''}${show(body)}</div>`;
+  return `<h2>${headArt(W_ART[id])}${c.icon(W_ICON[id])}${c.esc(t('w_' + id))}<span class="grow"></span><button data-a="win" data-v="-1" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2>${nav}<div class="winbody w-${id}">${first ? winInfo(lead, c.esc, c.icon) : ''}${show(body)}</div>`;
 }
 
 /** Wo wartet etwas auf den Spieler? (Punkt an der Leiste) */

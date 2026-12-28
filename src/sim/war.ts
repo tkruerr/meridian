@@ -178,35 +178,50 @@ export function siegeNeed(s: GameState, cell: number): number {
   return s.countries[o].capital === cell ? siegeDays(s, o) : FORT_SIEGE_DAYS * fortAt(s, cell);
 }
 
+/** Fortschritt einer Belagerung je Tag. */
+const siegeRate = (s: GameState, a: Army): number => unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege') + loreBonus(a, 'breach'));
+/** Hauptstadt oder Festungsstadt, die diese Armee von hier aus belagern kann, sonst -1. held: auch solche mit Verteidigern in der Nähe. */
+function siegeTarget(s: GameState, a: Army, held: boolean): number {
+  if (s.terrain[a.cell] === 0) return -1;
+  let target = -1;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const c = neighbor(a.cell, dx, dy, s.W, s.H);
+      if (c < 0) continue;
+      const o = s.owner[c];
+      if (o === NONE || o === a.owner || !atWar(s, a.owner, o) || (s.countries[o].capital !== c && !fortAt(s, c))) continue;
+      if (!held && isGuarded(s, c)) continue; // Verteidiger in der Nähe verhindern den Beginn, Entsatz muss angreifen
+      if (target < 0 || s.countries[o].capital === c) target = c; // die Hauptstadt geht vor
+    }
+  }
+  return target;
+}
+export interface SiegeInfo { cell: number; /** Tage, die es insgesamt dauert und noch fehlen. */ total: number; left: number; /** Was den Beginn verhindert. */ block: '' | 'guard' | 'march' }
+/** Auskunft über die Belagerung dieser Armee; null, wenn neben ihr nichts zu belagern ist. Ändert nichts am Spielstand. */
+export function siegeInfo(s: GameState, a: Army): SiegeInfo | null {
+  if (a.retreating || isFleet(a)) return null;
+  const free = siegeTarget(s, a, !!a.siege), cell = free >= 0 ? free : siegeTarget(s, a, true);
+  if (cell < 0) return null;
+  const rate = Math.max(0.05, siegeRate(s, a)), need = siegeNeed(s, cell);
+  return { cell, total: Math.ceil(need / rate), left: Math.max(1, Math.ceil((need - (a.siege ?? 0)) / rate)), block: a.next >= 0 ? 'march' : free < 0 || (a.battle && !a.siege) ? 'guard' : '' };
+}
+
 /**
  * Belagerung: Eine Hauptstadt fällt nicht im Vorbeimarsch. Eine Armee muss neben oder auf ihr stehen,
  * ohne dass Verteidiger in der Nähe sind, bis die Belagerungszeit um ist. Entsatzangriffe halten sie
  * nicht auf, solange der Belagerer standhält; Abziehen oder Rückzug beendet sie.
  */
 export function siegeStep(s: GameState): void {
-  const { W, H } = s;
   const fighting = new Uint8Array(s.countries.length);
   for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   for (const a of s.armies) {
-    let target = -1;
     // Eine laufende Belagerung geht auch während Kämpfen weiter, solange der Belagerer standhält.
-    if (fighting[a.owner] && !a.retreating && (!a.battle || a.siege) && a.next < 0 && s.terrain[a.cell] !== 0) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const c = neighbor(a.cell, dx, dy, W, H);
-          if (c < 0) continue;
-          const o = s.owner[c];
-          if (o === NONE || o === a.owner || !atWar(s, a.owner, o) || (s.countries[o].capital !== c && !fortAt(s, c))) continue;
-          if (isGuarded(s, c) && !a.siege) continue; // Verteidiger in der Nähe verhindern den Beginn, Entsatz muss angreifen
-          if (target < 0 || s.countries[o].capital === c) target = c; // die Hauptstadt geht vor
-        }
-      }
-    }
+    const target = fighting[a.owner] && !a.retreating && (!a.battle || a.siege) && a.next < 0 ? siegeTarget(s, a, !!a.siege) : -1;
     if (target < 0) {
       if (a.siege !== undefined) delete a.siege;
       continue;
     }
-    a.siege = (a.siege ?? 0) + unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege') + loreBonus(a, 'breach'));
+    a.siege = (a.siege ?? 0) + siegeRate(s, a);
     if (a.siege >= siegeNeed(s, target)) {
       delete a.siege;
       noteBreach(s, a);
@@ -408,7 +423,7 @@ export function battleStep(s: GameState): void {
 }
 
 export const FORT_COVER = 0.12; // je Festungsstufe weniger Schaden für Verteidiger in oder neben der Stadt
-function nearFort(s: GameState, a: Army): number {
+export function nearFort(s: GameState, a: Army): number {
   if (!s.cities || isFleet(a)) return 0;
   let best = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -418,7 +433,7 @@ function nearFort(s: GameState, a: Army): number {
   return best;
 }
 /** Steht eine eigene Landarmee anderer Gattung auf derselben oder einer Nachbarzelle? */
-function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
+export function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
   if (!s.cities || isFleet(a)) return false;
   for (let k = -1; k < DIRS8.length; k++) {
     const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], s.W, s.H);

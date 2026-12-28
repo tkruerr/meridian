@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, RatHunt } from './types';
 
-export const RAT_W = 6, RAT_H = 4, RAT_CELLS = RAT_W * RAT_H, RAT_MINES = 5, RAT_HITS = 3;
+export const RAT_W = 6, RAT_H = 4, RAT_CELLS = RAT_W * RAT_H, RAT_MINES = 5, RAT_HITS = 3, RAT_SITES = 3;
 export const RAT_FIRST = 165, RAT_GAP = 500, RAT_SPREAD = 180, RAT_DAYS = 20, RAT_STAB = [0, 1, 2, 3] as const, RAT_MOOD = 6;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x35d, 0x9e3779b1) ^ Math.imul(b + 0x771, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 /** Nachbarfelder, auch über Eck. */
@@ -52,15 +52,16 @@ export const ratTip = (x: Pick<RatHunt, 'mines' | 'open' | 'hit'>): number => ra
 export const ratOpen = (s: GameState): boolean => !!s.rat && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openRat(s: GameState, seed = s.day * 29 + (s.relSeed ?? 0)): void {
   began(s, 'rat');
-  const q = ratField(seed); s.rat = { until: s.day + RAT_DAYS, mines: q.mines, open: q.open, hit: [], n: 0 };
+  const q = ratField(seed), site = (s.ratSite = ((s.ratSite ?? -1) + 1) % RAT_SITES); // Wiese, Strand und Bolzplatz wechseln sich ab
+  s.rat = { ...(site ? { site } : {}), until: s.day + RAT_DAYS, mines: q.mines, open: q.open, hit: [], n: 0 };
   s.ratNext = s.day + RAT_GAP + jitter(s, 151, RAT_SPREAD);
-  s.events.push({ type: 'rat', how: 'start' });
+  s.events.push({ type: 'rat', how: 'start', site });
 }
 /** at: Feld 0 bis 23; -1: gehen; -2: Tipp holen, danach gibt es höchstens 2 Stabilität */
 export function ratStepOn(s: GameState, at: number): boolean {
   if (!ratOpen(s)) return false;
   const x = s.rat!;
-  if (at === -1) { const n = x.n; delete s.rat; if (n) s.events.push({ type: 'rat', how: 'done', n: 0 }); return true; }
+  if (at === -1) { const n = x.n; delete s.rat; if (n) s.events.push({ type: 'rat', how: 'done', n: 0, site: x.site }); return true; }
   if (at === -2) { if (x.tip) return false; x.tip = true; return true; }
   if (!Number.isInteger(at) || at < 0 || at >= RAT_CELLS || x.open.includes(at) || x.hit.includes(at)) return false;
   x.n++;
@@ -69,9 +70,9 @@ export function ratStepOn(s: GameState, at: number): boolean {
   return true;
 }
 function finish(s: GameState, n: number): void {
-  delete s.rat; addStab(s, s.player, RAT_STAB[n]);
+  const site = s.rat?.site; delete s.rat; addStab(s, s.player, RAT_STAB[n]);
   if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + RAT_MOOD);
-  s.events.push({ type: 'rat', how: 'done', n });
+  s.events.push({ type: 'rat', how: 'done', n, site });
 }
 export function ratStep(s: GameState): void {
   const p = s.player;

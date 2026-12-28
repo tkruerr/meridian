@@ -33,8 +33,8 @@ export const GROW_SAVE = 200, GROW_WAIT = 400, GROW_STUDY = 0.2; // so viele Tag
 export const GROW_GRAND = 0.003; // so viel Einkommen ist jede Stufe wert, die eine Stadt einem Prachtbau näher bringt
 export interface Growth { id: 'invest' | 'project' | 'build'; what: string; cost: number; gain: number; days: number; cmds: Command[] }
 /** Was bringt der Wirtschaft je Goldstück am meisten? Vergleicht „Wirtschaft ausbauen“, Großprojekte und Bauten in den Städten. days: so lange muss
- *  das Land noch sparen (0: sofort bezahlbar). keep: Reserve, die liegen bleibt. Was zu lange dauert, bleibt weg. */
-export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
+ *  das Land noch sparen (0: sofort bezahlbar). keep: Reserve, die liegen bleibt. study: Wert einer Universität gegenüber einer Fabrik. Was zu lange dauert, bleibt weg. */
+export function bestGrowth(s: GameState, p: number, keep = 0, study = GROW_STUDY): Growth | null {
   const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = dayNet(s, p);
   if (!s.cities || !k?.alive) return null;
   let best: Growth | null = null, top = 0;
@@ -49,11 +49,11 @@ export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
   for (const b of ['factory', 'university', 'port'] as const) {
     let pick = -1, v = Infinity; // niedrigste Stufe zuerst, dann die größte Stadt
     for (const i of list) { const lvl = s.cities[i].b[b] ?? 0, w = lvl * 1e6 - s.cities[i].pop; if (w < v && ['', 'gold'].includes(buildBlock(s, p, i, b))) { v = w; pick = i; } }
-    if (pick >= 0) offer('build', b, (b === 'university' ? GROW_STUDY : FULL[b]) / n + (b === 'port' ? beachGain(s, p, pick) / inc : 0), buildCost(s, p, pick, b), [{ t: 'city', city: pick, b }]);
+    if (pick >= 0) offer('build', b, (b === 'university' ? study : FULL[b]) / n + (b === 'port' ? beachGain(s, p, pick) / inc : 0), buildCost(s, p, pick, b), [{ t: 'city', city: pick, b }]);
   }
   // Eine Stadt groß machen, bis ein Prachtbau hineinpasst: Jede Stufe dort bringt den Bau näher
   const at = grandGoal(s, p);
-  if (at >= 0) for (const b of ['factory', 'university', 'port', 'barracks'] as const) if (['', 'gold'].includes(buildBlock(s, p, at, b))) offer('build', b, (b === 'university' ? GROW_STUDY : b === 'barracks' ? 0 : FULL[b]) / n + GROW_GRAND, buildCost(s, p, at, b), [{ t: 'city', city: at, b }]);
+  if (at >= 0) for (const b of ['factory', 'university', 'port', 'barracks'] as const) if (['', 'gold'].includes(buildBlock(s, p, at, b))) offer('build', b, (b === 'university' ? study : b === 'barracks' ? 0 : FULL[b]) / n + GROW_GRAND, buildCost(s, p, at, b), [{ t: 'city', city: at, b }]);
   return best;
 }
 /** Die Stadt, die am ehesten einen Prachtbau tragen kann: am weitesten ausgebaut, dann die größte. -1: Kein Platz für einen Bau oder schon eine Stadt bereit. */

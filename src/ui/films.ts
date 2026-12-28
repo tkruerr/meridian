@@ -60,7 +60,7 @@ import { fakeSpot, type FakeShot } from './fake';
 import { RAT_CELLS, RAT_HITS, RAT_STAB, ratNum, ratOpen, ratTip } from '../sim/rat';
 import { ratSpot, type RatShot } from './rat';
 import { LION_CELLS, LION_STAB, lionBest, lionEdge, lionOpen, lionStars } from '../sim/lion';
-import { lionSpot, type LionShot } from './lion';
+import { leoKey, lionSpot, type LionShot } from './lion';
 import { AIRINGS } from './airing';
 import { TRAIN_LIKE, TRAIN_SPARE, TRAIN_STAB, trainOpen, trainStars, yardTip } from '../sim/train';
 import { trainSpot, type TrainShot } from './train';
@@ -1238,19 +1238,19 @@ export const craneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Friedensfoto ----------
 export const photoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.photo; if (!x || !photoOpen(s)) return;
-  const c = o.name(x.foe), chap = t('pho_place', { date: o.date() }), on = () => s.photo === x && photoOpen(s), faces = (i: number) => photoFaces(x.seed, i, x.at[i]);
-  const shot = (what: PhotoShot['what'], pic: number, y: Partial<PhotoShot> = {}): Shot => ({ k: 'photo', what, own: land(s, s.player), foe: land(s, x.foe), seed: x.seed, pic, at: x.at[pic], names: [summitName(s, s.player), summitName(s, x.foe)], stars: x.at.map((_, i) => photoStars(faces(i))), ...y });
+  const c = o.name(x.foe), site = x.site || '', chap = t('pho_place' + site, { date: o.date() }), on = () => s.photo === x && photoOpen(s), faces = (i: number) => photoFaces(x.seed, i, x.at[i]);
+  const shot = (what: PhotoShot['what'], pic: number, y: Partial<PhotoShot> = {}): Shot => ({ k: 'photo', what, site: x.site, own: land(s, s.player), foe: land(s, x.foe), seed: x.seed, pic, at: x.at[pic], names: [summitName(s, s.player), summitName(s, x.foe)], stars: x.at.map((_, i) => photoStars(faces(i))), ...y });
   if (!x.at.length) {
     let go = false;
-    yield { shot: shot('pose', 0), chap, text: t('pho_in', { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Eye', label: t('pho_go'), sub: t('pho_go_s', { a: PHOTO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pho_no'), go: () => o.run({ t: 'photo', at: -1 }) }] };
+    yield { shot: shot('pose', 0), chap, text: t('pho_in' + site, { c }), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Eye', label: t('pho_go'), sub: t('pho_go_s', { a: PHOTO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('pho_no'), go: () => o.run({ t: 'photo', at: -1 }) }] };
     if (!go) return;
   }
   while (on()) {
     const i = x.at.length, clock = { v: 0 }; let done = false;
     yield { shot: shot('aim', i, { clock }), chap, tap: true, text: t(i === PHOTO_SHOTS - 1 ? 'pho_last' : i ? 'pho_more' : 'pho_wait'), hint: i ? undefined : { face: castHtml('emil'), text: t('pho_rule') }, picks: [{ icon: 'Eye', cls: 'say', label: t('pho_now'), sub: t('cdn_now_s'), go: () => { done = true; o.run({ t: 'photo', at: clock.v }); } }] };
     if (!done) return;
-    const f = faces(i), off = f.flatMap((k, who) => (k ? [t(`pho_f${who}${k}`)] : []));
-    yield { shot: shot('print', i), chap, text: off.length ? `${t('pho_n', { n: faces(i).filter((k) => !k).length })} ${off.join(' ')}` : t('pho_all'), sound: off.length ? 'flash' : 'cheer', ms: 4200 };
+    const f = faces(i), off = f.flatMap((k, who) => (k ? [t(`pho_f${who}${k}${who === 3 ? site : ''}`)] : []));
+    yield { shot: shot('print', i), chap, text: off.length ? `${t('pho_n', { n: faces(i).filter((k) => !k).length })} ${off.join(' ')}` : t('pho_all' + site), sound: off.length ? 'flash' : 'cheer', ms: 4200 };
   }
   if (!x.at.length) return;
   const i = photoBest(x), n = photoStars(faces(i));
@@ -1352,7 +1352,7 @@ export const shredFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Wer war am Schreibtisch? ----------
 export const coonFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.coon; if (!x || !coonOpen(s)) return;
-  const chap = (k: string) => t('coo_' + k, { n: Math.min(COON_N, x.picks.length + 1) }), on = () => s.coon === x && coonOpen(s), shot = (what: CoonShot['what'], desk: readonly number[], y: Partial<CoonShot> = {}): Shot => ({ k: 'coon', what, desk, ...y });
+  const w = x.who ? '_' + x.who : '', chap = (k: string) => t('coo_' + k, { n: Math.min(COON_N, x.picks.length + 1) }), on = () => s.coon === x && coonOpen(s), shot = (what: CoonShot['what'], desk: readonly number[], y: Partial<CoonShot> = {}): Shot => ({ k: 'coon', what, desk, who: x.who, ...y });
   if (!x.picks.length) {
     let go = false;
     yield { shot: shot('eve', coonDesk(x.seed, 0).was), chap: t('coo_place', { date: o.date() }), text: t('coo_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Eye', label: t('coo_go'), sub: t('coo_go_s', { a: COON_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('coo_no'), go: () => o.run({ t: 'coon', at: -1 }) }] };
@@ -1361,12 +1361,12 @@ export const coonFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   while (on() && x.picks.length < COON_N) {
     const i = x.picks.length, d = coonDesk(x.seed, i); let at = -1;
     yield { shot: shot('eve', d.was), chap: chap('eve'), text: t('coo_look' + i), ms: 8000 };
-    yield { shot: shot('night', d.was), chap: chap('night'), text: t('coo_dark' + i), ms: 3200, sound: 'move' };
+    yield { shot: shot('night', d.was), chap: chap('night'), text: t('coo_dark' + i + w), ms: 3200, sound: 'move' };
     yield { shot: shot('morning', d.now), chap: chap('day'), text: t('coo_q' + i), hint: i ? undefined : { face: castHtml('emil'), text: t('coo_tip') }, picks: Array.from({ length: COON_SPOTS }, (_, l): Pick => ({ icon: '', bare: true, spot: coonSpot(l), label: t('coo_f', { r: Math.floor(l / 5) + 1, n: (l % 5) + 1 }), go: () => { at = l; } })) };
     if (at < 0 || !on()) return;
     const last = i === COON_N - 1; o.run({ t: 'coon', at }); const good = d.ok.includes(at), what = { x: t('coo_x' + d.was[d.ok[0]]), y: t('coo_x' + d.now[d.ok[0]]) };
     yield { shot: shot('show', i ? d.now : d.was, { ok: d.ok, at }), chap: t('coo_day', { n: i + 1 }), text: `${t(good ? 'coo_yes' : 'coo_nope')} ${t('coo_a' + i, what)}`, sound: good ? 'note3' : 'deny', ms: 4600 };
-    if (last) { const n = coonHits(x); yield { shot: shot('end', [], { n }), chap: t('coo_roof'), title: t('coo_sum'), text: t('coo_r' + n, { a: COON_STAB[n], g: o.fmt(coonPay(s, n)) }), sound: n > 1 ? 'triumph' : 'cheer' }; }
+    if (last) { const n = coonHits(x); yield { shot: shot('end', [], { n }), chap: t('coo_roof' + w), title: t('coo_sum' + w), text: t('coo_r' + n + w, { a: COON_STAB[n], g: o.fmt(coonPay(s, n)) }), sound: n > 1 ? 'triumph' : 'cheer' }; }
   }
 })(), true);
 
@@ -1467,25 +1467,25 @@ export const dogFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
 // ---------- Sockensalat ----------
 export const sockFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.sock; if (!x || !sockOpen(s)) return;
-  const chap = t('sck_place', { date: o.date() }), on = () => s.sock === x && sockOpen(s), shot = (y: Partial<SockShot> = {}): Shot => ({ k: 'sock', what: 'room', lay: x.lay, won: [...x.won], open: x.open < 0 ? [] : [x.open], color: land(s, s.player).color, ...y });
+  const kit = x.kit ? '_1' : '', chap = t('sck_place', { date: o.date() }), on = () => s.sock === x && sockOpen(s), shot = (y: Partial<SockShot> = {}): Shot => ({ k: 'sock', kit: x.kit, what: 'room', lay: x.lay, won: [...x.won], open: x.open < 0 ? [] : [x.open], color: land(s, s.player).color, ...y });
   if (!x.tries && x.open < 0) {
     let go = false;
-    yield { shot: shot(), chap, text: t('sck_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('sck_go'), sub: t('sck_go_s', { a: SOCK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sck_no'), go: () => o.run({ t: 'sock', at: -1 }) }] };
+    yield { shot: shot(), chap, text: t('sck_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('sck_go'), sub: t('sck_go_s', { a: SOCK_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('sck_no'), go: () => o.run({ t: 'sock', at: -1 }) }] };
     if (!go) return;
   }
   let first = true;
   while (on()) {
     let at = -1; const half = x.open;
-    yield { shot: shot(half < 0 ? {} : { fresh: half }), chap, text: half < 0 ? t(first ? 'sck_look' : 'sck_next', { n: x.tries + 1, m: SOCK_PAIRS - x.won.length }) : t('sck_two', { x: t('sck_p' + x.lay[half]) }), hint: first ? { face: castHtml('mara'), text: t('sck_tip') } : undefined, picks: Array.from({ length: SOCK_DOORS }, (_, k) => k).filter((k) => k !== half && !x.won.includes(x.lay[k])).map((k): Pick => ({ icon: '', bare: true, spot: sockDoor(k), label: t('sck_d', { n: k + 1 }), go: () => { at = k; } })) };
+    yield { shot: shot(half < 0 ? {} : { fresh: half }), chap, text: half < 0 ? t(first ? 'sck_look' + kit : 'sck_next', { n: x.tries + 1, m: SOCK_PAIRS - x.won.length }) : t('sck_two', { x: t('sck_p' + x.lay[half]) }), hint: first ? { face: castHtml('mara'), text: t('sck_tip' + kit) } : undefined, picks: Array.from({ length: SOCK_DOORS }, (_, k) => k).filter((k) => k !== half && !x.won.includes(x.lay[k])).map((k): Pick => ({ icon: '', bare: true, spot: sockDoor(k), label: t('sck_d', { n: k + 1 }), go: () => { at = k; } })) };
     if (at < 0 || !on()) return;
     first = false; o.run({ t: 'sock', at }); if (half < 0) continue;
     const hit = x.lay[half] === x.lay[at];
-    yield { shot: shot({ open: [half, at], fresh: at }), chap, text: hit ? t('sck_hit' + (x.won.length % 6), { x: t('sck_p' + x.lay[at]) }) : t('sck_miss', { x: t('sck_p' + x.lay[half]), y: t('sck_p' + x.lay[at]) }), sound: hit ? 'note2' : 'note1', ms: hit ? 1900 : 2600 };
+    yield { shot: shot({ open: [half, at], fresh: at }), chap, text: hit ? t('sck_hit' + (x.won.length % 6) + (x.won.length % 6 === 1 ? kit : ''), { x: t('sck_p' + x.lay[at]) }) : t('sck_miss', { x: t('sck_p' + x.lay[half]), y: t('sck_p' + x.lay[at]) }), sound: hit ? 'note2' : 'note1', ms: hit ? 1900 : 2600 };
   }
   const all = x.won.length === SOCK_PAIRS; if (!all && x.tries < SOCK_MAX) return;
-  if (!all) yield { shot: shot({ won: [...x.won, ...x.lay.filter((v, i) => x.lay.indexOf(v) === i && !x.won.includes(v))] }), chap, text: t('sck_self'), sound: 'cheer', ms: 3600 };
+  if (!all) yield { shot: shot({ won: [...x.won, ...x.lay.filter((v, i) => x.lay.indexOf(v) === i && !x.won.includes(v))] }), chap, text: t('sck_self' + kit), sound: 'cheer', ms: 3600 };
   const n = all ? sockStars(x.tries) : 1;
-  yield { shot: shot({ what: 'end', n }), chap: t('sck_pitch'), title: t('sck_sum'), text: t('sck_r' + n, { a: SOCK_STAB[n], n: x.tries }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot({ what: 'end', n }), chap: t('sck_pitch' + kit), title: t('sck_sum' + kit), text: t('sck_r' + n + kit, { a: SOCK_STAB[n], n: x.tries }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Leuchtturm im Sturm ----------
@@ -3264,11 +3264,11 @@ export const quizFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
   }
   while (on()) {
     const i = x.picks.length, a = x.asks[i], at = s.cities ? cityAt(s, s.countries[a.c].capital) : -1, city = at >= 0 ? s.cities![at][lang()] : o.name(a.c), c = o.name(a.c), who = o.name(a.picks[a.ok]), names = a.picks.map((q) => o.name(q)), part = `${chap}, ${t('qz_part', { n: i + 1, m: x.asks.length })}`; let pick = -1;
-    const base: { k: 'quiz' } & QuizShot = { k: 'quiz', what: 'ask', kind: a.kind, picks: a.picks.map((q) => land(s, q)), names: a.kind === 'flag' ? undefined : names, head: a.kind === 'city' ? city : c, land: land(s, a.c), shape: a.kind === 'shape' ? quizShape(s, a.c) : undefined, ok: a.ok };
-    yield { shot: base, chap: part, text: t('qz_ask_' + a.kind, { c, city }), picks: a.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: quizSpot(k), label: a.kind === 'flag' ? t('qz_pick', { n: k + 1 }) : names[k], go: () => { pick = k; } })) };
+    const base: { k: 'quiz' } & QuizShot = { k: 'quiz', what: 'ask', kind: a.kind, sight: a.sight, picks: a.picks.map((q) => land(s, q)), names: a.kind === 'flag' ? undefined : names, head: a.kind === 'city' ? city : c, land: land(s, a.c), shape: a.kind === 'shape' ? quizShape(s, a.c) : undefined, ok: a.ok };
+    yield { shot: base, chap: part, text: t('qz_ask_' + (a.sight ?? a.kind), { c, city }), picks: a.picks.map((_, k): Pick => ({ icon: '', bare: true, spot: quizSpot(k), label: a.kind === 'flag' ? t('qz_pick', { n: k + 1 }) : names[k], go: () => { pick = k; } })) };
     if (pick < 0 || !on()) return;
     const good = pick === a.ok; o.run({ t: 'quiz', pick });
-    yield { shot: { ...base, names, pick }, chap: part, text: t(good ? 'qz_ok' + (i % 3) : 'qz_miss') + ' ' + t('qz_fact_' + a.kind, { c, city, who, v: o.fmt(a.kind === 'size' ? s.stats[a.c].area : s.stats[a.c].income) }), sound: good ? 'cheer' : 'note1', ms: 5600 };
+    yield { shot: { ...base, names, pick }, chap: part, text: t(good ? 'qz_ok' + (i % 3) : 'qz_miss') + ' ' + t('qz_fact_' + (a.sight ?? a.kind), { c, city, who, v: o.fmt(a.kind === 'size' ? s.stats[a.c].area : s.stats[a.c].income) }), sound: good ? 'cheer' : 'note1', ms: 5600 };
   }
   if (x.picks.length < x.asks.length) return;
   const n = x.picks.filter((v, i) => v === x.asks[i].ok).length;
@@ -3366,39 +3366,39 @@ export const veilFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Falschgeld ----------
 export const coinFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.coin; if (!x || !coinOpen(s)) return;
-  const chap = t('cn_place', { date: o.date() }), on = () => s.coin === x && coinOpen(s), all = (r: number) => Array.from({ length: COIN_BAGS[r] }, (_, i) => i);
-  const ok = () => { const m = coinLeft(x); return all(x.round).filter((i) => !m.includes(i)); }, shot = (y: Partial<CoinShot> = {}): Shot => ({ k: 'coin', what: 'vault', round: x.round, l: [], r: [], ok: x.log.length ? ok() : [], ...y });
+  const cn = x.kit ? 'ceg_' : 'cn_', chap = t(cn + 'place', { date: o.date() }), on = () => s.coin === x && coinOpen(s), all = (r: number) => Array.from({ length: COIN_BAGS[r] }, (_, i) => i);
+  const ok = () => { const m = coinLeft(x); return all(x.round).filter((i) => !m.includes(i)); }, shot = (y: Partial<CoinShot> = {}): Shot => ({ k: 'coin', kit: x.kit, what: 'vault', round: x.round, l: [], r: [], ok: x.log.length ? ok() : [], ...y });
   if (!x.round && !x.log.length) {
     let go = false;
-    yield { shot: shot(), chap, text: t('cn_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Scale', label: t('cn_go'), sub: t('cn_go_s', { a: COIN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('cn_no'), go: () => o.run({ t: 'coin', pick: -1 }) }] };
+    yield { shot: shot(), chap, text: t(cn + 'in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Scale', label: t('cn_go'), sub: t('cn_go_s', { a: COIN_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t(cn + 'no'), go: () => o.run({ t: 'coin', pick: -1 }) }] };
     if (!go) return;
   }
   let first = true;
   while (on()) {
-    const round = x.round, n = COIN_BAGS[round], bag = `${chap}, ${t('cn_part', { n: round + 1, m: COIN_BAGS.length })}`, left = COIN_WEIGHS[round] - x.log.length;
+    const round = x.round, n = COIN_BAGS[round], bag = `${chap}, ${t(cn + 'part', { n: round + 1, m: COIN_BAGS.length })}`, left = COIN_WEIGHS[round] - x.log.length;
     if (left > 0) { // Münzen abwechselnd links und rechts auflegen, dann wiegen
       const l: number[] = [], r: number[] = []; let weigh = false, undone = false;
       while (!weigh) {
         let act = ''; const even = l.length === r.length, some = l.length > 0, full = l.length + r.length >= Math.floor(n / 2) * 2;
-        const coins = full ? [] : all(round).filter((i) => !l.includes(i) && !r.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t('cn_coin', { n: i + 1 }), go: () => { act = 'c'; (even ? l : r).push(i); } }));
+        const coins = full ? [] : all(round).filter((i) => !l.includes(i) && !r.includes(i)).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t(cn + 'coin', { n: i + 1 }), go: () => { act = 'c'; (even ? l : r).push(i); } }));
         const back: Pick[] = some ? [{ icon: 'X', cls: 'quiet', label: t('cn_back'), go: () => { act = 'b'; undone = true; l.length = r.length = 0; } }] : [];
         const last: Pick[] = some && even ? [{ icon: 'Scale', label: t('cn_weigh'), sub: t(left > 1 ? 'cn_weighs' : 'cn_weigh1', { n: left }), go: () => { act = 'w'; weigh = true; } }] : [];
-        yield { shot: shot({ l: [...l], r: [...r] }), chap: bag, text: t(!some ? (x.log.length ? 'cn_more' : 'cn_bag' + round) : inTurn(even ? 'cn_even' : 'cn_odd', 3, `${round}|${x.log.length}|${l.length}|${r.length}`)), hint: first ? { face: castHtml('otto'), text: t('cn_tip') } : undefined, picks: full && even ? [...last, ...(n > 3 && !undone ? back : [])] : last.length ? [...coins, ...back, ...last] : [...coins.slice(0, -1), ...(coins.length > 1 || !undone ? back : []), ...coins.slice(-1)] };
+        yield { shot: shot({ l: [...l], r: [...r] }), chap: bag, text: t(!some ? (x.log.length ? cn + 'more' : cn + 'bag' + round) : inTurn(cn + (even ? 'even' : 'odd'), 3, `${round}|${x.log.length}|${l.length}|${r.length}`)), hint: first ? { face: castHtml('otto'), text: t(cn + 'tip') } : undefined, picks: full && even ? [...last, ...(n > 3 && !undone ? back : [])] : last.length ? [...coins, ...back, ...last] : [...coins.slice(0, -1), ...(coins.length > 1 || !undone ? back : []), ...coins.slice(-1)] };
         if (!act || !on()) return;
       }
       first = false; const known = ok(); o.run({ t: 'coin', l, r }); const tilt = x.log.at(-1)?.tilt ?? 0;
-      yield { shot: shot({ l, r, tilt, ok: known }), chap: bag, text: t(tilt < 0 ? 'cn_left' : tilt > 0 ? 'cn_right' : 'cn_same'), sound: tilt ? 'note2' : 'note1', ms: 3600 };
+      yield { shot: shot({ l, r, tilt, ok: known }), chap: bag, text: t(cn + (tilt < 0 ? 'left' : tilt > 0 ? 'right' : 'same')), sound: tilt ? 'note2' : 'note1', ms: 3600 };
       continue;
     }
     let pick = -1; const fake = coinFake(x.seed, round), known = ok();
-    yield { shot: shot(), chap: bag, text: t('cn_which'), picks: all(round).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t('cn_coin', { n: i + 1 }), go: () => { pick = i; } })) };
+    yield { shot: shot(), chap: bag, text: t(cn + 'which'), picks: all(round).map((i): Pick => ({ icon: '', bare: true, spot: coinSpot(round, i), label: t(cn + 'coin', { n: i + 1 }), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return;
     o.run({ t: 'coin', pick }); const hit = pick === fake;
-    yield { shot: { k: 'coin', what: 'vault', round, l: [], r: [], ok: known, hit: fake, pick }, chap: bag, text: t(hit ? 'cn_hit' + round : 'cn_miss', { n: fake + 1 }), sound: hit ? 'cheer' : 'loss', ms: hit ? 3400 : 4200 };
+    yield { shot: { k: 'coin', kit: x.kit, what: 'vault', round, l: [], r: [], ok: known, hit: fake, pick }, chap: bag, text: t(cn + (hit ? 'hit' + round : 'miss'), { n: fake + 1 }), sound: hit ? 'cheer' : 'loss', ms: hit ? 3400 : 4200 };
   }
   if (x.round < COIN_BAGS.length) return;
   const k = x.right;
-  yield { shot: { k: 'coin', what: 'end', round: 2, l: [], r: [], n: COIN_BAGS.length }, chap: t('cn_place', { date: o.date() }), title: t('cn_sum', { n: k, m: COIN_BAGS.length }), text: t('cn_r' + k, { a: COIN_STAB[k] }), sound: k > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'coin', kit: x.kit, what: 'end', round: 2, l: [], r: [], n: COIN_BAGS.length }, chap: t(cn + 'place', { date: o.date() }), title: t(cn + 'sum', { n: k, m: COIN_BAGS.length }), text: t(cn + 'r' + k, { a: COIN_STAB[k] }), sound: k > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Konfetti-Alarm ----------
@@ -3477,35 +3477,35 @@ export const balloonFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 // ---------- Löwe Leo ----------
 export const lionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.lion; if (!x || !lionOpen(s)) return;
-  const chap = t('leo_place', { date: o.date() }), on = () => s.lion === x && lionOpen(s); let tip: number | undefined, quit = false, say = t('leo_look');
-  const shot = (what: LionShot['what'], y: Partial<LionShot> = {}): Shot => ({ k: 'lion', what, x: { at: x.at, trees: x.trees, bars: [...x.bars] }, tip, ...y });
+  const chap = t(leoKey('place', x), { date: o.date() }), on = () => s.lion === x && lionOpen(s); let tip: number | undefined, quit = false, say = t(leoKey('look', x));
+  const shot = (what: LionShot['what'], y: Partial<LionShot> = {}): Shot => ({ k: 'lion', what, x: { who: x.who, at: x.at, trees: x.trees, bars: [...x.bars] }, tip, ...y });
   if (!x.bars.length) {
     let go = false;
-    yield { shot: shot('look'), chap, text: t('leo_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('leo_go'), sub: t('leo_go_s', { a: LION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('leo_no'), go: () => o.run({ t: 'lion', at: -1 }) }] };
+    yield { shot: shot('look'), chap, text: t(leoKey('in', x)), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('leo_go'), sub: t(leoKey('go_s', x), { a: LION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('leo_no'), go: () => o.run({ t: 'lion', at: -1 }) }] };
     if (!go) return;
   }
   while (on()) {
     let at = -9; const from = x.at;
-    yield { shot: shot('look'), chap, text: say, hint: x.bars.length ? undefined : { face: castHtml('otto'), text: t('leo_rule') }, picks: [...Array.from({ length: LION_CELLS }, (_, i): Pick => ({ icon: '', bare: true, spot: lionSpot(i), off: i === x.at || x.trees.includes(i) || x.bars.includes(i), label: t('rat_cell', { r: Math.floor(i / 9) + 1, c: (i % 9) + 1 }), go: () => { at = i; o.run({ t: 'lion', at: i }); } })),
+    yield { shot: shot('look'), chap, text: say, hint: x.bars.length ? undefined : { face: castHtml('otto'), text: t(leoKey('rule', x)) }, picks: [...Array.from({ length: LION_CELLS }, (_, i): Pick => ({ icon: '', bare: true, spot: lionSpot(i), off: i === x.at || x.trees.includes(i) || x.bars.includes(i), label: t('rat_cell', { r: Math.floor(i / 9) + 1, c: (i % 9) + 1 }), go: () => { at = i; o.run({ t: 'lion', at: i }); } })),
       { icon: 'Lightbulb', cls: 'quiet', label: t('leo_hint'), sub: t('leo_hint_s'), go: () => { if (!x.tip) o.run({ t: 'lion', at: -2 }); at = -2; } }, { icon: 'X', cls: 'quiet', label: t('leo_stop'), go: () => { quit = true; o.run({ t: 'lion', at: -1 }); } }] };
     if (quit || at === -9) break;
-    if (at === -2) { tip = lionBest(x); say = t('leo_tip'); continue; }
-    tip = undefined; say = t(x.at === from ? 'leo_shut' : 'leo_s' + (x.bars.length % 4));
+    if (at === -2) { tip = lionBest(x); say = t(leoKey('tip', x)); continue; }
+    tip = undefined; say = t(leoKey(x.at === from ? 'shut' : 's' + (x.bars.length % 4), x));
     yield { shot: shot('walk', { from, bar: at }), chap, text: say, sound: 'click', ms: 950, hold: true };
   }
   if (on() || (quit && !x.bars.length)) return;
   const n = quit || lionEdge(x.at) ? 0 : lionStars(x);
-  yield { shot: shot('end', { n }), chap, title: t('leo_e' + n), text: t('leo_r' + n, { a: LION_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap, title: t(leoKey('e' + n, x)), text: t(leoKey('r' + n, x), { a: LION_STAB[n] }), sound: n === 3 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Spürratte ----------
 export const ratFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.rat; if (!x || !ratOpen(s)) return;
-  const chap = t('rat_place', { date: o.date() }), on = () => s.rat === x && ratOpen(s), flags: number[] = []; let from: number | undefined, tip: number | undefined, mark = false, quit = false;
-  const shot = (what: RatShot['what'], y: Partial<RatShot> = {}): Shot => ({ k: 'rat', what, x: { mines: x.mines, open: x.open, hit: [...x.hit] }, from, flags: [...flags], tip, ...y });
+  const site = x.site || '', chap = t('rat_place' + site, { date: o.date() }), on = () => s.rat === x && ratOpen(s), flags: number[] = []; let from: number | undefined, tip: number | undefined, mark = false, quit = false;
+  const shot = (what: RatShot['what'], y: Partial<RatShot> = {}): Shot => ({ k: 'rat', what, x: { site: x.site, mines: x.mines, open: x.open, hit: [...x.hit] }, from, flags: [...flags], tip, ...y });
   if (!x.n) {
     let go = false;
-    yield { shot: shot('look'), chap, text: t('rat_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('rat_go'), sub: t('rat_go_s', { a: RAT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rat_no'), go: () => o.run({ t: 'rat', at: -1 }) }] };
+    yield { shot: shot('look'), chap, text: t('rat_in' + site), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Footprints', label: t('rat_go'), sub: t('rat_go_s', { a: RAT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rat_no'), go: () => o.run({ t: 'rat', at: -1 }) }] };
     if (!go) return;
   }
   let say = t('rat_look');
@@ -3523,7 +3523,7 @@ export const ratFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
   }
   if (on() || (quit && !x.n)) return;
   const n = quit || x.hit.length >= RAT_HITS ? 0 : Math.min(x.tip ? 2 : 3, RAT_HITS - x.hit.length);
-  yield { shot: shot('end', { n }), chap, title: n ? t('rat_e' + n) : undefined, text: n ? t('rat_r' + n, { a: RAT_STAB[n] }) : t('rat_e0') + '. ' + t('rat_r0'), sound: n === 3 ? 'triumph' : n ? 'cheer' : undefined };
+  yield { shot: shot('end', { n }), chap, title: n ? t('rat_e' + n + (n > 1 && site ? '_' + site : '')) : undefined, text: n ? t('rat_r' + n + (site && '_' + site), { a: RAT_STAB[n] }) : t('rat_e0') + '. ' + t('rat_r0'), sound: n === 3 ? 'triumph' : n ? 'cheer' : undefined };
 })(), true);
 
 // ---------- Falsches Bild im Museum ----------
@@ -3552,35 +3552,35 @@ export const fakeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 })(), true);
 
 // ---------- Staatsorchester ----------
-const NOTES = ['note0', 'note1', 'note2', 'note3'] as const;
+const NOTES = ['note0', 'note1', 'note2', 'note3'] as const, CRIES = ['voice0', 'voice1', 'voice2', 'voice3'] as const;
 export const bandFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.band; if (!x || !bandOpen(s)) return;
-  const chap = t('bnd_place', { city: capital(o, s.player), date: o.date() }), color = land(s, s.player).color, on = () => s.band === x && bandOpen(s);
-  const shot = (what: BandShot['what'], y: Partial<BandShot> = {}): Shot => ({ k: 'band', what, pos: x.pos, len: bandPart(x).length, round: x.round, miss: x.miss, color, ...y });
+  const team = x.team ? '_1' : '', TUNE = team ? CRIES : NOTES, chap = t('bnd_place' + team, { city: capital(o, s.player), date: o.date() }), color = land(s, s.player).color, on = () => s.band === x && bandOpen(s);
+  const shot = (what: BandShot['what'], y: Partial<BandShot> = {}): Shot => ({ k: 'band', what, team: x.team, pos: x.pos, len: bandPart(x).length, round: x.round, miss: x.miss, color, ...y });
   if (!x.round && !x.pos && !x.miss) {
     let go = false;
-    yield { shot: shot('play'), chap, text: t('bnd_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Megaphone', label: t('bnd_go'), sub: t('bnd_go_s', { a: BAND_STAB[BAND_ROUNDS], n: BAND_LENS[2] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bnd_no'), go: () => o.run({ t: 'band', at: -1 }) }] };
+    yield { shot: shot('play'), chap, text: t('bnd_in' + team), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Megaphone', label: t('bnd_go'), sub: t('bnd_go_s', { a: BAND_STAB[BAND_ROUNDS], n: BAND_LENS[2] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bnd_no'), go: () => o.run({ t: 'band', at: -1 }) }] };
     if (!go) return;
   }
   let quit = false;
   while (on()) {
     const part = bandPart(x), round = x.round, miss = x.miss, where = `${chap}, ${t('bnd_round', { n: round + 1, m: BAND_ROUNDS })}`, hear = t(miss ? 'bnd_again' : 'bnd_hear');
     yield { shot: shot('demo', { pos: 0 }), chap: where, text: hear, ms: 1300, hold: true };
-    for (let i = 0; i < part.length; i++) yield { shot: shot('demo', { pos: i + 1, play: part[i] }), chap: where, text: hear, sound: NOTES[part[i]], ms: round > 1 ? 560 : 680, hold: true };
+    for (let i = 0; i < part.length; i++) yield { shot: shot('demo', { pos: i + 1, play: part[i] }), chap: where, text: hear, sound: TUNE[part[i]], ms: round > 1 ? 560 : 680, hold: true };
     let last: number | undefined;
     while (on() && x.round === round && x.miss === miss) {
       let at = -1; const was = x.pos;
-      yield { shot: shot('play', { play: last }), chap: where, text: t('bnd_you'), sound: last === undefined ? undefined : NOTES[last], picks: [...NOTES.map((_, i): Pick => ({ icon: '', bare: true, spot: bandSpot(i), label: t('bnd_i' + i), go: () => { at = i; o.run({ t: 'band', at: i }); } })), { icon: 'X', cls: 'quiet', label: t('bnd_stop'), go: () => { quit = true; o.run({ t: 'band', at: -1 }); } }] };
+      yield { shot: shot('play', { play: last }), chap: where, text: t('bnd_you' + team), sound: last === undefined ? undefined : TUNE[last], picks: [...TUNE.map((_, i): Pick => ({ icon: '', bare: true, spot: bandSpot(i), label: t('bnd_i' + i + team), go: () => { at = i; o.run({ t: 'band', at: i }); } })), { icon: 'X', cls: 'quiet', label: t('bnd_stop'), go: () => { quit = true; o.run({ t: 'band', at: -1 }); } }] };
       if (quit || at < 0) break;
       last = at;
-      if (x.round > round) yield { shot: shot('play', { play: at, pos: was + 1, len: part.length }), chap: where, text: t('bnd_ok' + round), sound: NOTES[at], ms: 1700, hold: true };
+      if (x.round > round) yield { shot: shot('play', { play: at, pos: was + 1, len: part.length }), chap: where, text: t('bnd_ok' + round), sound: TUNE[at], ms: 1700, hold: true };
       else if (x.miss > miss) yield { shot: shot('oops', { play: at, pos: was }), chap: where, text: t('bnd_oops' + (x.miss % 3)), sound: 'deny', ms: 2100 };
     }
     if (quit || (on() && x.round === round && x.miss === miss)) break;
   }
   if (on() || (quit && !x.round && !x.miss)) return;
   const n = Math.min(BAND_ROUNDS, x.round);
-  yield { shot: shot('end', { n }), chap, title: t('bnd_e' + n), text: t('bnd_t' + n, { a: BAND_STAB[n], m: BAND_MISS }), sound: n === BAND_ROUNDS ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap, title: t('bnd_e' + n), text: t('bnd_t' + n + (n === 1 ? team : ''), { a: BAND_STAB[n], m: BAND_MISS }), sound: n === BAND_ROUNDS ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Waldbrand ----------
@@ -3635,10 +3635,10 @@ export const outageFilm = (o: Studio, fresh: boolean): Film => reel((function* (
 // ---------- Staatsbankett ----------
 export const feastFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.feast; if (!x || !feastOpen(s)) return;
-  const chap = t('fst_place', { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), lands = Object.fromEntries(x.guests.map((g) => [g, land(s, g)])), wishes = x.wishes, list = wishes.map((w) => wishText(w, o.name)).join(' ');
-  let seats: number[] = []; const on = () => s.feast === x && feastOpen(s), shot = (what: FeastShot['what'], y: Partial<FeastShot> = {}): Shot => ({ k: 'feast', own, land: lands, wishes, seats: [...seats], next: what === 'plan' ? seats.length : -1, what, ...y });
+  const site = x.site || '', chap = t('fst_place' + site, { city: capital(o, s.player), date: o.date() }), own = land(s, s.player), lands = Object.fromEntries(x.guests.map((g) => [g, land(s, g)])), wishes = x.wishes, list = wishes.map((w) => wishText(w, o.name)).join(' ');
+  let seats: number[] = []; const on = () => s.feast === x && feastOpen(s), shot = (what: FeastShot['what'], y: Partial<FeastShot> = {}): Shot => ({ k: 'feast', site: x.site, own, land: lands, wishes, seats: [...seats], next: what === 'plan' ? seats.length : -1, what, ...y });
   let go = false;
-  yield { shot: shot('plan', { next: -1 }), chap, text: t('fst_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Users', label: t('fst_go'), sub: t('fst_go_s', { v: o.fmt(feastCost(s)), a: FEAST_STAB, b: FEAST_THREAT }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('fst_no'), go: () => o.run({ t: 'feast', seats: [] }) }] };
+  yield { shot: shot('plan', { next: -1 }), chap, text: t('fst_in' + site), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Users', label: t('fst_go'), sub: t('fst_go_s', { v: o.fmt(feastCost(s)), a: FEAST_STAB, b: FEAST_THREAT }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('fst_no'), go: () => o.run({ t: 'feast', seats: [] }) }] };
   if (!go) return;
   while (on()) {
     while (seats.length < FEAST_GUESTS - 1) {
@@ -3655,7 +3655,7 @@ export const feastFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on() || seats.length < FEAST_GUESTS) return;
   const hits = feastHits(x, seats); o.run({ t: 'feast', seats });
-  for (let i = 0; i < wishes.length; i++) { const w = wishes[i], ok = !!wishOk(w, seats); yield { shot: shot('dine', { wish: i }), chap, text: t(`fst_${w.k}_${ok ? 1 : 0}`, { a: o.name(w.a), b: w.b === undefined ? '' : o.name(w.b) }), sound: ok ? undefined : 'boo', ms: 3600 }; }
+  for (let i = 0; i < wishes.length; i++) { const w = wishes[i], ok = !!wishOk(w, seats); yield { shot: shot('dine', { wish: i }), chap, text: t(`fst_${w.k}_${ok ? 1 : 0}${(ok ? w.k === 'pal' : w.k === 'feud') && site ? '_' + site : ''}`, { a: o.name(w.a), b: w.b === undefined ? '' : o.name(w.b) }), sound: ok ? undefined : 'boo', ms: 3600 }; }
   const best = hits === wishes.length;
   yield { shot: shot('end', { hits }), chap, title: t(best ? 'fst_e2' : hits > 1 ? 'fst_e1' : 'fst_e0'), text: t(best ? 'fst_t2' : hits > 1 ? 'fst_t1' : 'fst_t0', { n: hits, m: wishes.length, a: FEAST_STAB, b: FEAST_THREAT }), sound: best ? 'triumph' : hits > 1 ? 'cheer' : 'loss' };
 })(), true);

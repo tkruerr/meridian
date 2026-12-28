@@ -19,7 +19,8 @@ export type Sfx =
   | 'aha' | 'womp' | 'sting' | 'splash' | 'sizzle' | 'whistle' // Minispiele (filmCue in cues.ts)
   | 'bells' // Jahreswechsel
   | 'jet' | 'flash' | 'ring' | 'cheer' | 'boo' | 'curtain' | 'voice' // Zwischensequenzen (cinema.ts)
-  | 'note0' | 'note1' | 'note2' | 'note3'; // Pauke, Tuba, Geige, Trompete (band.ts)
+  | 'note0' | 'note1' | 'note2' | 'note3' // Pauke, Tuba, Geige, Trompete (band.ts)
+  | 'voice0' | 'voice1' | 'voice2' | 'voice3'; // Esel, Hund, Katze, Hahn
 
 export interface AudioSettings {
   master: number; // 0…1
@@ -55,7 +56,7 @@ export const SFX_GAP: Record<Sfx, number> = {
   build: 250, coins: 250, study: 250, march: 500, engine: 700, horn: 900,
   whisper: 600, paper: 400, seal: 500, shipbell: 900, signal: 700,
   bells: 3000, sting: 300, aha: 400, womp: 400, splash: 250, sizzle: 700, whistle: 500,
-  jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
+  jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90, voice0: 90, voice1: 90, voice2: 90, voice3: 90,
 };
 
 const HOLD = 20, LAGE = new Set<Mood>(['peace', 'war', 'gloom', 'golden']);
@@ -324,6 +325,11 @@ class AudioEngine {
       case 'womp': [[60, 56], [58, 53], [62, 57]][ver].forEach((m, i) => this.tone(n(m), t + i * 0.24, i ? 0.55 : 0.22, 0.14, 'triangle', this.sfx, n(m - i * 2), 0.015, 0.3)); break;
       case 'boo': for (const m of [45, 46.4, 48]) this.tone(n(m), t, 1.5, 0.08, 'sawtooth', this.lowpass(420, t, 1.6), n(m - 3), 0.25, 0.5); this.hiss(t, 1.4, 0.16, 'bandpass', 420, 1, this.sfx, 0.4); break;
       case 'curtain': this.drum(t, 0.5, 62); for (const m of [50, 57, 62]) this.tone(n(m), t + 0.03, 2.4, 0.05, 'triangle', this.sfx, 0, 0.3, 0.6); break;
+      // Die Stadtmusikanten: Tierstimme und leise der Ton dazu, damit die Melodie erkennbar bleibt
+      case 'voice0': this.cry(this.sfx, t, 0.24, 0.13, n(62), n(67), 1000, 0); this.cry(this.sfx, t + 0.24, 0.34, 0.15, n(48), n(43), 620, 22, 0.2); this.tone(n(43), t, 0.45, 0.05, 'triangle'); break;
+      case 'voice1': for (const d of [0, 0.19]) this.cry(this.sfx, t + d, 0.14, 0.17, n(57), n(48), 720, 0, 0.16); this.tone(n(55), t, 0.45, 0.05, 'triangle'); break;
+      case 'voice2': this.cry(this.sfx, t, 0.52, 0.09, n(67), n(64), 1500, 0, 0.05); this.tone(n(64), t, 0.45, 0.05, 'triangle'); break;
+      case 'voice3': for (const [d, k, l] of [[0, 72, 0.1], [0.12, 74, 0.1], [0.24, 79, 0.32]] as const) this.cry(this.sfx, t + d, l, 0.09, n(k), n(k === 79 ? 74 : k), 1900, 0, 0.05); this.tone(n(72), t, 0.45, 0.05, 'triangle'); break;
       case 'note0': this.drum(t, 0.55, 98); this.tone(n(43), t, 0.5, 0.1, 'sine', this.sfx, n(41), 0.004, 0.3); break;
       case 'note1': for (const d of [0, 0.07]) this.tone(n(52 + d), t, 0.5, 0.1, 'sawtooth', this.lowpass(620, t, 0.6), 0, 0.03, 0.3); break;
       case 'note2': for (const d of [-0.05, 0.06]) this.tone(n(64 + d), t, 0.55, 0.055, 'sawtooth', this.lowpass(2400, t, 0.6), 0, 0.06, 0.45); break;

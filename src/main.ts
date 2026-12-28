@@ -11,7 +11,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { marchDays, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { marchDays, fightInfo, siegeInfo, type SiegeInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -167,10 +167,10 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
+  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
   cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, tideOpen, amassOpen, regainOpen, ripeOpen, givebackOpen, spoilsAny, spoilsAsk, spoilsCut, napOpen, phoenixOpen, PHOENIX_HEIR, nextOpen, dayNet, handsOpen, lastOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
@@ -232,7 +232,7 @@ import { FAKE_FILM, fakeCard } from './ui/fake';
 import { fakeOpen } from './sim/fake';
 import { RAT_FILM, ratCard } from './ui/rat';
 import { ratOpen } from './sim/rat';
-import { LION_FILM, lionCard } from './ui/lion';
+import { leoKey, LION_FILM, lionCard } from './ui/lion';
 import { lionOpen } from './sim/lion';
 import { TOWN_FILM, townCard } from './ui/town';
 import { townOpen } from './sim/town';
@@ -1204,7 +1204,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'museum': key = 'ev_mus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'salvo': key = 'ev_slv_' + (e.how === 'start' ? 'start' : e.n); raw = { city: `city:${e.city}` }; ids = { c: e.by }; cls = e.how === 'start' || !e.n ? 'bad' : 'good'; break;
       case 'shred': key = 'ev_shr_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.how === 'done' && e.who ? '_' + e.who : ''); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'cup': key = 'ev_cup_' + e.how; keys = { c: name(e.foe) }; cls = 'good'; break;
       case 'keep': key = e.mark ? 'ev_keep_mark' : 'ev_keep'; keys = { x: 'kp_' + e.id }; raw = { n: String(e.n), a: String(KEEP_STAB) }; gold = e.gold; cls = 'good'; break;
       case 'train': key = 'ev_trn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.c }; cls = e.how === 'done' ? 'good' : ''; break;
@@ -1269,17 +1269,17 @@ function handleEvents(evs: GameEvent[]) {
       case 'raft': key = 'ev_raft_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen'); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
-      case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'quest': key = 'ev_quest_' + e.how; gold = e.gold; cls = e.how === 'done' ? 'good' : ''; break;
       case 'lamp': key = 'ev_lamp_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'sock': key = 'ev_sock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'sock': key = 'ev_sock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'town': key = 'ev_twn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'lion': key = 'ev_leo_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
-      case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
+      case 'lion': key = 'ev_' + leoKey('', e) + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
+      case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done') + (e.site || ''); cls = e.n ? 'good' : ''; break;
       case 'fake': key = 'ev_fak_' + (e.how === 'start' ? 'start' : e.n === 5 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 5 ? 'good' : ''; break;
-      case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
+      case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done') + (e.team ? '_1' : ''); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
       case 'blaze': key = 'ev_blz_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'feast': key = 'ev_fst_' + (e.how === 'start' ? 'start' : e.n === 4 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 4 ? 'good' : ''; break;
@@ -2480,19 +2480,26 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
   placeTip(cx, cy);
 }
 
+/** Name der Stadt oder des Landes, dessen Sitz diese Zelle ist. */
+const placeName = (cell: number): string => { const c = cityAt(s, cell); return c >= 0 ? cityName(s, c, lang()) : name(s.owner[cell]); };
 /** Welche Stadt oder Hauptstadt eine Armee gerade belagert und wie lange es noch dauert. */
 function siegeText(a: GameState['armies'][number]): string {
-  const ax = a.cell % s.W, ay = Math.floor(a.cell / s.W);
-  let label = '', cell = -1;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    const y = ay + dy, i = y * s.W + ((ax + dx + s.W) % s.W);
-    if (y < 0 || y >= s.H || s.owner[i] === 0xffff || !atWar(s, a.owner, s.owner[i])) continue;
-    const c = cityAt(s, i), cap = s.countries[s.owner[i]].capital === i;
-    if (s.cities && siegeNeed(s, i) <= 0) continue; // unbefestigte Städte fallen sofort
-    if (cap || (c >= 0 && cell < 0)) { cell = i; label = c >= 0 ? cityName(s, c, lang()) : name(s.owner[i]); if (cap) break; }
+  const x = siegeInfo(s, a);
+  return x ? t('sge_on', { c: placeName(x.cell), n: x.left }) : t('as_siege');
+}
+/** Belagerung im Armeepanel: Fortschritt, oder was sie noch verhindert. */
+function siegeLine(list: GameState['armies']): string {
+  if (list[0].owner !== s.player) return '';
+  const seen = new Map<number, SiegeInfo>();
+  for (const a of list.slice(0, 40)) {
+    const x = siegeInfo(s, a), y = x && seen.get(x.cell);
+    if (x && x.block !== 'march' && (!y || (y.block && !x.block) || (y.block === x.block && x.left < y.left))) seen.set(x.cell, x);
   }
-  if (cell < 0) return t('tipSiege', { d: a.siege, n: '?' });
-  return s.cities ? t('siege2', { c: label, d: a.siege, n: siegeNeed(s, cell) }) : t('tipSiege', { d: a.siege, n: siegeDays(s, s.owner[cell]) });
+  return [...seen.values()].slice(0, 2).map((x) => {
+    const c = placeName(x.cell);
+    if (x.block) return `<div class="course bad"><b>${esc(t('sge_wait', { c }))}</b><small>${esc(t('sge_guard'))}</small></div>`;
+    return `<div class="course good"><b>${esc(t('sge_on', { c, n: x.left }))}</b><small>${esc(t('sge_stay', { date: fdate(s.day + x.left) }))}</small><span class="bar ok"><i style="width:${Math.round(Math.max(0, 1 - x.left / x.total) * 100)}%"></i></span></div>`;
+  }).join('');
 }
 
 /** Zeigt das Ziel eines Vorrückbefehls auf der Karte an (Hauptstadt des Feindes). */
@@ -2666,7 +2673,7 @@ function act(a: string, v: number) {
     case 'help': openHelp(v); break;
     case 'helpOff': closeHelp(); break;
     case 'helpCoach': closeHelp(); startCoach(); focusCountry(p); break;
-    case 'winfo': hideWinInfo(win); break;
+    case 'winfo': hideWinInfo(v === 1 ? 'saga' : win); break;
     case 'helpGo': {
       const go = HELP[v]?.go;
       closeHelp();
@@ -3689,7 +3696,15 @@ function troopStrip(list: GameState['armies']): string {
     if (them.length) foes.set(c, { us: fighting.filter((a) => them.some((b) => near(a.cell, b.cell))).reduce((x, a) => x + a.strength, 0), them: them.reduce((x, a) => x + a.strength, 0) });
   }
   const fights = [...foes].map(([c, v]) => `<div class="clash"><span>${flagHtml(s.countries[list[0].owner])}${esc(fmt(v.us))}</span><b>${esc(t('trClash', { c: name(c) }))}</b><span>${esc(fmt(v.them))}${flagHtml(s.countries[c])}</span><i class="tug"><i style="width:${Math.round((v.us / Math.max(1, v.us + v.them)) * 100)}%"></i></i></div>`).join('');
-  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
+  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}${fighting.length && list[0].owner === s.player ? fightHtml(fighting) : ''}`;
+}
+/** Wie das Gefecht steht: wer wohl zuerst weicht, Verluste am Tag und was den Ausschlag gibt. */
+function fightHtml(list: GameState['armies']): string {
+  const x = fightInfo(s, new Set(list.map((a) => a.id)));
+  if (!x) return '';
+  const q = x.own / Math.max(0.1, x.foe), word = q > 1.25 ? 'good' : q < 0.8 ? 'bad' : 'even';
+  const men = (v: number) => (v < 0.5 ? '0' : fmt(v));
+  return `<div class="course ${word}"><b>${esc(t('fgt_' + word))}</b><small>${esc(t('fgt_loss', { a: men(x.take), b: men(x.deal) }))}</small>${x.why.length ? `<ul>${x.why.slice(0, 5).map(({ k, v }) => `<li class="${v > 1 ? 'good' : 'bad'}" title="${esc(t(`fgt_${k}_t`))}">${icon(v > 1 ? 'ArrowUp' : 'ArrowDown')}${esc(t(`fgt_${k}`))}</li>`).join('')}</ul>` : ''}</div>`;
 }
 
 /** Nächste Stadt desselben Landes, höchstens so viele Felder entfernt. */
@@ -3842,7 +3857,7 @@ function sidePanel(): string {
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
     const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '', way = marchLine(list); // mit Befehl zählt das Ziel mehr als der Bedienhinweis
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}${way && !addArmies ? '' : `<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>`}${way}${troopStrip(list)}${oddsHtml(list)}
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}${way && !addArmies ? '' : `<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>`}${way}${siegeLine(list)}${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
       <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
