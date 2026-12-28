@@ -10,7 +10,7 @@ import { enemiesOf } from './state';
 import type { GameState, PenpalKind } from './types';
 import { namesOf, voicesOf } from './units';
 
-export const PENPAL_WAR = 6, PENPAL_GAP = 14, PENPAL_SPREAD = 8, PENPAL_DAYS = 14, PENPAL_REST = 150, PENPAL_MAX = 6, PENPAL_LONG = 75, PENPAL_CALM = 6, PENPAL_PAY = 2, PENPAL_STAB = [0, 1, 2, 3] as const;
+export const PENPAL_WAR = 6, PENPAL_GAP = 14, PENPAL_SPREAD = 8, PENPAL_DAYS = 14, PENPAL_REST = 150, PENPAL_AGAIN = 900, PENPAL_MAX = 6, PENPAL_LONG = 75, PENPAL_CALM = 6, PENPAL_PAY = 2, PENPAL_STAB = [0, 1, 2, 3] as const;
 /** Reihenfolge im Abenteuerbuch */
 export const PENPAL_TOUR: readonly PenpalKind[] = ['first', 'calm', 'lost', 'won', 'home'];
 export const penpalAlive = (s: GameState): boolean => !!s.penpal && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
@@ -29,7 +29,10 @@ export function openPenpal(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0), q
 export function penpalGo(s: GameState, pick: number): boolean {
   if (!penpalOpen(s) || (pick !== 0 && pick !== 1 && pick !== 2)) return false;
   const x = s.penpal!, kind = x.open!, k = s.countries[s.player];
-  if (kind === 'home') { if (pick) return false; const n = penpalScore(x.gave); if (!x.quick) s.penpalPast = { name: x.name, n: (s.penpalPast?.n ?? 0) + 1 }; delete s.penpal; s.penpalNext = s.day + PENPAL_REST; addStab(s, s.player, PENPAL_STAB[n]); s.events.push({ type: 'penpal', how: 'done', n }); return true; }
+  if (kind === 'home') { if (pick) return false; const n = penpalScore(x.gave); delete s.penpal;
+    // Nach beiden Geschichten bleibt es lange still, damit sich die Briefe nicht bald wiederholen
+    if (!x.quick) { const n = (s.penpalPast?.n ?? 0) + 1; s.penpalPast = { name: x.name, n }; s.penpalNext = s.day + (n % 2 ? PENPAL_REST : PENPAL_AGAIN); }
+    addStab(s, s.player, PENPAL_STAB[n]); s.events.push({ type: 'penpal', how: 'done', n }); return true; }
   if (!pick) { const v = penpalCost(s); if (k.treasury < v) return false; k.treasury -= v; addStab(s, s.player, 1); }
   x.gave.push({ kind, pick }); delete x.open; x.next = s.day + PENPAL_GAP + jitter(s, 443 + x.gave.length, PENPAL_SPREAD);
   if (x.quick) letter(s, PENPAL_TOUR[x.gave.length]); return true;

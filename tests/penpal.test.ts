@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, loadGame, openPenpal, PENPAL_DAYS, PENPAL_LONG, PENPAL_REST, PENPAL_STAB, PENPAL_TOUR, PENPAL_WAR, penpalCost, penpalNow, penpalOpen, penpalScore, penpalStep, saveGame } from '../src/sim';
+import { applyCommand, createGame, loadGame, openPenpal, PENPAL_AGAIN, PENPAL_DAYS, PENPAL_LONG, PENPAL_REST, PENPAL_STAB, PENPAL_TOUR, PENPAL_WAR, penpalCost, penpalNow, penpalOpen, penpalScore, penpalStep, saveGame } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
 
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
@@ -20,6 +20,6 @@ it('Im Abenteuerbuch folgt ein Brief auf den anderen', () => {
 });
 it('Im zweiten Krieg schreibt derselbe Mensch eine neue Geschichte, im dritten ein anderer die erste', () => {
   delete s.penpal; delete s.penpalPast; k.treasury = 1e5; const names: string[] = [], again: boolean[] = [];
-  for (let i = 0; i < 3; i++) { openPenpal(s, 4 + i); names.push(s.penpal!.name); again.push(!!s.penpal!.again); s.penpal!.open = 'home'; expect(go(0)).toBe(true); }
-  expect(again).toEqual([false, true, false]); expect(names[1]).toBe(names[0]); expect(s.penpalPast).toEqual({ name: names[2], n: 3 }); expect(loadGame(saveGame(s)).penpalPast).toEqual(s.penpalPast);
+  for (let i = 0; i < 3; i++) { openPenpal(s, 4 + i); names.push(s.penpal!.name); again.push(!!s.penpal!.again); s.penpal!.open = 'home'; expect(go(0)).toBe(true); if (i === 1) expect(s.penpalNext).toBe(s.day + PENPAL_AGAIN); }
+  expect(again).toEqual([false, true, false]); expect(s.penpalNext).toBe(s.day + PENPAL_REST); expect(names[1]).toBe(names[0]); expect(s.penpalPast).toEqual({ name: names[2], n: 3 }); expect(loadGame(saveGame(s)).penpalPast).toEqual(s.penpalPast);
 });
