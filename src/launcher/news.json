@@ -637,6 +637,19 @@
     }
   },
   {
+    "id": "2026-12-28-orte",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Schlachten am richtigen Ort",
+      "en": "Battles in the right place"
+    },
+    "text": {
+      "de": "Eine Schlacht in Österreich heißt nicht mehr nach Ljubljana. Und Liechtenstein liegt nicht mehr „über dem Meer“.",
+      "en": "A battle in Austria is no longer named after Ljubljana. And Liechtenstein is no longer “across the sea”."
+    }
+  },
+  {
     "id": "2026-12-28-ziele",
     "date": "2026-12-28",
     "image": "fort",
