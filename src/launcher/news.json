@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-nachrichten-bilder",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Ziege, Streik und Papierflieger",
+      "en": "Goats, strikes and paper planes"
+    },
+    "text": {
+      "de": "Sechs Nachrichten, die bisher nur eine Zeile waren, haben jetzt ein Bild: dein erstes Geschenk an ein Land, der Generalstreik, ein neu ausgebautes Vorkommen, der fertige Stützpunkt, eine Absage zum Bündnis und die Ruhe nach einem Aufstand.",
+      "en": "Six pieces of news that used to be a single line now have a picture: your first present to a country, the general strike, an expanded deposit, the finished base, a refused alliance and the calm after an uprising."
+    }
+  },
+  {
+    "id": "2026-12-28-agenten-szenen",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Deine Agenten berichten jetzt mit Bild",
+      "en": "Your agents now report in pictures"
+    },
+    "text": {
+      "de": "Ob Diebstahl, Sabotage, Unruhe oder Rufmord: Du siehst, wie der Einsatz ausging. Geht es gut, trägt das Plakat plötzlich Bart und Hörner. Geht es schief, ragen zwei Beine aus einem Fass. Auch fremde Agenten in deinem Land bekommen ihren Auftritt.",
+      "en": "Theft, sabotage, unrest or a smear campaign: you now see how the mission went. If it works, the poster suddenly wears a beard and horns. If it goes wrong, two legs stick out of a barrel. Foreign agents in your country get their scene too."
+    }
+  },
+  {
+    "id": "2026-12-28-neuer-kurs",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein neuer Kurs verändert den Marktplatz",
+      "en": "A new course changes the market square"
+    },
+    "text": {
+      "de": "Wählst du einen neuen Staatskurs, siehst du sofort, was er im Land auslöst: Der General und der Bäcker wippen um die Wette, die Wache strickt am geschlossenen Tor, und beim Gleichschritt trägt einer den Kochtopf statt des Helms. Sieben Kurse, sieben kleine Szenen.",
+      "en": "When you choose a new national course, you now see at once what it stirs up: the general and the baker ride the seesaw, the guard knits at the closed gate, and one marcher wears a cooking pot instead of a helmet. Seven courses, seven small scenes."
+    }
+  },
+  {
     "id": "2026-12-28-exil-szenen",
     "date": "2026-12-28",
     "image": "revolt",
@@ -75,6 +114,32 @@
     "text": {
       "de": "Ist dein Computer mit der Karte überfordert, wechselt das Spiel jetzt nach wenigen Sekunden von selbst auf die einfache Grafik. Bisher blieb es ausgerechnet auf den langsamsten Geräten bei der vollen. In den Einstellungen kannst du die Grafik jederzeit selbst wählen.",
       "en": "If the map is too much for your computer, the game now switches to simple graphics by itself within seconds. Until now, the slowest devices of all were stuck on full graphics. You can choose the graphics yourself at any time in the settings."
+    }
+  },
+  {
+    "id": "2026-12-28-antwort",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Länder antworten dir direkt",
+      "en": "Countries answer you directly"
+    },
+    "text": {
+      "de": "Bietest du einem Land ein Bündnis an, forderst Tribut oder schickst Hilfe, steht die Antwort jetzt gleich im Feld des Landes. Sagt es nein, erfährst du auch, was noch fehlt. Am Handy war das bisher kaum zu sehen.",
+      "en": "When you offer a country an alliance, demand tribute or send aid, its answer now appears right in the country's panel. If it says no, you also learn what is missing. On phones this was hard to see until now."
+    }
+  },
+  {
+    "id": "2026-12-28-blaettern",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Neuigkeiten zum Blättern",
+      "en": "News you can page through"
+    },
+    "text": {
+      "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
+      "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
     }
   },
   {
@@ -2964,7 +3029,10 @@
     "id": "2026-12-28-angriff",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Deine Armeen ziehen von selbst los", "en": "Your armies set out on their own" },
+    "title": {
+      "de": "Deine Armeen ziehen von selbst los",
+      "en": "Your armies set out on their own"
+    },
     "text": {
       "de": "Im Krieg greifen deine Armeen jetzt an, auch wenn du nichts befiehlst, und verteidigen dabei dein Land. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
       "en": "In war your armies now attack even if you give no orders, and they defend your country while doing so. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."

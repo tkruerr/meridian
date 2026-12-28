@@ -380,6 +380,12 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Exilregierung:** Aufruf, Widerstand, Waffenschmuggel und Sabotage zeigen sofort, was sie in der Heimat auslösen (`src/ui/exact.ts`), mit je drei wechselnden Texten und dem neuen Rückhalt.
 
+**Szenen zum Staatskurs:** Jeder der sieben Kurse hat ein eigenes Bild vom Marktplatz (`src/ui/square.ts`), das sofort nach der Wahl erscheint.
+
+**Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
+
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+
 **Der Zoo zieht um:** Ein friedliches Abenteuer (`src/sim/raft.ts`), frühestens ab Tag 55. Räuber, Pflanzenfresser und Futter müssen über den Fluss, ins Boot passt nur einer. Unbeaufsichtigt wird genascht, dann geht es zurück vor die Fahrt. Der kürzeste Weg braucht sieben Fahrten. Ohne Missgeschick und ohne große Umwege gibt es 3 Stabilität, sonst 2 oder 1. Nach drei Missgeschicken oder 15 Fahrten hilft ein großer Kahn. Es gibt zwei Besetzungen.
 
 **Die alte Inschrift:** Ein friedliches Abenteuer (`src/sim/glyph.ts`), frühestens ab Tag 110. Drei Tafeln zeigen erfundene Zeichen mit Bild. Daraus lässt sich eindeutig ablesen, was jedes Zeichen heißt: Anzahl, Farbe oder Ding. Die Reihenfolge der Zeichen wechselt. In der dritten Runde geht es umgekehrt vom Bild zu den Zeichen. Drei richtige Zeilen geben 3 Stabilität, zwei geben 2, sonst 1.
@@ -597,5 +603,7 @@ Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese
 - `npm run ai:train` probiert je Generation Varianten in denselben Welten aus und verschiebt die Werte zu den besten hin (`FIT=war` Kriegführung, `FIT=eco` Haushalt). Der Stand liegt in `tools/cache/ai-train.json`; ein Neustart macht dort weiter. Das Ergebnis (`params`) kommt nach `TRAINED` in `ai-params.ts`.
 
 ## Klang und Lizenzen
+
+Die Musik richtet sich nach der Lage: Frieden, Krieg, Not (Hauptstadt belagert oder Exil) und Goldenes Zeitalter haben eigene Stücke, die sich mit kurzen Pausen abwechseln. Die Noten stehen in `src/ui/score.ts`, gespielt werden sie von `src/ui/audio.ts`.
 
 Alle Klänge werden im Code erzeugt, es gibt keine fremden Audiodateien und damit keine Lizenzpflichten. Wer später echte Aufnahmen möchte, findet gemeinfreie (CC0) Quellen bei [Kenney](https://kenney.nl/assets/interface-sounds) (UI-Klänge) und auf [OpenGameArt](https://opengameart.org/content/cc0-music-1) (CC0-Musik). Dateien dann nach `public/audio/` legen und im Service Worker mit cachen.
