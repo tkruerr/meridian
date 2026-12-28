@@ -694,9 +694,15 @@ function albumHtml(c: WinCtx): string {
 }
 /** Fotoalbum für die Seite „Erfolge“ */
 export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
+/** Abenteuerbuch mit Suchfeld */
+function shelfHtml(c: WinCtx, hint = true): string {
+  const { esc } = c, sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
+  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // frisch geöffnet: Das Suchfeld ist leer
+  return `<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3>${hint ? `<p class="hint">${esc(t('prc_in'))}</p>` : ''}<label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+}
+/** Abenteuer vom Startbildschirm aus, ganz ohne laufende Partie. Sterne, Tagesrunde und Palastliga zählen überall gleich. */
+export const arcadeHtml = (c: WinCtx): string => `<div class="saves arcade" role="dialog" aria-label="${c.esc(t('arc_t'))}"><h2>${c.icon('Footprints')}${c.esc(t('arc_t'))}<span class="grow"></span><button data-a="arcadeOff" aria-label="${c.esc(t('close'))}">${c.icon('X')}</button></h2><div class="arc"><p class="hint">${c.esc(t('arc_in'))}</p>${tourHtml(c)}${leagueHtml(c)}${shelfHtml(c, false)}</div></div>`;
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
-  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // Fenster frisch geöffnet: Das Suchfeld ist leer
-  const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
+  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}${shelfHtml(c)}`;
 }
