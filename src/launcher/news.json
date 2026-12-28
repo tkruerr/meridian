@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-spaeter-seitenwechsel",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Den Plan noch einmal ändern",
+      "en": "Campaign: change your plan once more"
+    },
+    "text": {
+      "de": "Im letzten Kapitel kannst du es dir jetzt noch anders überlegen. An vier Stellen führt eine neue Antwort auf einen anderen Weg und damit zu anderen Enden. Um alles zu drucken, brauchst du allerdings die Akten.",
+      "en": "In the last chapter you can now change your mind. In four places a new answer leads to a different path and so to different endings. To print everything, though, you need the files."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-vorspann",
     "date": "2026-12-28",
     "image": "air",
