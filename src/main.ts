@@ -3086,7 +3086,7 @@ function renderSound() {
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
-    <label class="check wideonly tallonly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
+    <label class="check minionly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('films'))}</h3>
     <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
