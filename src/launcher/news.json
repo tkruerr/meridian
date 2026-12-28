@@ -13,6 +13,19 @@
     }
   },
   {
+    "id": "2026-12-28-weniger-fragen",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Weniger Fragen, und Zeit zum Antworten",
+      "en": "Fewer questions, and time to answer them"
+    },
+    "text": {
+      "de": "Liegt eine Frage offen, steht jetzt die Zeit, bis du antwortest. Danach geht es von selbst weiter. Es kommen deutlich weniger Fragen, und keine läuft mehr ab, bevor du sie sehen konntest. Kleine Abenteuer unterbrechen dich nicht mehr: Sie liegen als Einladung bereit, wenn du Lust hast.",
+      "en": "While a question is open, time now stands still until you answer. Then the game carries on by itself. Far fewer questions come up, and none runs out before you could see it. Small adventures no longer interrupt you: they wait as invitations for when you feel like it."
+    }
+  },
+  {
     "id": "2026-12-28-stadtgeschichten",
     "date": "2026-12-28",
     "image": "city",

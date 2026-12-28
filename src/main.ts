@@ -92,6 +92,7 @@ import { straitSituation, straitTip } from './ui/strait';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
+import { answerable, CALM_MS, INVITE_MS, INVITES, keepOpen, limitOf, RUNNING } from './ui/asks';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
 import { bestGrowth, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
@@ -545,7 +546,9 @@ let pauseNote = ''; // warum das Spiel von selbst angehalten hat
 // Entscheidungen: eine offen, die übrigen warten als Zeilen darunter
 const deck = new Deck();
 let slowOn = (() => { try { return localStorage.getItem('meridian.slow') !== '0'; } catch { return true; } })(); // Zeitlupe, solange eine Entscheidung offen liegt
-const pace = () => (slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steht
+const holding = (): boolean => slowOn && askHolds && deck.asking();
+const pace = () => (holding() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
@@ -605,7 +608,7 @@ let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '
 function showPalette(): void { setDiploPalette(colorblind); document.documentElement.classList.toggle('noredgreen', colorblind); }
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
 /** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
-let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
+let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 0); return v === 1 || v === 2 ? v : 0; } catch { return 0; } })();
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 0; } catch { return 0; } })(); // 0: noch nichts gewählt
 /** Größer geht es auf diesem Bildschirm nicht: Sonst passen Karten und ihre Antworten nicht mehr aufs Handy. */
 const uiCap = () => Math.max(1, UI_SCALES.filter((v) => v <= Math.min(innerWidth / (innerWidth <= 640 ? 335 : 900), innerHeight / 340)).pop() ?? 1);
@@ -728,7 +731,7 @@ async function boot() {
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
-  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents } });
+  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents, openCards, deck, dayDone, askPace } });
   applyUiScale();
   view.night = nightOn;
   showPalette();
@@ -769,7 +772,7 @@ async function boot() {
       const until = now + day.budget(pace() || SPEEDS[1], frame);
       // Höchstens ein Tag wird je Bild fertig; so kommen Oberfläche und Karte zwischen den Tagen immer an die Reihe.
       if (day.busy || (acc >= 1 && speed > 0)) {
-        if (!day.busy) { acc -= 1; if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; } // Partie des Tages: für alle gleich
+        if (!day.busy) { acc -= 1; if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; askPace(); } // Partie des Tages: für alle gleich
         if (day.run(s, until)) dayDone();
       }
       if (!day.busy) {
@@ -790,6 +793,16 @@ async function boot() {
   if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
 }
 
+/** Vor jedem Tag: Keine Frage läuft ab, bevor sie zu sehen war. Und solange eine wartet oder gerade eine beantwortet ist, kommt keine neue dazu. */
+function askPace(): void {
+  if (s.player < 0 || gameOver) return;
+  const cards = openCards();
+  for (const c of cards) if (!deck.served(c.id, INVITE_MS)) keepOpen(s, c.id);
+  if (isDay(s.settings.victory.id)) return; // Partie des Tages: für alle derselbe Takt
+  deck.rest = CALM_MS[askRate];
+  if (deck.calm(performance.now()) || cards.some((c) => !c.invite && !RUNNING.test(c.id) && deck.due(c.id))) s.asked = s.day;
+  if (cards.some((c) => c.invite && deck.due(c.id))) s.adventure = s.day;
+}
 /** Ein Spieltag ist fertig gerechnet: Ereignisse melden, Tipps und Erfolge prüfen. */
 function dayDone(): void {
   inLoop = true;
@@ -849,6 +862,10 @@ function name(id: number) { const c = s.countries[id]; return c ? countryName(c,
 
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
+/** Gründe zum Anhalten, zu denen eine Karte gehört, die ihrerseits die Zeit anhält. */
+const HELD_BY_CARD: ReadonlySet<string> = new Set(['proxy', 'feud', 'giant', 'court', 'hearts', 'offer', 'dilemma'].map((x) => 'ev_autoPause_' + x));
+/** Krieg am kleinen Schirm: Dann schlägt sich nur Dringendes von selbst auf. */
+const smallWar = (): boolean => matchMedia('(max-width:640px),(max-height:500px)').matches && s.player >= 0 && enemiesOf(s, s.player).length > 0;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
 /** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, Dünen in den Wüstenländern, sonst Panzer. */
 function warScene(by: number, on: number): SceneKind {
@@ -946,14 +963,17 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'woo' && e.phase !== 'gone') || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma' || (e.type === 'finale' && (e.how === 'open' || e.how === 'twist')) || (e.type === 'saga' && e.how === 'scene') || ((e.type === 'showdown' || e.type === 'speech') && e.how === 'start') || ((e.type === 'need' || e.type === 'last') && e.how === 'start') || (e.type === 'clash' && e.how === 'start') || (e.type === 'coup' && e.how === 'night')) ? 'ev_autoPause_dilemma' : '';
-  const autoPause = !!pauseWhy;
+  // Hält ohnehin die Karte die Zeit an, muss das Spiel nicht auch noch auf Pause: Nach der Antwort geht es von selbst weiter
+  const held = !!pauseWhy && slowOn && !introOpen && !selected.size && view.selectedCountry < 0 && !smallWar() && HELD_BY_CARD.has(pauseWhy);
+  const autoPause = !!pauseWhy && !held;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   // In der Einführung sind die Karten verdeckt: Wer vorher schon die Zeit laufen ließ, macht bei der Forschung weiter. Später tritt der Berater zurück, sonst stünde das Spiel ohne sichtbaren Grund.
   if (autoPause && introOpen) { if (coachAt < COACH_STEPS.indexOf('research')) goCoach(COACH_STEPS.indexOf('research')); else leaveCoach(); }
-  if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
+  if (held) lastFull = 0; // die Karte gleich zeigen, nicht erst nach ein paar Tagen
+  if (autoPause && pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Hält das Spiel wegen einer Karte an, liegt sie oben; die bisherige wartet darunter
-  if (autoPause) for (const e of evs) {
+  if (pauseWhy) for (const e of evs) {
     const id = e.type === 'coup' && e.how === 'night' ? 'coupNight' : e.type === 'giant' && (e.how === 'start' || e.how === 'last') ? 'giant' : e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'feud' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
     if (id) deck.show(id, performance.now());
   }
@@ -967,8 +987,8 @@ function handleEvents(evs: GameEvent[]) {
     noteOutcome(e);
     const home = e.type === 'war' && evs.some((x) => x.type === 'exile' && x.what === 'back'); // die Heimkehr aus dem Exil hat ihren eigenen Film, nicht den der Kriegserklärung
     const big = !home && !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
-    if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
-    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
+    if (filmMode && !introOpen && !gameOver && !INVITES.has(e.type) && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
+    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && !INVITES.has(cs[0]) && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
     if (cf) playFilm(cf);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
@@ -1756,7 +1776,7 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
+    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) { if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
@@ -2590,6 +2610,7 @@ function act(a: string, v: number) {
     case 'backGo': backOpen = false; setSpeed(1); return;
     case 'backLook': backOpen = false; break;
     case 'cardLater': deck.postpone(); break;
+    case 'cardNone': deck.decline(openCards().filter((c) => c.invite).map((c) => c.id)); break;
     case 'notes': logOpen = !logOpen; break;
     case 'noteTab': logWorld = v === 1; break;
     case 'noteOk': tickOff(log, v); break;
@@ -2680,7 +2701,7 @@ function openCards(): Card[] {
   const tight = matchMedia('(max-width:640px), (max-height:999px)').matches, land = view.selectedCountry >= 0; // sonst läge das eben angetippte Land unter der Karte versteckt
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !tight); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
   const gone = s.player >= 0 && !s.countries[s.player].alive; // untergegangen: Fragen an die alte Regierung würden nur die Exilregierung verdecken
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on && !(gone && HOME_ONLY.test(id))) out.push({ id, fits, html, title, pressing: PRESSING.test(id), urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last) }); };
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on && !(gone && HOME_ONLY.test(id))) out.push({ id, fits, html, title, pressing: PRESSING.test(id), urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last), invite: INVITES.has(id) && !(id === 'alien' && s.alien?.card === 'back') && !(id === 'clock' && s.clock?.card === 'back'), kept: !!limitOf(s, id) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -2951,18 +2972,21 @@ function cardPile(): { card: string; strip: string } {
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
   if (spoilsAsk(s)) deck.show('splask', now); // ebenso
   const phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches;
-  const quiet = (phone || flat) && s.player >= 0 && enemiesOf(s, s.player).length > 0;
-  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed, quiet);
+  const quiet = smallWar();
+  const dealt = deck.deal(openCards(), now, s.day, !speed, quiet), open = dealt.open;
+  const waiting = open ? dealt.waiting.filter((c) => !c.invite) : dealt.waiting; // unter einer Entscheidung stehen keine Einladungen
   cardAsFilm(open);
   let card = open?.html() ?? '';
+  askHolds = !!open && !RUNNING.test(open.id) && answerable(card);
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
   const own = /^(council:|splask)/.test(open?.id ?? '') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, lead = !!open && open.id.startsWith('clash') && !!s.clash?.lead /* wer gerade selbst befehligt, braucht den Platz für „Angriff!“ */, max = own || lead ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
   const tiny = (phone ? innerHeight <= 740 : !flat && innerHeight <= 680) && !!open && !own; // kurzes Handy oder niedriges Fenster: Der Platz gehört den Antworten der Karte, für das Wartende reicht die Zahl
-  const list = waiting.slice(0, tiny ? 0 : max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
-  const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
-  const head = (tiny || lead) && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
-  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
+  const fun = !open && waiting.length > 0 && waiting.every((c) => c.invite); // nur Einladungen: nichts, was drängt
+  const list = waiting.slice(0, tiny ? 0 : fun ? Math.min(max, 2) : max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : c.invite ? ' class="fun"' : ''}>${icon(c.urgent ? 'Bell' : c.invite ? 'Gift' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
+  const slow = open && !own && slowOn && (holding() ? speed > 0 : speed > 1 && deck.slow(now)) ? `<p>${icon('Hourglass')}${esc(t(holding() ? 'cardHold' : 'cardSlow'))}</p>` : '';
+  const head = (tiny || lead) && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : fun ? 'cardFun' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
+  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : fun ? `<button class="link" data-a="cardNone">${esc(t('cardNone'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
   return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
@@ -3134,7 +3158,7 @@ function renderSound() {
     <p class="hint">${esc(t('films_t'))}</p>
     <h3>${esc(t('asks'))}</h3>
     <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
-    <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate] }))}</p>
+    <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate], sec: CALM_MS[askRate] / 1000 }))}</p>
     <h3>${esc(t('nt_bell'))}</h3>
     <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
