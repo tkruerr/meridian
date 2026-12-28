@@ -1651,6 +1651,19 @@
     }
   },
   {
+    "id": "2026-12-28-briefkasten",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Wann schreibt dir jemand?",
+      "en": "When does someone write to you?"
+    },
+    "text": {
+      "de": "Ist der Briefkasten im Weltrat noch leer, steht dort jetzt, womit du Post von anderen Staatschefs bekommst. Und Wetterfrosch Quaki sagt bei Sturm nicht jedes Mal dasselbe.",
+      "en": "While the letterbox in the world council is still empty, it now tells you what earns you mail from other heads of state. And Croaky the weather frog no longer says the same thing at every storm."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
