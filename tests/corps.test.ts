@@ -45,6 +45,13 @@ describe('Hilfstruppen der Vasallen', () => {
     expect(atWar(s, far, deu)).toBe(false); expect(atWar(s, near, deu)).toBe(true);
     expect(s.countries[far].manpower).toBe(28000); expect(s.countries[pol].manpower).toBe(men + 12000);
   });
+  it('Unter Bots schickt auch ein Vasall neben seinem Herrn nur Männer, wenn der Feind weit weg ist; beim Spieler kämpft er', () => {
+    for (const player of ['BRA', 'DEU']) {
+      const { s, id, deu } = world(player), cze = id('CZE'), foe = id('EGY');
+      vassalize(s, cze, deu); s.stats[cze].armyStrength = 0.1 * s.stats[foe].armyStrength;
+      expect(sendsMen(s, cze, deu, foe)).toBe(player === 'BRA');
+    }
+  });
   it('Dem Spieler steht auch ein ferner Verbündeter selbst bei', () => {
     const { s, id, deu, pol } = world('POL'), far = id('NZ1');
     formAlliance(s, far, pol); expect(warJoiners(s, deu, pol)).toContain(far); expect(warGivers(s, deu, pol)).toEqual([]);
