@@ -75,6 +75,15 @@ describe('Klang', () => {
     audio.setFilm(false); expect(now()).toBe('peace');
   });
 
+  it('Ein gewähltes Stück spielt, bis eine Szene kommt', () => {
+    const now = () => (audio as unknown as { mood: string }).mood;
+    audio.setMood('peace'); audio.hear('march'); expect(now()).toBe('war'); expect(audio.wished).toBe('march');
+    audio.setMood('golden'); expect(now()).toBe('war');
+    audio.setFilm(true); expect(audio.wished).toBe(''); expect(now()).toBe('golden'); audio.setFilm(false);
+    audio.hear('gibt es nicht'); expect(audio.wished).toBe('');
+    expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
+  });
+
   it('Die Musik folgt der Lage', () => {
     const game = (x: object): GameState => ({ player: 0, day: 10, countries: [{ alive: true, capital: 1 }, { alive: true, capital: 2 }], owner: [9, 0, 1], wars: [], armies: [], ...x }) as unknown as GameState;
     const wars = [{ a: 1, b: 0 }];
