@@ -6,8 +6,8 @@ import { createGame, saveGame } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
-import { initI18n } from '../src/ui/i18n';
-import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks } from '../src/ui/practice';
+import { initI18n, setLang } from '../src/ui/i18n';
+import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks, seekDrills } from '../src/ui/practice';
 import { DUEL_LEN, noteRival, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
@@ -62,4 +62,10 @@ it('Palastliga: Nach dem achten Sieg gibt es die Siegerehrung, und zwar nur einm
   for (const r of RIVALS.slice(0, 7)) while (!rivalWins(r.id)) noteRival(r.id);
   const play = () => { let k = 0, n = 0, party = 0, won = false; const f = matchFilm(o, 7, () => 5 + 7 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'champs') party++; if (b.shot.k === 'match' && b.shot.end) { won = b.shot.end === 'won'; b.picks!.at(-1)!.go(); } else b.picks?.find((p) => !p.off)!.go(); } return { party, won }; };
   const a = play(), done = rivalsDone(); expect(a.party).toBe(a.won ? 1 : 0); expect(done).toBe(a.won ? 8 : 7); if (!a.won) noteRival('mara'); expect(rivalsDone()).toBe(8); expect(play().party).toBe(0);
+});
+it('Die Suche im Abenteuerbuch findet nach Namen, Beschreibung und ohne Umlaute', () => {
+  setLang('de');
+  expect(seekDrills('schaf')[0]).toBe('sheep'); expect(seekDrills('  ')).toEqual([]); expect(seekDrills('qqq')).toEqual([]);
+  expect(seekDrills('elfmeter')).toEqual(['kick']); expect(seekDrills('ratsel')).toContain('coon'); // Schreibtisch-Rätsel
+  expect(seekDrills('Torwart lehnt')).toEqual(['kick']); // Wörter aus der Beschreibung
 });

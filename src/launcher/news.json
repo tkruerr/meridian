@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-elf-kilo-kuchen",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Elf Kilo Kuchen",
+      "en": "Campaign: eleven kilos of cake"
+    },
+    "text": {
+      "de": "Zwei neue Zwischenspiele: Brennt dir in Kapitel 3 das Archiv ab, puzzeln vierzig Leute den Speiseplan der Kantine zusammen. Und während des Prozesses in Kapitel 5 kann jemand einen Kuchen abgeben, der für einen Kuchen viel zu schwer ist.",
+      "en": "Two new interludes: if the archive burns down in chapter 3, forty people piece together the canteen menu. And during the trial in chapter 5 somebody may hand in a cake that is far too heavy for a cake."
+    }
+  },
+  {
     "id": "2026-12-28-katze-null",
     "date": "2026-12-28",
     "image": "city",
@@ -920,6 +933,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-abenteuer-suchen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Finde dein Lieblingsabenteuer sofort",
+      "en": "Find your favourite adventure at once"
+    },
+    "text": {
+      "de": "Das Abenteuerbuch hat jetzt eine Suche und klappt erst auf Wunsch ganz auf. Auch die Erfolge sind kürzer und zeigen zuerst, was du fast geschafft hast.",
+      "en": "The adventure book now has a search and only opens fully when you ask. Achievements are shorter too and show first what you have almost done."
     }
   },
   {
@@ -4345,7 +4371,10 @@
     "id": "2026-12-28-kurs",
     "date": "2026-12-28",
     "image": "sea",
-    "title": { "de": "Fremde Heere halten Kurs", "en": "Foreign armies stay on course" },
+    "title": {
+      "de": "Fremde Heere halten Kurs",
+      "en": "Foreign armies stay on course"
+    },
     "text": {
       "de": "Heere anderer Länder kehrten bisher oft mitten auf dem Meer um, manchmal mehrmals. Jetzt fahren sie dorthin, wohin sie wollten. Und wer nicht klar stärker ist, schickt seine Soldaten nicht mehr um die halbe Welt.",
       "en": "Armies of other countries often turned around in the middle of the sea, sometimes several times. Now they go where they meant to go. And those who are not clearly stronger no longer send their soldiers halfway around the world."

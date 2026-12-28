@@ -129,7 +129,26 @@ export const SHELVES: Record<string, readonly DrillId[]> = {
 };
 const TABS = ['all', 'fresh', ...Object.keys(SHELVES)];
 let shelf = 'all';
-export const pickShelf = (i: number): void => { shelf = TABS[i] ?? 'all'; };
+/** So viele Abenteuer zeigt das Buch, bevor man es ganz aufschlägt */
+const PEEK = 12;
+let bookOpen = false, bookQ = '';
+export const pickShelf = (i: number): void => { shelf = TABS[i] ?? 'all'; bookOpen = false; bookQ = ''; };
+export const openBook = (): void => { bookOpen = !bookOpen; };
+export const findDrill = (q: string): void => { bookQ = q; };
+const plain = (x: string): string => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/** Abenteuer, deren Name oder Beschreibung alle gesuchten Wörter enthält; Treffer im Namen stehen vorn */
+export function seekDrills(q: string): DrillId[] {
+  const words = plain(q).split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const name = (id: DrillId): string => plain(t('prc_' + id)), hit = DRILL_IDS.filter((id) => { const x = name(id) + ' ' + plain(t('prc_' + id + '_s')); return words.every((w) => x.includes(w)); });
+  const first = (id: DrillId): number => (words.every((w) => name(id).includes(w)) ? 0 : 1);
+  return hit.sort((a, b) => first(a) - first(b));
+}
+/** Das Abenteuerbuch: Regale, sonst die Treffer der Suche */
+export function bookHtml(c: WinCtx): string {
+  const { s, esc } = c, seek = bookQ.trim(), all = seek ? seekDrills(seek) : onShelf(shelf), few = !seek && all.length > PEEK + 3, list = few && !bookOpen ? all.slice(0, PEEK) : all;
+  const tabs = seek ? '' : `<div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>`;
+  return `${tabs}${all.length ? '' : `<p class="hint">${esc(t(seek ? 'prc_none' : 'prc_sh_none'))}</p>`}<div class="drills">${list.map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>${few ? `<button class="wide" data-a="bookAll" aria-expanded="${bookOpen}">${esc(bookOpen ? t('sit_less') : t('prc_all', { n: all.length }))}</button>` : ''}`;
+}
 const onShelf = (k: string): readonly DrillId[] => (k === 'all' ? DRILL_IDS : k === 'fresh' ? DRILL_IDS.filter((id) => stars(id) < 0) : SHELVES[k]);
 type Grade = (events: readonly GameEvent[]) => number;
 interface Drill { film: (o: Studio, fresh: boolean) => Film; /** Stellt die Lage her und liefert, wie danach bewertet wird. */ set: (s: GameState, foe: number, n: number) => Grade; pic: (s: GameState) => Shot }
@@ -643,7 +662,7 @@ function leagueHtml(c: WinCtx): string {
 /** Knöpfe für Tagesrunde und Zufallsrunde */
 function tourHtml(c: WinCtx): string {
   const { esc } = c, day = tourToday(), did = tour.day === day, ids = tourIds(daySeed(day));
-  return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button></div>`;
+  return `<div class="tourbar"><button data-a="tour" data-v="1">${c.icon('Trophy')}<span><b>${esc(t('tour_day'))}</b><small>${esc(did ? t('tour_did', { n: tour.score ?? 0, m: TOUR_LEN * 3 }) : ids.map((id) => t('prc_' + id)).join(', '))}</small></span></button><button data-a="tour" data-v="0">${c.icon('Play')}<span><b>${esc(t('tour_free'))}</b><small>${esc(tour.top !== undefined ? t('tour_best', { n: tour.top, m: TOUR_LEN * 3 }) : t('tour_free_s'))}</small></span></button><button data-a="bookGo">${c.icon('Search')}<span><b>${esc(t('prc_pick'))}</b><small>${esc(t('prc_pick_s', { n: DRILL_IDS.length }))}</small></span></button></div>`;
 }
 let painter: FilmSet | null = null, eye: IntersectionObserver | null = null;
 /** Bilder, die noch gemalt werden müssen; gemalt wird erst, was gleich zu sehen ist. */
@@ -676,6 +695,7 @@ function albumHtml(c: WinCtx): string {
 export const albumPage = (c: WinCtx): string => snapsHtml(c.esc, (key, pic) => photo(key, () => pic));
 export function practiceHtml(c: WinCtx): string {
   const { s, esc } = c; if (!s.cities || s.player < 0 || s.exile || !s.countries[s.player]?.alive) return '';
+  if (typeof document !== 'undefined' && !document.querySelector('[data-drill]')) bookQ = ''; // Fenster frisch geöffnet: Das Suchfeld ist leer
   const sum = DRILL_IDS.reduce((n, id) => n + Math.max(0, stars(id)), 0);
-  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><div class="shelves">${TABS.map((k, i) => `<button data-a="shelf" data-v="${i}" aria-pressed="${k === shelf}" class="${k === shelf ? 'on' : ''}">${esc(t('prc_sh_' + k))}<small>${onShelf(k).length}</small></button>`).join('')}</div>${onShelf(shelf).length ? '' : `<p class="hint">${esc(t('prc_sh_none'))}</p>`}<div class="drills">${onShelf(shelf).map((id) => `<button data-a="drill" data-v="${DRILL_IDS.indexOf(id)}"><img alt="" ${thumb(s, id)}><b>${esc(t('prc_' + id))}</b><small>${esc(t('prc_' + id + '_s'))}</small><i aria-label="${esc(t('prc_star', { n: Math.max(0, stars(id)) }))}" class="${stars(id) > 0 ? 'on' : ''}">${stars(id) < 0 ? esc(t('prc_new')) : row(stars(id))}</i></button>`).join('')}</div>`;
+  return `<h3>${esc(t('tour_h'))}</h3>${tourHtml(c)}${leagueHtml(c)}${luckHtml(c)}${cupHtml(c)}${vitrineHtml(c)}${albumHtml(c)}<h3>${esc(t('prc_t'))} · ${sum} / ${DRILL_IDS.length * 3} ★</h3><p class="hint">${esc(t('prc_in'))}</p><label class="find">${c.icon('Search')}<input type="search" data-drill enterkeyhint="search" autocomplete="off" placeholder="${esc(t('prc_find'))}" aria-label="${esc(t('prc_find'))}"></label><div class="drillbook">${bookHtml(c)}</div>`;
 }
