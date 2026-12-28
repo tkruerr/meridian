@@ -120,6 +120,8 @@ export interface Country {
   nextOcc?: number;
   neutral?: number; // neutral seit diesem Tag (shield.ts)
   nextNeutral?: number;
+  quarter?: { id: QuarterId; grow: number }; // Viertel im Bau und seine Tage (quarter.ts)
+  quarters?: QuarterId[]; // fertige Viertel
   perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
   aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
@@ -151,6 +153,7 @@ export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
+export type QuarterId = 'bank' | 'campus' | 'old';
 export type SiteKind = 'mine' | 'port' | 'heart' | 'near';
 export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
@@ -767,6 +770,7 @@ export type GameEvent =
   | { type: 'polar'; how: 'offer' | 'go' | 'card' | 'good' | 'bad' | 'lost' | 'pole' | 'second' | 'fail' | 'done'; foe: number }
   | { type: 'ring'; how: 'plan' | 'join' | 'out' | 'strike' | 'drop' | 'off' | 'won' | 'over' | 'left'; foe: number; by?: number }
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
+  | { type: 'quarter'; how: 'new' | 'grown' | 'done'; id: QuarterId }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'corridor'; host: number } // eingeschlossene Truppen des Spielers dürfen durchziehen (corridor.ts)
