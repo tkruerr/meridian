@@ -9,7 +9,7 @@ import { enemiesOf } from './state';
 import type { GameState, WorldgamesAct, WorldSport } from './types';
 import { ranking } from './victory';
 
-export const WG_SPORTS: readonly WorldSport[] = ['tub', 'pull', 'cheese', 'stairs', 'boot', 'cycle'];
+export const WG_SPORTS: readonly WorldSport[] = ['tub', 'pull', 'cheese', 'stairs', 'boot', 'cycle', 'sack', 'stilt', 'chair', 'waiter'];
 export const WG_FIRST = 240, WG_EVERY = 730, WG_OPEN = 25, WG_PATIENCE = 40, WG_TRAIN = 120, WG_START = 60, WG_EVENTS = 3;
 export const WG_BID_DAYS = 15, WG_LAVISH_DAYS = 40, WG_COACH_DAYS = 12, WG_SOUP_DAYS = 3, WG_BACK_REL = 12, WG_HOST_DAYS = 60, WG_HOST_REL = 6;
 export const WG_BONUS = { bid: 12, lavish: 20 } as const, WG_FORM = { steady: 0, coach: 0.1, soup: 0.18 } as const, WG_HOST_FORM = 0.1, WG_SCANDAL = 0.25, WG_SCANDAL_STAB = -5;

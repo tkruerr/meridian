@@ -10,7 +10,7 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { bornName, METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
+import { bornName, mightOf, METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -47,7 +47,7 @@ import { gfxBare, gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
-export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
+export const MAP_MODES = ['political', 'diplomacy', 'might', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
 type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
@@ -639,7 +639,7 @@ export class MapView {
   }
 
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
-  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues'; }
+  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues' || this.mode === 'might'; }
 
   /** Fernschlag: Flugbahn vom Startort, dann der Einschlag. shot: kurz vor dem Ziel abgefangen. */
   markBlast(cell: number, kind: StrikeKind, from = -1, shot = false): void {
@@ -1875,7 +1875,15 @@ export function heatOf(s: GameState, mode: MapMode): number[] {
   const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
   return s.countries.map((c) => Math.max(0, Math.min(1, mode === 'tech' ? (c.techs?.length ?? 0) / max : ((c.stab ?? 60) - 15) / 70)));
 }
+/** Farbe zwischen niedrig (0) und hoch (1). */
+const heatTint = (v: number): RGB => {
+  const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
+};
+/** Farbe einer Stufe aus dem Kräftevergleich: Grün heißt schwächer als du, Rot heißt stärker. */
+export const mightTint = (g: number): RGB => (g === -1 ? [...DIPLO.me] : g === -2 ? [...DIPLO.ally] : heatTint(1 - g / 4)) as RGB;
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
+  if (mode === 'might') return s.player >= 0 ? s.countries.map((c) => mightTint(c.alive ? mightOf(s, c.id) : 2)) : null;
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
   if (mode === 'leagues') {
     const col = leagueColors(s), out = s.countries.map(() => [...LEAGUE_NONE] as RGB);
@@ -1884,10 +1892,7 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
     return out;
   }
   if (mode !== 'stability' && mode !== 'tech') return null;
-  return heatOf(s, mode).map((v) => {
-    const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
-    return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
-  });
+  return heatOf(s, mode).map(heatTint);
 }
 
 /**
