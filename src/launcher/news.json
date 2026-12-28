@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-admiral-lernt",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Der Papagei lernt ein neues Wort",
+      "en": "Campaign: the parrot learns a new word"
+    },
+    "text": {
+      "de": "Fünf weitere Szenen haben eine dritte Antwort. Bring Papagei Admiral ein neues Wort bei, schick dem Zirkel das Kochbuch der Kantine als Staatsgeheimnis oder koche Suppe aus den Tomaten, die vor dem Gericht fliegen.",
+      "en": "Five more scenes have a third answer. Teach Admiral the parrot a new word, send the Circle the canteen cookbook as a state secret, or make soup from the tomatoes flying outside the courthouse."
+    }
+  },
+  {
     "id": "2026-12-28-dritte-antwort",
     "date": "2026-12-28",
     "image": "duel",
@@ -21,8 +34,8 @@
       "en": "Campaign: the story album"
     },
     "text": {
-      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen.",
-      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding."
+      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen. Tippe eine Szene an, um deine Antworten und ihre Folgen nachzulesen.",
+      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding. Tap a scene to look back at your answers and what came of them."
     }
   },
   {
@@ -208,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-palastliga",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Die Palastliga: Schlägst du Mara?",
+      "en": "The Palace League: can you beat Mara?"
+    },
+    "text": {
+      "de": "Im Abenteuerbuch fordern dich jetzt acht Figuren heraus, von Waldi bis Mara. Drei Minispiele, die meisten Sterne gewinnen. Traust du dich an ihr Lieblingsfach, gibt es einen Extrastern.",
+      "en": "In the adventure book, eight characters now challenge you, from Waldi to Mara. Three mini-games, most stars wins. Dare to pick their favourite and you get an extra star."
+    }
+  },
+  {
     "id": "2026-12-28-flugschreiber",
     "date": "2026-12-28",
     "image": "sea",
@@ -218,6 +244,19 @@
     "text": {
       "de": "Deine allererste Antwort in der Kampagne zählt jetzt: Du folgst heimlich der Spur bis zu einem Flugschreiber am Strand, hältst ein Versprechen an dein Volk oder bringst dein Land in Ordnung. In Kapitel 3 findest du außerdem ein Notizbuch in Geheimschrift. Wer es entziffert, hat es vor dem Maskenball leichter.",
       "en": "Your very first answer in the campaign now matters: follow the trail in secret to a flight recorder on a beach, keep a promise to your people, or put your country in order. In chapter 3 you will also find a notebook written in code. Crack it and the run-up to the masked ball gets easier."
+    }
+  },
+  {
+    "id": "2026-12-28-quirl",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Im Labor qualmt es unter dem Tuch",
+      "en": "Smoke under the cloth in the lab"
+    },
+    "text": {
+      "de": "Bevor Professorin Quirl eine neue Erfindung zeigt, passiert jetzt jedes Mal etwas anderes: Kinder spicken unter das Tuch, die Laborgans sitzt in der ersten Reihe, oder drei Feuerlöscher stehen bereit.",
+      "en": "Before Professor Quirl unveils a new invention, something different now happens each time: children peek under the cloth, the lab goose takes a front-row seat, or three fire extinguishers stand by."
     }
   },
   {

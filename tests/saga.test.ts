@@ -306,4 +306,11 @@ describe('Kampagne', () => {
       for (const k of keys) { const x = t(k, v); expect(x, `${l} ${k}`).not.toBe(k); expect(x, k).not.toContain('{{'); }
     }
   });
+  it('zählt neue Partner auch dann, wenn alte Freunde abkühlen', () => {
+    const { s, p, x } = start('POL', 'mara'), others = s.countries.filter((c) => c.alive && c.id !== p && c.id !== x.foe).slice(0, 4).map((c) => c.id), to = (c: number, v: number) => addRelation(s, p, c, v - relation(s, p, c));
+    for (const c of s.countries) if (c.alive && c.id !== p) to(c.id, 0);
+    to(others[0], 60); to(others[1], 60); x.at = 'table'; x.ch = 6; x.open = true; delete x.due; pick(s, 0); expect(x.task).toMatchObject({ id: 'swing', base: 2, goal: 2 });
+    to(others[0], 0); to(others[1], 0); s.day++; sagaStep(s); expect(sagaProgress(s)?.have).toBe(0);
+    to(others[2], 60); s.day++; sagaStep(s); expect(sagaProgress(s)?.have).toBe(1); to(others[3], 60); s.day++; sagaStep(s); expect(x.at).toBe('door');
+  });
 });
