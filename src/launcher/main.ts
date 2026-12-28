@@ -14,7 +14,7 @@ import { Scene, type SceneKind } from '../render/scenes';
 import { IdbSaveStore } from '../save/store';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION } from '../save/version';
 import { isDesktopApp } from '../ui/platform';
-import { isNewSince, parseManifest, parseNews, planUpdate, type Manifest } from './manifest';
+import { isNewSince, mixNews, parseManifest, parseNews, planUpdate, type Manifest } from './manifest';
 import bundledNews from './news.json';
 import { day, lang, setLang, t, type Key } from './texts';
 
@@ -49,7 +49,7 @@ const NEWS_SHOWN = 30; // Hunderte Karten liest niemand, und sie bremsen jeden N
 const news = () => {
   // Nach einem Update kann die gemerkte Fassung älter sein als die mitgelieferte
   const m = manifest && Date.parse(manifest.builtAt) >= (Date.parse(BUILD_TIME) || 0) ? manifest.news : [];
-  return (m.length ? m : parseNews(bundledNews)).slice(0, NEWS_SHOWN);
+  return mixNews((m.length ? m : parseNews(bundledNews)).slice(0, NEWS_SHOWN * 2)).slice(0, NEWS_SHOWN);
 };
 
 // ---------- Anzeige ----------

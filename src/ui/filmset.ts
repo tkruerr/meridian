@@ -133,6 +133,7 @@ import { type ConquestShot, drawConquest } from './conquest';
 import { drawFirstDay, type FirstDayShot } from './firstday';
 import { drawLongNight, type LongNightShot } from './longnight';
 import { type BowsShot, drawBows } from './bows';
+import { drawRedline, type RedlineShot } from './redline';
 import { type CarpetShot, drawCarpet } from './carpet';
 import { type DaybreakShot, drawDaybreak } from './daybreak';
 import { drawRally, type RallyShot } from './rally';
@@ -301,6 +302,7 @@ export type Shot =
   | ({ k: 'conquest'; photo?: Shot } & ConquestShot)
   | ({ k: 'firstday' } & FirstDayShot)
   | ({ k: 'bows' } & BowsShot)
+  | ({ k: 'redline' } & RedlineShot)
   | ({ k: 'carpet' } & CarpetShot)
   | ({ k: 'daybreak'; photo?: Shot } & DaybreakShot)
   | ({ k: 'longnight'; photo?: Shot } & LongNightShot)
@@ -529,6 +531,7 @@ export class FilmSet {
       case 'firstday': drawFirstDay(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'daybreak': drawDaybreak(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'carpet': drawCarpet(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'redline': drawRedline(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
       case 'bows': drawBows(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
       case 'longnight': drawLongNight(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'verdict': drawVerdict(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;

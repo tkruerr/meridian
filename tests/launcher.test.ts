@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNewSince, parseManifest, parseNews, planUpdate } from '../src/launcher/manifest';
+import { isNewSince, mixNews, parseManifest, parseNews, planUpdate } from '../src/launcher/manifest';
 import news from '../src/launcher/news.json';
 // @ts-expect-error reines Node-Skript ohne Typen
 import { parseChanges } from '../tools/build-manifest.mjs';
@@ -16,6 +16,12 @@ describe('Launcher', () => {
   });
   it('startet direkt nach einem Update kein zweites von selbst (keine Endlosschleife)', () => {
     expect(planUpdate(next, cur, true, true)).toBe('offer');
+  });
+  it('mischt die Themen eines Tages, ohne Tage zu vertauschen', () => {
+    const n = (id: string, date: string, de: string) => ({ id, date, image: 'land' as const, title: { de, en: de }, text: { de: '', en: '' } });
+    const l = [n('a', '2026-12-28', 'Kampagne: A'), n('b', '2026-12-28', 'Kampagne: B'), n('c', '2026-12-28', 'Krieg'), n('d', '2026-12-28', 'Handel'), n('e', '2026-12-27', 'Kampagne: E'), n('f', '2026-12-27', 'Meer')];
+    expect(mixNews(l).map((x) => x.id).join('')).toBe('acdbfe');
+    expect(mixNews(parseNews(news))).toHaveLength(news.length);
   });
   it('lässt kaputte Einträge weg und verwirft Angaben ohne Version', () => {
     expect(parseManifest({ news: [] })).toBeNull();
