@@ -465,17 +465,18 @@ function council(c: WinCtx): Paged {
   const act = (s.resolutions ?? []).map((r) => `<li>${planHtml('mo_' + r.kind)}<span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
   const from = Math.max(150, (s.nextMotion ?? 300) - 300);
   const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
+  const poor = k.treasury < motionCost(s, p); // fehlt das Gold, hilft auch kein Ziel
   const list = MOTIONS.map((kind) => {
     const tg = needsTarget(kind) ? (kind === 'sanction' && sel === p ? -1 : sel) : -1;
     const ok = canPropose(s, p, kind, tg);
-    const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
+    const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : poor ? t('bb_gold') : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('mo_go')), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
   // Ziel gleich hier wählen: Am Handy verdeckt das Fenster die Karte
   const near = m ? '' : targetRow(c, fitting(c, true, (x) => canPropose(s, p, 'sanction', x)));
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
   const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}${gearsHtml(c)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
-    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
+    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${m ? hint(c, t('propose_busy', { date: c.fdate(m.until) })) : s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : poor ? hint(c, t('propose_poor', { v: fmt(motionCost(s, p)), h: fmt(Math.max(0, k.treasury)) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
   return { top: '', pages: { hall, mail: mailHtml(c), powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }
 
