@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-krakenzauber",
+    "id": "2026-12-28-waschbaer-und-stuehle",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "vote",
     "title": {
-      "de": "Ein Krake zaubert, Elefanten schießen Elfmeter",
-      "en": "An octopus does magic, elephants take penalties"
+      "de": "Kampagne: ein Waschbär vor Gericht",
+      "en": "Campaign: a raccoon in court"
     },
     "text": {
-      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Im Korallenriff zaubert der Krake Kallisto mit Muscheln und Tinte, in der Savanne verrät der Rüssel die Ecke beim Elfmeter, und auf der Stadtwiese landet eine fliegende Untertasse mit einer Nachricht für dich. Außerdem hat die Schulkatze Socke ein Siegerbild zerkratzt, und im Zoo wartet eine Arche mit elf Plätzen.",
-      "en": "Five more mini-games have a second setting. On the coral reef Kallisto the octopus does magic with shells and ink, on the savanna the trunk gives away the corner of a penalty, and on the town meadow a flying saucer lands with a message for you. What is more, Socks the school cat has scratched a winning picture to strips, and at the zoo an ark with eleven spaces is waiting."
+      "de": "Zwei neue Szenen für die letzten beiden Kapitel: ein Zeichner, der im Gericht alle als Tiere malt, und drei Möbelwagen mit goldenen Stühlen, die sich an der Front verfahren haben.",
+      "en": "Two new scenes for the last two chapters: an artist who draws everyone in court as an animal, and three removal vans full of golden chairs that got lost at the front."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Die Kampagne hat jetzt ein eigenes Hilfethema: was du gerade tun musst, was bei Zeitablauf passiert und warum eine Antwort gesperrt ist. Der Verlauf deiner Geschichte ist jetzt nach Kapiteln geordnet.",
       "en": "The campaign now has its own help topic: what to do right now, what happens when time runs out and why an answer is locked. The record of your story is now sorted by chapter."
+    }
+  },
+  {
+    "id": "2026-12-28-krakenzauber",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Krake zaubert, Elefanten schießen Elfmeter",
+      "en": "An octopus does magic, elephants take penalties"
+    },
+    "text": {
+      "de": "Wieder haben fünf Minispiele einen zweiten Schauplatz. Im Korallenriff zaubert der Krake Kallisto mit Muscheln und Tinte, in der Savanne verrät der Rüssel die Ecke beim Elfmeter, und auf der Stadtwiese landet eine fliegende Untertasse mit einer Nachricht für dich. Außerdem hat die Schulkatze Socke ein Siegerbild zerkratzt, und im Zoo wartet eine Arche mit elf Plätzen.",
+      "en": "Five more mini-games have a second setting. On the coral reef Kallisto the octopus does magic with shells and ink, on the savanna the trunk gives away the corner of a penalty, and on the town meadow a flying saucer lands with a message for you. What is more, Socks the school cat has scratched a winning picture to strips, and at the zoo an ark with eleven spaces is waiting."
     }
   },
   {
@@ -1248,6 +1261,16 @@
     }
   },
   {
+    "id": "2026-12-28-heimat-zurueck",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Frieden bringt die Heimat zurück", "en": "Peace brings your homeland back" },
+    "text": {
+      "de": "Beim Friedensschluss hat dein Außenminister bisher vergessen, nach besetzten Teilen deiner Heimat zu fragen, obwohl der Gegner sie hergegeben hätte. Jetzt fordert er sie zurück, wenn es geht auch im Tausch. Andere Länder machen es genauso.",
+      "en": "When making peace, your foreign minister used to forget to ask for the occupied parts of your homeland, even when the enemy would have given them back. Now they ask for them, by way of a swap if need be. Other countries do the same."
+    }
+  },
+  {
     "id": "2026-12-28-eis-ist-kein-reich",
     "date": "2026-12-28",
     "image": "ice",
@@ -1541,6 +1564,19 @@
     "text": {
       "de": "Bei jeder Truppe steht jetzt, was sie nach dem Aufstellen am Tag kostet. Und bei jedem General siehst du in Prozent, wie sehr er hilft, auch nach einer Beförderung.",
       "en": "Every type of troops now shows what it costs per day once raised. And for every general you see in percent how much they help, even after a promotion."
+    }
+  },
+  {
+    "id": "2026-12-28-spione",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Agenten wissen vorher, was zu holen ist",
+      "en": "Agents know in advance what is up for grabs"
+    },
+    "text": {
+      "de": "Im Geheimdienst siehst du jetzt bei jedem Land, wie viele Technologien du dort stehlen könntest. Und vor jedem Auftrag steht, was er in genau diesem Land bringt.",
+      "en": "In the secret service you now see for every country how many technologies you could steal there. And before every mission you can read what it brings in that very country."
     }
   },
   {
