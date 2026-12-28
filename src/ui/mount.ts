@@ -33,13 +33,21 @@ function keepTyping(el: Element): (() => void) | null {
   };
 }
 const sameBox = (a: Element, b: Element) => a.tagName === b.tagName && a.attributes.length === b.attributes.length && [...b.attributes].every((x) => a.getAttribute(x.name) === x.value);
-function parse(html: string): DocumentFragment { const tpl = document.createElement('template'); tpl.innerHTML = html; return tpl.content; }
+/** Baut HTML auf. Was in `old` aufgeklappt ist, bleibt aufgeklappt. */
+function parse(html: string, old: Element): DocumentFragment {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  if (html.includes('<details')) {
+    const open = new Set([...old.querySelectorAll('details[open]>summary')].map((x) => x.textContent));
+    if (open.size) for (const x of tpl.content.querySelectorAll('details>summary')) if (open.has(x.textContent)) x.parentElement!.setAttribute('open', '');
+  }
+  return tpl.content;
+}
 
 /** Setzt den Inhalt eines Elements. false: Es stand schon genau so da. */
 export function patch(el: Element, html: string): boolean {
   if (shown.get(el) === html) return false;
   const back = keepTyping(el);
-  patchNodes(el, [...parse(html).childNodes]);
+  patchNodes(el, [...parse(html, el).childNodes]);
   back?.();
   shown.set(el, html);
   return true;
@@ -54,7 +62,7 @@ export function mount(root: Element, list: readonly string[]): void {
   list.forEach((html, i) => {
     let nodes = take[i];
     if (!nodes) {
-      nodes = [...parse(html).childNodes];
+      nodes = [...parse(html, root).childNodes];
       const one = nodes.length === 1 && nodes[0] instanceof Element ? nodes[0] : null;
       if (one) for (const old of rest) {
         const a = old[0];

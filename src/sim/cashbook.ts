@@ -15,7 +15,7 @@ const OF: Record<Exclude<CashKey, 'mission' | 'event'>, string> = {
   army: 'recruit general weapon strike clash forge drill op refill rest warbond merge split fleetJob',
   trade: 'deal pact tradeUp advert print cancelTrade borrow lend repay claim forgive default bazaar bazaarSneak bazaarBid bazaarFuss broker gavel firm bubble patent bulk',
   world: 'sister improveRelations subsidize demandTribute answerTribute annex incite spy treaty acceptPeace offerPeace surrender summit squeeze squeezeAct squeezeAnswer lobby motion league leagueInvite leagueFund unite mediate talks proxy hearts wedge independence guarantee aid ultimatum answerUltimatum',
-  home: 'course rally speech campaign scholar research hire fire affair hush role muster warAim house',
+  home: 'course rally speech campaign scholar research prize hire fire affair hush role muster warAim house',
 };
 export const CASH_CMDS = Object.values(OF).flatMap((l) => l.split(' '));
 const KEY = new Map<string, CashKey>(Object.entries(OF).flatMap(([k, l]) => l.split(' ').map((t) => [t, k as CashKey] as const)));

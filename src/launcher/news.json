@@ -2038,6 +2038,19 @@
     }
   },
   {
+    "id": "2026-12-28-forschungspreis",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Schreib einen Forschungspreis aus",
+      "en": "Offer a research prize"
+    },
+    "text": {
+      "de": "Liegt Gold herum, setz einen Preis für die laufende Forschung aus: Das ganze Land tüftelt mit, und ein Viertel der Arbeit ist geschafft. Ist der Technologiebaum fertig, zeigt das Forschungsfenster deine Durchbrüche mit Bild, und der Forschungsminister verkauft Baupläne an Freunde. Aufgeklappte Listen bleiben jetzt offen.",
+      "en": "If you have gold to spare, offer a prize for the current research: the whole country joins in, and a quarter of the work is done. Once the technology tree is complete, the research window shows your breakthroughs with pictures, and the science minister sells blueprints to friends. Opened lists now stay open."
+    }
+  },
+  {
     "id": "2026-12-28-kassenbuch-namen",
     "date": "2026-12-28",
     "image": "vote",
