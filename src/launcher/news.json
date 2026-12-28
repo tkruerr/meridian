@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-zweite-strophe",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Die zweite Strophe",
+      "en": "Campaign: the second verse"
+    },
+    "text": {
+      "de": "Auch die Kriege der Kampagne haben jetzt stille Momente. An der Front singen beide Seiten dasselbe Lied, ein Brief an eine Großmutter landet auf dem falschen Schreibtisch, Otto baut ein Schloss aus Würfelzucker, und auf der Jagd nach dem Verräter wartet in Schließfach 31 ein Koffer. Deine Antwort bringt dir mehr Zeit, einen Helfer oder ein schwächeres Heer gegenüber.",
+      "en": "The wars of the campaign now have quiet moments, too. At the front both sides sing the same song, a letter to a grandmother lands on the wrong desk, Otto builds a castle out of sugar cubes, and during the hunt for the traitor a suitcase is waiting in locker 31. Your answer can win you more time, a helper or a weaker army on the other side."
+    }
+  },
+  {
     "id": "2026-12-28-verhoer",
     "date": "2026-12-28",
     "image": "safe",
@@ -198,7 +211,10 @@
     "id": "2026-12-28-rednerplatz",
     "date": "2026-12-28",
     "image": "city",
-    "title": { "de": "Runter vom Balkon", "en": "Down from the balcony" },
+    "title": {
+      "de": "Runter vom Balkon",
+      "en": "Down from the balcony"
+    },
     "text": {
       "de": "Gesprochen wird jetzt auch auf dem Markt, vom Heuwagen, am Hafen, im Stadion, vom Dach der Straßenbahn oder im Musikpavillon. Die Möwe hat leider den Spickzettel. Und nach einer Eroberung wartet jedes Mal etwas anderes: eine riesige Badewanne, 214 Schlüssel oder eine Katze auf den Akten.",
       "en": "Speeches now also happen at the market, on a hay wagon, at the harbour, in the stadium, on top of a tram or in the park pavilion. Sadly, the seagull has the cue cards. And every conquest now holds a different surprise: a giant bathtub, 214 keys or a cat asleep on the files."
