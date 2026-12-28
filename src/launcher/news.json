@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-empfang",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Willkommen, lieber Kühlschrank!",
+      "en": "Welcome, dear refrigerator!"
+    },
+    "text": {
+      "de": "Beim Staatsbesuch warten fünf neue Begrüßungen auf dich: ein tausendjähriger Gong, eine Ehrengarde mit Kitzeln in der Nase, ein Baum, der mit dem Teelöffel gepflanzt wird, ein Roboter, der dich verwechselt, und ein Standbild mit sehr großer Nase. Überleg dir, ob du lachst, höflich bleibst oder frech wirst. Nicht jeder Gastgeber mag dasselbe.",
+      "en": "Five new welcomes await you on state visits: a thousand-year-old gong, a guard of honour with a tickly nose, a tree to be planted with a teaspoon, a robot that takes you for somebody else, and a statue with a very large nose. Decide whether to laugh, stay polite or be cheeky. Not every host likes the same."
+    }
+  },
+  {
     "id": "2026-12-28-folgen",
     "date": "2026-12-28",
     "image": "parade",
