@@ -976,7 +976,7 @@ export interface CongaJob { until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
 export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
-export interface FairJob { until: number; got: number[] }
+export interface FairJob { until: number; got: number[]; seed?: number }
 /** Kristallhöhle: Runde, geöffnete Gänge, gesicherte Steine je Höhle (cave.ts) */
 export interface CaveJob { until: number; seed: number; round: number; deep: number; got: number[] }
 /** Frachtflug: Gegner, Runde, Gewichte vom Heck zur Nase, Tausche (cargo.ts) */

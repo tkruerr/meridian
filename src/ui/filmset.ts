@@ -636,7 +636,7 @@ export class FilmSet {
       case 'roof': drawRoof(c, s, t, f.b); break;
       case 'conga': drawConga(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
-      case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
+      case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
       case 'cargo': drawCargo(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'soda': drawSoda(c, s, t, f.still ? 4 : f.b); break;
