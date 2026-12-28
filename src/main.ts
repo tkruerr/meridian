@@ -856,7 +856,7 @@ function checkAchievements() {
   render();
 }
 
-/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“. */
+/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“, eine in Tirol nicht „bei Ljubljana“. */
 function nearestCity(cell: number, ...sides: number[]): string {
   let b = 0, d = Infinity, near = -1, nd = Infinity;
   s.cities!.forEach((x, i) => {
@@ -864,7 +864,7 @@ function nearestCity(cell: number, ...sides: number[]): string {
     if (n < d) { d = n; b = i; }
     if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
   });
-  return s.cities![near >= 0 && nd <= d * 2 + 3 ? near : b][lang()];
+  return s.cities![near >= 0 && nd <= d * 3 + 9 ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
@@ -2709,7 +2709,8 @@ function touches(a: number, b: number): boolean {
   if (s === touchGame && key === touchKey) return touchIs;
   const { W, owner, landCells } = s;
   touchKey = key; touchGame = s;
-  return (touchIs = landCells.some((i) => { const x = i % W, row = i - x; return owner[i] === a && (owner[row + (x + 1) % W] === b || owner[row + (x + W - 1) % W] === b || owner[i + W] === b || owner[i - W] === b); }));
+  // Auch über Eck wie im Spielkern: Sonst läge Liechtenstein „über dem Meer“
+  return (touchIs = landCells.some((i) => { if (owner[i] !== a) return false; const x = i % W, row = i - x; return [x, (x + 1) % W, (x + W - 1) % W].some((q) => owner[row + q] === b || owner[row + q + W] === b || owner[row + q - W] === b); }));
 }
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
