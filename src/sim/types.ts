@@ -162,7 +162,7 @@ export interface City {
   from?: number; // Einwohner, bevor die Stadt zu wachsen begann (bloom.ts)
   mark?: number; // höchste gefeierte runde Einwohnerzahl
   b: Partial<Record<BuildingId, number>>; // Stufen 1…3
-  job?: { b: BuildingId; done: number }; // laufender Ausbau
+  job?: { b: BuildingId; done: number; night?: true }; // laufender Ausbau; night: Nachtschicht bezahlt
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
   near?: number[]; // fremde Länder um eine Messestadt
