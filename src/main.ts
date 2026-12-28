@@ -880,7 +880,7 @@ function warScene(by: number, on: number): SceneKind {
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
-  const toCell = (cell?: number) => (cell === undefined ? undefined : () => centerOn(cell));
+  const toCell = (cell?: number) => (cell === undefined ? undefined : () => centerOn(cell, 1.4));
   if (p < 0) return false;
   if (e.type === 'keep' && e.mark && filmMode === 2 && filmOpen()) { const g = s, wait = (): void => { if (s === g) { if (filmOpen()) setTimeout(wait, 400); else bulletin(e, p); } }; setTimeout(wait, 400); return false; } // Besuchertag erst nach dem laufenden Abenteuer
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = stale(s, e) ? null : shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
@@ -2208,8 +2208,9 @@ function clearView() {
   if (innerWidth <= 1000) win = ''; // auf kleinen Schirmen verdeckt das Fenster die Karte
   if (matchMedia('(max-width:640px)').matches) deck.postponeAll(openCards().map((c) => c.id));
 }
-function centerOn(cell: number) {
-  const vp = view.viewport, near = coachZoom(cell);
+/** zoom: mindestens so nah heran */
+function centerOn(cell: number, zoom = 0) {
+  const vp = view.viewport, near = Math.max(zoom, coachZoom(cell));
   // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, in der Einführung oben der Berater, quer am Handy rechts.
   const z = Math.max(near, vp.scale.x), up = matchMedia('(max-width:640px)').matches;
   const down = up ? (vp.screenHeight * (introOpen ? -0.06 : 0.14)) / z : 0, side = !up && innerWidth <= 1000 && innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0;
