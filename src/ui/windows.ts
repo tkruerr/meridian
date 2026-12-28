@@ -6,6 +6,7 @@ import { handsHtml } from './hands';
 import { phoenixHtml } from './phoenix';
 import { moodHtml } from './mood';
 import { gift, gifts } from './career';
+import { goalHtml } from './goal';
 import { traitsHtml, traitsKey } from './traits';
 import { COST_FLOOR, GAIN_FLOOR } from '../sim/dilemma-more';
 import { guestsHtml } from './guest';
@@ -542,7 +543,7 @@ function missions(c: WinCtx): Paged {
     const cards = (few && !achOpen.has(g) ? line.slice(0, ACH_PEEK) : line).map(card).join('');
     return `<h4 class="achhead"><span>${esc(t('ag_' + id))}</span>${bar(have.length / Math.max(1, all.length), 'ok')}<small>${have.length} / ${all.length}</small></h4><ul class="ach">${cards}</ul>${few ? `<button class="wide" data-a="achAll" data-v="${g}" aria-expanded="${achOpen.has(g)}">${esc(achOpen.has(g) ? t('sit_less') : t('prc_all', { n: line.length }))}</button>` : ''}`;
   }).join('');
-  const aims = `${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
+  const aims = `${goalHtml(c)}${finaleHtml(c)}${ambitionHtml(c)}<h3>${esc(t('missions'))} · ${esc(t('missionsDone', { n: s.missionsDone ?? 0 }))}</h3>${list ? `<ul class="rows">${list}</ul>` : `<div class="now pic">${artHtml('warplan')}<b>${esc(t('miSoon'))}</b><span class="hint">${esc(t('miSoonText'))}</span></div>`}${eraHtml(c, fxText)}`; // laufende Aufträge vor der Epoche: Hier gibt es gleich etwas zu tun
   const medals = `${findBook(c)}<h3>${esc(t('achievements', { n: got, max: ACHIEVEMENTS.length }))}</h3>${near.length ? `<h4 class="achhead"><span>${esc(t('achNear'))}</span></h4><ul class="ach">${near.map(card).join('')}</ul>` : ''}${ach}${hint(c, t('achHint'))}`;
   return { top: '', pages: { saga: sagaHtml(c, (id) => WINDOWS.indexOf(id as WindowId)), aims: (s.cities ? meteorHtml(c) + pirateHtml(c) + grumHtml(c) : '') + aims + (s.cities ? oracleHtml(c) : ''), ideas: s.cities ? ideasHtml(c, true) : '', path: nationHtml(c), play: practiceHtml(c), medals: albumPage(c) + medals } };
 }
