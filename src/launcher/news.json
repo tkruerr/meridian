@@ -832,6 +832,16 @@
     }
   },
   {
+    "id": "2026-12-28-grenzen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Klare Grenzen auf der Weltkarte", "en": "Clean borders on the world map" },
+    "text": {
+      "de": "Nach vielen Kriegen zogen sich bisher schmale Streifen quer durch fremde Länder. Jetzt begradigen die Länder ihre Grenzen nach dem Frieden von selbst, und du erkennst auch nach Jahren, wem was gehört. Städte bleiben bei ihrem Land. Du selbst verlierst dabei kein einziges Feld.",
+      "en": "After many wars, narrow strips used to run right through other countries. Now countries straighten their borders after a peace by themselves, and even years later you can see who owns what. Cities stay with their country. You never lose a single field to this."
+    }
+  },
+  {
     "id": "2026-12-28-gaeste-mara",
     "date": "2026-12-28",
     "image": "parade",
