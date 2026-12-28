@@ -11,7 +11,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { marchDays, fightInfo, siegeInfo, type SiegeInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { marchDays, fightInfo, type FightInfo, siegeInfo, type SiegeInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -746,7 +746,10 @@ const soundPanel = Object.assign(document.createElement('div'), { className: 'so
 soundPanel.setAttribute('role', 'dialog');
 let battling = new Set<number>();
 /** Was zuletzt für und gegen jede kämpfende eigene Armee sprach. Beim Rückzug ist es zu spät, danach zu fragen. */
-const fightWhy = new Map<number, { cell: number; day: number; plus?: string; minus?: string }>();
+const fightWhy = new Map<number, { cell: number; day: number; plus?: string; minus?: string; word?: Course }>();
+type Course = 'good' | 'bad' | 'even';
+/** Wer weicht wohl zuerst? good: der Gegner. */
+const courseOf = (x: FightInfo): Course => { const q = x.own / Math.max(0.1, x.foe); return q > 1.25 ? 'good' : q < 0.8 ? 'bad' : 'even'; };
 
 const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
@@ -876,10 +879,11 @@ function battleSounds() {
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
   for (const id of now) {
     if (s.day - (fightWhy.get(id)?.day ?? -9) < 3) continue; // alle paar Tage genügt
-    const a = s.armies.find((x) => x.id === id)!, why = a.retreating ? [] : (fightInfo(s, new Set([id]))?.why ?? []);
-    fightWhy.set(id, { cell: a.cell, day: s.day, plus: why.find((x) => x.v > 1)?.k, minus: a.retreating ? 'run' : why.find((x) => x.v < 1)?.k });
+    const a = s.armies.find((x) => x.id === id)!, info = a.retreating ? null : fightInfo(s, new Set([id])), why = info?.why ?? [];
+    fightWhy.set(id, { cell: a.cell, day: s.day, plus: why.find((x) => x.v > 1)?.k, minus: a.retreating ? 'run' : why.find((x) => x.v < 1)?.k, word: info ? courseOf(info) : undefined });
   }
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.cut && (a.sup ?? 1) < 0.3) fightWhy.set(a.id, { cell: a.cell, day: s.day, minus: 'cut' }); // eingekesselt: verloren auch ohne Gefecht
+  view.courses = new Map([...now].flatMap((id) => { const w = fightWhy.get(id)?.word; return w === 'good' || w === 'bad' ? [[id, w] as const] : []; }));
   for (const [id, x] of fightWhy) if (s.day - x.day > 9 || s.day < x.day) fightWhy.delete(id);
   battling = now;
   audio.setHeat(now.size);
@@ -1227,7 +1231,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
       case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
       case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1248,7 +1252,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'passes': key = 'ev_passes_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -1257,16 +1261,16 @@ function handleEvents(evs: GameEvent[]) {
       case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'radio': key = 'ev_radio_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'conga': key = 'ev_conga_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'conga': key = 'ev_conga_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'penpal': key = e.how === 'done' ? 'ev_penpal_done' : e.kind === 'home' ? 'ev_penpal_home' : 'ev_penpal_start'; cls = e.how === 'done' ? 'good' : ''; break;
       case 'heist': key = e.how === 'start' ? 'ev_heist_start' + e.step : 'ev_heist_done' + e.n; cls = e.how === 'done' && e.n ? 'good' : ''; break;
-      case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'junction': case 'conga': case 'roof': case 'golf': case 'rope': case 'radio': case 'canteen': case 'geese': case 'soapbox': case 'fireworks': case 'suitcase': case 'marbles': case 'atlas': case 'passes': case 'angling': case 'tug': case 'parcel': case 'tower': case 'shadow': case 'zodiac': case 'cake': case 'magic': case 'dive': case 'movie': case 'incog': case 'prank': case 'dark': case 'barter': case 'loaf': case 'circus': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'fair': key = 'ev_fair_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
@@ -2451,7 +2455,7 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       const morale = stack.reduce((v, x) => v + x.morale * x.strength, 0) / Math.max(1, men);
       lines.push(`<b>${esc(stack.length > 1 ? t(allFleet(stack) ? 'tipFleets' : 'tipArmies', { n: stack.length, name: name(a.owner) }) : t(allFleet(stack) ? 'tipFleet' : 'tipArmy', { name: name(a.owner) }))}</b>`, esc(t(allFleet(stack) ? 'tipFleetInfo' : 'tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
       if (a.retreating) lines.push(esc(t('tipRetreat')));
-      else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
+      else if (a.battle) { const w = a.owner === s.player ? fightWhy.get(a.id)?.word : undefined; lines.push(`<span class="${w === 'good' ? 'good' : 'bad'}">${esc(t('tipBattle'))}${w ? `. ${esc(t('fgt_' + w))}` : ''}</span>`); }
       else if (a.siege) {
         lines.push(esc(siegeText(a)));
       } else if (a.owner === p && men < ARMY_SIZE * stack.length && isCore(s, a.cell, p)) lines.push(esc(t('tipReinforce')));
@@ -3731,7 +3735,7 @@ function troopStrip(list: GameState['armies']): string {
 function fightHtml(list: GameState['armies']): string {
   const x = fightInfo(s, new Set(list.map((a) => a.id)));
   if (!x) return '';
-  const q = x.own / Math.max(0.1, x.foe), word = q > 1.25 ? 'good' : q < 0.8 ? 'bad' : 'even';
+  const word = courseOf(x);
   const men = (v: number) => (v < 0.5 ? '0' : fmt(v));
   return `<div class="course ${word}"><b>${esc(t('fgt_' + word))}</b><small>${esc(t('fgt_loss', { a: men(x.take), b: men(x.deal) }))}</small>${x.why.length ? `<ul>${x.why.slice(0, 5).map(({ k, v }) => `<li class="${v > 1 ? 'good' : 'bad'}" title="${esc(t(`fgt_${k}_t`))}">${icon(v > 1 ? 'ArrowUp' : 'ArrowDown')}${esc(t(`fgt_${k}`))}</li>`).join('')}</ul>` : ''}</div>`;
 }
@@ -4211,7 +4215,7 @@ function armyList(): string {
   if (!own.length) return '';
   const head = `${squads()}<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
   if (!armyListOpen) return head;
-  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', arrives(a)] : ['', t(a.rest ? 'as_rest' : 'as_idle')];
+  const status = (a: (typeof own)[number]) => a.battle ? [fightWhy.get(a.id)?.word === 'good' ? 'good' : 'bad', t(fightWhy.get(a.id)?.word === 'good' ? 'as_winning' : fightWhy.get(a.id)?.word === 'bad' ? 'as_losing' : 'as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', arrives(a)] : ['', t(a.rest ? 'as_rest' : 'as_idle')];
   const arrives = (a: (typeof own)[number]) => { const m = marchDays(s, a); return m ? t('as_until', { date: fdate(s.day + m.days) }) : t('as_moving'); };
   const rows = own.slice(0, 40).map((a) => {
     const [cls, st] = status(a);

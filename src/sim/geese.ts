@@ -22,12 +22,13 @@ export const geeseAt = (m: GeeseShow, bed: number, t: number, gone: readonly num
 export const geeseScore = (miss: number, oops: number): number => { const n = miss + 2 * oops; return n <= 3 ? 3 : n <= 9 ? 2 : 1; };
 export const geeseOpen = (s: GameState): boolean => !!s.geese && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openGeese(s: GameState, seed = (s.day * 157 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'geese'); s.geese = { until: s.day + GEESE_DAYS, seed }; s.geeseNext = s.day + GEESE_GAP + jitter(s, 515, GEESE_SPREAD); s.events.push({ type: 'geese', how: 'start' });
+  began(s, 'geese'); const kit = (s.geeseKit = s.geeseKit === 0 ? 1 : 0); // Palastgarten und Fischmarkt wechseln sich ab
+  s.geese = { ...(kit ? { kit } : {}), until: s.day + GEESE_DAYS, seed }; s.geeseNext = s.day + GEESE_GAP + jitter(s, 515, GEESE_SPREAD); s.events.push({ type: 'geese', how: 'start', kit });
 }
 /** got: verscheuchte Gänse, null abgesagt; oops: erschreckter Gärtner */
 export function geeseGo(s: GameState, got: number | null, oops: number): boolean {
   if (!geeseOpen(s)) return false; const x = s.geese!; if (got === null) { delete s.geese; return true; } const m = geeseShow(x.seed); if (!Number.isInteger(got) || got < 0 || got > m.geese || !Number.isInteger(oops) || oops < 0) return false;
-  const n = (x.done = geeseScore(m.geese - got, oops)); delete s.geese; addStab(s, s.player, GEESE_STAB[n]); s.events.push({ type: 'geese', how: 'done', n }); return true;
+  const n = (x.done = geeseScore(m.geese - got, oops)); delete s.geese; addStab(s, s.player, GEESE_STAB[n]); s.events.push({ type: 'geese', how: 'done', n, kit: x.kit }); return true;
 }
 export function geeseStep(s: GameState): void {
   const p = s.player;

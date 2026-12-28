@@ -40,12 +40,13 @@ export const congaDone = (h: Hall): boolean => h.step >= CONGA_STEPS || h.who.le
 export const congaScore = (n: number): number => (n >= CONGA_GOAL ? 3 : n >= CONGA_GOOD ? 2 : 1);
 export const congaOpen = (s: GameState): boolean => !!s.conga && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openConga(s: GameState, seed = (s.day * 193 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'conga'); s.conga = { until: s.day + CONGA_DAYS, seed }; s.congaNext = s.day + CONGA_GAP + jitter(s, 525, CONGA_SPREAD); s.events.push({ type: 'conga', how: 'start' });
+  began(s, 'conga'); const kit = (s.congaKit = s.congaKit === 0 ? 1 : 0); // Staatsball und Stadtpark wechseln sich ab
+  s.conga = { ...(kit ? { kit } : {}), until: s.day + CONGA_DAYS, seed }; s.congaNext = s.day + CONGA_GAP + jitter(s, 525, CONGA_SPREAD); s.events.push({ type: 'conga', how: 'start', kit });
 }
 /** guests: Leute in der Schlange am Ende, null abgesagt */
 export function congaGo(s: GameState, guests: number | null): boolean {
   if (!congaOpen(s)) return false; const x = s.conga!; if (guests === null) { delete s.conga; return true; } if (!Number.isInteger(guests) || guests < 0 || guests > CONGA_GOAL) return false;
-  const n = (x.done = congaScore(guests)); delete s.conga; addStab(s, s.player, CONGA_STAB[n]); s.events.push({ type: 'conga', how: 'done', n }); return true;
+  const n = (x.done = congaScore(guests)); delete s.conga; addStab(s, s.player, CONGA_STAB[n]); s.events.push({ type: 'conga', how: 'done', n, kit: x.kit }); return true;
 }
 export function congaStep(s: GameState): void {
   const p = s.player;
