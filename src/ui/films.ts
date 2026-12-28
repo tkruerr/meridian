@@ -1731,21 +1731,21 @@ export const seekFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Blinkzeichen ----------
 export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.morse; if (!x || !morseOpen(s)) return;
-  const place = t('bkz_place', { date: o.date() }), on = () => s.morse === x && morseOpen(s), shot = (what: MorseShot['what'], more: Partial<MorseShot> = {}): Shot => ({ k: 'morse', what, ...more });
+  const kit = x.kit ? '_1' : '', place = t('bkz_place' + kit, { date: o.date() }), on = () => s.morse === x && morseOpen(s), shot = (what: MorseShot['what'], more: Partial<MorseShot> = {}): Shot => ({ k: 'morse', kit: x.kit, what, ...more });
   if (!x.round && !x.pos && !x.miss) {
     let go = false;
-    yield { shot: shot('hut'), chap: place, text: t('bkz_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('bkz_go'), sub: t('bkz_go_s', { a: MORSE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bkz_no'), go: () => o.run({ t: 'morse', at: -1 }) }] };
+    yield { shot: shot('hut'), chap: place, text: t('bkz_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Search', label: t('bkz_go' + kit), sub: t('bkz_go_s' + kit, { a: MORSE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bkz_no' + kit), go: () => o.run({ t: 'morse', at: -1 }) }] };
     if (!go) return;
   }
   let bad: number | undefined, told = '';
   while (on()) {
     const round = x.round, pos = x.pos, q = morseSheet(x.seed, round), chap = `${place}, ${t('bkz_part', { n: round + 1, m: MORSE_WORDS.length })}`, first = !round && !pos; let at = -1;
-    yield { shot: shot('sheet', { sheet: q, pos, trail: !round, bad }), chap, text: told ? t('bkz_told', { l: told }) : bad !== undefined ? t(oneOf('bkz_miss', 3, bad)) : pos ? t('bkz_next', { n: pos + 1, m: q.word.length }) : t('bkz_ask' + round), sound: bad !== undefined ? 'deny' : pos ? 'note2' : 'note0', hint: first && bad === undefined ? { face: castHtml('otto'), text: t('bkz_tip') } : undefined, picks: Array.from({ length: MORSE_TABLE }, (_, i): Pick => ({ icon: '', bare: true, spot: morseSpot(i), label: t('bkz_letter', { l: q.table[i] }), go: () => { at = i; } })) };
+    yield { shot: shot('sheet', { sheet: q, pos, trail: !round, bad }), chap, text: told ? t('bkz_told', { l: told }) : bad !== undefined ? t(oneOf('bkz_miss', 3, bad) + kit) : pos ? t('bkz_next', { n: pos + 1, m: q.word.length }) : t('bkz_ask' + round + kit), sound: bad !== undefined ? 'deny' : pos ? 'note2' : 'note0', hint: first && bad === undefined ? { face: castHtml('otto'), text: t('bkz_tip' + kit) } : undefined, picks: Array.from({ length: MORSE_TABLE }, (_, i): Pick => ({ icon: '', bare: true, spot: morseSpot(i), label: t('bkz_letter', { l: q.table[i] }), go: () => { at = i; } })) };
     if (at < 0 || !on()) return; const good = q.table[at] === q.word[pos]; o.run({ t: 'morse', at }); const help = !good && (s.morse !== x || x.pos !== pos || x.round !== round); bad = good || help ? undefined : at; told = help ? q.word[pos] : '';
-    if ((good || help) && pos === q.word.length - 1) { told = ''; yield { shot: shot('sheet', { sheet: q, pos, done: true }), chap, title: undefined, text: t('bkz_w_' + q.word), sound: 'cheer', ms: 5500 }; }
+    if ((good || help) && pos === q.word.length - 1) { told = ''; yield { shot: shot('sheet', { sheet: q, pos, done: true }), chap, title: undefined, text: t('bkz_w_' + q.word + kit), sound: 'cheer', ms: 5500 }; }
   }
   if (s.morse === x) return; const n = morseScore(x.miss);
-  yield { shot: shot('end'), chap: place, title: t('bkz_sum' + n), text: t('bkz_r' + n, { a: MORSE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end'), chap: place, title: t('bkz_sum' + n + kit), text: t('bkz_r' + n + kit, { a: MORSE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Das große Radrennen ----------
@@ -2398,21 +2398,21 @@ export const canteenFilm = (o: Studio, fresh: boolean): Film => reel((function* 
 // ---------- Radio Heimat ----------
 export const radioFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.radio; if (!x || !radioOpen(s)) return;
-  const place = t('rho_place', { date: o.date() }), on = () => s.radio === x && radioOpen(s), all = radioPlan(x.seed), of = all.reduce((a, r) => a + r.ears.reduce((q, _, i) => q + radioBest(r, i), 0), 0), picks: number[] = []; let go = false, heard = 0;
-  yield { shot: { k: 'radio', what: 'scene', seed: x.seed }, chap: place, title: t('rho_t'), text: t(radioIntro(x)), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('rho_go'), sub: t('rho_go_s', { a: RADIO_AID[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rho_no'), go: () => o.run({ t: 'radio', picks: null }) }] };
+  const kit = x.kit ? '_1' : '', place = t('rho_place' + kit, { date: o.date() }), on = () => s.radio === x && radioOpen(s), all = radioPlan(x.seed), of = all.reduce((a, r) => a + r.ears.reduce((q, _, i) => q + radioBest(r, i), 0), 0), picks: number[] = []; let go = false, heard = 0;
+  yield { shot: { k: 'radio', kit: x.kit, what: 'scene', seed: x.seed }, chap: place, title: t('rho_t' + kit), text: t(radioIntro(x)), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('rho_go' + kit), sub: t('rho_go_s' + kit, { a: RADIO_AID[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rho_no' + kit), go: () => o.run({ t: 'radio', picks: null }) }] };
   if (!go) return;
   for (let r = 0; r < RADIO_ROUNDS; r++) {
-    const q = all[r], chap = `${t('rho_t')} · ${t('rho_song', { n: r + 1, m: RADIO_ROUNDS })}`, meter = (delta?: number): Beat['meter'] => ({ label: t('rho_ears'), v: (100 * heard) / of, text: String(heard), delta }); if (!on()) return;
-    yield { shot: { k: 'radio', what: 'watch', seed: x.seed, r }, chap, grip: true, hold: true, text: t('rho_see' + r), hint: r ? undefined : { face: castHtml('mara'), text: t('rho_tip') }, sound: 'select', ms: 1000 * (0.7 + RADIO_HOP * (q.shown - 1) + 1.1) };
+    const q = all[r], chap = `${t('rho_t' + kit)} · ${t('rho_song' + kit, { n: r + 1, m: RADIO_ROUNDS })}`, meter = (delta?: number): Beat['meter'] => ({ label: t('rho_ears' + kit), v: (100 * heard) / of, text: String(heard), delta }); if (!on()) return;
+    yield { shot: { k: 'radio', kit: x.kit, what: 'watch', seed: x.seed, r }, chap, grip: true, hold: true, text: t('rho_see' + r + kit), hint: r ? undefined : { face: castHtml('mara'), text: t('rho_tip' + kit) }, sound: 'select', ms: 1000 * (0.7 + RADIO_HOP * (q.shown - 1) + 1.1) };
     for (let i = 0; i < RADIO_SENDS; i++) {
       let h = -1; if (!on()) return;
-      yield { shot: { k: 'radio', what: 'play', seed: x.seed, r, i }, chap, grip: true, hold: true, text: t('rho_play'), meter: meter(), picks: Array.from({ length: RADIO_HOUSES }, (_, k): Pick => ({ icon: '', bare: true, key: String(k + 1), spot: homeSpot(k), label: t('rho_h', { n: k + 1, e: q.ears[i][k] }), go: () => { h = k; } })) };
+      yield { shot: { k: 'radio', kit: x.kit, what: 'play', seed: x.seed, r, i }, chap, grip: true, hold: true, text: t('rho_play' + kit), meter: meter(), picks: Array.from({ length: RADIO_HOUSES }, (_, k): Pick => ({ icon: '', bare: true, key: String(k + 1), spot: homeSpot(k), label: t('rho_h' + kit, { n: k + 1, e: q.ears[i][k] }), go: () => { h = k; } })) };
       if (h < 0) return; picks.push(h); const plus = radioHeard(q, i, h), jam = h === radioJam(q, i); heard += plus;
-      yield { shot: { k: 'radio', what: 'air', seed: x.seed, r, i, pick: h }, chap, grip: true, hold: true, text: t(jam ? 'rho_jam' + (picks.length % 3) : plus === radioBest(q, i) ? 'rho_ok' + (picks.length % 3) : !plus ? 'rho_few1' : picks.length % 2 ? 'rho_few0' : 'rho_few2'), meter: meter(jam ? -1 : plus || undefined), sound: jam ? 'deny' : 'cheer', ms: jam ? 2300 : 1800 };
+      yield { shot: { k: 'radio', kit: x.kit, what: 'air', seed: x.seed, r, i, pick: h }, chap, grip: true, hold: true, text: t((jam ? 'rho_jam' + (picks.length % 3) : plus === radioBest(q, i) ? 'rho_ok' + (picks.length % 3) : !plus ? 'rho_few1' : picks.length % 2 ? 'rho_few0' : 'rho_few2') + kit), meter: meter(jam ? -1 : plus || undefined), sound: jam ? 'deny' : 'cheer', ms: jam ? 2300 : 1800 };
     }
   }
   if (!on()) return; o.run({ t: 'radio', picks }); const n = x.done; if (!n) return;
-  yield { shot: { k: 'radio', what: 'end', seed: x.seed, n }, chap: place, title: t('rho_e' + n), text: t(`rho_e${n}_s`, { a: RADIO_AID[n], n: heard, m: of }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'radio', kit: x.kit, what: 'end', seed: x.seed, n }, chap: place, title: t('rho_e' + n + kit), text: t(`rho_e${n}_s${kit}`, { a: RADIO_AID[n], n: heard, m: of }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Drahtseilakt ----------
@@ -2935,22 +2935,22 @@ export const gamesFilm = (o: Studio, _fresh: boolean): Film => reel((function* (
 // ---------- Jagd über die Dächer ----------
 export const roofFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.roof; if (!x || !roofOpen(s)) return;
-  const place = t('rfj_place', { date: o.date() }), on = () => s.roof === x && roofOpen(s), clock = { v: 0 }, seed = x.seed, bars = roofBars(seed), chap = t('rfj_t'); let go = false;
-  yield { shot: { k: 'roof', what: 'scene', seed }, chap: place, title: t('rfj_t'), text: t('rfj_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Play', label: t('rfj_go'), sub: t('rfj_go_s', { a: ROOF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rfj_no'), go: () => o.run({ t: 'roof', trips: null }) }] };
+  const kit = x.kit ? '_1' : '', place = t('rfj_place' + kit, { date: o.date() }), on = () => s.roof === x && roofOpen(s), clock = { v: 0 }, seed = x.seed, bars = roofBars(seed), chap = t('rfj_t' + kit); let go = false;
+  yield { shot: { k: 'roof', kit: x.kit, what: 'scene', seed }, chap: place, title: t('rfj_t' + kit), text: t('rfj_in' + kit), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Play', label: t('rfj_go' + kit), sub: t('rfj_go_s' + kit, { a: ROOF_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rfj_no' + kit), go: () => o.run({ t: 'roof', trips: null }) }] };
   if (!go || !on()) return;
-  yield { shot: { k: 'roof', what: 'run', seed, still: true }, chap, grip: true, hold: true, text: t('rfj_set'), hint: { face: castHtml('waldi'), text: t('rfj_tip') }, sound: 'notify', ms: 3600 };
+  yield { shot: { k: 'roof', kit: x.kit, what: 'run', seed, still: true }, chap, grip: true, hold: true, text: t('rfj_set'), hint: { face: castHtml('waldi'), text: t('rfj_tip' + kit) }, sound: 'notify', ms: 3600 };
   let from = 0, paws: Paws = { jump: -9, flop: -9, bar: -1 }, trips = 0, stuck = 0, land = 0, sound: Beat['sound'];
   while (from < ROOF_TIME && trips < ROOF_LIVES && stuck < 12) { // jeder Tipp, jeder Stolperer und jede vorgemerkte Landung beginnt eine neue Einstellung
     if (!on()) return; const trip = roofTrip(bars, paws, from, ROOF_TIME), end = Math.min(trip?.t ?? ROOF_TIME, land > from ? land : ROOF_TIME); let tapped = false; clock.v = 0;
-    yield { shot: { k: 'roof', what: 'run', seed, from, paws, trips, clock }, chap, grip: true, hold: true, text: t('rfj_run'), sound, meter: { label: t('rfj_way'), v: (100 * from) / ROOF_TIME, text: t(trips ? 'rfj_trips' : 'rfj_clean', { n: trips, m: ROOF_LIVES }) }, ms: Math.max(20, 1000 * (end - from)), picks: [{ icon: 'ArrowUp', cls: 'third', key: ' ', label: t('rfj_hop'), spot: [200, 50, 600, 330], go: () => { tapped = true; } }] };
+    yield { shot: { k: 'roof', kit: x.kit, what: 'run', seed, from, paws, trips, clock }, chap, grip: true, hold: true, text: t('rfj_run'), sound, meter: { label: t('rfj_way'), v: (100 * from) / ROOF_TIME, text: t(trips ? 'rfj_trips' : 'rfj_clean', { n: trips, m: ROOF_LIVES }) }, ms: Math.max(20, 1000 * (end - from)), picks: [{ icon: 'ArrowUp', cls: 'third', key: ' ', label: t('rfj_hop'), spot: [200, 50, 600, 330], go: () => { tapped = true; } }] };
     const now = tapped ? Math.min(from + clock.v, end) : end; stuck = tapped && now - from < 0.01 ? stuck + 1 : 0; sound = undefined;
     if (tapped || (land && now >= land)) { if (roofFree(paws, now + 1e-6)) { paws = { ...paws, jump: now }; land = 0; sound = 'move'; } else { const free = Math.max(paws.jump + ROOF_JUMP, paws.flop + ROOF_FLOP); if (free - now < 0.22) land = free; } } // kurz vor der Landung getippt: gleich weiterspringen
     else if (trip && now >= trip.t) { trips++; paws = { ...paws, flop: now, bar: trip.bar }; land = 0; sound = 'deny'; }
     from = now;
   }
-  if (!on()) return; if (trips >= ROOF_LIVES) yield { shot: { k: 'roof', what: 'run', seed, from, paws, trips }, chap, grip: true, hold: true, text: t('rfj_lost'), sound: 'boo', ms: 1500 };
+  if (!on()) return; if (trips >= ROOF_LIVES) yield { shot: { k: 'roof', kit: x.kit, what: 'run', seed, from, paws, trips }, chap, grip: true, hold: true, text: t('rfj_lost' + kit), sound: 'boo', ms: 1500 };
   if (stuck >= 12) trips = ROOF_LIVES; o.run({ t: 'roof', trips }); const n = x.done; if (!n) return;
-  yield { shot: { k: 'roof', what: 'end', seed, n }, chap: place, title: t('rfj_e' + n), text: t(`rfj_e${n}_s`, { a: ROOF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: { k: 'roof', kit: x.kit, what: 'end', seed, n }, chap: place, title: t('rfj_e' + n + kit), text: t(`rfj_e${n}_s${kit}`, { a: ROOF_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Polonaise ----------
@@ -2978,23 +2978,23 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Stellwerk ----------
 export const junctionFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.junction; if (!x || !junctionOpen(s)) return;
-  const chap = t('wx_place', { date: o.date() }), on = () => s.junction === x && junctionOpen(s), shot = (what: JunctionShot['what'], more: Partial<JunctionShot> = {}): Shot => ({ k: 'junction', what, ...more });
+  const kit = x.kit ? '_1' : '', chap = t('wx_place' + kit, { date: o.date() }), on = () => s.junction === x && junctionOpen(s), shot = (what: JunctionShot['what'], more: Partial<JunctionShot> = {}): Shot => ({ k: 'junction', kit: x.kit, what, ...more });
   if (!x.round && !x.miss) {
     let go = false;
-    yield { shot: shot('tower'), chap, text: t('wx_in', { c: o.name(x.foe) }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'TrainFront', label: t('wx_go'), sub: t('wx_go_s', { a: JUNCTION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wx_no'), go: () => o.run({ t: 'junction', at: 'no' }) }] };
+    yield { shot: shot('tower'), chap, text: t('wx_in' + kit, { c: o.name(x.foe) }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: kit ? 'Heart' : 'TrainFront', label: t('wx_go' + kit), sub: t('wx_go_s' + kit, { a: JUNCTION_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('wx_no' + kit), go: () => o.run({ t: 'junction', at: 'no' }) }] };
     if (!go) return;
   }
   let last: number | undefined, again = false, tip = !x.round && !x.miss;
   while (on()) {
     const round = x.round, rows = JUNCTION_PLAN[round][0], sw = [...x.sw], to = [...x.to], part = `${chap}, ${t('wx_part', { n: round + 1, m: JUNCTION_ROUNDS })}`; let at: number | 'go' | undefined;
-    yield { shot: shot('plan', { rows, sw, to, last }), chap: part, text: t(again ? 'wx_again' : last === undefined ? 'wx_ask' + round : 'wx_next', { n: JUNCTION_MISS - x.miss }), sound: last === undefined ? undefined : 'click', hint: tip ? { face: castHtml('otto'), text: t('wx_tip') } : undefined, picks: [{ icon: 'Play', cls: 'say', label: t('wx_start'), sub: t('wx_start_s'), go: () => { at = 'go'; } }, ...sw.map((v, i): Pick => ({ icon: 'RefreshCw', bare: true, spot: junctionSpot(rows, i), label: t(v ? 'wx_right' : 'wx_left', { n: i + 1 }), go: () => { at = i; } }))] };
+    yield { shot: shot('plan', { rows, sw, to, last }), chap: part, text: t((again ? 'wx_again' : last === undefined ? 'wx_ask' + round : 'wx_next') + kit, { n: JUNCTION_MISS - x.miss }), sound: last === undefined ? undefined : 'click', hint: tip ? { face: castHtml('otto'), text: t('wx_tip' + kit) } : undefined, picks: [{ icon: 'Play', cls: 'say', label: t('wx_start' + kit), sub: t('wx_start_s' + kit), go: () => { at = 'go'; } }, ...sw.map((v, i): Pick => ({ icon: 'RefreshCw', bare: true, spot: junctionSpot(rows, i), label: t((v ? 'wx_right' : 'wx_left') + kit, { n: i + 1 }), go: () => { at = i; } }))] };
     if (at === undefined || !on()) return; tip = again = false; o.run({ t: 'junction', at }); if (at !== 'go') { last = at; continue; }
     last = undefined; const hit = junctionHits(rows, sw, to), all = hit === to.length; again = !all;
-    yield { shot: shot('run', { rows, sw, to }), chap: part, text: t('wx_run'), sound: 'move', ms: junctionMs(rows, to.length) };
-    yield { shot: shot('run', { rows, sw, to, n: 1 }), chap: part, text: t(all ? 'wx_ok' + round : hit ? 'wx_some' : 'wx_none', { n: hit, m: to.length }), sound: all ? 'cheer' : 'note0', ms: 3600 };
+    yield { shot: shot('run', { rows, sw, to }), chap: part, text: t('wx_run' + kit), sound: 'move', ms: junctionMs(rows, to.length) };
+    yield { shot: shot('run', { rows, sw, to, n: 1 }), chap: part, text: t((all ? 'wx_ok' + round : hit ? 'wx_some' : 'wx_none') + kit, { n: hit, m: to.length }), sound: all ? 'cheer' : 'note0', ms: 3600 };
   }
   if (s.junction === x) return; const n = junctionScore(x.round >= JUNCTION_ROUNDS, x.miss);
-  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('wx_sum' + n), text: t('wx_r' + n, { a: JUNCTION_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t('wx_sum' + n + kit), text: t('wx_r' + n + kit, { a: JUNCTION_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Jahrmarkt ----------
@@ -3039,24 +3039,24 @@ export const caveFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Frachtflug ----------
 export const cargoFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.cargo; if (!x || !cargoOpen(s)) return;
-  const c = o.name(x.foe), chap = t('hx_place', { date: o.date() }), on = () => s.cargo === x && cargoOpen(s), shot = (what: CargoShot['what'], more: Partial<CargoShot> = {}): Shot => ({ k: 'cargo', what, own: land(s, s.player), ...more });
+  const kit = x.kit ? '_1' : '', c = o.name(x.foe), chap = t('hx_place' + kit, { date: o.date() }), on = () => s.cargo === x && cargoOpen(s), shot = (what: CargoShot['what'], more: Partial<CargoShot> = {}): Shot => ({ k: 'cargo', kit: x.kit, what, own: land(s, s.player), ...more });
   if (!x.n) {
     let go = false;
-    yield { shot: shot('camp'), chap, text: t('hx_in', { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: 'Truck', label: t('hx_go'), sub: t('hx_go_s', { a: CARGO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hx_no'), go: () => o.run({ t: 'cargo', a: -1 }) }] };
+    yield { shot: shot('camp'), chap, text: t('hx_in' + kit, { c }), sound: fresh ? 'recruit' : undefined, picks: [{ icon: kit ? 'Ship' : 'Truck', label: t('hx_go' + kit), sub: t('hx_go_s' + kit, { a: CARGO_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hx_no' + kit), go: () => o.run({ t: 'cargo', a: -1 }) }] };
     if (!go) return;
   }
   let swap: [number, number] | undefined;
   while (on()) {
-    const round = x.round, l = [...x.l], v = cargoTilt(l), part = `${chap}, ${t('hx_part', { n: round + 1, m: CARGO_ROUNDS, k: x.n, b: CARGO_BEST * CARGO_ROUNDS })}`; let a = -1, b = -1;
-    yield { shot: shot('hold', { l, swap }), chap: part, text: t(v > 0 ? 'hx_ask1' : 'hx_ask0', { n: Math.abs(v) }), sound: swap ? 'move' : undefined, hint: x.n ? undefined : { face: castHtml('otto'), text: t('hx_tip') }, picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t('hx_box', { n: w }), go: () => { a = i; } })) };
+    const round = x.round, l = [...x.l], v = cargoTilt(l), part = `${chap}, ${t('hx_part' + kit, { n: round + 1, m: CARGO_ROUNDS, k: x.n, b: CARGO_BEST * CARGO_ROUNDS })}`; let a = -1, b = -1;
+    yield { shot: shot('hold', { l, swap }), chap: part, text: t((v > 0 ? 'hx_ask1' : 'hx_ask0') + kit, { n: Math.abs(v) }), sound: swap ? 'move' : undefined, hint: x.n ? undefined : { face: castHtml('otto'), text: t('hx_tip' + kit) }, picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t('hx_box' + kit, { n: w }), go: () => { a = i; } })) };
     if (a < 0 || !on()) return;
-    yield { shot: shot('hold', { l, pick: a }), chap: part, text: t('hx_to', { n: l[a] }), sound: 'select', picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t(i === a ? 'hx_put' : 'hx_box', { n: w }), go: () => { b = i; } })) };
+    yield { shot: shot('hold', { l, pick: a }), chap: part, text: t('hx_to' + kit, { n: l[a] }), sound: 'select', picks: l.map((w, i): Pick => ({ icon: '', bare: true, spot: cargoSpot(l, i), label: t((i === a ? 'hx_put' : 'hx_box') + kit, { n: w }), go: () => { b = i; } })) };
     if (b < 0 || !on()) return; swap = undefined; if (a === b) continue;
     o.run({ t: 'cargo', a, b }); swap = [a, b]; const now = cargoSwap(l, a, b);
-    if (!cargoTilt(now)) { yield { shot: shot('hold', { l: now, swap, off: true }), chap: part, text: t('hx_ok' + round), sound: 'jet', ms: 4600 }; swap = undefined; }
+    if (!cargoTilt(now)) { yield { shot: shot('hold', { l: now, swap, off: true }), chap: part, text: t('hx_ok' + round + kit), sound: kit ? 'cheer' : 'jet', ms: 4600 }; swap = undefined; }
   }
   const n = cargoScore(x.round >= CARGO_ROUNDS, x.n); if (s.cargo === x) return;
-  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t(n ? 'hx_sum' : 'hx_sum0', { n: x.n }), text: t('hx_r' + n, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n: Math.max(1, n) }), chap, title: t((n ? 'hx_sum' : 'hx_sum0') + kit, { n: x.n }), text: t('hx_r' + n + kit, { a: CARGO_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 /** Rat für alle, die länger brauchen als nötig: der nächste Zug auf dem kürzesten Weg. who: wer ihn gibt, what: der Name des Zuges, leer: kein Rat */

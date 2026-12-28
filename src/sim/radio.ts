@@ -30,13 +30,14 @@ export function radioSum(seed: number, picks: readonly number[]): { heard: numbe
 }
 export const radioOpen = (s: GameState): boolean => !!s.radio && s.player >= 0;
 export function openRadio(s: GameState, seed = (s.day * 173 + (s.relSeed ?? 0)) % 1e6): void {
-  asking(s); s.radio = { until: s.day + RADIO_DAYS, seed, nth: (s.radioCount ??= 0) }; s.radioCount++; s.radioNext = s.day + RADIO_GAP + jitter(s, 523, RADIO_SPREAD); s.events.push({ type: 'radio', how: 'start' });
+  asking(s); const kit = (s.radioKit = s.radioKit === 0 ? 1 : 0); // Lieder und Kuchen wechseln sich ab
+  s.radio = { ...(kit ? { kit } : {}), until: s.day + RADIO_DAYS, seed, nth: (s.radioCount ??= 0) }; s.radioCount++; s.radioNext = s.day + RADIO_GAP + jitter(s, 523, RADIO_SPREAD); s.events.push({ type: 'radio', how: 'start', ...(kit ? { kit } : {}) });
 }
 /** picks: das Haus jeder Sendung, null abgesagt */
 export function radioGo(s: GameState, picks: readonly number[] | null): boolean {
   if (!radioOpen(s)) return false; const x = s.radio!; if (picks === null) { delete s.radio; return true; }
   if (!Array.isArray(picks) || picks.length !== RADIO_ROUNDS * RADIO_SENDS || !picks.every((h) => Number.isInteger(h) && h >= 0 && h < RADIO_HOUSES)) return false;
-  const { n } = radioSum(x.seed, picks); x.done = n; delete s.radio; if (s.exile) s.exile.support = Math.min(100, s.exile.support + RADIO_AID[n]); s.events.push({ type: 'radio', how: 'done', n }); return true;
+  const { n } = radioSum(x.seed, picks); x.done = n; delete s.radio; if (s.exile) s.exile.support = Math.min(100, s.exile.support + RADIO_AID[n]); s.events.push({ type: 'radio', how: 'done', n, kit: x.kit }); return true;
 }
 export function radioStep(s: GameState): void {
   if (!s.exile) { delete s.radio; delete s.radioNext; return; }
