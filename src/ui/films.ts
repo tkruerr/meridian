@@ -530,12 +530,12 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
       ],
     };
     if (!act) return;
-    yield { shot: { k: 'question', what: 'one', id: 'dare:' + (act === 'raise' && last ? 'last' : act), own: land(s, p), foe }, chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : act === 'yield' ? 'ft_say_yield' : oneOf('ft_say_' + act, 3, s.day + round)), ms: 3200 };
+    yield { shot: { k: 'question', what: 'one', id: 'dare:' + (act === 'raise' && last ? 'last' : act), own: land(s, p), foe }, chap, who: you(o), text: t(act === 'raise' && last ? 'ft_say_last' : act === 'yield' ? 'ft_say_yield' : oneOf('ft_say_' + act, act === 'scout' ? 3 : 5, s.day + round)), ms: 3200 };
     if (outcome === 'won') { yield { shot: room(round), chap, who, talk: true, text: t('ft_won'), ms: 3200 }; yield { shot: rally(s, p, 96), title: t('ft_won_t'), text: t('ft_won_s'), sound: 'cheer' }; return; }
     if (outcome === 'lost') { yield { shot: { k: 'leave', guest: foe }, title: t('ft_lost_t'), text: t('ft_lost_s'), sound: 'loss' }; return; }
     if (outcome === 'deal') { yield { shot: room(0), chap, who, talk: true, text: t('ft_deal'), ms: 3200 }; yield { shot: { k: 'deal', host: land(s, p), guest: foe }, title: t('ft_deal_t'), text: t('ft_deal_s'), sound: 'flash' }; return; }
     if (outcome === 'war') { yield { shot: room(3), chap, who, talk: true, title: t('ft_war_t'), text: t('ft_war'), sound: 'alarm', ms: 4200 }; return; }
-    if (outcome === 'noDeal') yield { shot: room(round), chap, who, talk: true, text: t('ft_re_no') };
+    if (outcome === 'noDeal') yield { shot: room(round), chap, who, talk: true, text: t(oneOf('ft_re_no', 5, s.day + round)) };
     else if (act === 'raise') yield { shot: room(round + 1), chap, who, talk: true, text: t('ft_re_' + Math.min(2, round + 1)), sound: 'alarm' };
     const next = act === 'raise' && s.showdown ? sdTell(s, s.showdown) : null;
     if (next) yield { shot: room(round + 1, next), chap, title: t('tl_title'), text: t('tl_' + next, { who: f.name }), ms: 5600 };
@@ -3726,7 +3726,7 @@ function tiding(s: GameState, e: GameEvent, again = false): { id: TidingId; othe
   if (e.type === 'allianceRejected' && e.from === p) return { id: 'refuse', other: e.to, good: false };
   if (e.type === 'revoltQuelled' && e.from === p) return { id: 'calm', good: true };
   if (e.type === 'guarantee' && e.on && (e.of === p || e.by === p)) return { id: 'guard', other: e.of === p ? e.by : e.of, n: e.by === p ? 1 : 0, good: true };
-  if (e.type === 'envoy' && e.to === p) return again || courierFresh(s, e.good ? 'hail' : 'scold') ? { id: e.good ? 'hail' : 'scold', other: e.from, n: turnAt(e.good ? 'tid_hail' : 'tid_scold', e.good ? 2 : 1, `${s.day}|${e.from}`), good: e.good } : null;
+  if (e.type === 'envoy' && e.to === p) return again || courierFresh(s, e.good ? 'hail' : 'scold') ? { id: e.good ? 'hail' : 'scold', other: e.from, n: turnAt(e.good ? 'tid_hail' : 'tid_scold', e.good ? 6 : 5, `${s.day}|${e.from}`), good: e.good } : null;
   if (e.type === 'tribute' && (e.from === p || e.to === p)) { const n = e.from === p ? 0 : 1, id = e.paid ? 'due' : 'nodue'; return again || courierFresh(s, id + n) ? { id, other: n ? e.from : e.to, n, good: e.paid === !n } : null; }
   if (e.type === 'subsidy' && (e.by === p || e.to === p)) { const n = e.to === p ? 1 : 0; return again || courierFresh(s, 'aid' + n) ? { id: 'aid', other: n ? e.by : e.to, n, good: true } : null; }
   if (e.type === 'incited' && (e.by === p || e.target === p)) { const n = e.by === p ? 0 : 1; return again || courierFresh(s, 'stir' + n) ? { id: 'stir', other: n ? e.by : e.target, n, good: !n } : null; }

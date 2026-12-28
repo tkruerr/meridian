@@ -1,5 +1,6 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { book, closeDay, openDay } from './cashbook';
 import { workStep } from './worklist';
 import { leagueStep } from './league';
 import { nationStep } from './nation';
@@ -258,6 +259,7 @@ export function tick(s: GameState): void {
 export function* tickParts(s: GameState): Generator<void, void> {
   s.events = [];
   s.day++;
+  const cash = openDay(s);
   refreshMods(s); yield;
   moveStep(s); yield;
   battleStep(s); yield;
@@ -271,6 +273,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   expelStep(s); yield;
   remnantStep(s); yield;
   updateStats(s); yield;
+  if (cash && s.countries[cash.p].alive) cash.daily = s.stats[cash.p].income - s.stats[cash.p].upkeep;
   economyStep(s); yield;
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s); yield;
   projectStep(s); yield;
@@ -295,11 +298,12 @@ export function* tickParts(s: GameState): Generator<void, void> {
   yield* aiParts(s);
   autoStep(s); yield;
   if (s.cities) { fleetStep(s); yield; paceStep(s); deputyStep(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
+  closeDay(s, cash);
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function* worldParts(s: GameState): Generator<void, void> {
-  cityStep(s); workStep(s); yield;
+  cityStep(s); book(s, 'build', () => workStep(s)); yield;
   insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
@@ -323,7 +327,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   spyStep(s); yield;
   councilStep(s); yield;
   wonderStep(s); yield;
-  missionStep(s); yield;
+  book(s, 'mission', () => missionStep(s)); yield;
   paceStep(s); yield;
   factionStep(s); yield;
   voteStep(s); duelStep(s); yield;

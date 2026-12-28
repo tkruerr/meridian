@@ -1363,6 +1363,7 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
+  cash?: { sum: number; m: { at: number; v: Partial<Record<string, [number, number]>> }[]; last: [number, string, number][] }; // Kassenbuch des Spielers (cashbook.ts)
   works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten

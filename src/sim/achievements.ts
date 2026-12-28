@@ -101,7 +101,8 @@ export const ACHIEVEMENTS = [
   T('pacifist', 'heart', (s) => s.day >= 3650 && counter(s, 'cells') === 0),
 ];
 export type AchievementId = string;
+/** Im Exil gibt es keine Orden für Handel oder volle Kassen: Erst muss das Land zurück sein. */
 export function earned(s: GameState): string[] {
   const p = s.player;
-  return p < 0 ? [] : ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
+  return p < 0 || !s.countries[p].alive ? [] : ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
 }
