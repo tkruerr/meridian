@@ -3995,7 +3995,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
     const v = s.exile?.support ?? 0, say = t(`xs_${e.act}${1 + ((e.n - 1) % 3)}`), plus = EXILE_ACTS[e.act].support;
     yield { shot: { k: 'exact', act: e.act }, title: t('xa_' + e.act), text: say, meter: plus ? { label: t('xs_meter'), v, text: `+${plus}`, delta: plus } : undefined, sound: e.act === 'sabotage' ? 'cheer' : 'notify', ms: long(say) + 900 };
   })()) : null;
-  if ((e.type === 'exile' && e.what === 'end') || (e.type === 'eliminated' && e.country === p && !s.exile)) { const text = t('bow_5'); return reel((function* (): Script { yield { shot: { k: 'bows', page: 5, own: land(s, p) }, title: t('bow_5t'), text, ms: Math.max(5200, long(text)), sound: 'loss' }; })()); }
+  if ((e.type === 'exile' && e.what === 'end') || (e.type === 'eliminated' && e.country === p && !s.exile)) { const text = t('bow_5'); return reel((function* (): Script { yield { shot: { k: 'bows', page: 5, own: land(s, p) }, score: 'lost', title: t('bow_5t'), text, ms: Math.max(5200, long(text)), sound: 'loss' }; })()); }
   if (e.type === 'exile' && e.what === 'back') return reel((function* (): Script {
     yield { shot: grand(s, 'back'), text: t('fx_back', { c: o.name(p) }), ms: 4200 };
     yield { shot: hour('back'), title: t('bl_back'), text: t('fx_back2'), ms: 5200, sound: 'cheer' };
