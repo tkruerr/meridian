@@ -6,6 +6,7 @@ import { makePeace } from './actions';
 import { power } from './ai-diplomacy';
 import { bump } from './counters';
 import { addRelation, linked } from './diplomacy';
+import { cellDistance } from './grid';
 import type { Fx } from './mods';
 import { asking } from './pace';
 import { addStab } from './realm';
@@ -13,7 +14,7 @@ import { atWar, enemiesOf, updateStats } from './state';
 import type { GameState, NapAct, War } from './types';
 
 export const NAP_ACTS: readonly NapAct[] = ['card', 'gold', 'raid', 'no'];
-export const NAP_IDLE = 45, NAP_AGE = 60, NAP_DEEP = 120, NAP_OPEN = 25, NAP_GAP = 8, NAP_REST = 60, NAP_SAME = 150, NAP_PAY = 15, NAP_PAY_MIN = 1, NAP_WEARY = 0.1;
+export const NAP_IDLE = 45, NAP_AGE = 60, NAP_DEEP = 120, NAP_OPEN = 25, NAP_GAP = 8, NAP_REST = 60, NAP_SAME = 150, NAP_PAY = 15, NAP_PAY_MIN = 1, NAP_WEARY = 0.1, NAP_OFF = 20;
 export const NAP_CARD = { rel: 20, stab: 3 }, NAP_GOLD = { rel: -5, fail: -10, stab: 2 }, NAP_RAID = { rel: -10, days: 45, morale: 0.7 };
 export const NAP_FX: Fx = { dmg: 0.15, speed: 0.3 };
 
@@ -64,10 +65,21 @@ function close(s: GameState): void {
   delete x.until; delete x.foe;
 }
 const pair = (w: War, a: number, b: number): boolean => (w.a === a && w.b === b) || (w.a === b && w.b === a);
+/** Ist das Heer des Spielers noch auf dem Meer zu diesem Gegner unterwegs, oder sammelt es sich vor seiner Küste? Dann schläft der Krieg nicht:
+ *  Früher schloss der Minister nach monatelanger Fahrt kurz vor der Landung Frieden. */
+function sailing(s: GameState, foe: number): boolean {
+  const goals = [s.countries[foe].capital, ...s.stats[foe].samples];
+  return s.armies.some((a) => {
+    if (a.owner !== s.player || a.kind === 'fleet' || a.retreating || s.terrain[a.cell] !== 0) return false;
+    const end = a.path.at(-1) ?? (a.next >= 0 ? a.next : a.cell);
+    return s.terrain[end] === 1 ? s.owner[end] === foe : goals.some((c) => c >= 0 && cellDistance(end, c, s.W) <= NAP_OFF);
+  });
+}
 /** Schläft der Krieg? Lange kein Kampf, niemand steht im Land des anderen und niemand ist dorthin unterwegs. Nach NAP_DEEP Tagen zählt auch das nicht mehr. */
 function dozing(s: GameState, w: War): boolean {
   const still = s.day - (w.hot ?? w.start);
   if (s.day - w.start < NAP_AGE || still < NAP_IDLE) return false;
+  if (sailing(s, w.a === s.player ? w.b : w.a)) return false;
   if (still >= NAP_DEEP) return true;
   return !s.armies.some((a) => (a.owner === w.a || a.owner === w.b) && [a.cell, a.path.at(-1) ?? a.next].some((i) => i >= 0 && s.terrain[i] === 1 && s.owner[i] === (a.owner === w.a ? w.b : w.a)));
 }

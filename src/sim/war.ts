@@ -106,10 +106,18 @@ export function byTrain(s: GameState, a: Army): boolean {
   for (const c of [a.cell, a.next]) if (s.terrain[c] === 0 || s.owner[c] !== a.owner || !isCore(s, c, a.owner)) return false;
   return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind !== 'fleet' && cellDistance(a.cell, b.cell, s.W) <= TRAIN_FOE && atWar(s, a.owner, b.owner));
 }
+export const LINER_MIN = 10, LINER_FOE = 6, LINER_SPEED = 2.2;
+/** Hohe See: Weit vom Ziel und ohne feindliche Flotte in der Nähe fahren Schiffe mit voller Kraft. Die letzten Felder vor der Küste geht es vorsichtig weiter. */
+export function fullSteam(s: GameState, a: Army): boolean {
+  if (!s.cities || a.next < 0 || a.path.length + 1 <= LINER_MIN || a.retreating || a.battle || s.terrain[a.cell] !== 0 || s.terrain[a.next] !== 0 || Number(s.startDate.slice(0, 4)) + s.day / 365 < TRAIN_YEAR) return false;
+  return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind === 'fleet' && cellDistance(a.cell, b.cell, s.W) <= LINER_FOE && atWar(s, a.owner, b.owner));
+}
+/** Ungefähre Fahrzeit für so viele Felder übers Meer. */
+export const sailDays = (cells: number): number => (Math.min(cells, LINER_MIN) + Math.max(0, cells - LINER_MIN) / LINER_SPEED) / SPEED_SEA;
 export const trainSpeed = (s: GameState, a: Army): number => (byTrain(s, a) ? (s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) : 1);
 export function speedOf(s: GameState, a: Army, taken = false): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
-  if (sea) return stormSpeed(s, a) * SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
+  if (sea) return stormSpeed(s, a) * SPEED_SEA * (fullSteam(s, a) ? LINER_SPEED : 1) * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
   if (a.retreating) return stormSpeed(s, a) * SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
   const hostile = !taken && atWar(s, a.owner, s.owner[a.next]);

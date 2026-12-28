@@ -68,7 +68,7 @@ export { dealCost, DEAL_REL, dedicate, openingDue, openingGold, OPENINGS, pushCo
 export { rivalDone, WONDER_DAYS, wonderBlock, wonderCost, wonderOwner } from './wonders';
 export { missionDef, missionGold, missionProgress } from './missions';
 export { ACHIEVEMENTS, earned } from './achievements';
-export { siegeNeed, siegeInfo, type SiegeInfo, byTrain, marchDays, TRAIN_FAST, TRAIN_SPEED } from './war';
+export { siegeNeed, siegeInfo, type SiegeInfo, byTrain, fullSteam, LINER_SPEED, marchDays, TRAIN_FAST, TRAIN_SPEED } from './war';
 export { fightInfo, type FightInfo } from './fightinfo';
 export { WONDER_GOAL, spaceProgress } from './victory';
 export { dilemmaEffects } from './dilemma';

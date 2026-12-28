@@ -1144,6 +1144,16 @@
     }
   },
   {
+    "id": "2026-12-28-volle-kraft-voraus",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Volle Kraft voraus", "en": "Full steam ahead" },
+    "text": {
+      "de": "Eine Fahrt über den Atlantik dauerte bisher ein halbes Jahr. Auf hoher See fahren deine Schiffe jetzt gut doppelt so schnell, solange keine feindliche Flotte in der Nähe ist. Kurz vor der Küste geht es vorsichtig weiter. Außerdem schließt dein Minister keinen Frieden mehr, während dein Heer noch auf dem Meer unterwegs ist.",
+      "en": "Crossing the Atlantic used to take half a year. On the high seas your ships now travel more than twice as fast, as long as no enemy fleet is near. Close to the coast they slow down again. Your minister also no longer makes peace while your army is still at sea."
+    }
+  },
+  {
     "id": "2026-12-28-aussenminister-haelt-durch",
     "date": "2026-12-28",
     "image": "shield",
