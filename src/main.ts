@@ -93,7 +93,7 @@ import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
 import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
-import { courseCounsel, foundCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
+import { courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
@@ -4257,6 +4257,8 @@ function situationNow(): string {
     if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
     const prize = seldom('prize', () => prizeCounsel(s));
     if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
+    const deal = seldom('renew', () => renewCounsel(s));
+    if (deal && deal.gain > 0.01 * st.income) items.push({ cls: 'good', text: t('sit_renew', { r: t('res_' + deal.r), g: fmt(deal.gain) }), c: deal.c, w: 'trade', pg: 'goods', fix: [{ t: 'renew', target: deal.c, r: deal.r }], k: 'renew' });
     const turn = seldom('course', () => courseCounsel(s));
     if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
     const spot = seldom('found', () => foundCounsel(s));

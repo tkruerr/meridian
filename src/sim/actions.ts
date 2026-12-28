@@ -179,7 +179,7 @@ import { setDuty, type Duty } from './duty';
 import { buildGrand } from './grand';
 import { sellPrint } from './blueprint';
 import { scholarJoin, scholarLeave } from './scholar';
-import { tradeUp, cancelTrade, makeDeal, makePact } from './trade';
+import { renew, tradeUp, cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
@@ -343,6 +343,7 @@ export type Command =
   | { t: 'pact'; target: number }
   | { t: 'deal'; target: number; r: Res; sell: boolean }
   | { t: 'cancelTrade'; target: number; r: number }
+  | { t: 'renew'; target: number; r: number } // Rohstoffvertrag zum Tagespreis neu abschließen
   | { t: 'weapon'; kind: StrikeKind }
   | { t: 'strike'; kind: StrikeKind; cell: number }
   | { t: 'spy'; target: number; op: SpyOp }
@@ -799,6 +800,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return !!s.countries[cmd.out] && !!s.countries[cmd.by] && tradeUp(s, who, cmd.out, cmd.by);
     case 'deal':
       return !!s.countries[cmd.target] && makeDeal(s, who, cmd.target, cmd.r, cmd.sell);
+    case 'renew':
+      return !!s.countries[cmd.target] && renew(s, who, cmd.target, cmd.r);
     case 'cancelTrade':
       return cancelTrade(s, who, cmd.target, cmd.r);
     case 'weapon':

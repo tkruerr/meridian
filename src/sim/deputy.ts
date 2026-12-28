@@ -46,7 +46,7 @@ import { scholarCost } from './scholar';
 const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
 const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
-import { pactUpgrade } from './trade';
+import { pactUpgrade, renewCounsel } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
 import { firmCost, firmOpen, markets } from './firm';
@@ -268,6 +268,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     const up = pactUpgrade(s, p, true); // Dritte verdrängt er nicht
     if (up && up.gain > 0.02 * st.income) yield ['tradeUp', [{ t: 'tradeUp', out: up.out, by: up.by }], 0, undefined, up.by];
+    const deal = renewCounsel(s); // ein Vertrag, der längst am Markt vorbeigeht
+    if (deal && deal.gain > 0.01 * st.income) yield ['renew', [{ t: 'renew', target: deal.c, r: deal.r }], 0, 'res_' + deal.r, deal.c];
     // Zölle senkt er, wenn es sich klar lohnt; Schutzzölle verärgern Partner und bleiben deine Sache
     const duty = dutyCounsel(s, p, 0.03);
     if (duty !== null && duty < dutyOf(s, p)) yield ['duty', [{ t: 'duty', v: duty }], 0, 'du_' + duty];
