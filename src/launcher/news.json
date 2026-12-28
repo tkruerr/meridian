@@ -1612,6 +1612,16 @@
     }
   },
   {
+    "id": "2026-12-28-ministerbuch",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Nachlesen, was deine Minister entschieden haben", "en": "Read up on what your ministers decided" },
+    "text": {
+      "de": "Das Protokoll deiner Minister merkt sich jetzt 40 statt 8 Entscheidungen. Die älteren klappst du einfach auf. Bleibt eine Rede an die Nation fast zwei Wochen liegen, dann hält sie dein Innenminister für dich.",
+      "en": "Your ministers' log now remembers 40 decisions instead of 8. Just unfold the older ones. If a speech to the nation is left waiting for almost two weeks, your home minister gives it for you."
+    }
+  },
+  {
     "id": "2026-12-28-lagezimmer",
     "date": "2026-12-28",
     "image": "shield",

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, citiesOf, createGame, deputyOn, grandCounsel, loadGame, saveGame, scholarCounsel, scholarMate, TECHS, tick, type GameState } from '../src/sim';
-import { AREAS, deputyStep } from '../src/sim/deputy';
+import { DEPUTY_LOG, AREAS, deputyStep } from '../src/sim/deputy';
 import { paceStep } from '../src/sim/pace';
 import { t } from '../src/ui/i18n';
 
@@ -68,7 +68,7 @@ it('Minister erledigen den Alltag ihres Bereichs, aber nur ihres, und behalten e
   expect([...sci.seen].some((x) => ['study', 'research', 'project', 'wonder'].includes(x))).toBe(true);
   expect(sci.seen.has('build')).toBe(false);
   expect(eco.s.countries[eco.p].treasury).toBeGreaterThan(0);
-  expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(8);
+  expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(DEPUTY_LOG);
 }, 60000);
 it('Eine Frage, die ein Minister beantwortet, gilt für das Spieltempo nicht als gestellt', () => {
   const { s, p } = start();
