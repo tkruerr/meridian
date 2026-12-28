@@ -1,5 +1,6 @@
 // Seekarte im Handelsfenster: die großen Handelswege und die acht Meerengen. Küsten kommen aus dem Gelände der Partie.
 
+import { onSight } from './lazypic';
 import { hasStraits, isShut, straitOwner, STRAIT_IDS, STRAITS, type GameState, type StraitId } from '../sim';
 
 type P = readonly [lon: number, lat: number];
@@ -41,8 +42,10 @@ const cache = new Map<string, { key: unknown; url: string }>();
 const ink = (r: number, g: number, b: number, a = 255): number => ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
 /** Zellen als weich vergrößertes Bild mit scharfem Rand. Besitz ändert sich im Krieg ständig, deshalb PNG: Das packt flache Farben zehnmal so schnell wie WebP. */
 function layer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => number, Q = 1.6): string {
-  const old = cache.get(name);
-  if (old && old.key === key) return old.url;
+  const old = () => { const x = cache.get(name); return x && x.key === key ? x.url : undefined; };
+  return old() ?? onSight(() => old() ?? drawLayer(name, key, s, test, paint, Q));
+}
+function drawLayer(name: string, key: unknown, s: GameState, test: (cell: number) => boolean, paint: (inside: boolean, rim: boolean, x: number, y: number) => number, Q: number): string {
   const w = Math.round(W * Q), h = Math.round(TALL * Q), thick = Q > 2 ? 2 : 1, small = Object.assign(document.createElement('canvas'), { width: W, height: TALL }), k = small.getContext('2d')!, raw = k.createImageData(W, TALL);
   for (let y = 0; y < TALL; y++) for (let x = 0; x < W; x++) if (test((y + TOP) * s.W + x)) raw.data[(y * W + x) * 4 + 3] = 255;
   k.putImageData(raw, 0, 0);

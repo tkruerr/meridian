@@ -1,6 +1,7 @@
 // Kleine Bilder für die Fenster: Truppen, Fernwaffen und Weltwunder, gezeichnet aus denselben Silhouetten wie der Startbildschirm.
 // Jedes Bild entsteht beim ersten Zeigen und bleibt dann im Speicher.
 
+import { onSight } from './lazypic';
 import { PLAY_ART } from './art-play';
 import { drake, drakeEgg } from '../render/drake';
 import { person, at, blob, hedgehog, howitzer, jet, limb, poly, Scene, soldier, tank, warship, type Ctx, type SceneKind } from '../render/scenes';
@@ -1011,13 +1012,14 @@ function paint(w: number, h: number, k: number, draw: (c: Ctx) => void): HTMLCan
 }
 /** solid: Bild ohne durchsichtige Stellen. Es wird als JPEG gepackt, der Rest als PNG; beides geht vier- bis fünfmal so schnell wie WebP. */
 export function make(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, solid = false): string {
-  let url = cache.get(key);
-  if (!url) {
+  return cache.get(key) ?? onSight(() => {
+    const old = cache.get(key); // dasselbe Bild kann auf einer Seite mehrmals stehen
+    if (old) return old;
     // kurze Blob-Adresse statt langer Daten-URL: Fenster bauen ihr HTML oft neu auf
-    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/png', 0.92).split(','), raw = atob(data);
-    cache.set(key, (url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }))));
-  }
-  return url;
+    const [head, data] = paint(w, h, k, draw).toDataURL(solid ? 'image/jpeg' : 'image/png', 0.92).split(','), raw = atob(data), url = URL.createObjectURL(new Blob([Uint8Array.from(raw, (x) => x.charCodeAt(0))], { type: head.slice(5, head.indexOf(';')) }));
+    cache.set(key, url);
+    return url;
+  });
 }
 /** Dasselbe auf Vorrat: Das Packen (rund drei Viertel der Zeit) läuft im Browser neben dem Spiel her. */
 function bake(key: string, w: number, h: number, k: number, draw: (c: Ctx) => void, done: () => void): void {
