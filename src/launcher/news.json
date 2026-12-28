@@ -1554,6 +1554,19 @@
     }
   },
   {
+    "id": "2026-12-28-spione",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Agenten wissen vorher, was zu holen ist",
+      "en": "Agents know in advance what is up for grabs"
+    },
+    "text": {
+      "de": "Im Geheimdienst siehst du jetzt bei jedem Land, wie viele Technologien du dort stehlen könntest. Und vor jedem Auftrag steht, was er in genau diesem Land bringt.",
+      "en": "In the secret service you now see for every country how many technologies you could steal there. And before every mission you can read what it brings in that very country."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
