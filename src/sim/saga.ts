@@ -47,7 +47,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'voss', ch: 3, who: 'voss', art: 'yacht', opt: [{ tone: 'shade', fx: { gold: 40 }, next: 'seat' }, { tone: 'voice', fx: { stab: 3 }, next: 'witness' }, { tone: 'might', fx: { gold: 60, stab: -12, threat: 8 }, next: 'seize' }] },
   { id: 'archive', ch: 3, who: 'emil', art: 'boxes', opt: [{ tone: 'voice', fx: { stab: 6, threat: -5 }, next: 'cipher' }, { tone: 'shade', fx: { gold: 25 }, next: 'cipher' }, { fx: { gold: -10 }, next: 'cipher' }] },
   { id: 'cipher', ch: 3, who: 'unknown', art: 'boxes', opt: [{ next: 'ball' }, { next: 'ball' }, { next: 'ball' }, { fx: { gold: -20 }, next: 'ball' }] },
-  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { gold: -10 }, next: 'glue' }] },
+  { id: 'burnt', ch: 3, who: 'voss', art: 'quake', opt: [{ fx: { stab: -5, men: 0.1 }, next: 'ball' }, { fx: { stab: -3 }, next: 'glue' }] },
   // Kapitel 4: Zwölf Masken
   { id: 'ball', ch: 4, who: 'voss', art: 'salon0', opt: [{ tone: 'shade', fx: { gold: -5 }, next: 'stake' }, { tone: 'voice', fx: { stab: 3, threat: -3 }, next: 'calmly' }, { tone: 'might', fx: { men: 0.15, threat: 4 }, next: 'ring' }] },
   { id: 'seven', ch: 4, who: 'seven', art: 'vault', opt: [{ tone: 'voice', fx: { gold: -15, stab: 3 }, next: 'gift' }, { tone: 'shade', next: 'gift' }, { tone: 'might', fx: { stab: -5 }, next: 'gift' }] },
