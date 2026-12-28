@@ -104,5 +104,15 @@ export type AchievementId = string;
 /** Im Exil gibt es keine Orden für Handel oder volle Kassen: Erst muss das Land zurück sein. */
 export function earned(s: GameState): string[] {
   const p = s.player;
-  return p < 0 || !s.countries[p].alive ? [] : ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
+  if (p < 0 || !s.countries[p].alive) return [];
+  const met = ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
+  if (!s.given) return met;
+  s.given = s.given.filter((id) => met.includes(id)); // einmal verloren und selbst zurückgeholt zählt wieder
+  return met.filter((id) => !s.given!.includes(id));
+}
+/** Zu Beginn oder nach der Übernahme eines Landes: Was es schon hat, ist nicht dein Verdienst. */
+export function markGiven(s: GameState): void {
+  delete s.given;
+  const met = earned(s);
+  if (met.length) s.given = met;
 }
