@@ -133,7 +133,7 @@ export function summitSlip(s: GameState, x: SlipAct): boolean {
   return true;
 }
 // ---------- Empfang beim Staatsbesuch ----------
-export const HELLOS: readonly HelloId[] = ['dish', 'dance', 'hat', 'goat', 'choir', 'gong', 'guard', 'tree', 'robot', 'statue'];
+export const HELLOS: readonly HelloId[] = ['dish', 'dance', 'hat', 'goat', 'choir', 'gong', 'guard', 'tree', 'robot', 'statue', 'camel', 'carpet', 'pillow', 'snail'];
 export const helloOpen = (s: GameState): boolean => !!s.summit?.hello && s.summit.hi === undefined && !s.summit.said.length;
 export function summitHello(s: GameState, x: SlipAct): boolean {
   if (!summitOpen(s) || !helloOpen(s) || !SLIP_ACTS.includes(x)) return false;

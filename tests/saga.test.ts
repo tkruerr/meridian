@@ -112,9 +112,9 @@ describe('Kampagne', () => {
     expect([x.at, x.task!.until, x.task!.base]).toEqual(['order', until, base]); days(90); expect(x.open).toBeUndefined();
     settle(s, true); expect(x.at).toBe('heir');
     // Später spricht der Papagei noch einmal, aber nur, wenn er geblieben ist; sonst kommt die Katze
-    x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
+    skip(x, 'fax'); x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
     applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
-    const o = start(); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
+    const o = start(); skip(o.x, 'fax'); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
   });
   it('Vier Enden brauchen eine gute Tat von früher: Papagei, Katze, Ziege und der Chor', () => {
     const last = (at: string, make: (x: NonNullable<GameState['saga']>) => void) => { const { s, x } = start(); make(x); x.at = at; x.ch = 6; x.open = true; delete x.due; return { why: sagaBlock(s, 2), ok: applyCommand(s, s.player, { t: 'saga', opt: 2 }), end: x.end }; };
@@ -255,7 +255,7 @@ describe('Kampagne', () => {
   });
   it('Beim Kleben im Archiv kommt der Speiseplan dazwischen: ein Hinweis oder mehr Zeit', () => {
     for (const opt of [1, 2]) {
-      const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
+      const { s, p, x } = start('POL', 'mara'); skip(x, 'bucket'); skip(x, 'hamster'); s.countries[p].treasury = 100; x.at = 'burnt'; x.due = s.day; x.ch = 3; pick(s, 1); const until = x.task!.until, clear = x.clear.length;
       for (let i = 0; i < 100 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); }
       expect(x.at).toBe('puzzle'); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('glue');
       expect([x.clear.length - clear, x.task!.until - until]).toEqual(opt === 1 ? [1, 0] : [0, 60]);

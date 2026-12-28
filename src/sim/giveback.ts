@@ -68,7 +68,11 @@ export function givebackStep(s: GameState): void {
   if (!fit(s) || s.giveback?.until !== undefined || (x?.next ?? 0) > s.day || s.day % 15) return;
   // Ein Durchgang über die Karte zählt für alle Länder zugleich, sonst ruckelt das Spiel
   const held = new Map<number, number>();
-  for (const i of s.landCells) if (s.owner[i] === p && s.core[i] !== p && s.core[i] >= 0 && i !== s.countries[p].capital) held.set(s.core[i], (held.get(s.core[i]) ?? 0) + 1);
+  const { owner, core, landCells } = s, home = s.countries[p].capital;
+  for (let k = 0; k < landCells.length; k++) {
+    const i = landCells[k];
+    if (owner[i] === p && core[i] !== p && core[i] >= 0 && i !== home) held.set(core[i], (held.get(core[i]) ?? 0) + 1);
+  }
   let best = -1, most = 0;
   for (const c of s.countries) {
     const n = held.get(c.id) ?? 0;

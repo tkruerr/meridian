@@ -1,15 +1,28 @@
 [
   {
+    "id": "2026-12-28-hamster-und-fax",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Ein Hamster und ein Fax",
+      "en": "Campaign: a hamster and a fax"
+    },
+    "text": {
+      "de": "Zwei neue Szenen: Ein Hamster hat sich ein Nest aus deinen Geheimakten gebaut, und der Zirkel bestellt sein Abendessen aus Versehen bei dir.",
+      "en": "Two new scenes: a hamster has built his nest out of your secret files, and the Circle orders its dinner from you by mistake."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-schneller",
     "date": "2026-12-28",
     "image": "safe",
     "title": {
-      "de": "Kampagne: Die Geschichte geht schneller weiter",
-      "en": "Campaign: the story moves on faster"
+      "de": "Kampagne: weniger Leerlauf zwischen den Szenen",
+      "en": "Campaign: less idle time between scenes"
     },
     "text": {
-      "de": "Zwischen zwei Szenen vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Jetzt sind es meist 25 bis 35. Eine ganze Kampagne dauert damit etwa vier bis fünf Spieljahre statt sechs.",
-      "en": "There were almost always 55 days between two scenes, because each scene held up the next. Now it is mostly 25 to 35. A whole campaign therefore takes about four to five game years instead of six."
+      "de": "Zwischen zwei Szenen der Kampagne vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Bei einfacher Geschwindigkeit sind es jetzt etwa 46.",
+      "en": "There were almost always 55 days between two scenes of the campaign, because each scene held up the next. At normal speed it is now about 46."
     }
   },
   {
@@ -143,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-badeente",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Badeente im Hafen, Palast in Rosa",
+      "en": "Rubber duck in the harbour, palace in pink"
+    },
+    "text": {
+      "de": "Dein Rivale hat vier neue Streiche auf Lager: ein Palast in Rosa, eine riesige Badeente im Hafen, hundert Pizzen auf deinen Namen und ein Kundschafter, der im falschen Garten auftaucht. Für jeden gibt es drei Antworten. Bei den Weltspielen kommen dazu Sackhüpfen, Stelzenlauf, Bürostuhl-Rennen und Kellnerlauf.",
+      "en": "Your rival has four new pranks in store: painting the palace pink, leaving a giant rubber duck in the harbour, ordering a hundred pizzas in your name and sending a scout who pops up in the wrong garden. Each has three answers. The World Games add a sack race, a stilt race, office chair racing and a waiters' race."
+    }
+  },
+  {
     "id": "2026-12-28-postkarten",
     "date": "2026-12-28",
     "image": "sea",
@@ -153,6 +179,19 @@
     "text": {
       "de": "Wer nach dem Ende der Kampagne weiterspielt, bekommt jetzt Postkarten: von einer treuen Figur, vom Marschall und von jemandem ohne Absender. Was darauf steht, hängt davon ab, wie deine Geschichte ausging.",
       "en": "If you keep playing after the campaign ends, postcards now arrive: from a loyal friend, from the marshal and from somebody who leaves no name. What they say depends on how your story ended."
+    }
+  },
+  {
+    "id": "2026-12-28-quizshow",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Quizmaster Quizzi und das Empfangskamel",
+      "en": "Quizmaster Quizzi and the welcoming camel"
+    },
+    "text": {
+      "de": "Die Fragen der Schulklasse gibt es jetzt auch als große Fernsehshow. Quizmaster Quizzi hat einen Fernseher als Kopf, und mit dem Preisgeld baust du Spielplätze. Beim Staatsbesuch warten außerdem vier neue Empfänge: ein Kamel statt der Limousine, ein Teppich, der sich selbst aufrollt, eine Kissenschlacht und das langsamste Rennen der Welt.",
+      "en": "The questions of the school class now also come as a big TV show. Quizmaster Quizzi has a television for a head, and the prize money builds playgrounds. Four new welcomes await you on state visits, too: a camel instead of a limousine, a carpet that rolls itself up, a pillow fight and the slowest race in the world."
     }
   },
   {
@@ -1684,6 +1723,32 @@
     }
   },
   {
+    "id": "2026-12-28-staerker",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Neue Karte: Wer ist stärker?",
+      "en": "New map: who is stronger?"
+    },
+    "text": {
+      "de": "Eine neue Kartenansicht zeigt auf einen Blick, wen du besiegen könntest: Grüne Länder sind schwächer als du, rote sind stärker. Alle, die ihnen helfen würden, sind mitgezählt.",
+      "en": "A new map view shows at a glance whom you could beat: green countries are weaker than you, red ones are stronger. Everyone who would help them is counted in."
+    }
+  },
+  {
+    "id": "2026-12-28-briefkasten",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Wann schreibt dir jemand?",
+      "en": "When does someone write to you?"
+    },
+    "text": {
+      "de": "Ist der Briefkasten im Weltrat noch leer, steht dort jetzt, womit du Post von anderen Staatschefs bekommst. Und Wetterfrosch Quaki sagt bei Sturm nicht jedes Mal dasselbe.",
+      "en": "While the letterbox in the world council is still empty, it now tells you what earns you mail from other heads of state. And Croaky the weather frog no longer says the same thing at every storm."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
@@ -2175,6 +2240,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-kursrat",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Welcher Staatskurs passt zu dir?",
+      "en": "Which national course suits you?"
+    },
+    "text": {
+      "de": "Hat dein Land noch keinen Staatskurs, schlägt „Lage“ jetzt einen passenden vor und sagt, was er bringt und kostet. Lohnt sich die Handelsnation, steht sie auch unter „Geld anlegen“.",
+      "en": "If your country has no national course yet, “Situation” now suggests a fitting one and tells you what it brings and costs. If becoming a trading nation pays off, it is also listed under “Put gold to work”."
+    }
+  },
+  {
+    "id": "2026-12-28-firmenkalender",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Handel: wissen, was kommt",
+      "en": "Trade: know what is coming"
+    },
+    "text": {
+      "de": "Bei deinen Firmen steht jetzt, wann die nächste Entscheidung ansteht, bei wem und wie riskant es wird. Wackelige Schuldner sind schon vor dem Verleihen markiert, und Reisewerbung sagt dir, wenn sie sich gerade nicht lohnt.",
+      "en": "Your companies now show when the next decision is due, for whom and how risky it is. Shaky debtors are marked before you lend them gold, and travel advertising tells you when it is not worth it right now."
     }
   },
   {

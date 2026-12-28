@@ -8,7 +8,7 @@ import { addStab } from './realm';
 import { styleOf, type StyleId } from './ai-style';
 import type { GameState, JabId, JabTone } from './types';
 
-export const JAB_IDS: readonly JabId[] = ['cow', 'team', 'map', 'song', 'fish', 'balloon', 'statue', 'cake', 'gnome', 'parrot', 'stamp', 'sign'];
+export const JAB_IDS: readonly JabId[] = ['cow', 'team', 'map', 'song', 'fish', 'balloon', 'statue', 'cake', 'gnome', 'parrot', 'stamp', 'sign', 'pink', 'duck', 'pizza', 'hole'];
 export const JAB_TONES: readonly JabTone[] = ['joke', 'firm', 'cool'];
 export const JAB_AT = [50, 150, 250] as const, JAB_OPEN = 25, JAB_PATIENCE = 25, JAB_HIT = 2, JAB_MISS = -1, JAB_FIRM_REL = -8, JAB_HIT_REL = 6;
 export const JAB_BOND = 2, BOND_REL = 40, BOND_TRUCE = 720, BRAG_STAB = -4, JAB_AWE = 0.1, RUMOUR_TRUE = 0.75;

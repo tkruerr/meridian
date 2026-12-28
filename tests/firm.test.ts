@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, branchGold, createGame, FIRM_TOP, firmBlock, firmOpen, firmRisk, loadGame, markets, saveGame, type Firm, type GameState } from '../src/sim';
+import { applyCommand, branchGold, createGame, FIRM_TOP, firmBlock, firmOpen, firmPlan, firmRisk, loadGame, markets, saveGame, type Firm, type GameState } from '../src/sim';
 import { addRelation } from '../src/sim/diplomacy';
 import { firmFx, firmStep } from '../src/sim/firm';
 import { citiesOf } from '../src/sim/cities';
@@ -80,4 +80,21 @@ it('Fällt der Sitz an den Feind, zieht die Firma um oder ist verloren', () => {
   s.owner[s.cities![f.city].cell] = id(s, 'FR1');
   firmStep(s);
   expect(s.firms).toEqual([]);
+});
+it('Der Plan nennt Tag und Firma der nächsten Entscheidung', () => {
+  const { s, p, f } = start(), x = firmPlan(s)!;
+  expect(x).toMatchObject({ i: 0, war: false });
+  s.day = x.day - 1;
+  firmStep(s);
+  expect(s.firmAsk).toBeUndefined();
+  s.asked = undefined;
+  // danach kommt die Frage, sobald es ruhig ist, und zwar bei der genannten Firma
+  for (let n = 0; n < 60 && !s.firmAsk; n++) { s.day++; firmStep(s); }
+  expect(s.firmAsk!.i).toBe(0);
+  expect(firmPlan(s)).toBeNull();
+  delete s.firmAsk;
+  s.firms!.push({ ...f, name: 'B', seen: f.seen - 50 });
+  expect(firmPlan(s)!.i).toBe(1);
+  expect(applyCommand(s, p, { t: 'declareWar', target: id(s, 'POL') })).toBe(true);
+  expect(firmPlan(s)!.war).toBe(true);
 });

@@ -382,7 +382,7 @@ export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'ma
 export type FiniTrait = 'brave' | 'wit' | 'heart';
 export type FiniJob = FiniTrait | 'vice';
 /** Weltspiele (worldgames.ts) */
-export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
+export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle' | 'sack' | 'stilt' | 'chair' | 'waiter';
 export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'play' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
@@ -397,7 +397,7 @@ export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 's
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 /** Sticheleien des Widersachers (jab.ts) */
-export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign';
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign' | 'pink' | 'duck' | 'pizza' | 'hole';
 export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
@@ -419,7 +419,7 @@ export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watc
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
 export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
-export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue'; // Empfang beim Staatsbesuch
+export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue' | 'camel' | 'carpet' | 'pillow' | 'snail'; // Empfang beim Staatsbesuch
 export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled' | 'sauna' | 'cinema' | 'camp' | 'maze'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
@@ -658,7 +658,7 @@ export type GameEvent =
   | { type: 'still'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
-  | { type: 'quiz'; how: 'start' | 'done'; n?: number }
+  | { type: 'quiz'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'flee'; n: number }
   | { type: 'exact'; act: ExileAct; n: number } // Aktion der Exilregierung, zum wievielten Mal
   | { type: 'radio'; how: 'start' | 'done'; n?: number; kit?: number }
@@ -1015,7 +1015,7 @@ export interface FourJob { /** 1: Eisdiele */ kit?: number; until: number; foe: 
 /** Berühmte Orte, die die Klasse an die Tafel malt */
 export type SightId = 'tower' | 'pyramid' | 'bell' | 'arena' | 'wall' | 'torch' | 'mill' | 'roo' | 'taj' | 'peak' | 'arms' | 'llama' | 'onion' | 'spires';
 export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich' | 'north' | 'sight'; sight?: SightId; c: number; picks: number[]; ok: number }
-export interface QuizJob { until: number; asks: QuizAsk[]; picks: number[] }
+export interface QuizJob { /** 1: Fernsehquiz */ kit?: number; until: number; asks: QuizAsk[]; picks: number[] }
 /** Flucht bei Nacht: Etappe, Feld, Züge in der Etappe und insgesamt, wie oft erwischt (flee.ts) */
 export interface FleeJob { until: number; seed: number; stage: number; at: number; step: number; moves: number; caught: number }
 /** Der Zoo zieht um: Besetzung, Ufer von Räuber, Pflanzenfresser, Futter und Boot, Fahrten, Missgeschicke (raft.ts) */
@@ -1347,7 +1347,7 @@ export interface GameState {
   still?: StillJob; stillNext?: number; // Stille Nacht an der Front (still.ts)
   floe?: FloeJob; floeNext?: number; floeKit?: number; // Durchs Packeis (floe.ts)
   four?: FourJob; fourNext?: number; fourKit?: number; fourWon?: boolean; // Spieleabend (four.ts)
-  quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
+  quiz?: QuizJob; quizNext?: number; quizKit?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
   radio?: RadioJob; radioNext?: number; radioKit?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
   raft?: RaftJob; raftNext?: number; raftCast?: number; // Der Zoo zieht um (raft.ts)
