@@ -1,41 +1,28 @@
 [
   {
-    "id": "2026-12-28-baustellen",
+    "id": "2026-12-28-stadtgeschichten",
     "date": "2026-12-28",
     "image": "city",
     "title": {
-      "de": "Mehr Baustellen für große Länder",
-      "en": "More building sites for large countries"
+      "de": "Der Schlüssel unter der Linde",
+      "en": "The key under the lime tree"
     },
     "text": {
-      "de": "Bisher durfte jedes Land nur in drei Städten zugleich bauen, ob Island oder die USA. Jetzt bringen je 15 Städte eine weitere Baustelle, dazu je eine die Schnellbahnen und die Automatisierung. Wer viel besitzt, kann sein Land endlich auch ausbauen.",
-      "en": "Until now every country could build in only three cities at once, whether Iceland or the USA. Now every 15 cities add another building site, and so do high-speed rail and automation. If you own a lot, you can finally build it up."
+      "de": "Geht eine Stadt verloren, erzählt das Spiel jetzt eine kleine Geschichte: von Kindern, die den Stadtschlüssel vergraben, von einem Esel voller Bücher oder von einer Katze, die nicht mitkommen will. Holst du die Stadt zurück, siehst du, wie sie ausgeht.",
+      "en": "When a city is lost, the game now tells a small story: about children who bury the key to the city, a donkey loaded with books or a cat that refuses to leave. Take the city back and you will see how it ends."
     }
   },
   {
-    "id": "2026-12-28-vorratslager",
+    "id": "2026-12-28-frieden-orte",
     "date": "2026-12-28",
-    "image": "fort",
+    "image": "dawn",
     "title": {
-      "de": "Vorratslager: gerüstet für schlechte Zeiten",
-      "en": "Storehouse: ready for hard times"
+      "de": "Frieden an neun Orten",
+      "en": "Peace in nine places"
     },
     "text": {
-      "de": "Bau im Handelsfenster ein Lager für Nahrung, Öl und Eisen. Dein Überschuss wandert von selbst hinein, und wenn im Krieg das Öl ausbleibt, fahren die Panzer damit weiter. Ist gerade alles billig, füllst du es mit einem Klick auf, und wenn die Preise klettern, verkaufst du.",
-      "en": "Build a storehouse for food, oil and iron in the trade window. Your surplus goes in by itself, and when the oil stops coming in wartime, your tanks keep rolling on it. Fill it with one click while prices are low, and sell when they climb."
-    }
-  },
-  {
-    "id": "2026-12-28-weltmarkt",
-    "date": "2026-12-28",
-    "image": "port",
-    "title": {
-      "de": "Weltmarkt: Preise steigen und fallen",
-      "en": "World market: prices rise and fall"
-    },
-    "text": {
-      "de": "Nahrung, Öl, Eisen und Seltene Erden haben jetzt schwankende Preise. Wird etwas überall knapp, wird es teuer. Verträge halten ihren Preis ein Jahr lang fest: Wer billig einkauft, ist fein raus, wenn die Ölkrise kommt. Kurven im Handelsfenster zeigen, wohin es geht.",
-      "en": "Food, oil, iron and rare earths now have changing prices. When something runs short everywhere, it gets expensive. Contracts lock their price for a year, so buying cheap pays off when an oil crisis hits. Charts in the trade window show where prices are heading."
+      "de": "Ein Friedensvertrag wird jetzt jedes Mal woanders unterschrieben: im Ruderboot, im Stadion, unter einem einzigen Regenschirm, bei Oma in der Küche, im Speisewagen oder mit einer Feder, die man nur zu zweit heben kann.",
+      "en": "Every peace treaty is now signed somewhere else: in a rowing boat, in a stadium, under a single umbrella, in grandma's kitchen, in a dining car or with a quill that takes two to lift."
     }
   },
   {
@@ -192,6 +179,58 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-spielhilfe",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Die Spielhilfe versteht dich besser",
+      "en": "The game guide understands you better"
+    },
+    "text": {
+      "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
+      "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-baustellen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Baustellen für große Länder",
+      "en": "More building sites for large countries"
+    },
+    "text": {
+      "de": "Bisher durfte jedes Land nur in drei Städten zugleich bauen, ob Island oder die USA. Jetzt bringen je 15 Städte eine weitere Baustelle, dazu je eine die Schnellbahnen und die Automatisierung. Wer viel besitzt, kann sein Land endlich auch ausbauen.",
+      "en": "Until now every country could build in only three cities at once, whether Iceland or the USA. Now every 15 cities add another building site, and so do high-speed rail and automation. If you own a lot, you can finally build it up."
+    }
+  },
+  {
+    "id": "2026-12-28-vorratslager",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Vorratslager: gerüstet für schlechte Zeiten",
+      "en": "Storehouse: ready for hard times"
+    },
+    "text": {
+      "de": "Bau im Handelsfenster ein Lager für Nahrung, Öl und Eisen. Dein Überschuss wandert von selbst hinein, und wenn im Krieg das Öl ausbleibt, fahren die Panzer damit weiter. Ist gerade alles billig, füllst du es mit einem Klick auf, und wenn die Preise klettern, verkaufst du.",
+      "en": "Build a storehouse for food, oil and iron in the trade window. Your surplus goes in by itself, and when the oil stops coming in wartime, your tanks keep rolling on it. Fill it with one click while prices are low, and sell when they climb."
+    }
+  },
+  {
+    "id": "2026-12-28-weltmarkt",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Weltmarkt: Preise steigen und fallen",
+      "en": "World market: prices rise and fall"
+    },
+    "text": {
+      "de": "Nahrung, Öl, Eisen und Seltene Erden haben jetzt schwankende Preise. Wird etwas überall knapp, wird es teuer. Verträge halten ihren Preis ein Jahr lang fest: Wer billig einkauft, ist fein raus, wenn die Ölkrise kommt. Kurven im Handelsfenster zeigen, wohin es geht.",
+      "en": "Food, oil, iron and rare earths now have changing prices. When something runs short everywhere, it gets expensive. Contracts lock their price for a year, so buying cheap pays off when an oil crisis hits. Charts in the trade window show where prices are heading."
     }
   },
   {
@@ -3065,6 +3104,19 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-speichern",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": {
+      "de": "Ein neues Spiel löscht nie mehr das alte",
+      "en": "A new game never erases the old one"
+    },
+    "text": {
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
     }
   },
   {

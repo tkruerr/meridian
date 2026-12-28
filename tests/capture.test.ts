@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, captureOpen, createGame, loadGame, saveGame, type GameState } from '../src/sim';
-import { declareWar } from '../src/sim/actions';
+import { declareWar, makePeace } from '../src/sim/actions';
 import { captureCell } from '../src/sim/war';
 import { deFront, enFront } from '../src/ui/i18n-front';
 
@@ -61,4 +61,17 @@ it('Keine Frage bei Rückeroberung eigener Städte und nach Verlust der Stadt', 
 it('Texte in beiden Sprachen', () => {
   const de = deFront as Record<string, string>, en = enFront as Record<string, string>;
   for (const k of Object.keys(de).filter((x) => /^(cp|ev_cp)/.test(x))) expect(en[k], k).toBeTruthy();
+});
+it('Nach dem Frieden fragt niemand mehr, und eine unbeantwortete Karte blockiert keine spätere Stadt', () => {
+  const { s, p, f, cap } = setup();
+  captureCell(s, cap, p);
+  expect(captureOpen(s)).toBe(true);
+  s.day += 200; // Frist verpasst
+  const next = s.cities!.find((c) => c.cell !== cap && s.owner[c.cell] === f && s.core[c.cell] === f)!;
+  next.pop = 2000;
+  captureCell(s, next.cell, p);
+  expect(captureOpen(s)).toBe(true);
+  expect(s.cities![s.capture!.city]).toBe(next);
+  makePeace(s, p, f);
+  expect(captureOpen(s)).toBe(false);
 });

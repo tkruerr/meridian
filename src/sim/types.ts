@@ -1025,6 +1025,7 @@ export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolea
 export interface GameState {
   version: number;
   scenarioId: string;
+  game?: string; // Kennung der Partie, vergibt die Speicherschicht (das Spiel selbst liest sie nie)
   startDate: string;
   W: number;
   H: number;

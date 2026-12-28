@@ -176,7 +176,7 @@ import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, 
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
-import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz } from './ui/cues';
+import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz, topicCue } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
 import { moodFor } from './ui/score';
 import { mix, SILENCE } from './ui/ambience';
@@ -442,7 +442,11 @@ const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, 
 const view = new MapView();
 view.onThunder = () => { if (started) audio.thunder(); };
 // Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
-window.setInterval(() => { if (!document.hidden) audio.setScene(started ? mix(view.sight(s)) : SILENCE); }, 700);
+window.setInterval(() => {
+  if (document.hidden) return;
+  const q = started && !filmOpen() ? view.sight(s) : null;
+  audio.setScene(q ? mix(q) : SILENCE, q?.herd);
+}, 700);
 const day = new DayLoop(); // rechnet Spieltage in kleinen Teilen
 let inLoop = false, fullDue = false; // Meldungen aus der Spielschleife zeichnen die Oberfläche höchstens einmal je Bild
 let lastFull = 0, lastPanel = 0;
@@ -1359,6 +1363,9 @@ function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): str
 }
 
 function eventSound(e: GameEvent, p: number): Sfx | null {
+  return topicCue(e, rawSound(e, p), p);
+}
+function rawSound(e: GameEvent, p: number): Sfx | null {
   if (p < 0) return null; // Zuschauer: nur Musik
   switch (e.type) {
     case 'war': return e.a === p || e.b === p ? 'war' : null;
@@ -1847,7 +1854,7 @@ function bindInput() {
   document.body.append(fileInput, soundPanel, tip, boxEl);
   mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
   bulletinHold(() => speed === 0 || bareOn());
-  mountCinema({ open: () => { view.app.ticker.stop(); audio.setFilm(true); }, close: () => { audio.setFilm(false); syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
+  mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
@@ -2017,7 +2024,7 @@ async function leap(to: number): Promise<void> {
   settle(); leaping = true; if (speed) setSpeed(0); render();
   try {
     const n = await clockLeap(s, to);
-    if (n) { const evs = n.events.splice(0); adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
+    if (n) { const evs = n.events.splice(0); if (s.game) n.game = s.game; adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
   } catch { /* der Stand passt nicht mehr: Dann bleibt alles, wie es ist */ } finally { leaping = false; }
   render();
 }
@@ -2508,6 +2515,8 @@ function act(a: string, v: number) {
       closeHelp();
       if (!go) break;
       if (typeof go === 'object') { win = go.w; pageOf[win] = go.pg; break; }
+      if (go === 'settings') { win = ''; savesOpen = rankOpen = false; soundOpen = true; renderSound(); break; }
+      if (go === 'saves') { win = ''; rankOpen = soundOpen = false; savesOpen = true; saveMsg = ''; renderSound(); break; }
       selected.clear(); win = ''; sideMin.sit = sideMin.army = false;
       if (go === 'own') { view.selectedCountry = p; view.invalidate(); } else { view.mode = 'diplomacy'; focusCountry(p); }
       break;
@@ -3088,8 +3097,8 @@ function tagName(tag: string): string {
 
 function savesPanel(): string {
   const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.kind === 'auto' && e.player ? tagName(e.player) : e.name)}</b>
+      <span class="hint">${esc(fdateIso(e.gameDate))}${e.kind === 'auto' ? ', ' + esc(t(e.game && saves.find((x) => x.kind === 'auto' && x.game === e.game) === e ? 'sav_last' : 'sav_auto')) : e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
