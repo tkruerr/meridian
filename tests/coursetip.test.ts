@@ -30,6 +30,13 @@ it('Wer viel handelt, soll Handelsnation werden, und die Vorhersage stimmt', () 
   expect(courseCounsel(s)).toBeNull();
   expect(stakes(s, p).some((q) => q.id === 'course')).toBe(false);
 });
+it('Wer Universitäten baut, soll auf Wissenschaft setzen', () => {
+  const { s, p } = start();
+  for (const c of s.cities!) if (s.owner[c.cell] === p) c.b = { university: 2, factory: 1 };
+  expect(courseCounsel(s)!.id).toBe('science');
+  for (const c of s.cities!) if (s.owner[c.cell] === p) c.b = { university: 1, factory: 2 };
+  expect(courseCounsel(s)!.id).toBe('trade');
+});
 it('Unruhe, Krieg und leere Kasse ändern den Rat', () => {
   const { s, p, id } = start();
   s.countries[p].stab = 40;
