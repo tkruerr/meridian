@@ -2782,6 +2782,19 @@
     }
   },
   {
+    "id": "2026-12-28-ein-klick",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Bauen mit einem Klick",
+      "en": "Build with one click"
+    },
+    "text": {
+      "de": "Unter „Lage“ stand, dass sich ein Ausbau oder ein Abkommen lohnt, gebaut und unterschrieben hast du woanders. Jetzt genügt ein Klick auf den Vorschlag, auch für den nächsten Abschnitt deiner Handelsroute.",
+      "en": "“Situation” told you a building or an agreement was worth it, but you had to go elsewhere to do it. Now one click on the suggestion is enough, also for the next section of your trade route."
+    }
+  },
+  {
     "id": "2026-12-28-lage-themen",
     "date": "2026-12-28",
     "image": "parade",
