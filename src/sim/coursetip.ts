@@ -1,0 +1,22 @@
+// Rat zum Staatskurs: Wer noch auf „Ausgleich“ steht, verschenkt etwas. Eine einmal gewählte Richtung redet niemand dem Spieler aus.
+
+import { lawShift } from './lawshift';
+import { COURSES } from './mods';
+import { canCourse, courseCost } from './realm';
+import { enemiesOf } from './state';
+import type { CourseId, GameState } from './types';
+
+export const COURSE_BACK = 730; // Handelsnation lohnt sich, wenn sie sich in so vielen Tagen bezahlt macht
+export const COURSE_KEEP = 2; // so oft muss der Preis in der Kasse liegen
+export const COURSE_LOW = 50; // darunter braucht das Land zuerst Ruhe
+/** Gold am Tag durch den Wechsel vom heutigen Kurs. */
+export const courseGold = (s: GameState, p: number, id: CourseId): number => lawShift(s, p, COURSES[s.countries[p].course ?? 'balance'], COURSES[id]).gold;
+export interface CourseTip { id: CourseId; cost: number; gold: number }
+export function courseCounsel(s: GameState): CourseTip | null {
+  const p = s.player, k = s.countries[p];
+  if (!k?.alive || (k.course ?? 'balance') !== 'balance') return null;
+  const cost = courseCost(s, p), trade = courseGold(s, p, 'trade');
+  if (k.treasury < cost * COURSE_KEEP) return null;
+  const id: CourseId = (k.stab ?? 60) < COURSE_LOW ? 'welfare' : enemiesOf(s, p).length ? 'military' : trade > 0 && cost / trade <= COURSE_BACK ? 'trade' : 'science';
+  return canCourse(s, p, id) ? { id, cost, gold: courseGold(s, p, id) } : null;
+}
