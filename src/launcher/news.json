@@ -1586,6 +1586,16 @@
     }
   },
   {
+    "id": "2026-12-28-lagezimmer",
+    "date": "2026-12-28",
+    "image": "shield",
+    "title": { "de": "Im Krieg bleibt nichts mehr liegen", "en": "Nothing is left waiting in a war" },
+    "text": {
+      "de": "Dein Verteidigungsminister hat jetzt ein Lagezimmer. Sagst du ein paar Tage nichts, dann schickt er Reserven in große Schlachten, schützt bedrohte Städte, rüstet das Heer für den Winter und ruft in höchster Not das ganze Land zu den Waffen. Dein Außenminister kauft Gegner aus einem feindlichen Bündnis heraus.",
+      "en": "Your defence minister now has a war room. If you say nothing for a few days, he sends reserves into great battles, protects threatened cities, prepares the army for winter and calls the whole country to arms in its darkest hour. Your foreign minister pays enemies to leave a hostile alliance."
+    }
+  },
+  {
     "id": "2026-12-28-heere-marschieren",
     "date": "2026-12-28",
     "image": "launch",
