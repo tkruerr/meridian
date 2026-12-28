@@ -1637,12 +1637,14 @@ export class MapView {
       const [x, y] = armySpot(s, a, scale);
       const close = a.owner === s.player || a.battle || (s.player >= 0 && !!s.warMatrix[s.player * s.countries.length + a.owner]);
       const aside = !close && !!near && scale < 2.4 && !near.has(a.owner);
+      const veil = aside && !sel.has(a.id) ? Math.max(0, Math.min(1, (scale - (a.rest ? 0.95 : 0.65)) / 0.3)) : 1; // von Weitem gar nicht: Dutzende winzige Schilder verdecken nur Länder und Namen, Ruhende kommen zuletzt
+      if (!veil) continue;
       const r = armyRadius(a.strength, scale) * (aside ? 0.72 : 1) * (close ? 1 : Math.max(0.7, Math.min(1, 0.7 + (scale - 0.4) * 0.5))); // aus der Ferne treten unbeteiligte Truppen zurück, eigene und feindliche bleiben groß
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
-      const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 : 1); // blass: auf dem Rückzug oder in der Kaserne
+      const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 * veil : 1); // blass: auf dem Rückzug oder in der Kaserne
       spots.push(x, y, r);
       if (!mine && a.op?.id === 'ambush' && !a.battle && !sel.has(a.id)) { if (scale > 0.3) bush(g, x, y, r * 0.95, true); continue; }
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
