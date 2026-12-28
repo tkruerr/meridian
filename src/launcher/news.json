@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-badeente",
+    "id": "2026-12-28-hamster-und-fax",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "vote",
     "title": {
-      "de": "Badeente im Hafen, Palast in Rosa",
-      "en": "Rubber duck in the harbour, palace in pink"
+      "de": "Kampagne: Ein Hamster und ein Fax",
+      "en": "Campaign: a hamster and a fax"
     },
     "text": {
-      "de": "Dein Rivale hat vier neue Streiche auf Lager: ein Palast in Rosa, eine riesige Badeente im Hafen, hundert Pizzen auf deinen Namen und ein Kundschafter, der im falschen Garten auftaucht. Für jeden gibt es drei Antworten. Bei den Weltspielen kommen dazu Sackhüpfen, Stelzenlauf, Bürostuhl-Rennen und Kellnerlauf.",
-      "en": "Your rival has four new pranks in store: painting the palace pink, leaving a giant rubber duck in the harbour, ordering a hundred pizzas in your name and sending a scout who pops up in the wrong garden. Each has three answers. The World Games add a sack race, a stilt race, office chair racing and a waiters' race."
+      "de": "Zwei neue Szenen: Ein Hamster hat sich ein Nest aus deinen Geheimakten gebaut, und der Zirkel bestellt sein Abendessen aus Versehen bei dir.",
+      "en": "Two new scenes: a hamster has built his nest out of your secret files, and the Circle orders its dinner from you by mistake."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
       "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
+    }
+  },
+  {
+    "id": "2026-12-28-badeente",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Badeente im Hafen, Palast in Rosa",
+      "en": "Rubber duck in the harbour, palace in pink"
+    },
+    "text": {
+      "de": "Dein Rivale hat vier neue Streiche auf Lager: ein Palast in Rosa, eine riesige Badeente im Hafen, hundert Pizzen auf deinen Namen und ein Kundschafter, der im falschen Garten auftaucht. Für jeden gibt es drei Antworten. Bei den Weltspielen kommen dazu Sackhüpfen, Stelzenlauf, Bürostuhl-Rennen und Kellnerlauf.",
+      "en": "Your rival has four new pranks in store: painting the palace pink, leaving a giant rubber duck in the harbour, ordering a hundred pizzas in your name and sending a scout who pops up in the wrong garden. Each has three answers. The World Games add a sack race, a stilt race, office chair racing and a waiters' race."
     }
   },
   {
@@ -2191,6 +2204,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-firmenkalender",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Handel: wissen, was kommt",
+      "en": "Trade: know what is coming"
+    },
+    "text": {
+      "de": "Bei deinen Firmen steht jetzt, wann die nächste Entscheidung ansteht, bei wem und wie riskant es wird. Wackelige Schuldner sind schon vor dem Verleihen markiert, und Reisewerbung sagt dir, wenn sie sich gerade nicht lohnt.",
+      "en": "Your companies now show when the next decision is due, for whom and how risky it is. Shaky debtors are marked before you lend them gold, and travel advertising tells you when it is not worth it right now."
     }
   },
   {
