@@ -6,22 +6,43 @@ import { SaveError } from './errors';
 import { decodeSave, encodeSave, readHeader } from './format';
 import type { SaveEntry, SaveKind, SaveStore } from './store';
 
-export const AUTOSAVE_SLOTS = 3;
+export const AUTOSAVE_SLOTS = 3, KEPT_GAMES = 6; // je Partie; so viele andere Partien behalten ihren letzten Stand
 
 export async function saveToSlot(store: SaveStore, id: string, s: GameState, name: string, kind: SaveKind = 'manual', hurry = kind === 'manual') {
+  s.game ??= Date.now().toString(36) + Math.random().toString(36).slice(2, 7); // daran erkennt man später, welche Stände zusammengehören
   const { header, bytes } = await encodeSave(s, name, hurry);
   const entry: SaveEntry = { ...header, id, kind, size: bytes.length };
   await store.put(entry, bytes);
   return entry;
 }
 
-/** Schreibt in den ältesten der Autosave-Slots auto-1 … auto-N. */
+const autos = async (store: SaveStore) => (await store.list()).filter((e) => e.kind === 'auto').sort((a, b) => b.savedAt.localeCompare(a.savedAt));
+/** Stände ohne Kennung stammen aus der Zeit, als alle Partien sich drei Plätze teilten. */
+const gameOf = (e: SaveEntry) => e.game ?? `${e.scenarioId}:${e.player}`;
+
+/**
+ * Jede Partie hat eigene Plätze und überschreibt nur ihren ältesten. Von anderen Partien bleibt der letzte Stand liegen,
+ * damit ein neues Spiel nie das alte verdrängt.
+ */
 export async function autosave(store: SaveStore, s: GameState, slots = AUTOSAVE_SLOTS, before?: () => void, hurry = false) {
-  const ids = Array.from({ length: slots }, (_, i) => `auto-${i + 1}`);
-  const existing = new Map((await store.list()).filter((e) => e.kind === 'auto').map((e) => [e.id, e.savedAt]));
-  const target = ids.find((id) => !existing.has(id)) ?? ids.reduce((a, b) => (existing.get(a)! <= existing.get(b)! ? a : b));
+  const all = await autos(store), own = all.filter((e) => s.game && e.game === s.game), taken = new Set(all.map((e) => e.id));
+  let n = 1;
+  while (taken.has(`auto-${n}`)) n++;
+  const old = own[own.length - 1]?.id, target = own.length < slots ? `auto-${n}` : old!;
   before?.(); // das Spiel läuft weiter, während die Liste geladen wird: erst jetzt den laufenden Tag abschließen
-  return saveToSlot(store, target, s, `Autosave ${target.slice(5)}`, 'auto', hurry);
+  const put = (id: string) => saveToSlot(store, id, s, `Autosave ${id.slice(5)}`, 'auto', hurry);
+  let entry: SaveEntry;
+  try { entry = await put(target); } catch (e) {
+    if (!old || old === target) throw e;
+    entry = await put(old); // der Platz ist voll: dann einen eigenen älteren Stand ersetzen
+  }
+  const seen = new Set<string>();
+  for (const e of await autos(store)) {
+    if (e.game === s.game) continue;
+    const g = gameOf(e);
+    if (seen.has(g) || seen.size >= KEPT_GAMES) await store.delete(e.id); else seen.add(g);
+  }
+  return entry;
 }
 
 /**

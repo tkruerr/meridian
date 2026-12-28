@@ -6,7 +6,9 @@ import { audio, type Sfx } from './audio';
 import { chapShort } from './chap';
 import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
+import { filmCue } from './cues';
 import { t } from './i18n';
+import { sceneMood } from './score';
 import { snap, snapParty } from './snaps';
 
 export interface Pick { icon: string; /** Taste, die diese Antwort sofort wählt */ key?: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
@@ -82,7 +84,8 @@ function show(b: Beat | null): void {
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
-  if (b.sound) audio.play(b.sound);
+  audio.setFilm(true, sceneMood(b.shot.k));
+  if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
@@ -123,7 +126,7 @@ function skip(): void {
   close();
 }
 function close(): void {
-  film = beat = null; set.clear(); lastEnd = performance.now(); const n = queue.shift();
+  film = beat = null; audio.setFilm(false); set.clear(); lastEnd = performance.now(); const n = queue.shift();
   if (n) { playFilm(n); return; }
   cancelAnimationFrame(raf); raf = 0; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('filming');
   if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
