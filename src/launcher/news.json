@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kampagne-schneller",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Die Geschichte geht schneller weiter",
+      "en": "Campaign: the story moves on faster"
+    },
+    "text": {
+      "de": "Zwischen zwei Szenen vergingen fast immer 55 Tage, weil jede Szene die nächste aufhielt. Jetzt sind es meist 25 bis 35. Eine ganze Kampagne dauert damit etwa vier bis fünf Spieljahre statt sechs.",
+      "en": "There were almost always 55 days between two scenes, because each scene held up the next. Now it is mostly 25 to 35. A whole campaign therefore takes about four to five game years instead of six."
+    }
+  },
+  {
     "id": "2026-12-28-fuenf-vor-gestern",
     "date": "2026-12-28",
     "image": "city",

@@ -7,7 +7,7 @@ import { power } from './ai-diplomacy';
 import { bump, counter } from './counters';
 import { addRelation, allied, breakAlliance, linked, onWarDeclared, openWar, relation } from './diplomacy';
 import { applyEffect, costPay, type Effect } from './dilemma-more';
-import { quiet } from './pace';
+import { ASK_GAPS } from './pace';
 import { localNames } from './persons';
 import { addStab } from './realm';
 import { atWar, findWar, hasTruce } from './state';
@@ -21,6 +21,8 @@ export const SAGA_TAGS = ['DEU', 'POL', 'TUR', 'BRA', 'EGY', 'THA'] as const; //
 export const SAGA_CHAPTERS = 6;
 export const SAGA_TRUCE = 730; // so lange greift niemand das Land an, damit die Geschichte in Ruhe beginnt
 const PAUSE = 25, PATIENCE = 30; // Tage bis zur nächsten Szene; so lange wartet sie höchstens auf eine ruhige Stunde
+/** Die Kampagne stellt alles andere auf „selten“. Für die Geschichte selbst gilt der kurze Abstand, sonst hielte jede Szene schon die nächste auf. */
+const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[2];
 export const WARY = 25, FRIEND = 40; // Beziehung, ab der ein Land als Zeuge und als Partner zählt
 
 export interface SagaOption { tone?: SagaTone; fx?: Effect; next: string }
