@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-mann-in-der-mitte",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Der Mann in der Mitte",
+      "en": "Campaign: the man in the middle"
+    },
+    "text": {
+      "de": "Neues Rätsel in Kapitel 2: Drei Fremde stehen vor der Bäckerei, und einer davon arbeitet für den Marschall. Die Bäckerin hat sich gemerkt, wer wo stand. Findest du den Boten?",
+      "en": "New riddle in chapter 2: three strangers are queuing outside the bakery, and one of them works for the Marshal. The baker remembers who stood where. Can you find the messenger?"
+    }
+  },
+  {
     "id": "2026-12-28-panzer-aus-pappe",
     "date": "2026-12-28",
     "image": "land",
@@ -130,6 +143,45 @@
     }
   },
   {
+    "id": "2026-12-28-schlosstreppe",
+    "date": "2026-12-28",
+    "image": "strait",
+    "title": {
+      "de": "Händedruck auf der Grenzbrücke",
+      "en": "Handshake on the border bridge"
+    },
+    "text": {
+      "de": "Verträge werden nicht mehr nur im Pressesaal besiegelt: Ihr trefft euch auf der Schlosstreppe, am Hafen, auf der Brücke an der Grenze oder auf dem Marktplatz. Jedes Länderpaar hat seinen festen Ort. Und wer geht, geht jetzt in den Garten, in den Schnee oder ans Meer.",
+      "en": "Treaties are no longer sealed only in the press room: you meet on the palace steps, at the harbour, on the border bridge or in the market square. Every pair of countries has its own place. And whoever leaves now walks out into the garden, the snow or down to the sea."
+    }
+  },
+  {
+    "id": "2026-12-28-krisengespraech",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Krisengespräch in der Badewanne",
+      "en": "Crisis talks in the bathtub"
+    },
+    "text": {
+      "de": "Wenn das rote Telefon klingelt, wird jetzt genau dort verhandelt, wo es dich erwischt: in der Palastküche, in der Badewanne, im Bett um drei Uhr nachts, am Frühstückstisch oder auf der Kegelbahn. Auch Verschwörer haben neue Verstecke, vom Taubenschlag bis zum leeren Haus voller Pizzakartons.",
+      "en": "When the red telephone rings, you now negotiate wherever it catches you: in the palace kitchen, in the bathtub, in bed at three in the morning, at the breakfast table or at the bowling alley. Conspirators have new hideouts too, from a dovecote to an empty house full of pizza boxes."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfelorte",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Gipfel auf der Jacht",
+      "en": "Summit on the yacht"
+    },
+    "text": {
+      "de": "Verhandelt wird jetzt auch im Rosenpavillon, im fahrenden Salonwagen, auf einer Jacht, in der Berghütte und vor dem großen Aquarium. Und am Flughafen reicht ein Händedruck nicht mehr immer: Mal verbeugst du dich, mal stößt ihr mit Apfelsaft an. Nicht zu fest, sonst gibt es Scherben!",
+      "en": "Talks now also take place in a rose pavilion, a moving saloon car, on a yacht, in a mountain hut and by a great aquarium. And at the airport a handshake is not always enough: sometimes you bow, sometimes you clink glasses of apple juice. Not too hard, or there will be shards!"
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-noch-einmal",
     "date": "2026-12-28",
     "image": "vote",
@@ -166,6 +218,19 @@
     "text": {
       "de": "Wer hat noch mal warum ein Alibi? Unter Aufträge, Kampagne steht jetzt bei jeder entlasteten Person, welche Spur dafür spricht. Wer nachts am Hafen gesehen wurde, ist dort und bei der Verhaftung als dringend verdächtig markiert.",
       "en": "Who had an alibi again, and why? Under Missions, Campaign, everyone who is cleared now shows the lead behind it. Anyone seen at the harbour by night is marked as the prime suspect there and when you make an arrest."
+    }
+  },
+  {
+    "id": "2026-12-28-irrgarten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Verlaufen im Heckenlabyrinth",
+      "en": "Lost in the hedge maze"
+    },
+    "text": {
+      "de": "Ein neues Abenteuer: Drei Gipfelgäste irren durch den Schlossgarten, und der Tee wird kalt. Du siehst den Garten einmal von oben, danach nur noch, was deine Laterne beleuchtet. Außerdem hat jedes neue Gebäude und jeder Handel jetzt eine zweite Szene. Pass auf die Melone auf!",
+      "en": "A new adventure: three summit guests are wandering through the palace garden, and the tea is getting cold. You see the garden once from above, then only what your lantern lights up. Every new building and every trade deal also has a second scene now. Mind the melon!"
     }
   },
   {
@@ -1427,6 +1492,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-kriegsziel-vom-minister",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": { "de": "Dein Verteidigungsminister setzt das Kriegsziel", "en": "Your defence minister sets the war aim" },
+    "text": {
+      "de": "Beginnt ein Krieg und du nennst kein Ziel, dann entscheidet nach acht Tagen dein Verteidigungsminister. Deine Truppen kämpfen dann mit klarem Auftrag und nehmen dem Gegner mehr Land ab. Außerdem arbeiten deine Minister jetzt nacheinander statt alle auf einmal, damit läuft das Spiel flüssiger.",
+      "en": "If a war begins and you name no aim, your defence minister decides after eight days. Your troops then fight with a clear mission and take more land from the enemy. Your ministers also work one after another now instead of all at once, so the game runs more smoothly."
     }
   },
   {

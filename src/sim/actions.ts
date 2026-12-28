@@ -233,6 +233,7 @@ import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
 import { congaGo } from './conga';
+import { mazeGo } from './maze';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -446,6 +447,7 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'maze'; home: number | null } // Gäste am Teetisch, null abgesagt
   | { t: 'conga'; guests: number | null } // Leute in der Schlange, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
@@ -738,6 +740,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'maze': return who === s.player && mazeGo(s, cmd.home);
     case 'conga': return who === s.player && congaGo(s, cmd.guests);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);

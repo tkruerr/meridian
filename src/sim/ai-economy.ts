@@ -44,7 +44,7 @@ const UNLOCKS: Record<string, number> = { mech: 1.6, mountain: 1, artillery: 0.7
 export function bestTech(s: GameState, id: number, p: AiParams, war: number, skip?: string): string | null {
   // Neue Truppen zählen nur, wo sie etwas nützen: Gebirgsjäger in den Bergen, Schiffe an der Küste
   let hills = 0, land = 0;
-  if (s.relief) for (const i of s.landCells) if (s.owner[i] === id) { land++; if (s.relief[i] === 1) hills++; }
+  if (s.relief && !hasTech(s, id, 'mountain')) for (const i of s.landCells) if (s.owner[i] === id) { land++; if (s.relief[i] === 1) hills++; }
   const use: Record<string, number> = { mountain: Math.min(1, (3 * hills) / Math.max(1, land)), navy: citiesOf(s, id).some((i) => harborCell(s, i) >= 0) ? 1 : 0 };
   let best: string | null = null, bs = 0;
   for (const t of TECHS) {

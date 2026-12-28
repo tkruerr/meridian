@@ -11,7 +11,11 @@ import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim'
 import { drawField } from './fields';
 import { drawHeckle } from './heckles';
 import { drawLead } from './lead';
+import { hideoutLive, hideoutSet } from './hideouts';
+import { doorView, pactLive, pactPlace, pactSet } from './pactplace';
+import { roomFront, roomSet } from './redrooms';
 import { drawSlip } from './slips';
+import { venueLive, venueSet, wallLast } from './venues';
 import { drawTell } from './tells';
 import { drawLineup, type Lineup } from './mole';
 import { drawSafe, type SafeShot } from './safe';
@@ -55,6 +59,7 @@ import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
 import { drawConga, type CongaShot } from './conga';
+import { drawMaze, type MazeShot } from './maze';
 import { drawRoof, type RoofShot } from './roof';
 import { drawGolf, type GolfShot } from './golf';
 import { drawRope, type RopeShot } from './rope';
@@ -100,6 +105,7 @@ import { drawIncog, type IncogShot } from './incog';
 import { drawPrank, type PrankShot } from './prank';
 import { drawPremiere, type PremiereShot } from './premiere';
 import { drawRibbon, type RibbonShot } from './ribbon';
+import { RIBBONS_B } from './ribbonb';
 import { drawMoment, type MomentShot } from './moments';
 import { drawPet, drawPetShot, type PetShot } from './pet';
 import type { PetKind } from '../sim/types';
@@ -190,13 +196,13 @@ export type Shot =
   | { k: 'scene'; kind: SceneKind }
   | { k: 'globe'; map: Globe; hi: readonly number[]; from: number; to: number; spin?: boolean }
   | { k: 'arrival'; host: Land; guest: Land }
-  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId }
+  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId; at?: number }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
-  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId }
+  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number }
   | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
-  | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
+  | { k: 'plot'; at?: number; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
   | { k: 'crisis'; own: Land; foe: Land; map: Home }
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
@@ -245,6 +251,7 @@ export type Shot =
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
   | ({ k: 'conga' } & CongaShot)
+  | ({ k: 'maze' } & MazeShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
   | ({ k: 'rope' } & RopeShot)
@@ -590,7 +597,7 @@ export class FilmSet {
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
       case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'moment': drawMoment(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
-      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
+      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), RIBBONS_B); break;
       case 'premiere': drawPremiere(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'prank': { const w = (t + 0.7) % 4.1; drawPrank(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), bust: (a, x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, a.name, a.trait, a.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'incog': drawIncog(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
@@ -636,6 +643,7 @@ export class FilmSet {
       case 'golf': drawGolf(c, s, t, f.b); break;
       case 'roof': drawRoof(c, s, t, f.b); break;
       case 'conga': drawConga(c, s, t, f.b); break;
+      case 'maze': drawMaze(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
       case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
@@ -753,7 +761,9 @@ export class FilmSet {
 
   private table(c: Ctx, s: Extract<Shot, { k: 'table' }>, t: number, res: number, talk: boolean): void {
     const m = s.mood, sky = m > 0.35 ? 2 : m > -0.1 ? 1 : 0;
-    this.layer(c, 'hall' + sky, res, (q) => {
+    const spot = s.at ?? 0, set = (): void => this.layer(c, `venue${spot}_${sky}`, res, (q) => venueSet(q, spot, sky));
+    if (spot) { c.save(); c.lineCap = c.lineJoin = 'round'; if (wallLast(spot)) { venueLive(c, spot, sky, t); set(); } else { set(); venueLive(c, spot, sky, t); } c.restore(); }
+    else this.layer(c, 'hall' + sky, res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#231b26', '#3a2a2c', '#1a1620'); q.fillRect(0, 0, FW, FH);
       for (let i = 0; i < 10; i++) { const x = i * 104 - 20; q.fillStyle = 'rgba(0,0,0,.22)'; q.fillRect(x, 40, 88, 400); q.strokeStyle = 'rgba(230,185,63,.22)'; q.lineWidth = 1.2; q.strokeRect(x + 8, 52, 72, 376); }
       q.save(); q.beginPath(); q.moveTo(268, 420); q.lineTo(268, 150); q.quadraticCurveTo(500, -70, 732, 150); q.lineTo(732, 420); q.closePath(); q.clip();
@@ -765,7 +775,7 @@ export class FilmSet {
       for (const d of [-1, 1]) { q.fillStyle = grad(q, 0, 430, '#6d1f2b', '#43131d'); q.beginPath(); q.moveTo(500 + d * 246, 0); q.quadraticCurveTo(500 + d * 206, 210, 500 + d * 264, 430); q.lineTo(500 + d * 330, 430); q.lineTo(500 + d * 330, 0); q.fill(); q.strokeStyle = 'rgba(0,0,0,.3)'; for (let i = 0; i < 4; i++) limb(q, 3, 500 + d * (262 + i * 18), 0, 500 + d * (258 + i * 18), 430); }
       for (const x of [120, 880]) { blob(q, '#ffd28a', x, 160, 130, 0.6); q.fillStyle = IVORY; poly(q, x - 17, 170, x + 17, 170, x + 10, 136, x - 10, 136); q.fillStyle = GOLD; q.fillRect(x - 2, 170, 4, 26); }
     });
-    if (sky === 0) { // Gewitter hinter der Scheibe
+    if (sky === 0 && !spot) { // Gewitter hinter der Scheibe
       c.save(); c.beginPath(); c.moveTo(272, 418); c.lineTo(272, 150); c.quadraticCurveTo(500, -66, 728, 150); c.lineTo(728, 418); c.closePath(); c.clip(); const q = (t % 6.3) / 0.22; if (q < 1) { c.fillStyle = `rgba(205,220,255,${0.5 * (1 - q)})`; c.fillRect(260, 0, 480, 430); }
       c.strokeStyle = 'rgba(190,206,232,.34)'; for (let i = 0; i < 70; i++) { const x = 270 + 470 * hash(i * 1.7), y = ((hash(i * 4.3) + t * (1.5 + hash(i))) % 1) * 440; limb(c, 1.1, x, y, x - 5, y + 19); } c.restore();
     }
@@ -774,7 +784,7 @@ export class FilmSet {
     for (const [x, k] of [[296, 1], [706, 1.06]] as const) at(c, x, 452, 1.5 * k, () => aide(c, '#0f1524', 'rgba(255,214,150,.35)'), x < 500);
     // Gast: atmet, blinzelt, bewegt beim Sprechen Mund und Kopf
     const speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, b = (t + 1.4) % 4.1, breathe = Math.sin(t * 1.5) * 1.6;
-    blob(c, INK, 500, 300, 250, 0.5);
+    blob(c, INK, 500, 300, 250, spot ? 0.28 : 0.5);
     at(c, 500 - 42 * 3.9 + Math.sin(t * 0.7) * 3, 82 + breathe, 3.9, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: Math.max(-1, Math.min(1, m)), talk: speak, blink: b < 0.16 ? 1 - Math.abs(b / 0.08 - 1) : 0 }));
     this.layer(c, 'desk' + s.host.tag, res, (q) => {
       q.fillStyle = grad(q, 396, 560, '#6b3d28', '#43241a', '#1f100e'); poly(q, 60, 402, 940, 402, 1120, 562, -120, 562); q.fillStyle = 'rgba(255,214,150,.4)'; q.fillRect(60, 401, 880, 2.4);
@@ -787,7 +797,8 @@ export class FilmSet {
   }
 
   private deal(c: Ctx, s: Extract<Shot, { k: 'deal' }>, t: number, res: number): void {
-    this.layer(c, 'press', res, (q) => {
+    const site = pactPlace(s.host.tag, s.guest.tag); if (site) { this.layer(c, 'pact' + site, res, (q) => pactSet(q, site)); pactLive(c, site, t); }
+    else this.layer(c, 'press', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#152544', '#28406a', '#101a30'); q.fillRect(0, 0, FW, FH); disc(q, 500, 214, 190, '#3e639a', '#26436f', 'rgba(244,239,227,.2)');
       q.fillStyle = grad(q, 430, 560, '#7d2430', '#3c1019'); q.fillRect(0, 432, FW, 130); q.fillStyle = 'rgba(255,214,150,.45)'; q.fillRect(0, 431, FW, 2);
       for (const d of [-1, 1]) { q.fillStyle = 'rgba(255,240,205,.07)'; poly(q, 500 + d * 420, 0, 500 + d * 470, 0, 500 + d * 60, 470, 500 - d * 120, 470); }
@@ -801,9 +812,9 @@ export class FilmSet {
   }
 
   private leave(c: Ctx, s: Extract<Shot, { k: 'leave' }>, t: number, res: number): void {
-    this.layer(c, 'door', res, (q) => {
+    this.layer(c, 'door' + s.guest.tag, res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#161420', '#2a2129', '#0d0c14'); q.fillRect(0, 0, FW, FH); for (let i = 0; i < 10; i++) { q.strokeStyle = 'rgba(230,185,63,.14)'; q.lineWidth = 1.2; q.strokeRect(i * 104 - 12, 40, 72, 340); }
-      q.fillStyle = grad(q, 80, 400, '#dfeaf2', '#f6e3b6'); q.fillRect(402, 84, 196, 316); blob(q, '#f6e3b6', 500, 250, 330, 0.4); q.strokeStyle = GOLD; q.lineWidth = 5; q.strokeRect(402, 84, 196, 316);
+      q.fillStyle = grad(q, 80, 400, '#dfeaf2', '#f6e3b6'); q.fillRect(402, 84, 196, 316); doorView(q, s.guest.tag); blob(q, '#f6e3b6', 500, 250, 330, 0.4); q.strokeStyle = GOLD; q.lineWidth = 5; q.strokeRect(402, 84, 196, 316);
       q.fillStyle = '#3a2420'; poly(q, 402, 84, 330, 60, 330, 432, 402, 400); poly(q, 598, 84, 670, 60, 670, 432, 598, 400);
       q.fillStyle = '#1a141c'; q.fillRect(0, 400, FW, 160); q.fillStyle = 'rgba(246,227,182,.4)'; poly(q, 402, 400, 598, 400, 820, 562, 180, 562);
     });
@@ -815,7 +826,8 @@ export class FilmSet {
   }
 
   private phone(c: Ctx, s: Extract<Shot, { k: 'phone' }>, t: number, res: number, talk: boolean): void {
-    this.layer(c, 'room', res, (q) => {
+    const at0 = s.at ?? 0;
+    if (at0) this.layer(c, 'redroom' + at0, res, (q) => roomSet(q, at0)); else this.layer(c, 'room', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#050a14', '#0d1b2c', '#060b15'); q.fillRect(0, 0, FW, FH);
       for (const [x, y, w, h] of [[40, 66, 216, 132], [40, 214, 216, 132], [744, 66, 216, 132], [744, 214, 216, 132]]) { q.fillStyle = '#0a2032'; q.fillRect(x, y, w, h); q.strokeStyle = '#2b5068'; q.lineWidth = 3; q.strokeRect(x, y, w, h); q.strokeStyle = 'rgba(127,178,201,.22)'; for (let i = 1; i < 6; i++) { limb(q, 1, x + (i * w) / 6, y, x + (i * w) / 6, y + h); if (i < 4) limb(q, 1, x, y + (i * h) / 4, x + w, y + (i * h) / 4); }
         q.fillStyle = 'rgba(127,178,201,.4)'; for (let j = 0; j < 4; j++) { q.beginPath(); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, r = 13 + 17 * hash(i + j * 9 + x + y); q.lineTo(x + 34 + j * 50 + Math.cos(a) * r, y + h * (0.35 + 0.3 * hash(j + x)) + Math.sin(a) * r * 0.7); } q.fill(); } }
@@ -828,10 +840,12 @@ export class FilmSet {
     if (s.tell) drawTell(c, s.tell, t);
     c.fillStyle = 'rgba(4,10,20,.2)'; for (let y = 48; y < 358; y += 5) c.fillRect(302, y, 396, 2); const sweep = 48 + ((t * 70) % 360); c.fillStyle = 'rgba(190,225,240,.08)'; c.fillRect(302, sweep, 396, 34); c.restore();
     c.strokeStyle = '#3c6a84'; c.lineWidth = 5; c.strokeRect(300, 46, 400, 314);
-    for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;
+    if (!at0) for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;
     for (const x of [272, 728]) { c.fillStyle = `rgba(${s.calm ? '120,214,150' : '255,70,48'},${0.35 + 0.65 * beat})`; c.beginPath(); c.arc(x, 34, 9, 0, 7); c.fill(); blob(c, s.calm ? '#78d696' : '#ff4630', x, 34, 170, beat * (0.18 + 0.16 * s.heat)); }
-    for (const [x, k] of [[150, 4.3], [858, 4.6]] as const) at(c, x, 560, k * 0.36, () => aide(c, '#04070e', 'rgba(127,178,201,.55)'), x > 500);
-    c.fillStyle = '#0a111d'; poly(c, 120, 398, 880, 398, 1060, 562, -60, 562); c.fillStyle = 'rgba(127,178,201,.4)'; c.fillRect(120, 397, 760, 2);
+    if (at0) roomFront(c, at0, t); else {
+      for (const [x, k] of [[150, 4.3], [858, 4.6]] as const) at(c, x, 560, k * 0.36, () => aide(c, '#04070e', 'rgba(127,178,201,.55)'), x > 500);
+      c.fillStyle = '#0a111d'; poly(c, 120, 398, 880, 398, 1060, 562, -60, 562); c.fillStyle = 'rgba(127,178,201,.4)'; c.fillRect(120, 397, 760, 2);
+    }
     // Rotes Telefon: klingelt, bis jemand spricht
     const ring = t < 2.4 && t % 1.2 < 0.7 ? Math.sin(t * 60) * 2.4 : 0;
     at(c, 640, 428, 1.18, () => { c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(0, 24, 62, 9, 0, 0, 7); c.fill(); c.fillStyle = grad(c, -16, 26, '#e23b32', '#8a1519'); poly(c, -34, -8, 34, -8, 52, 24, -52, 24); c.fillStyle = '#f3e4d4'; c.beginPath(); c.ellipse(0, 8, 18, 10, 0, 0, 7); c.fill(); c.fillStyle = '#8a1519'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(Math.cos(i * 0.785) * 12, 8 + Math.sin(i * 0.785) * 6.4, 2, 0, 7); c.fill(); } c.strokeStyle = '#d3302a'; at(c, 0, -14 + ring - (ring ? 3 : 0), 1, () => { limb(c, 11, -34, 0, -20, -9, 20, -9, 34, 0); c.fillStyle = '#b3221f'; c.beginPath(); c.ellipse(-38, 3, 12, 9, 0, 0, 7); c.ellipse(38, 3, 12, 9, 0, 0, 7); c.fill(); }); });
@@ -911,12 +925,14 @@ export class FilmSet {
   /** Kellergewölbe bei Kerzenlicht, durch den Türspalt gesehen. */
   private plot(c: Ctx, s: Extract<Shot, { k: 'plot' }>, t: number, b: number, res: number): void {
     const flick = 0.86 + 0.08 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23.7);
-    this.layer(c, 'cellar', res, (q) => {
+    const den = s.at ?? 0;
+    if (den) { this.layer(c, 'hideout' + den, res, (q) => hideoutSet(q, den)); hideoutLive(c, den, t); }
+    else this.layer(c, 'cellar', res, (q) => {
       q.fillStyle = '#0d0a10'; q.fillRect(0, 0, FW, FH);
       for (let y = 0; y < 13; y++) for (let x = 0; x < 15; x++) { const v = hash(x * 3.1 + y * 7.7), d = Math.hypot((x * 74 - 500) / 420, (y * 34 - 210) / 260), l = Math.max(0.1, 1 - d * 0.8); q.fillStyle = `rgb(${(74 + 26 * v) * l},${(48 + 16 * v) * l},${(42 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 74 - (y % 2) * 37, y * 34, 71, 31, 4); q.fill(); }
       q.strokeStyle = '#1a1116'; q.lineWidth = 30; for (const d of [300, 470]) { q.beginPath(); q.ellipse(500, 420, d, d * 0.98, 0, Math.PI, 0); q.stroke(); } q.fillStyle = '#120c12'; q.fillRect(0, 420, FW, 150);
     });
-    blob(c, '#ffb35c', 500, 316, 460 * flick, 0.55 * flick);
+    blob(c, '#ffb35c', 500, 316, 460 * flick, (den ? 0.34 : 0.55) * flick);
     const n = s.foes.length, seat = (i: number) => plotSeat(i, n);
     c.save(); c.beginPath(); c.rect(0, 0, FW, 440); c.clip();
     s.foes.forEach((_, i) => {
