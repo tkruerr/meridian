@@ -35,6 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
+import { suspectName } from '../src/ui/mole';
 import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
@@ -409,7 +410,7 @@ it('Beim Anschlag verrät die Szene nicht, wer der Verräter ist, und am Schluss
   g.end = 'peace'; g.found = true; g.log = [{ id: 'hamster', opt: 2, day: 1 }, { id: 'fax', opt: 1, day: 2 }, { id: 'goat', opt: 2, day: 3 }];
   for (const mole of ['mara', 'emil', 'otto'] as const) for (const blamed of [undefined, ...(['mara', 'emil', 'otto'] as const).filter((q) => q !== mole)]) {
     g.mole = mole; g.blamed = blamed;
-    for (const [wise, n] of [[['dial', 'week'], 0], [['dial', 'week', 'cipher'], 1]] as const) { g.wise = [...wise]; const cup = sagaFates({ ...c }).filter(([, text]) => text === t('sg_wise', { n: 3 })); expect(cup).toHaveLength(n); if (n) expect([mole, blamed]).not.toContain(cup[0][0]); } delete g.wise;
+    for (const [wise, n] of [[['dial', 'week'], 0], [['dial', 'week', 'cipher'], 1]] as const) { g.wise = [...wise]; const cup = sagaFates({ ...c }).filter(([id, text]) => text === t('sg_wise', { n: 3, who: suspectName(id as 'mara') })); expect(cup).toHaveLength(n); if (n) expect([mole, blamed]).not.toContain(cup[0][0]); } delete g.wise;
     const told = sagaFates(c).filter(([, text]) => [t('sg_fin_hamster_2'), t('sg_fin_fax_1'), t('sg_fin_goat_2')].includes(text)); expect(told).toHaveLength(3);
     for (const [who] of told) expect([mole, blamed]).not.toContain(who);
   }
