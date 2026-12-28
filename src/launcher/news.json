@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tagesordnung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Punkt vier, ein kleiner Krieg",
+      "en": "Campaign: item four, a small war"
+    },
+    "text": {
+      "de": "In Kapitel 3 erlebst du jetzt auf jedem Weg etwas anderes. Am Tisch des Zirkels stimmst du über einen Krieg gegen einen deiner Nachbarn ab, in einer Backstube triffst du deine Zeugen, und in der beschlagnahmten Fabrik entscheidest du, was dort genäht wird. Manche Antwort hilft dir erst im letzten Kapitel.",
+      "en": "In chapter 3, every path now has a scene of its own. At the Circle’s table you vote on a war against one of your neighbours, in a bakery you meet your witnesses, and in the seized factory you decide what gets sewn there. Some answers only help you in the last chapter."
+    }
+  },
+  {
     "id": "2026-12-28-ziege",
     "date": "2026-12-28",
     "image": "land",
@@ -946,6 +959,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-bautrupps",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Bautrupps, mehr Baustellen",
+      "en": "More crews, more building sites"
+    },
+    "text": {
+      "de": "In langen Partien war die Kasse oft voll, aber alle Baustellen waren belegt. Jetzt wirbst du im Städtefenster bis zu vier Bautrupps an. Jeder bleibt für immer und schafft eine Baustelle mehr. „Lage“ sagt dir, wann es sich lohnt, und dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "In long games the treasury was often full while every building site was in use. Now you can hire up to four building crews in the cities window. Each one stays for good and gives you one more building site. The situation window tells you when it pays off, and your economy minister can take care of it for you."
     }
   },
   {
