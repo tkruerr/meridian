@@ -18,7 +18,7 @@ import type { FeudAct, GameState } from './types';
 /** Ruhige Tage, bis sich ein Widersacher findet, je nach Schwierigkeit; danach gilt wieder so viel Ruhe. */
 export const FEUD_LULL = [1000, 640, 420] as const, FEUD_DAYS = 365, FEUD_ASK = 45, FEUD_RETRY = 40;
 /** So viel riskanter plant der Widersacher, je nach Schwierigkeit. Für Einsteiger ist er ein Großmaul: schwächer, aber umso dreister. */
-export const FEUD_BOLD = [3.5, 1.55, 1.55] as const;
+export const FEUD_BOLD = [3.5, 2.3, 3] as const;
 export const FEUD_CHANCE = 18; // und so viel öfter
 export const FEUD_PAY = 40, FEUD_CALM_REL = 25, FEUD_CALM_STAB = -3, FEUD_TRUCE = 540;
 export const FEUD_ARM = 18, FEUD_GUARD: Fx = { def: 0.15 }, FEUD_AWE = 1.2;

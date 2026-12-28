@@ -17,6 +17,7 @@ import { drillAwe } from './drill';
 import { dragonAwe } from './dragon';
 import { ideaAwe } from './ideas';
 import { feudBold } from './feud';
+import { JAB_BOND } from './jab';
 import { defendersOf, linked, wantsBack, relation, vassalsOf } from './diplomacy';
 import { COAST_GUARD, COAST_MEN, digCover } from './front';
 import { aiUltimatum } from './ultimatum';
@@ -404,6 +405,7 @@ function flank(s: GameState, id: number, from: number, to: number, i: number): n
 // ---------- Kriegsplanung ----------
 
 const CALM_WARS = 3, CALM_START = 365, CALM_UP = 1 / 900, CALM_DOWN = 1 / 450;
+const FEUD_WARM = 15, FEUD_AID = 60, FEUD_FAR = 0.35;
 const CALM_BOLD = 0.5; // so viel stärkere Gegner nimmt man nach langer Ruhe höchstens in Kauf
 /**
  * Täglich: Herrscht jahrelang Frieden auf der Welt, werden die Länder mutiger. Sonst gäbe es dort, wo alle gleich stark sind
@@ -418,16 +420,17 @@ export function calmStep(s: GameState): void {
 /** Wie verlockend ist ein Krieg gegen n? 0 oder weniger: lieber nicht. */
 export function warAppeal(s: GameState, id: number, n: number, p: AiParams): number {
   if (!canDeclareWar(s, id, n) || deterred(s, id, n)) return 0;
-  const c = s.countries[id], t = s.countries[n];
+  const c = s.countries[id], t = s.countries[n], feud = s.feud?.foe === id && n === s.player;
   let mine = power(s, id);
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);
   let theirs = power(s, n) * drillAwe(s, n) * dragonAwe(s, n) * ideaAwe(s, n) * wallAwe(s, id, n);
-  for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8);
+  for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8) * (feud && !s.stats[id].neighbors.includes(d) && cellDistance(s.countries[d].capital, c.capital, s.W) > FEUD_AID ? FEUD_FAR : 1);
   if (s.countries[n].neutral !== undefined) theirs *= NEUTRAL_AWE;
   let busy = 0;
   for (const e of enemiesOf(s, n)) busy += power(s, e);
   theirs *= 1 - p.warBusy * Math.min(1, busy / Math.max(1, theirs));
-  const rel = relation(s, id, n);
+  // Ein Widersacher lässt sich nicht mit Geschenken besänftigen, nur mit Respekt (jab.ts); auf Helfer vom anderen Ende der Welt gibt er wenig
+  const rel = feud && (s.feud!.jab?.hits ?? 0) < JAB_BOND ? Math.min(FEUD_WARM, relation(s, id, n)) : relation(s, id, n);
   // Verlorenes Kernland zurückzuholen lohnt mehr und beunruhigt niemanden (die Prüfung ist teuer, daher erst jetzt)
   const back = (theirs / Math.max(1, mine)) * 0.75 < p.warRatio * (1 + CALM_BOLD) && wantsBack(s, id, n);
   const ratio = (theirs / Math.max(1, mine)) * (back ? 0.75 : 1);

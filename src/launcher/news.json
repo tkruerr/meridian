@@ -1716,6 +1716,16 @@
     }
   },
   {
+    "id": "2026-12-28-ernster-widersacher",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": { "de": "Dein Widersacher macht jetzt Ernst", "en": "Your challenger now means it" },
+    "text": {
+      "de": "Sucht ein Nachbar Streit mit dir, dann bleibt es nicht mehr immer bei Drohungen. Geschenke und ferne Verbündete halten ihn kaum noch auf, nur wer sich zweimal seinen Respekt verdient, hat Ruhe. Dein Außenminister kauft ihn ab „Normal“ auch nicht mehr sofort frei, sondern sichert die Grenze. Den Aufmarsch siehst du wie immer mindestens 20 Tage vorher.",
+      "en": "When a neighbour picks a quarrel with you, it no longer always ends with threats. Gifts and distant allies hardly hold them back any more, only earning their respect twice brings peace. From “Normal” on, your foreign minister no longer buys them off at once but secures the border. As always, you can see their troops gather at least 20 days ahead."
+    }
+  },
+  {
     "id": "2026-12-28-ferne-freunde",
     "date": "2026-12-28",
     "image": "land",
