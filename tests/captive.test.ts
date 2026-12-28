@@ -1,8 +1,9 @@
 // Gefangene Generäle: freikaufen, befreien, zum Helden machen, tauschen; fremde verkaufen, verhören, freilassen.
 import fs from 'node:fs';
+import type { FibId } from '../src/sim/types';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, captiveOpen, createGame, loadGame, payCost, relation, saveGame, raidOdds, sellGold, SNEAK_ACTS, SNEAK_IDS, SNEAK_STEPS, sneakNow, SNEAKS, type CaptiveAct, type GameState } from '../src/sim';
+import { FIB_CP, fibOf, FIBS, QUIZ_CP, applyCommand, captiveOpen, createGame, loadGame, payCost, relation, saveGame, raidOdds, sellGold, SNEAK_ACTS, SNEAK_IDS, SNEAK_STEPS, sneakNow, SNEAKS, type CaptiveAct, type GameState } from '../src/sim';
 import { declareWar, makePeace } from '../src/sim/actions';
 import { captiveStep, noteCaptive } from '../src/sim/captive';
 import { deFront, enFront } from '../src/ui/i18n-front';
@@ -108,4 +109,10 @@ it('Drei Hindernisse: Wer klug wählt, hebt die Aussicht, und unterwegs ist nich
 });
 it('Ohne weitere Befehle schlägt der Trupp zum Ablauf der Frist allein zu', () => {
   const { s, p } = setup('own'); applyCommand(s, p, { t: 'captive', act: 'sneak' }); s.day = s.captives!.own!.ask!; captiveStep(s); expect(s.captives?.own).toBeUndefined();
+});
+
+it('Verhör: Ein Ding aus den Taschen widerlegt den General, und wer es findet, erfährt mehr', () => {
+  const seen = new Set<string>(), cp = (item?: FibId): number => { const { s, p } = setup('foe'); s.countries[p].cp = 0; expect(applyCommand(s, p, { t: 'captive', act: 'quiz', item })).toBe(true); return s.countries[p].cp!; };
+  const { s } = setup('foe'), { id, ids } = fibOf(s); expect(cp()).toBe(QUIZ_CP); expect(cp(id)).toBe(FIB_CP); expect(cp(ids.find((x) => x !== id))).toBe(QUIZ_CP);
+  for (let d = 0; d < 60; d++) { s.day = d; const q = fibOf(s); seen.add(q.id); expect(q.ids).toContain(q.id); expect(new Set(q.ids).size).toBe(4); } expect(seen.size).toBe(FIBS.length);
 });

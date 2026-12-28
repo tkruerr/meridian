@@ -9,6 +9,8 @@ import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
 import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim';
 import { drawField } from './fields';
+import { clapLoud, drawClap, type ClapState } from './clap';
+import { drawPockets, type PocketShot } from './pockets';
 import { drawHeckle } from './heckles';
 import { drawLead } from './lead';
 import { hideoutLive, hideoutSet } from './hideouts';
@@ -208,7 +210,8 @@ export type Shot =
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
   | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number }
-  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number }
+  | ({ k: 'pockets' } & PocketShot)
+  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number; clap?: ClapState }
   | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number }
   | { k: 'plot'; at?: number; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
@@ -536,7 +539,7 @@ export class FilmSet {
       case 'deal': this.deal(c, s, t, res); break;
       case 'leave': this.leave(c, s, t, res); break;
       case 'phone': this.phone(c, s, t, res, f.talk); break;
-      case 'podium': this.podium(c, s, t, res); break;
+      case 'podium': this.podium(c, s.clap && s.clap.hit === undefined ? { ...s, crowd: 100 * clapLoud(s.clap.way, f.b) } : s, t, res); if (s.clap) drawClap(c, s.clap, t, f.b); break;
       case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
       case 'paper': this.paper(c, s, t, res); break;
@@ -605,6 +608,7 @@ export class FilmSet {
       case 'upshot': drawUpshot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'homeward': drawHomeward(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (x, y, k) => at(c, x - 48 * k, y + 2 * Math.sin(t * 2.4), k, () => castBust(c, 'otto'))); break;
       case 'evening': { const w = (t + 1.4) % 4.1; drawEvening(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
+      case 'pockets': { const w = (t + 1.4) % 4.1; drawPockets(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
       case 'barter': drawBarter(c, s, t, f.still ? 4 : f.b); break;
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
       case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;

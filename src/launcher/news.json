@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-beifall",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Hände hoch im richtigen Augenblick",
+      "en": "Hands up at the right moment"
+    },
+    "text": {
+      "de": "Bei deinen Reden schwillt der Beifall jetzt an und ab. Vor dem letzten Teil hebst du im lautesten Augenblick die Hände, und der ganze Platz tobt. Aber Vorsicht: Der erste Beifall ist meistens nur Höflichkeit. Und wenn du einen General gefangen hast, leg beim Verhör die Taschen auf den Tisch: Eines der vier Dinge verrät, wo geflunkert wird.",
+      "en": "The applause at your speeches now rises and falls. Before the last part you raise your hands at the loudest moment, and the whole square goes wild. But careful: the first applause is mostly just politeness. And if you have captured a general, put the contents of those pockets on the table: one of the four things gives the fib away."
+    }
+  },
+  {
     "id": "2026-12-28-hamster-und-fax",
     "date": "2026-12-28",
     "image": "vote",
