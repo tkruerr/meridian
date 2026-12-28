@@ -577,7 +577,7 @@ button.opt:has(.art):disabled{opacity:.8}button.opt:disabled:not([aria-pressed=t
 .daybox>.opt{border:0;border-radius:0}
 .days{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
 .days>span{flex:1 1 200px;display:grid;gap:3px;min-width:0}.days b{display:flex;gap:6px;align-items:center;font:600 14px/1.2 inherit;color:var(--gold)}.days b svg{width:16px;height:16px}.days small{color:var(--dim);line-height:1.35}
-@media(max-width:560px){.days>span{flex-basis:100%}.days>button{flex:1}}
+@media(max-width:560px){.days>span{flex-basis:100%}.days{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 4px}.days>span{grid-column:1/-1}.chlist .days>button{min-width:0;padding:6px 0}}@media(max-width:360px){.saves.chal h2 small{display:none}.chlist .days .stars svg{width:10px;height:10px}}
 .days>button{display:grid;justify-items:center;gap:4px;height:auto;min-width:46px;padding:6px 4px}.days .stars svg{width:11px;height:11px}.chlist .days .stars{order:0;margin:0}
 .chlist .opt{width:100%;height:auto;min-height:72px;padding:10px 12px;gap:14px;justify-content:flex-start;text-align:left;align-items:center}
 .chlist .opt>.tx{flex:1;min-width:0;white-space:normal}
@@ -990,7 +990,7 @@ body:has(.sound:not([hidden])) .bulletin{visibility:hidden}
 /* Handy: Jeder Knopf so breit wie sein Wort, damit alle neun auch auf schmalen Geräten ganz zu sehen sind. */
 @media (max-width:640px){.dock button{flex:1 1 auto;width:auto;min-width:0;padding-left:2px;padding-right:2px}}
 .thin .dock button span{font-size:10px}.thin .dock button{padding-left:1px;padding-right:1px}.thin .top .stats{gap:0;justify-content:space-between}.thin .top .stat{padding:2px 3px;gap:0 4px;font-size:14px}.thin .top .stat i{font-size:12px}.thin .top .stat>small{font-size:10.5px}
-.thin .top:has(.bell) .tools button{padding:4px 3px}.thin .top:has(.bell) .speed button{padding:3px 5px}
+.thin .top:has(.bell) .tools button{padding:4px 3px}.thin .top:has(.bell) .speed button{padding:3px 5px;min-width:0}
 /* Niedrige Fenster: Für Beschriftungen ist kein Platz */
 @media (max-height:600px) and (min-width:641px){:root{--dock:52px}.dock button{min-height:34px}.dock button span,.top .stat>small{display:none}.dock .dot{right:9px}}
 .coach{flex:none;padding:14px;background:linear-gradient(160deg,#1d3049,var(--navy-1) 60%);border:1px solid var(--gold);border-radius:4px;box-shadow:var(--shadow)}.coach.new{animation:coachin .3s cubic-bezier(.2,.8,.3,1)}@keyframes coachin{from{transform:translateY(-10px)}}
