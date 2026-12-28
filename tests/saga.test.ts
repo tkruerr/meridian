@@ -172,8 +172,8 @@ describe('Kampagne', () => {
     }
   });
   it('Die erste Wahl bestimmt die erste Aufgabe, und Band und Notizbuch zahlen sich später aus', () => {
-    for (const [opt, task, scene] of [[0, 'trace', 'wreck'], [1, 'vow', 'hour'], [2, 'order', 'heir']] as const) for (const won of [true, false]) {
-      const { s, x } = start(); pick(s, opt); expect(x.task?.id).toBe(task); expect(sagaProgress(s)!.have).toBe(0); settle(s, won); expect(x.at).toBe(won ? scene : 'heirLate');
+    for (const [opt, task, scene, late] of [[0, 'trace', 'wreck', 'cold'], [1, 'vow', 'hour', 'rumour'], [2, 'order', 'heir', 'heirLate']] as const) for (const won of [true, false]) {
+      const { s, x } = start(); pick(s, opt); expect(x.task?.id).toBe(task); expect(sagaProgress(s)!.have).toBe(0); settle(s, won); expect(x.at).toBe(won ? scene : late); if (!won) { pick(s, 1); expect(x.at).toBe('trust'); }
     }
     const { s, x } = start('POL', 'mara'); x.at = 'wreck'; x.due = s.day; pick(s, 0); expect(x.tape).toBe(true); expect(x.clear).toEqual([]);
     x.at = 'blast'; x.due = s.day; wait(s); expect(x.clear).toEqual(['emil']);

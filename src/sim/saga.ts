@@ -36,6 +36,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'heir', ch: 1, who: 'otto', art: 'speaker', opt: [{ fx: { stab: 6 }, next: 'trust' }, { fx: { gold: 25 }, next: 'trust' }, { tone: 'shade', fx: { stab: 3, gold: 12 }, next: 'trust' }] },
   { id: 'wreck', ch: 1, who: 'mara', art: 'letters', opt: [{ fx: { gold: -5 }, next: 'trust' }, { tone: 'voice', fx: { stab: 6 }, next: 'trust' }, { tone: 'shade', fx: { gold: 25 }, next: 'trust' }] },
   { id: 'hour', ch: 1, who: 'unknown', art: 'crowd', opt: [{ tone: 'voice', fx: { stab: 4, gold: -5 }, next: 'trust' }, { tone: 'shade', fx: { stab: -3 }, next: 'trust' }, { tone: 'might', fx: { gold: 25, stab: -4 }, next: 'trust' }] },
+  { id: 'cold', ch: 1, who: 'mara', art: 'letters', opt: [{ tone: 'shade', fx: { gold: -5, research: 0.1 }, next: 'trust' }, { tone: 'voice', fx: { stab: 2, threat: 2 }, next: 'trust' }, { tone: 'might', fx: { stab: -2, morale: 1 }, next: 'trust' }] },
+  { id: 'rumour', ch: 1, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -8, stab: 3 }, next: 'trust' }, { tone: 'shade', fx: { gold: -5, threat: -3 }, next: 'trust' }, { tone: 'might', fx: { stab: -4, men: 0.05 }, next: 'trust' }] },
   { id: 'heirLate', ch: 1, who: 'emil', art: 'headline', opt: [{ fx: { gold: -15, stab: 4 }, next: 'trust' }, { fx: { stab: -6 }, next: 'trust' }, { tone: 'voice', fx: { stab: 1, gold: -5 }, next: 'trust' }] },
   { id: 'trust', ch: 1, who: 'mara', art: 'vault', opt: [{ next: 'coup' }, { next: 'coup' }, { next: 'coup' }] },
   // Kapitel 2: Der Marschall
@@ -258,8 +260,8 @@ const calmer = (_s: GameState, x: Saga): number => Math.round(120 * (x.folk ? EA
 
 export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
-  { id: 'trace', ch: 1, art: 'spy', days: 540, goal: 2, won: 'wreck', lost: 'heirLate', have: plus('spy') },
-  { id: 'vow', ch: 1, art: 'crowd', days: 480, goal: 120, won: 'hour', lost: 'heirLate', have: steady(SEIZE_STAB) },
+  { id: 'trace', ch: 1, art: 'spy', days: 540, goal: 2, won: 'wreck', lost: 'cold', have: plus('spy') },
+  { id: 'vow', ch: 1, art: 'crowd', days: 480, goal: 120, won: 'hour', lost: 'rumour', have: steady(SEIZE_STAB) },
   { id: 'arms', ch: 2, art: 'draftall', days: 365, goal: 4, won: 'drill', lost: 'raid', have: plus('recruits'), size: (s) => Math.max(1, Math.min(4, Math.floor(s.stats[s.player].manpowerCap / 15000))) },
   { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'soup', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
   { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'rails', lost: 'raid', have: plus('spy') },

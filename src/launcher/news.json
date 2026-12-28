@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-elf-wahrheiten",
+    "date": "2026-12-28",
+    "image": "deep",
+    "title": {
+      "de": "Kampagne: Scheitern lohnt sich jetzt auch in Kapitel 1",
+      "en": "Campaign: failing is now worth a look in chapter 1 too"
+    },
+    "text": {
+      "de": "Wer die erste Aufgabe nicht schafft, landete bisher immer bei denselben Zeitungen. Jetzt hängt es davon ab, was du versucht hast: Die kalte Spur endet an einem Schneemann mit Funkgerät, und wer sein Versprechen bricht, steht als Wal in einem Heft vom Markt.",
+      "en": "Failing the first task always used to lead to the same newspapers. Now it depends on what you tried: the cold trail ends at a snowman with a radio, and if you break your promise you turn up as a whale in a booklet from the market."
+    }
+  },
+  {
     "id": "2026-12-28-klasse-3b",
     "date": "2026-12-28",
     "image": "safe",
