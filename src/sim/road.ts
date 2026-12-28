@@ -144,14 +144,18 @@ export function roadIncome(s: GameState): void {
   s.stats[s.player].road = v;
   s.stats[s.player].income += v;
 }
-/** Umweg ab der ersten Störung: neuer Weg zum selben Ziel, der das störende Land meidet. */
+/** Umweg ab der ersten Störung: neuer Weg zum selben Ziel. Er meidet das störende Land und jedes andere, das heute nicht mitmacht;
+ *  sonst spränge die Route zwischen zwei gesperrten Wegen hin und her. */
 export function detour(s: GameState): number[] | null {
   const r = s.road;
   if (!r || r.doing) return null;
   const n = roadOpen(s), to = r.path[r.path.length - 1], bad = r.path[n];
   if (n >= r.path.length || bad === to || (n === r.built && roadWilling(s, bad) && joins(s, n ? r.path[n - 1] : s.player, bad))) return null;
-  const keep = r.path.slice(0, n), rest = roadPath(s, n ? keep[n - 1] : s.player, to, [...keep, bad]);
-  return rest && n + rest.length <= ROUTE_MAX + 1 ? [...keep, ...rest] : null;
+  const keep = r.path.slice(0, n), cold = s.countries.filter((c) => c.alive && c.id !== to && c.id !== s.player && !roadWilling(s, c.id)).map((c) => c.id);
+  const rest = roadPath(s, n ? keep[n - 1] : s.player, to, [...keep, bad, ...cold]);
+  if (!rest || n + rest.length > ROUTE_MAX + 1) return null;
+  const path = [...keep, ...rest];
+  return path.some((x, i) => i >= n && i > 0 && atWar(s, path[i - 1], x)) ? null : path; // auch zwei Länder auf dem Weg dürfen nicht miteinander im Krieg sein
 }
 export const roadAsk = (s: GameState): number => s.road?.ask?.c ?? -1;
 

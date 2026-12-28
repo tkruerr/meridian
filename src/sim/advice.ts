@@ -1,5 +1,7 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
+import { courseGold } from './coursetip';
+import { courseCost } from './realm';
 import { cityLevels, grandCities, grandSlots, GRAND_LEVELS } from './grand';
 import { pactEarn } from './duty';
 import { dayNet } from './flows';
@@ -82,7 +84,7 @@ export function stepGold(s: GameState, p: number, city: number, b: BuildingId, l
   return b === 'factory' || b === 'port' ? stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, city) : 0) : 0;
 }
 export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
-export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store' | 'found'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command; later?: true } // later: Alle Baustellen sind belegt, der Klick merkt den Bau vor
+export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert' | 'store' | 'found' | 'course'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command; later?: true } // later: Alle Baustellen sind belegt, der Klick merkt den Bau vor
 /** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
  *  `wait`: so viele Tage muss das Land dafür noch sparen, Infinity heißt nie. Nur Vorhaben, denen höchstens das Gold fehlt. */
 export function stakes(s: GameState, p: number): Stake[] {
@@ -111,6 +113,7 @@ export function stakes(s: GameState, p: number): Stake[] {
   }
   if (p === s.player && ['', 'gold'].includes(nextBlock(s))) offer('road', '', (roadShare(s, s.road!.built + 1) - roadShare(s, s.road!.built)) * inc, roadPay(s), { t: 'road', act: 'build' });
   if (p === s.player && ['', 'gold'].includes(storeBlock(s, 'build'))) offer('store', '', bulkGain(s), storeCost(s), { t: 'store', act: 'build' }); // die nächste Stufe bringt bessere Großaufträge
+  if ((k.course ?? 'balance') === 'balance' && (k.nextCourse ?? 0) <= s.day) offer('course', 'trade', courseGold(s, p, 'trade'), courseCost(s, p), { t: 'course', id: 'trade' }); // nur wer noch keine Richtung hat
   if (['', 'gold'].includes(adBlock(s, p))) offer('advert', '', adGain(s, p) / AD_DAYS, adCost(s, p), { t: 'advert' });
   return out.filter((x) => x.id !== 'advert' || x.back < AD_DAYS).sort((a, b) => a.back - b.back);
 }

@@ -243,6 +243,7 @@ export { EXILE_ACTS, EXILE_ARMS, EXILE_DAYS, EXILE_RISE, exileBlock, exileCost, 
 export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
+export { courseCounsel, courseGold, type CourseTip } from './coursetip';
 export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
 export { adBlock, adCost, adCounsel, adGain, adRuns, advertise, AD_DAYS, AD_GAIN, BEACH_MAX, PACT_MAX, SIGHTS, visitOf, VISIT_CAP, type Sight } from './tourism';
 export { prizeBlock, prizeCost, prizeCounsel, prizeDays, PRIZE_SHARE } from './prize';

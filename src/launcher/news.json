@@ -2194,6 +2194,19 @@
     }
   },
   {
+    "id": "2026-12-28-kursrat",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Welcher Staatskurs passt zu dir?",
+      "en": "Which national course suits you?"
+    },
+    "text": {
+      "de": "Hat dein Land noch keinen Staatskurs, schlägt „Lage“ jetzt einen passenden vor und sagt, was er bringt und kostet. Lohnt sich die Handelsnation, steht sie auch unter „Geld anlegen“.",
+      "en": "If your country has no national course yet, “Situation” now suggests a fitting one and tells you what it brings and costs. If becoming a trading nation pays off, it is also listed under “Put gold to work”."
+    }
+  },
+  {
     "id": "2026-12-28-firmenkalender",
     "date": "2026-12-28",
     "image": "port",
