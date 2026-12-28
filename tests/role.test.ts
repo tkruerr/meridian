@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, citiesOf, createGame, loadGame, marketReach, mods, ROLE_DAYS, roleBlock, roleSlots, saveGame, tick, type GameState } from '../src/sim';
+import { applyCommand, citiesOf, createGame, loadGame, marketGain, marketReach, mods, ROLE_DAYS, roleBlock, roleCost, roleCounsel, roleSlots, saveGame, tick, type GameState } from '../src/sim';
 import { refreshMods } from '../src/sim/mods';
 import { bulwarkCover, inRole } from '../src/sim/role';
 import { captureCell } from '../src/sim/war';
@@ -66,4 +66,20 @@ it('KI-Länder vergeben Rollen, Texte in beiden Sprachen', () => {
   console.log('Rollen nach 200 Tagen', n, JSON.stringify(s.cities!.reduce<Record<string, number>>((m, c) => { if (c.role) m[c.role] = (m[c.role] ?? 0) + 1; return m; }, {})));
   expect(n).toBeGreaterThan(5);
   expect(Object.keys(enFront).sort()).toEqual(Object.keys(deFront).sort());
+});
+it('Rat zur Stadtrolle: nennt eine lohnende Stadt, solange ein Platz frei und Gold da ist', () => {
+  const { s, p } = setup(), x = roleCounsel(s)!;
+  expect(x).not.toBeNull();
+  if (x.role === 'market') expect(marketGain(s, p, x.city)).toBeGreaterThan(1);
+  expect(applyCommand(s, p, { t: 'role', city: x.city, role: x.role })).toBe(true);
+  for (let y = roleCounsel(s), n = 0; y && n < 9; y = roleCounsel(s), n++) expect(give(s, p, y.city, y.role)).toBe(true);
+  const open = setup();
+  open.s.countries[open.p].treasury = roleCost(open.s, open.p) * 1.2;
+  expect(roleCounsel(open.s)).toBeNull(); // das Gold soll nicht ganz weg sein
+  const full = setup();
+  for (let k = 0; k < roleSlots(full.s, full.p); k++) give(full.s, full.p, full.own[k], 'bulwark');
+  expect(roleCounsel(full.s)).toBeNull();
+});
+it('Jeder Rat hat seinen Text, auf Deutsch und Englisch', () => {
+  for (const r of ['market', 'bulwark', 'campus', 'depot', 'meeting']) for (const d of [deFront, enFront] as Record<string, string>[]) expect(d['sit_role_' + r]).toContain('{{city}}');
 });

@@ -11,7 +11,7 @@ const CASH_NOISE = 0.3; // Tage Einkommen: kleinere Reste eines Tages sind Rundu
 
 /** Wofür ein Befehl Gold bewegt. Alles, was hier fehlt, ist ein Ereignis. */
 const OF: Record<Exclude<CashKey, 'mission' | 'event'>, string> = {
-  build: 'expo city night crew invest plan grand found seat charter road wall base wonder space mine store',
+  build: 'build expo city night crew invest plan grand found seat charter road wall base wonder space mine store',
   army: 'recruit general weapon strike clash forge drill op refill rest warbond merge split fleetJob',
   trade: 'deal pact tradeUp advert print cancelTrade borrow lend repay claim forgive default bazaar bazaarSneak bazaarBid bazaarFuss broker gavel firm bubble patent bulk',
   world: 'sister improveRelations subsidize demandTribute answerTribute annex incite spy treaty acceptPeace offerPeace surrender summit squeeze squeezeAct squeezeAnswer lobby motion league leagueInvite leagueFund unite mediate talks proxy hearts wedge independence guarantee aid ultimatum answerUltimatum',
