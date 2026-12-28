@@ -12,7 +12,7 @@ import type { WinCtx } from './windows';
 type Ctx = CanvasRenderingContext2D;
 export const SHADOW_FILM = 89; // Platz in FILMS (main.ts)
 /** ask: raten; tell: das Tuch geht auf, pick ist die eigene Antwort; n: Ergebnis am Ende */
-export interface ShadowShot { what: 'scene' | 'ask' | 'tell' | 'end'; seed: number; round: number; pick?: number; n?: number }
+export interface ShadowShot { /** 1: Krokodil beim Röntgen */ kit?: number; what: 'scene' | 'ask' | 'tell' | 'end'; seed: number; round: number; pick?: number; n?: number }
 const GOLD = '#e6b93f', WOOD = '#7a4a2a', TIN = '#8f9ab0', SX = 500, SY = 158;
 const poly = (c: Ctx, f: string, ...p: number[]): void => { c.fillStyle = f; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const arc = (c: Ctx, f: string, w: number, x: number, y: number, r: number, a: number, b: number): void => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, a, b); c.stroke(); };
@@ -75,9 +75,40 @@ function play(c: Ctx, s: ShadowShot, t: number, b: number): void {
   box(c, '#a07a68', 262, 280, 476, 84, 0); box(c, '#5a3420', 256, 362, 488, 16, 4); box(c, '#7a4a2a', 250, 356, 500, 9, 3);
   q.items.forEach((id, i) => { const good = i === q.right, mine = i === s.pick, x = itemX(i), up = tell && good ? -10 * Math.abs(Math.sin(b * 4)) : 0; if (tell && good) glow(c, 'rgba(255,220,130,.6)', x, ITEM, 70); c.save(); c.globalAlpha = tell && !good && !mine ? 0.45 : 1; c.translate(x, ITEM + up); c.scale(0.74, 0.74); THING[id](c); c.restore(); if (tell && mine && !good) for (const d of [-1, 1]) line(c, '#e0604a', 5, x - 14, ITEM - 14 * d, x + 14, ITEM + 14 * d); });
 }
+/** 1: Beim Tierarzt. Krokodil, das alles verschluckt hat; Röntgenschirm vor dem Bauch */
+const lit = new Map<ShadowId, HTMLCanvasElement>();
+function ray(id: ShadowId): HTMLCanvasElement { let v = lit.get(id); if (v) return v; v = Object.assign(document.createElement('canvas'), { width: 280, height: 280 }); const c = v.getContext('2d')!; c.drawImage(shade(id), 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#d4f6ff'; c.fillRect(0, 0, 280, 280); lit.set(id, v); return v; }
+const beam = (c: Ctx, id: ShadowId, x: number, y: number, k: number, turn = 0, wide = 1): void => { c.save(); c.globalAlpha *= 0.94; c.translate(x, y); c.rotate(turn); c.scale(k * wide, k); c.drawImage(ray(id), -70, -70, 140, 140); c.restore(); };
+/** Krokodil um die Mitte, Kopf links; open: wie weit das Maul offen steht */
+function croc(c: Ctx, x: number, y: number, k: number, t: number, open: number, glad: boolean): void {
+  const G = '#9be05a', D = '#6cb83e', B = '#f4f0a8', br = 1 + 0.012 * Math.sin(t * 2.2); c.save(); c.translate(x, y); c.scale(k, k); poly(c, G, 150, -44, 236, -14, 306, -46 + 8 * Math.sin(t * 2), 250, 30, 150, 58); for (let i = 0; i < 4; i++) poly(c, D, 176 + i * 26, -34 + i * 8, 190 + i * 26, -54 + i * 7, 202 + i * 26, -26 + i * 6); for (const u of [-112, 118]) { oval(c, D, u, 66, 32, 26); oval(c, G, u - 8, 88, 34, 12); for (const d of [-14, 0, 14]) oval(c, '#fff8e0', u - 18 + d, 94, 5, 4); }
+  for (let i = 0; i < 9; i++) poly(c, D, -160 + i * 36, -58 - 16 * Math.sin((i + 1) * 0.32), -143 + i * 36, -84 - 18 * Math.sin((i + 1) * 0.32), -124 + i * 36, -58 - 16 * Math.sin((i + 1) * 0.32)); oval(c, G, 0, 6, 192 * br, 78 * br); oval(c, B, 0, 36, 160 * br, 48 * br); for (let i = -4; i <= 4; i++) line(c, 'rgba(150,150,60,.35)', 3, i * 32, 24, i * 34, 72 - Math.abs(i) * 5);
+  c.save(); c.translate(-176, -14); c.save(); c.rotate(-0.3 * open); oval(c, B, -56, 24, 62, 13); for (let i = 0; i < 5; i++) poly(c, '#fff', -108 + i * 20, 17, -100 + i * 20, 5, -92 + i * 20, 17); c.restore(); if (open > 0.1) oval(c, '#d8586a', -40, 14, 40, 5 + 12 * open); c.save(); c.rotate(0.34 * open); oval(c, G, -54, 0, 70, 19); oval(c, G, 0, -8, 40, 32); for (let i = 0; i < 5; i++) poly(c, '#fff', -112 + i * 20, 12, -104 + i * 20, 24, -96 + i * 20, 12); oval(c, D, -112, -12, 9, 7); oval(c, '#33481e', -114, -13, 3); for (const d of [0, 1]) { oval(c, G, -18 + d * 26, -34, 16, 16); oval(c, '#fff', -20 + d * 26, -37, 11, 12); if (glad) arc(c, '#23272f', 3.4, -20 + d * 26, -34, 6, Math.PI, 0); else { oval(c, '#23272f', -23 + d * 26, -35, 5, 7); oval(c, '#fff', -25 + d * 26, -38, 2); } } oval(c, 'rgba(255,110,110,.5)', 6, 2, 11, 7); c.restore(); c.restore(); c.restore();
+}
+/** Praxis im Zoo */
+function clinic(c: Ctx, t: number): void {
+  c.fillStyle = '#d8f4ea'; c.beginPath(); c.rect(-60, -60, 1120, 470); c.fill(); for (let y = -10; y < 400; y += 46) line(c, 'rgba(70,150,140,.16)', 2, -60, y, 1060, y); for (let x = -50; x < 1060; x += 46) line(c, 'rgba(70,150,140,.12)', 2, x, -60, x, 404);
+  for (const [x, f] of [[96, '#ffd27a'], [904, '#ffb0c0']] as const) { box(c, '#fffaf0', x - 62, 60, 124, 150, 5); box(c, f, x - 52, 70, 104, 92, 3); for (const d of [-20, 20]) { oval(c, '#fff', x + d, 108, 9, 10); oval(c, '#23272f', x + d, 110, 4.4); } arc(c, '#6a3a3a', 4, x, 122, 16, 0.3, 2.84); line(c, '#b8b0a0', 4, x - 40, 180, x + 40, 180); line(c, '#b8b0a0', 4, x - 40, 194, x + 16, 194); }
+  c.fillStyle = '#c89a78'; c.beginPath(); c.rect(-60, 404, 1120, 360); c.fill(); box(c, '#8a6a58', -60, 398, 1120, 9, 0); for (let i = 0; i < 12; i++) line(c, 'rgba(90,50,30,.14)', 3, i * 100 - 60, 408, i * 134 - 246, 760); glow(c, `rgba(255,250,210,${0.4 + 0.02 * Math.sin(t * 2)})`, 500, 40, 330);
+}
+function xray(c: Ctx, s: ShadowShot, t: number, b: number): void {
+  const q = shadowRound(s.seed, s.round), tell = s.what === 'tell', open = tell ? ease(b, 0.5, 1.3) : 0, sway = 0.03 * Math.sin(t * 1.3), hit = s.pick === q.right, W = 172, H = 102; clinic(c, t); croc(c, SX, SY + 8, 1, t, tell ? (hit ? 0.5 + 0.4 * Math.sin(b * 7) : 0.15) : 0.12, tell && hit);
+  for (const x of [SX - W + 30, SX + W - 30]) line(c, '#8a96a4', 9, x, -60, x, SY - H); box(c, '#eef3f6', SX - W - 13, SY - H - 12, 2 * W + 26, 2 * H + 26, 14); box(c, '#0f2f44', SX - W, SY - H, 2 * W, 2 * H, 8); c.save(); c.beginPath(); c.roundRect(SX - W, SY - H, 2 * W, 2 * H, 8); c.clip(); glow(c, 'rgba(70,190,230,.55)', SX, SY, 190);
+  line(c, 'rgba(170,230,255,.4)', 10, SX - W, SY - 74, SX + W, SY - 74); for (let i = -3; i <= 3; i++) for (const d of [-1, 1]) { c.strokeStyle = 'rgba(170,230,255,.2)'; c.lineWidth = 9; c.beginPath(); c.moveTo(SX + i * 46, SY - 74); c.quadraticCurveTo(SX + i * 46 + d * 20, SY, SX + i * 46 + d * 5, SY + 92); c.stroke(); }
+  if (q.kind === 'pile') q.items.filter((_, i) => i !== q.right).forEach((id, i) => beam(c, id, SX + (i - 1) * (30 + 84 * open), SY + (i === 1 ? -10 : 12) * (1 - open), 1.16 - 0.24 * open, (i - 1) * 0.35 * (1 - open) + sway));
+  else beam(c, q.items[q.right], SX, SY + 4, 1.42, ((q.turn * Math.PI) / 180) * (1 - open) + sway, q.kind === 'spin' ? 0.12 + 0.36 * Math.abs(Math.sin(t * 0.9)) + (0.88 - 0.36 * Math.abs(Math.sin(t * 0.9))) * open : 1);
+  const y = SY - H + ((t * 60) % (2 * H)); box(c, 'rgba(150,255,230,.28)', SX - W, y, 2 * W, 4, 0); c.restore(); for (let i = 0; i < 3; i++) oval(c, i === Math.floor(t * 2) % 3 ? '#ff6a4a' : '#a8b4be', SX + W - 14 - i * 14, SY + H + 7, 4);
+  box(c, '#eef3f6', 256, 282, 488, 84, 8); box(c, '#a8b8c4', 250, 358, 500, 13, 5); for (const x of [276, 724]) { line(c, '#a8b8c4', 8, x, 370, x, 412); oval(c, '#4a5562', x, 418, 9); }
+  q.items.forEach((id, i) => { const good = i === q.right, mine = i === s.pick, x = itemX(i), up = tell && good ? -10 * Math.abs(Math.sin(b * 4)) : 0; if (tell && good) glow(c, 'rgba(255,190,60,.75)', x, ITEM, 62); c.save(); c.globalAlpha = tell && !good && !mine ? 0.45 : 1; c.translate(x, ITEM + up); c.scale(0.74, 0.74); THING[id](c); c.restore(); if (tell && mine && !good) for (const d of [-1, 1]) line(c, '#e0604a', 5, x - 14, ITEM - 14 * d, x + 14, ITEM + 14 * d); });
+}
+function vet(c: Ctx, s: ShadowShot, t: number): void {
+  const end = s.what === 'end', n = s.n ?? 1; clinic(c, t); box(c, '#eef3f6', 316, 334, 372, 22, 6); for (const x of [346, 656]) box(c, '#a8b8c4', x - 7, 354, 14, 54, 2); croc(c, 520, 268, 0.72, t, end ? 0.5 + 0.3 * Math.sin(t * 3) : 0.1 + 0.4 * Math.max(0, Math.sin(t * 2.2)), end); if (!end) for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; c.globalAlpha = 1 - q; arc(c, '#4a9ab8', 3, 340 + 10 * Math.sin(t * 2 + i), 222 - 70 * q, 5 + 6 * q, 0, 7); c.globalAlpha = 1; } else if (n > 2) { c.save(); c.translate(398, 196); c.rotate(-0.12); c.scale(0.44, 0.44); THING.crown(c); c.restore(); }
+  figure(c, 690, 418, 1.2, { coat: '#ffffff', skin: '#c89068', hair: '#5a3a2a', up: end ? 0.9 : 0.4 }); if (end) (['duck', 'boat', 'teapot', 'bell'] as const).slice(0, n + 1).forEach((id, i) => { c.save(); c.translate(400 + i * 68, 392 - 5 * Math.abs(Math.sin(t * 2 + i))); c.scale(0.5, 0.5); THING[id](c); c.restore(); });
+  for (const [x, i] of [[312, 1], [350, 3]] as const) child(c, x, 424, 0.95, i, t + i, end ? 'glad' : i % 3 ? 'oh' : 'ask');
+}
 export function drawShadow(c: Ctx, s: ShadowShot, t: number, b: number): void {
   c.save(); c.lineCap = c.lineJoin = 'round';
-  if (s.what === 'ask' || s.what === 'tell') play(c, s, t, b);
+  if (s.kit) { if (s.what === 'ask' || s.what === 'tell') xray(c, s, t, b); else vet(c, s, t); } else if (s.what === 'ask' || s.what === 'tell') play(c, s, t, b);
   else {
     hall(c, t); c.save(); c.translate(0, 62); cloth(c, t, 178, 88); c.save(); c.beginPath(); c.rect(SX - 178, SY - 88, 356, 176); c.clip();
     if (s.what === 'end') { const n = s.n ?? 1; (['crown', 'boat', 'teapot'] as const).slice(0, n).forEach((id, i) => cast(c, id, SX + (i - (n - 1) / 2) * 108, SY + 24 + 8 * Math.sin(t * 3 + i * 2), 0.9, 0.12 * Math.sin(t * 2.4 + i))); }
@@ -88,6 +119,6 @@ export function drawShadow(c: Ctx, s: ShadowShot, t: number, b: number): void {
   c.restore();
 }
 export function shadowCard(c: WinCtx): string {
-  const { s, esc } = c, x = s.shadow!, going = x.round > 0;
-  return `<div class="offer dilemma waraim" role="dialog">${topicHtml('shadow', 'play:shadow')}<b>${esc(say('shd_t'))}</b><p>${esc(say('shd_in'))}</p><div class="aims"><button data-a="film" data-v="${SHADOW_FILM}">${c.icon('Play')}<span>${esc(say(going ? 'shd_on' : 'shd_go'))}<small>${esc(say('shd_go_s', { a: SHADOW_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'shadow', pick: -1 }))}">${esc(say('shd_no'))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
+  const { s, esc } = c, x = s.shadow!, going = x.round > 0, kit = x.kit ? '_1' : '';
+  return `<div class="offer dilemma waraim" role="dialog">${topicHtml(x.kit ? 'gulp' : 'shadow', 'play:shadow')}<b>${esc(say('shd_t' + kit))}</b><p>${esc(say('shd_in' + kit))}</p><div class="aims"><button data-a="film" data-v="${SHADOW_FILM}">${c.icon('Play')}<span>${esc(say((going ? 'shd_on' : 'shd_go') + kit))}<small>${esc(say('shd_go_s' + kit, { a: SHADOW_STAB[3] }))}</small></span></button></div>${going ? '' : `<button class="link" data-cmd="${esc(JSON.stringify({ t: 'shadow', pick: -1 }))}">${esc(say('shd_no' + kit))}</button>`}<small class="hint">${esc(say('mol_until', { date: c.fdate(x.until) }))}</small></div>`;
 }

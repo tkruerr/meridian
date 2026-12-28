@@ -280,6 +280,9 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);margin:0}
 .res{flex:none;width:13px;height:13px;transform:rotate(45deg);border:1px solid rgba(244,239,227,.8);margin:0 4px}
 .res.r0{background:#f2c94c}.res.r1{background:#282830}.res.r2{background:#c46242}.res.r3{background:#9c6ee0}
 /* Forschungsbaum: eine Spalte je Zweig, verbunden durch eine Linie wie Längengrade */
+.labhad{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}.labhad li{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);background:#0e1c34}.labhad li>:first-child{flex:none;width:64px;height:48px;object-fit:cover}.labhad small{display:block;color:var(--dim)}
+.alltech{margin:12px 0}.alltech summary{cursor:pointer;padding:10px 0;color:var(--gold-2)}
+.prize{margin:8px 0}.prize>button{width:100%;justify-content:flex-start;text-align:left}
 .tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 14px}
 .tree section{display:flex;flex-direction:column;gap:7px;position:relative}
 .tree section::before{content:"";position:absolute;left:14px;top:48px;bottom:16px;width:2px;background:var(--navy-3)}

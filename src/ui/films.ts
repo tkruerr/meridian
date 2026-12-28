@@ -1686,20 +1686,20 @@ export const snowballFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 
 // ---------- Der Blindgänger ----------
 export const dudFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.dud; if (!x || !dudOpen(s)) return;
-  const chap = t('bdg_place', { date: o.date() }), on = () => s.dud === x && dudOpen(s), names = [0, 1, 2, 3, 4, 5].map((i) => t('bdg_c' + i)), shot = (what: DudShot['what'], more: Partial<DudShot> = {}): Shot => ({ k: 'dud', what, names, ...more });
+  const kit = x.kit ? '_1' : '', chap = t('bdg_place' + kit, { date: o.date() }), on = () => s.dud === x && dudOpen(s), names = [0, 1, 2, 3, 4, 5].map((i) => t('bdg_c' + i)), shot = (what: DudShot['what'], more: Partial<DudShot> = {}): Shot => ({ k: 'dud', kit: x.kit, what, names, ...more });
   if (!x.round) {
     let go = false;
-    yield { shot: shot('park'), chap, text: t('bdg_in'), sound: fresh ? 'alarm' : undefined, picks: [{ icon: 'Search', label: t('bdg_go'), sub: t('bdg_go_s', { a: DUD_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bdg_no'), go: () => o.run({ t: 'dud', at: -1 }) }] };
+    yield { shot: shot('park'), chap, text: t('bdg_in' + kit), sound: fresh ? (x.kit ? 'curtain' : 'alarm') : undefined, picks: [{ icon: 'Search', label: t('bdg_go' + kit), sub: t('bdg_go_s' + kit, { a: DUD_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('bdg_no' + kit), go: () => o.run({ t: 'dud', at: -1 }) }] };
     if (!go) return;
   }
   while (on()) {
-    const round = x.round, fuse = dudFuse(x.seed, round), part = `${chap}, ${t('bdg_part', { n: round + 1, m: DUD_PLAN.length })}`; let cut = -1;
-    yield { shot: shot('wires', { fuse, round }), chap: part, text: `${t('bdg_ask')} ${fuse.clues.map((q) => t('bdg_k_' + q.k, { d: t('bdg_d' + q.c) })).join(' ')}`, sound: round ? 'note1' : undefined, hint: round ? undefined : { face: castHtml('otto'), text: t('bdg_tip') }, picks: fuse.wires.map((c, i): Pick => ({ icon: '', bare: true, spot: dudSpot(fuse.wires.length, i), label: t('bdg_wire', { n: i + 1, c: names[c] }), go: () => { cut = i; } })) };
+    const round = x.round, fuse = dudFuse(x.seed, round), part = `${chap}, ${t('bdg_part' + kit, { n: round + 1, m: DUD_PLAN.length })}`; let cut = -1;
+    yield { shot: shot('wires', { fuse, round }), chap: part, text: `${t('bdg_ask' + kit)} ${fuse.clues.map((q) => t('bdg_k_' + q.k + kit, { d: t('bdg_d' + q.c) })).join(' ')}`, sound: round ? 'note1' : undefined, hint: round ? undefined : { face: castHtml(x.kit ? 'emil' : 'otto'), text: t('bdg_tip' + kit) }, picks: fuse.wires.map((c, i): Pick => ({ icon: '', bare: true, spot: dudSpot(fuse.wires.length, i), label: t('bdg_wire' + kit, { n: i + 1, c: names[c] }), go: () => { cut = i; } })) };
     if (cut < 0 || !on()) return; const good = cut === fuse.at; o.run({ t: 'dud', at: cut });
-    yield { shot: shot('wires', { fuse, round, cut }), chap: part, text: good ? t('bdg_y' + round) : t('bdg_n' + round, { c: names[fuse.wires[fuse.at]] }), sound: good ? 'cheer' : 'alarm', ms: 5000 };
+    yield { shot: shot('wires', { fuse, round, cut }), chap: part, text: good ? t('bdg_y' + round + kit) : t('bdg_n' + round + kit, { c: names[fuse.wires[fuse.at]] }), sound: good ? 'cheer' : x.kit ? 'note1' : 'alarm', ms: 5000 };
   }
   if (s.dud === x) return; const n = dudScore(x.ok);
-  yield { shot: shot('end'), chap, title: t('bdg_sum', { n: x.ok, m: DUD_PLAN.length }), text: t('bdg_r' + n, { a: DUD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end'), chap, title: t('bdg_sum' + kit, { n: x.ok, m: DUD_PLAN.length }), text: t('bdg_r' + n + kit, { a: DUD_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Wo ist Oma? ----------
@@ -1751,22 +1751,22 @@ export const morseFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 // ---------- Das große Radrennen ----------
 export const bikeFilm = (o: Studio, fresh: boolean): Film => reel(cupped(o, 'bike', (function* (): Script {
   const s = o.s(), x = s.bike; if (!x || !bikeOpen(s)) return;
-  const c = o.name(x.foe), route = bikeRoute(x.seed), colors = { own: '#e0483a', foe: '#2f6fc0' }, place = t('rdr_place', { date: o.date() }), on = () => s.bike === x && bikeOpen(s), shot = (what: BikeShot['what'], more: Partial<BikeShot> = {}): Shot => ({ k: 'bike', what, ...colors, route, ...more });
+  const c = o.name(x.foe), route = bikeRoute(x.seed), kit = x.kit ? '_1' : '', colors = { own: '#e0483a', foe: '#2f6fc0' }, place = t('rdr_place' + kit, { date: o.date() }), on = () => s.bike === x && bikeOpen(s), shot = (what: BikeShot['what'], more: Partial<BikeShot> = {}): Shot => ({ k: 'bike', kit: x.kit, what, ...colors, route, ...more });
   if (!x.paces.length) {
     let go = false;
-    yield { shot: shot('start'), chap: place, text: t('rdr_in', { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('rdr_go'), sub: t('rdr_go_s', { a: BIKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rdr_no'), go: () => o.run({ t: 'bike', pace: -1 }) }] };
+    yield { shot: shot('start'), chap: place, text: t('rdr_in' + kit, { c }), sound: fresh ? 'cheer' : undefined, picks: [{ icon: 'Play', label: t('rdr_go' + kit), sub: t('rdr_go_s', { a: BIKE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('rdr_no' + kit), go: () => o.run({ t: 'bike', pace: -1 }) }] };
     if (!go) return;
   }
   let lead = 0;
   while (on()) {
-    const at = x.paces.length, now = bikeRun(route, x.paces), rough = route[at], chap = `${place}, ${t('rdr_part', { n: at + 1, m: BIKE_LEN })}`, state = (d: number): string => t(d > 0 ? 'rdr_lead' : d < 0 ? 'rdr_back' : 'rdr_even', { n: Math.abs(d), c }), was = now.way - bikeRival(route, at); let pace = -1;
+    const at = x.paces.length, now = bikeRun(route, x.paces), rough = route[at], chap = `${place}, ${t('rdr_part', { n: at + 1, m: BIKE_LEN })}`, state = (d: number): string => t((d > 0 ? 'rdr_lead' : d < 0 ? 'rdr_back' : 'rdr_even') + kit, { n: Math.abs(d), c }), was = now.way - bikeRival(route, at); let pace = -1;
     const meter = (v: number): Beat['meter'] => ({ label: t('rdr_power'), v: Math.round((v / BIKE_MAX) * 100), text: `${v} / ${BIKE_MAX}` });
-    yield { shot: shot('ride', { at, lead: was }), chap, grip: true, text: `${t('rdr_land' + rough)} ${at ? state(was) : ''}`.trim(), meter: meter(now.power), hint: at ? undefined : { face: castHtml('mara'), text: t('rdr_tip') }, picks: [0, 1, 2].map((v) => { const [m, k] = BIKE_RULES[rough][v]; return { icon: ['Feather', 'Play', 'Flame'][v], label: t('rdr_p' + v), sub: t('rdr_p_s', { m, k: k > 0 ? `+${k}` : `−${-k}` }), off: !bikeLeg(now, rough, v), go: () => { pace = v; } }; }) };
+    yield { shot: shot('ride', { at, lead: was }), chap, grip: true, text: `${t('rdr_land' + rough + kit)} ${at ? state(was) : ''}`.trim(), meter: meter(now.power), hint: at ? undefined : { face: castHtml('mara'), text: t('rdr_tip' + kit) }, picks: [0, 1, 2].map((v) => { const [m, k] = BIKE_RULES[rough][v]; return { icon: ['Feather', 'Play', 'Flame'][v], label: t('rdr_p' + v + kit), sub: t('rdr_p_s', { m, k: k > 0 ? `+${k}` : `−${-k}` }), off: !bikeLeg(now, rough, v), go: () => { pace = v; } }; }) };
     if (pace < 0 || !on()) return; const then = bikeLeg(now, rough, pace)!; lead = then.way - bikeRival(route, at + 1); o.run({ t: 'bike', pace });
-    yield { shot: shot('ride', { at, was, lead, pace }), chap, text: `${t(`rdr_go${rough}${pace}`)} ${state(lead)}`, meter: meter(then.power), sound: ['note0', 'note1', 'note3'][pace] as Beat['sound'], ms: 4200 };
+    yield { shot: shot('ride', { at, was, lead, pace }), chap, text: `${t(`rdr_go${rough}${pace}${kit}`)} ${state(lead)}`, meter: meter(then.power), sound: ['note0', 'note1', 'note3'][pace] as Beat['sound'], ms: 4200 };
   }
   if (s.bike === x || x.paces.length < BIKE_LEN) return; const n = bikeScore(lead);
-  yield { shot: shot('end', { n }), chap: t('rdr_goal', { date: o.date() }), title: t('rdr_sum' + n), text: t('rdr_r' + n, { a: BIKE_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('rdr_goal', { date: o.date() }), title: t('rdr_sum' + n), text: t('rdr_r' + n + kit, { a: BIKE_STAB[n], c }), sound: n > 1 ? 'triumph' : 'cheer' };
 })()), true);
 
 // ---------- Schafe auf der Landebahn ----------
@@ -2099,44 +2099,44 @@ export const cakeFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- In der Sternwarte ----------
 export const zodiacFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.zodiac; if (!x || !zodiacOpen(s)) return;
-  const place = t('zod_place', { date: o.date() }), on = () => s.zodiac === x && zodiacOpen(s), total = ZODIAC.length, shot = (what: ZodiacShot['what'], more: Partial<ZodiacShot> = {}): Shot => ({ k: 'zodiac', what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
+  const kit = x.kit ? '_1' : '', place = t('zod_place' + kit, { date: o.date() }), on = () => s.zodiac === x && zodiacOpen(s), total = ZODIAC.length, shot = (what: ZodiacShot['what'], more: Partial<ZodiacShot> = {}): Shot => ({ k: 'zodiac', kit: x.kit, what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
   if (!x.round && x.pos === 1 && !x.slips) {
     let go = false;
-    yield { shot: shot('scene'), chap: place, title: t('zod_t'), text: t('zod_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('zod_go'), sub: t('zod_go_s', { a: ZODIAC_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zod_no'), go: () => o.run({ t: 'zodiac', pick: -1 }) }] };
+    yield { shot: shot('scene'), chap: place, title: t('zod_t' + kit), text: t('zod_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('zod_go' + kit), sub: t('zod_go_s' + kit, { a: ZODIAC_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('zod_no' + kit), go: () => o.run({ t: 'zodiac', pick: -1 }) }] };
     if (!go || !on()) return;
   }
   while (on()) {
-    const r = x.round, q = zodiacSky(x.seed, r), chap = t('zod_pts', { n: r + 1, m: total, p: x.pts }), was = x.pts;
-    yield { shot: shot('show'), chap, text: t('zod_look' + r), sound: 'move', ms: 6000, hold: true, grip: true };
+    const r = x.round, q = zodiacSky(x.seed, r), chap = t('zod_pts' + kit, { n: r + 1, m: total, p: x.pts }), was = x.pts;
+    yield { shot: shot('show'), chap, text: t('zod_look' + r + kit), sound: 'move', ms: 6000, hold: true, grip: true };
     let bad: number | undefined;
     while (on() && x.round === r) {
       let pick = -1; const slips = x.slips, pos = x.pos;
-      yield { shot: shot('draw', { pos, bad, hint: slips > 0 }), chap, text: bad !== undefined ? t('zod_miss', { n: ZODIAC_SLIPS - slips }) : pos === 1 ? t('zod_first') : t('zod_next', { a: pos, b: q.form.at.length }), hint: r || pos > 1 || slips ? undefined : { face: castHtml('mara'), text: t('zod_tip') }, sound: bad !== undefined ? 'boo' : pos > 1 ? 'select' : undefined, picks: q.stars.map((v, i) => ({ v, i })).filter(({ i }) => i >= pos).map(({ v, i }): Pick => ({ icon: '', bare: true, spot: zodiacSpot(v), label: t('zod_nr', { n: i + 1 }), go: () => { pick = i; } })) };
+      yield { shot: shot('draw', { pos, bad, hint: slips > 0 }), chap, text: bad !== undefined ? t('zod_miss' + kit, { n: ZODIAC_SLIPS - slips }) : pos === 1 ? t('zod_first' + kit) : t('zod_next' + kit, { a: pos, b: q.form.at.length }), hint: r || pos > 1 || slips ? undefined : { face: castHtml('mara'), text: t('zod_tip' + kit) }, sound: bad !== undefined ? 'boo' : pos > 1 ? 'select' : undefined, picks: q.stars.map((v, i) => ({ v, i })).filter(({ i }) => i >= pos).map(({ v, i }): Pick => ({ icon: '', bare: true, spot: zodiacSpot(v), label: t('zod_nr' + kit, { n: i + 1 }), go: () => { pick = i; } })) };
       if (pick < 0 || !on()) return; o.run({ t: 'zodiac', pick }); bad = pick === pos ? undefined : pick;
     }
-    const won = x.pts - was; yield { shot: { k: 'zodiac', what: 'done', seed: x.seed, round: r, pos: won ? q.form.at.length : 1 }, chap: t('zod_pts', { n: r + 1, m: total, p: x.pts }), grip: true, text: `${t(won > 1 ? 'zod_yes' : won ? 'zod_ok' : 'zod_help')} ${t('zod_f_' + q.form.id)}`, sound: won ? 'cheer' : undefined };
+    const won = x.pts - was; yield { shot: { k: 'zodiac', kit: x.kit, what: 'done', seed: x.seed, round: r, pos: won ? q.form.at.length : 1 }, chap: t('zod_pts' + kit, { n: r + 1, m: total, p: x.pts }), grip: true, text: `${t((won > 1 ? 'zod_yes' : won ? 'zod_ok' : 'zod_help') + kit)} ${t('zod_f_' + q.form.id + kit)}`, sound: won ? 'cheer' : undefined };
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n }), chap: t('zod_sum', { p: x.pts, m: total * 2 }), title: t('zod_e' + n), text: t(`zod_e${n}_s`, { a: ZODIAC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('zod_sum', { p: x.pts, m: total * 2 }), title: t('zod_e' + n + kit), text: t(`zod_e${n}_s${kit}`, { a: ZODIAC_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Schattentheater ----------
 export const shadowFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.shadow; if (!x || !shadowOpen(s)) return;
-  const place = t('shd_place', { date: o.date() }), on = () => s.shadow === x && shadowOpen(s), total = SHADOW_KINDS.length, shot = (what: ShadowShot['what'], more: Partial<ShadowShot> = {}): Shot => ({ k: 'shadow', what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
+  const kit = x.kit ? '_1' : '', place = t('shd_place' + kit, { date: o.date() }), on = () => s.shadow === x && shadowOpen(s), total = SHADOW_KINDS.length, shot = (what: ShadowShot['what'], more: Partial<ShadowShot> = {}): Shot => ({ k: 'shadow', kit: x.kit, what, seed: x.seed, round: Math.min(x.round, total - 1), ...more });
   if (!x.round) {
     let go = false;
-    yield { shot: shot('scene'), chap: place, title: t('shd_t'), text: t('shd_in'), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('shd_go'), sub: t('shd_go_s', { a: SHADOW_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shd_no'), go: () => o.run({ t: 'shadow', pick: -1 }) }] };
+    yield { shot: shot('scene'), chap: place, title: t('shd_t' + kit), text: t('shd_in' + kit), sound: fresh ? 'curtain' : undefined, picks: [{ icon: 'Play', label: t('shd_go' + kit), sub: t('shd_go_s' + kit, { a: SHADOW_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('shd_no' + kit), go: () => o.run({ t: 'shadow', pick: -1 }) }] };
     if (!go || !on()) return;
   }
   while (on()) {
-    const r = x.round, q = shadowRound(x.seed, r), name = (i: number): string => t('shd_n_' + q.items[i]), chap = () => t('shd_pts', { n: r + 1, m: total, p: x.hits }); let pick = -1;
-    yield { shot: shot('ask'), chap: chap(), grip: true, text: t('shd_q_' + q.kind), sound: 'move', hint: r ? undefined : { face: castHtml('emil'), text: t('shd_tip') }, picks: q.items.map((_, i): Pick => ({ icon: '', bare: true, spot: shadowSpot(i), label: name(i), go: () => { pick = i; } })) };
+    const r = x.round, q = shadowRound(x.seed, r), name = (i: number): string => t('shd_n_' + q.items[i]), chap = () => t('shd_pts' + kit, { n: r + 1, m: total, p: x.hits }); let pick = -1;
+    yield { shot: shot('ask'), chap: chap(), grip: true, text: t('shd_q_' + q.kind + kit), sound: 'move', hint: r ? undefined : { face: castHtml('emil'), text: t('shd_tip' + kit) }, picks: q.items.map((_, i): Pick => ({ icon: '', bare: true, spot: shadowSpot(i), label: name(i), go: () => { pick = i; } })) };
     if (pick < 0 || !on()) return; const at = shot('tell', { pick }); o.run({ t: 'shadow', pick }); const hit = pick === q.right;
-    yield { shot: at, chap: chap(), grip: true, text: t(hit ? 'shd_yes' + (r % 3) : q.kind === 'pile' ? 'shd_miss' : 'shd_was', { a: name(q.right) }), sound: hit ? 'cheer' : 'boo' };
+    yield { shot: at, chap: chap(), grip: true, text: t((hit ? 'shd_yes' + (r % 3) : q.kind === 'pile' ? 'shd_miss' : 'shd_was') + kit, { a: name(q.right) }), sound: hit ? 'cheer' : 'boo' };
   }
   const n = x.done; if (!n) return;
-  yield { shot: shot('end', { n }), chap: t('shd_sum', { p: x.hits, m: total }), title: t('shd_e' + n), text: t(`shd_e${n}_s`, { a: SHADOW_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n }), chap: t('shd_sum' + kit, { p: x.hits, m: total }), title: t('shd_e' + n + kit), text: t(`shd_e${n}_s${kit}`, { a: SHADOW_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Fluglotse ----------
@@ -3019,21 +3019,21 @@ export const fairFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Kristallhöhle ----------
 export const caveFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), x = s.cave; if (!x || !caveOpen(s)) return;
-  const chap = t('hv_place', { date: o.date() }), on = () => s.cave === x && caveOpen(s), shot = (what: CaveShot['what'], more: Partial<CaveShot> = {}): Shot => ({ k: 'cave', what, ...more });
+  const kit = x.kit ? '_1' : '', chap = t('hv_place' + kit, { date: o.date() }), on = () => s.cave === x && caveOpen(s), shot = (what: CaveShot['what'], more: Partial<CaveShot> = {}): Shot => ({ k: 'cave', kit: x.kit, what, ...more });
   if (!x.round && x.deep < 2) {
     let go = false;
-    yield { shot: shot('mouth'), chap, text: t('hv_in'), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Check', label: t('hv_go'), sub: t('hv_go_s', { a: CAVE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hv_no'), go: () => o.run({ t: 'cave', act: -1 }) }] };
+    yield { shot: shot('mouth'), chap, text: t('hv_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Check', label: t('hv_go' + kit), sub: t('hv_go_s' + kit, { a: CAVE_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('hv_no' + kit), go: () => o.run({ t: 'cave', act: -1 }) }] };
     if (!go) return;
   }
   while (on()) {
-    const round = x.round, way = caveWay(x.seed, round), deep = x.deep, q = caveState(way, deep), now = way[deep - 1], safe = caveSum(x.got), part = `${chap}, ${t('hv_part', { n: round + 1, m: CAVE_ROUNDS, k: safe, z: CAVE_TOP })}`; let act = -1;
-    yield { shot: shot('room', { way: way.slice(0, deep), round }), chap: part, text: t(now > 1 ? 'hv_gems' : now === 1 ? 'hv_gem' : 'hv_warn' + -now, { n: now }) + ' ' + t(q.risk ? (q.risk === 1 ? 'hv_risk1' : 'hv_risk') : 'hv_calm', { n: q.left, k: q.risk }), sound: now > 0 ? 'note3' : now === -1 ? 'curtain' : now === -2 ? 'note0' : 'war', hint: !round && deep < 2 ? { face: castHtml('emil'), text: t('hv_tip') } : undefined, picks: [{ icon: 'Flame', label: t('hv_deep'), sub: t(q.risk ? 'hv_deep_r' : 'hv_deep_s', { n: q.left, k: q.risk }), go: () => { act = 1; } }, { icon: 'ArrowLeft', label: t('hv_back'), sub: t(q.pot === 1 ? 'hv_back_1' : q.pot ? 'hv_back_s' : 'hv_back_0', { n: q.pot }), go: () => { act = 0; } }] };
+    const round = x.round, way = caveWay(x.seed, round), deep = x.deep, q = caveState(way, deep), now = way[deep - 1], safe = caveSum(x.got), part = `${chap}, ${t('hv_part' + kit, { n: round + 1, m: CAVE_ROUNDS, k: safe, z: CAVE_TOP })}`; let act = -1;
+    yield { shot: shot('room', { way: way.slice(0, deep), round }), chap: part, text: t((now > 1 ? 'hv_gems' : now === 1 ? 'hv_gem' : 'hv_warn' + -now) + kit, { n: now }) + ' ' + t((q.risk ? (q.risk === 1 ? 'hv_risk1' : 'hv_risk') : 'hv_calm') + kit, { n: q.left, k: q.risk }), sound: now > 0 ? 'note3' : now === -1 ? 'curtain' : now === -2 || x.kit ? 'note0' : 'war', hint: !round && deep < 2 ? { face: castHtml('emil'), text: t('hv_tip' + kit) } : undefined, picks: [{ icon: 'Flame', label: t('hv_deep' + kit), sub: t((q.risk ? 'hv_deep_r' : 'hv_deep_s') + kit, { n: q.left, k: q.risk }), go: () => { act = 1; } }, { icon: 'ArrowLeft', label: t('hv_back' + (kit && '_k')), sub: t((q.pot === 1 ? 'hv_back_1' : q.pot ? 'hv_back_s' : 'hv_back_0') + (kit && '_k'), { n: q.pot }), go: () => { act = 0; } }] };
     if (act < 0 || !on()) return; o.run({ t: 'cave', act });
-    const z = caveState(way, deep + act); if (z.bust) yield { shot: shot('room', { way: way.slice(0, deep + 1), round, bust: true }), chap: part, text: t('hv_bust' + -way[deep]) + ' ' + t(q.pot ? 'hv_lost' : 'hv_none'), sound: 'alarm', ms: 5200 };
-    else if (!act || z.pot === CAVE_ALL) yield { shot: shot('mouth', { out: true, pot: z.pot }), chap: part, text: t(z.pot === CAVE_ALL ? 'hv_all' : z.pot === 1 ? 'hv_safe1' : z.pot ? 'hv_safe' : 'hv_empty', { n: z.pot }), sound: z.pot ? 'cheer' : undefined, ms: 4200 };
+    const z = caveState(way, deep + act); if (z.bust) yield { shot: shot('room', { way: way.slice(0, deep + 1), round, bust: true }), chap: part, text: t('hv_bust' + -way[deep] + kit) + ' ' + t((q.pot ? 'hv_lost' : 'hv_none') + kit), sound: x.kit ? 'boo' : 'alarm', ms: 5200 };
+    else if (!act || z.pot === CAVE_ALL) yield { shot: shot('mouth', { out: true, pot: z.pot }), chap: part, text: t((z.pot === CAVE_ALL ? 'hv_all' : z.pot === 1 ? 'hv_safe1' : z.pot ? 'hv_safe' : 'hv_empty') + kit, { n: z.pot }), sound: z.pot ? 'cheer' : undefined, ms: 4200 };
   }
   if (s.cave === x || x.round < CAVE_ROUNDS) return; const sum = caveSum(x.got), n = caveScore(sum);
-  yield { shot: shot('end', { n, pot: sum }), chap: t('hv_show', { date: o.date() }), title: t('hv_sum', { n: sum }), text: t('hv_r' + n, { a: CAVE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
+  yield { shot: shot('end', { n, pot: sum }), chap: t('hv_show' + kit, { date: o.date() }), title: t('hv_sum' + kit, { n: sum }), text: t('hv_r' + n + kit, { a: CAVE_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Frachtflug ----------

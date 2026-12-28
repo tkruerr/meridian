@@ -195,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-bienentanz",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Bienentanz, Straußenrennen und ein Krokodil mit Schluckauf",
+      "en": "A bee dance, an ostrich race and a crocodile with hiccups"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Auf der Blumenwiese fliegst du den Tanz der Bienenkönigin nach, in der Savanne geht es auf Straußen um die Wette, und im Bauch des Krokodils Kasimir klappert es verdächtig. Im Museum klopft es in alten Eiern, und nachts schleicht ihr im Schlafanzug zum Vorratsschrank des Palastes.",
+      "en": "Five more mini-games have a second setting. On the flower meadow you copy the dance of the bee queen, on the savanna people race on ostriches, and something is rattling suspiciously in the belly of Casimir the crocodile. At the museum there is knocking inside old eggs, and at night you sneak to the palace larder in your pyjamas."
+    }
+  },
+  {
     "id": "2026-12-28-was-danach-kommt",
     "date": "2026-12-28",
     "image": "land",
@@ -1248,6 +1261,16 @@
     }
   },
   {
+    "id": "2026-12-28-heimat-zurueck",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Frieden bringt die Heimat zurück", "en": "Peace brings your homeland back" },
+    "text": {
+      "de": "Beim Friedensschluss hat dein Außenminister bisher vergessen, nach besetzten Teilen deiner Heimat zu fragen, obwohl der Gegner sie hergegeben hätte. Jetzt fordert er sie zurück, wenn es geht auch im Tausch. Andere Länder machen es genauso.",
+      "en": "When making peace, your foreign minister used to forget to ask for the occupied parts of your homeland, even when the enemy would have given them back. Now they ask for them, by way of a swap if need be. Other countries do the same."
+    }
+  },
+  {
     "id": "2026-12-28-eis-ist-kein-reich",
     "date": "2026-12-28",
     "image": "ice",
@@ -2035,6 +2058,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-forschungspreis",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Schreib einen Forschungspreis aus",
+      "en": "Offer a research prize"
+    },
+    "text": {
+      "de": "Liegt Gold herum, setz einen Preis für die laufende Forschung aus: Das ganze Land tüftelt mit, und ein Viertel der Arbeit ist geschafft. Ist der Technologiebaum fertig, zeigt das Forschungsfenster deine Durchbrüche mit Bild, und der Forschungsminister verkauft Baupläne an Freunde. Aufgeklappte Listen bleiben jetzt offen.",
+      "en": "If you have gold to spare, offer a prize for the current research: the whole country joins in, and a quarter of the work is done. Once the technology tree is complete, the research window shows your breakthroughs with pictures, and the science minister sells blueprints to friends. Opened lists now stay open."
     }
   },
   {
