@@ -17,6 +17,11 @@ it('Städte findet man mit Wortanfang und ohne Großschreibung', () => {
   expect(lookup(s, 'de', ' yor').map((h) => h.name)).toEqual(['New York']);
   expect(lookup(s, 'en', 'vienna')).toEqual([{ land: false, i: 0, name: 'Vienna' }]);
 });
+it('Der Name in der anderen Sprache hilft weiter, steht aber hinten', () => {
+  expect(lookup(s, 'de', 'austria').map((h) => h.name)).toEqual(['Österreich']);
+  expect(lookup(s, 'de', 'vienna').map((h) => h.name)).toEqual(['Wien']);
+  expect(lookup(s, 'de', 'aus')).toEqual([]);
+});
 it('Leere Suche und Sonderzeichen liefern nichts und stürzen nicht ab', () => {
   for (const q of ['', '  ', '(', '[a', '\\', '.*']) expect(lookup(s, 'de', q)).toEqual([]);
 });

@@ -141,7 +141,7 @@ import { showdownCard } from './ui/showdown';
 import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
-import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
+import { HELP, findHelp, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Image as Picture, Share2, House } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -651,7 +651,7 @@ let helpOpen = false, helpTopic = -1, helpQuery = '', helpHeld = false;
 const helpCtx = (): HelpCtx => ({ esc, icon: (n) => icon(n as keyof typeof ICONS), touch: touchUI(), playing: started && s.player >= 0 && !gameOver && !s.exile, paused: helpHeld, topic: helpTopic, q: helpQuery });
 function openHelp(i: number) {
   if (!helpOpen) { helpQuery = ''; helpHeld = started && speed > 0; if (helpHeld) speed = 0; }
-  helpOpen = true; helpTopic = HELP[i] ? i : -1; newsOpen = savesOpen = rankOpen = false;
+  helpOpen = true; modeMenu = false; helpTopic = HELP[i] ? i : -1; newsOpen = savesOpen = rankOpen = false;
 }
 function closeHelp() {
   if (!helpOpen) return;
@@ -3269,7 +3269,9 @@ function dock(): string {
 /** Treffer der Suche; ohne Suchtext leer, dann stehen darunter die Kartenansichten. */
 function lookList(): string {
   if (!lookQ.trim()) return '';
-  return lookup(s, lang(), lookQ).map((h) => { const c = h.land ? h.i : s.owner[s.cities![h.i].cell]; return `<li><button data-a="${h.land ? 'lookLand' : 'lookCity'}" data-v="${h.i}">${c >= 0 && s.countries[c] ? flagHtml(s.countries[c], 'big') : icon('MapPin')}<span>${esc(h.name)}${h.land ? '' : `<small>${esc(c >= 0 && s.countries[c] ? t('mapq_city', { c: name(c) }) : t('mapq_town'))}</small>`}</span></button></li>`; }).join('') || `<li><p>${esc(t('mapq_none'))}</p></li>`;
+  const lands = lookup(s, lang(), lookQ), topics = lookQ.trim().length > (lands.length ? 3 : 2) ? findHelp(lookQ).slice(0, lands.length ? 2 : 4) : [];
+  const asks = topics.map((i) => `<li><button data-a="help" data-v="${i}">${icon('CircleQuestionMark')}<span>${esc(HELP[i].cat === 'ask' ? `${t('he_c_ask').replace(/ ?…$/, '')} ${HELP[i][lang()][0].replace(/^(…|\.\.\.) ?/, '')}` : HELP[i][lang()][0])}<small>${esc(t('mapq_help'))}</small></span></button></li>`).join('');
+  return lands.map((h) => { const c = h.land ? h.i : s.owner[s.cities![h.i].cell]; return `<li><button data-a="${h.land ? 'lookLand' : 'lookCity'}" data-v="${h.i}">${c >= 0 && s.countries[c] ? flagHtml(s.countries[c], 'big') : icon('MapPin')}<span>${esc(h.name)}${h.land ? '' : `<small>${esc(c >= 0 && s.countries[c] ? t('mapq_city', { c: name(c) }) : t('mapq_town'))}</small>`}</span></button></li>`; }).join('') + asks || `<li><p>${esc(t('mapq_none'))}</p></li>`;
 }
 /** Suche mit G, Schrägstrich oder der Lupe: Menü öffnen und gleich lostippen. */
 function openLookup() { win = ''; lookQ = ''; modeMenu = true; render(); ui.querySelector<HTMLInputElement>('[data-look]')?.focus(); }

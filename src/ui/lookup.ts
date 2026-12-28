@@ -11,8 +11,9 @@ const rank = (name: string, q: string): number => { const x = plain(name), at = 
 export function lookup(s: GameState, lang: 'de' | 'en', text: string, most = 7): Hit[] {
   const q = plain(text.trim());
   if (!q) return [];
+  const other = lang === 'de' ? 'en' : 'de', best = (here: string, there: string) => { const r = rank(here, q); return r < 9 || q.length < 4 ? r : rank(there, q) < 2 ? 5 : 9; }; // „India“ findet auch Indien
   const all: (Hit & { r: number; size: number })[] = [];
-  for (const c of s.countries) if (c.alive) { const name = countryName(c, lang), r = rank(name, q); if (r < 9) all.push({ land: true, i: c.id, name, r, size: s.stats[c.id].pop }); }
-  s.cities?.forEach((x, i) => { const r = rank(x[lang], q); if (r < 9) all.push({ land: false, i, name: x[lang], r, size: x.pop }); });
+  for (const c of s.countries) if (c.alive) { const name = countryName(c, lang), r = best(name, countryName(c, other)); if (r < 9) all.push({ land: true, i: c.id, name, r, size: s.stats[c.id].pop }); }
+  s.cities?.forEach((x, i) => { const r = best(x[lang], x[other]); if (r < 9) all.push({ land: false, i, name: x[lang], r, size: x.pop }); });
   return all.sort((a, b) => a.r - b.r || Number(b.land) - Number(a.land) || b.size - a.size).slice(0, most).map(({ land, i, name }) => ({ land, i, name }));
 }
