@@ -240,6 +240,7 @@ import { pongGo } from './pong';
 import { mosaicGo } from './mosaic';
 import { gridlockGo } from './gridlock';
 import { paddockGo } from './paddock';
+import { orchardGo } from './orchard';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -455,6 +456,7 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'orchard'; left: number | null } // übrige Stücke, null abgesagt
   | { t: 'paddock'; mine: number | null } // eigene Felder, null abgesagt
   | { t: 'gridlock'; over: number | null; jam?: number } // Züge zu viel, null abgesagt; jam: so oft half der Schupo
   | { t: 'mosaic'; oops: number | null } // Fehlgriffe, null abgesagt
@@ -753,6 +755,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'orchard': return who === s.player && orchardGo(s, cmd.left);
     case 'paddock': return who === s.player && paddockGo(s, cmd.mine);
     case 'gridlock': return who === s.player && gridlockGo(s, cmd.over, cmd.jam);
     case 'mosaic': return who === s.player && mosaicGo(s, cmd.oops);

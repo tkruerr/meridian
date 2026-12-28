@@ -351,6 +351,8 @@ import { CONGA_GOAL, CONGA_LOSE, CONGA_STAB, CONGA_STEPS, congaDone, congaHall, 
 import { congaSpot } from './conga';
 import { MAZE_GUESTS, MAZE_STAB, MAZE_W, mazeField, mazeOpen, mazeRun, mazeWays } from '../sim/maze';
 import { PONG_LATE, PONG_STAB, PONG_WIN, pongBall, pongHit, pongOpen, pongReach } from '../sim/pong';
+import { FRUIT_ALL, FRUIT_FINE, FRUIT_STAB, fruitGroup, fruitLeft, fruitMoves, fruitOn, fruitScore, fruitStart, fruitTake, fruitTip, type FruitWall } from '../sim/orchard';
+import { orchardSpot, type OrchardShot } from './orchard';
 import { FENCE_ALL, FENCE_STAB, fenceAt, fenceMove, fenceOn, fenceOpen, fenceStart, fenceWins } from '../sim/paddock';
 import { paddockSpot, type PaddockShot } from './paddock';
 import { GRID_ROUNDS, GRID_STAB, gridBlock, gridBoard, gridFree, gridGo, gridLevel, gridMax, gridOpen, gridTip } from '../sim/gridlock';
@@ -3025,6 +3027,30 @@ export const congaFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
   }
   if (!on()) return; const got = hall.who.length; o.run({ t: 'conga', guests: got }); const n = x.done; if (!n) return;
   yield { shot: { k: 'conga', kit: x.kit, what: 'end', n }, chap: place, title: t('cga_e' + n + kit), text: t(`cga_e${n}_s${kit}`, { a: CONGA_STAB[n], n: got }), sound: n > 1 ? 'triumph' : 'cheer' };
+})(), true);
+
+// ---------- Die Obstwand ----------
+export const orchardFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
+  const s = o.s(), x = s.orchard; if (!x || !fruitOn(s)) return;
+  const kit = x.kit ? '_1' : '', place = t('obw_place' + kit, { date: o.date() }), chap = t('obw_t' + kit), on = () => s.orchard === x && fruitOn(s); let go = false;
+  yield { shot: { k: 'orchard', kit: x.kit, what: 'scene' }, chap: place, title: chap, text: t('obw_in' + kit), sound: fresh ? 'notify' : undefined, picks: [{ icon: 'Play', label: t('obw_go' + kit), sub: t('obw_go_s' + kit, { a: FRUIT_STAB[3] }), go: () => { go = true; } }, { icon: 'X', cls: 'quiet', label: t('obw_no' + kit), go: () => o.run({ t: 'orchard', left: null }) }] };
+  if (!go || !on()) return;
+  let wall: FruitWall = fruitStart(x.seed), was: FruitWall | undefined, back: FruitWall | undefined, undo = true, tips = 2, tip: number[] | undefined, line = 'obw_rule' + kit, sound: Beat['sound'] = 'notify', taps = 0;
+  const shot = (what: OrchardShot['what'] = 'play'): Shot => ({ k: 'orchard', kit: x.kit, what, wall, was, tip }), meter = (): Beat['meter'] => ({ label: t('obw_meter' + kit), v: 100 - (100 * fruitLeft(wall)) / FRUIT_ALL, text: t('obw_left', { n: fruitLeft(wall) }) });
+  while (fruitMoves(wall).length || (undo && back && fruitLeft(wall) > FRUIT_FINE)) {
+    if (!on()) return; let at = -1, act = '';
+    const cells = wall.map((_, i) => i).filter((i) => fruitGroup(wall, i).length > 1), stuck = !cells.length;
+    yield { shot: shot(), chap, grip: true, hold: true, text: t(stuck ? 'obw_stuck' + kit : line), sound, meter: meter(), hint: taps < 1 ? { face: castHtml('mara'), text: t('obw_tip' + kit) } : undefined, picks: [
+      ...cells.map((i): Pick => ({ icon: '', bare: true, spot: orchardSpot(i, x.kit), label: t('obw_cell' + kit, { a: t('obw_k' + wall[i]!.kind + kit), n: fruitGroup(wall, i).length }), go: () => { at = i; } })),
+      ...(undo && back ? [{ icon: 'ArrowLeft', label: t('obw_undo'), sub: t('obw_undo_s'), cls: stuck ? '' : 'quiet', go: () => { act = 'undo'; } }] : []), ...(tips && !stuck ? [{ icon: 'Search', cls: 'quiet', label: t('obw_help'), sub: t('obw_help_s', { n: tips }), go: () => { act = 'tip'; } }] : []), ...(stuck ? [{ icon: 'Check', cls: 'quiet', label: t('obw_stop'), go: () => { act = 'stop'; } }] : [])] };
+    if (!on()) return; sound = 'select'; tip = undefined; if (act === 'stop') break;
+    if (act === 'undo') { was = undefined; wall = back!; undo = false; back = undefined; line = 'obw_back' + kit; continue; }
+    if (act === 'tip') { was = undefined; tips--; tip = fruitGroup(wall, fruitTip(wall)); line = 'obw_look'; continue; }
+    if (at < 0) return; const n = fruitGroup(wall, at).length; taps++; back = was = wall; wall = fruitTake(wall, at); line = (n > 5 ? oneOf('obw_big', 4, taps) : oneOf('obw_ok', 7, taps)) + kit; sound = n > 5 ? 'cheer' : 'click';
+  }
+  const left = fruitLeft(wall), n0 = fruitScore(left); yield { shot: shot('done'), chap, grip: true, hold: true, text: t((left ? (n0 > 1 ? 'obw_few' : 'obw_many') : 'obw_none') + kit, { n: left }), sound: n0 > 1 ? 'cheer' : 'note0', meter: meter(), ms: 3400 };
+  if (!on()) return; o.run({ t: 'orchard', left }); const n = x.done; if (!n) return;
+  yield { shot: { k: 'orchard', kit: x.kit, what: 'end', n }, chap: place, title: t('obw_e' + n + kit), text: t(`obw_e${n}_s${kit}`, { a: FRUIT_STAB[n] }), sound: n > 1 ? 'triumph' : 'cheer' };
 })(), true);
 
 // ---------- Der Zaunkönig ----------
