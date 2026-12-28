@@ -7,10 +7,12 @@ import { farArmies } from './garrison';
 import { canDeclareWar, investCost, type Command } from './actions';
 import { defensePower, power, resistance } from './ai-diplomacy';
 import { ARMY_SIZE, INVEST_GAIN, PROJECT_REFORM_ADMIN, PROJECT_TRADE_GAIN, THREAT_WAR } from './balance';
-import { FULL, MAX_LEVEL, buildBlock, buildCost, citiesOf } from './cities';
+import { FULL, MAX_LEVEL, buildBlock, buildCost, citiesOf, stepGain } from './cities';
 import { allianceAnswer, allied, canAlly, linked, warJoiners } from './diplomacy';
 import { cellDistance } from './grid';
 import { musterRoom } from './muster';
+import { nextBlock, roadPay, roadShare } from './road';
+import { AD_DAYS, adBlock, adCost, adGain, beachGain } from './tourism';
 import { calmCells, takeable } from './restraint';
 import { projectCost } from './projects';
 import { adminShare, enemiesOf, hasTruce, standingOf } from './state';
@@ -47,7 +49,7 @@ export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
   for (const b of ['factory', 'university', 'port'] as const) {
     let pick = -1, v = Infinity; // niedrigste Stufe zuerst, dann die größte Stadt
     for (const i of list) { const lvl = s.cities[i].b[b] ?? 0, w = lvl * 1e6 - s.cities[i].pop; if (w < v && ['', 'gold'].includes(buildBlock(s, p, i, b))) { v = w; pick = i; } }
-    if (pick >= 0) offer('build', b, (b === 'university' ? GROW_STUDY : FULL[b]) / n, buildCost(s, p, pick, b), [{ t: 'city', city: pick, b }]);
+    if (pick >= 0) offer('build', b, (b === 'university' ? GROW_STUDY : FULL[b]) / n + (b === 'port' ? beachGain(s, p, pick) / inc : 0), buildCost(s, p, pick, b), [{ t: 'city', city: pick, b }]);
   }
   // Eine Stadt groß machen, bis ein Prachtbau hineinpasst: Jede Stufe dort bringt den Bau näher
   const at = grandGoal(s, p);
@@ -65,6 +67,35 @@ export function grandGoal(s: GameState, p: number): number {
     if (v > top || (v === top && x.pop > s.cities![best].pop)) { top = v; best = i; }
   }
   return best;
+}
+export const STAKE_TOP = 7300; // was erst nach zwanzig Jahren bezahlt ist, ist keine Geldanlage
+export interface Stake { id: 'invest' | 'project' | 'build' | 'road' | 'advert'; what: string; cost: number; gain: number; back: number; wait: number; cmd: Command }
+/** Alles, was der Kasse nachweislich mehr Gold am Tag bringt, nach der Zeit geordnet, in der es sich bezahlt macht (`back` in Tagen).
+ *  `wait`: so viele Tage muss das Land dafür noch sparen, Infinity heißt nie. Nur Vorhaben, denen höchstens das Gold fehlt. */
+export function stakes(s: GameState, p: number): Stake[] {
+  const k = s.countries[p], st = s.stats[p], inc = Math.max(0.05, st.income), core = 1 - st.occupied / Math.max(1, st.cells), net = dayNet(s, p), out: Stake[] = [];
+  if (!s.cities || !k?.alive) return out;
+  const offer = (id: Stake['id'], what: string, gain: number, cost: number, cmd: Command) => {
+    const miss = cost - k.treasury;
+    if (gain > 0 && cost / gain <= STAKE_TOP) out.push({ id, what, cost, gain, back: cost / gain, wait: miss <= 0 ? 0 : net > 0 ? Math.ceil(miss / net) : Infinity, cmd });
+  };
+  if ((k.nextInvest ?? 0) <= s.day) offer('invest', '', INVEST_GAIN * core * inc, investCost(s, p), { t: 'invest' });
+  if (!k.building) for (const x of ['trade', 'reform'] as const) if (!k.projects?.includes(x)) offer('project', x, (x === 'trade' ? PROJECT_TRADE_GAIN * core : (1 - PROJECT_REFORM_ADMIN) * adminShare(s, p)) * inc, projectCost(s, p), { t: 'build', project: x });
+  // Fabriken und Häfen wirken auf das, was Land und Städte selbst bringen, nicht auf Handel, Gäste und Zölle
+  const list = citiesOf(s, p), part = (b: 'factory' | 'port') => stepGain(s, p, b) * list.reduce((v, i) => v + (s.cities![i].b[b] ?? 0), 0);
+  const land = Math.max(0, st.income - (st.tradeIncome ?? 0) - (st.visit ?? 0) - (st.road ?? 0) - (st.toll ?? 0)) / (1 + part('factory') + part('port'));
+  for (const b of ['factory', 'port'] as const) {
+    let pick = -1, cost = 0, gain = 0; // das beste Verhältnis; ein erster Hafen am warmen Meer lockt auch Badegäste
+    for (const i of list) {
+      if (!['', 'gold'].includes(buildBlock(s, p, i, b))) continue;
+      const v = buildCost(s, p, i, b), g = stepGain(s, p, b) * land + (b === 'port' ? beachGain(s, p, i) : 0);
+      if (pick < 0 || g * cost > gain * v) { pick = i; cost = v; gain = g; }
+    }
+    if (pick >= 0) offer('build', b, gain, cost, { t: 'city', city: pick, b });
+  }
+  if (p === s.player && ['', 'gold'].includes(nextBlock(s))) offer('road', '', (roadShare(s, s.road!.built + 1) - roadShare(s, s.road!.built)) * inc, roadPay(s), { t: 'road', act: 'build' });
+  if (['', 'gold'].includes(adBlock(s, p))) offer('advert', '', adGain(s, p) / AD_DAYS, adCost(s, p), { t: 'advert' });
+  return out.filter((x) => x.id !== 'advert' || x.back < AD_DAYS).sort((a, b) => a.back - b.back);
 }
 /** Das einträglichste Land, das jetzt ein Handelsabkommen unterschreibt, ohne dafür ein anderes zu verdrängen; -1: keins. */
 export function bestPact(s: GameState, p: number): number {
