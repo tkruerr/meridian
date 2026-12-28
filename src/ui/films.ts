@@ -525,12 +525,14 @@ export const phoneFilm = (o: Studio, fresh: boolean): Film => reel((function* ()
 })(), true);
 
 // ---------- Rede an die Nation ----------
+/** Kriege gibt es viele: Vier Anfänge wechseln sich ab, Karte und Szene zeigen denselben */
+export const speechIntro = (q: { why: string; until: number }): string => (q.why === 'war' ? inTurn('sp_i_war', 4, q.until) : 'sp_i_' + q.why);
 export const speechFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
   if (!o.s().speech) return;
   const s = o.s(), p = s.player, q = s.speech!, why = q.why, host = land(s, p), chap = t('sp_place', { city: capital(o, p), date: o.date() }), foe = q.foe >= 0 ? o.name(q.foe) : '';
   const square = (crowd: number): Shot => ({ k: 'podium', host, crowd, war: why !== 'holiday' && why !== 'first' }), meter = (v: number, d?: number) => ({ label: t('sp_crowd'), v, text: d === undefined ? String(v) : `${v} (${tail(d)})`, delta: d });
   const pic = (what: 'one' | 'cards', ids: string[]): Shot => ({ k: 'question', what, id: 'speech:' + ids[0], ids: ids.map((x) => 'speech:' + x), own: host }); // was jede Antwort auf dem Platz bewirkt
-  if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t('sp_i_' + why, { c: foe }) };
+  if (fresh) yield { shot: square(q.crowd), chap, title: t('sp_t_' + why), text: t(speechIntro(q), { c: foe }) };
   while (s.speech) {
     if (heckleOpen(s)) {
       const v = s.speech.crowd, id = s.speech.heckle!, oops: Shot = { ...square(v), heckle: id } as Shot; let act: SlipAct | '' = '';
@@ -2467,11 +2469,13 @@ export const haggleFilm = (o: Studio, _fresh: boolean): Film => reel((function* 
 })(), true);
 
 // ---------- Baron Bluffs Streiche ----------
+/** Beim ersten Mal wird er vorgestellt, danach kennt man ihn */
+export const baronIntro = (b: { n: number; until?: number }): string => (b.n ? inTurn1('bar_t', 3, b.until ?? 0) : 'bar_t');
 export const bluffFilm = (o: Studio, _fresh: boolean): Film => reel((function* (): Script {
   const s = o.s(), b = s.baron; if (!b || !baronOpen(s)) return; const foe = land(s, b.foe!), place = t('blf_place', { date: o.date() }), on = () => s.baron === b && b.card === 'plan';
   if (b.card === 'plan') {
     const clues = baronClues(s), said = (x: { bit: number; on: boolean }) => t(`bar_c${x.bit}${x.on ? 1 : 0}_${b.n % 2}`), last = clues[clues.length - 1], waits = b.look !== undefined; let pick = -2;
-    yield { shot: { k: 'bluff', what: 'spy', foe, clue: { ...last, v: b.n % 2 }, wait: waits }, chap: place, title: clues.length > 1 ? t('blf_more') : t('bar_h'), text: `${clues.length > 1 ? '' : t('bar_t', { c: o.name(b.foe!) }) + ' '}${said(last)}`, sound: 'curtain' };
+    yield { shot: { k: 'bluff', what: 'spy', foe, clue: { ...last, v: b.n % 2 }, wait: waits }, chap: place, title: clues.length > 1 ? t('blf_more') : t('bar_h'), text: `${clues.length > 1 ? '' : t(baronIntro(b), { c: o.name(b.foe!) }) + ' '}${said(last)}`, sound: 'curtain' };
     if (!on()) return;
     yield { shot: { k: 'bluff', what: 'cards', foe, cards: b.cand! }, chap: place, grip: true, hold: true, text: `${clues.map(said).join(' ')} ${t('blf_q')}`, sound: 'select', picks: [...b.cand!.map((id, i): Pick => ({ icon: id & 1 ? 'Moon' : 'Sun', cls: 'third', label: t('bar_' + BAR_IDS[id]), sub: traits(id), spot: scentSpot(i, b.cand!.length), go: () => { pick = id; } })), ...(b.known === 1 ? [{ icon: 'Hourglass', cls: 'quiet', off: waits, label: t(waits ? 'bar_waits' : 'bar_wait'), sub: t('bar_wait_s', { p: Math.round(100 * BAR_STRIKE) + percent() }), go: () => { pick = -1; } } as Pick] : [])] };
     if (pick === -2 || !on()) return;
@@ -3656,7 +3660,7 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a, days = s.chronicle?.filter((x) => (x.ids.a === c && x.ids.b === p) || (x.ids.a === p && x.ids.b === c)).at(-1)?.day; return reel((function* (): Script {
     const m = moment('p', c), say = `${t('fp_1')} ${m.say}`; yield { shot: m.shot, text: say, ms: long(say), sound: 'peace' };
     yield { shot: { k: 'paper', a: land(s, p), b: land(s, c) }, text: t(inTurn('fp_sign', 4, s.day)), ms: 5000 };
-    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t('fp_2', { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
+    yield { shot: { k: 'deal', host: land(s, p), guest: land(s, c) }, title: t('fp_title', { c: o.name(c) }), text: days !== undefined && s.day - days > 1 ? t(inTurn('fp_2', 4, s.day), { n: s.day - days }) : t('fp_3'), ms: 5000, sound: 'flash' };
   })()); }
   if (e.type === 'finale' && e.how === 'open') return reel((function* (): Script {
     yield { shot: globe(s, p, p, true), title: t('fz'), text: t('ff_open', { c: o.name(p) }), ms: 5200, sound: 'triumph' };
