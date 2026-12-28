@@ -1664,6 +1664,8 @@ export class MapView {
       if (a.op?.id === 'ambush') bush(g, x, y, r, false);
       // Kaserne: ein Zelt sitzt auf dem Schild
       if (a.rest && mine && a.kind !== 'fleet' && scale > 0.25) tent(g, x - r * 0.9, y - r * 0.92, r * 0.62, 0xe9dfc6);
+      // Gemerkte Gruppe: goldene römische Zahl links am Schild
+      if (mine && s.squads && r * scale >= 6) { const q = s.squads.findIndex((l) => l.includes(a.id)); if (q >= 0) numeral(g, x - r * 1.72, y + r * 0.1, r * 0.76, q); }
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
       if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
         const n = 3 + Math.round((a.dig ?? 0) * 4);
@@ -1736,6 +1738,14 @@ function bush(g: Graphics, x: number, y: number, r: number, eyes: boolean): void
   for (const [a, b, q] of leaf) g.circle(x + a * r, y + b * r, q * r).fill(0x4f8f4c);
   for (const [a, b, q] of leaf) g.circle(x + a * r - q * r * 0.25, y + b * r - q * r * 0.3, q * r * 0.42).fill({ color: 0x8cc46a, alpha: 0.55 });
   if (eyes) for (const q of [-1, 1]) g.ellipse(x + q * r * 0.45, y - r * 0.05, r * 0.32, r * 0.4).fill(IVORY).circle(x + q * r * 0.45 + r * 0.08, y, r * 0.16).fill(INK);
+}
+/** Römische Zahl I bis V auf dunklem Schildchen; h ist die halbe Höhe, der Anker liegt rechts, damit nichts über das Zeichen der Armee ragt. */
+function numeral(g: Graphics, x: number, y: number, h: number, i: number): void {
+  const step = h * 0.62, wide = [0.5, 1.1, 1.7, 2.2, 1.6][i] * step + h * 0.7, l = x - wide + h * 0.35 + step * 0.25, pen = { color: GOLD, width: h * 0.32, cap: 'round' as const, join: 'round' as const };
+  const bar = (k: number) => g.moveTo(l + k * step, y - h * 0.6).lineTo(l + k * step, y + h * 0.6), vee = (k: number) => g.moveTo(l + k * step, y - h * 0.6).lineTo(l + (k + 0.6) * step, y + h * 0.6).lineTo(l + (k + 1.2) * step, y - h * 0.6);
+  g.roundRect(x - wide, y - h, wide, h * 2, h * 0.3).fill({ color: INK, alpha: 0.92 });
+  if (i < 3) for (let k = 0; k <= i; k++) bar(k); else if (i === 3) { bar(0); vee(0.7); } else vee(0);
+  g.stroke(pen);
 }
 function tent(g: Graphics, x: number, y: number, k: number, color: number): void {
   g.poly([x - k, y, x, y - k * 1.25, x + k, y]).fill({ color }).stroke({ color: INK, width: k * 0.16, join: 'round' });

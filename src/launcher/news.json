@@ -1157,6 +1157,19 @@
     }
   },
   {
+    "id": "2026-12-28-armeegruppen",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Armeen als Gruppe merken",
+      "en": "Save armies as a group"
+    },
+    "text": {
+      "de": "Wähle mehrere Armeen und tippe auf „Als Gruppe merken“. Danach rufst du sie mit einem Knopf wieder auf, am Rechner auch mit den Tasten 5 bis 9.",
+      "en": "Select several armies and press “Save as group”. One button then selects them again, and on a computer the keys 5 to 9 do too."
+    }
+  },
+  {
     "id": "2026-12-28-tagesrunde-serie",
     "date": "2026-12-28",
     "image": "dawn",
