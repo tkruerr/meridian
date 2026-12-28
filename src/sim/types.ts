@@ -1029,6 +1029,7 @@ export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolea
 export interface GameState {
   version: number;
   scenarioId: string;
+  allyAsk?: { by: number; foe: number; at: number }; // letztes Bündnisangebot an den Spieler: von wem, gegen wen, wann
   game?: string; // Kennung der Partie, vergibt die Speicherschicht (das Spiel selbst liest sie nie)
   startDate: string;
   W: number;
