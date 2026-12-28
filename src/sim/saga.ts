@@ -42,7 +42,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'soup', ch: 2, who: 'marshal', art: 'bread', opt: [{ tone: 'voice', fx: { rel: 10 }, next: 'bluff' }, { tone: 'shade', fx: { research: 0.15 }, next: 'bluff' }, { tone: 'might', fx: { stab: 4, rel: -8 }, next: 'bluff' }] },
   { id: 'rails', ch: 2, who: 'mara', art: 'spy', opt: [{ tone: 'voice', fx: { gold: -10, rel: 25 }, next: 'bluff' }, { tone: 'shade', next: 'bluff' }, { tone: 'might', fx: { stab: 5, rel: -10 }, next: 'bluff' }] },
   { id: 'bluff', ch: 2, who: 'marshal', art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 30, threat: -5 }, next: 'evening' }, { tone: 'might', fx: { morale: 1, stab: -4 }, next: 'war' }, { tone: 'shade', fx: { rel: 10, stab: -2 }, next: 'evening' }] },
-  { id: 'raid', ch: 2, who: 'otto', art: 'need', opt: [{ fx: { men: 0.25, stab: 5 }, next: 'war' }, { tone: 'might', fx: { morale: 1, men: 0.1 }, next: 'war' }] },
+  { id: 'raid', ch: 2, who: 'otto', art: 'need', opt: [{ fx: { men: 0.25, stab: 5 }, next: 'war' }, { tone: 'might', fx: { morale: 1, men: 0.1 }, next: 'war' }, { tone: 'voice', fx: { stab: 3, weary: -0.2 }, next: 'war' }] },
   { id: 'caught', ch: 2, who: 'marshal', art: 'triumph', opt: [{ tone: 'voice', fx: { stab: 8, threat: -6 }, next: 'evening' }, { tone: 'shade', fx: { stab: -3 }, next: 'evening' }, { tone: 'might', fx: { men: 0.15, stab: -5 }, next: 'evening' }] },
   { id: 'silence', ch: 2, who: 'mara', art: 'fallen', opt: [{ tone: 'shade', fx: { gold: 20 }, next: 'evening' }, { tone: 'voice', fx: { stab: 5, weary: -0.15 }, next: 'evening' }, { fx: { gold: -5, rel: 25 }, next: 'evening' }] },
   { id: 'evening', ch: 2, who: 'unknown', art: 'bread', opt: [{ next: 'pal' }, { next: 'pal' }, { next: 'pal' }] },
@@ -69,9 +69,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'hearing', ch: 5, who: 'unknown', art: 'agent', opt: [{ next: 'judge' }, { next: 'judge' }, { next: 'judge' }, { fx: { stab: -4 }, next: 'doubt' }] },
   { id: 'judge', ch: 5, who: 'mole', art: 'jail', opt: [{ tone: 'shade', fx: { gold: 15 }, next: 'lie' }, { tone: 'voice', fx: { stab: 5 }, next: 'court' }] },
   { id: 'lie', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'might', next: 'bait' }, { tone: 'voice', next: 'bait' }, { tone: 'shade', next: 'bait' }] },
-  { id: 'bite', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'shade', fx: { gold: 30, threat: 4 }, next: 'clock' }, { tone: 'voice', fx: { research: 0.2 }, next: 'clock' }] },
+  { id: 'bite', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'shade', fx: { gold: 30, threat: 4 }, next: 'clock' }, { tone: 'voice', fx: { research: 0.2 }, next: 'clock' }, { tone: 'might', fx: { stab: 3, threat: -4 }, next: 'clock' }] },
   { id: 'stale', ch: 5, who: 'mole', art: 'letters', opt: [{ tone: 'voice', fx: { gold: -10, stab: 4 }, next: 'clock' }, { tone: 'might', fx: { men: 0.1, stab: -3 }, next: 'clock' }, { tone: 'shade', fx: { stab: 3, threat: 3 }, next: 'clock' }] },
-  { id: 'closed', ch: 5, who: 'emil', art: 'riot', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'trial' }, { tone: 'might', fx: { stab: -5, men: 0.1 }, next: 'clock' }] },
+  { id: 'closed', ch: 5, who: 'emil', art: 'riot', opt: [{ tone: 'voice', fx: { gold: -10 }, next: 'trial' }, { tone: 'might', fx: { stab: -5, men: 0.1 }, next: 'clock' }, { fx: { gold: -15, stab: 3 }, next: 'trial' }] },
   { id: 'trial', ch: 5, who: 'mole', art: 'court', opt: [{ fx: { stab: -3 }, next: 'clock' }, { fx: { stab: 4 }, next: 'clock' }, { tone: 'shade', fx: { research: 0.2, stab: -2 }, next: 'clock' }] },
   { id: 'wrong', ch: 5, who: 'voss', art: 'court', opt: [{ tone: 'voice', fx: { stab: -4, threat: -4 }, next: 'hunt' }, { tone: 'shade', fx: { stab: -10, gold: 10 }, next: 'hunt' }] },
   { id: 'doubt', ch: 5, who: 'mara', art: 'agent', opt: [{ fx: { gold: -15 }, next: 'hunt' }, { fx: { stab: -6, men: 0.1 }, next: 'hunt' }, { tone: 'voice', fx: { stab: 4, threat: 5 }, next: 'hunt' }] },
@@ -88,7 +88,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'page', ch: 6, who: 'voss', art: 'letters', opt: [{ next: 'end:truth' }, { next: 'end:drawer' }] },
   { id: 'brink', ch: 6, who: 'voss', art: 'missile', opt: [{ next: 'end:call' }, { next: 'end:call' }, { next: 'end:call' }, { next: 'end:zero' }] },
   // Zwischenspiele
-  { id: 'bird', ch: 1, who: 'bird', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ fx: { stab: 2 }, next: 'back' }, { fx: { gold: 10 }, next: 'back' }] },
+  { id: 'bird', ch: 1, who: 'bird', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ fx: { stab: 2 }, next: 'back' }, { fx: { gold: 10 }, next: 'back' }, { fx: { research: 0.1 }, next: 'back' }] },
   { id: 'chess', ch: 2, who: 'marshal', during: ['arms', 'calm', 'spies'], art: 'letters', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { stab: 2, rel: -3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, rel: -6 }, next: 'back' }] },
   { id: 'goat', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'bridge', opt: [{ tone: 'voice', fx: { rel: 8 }, next: 'back' }, { tone: 'shade', fx: { research: 0.1, rel: -3 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'perfume', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'salon0', opt: [{ tone: 'shade', fx: { gold: 20, stab: -2 }, next: 'back' }, { tone: 'voice', fx: { stab: 3 }, next: 'back' }, { tone: 'might', fx: { men: 0.05, threat: 2 }, next: 'back' }] },
@@ -102,7 +102,7 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'perch', ch: 5, who: 'bird', during: ['court'], art: 'court', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
   { id: 'choir', ch: 6, who: 'emil', during: ['strike'], art: 'fallen', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, stab: -5 }, next: 'back' }] },
   { id: 'eve', ch: 6, who: 'mara', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { men: 0.1 }, next: 'back' }] },
-  { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }] },
+  { id: 'words', ch: 6, who: 'bird', during: ['pact', 'throne', 'light'], art: 'speaker', opt: [{ next: 'back' }, { fx: { stab: 4 }, next: 'back' }, { fx: { threat: -6 }, next: 'back' }] },
 ];
 /** So lange läuft eine Aufgabe, bis ein Zwischenspiel dazwischenkommt; so viele gute Tage schenkt der Rat des Papageis. */
 const SIDE_AFTER = 60, SIDE_LEFT = 40, SIDE_GIFT = 20;
@@ -369,7 +369,7 @@ export function answerSaga(s: GameState, opt: number): boolean {
   else if (q.id === 'pal' && opt === 0) x.bond = x.pal;
   else if (q.id === 'trap') { x.tail = SUSPECTS[opt]; if (x.tail !== x.mole) clue(s, x, x.tail); else s.events.push({ type: 'saga', how: 'hint', id: x.mole }); }
   else if (q.id === 'caught') { x.fate = (['tried', 'talked', 'serves'] as const)[opt]; if (opt === 1) clue(s, x); }
-  else if (q.id === 'bird') { if (opt === 0) x.bird = true; }
+  else if (q.id === 'bird') { if (opt !== 1) x.bird = true; }
   else if (q.id === 'chess') { if (opt === 0) x.chess = true; }
   else if (q.id === 'fitting') x.mask = (['lion', 'owl', 'fox'] as const)[opt];
   else if (q.id === 'phone' && x.task) { if (opt === 0) x.task.base--; }

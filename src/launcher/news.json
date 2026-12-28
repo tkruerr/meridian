@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-papagei",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Der Papagei lernt ein neues Wort",
+      "en": "Campaign: the parrot learns a new word"
+    },
+    "text": {
+      "de": "Fünf weitere Szenen haben eine dritte Antwort. Bring Papagei Admiral ein neues Wort bei, schick dem Zirkel das Kochbuch der Kantine als Staatsgeheimnis oder koche Suppe aus den Tomaten, die vor dem Gericht fliegen.",
+      "en": "Five more scenes have a third answer. Teach Admiral the parrot a new word, send the Circle the canteen cookbook as a state secret, or make soup from the tomatoes flying outside the courthouse."
+    }
+  },
+  {
     "id": "2026-12-28-dritte-antwort",
     "date": "2026-12-28",
     "image": "duel",
