@@ -1,6 +1,6 @@
 // Kampagne „Der Nullmeridian“: Auswahl im Startbildschirm, Szenenkarte, Seite im Fenster „Aufträge“ und das Ende.
 
-import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaOdds, sagaPal, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
+import { FRIEND, LIGHT_STAB, sagaHelper, sagaHide, sagaOdds, sagaPal, sagaPrey, SAGA_CHAPTERS, SAGA_DAYS, SAGA_ENDS, SAGA_TAGS, SAGA_TASKS, SEIZE_STAB, SUSPECTS, WARY, sagaBlock, sagaOpen, sagaProgress, sagaScene, sagaTask, sagaTone, type GameState, type Saga, type SagaEnd, type SagaTone, type Suspect } from '../sim';
 import { localNames } from '../sim/persons';
 import type { SceneKind } from '../render/scenes';
 import { artHtml, sceneHtml } from './art';
@@ -27,7 +27,7 @@ export const suspectName = (id: string): string => FIRST[id as Suspect] ?? '';
 function fullName(s: GameState, id: Suspect): string {
   return `${FIRST[id]} ${(localNames(s.countries[s.player].tag) ?? ['Lindqvist', 'Falk', 'Reuter', 'Brenner'])[SUSPECTS.indexOf(id) + 1]}`;
 }
-const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: x.at === 'plan' && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND });
+const vars = (c: WinCtx, x: Saga): Record<string, unknown> => ({ pal: x.at === 'plan' && sagaPal(c.s) >= 0 ? c.name(sagaPal(c.s)) : t('sg_someone'), prey: x.at === 'vote' && sagaPrey(c.s) >= 0 ? c.name(sagaPrey(c.s)) : t('sg_someone'), foe: c.name(x.foe), m: x.marshal, who: suspectName(x.blamed ?? x.mole), w: WARY, f: FRIEND });
 /** Überschrift einer Szene oder Aufgabe. */
 export const sagaTitle = (id: string): string => t('sg_' + id);
 /** Was der Spieler in einer Szene gewählt hat. */
@@ -66,7 +66,7 @@ function speaker(x: Saga): CastId {
 }
 const castName = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' && x.at === 'hearing' ? t('sg_logName') : id === 'voss' ? 'Helena Voss' : id === 'bird' ? t('sg_birdName') : id === 'seven' ? t('sg_sevenName') : id === 'marshal' ? t('sg_marshal', { m: x.marshal }) : id === 'unknown' ? t('sg_unknown') : fullName(c.s, id));
 const castRole = (c: WinCtx, x: Saga, id: CastId): string => t('sg_r_' + id, { foe: c.name(x.foe) });
-const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue' };
+const NOTE: Record<string, string> = { hearing: 'log', evening: 'free', cipher: 'book', post: 'post', suitcase: 'locker', hour: 'queue', baker: 'oven', floor: 'shift' };
 /** Wer unbekannt schreibt, hat keinen Absender; „noch nicht aufgetreten“ gilt nur in der Liste der Figuren. */
 const sceneRole = (c: WinCtx, x: Saga, id: CastId): string => (id === 'unknown' ? t('sg_r_' + (NOTE[x.at] ?? 'note')) : castRole(c, x, id));
 /** Welches Detail des Anschlags nur der Verräter kennen kann, wechselt von Partie zu Partie. */
@@ -156,7 +156,7 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
-export const AFTER = ['heir_0', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+export const AFTER = ['heir_0', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'baker_0', 'floor_0', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'suitcase_1', 'phone_1', 'perch_0', 'stale_0', 'plan_0', 'choir_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
