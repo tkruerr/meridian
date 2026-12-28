@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { inTurn, inTurn1, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { inTurn, inTurn1, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, sagaIntro, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
+import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
@@ -250,6 +250,12 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);
 });
+it('Kampagne: der Vorspann zeigt die Nacht vor dem Anfang, mit deiner Hauptstadt', () => {
+  const { s, o } = set(); expect(startSaga(s, 'DEU')).toBe(true);
+  const beats = play(sagaIntro(o)); expect(beats).toHaveLength(4);
+  for (const b of beats) { expect(b.shot).toMatchObject({ k: 'question' }); expect(b.text).not.toMatch(/\{\{|^sg_/); expect(b.ms).toBeGreaterThan(4000); }
+  expect(beats[3].text).toContain('Berlin'); expect(sagaOpen(s)).toBe(false);
+});
 it('Stunde der Not: die Wandkarte zeigt die verlorene Heimat, jeder Weg hat einen Schluss', () => {
   for (const k of [0, 1, 2]) {
     const { s, p, foe, o } = set();
@@ -425,7 +431,7 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
 
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
-  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' || q.id === 'eve' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
+  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat([1, 2, 3, 4].map((n) => `scene:pro${n}`), SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' || q.id === 'eve' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
 });
 
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {

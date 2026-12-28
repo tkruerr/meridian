@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kampagne-vorspann",
+    "date": "2026-12-28",
+    "image": "air",
+    "title": {
+      "de": "Kampagne: Die Nacht, in der alles beginnt",
+      "en": "Campaign: the night it all begins"
+    },
+    "text": {
+      "de": "Die Kampagne beginnt jetzt mit einem eigenen kleinen Film. Er zeigt, was deinem Vorgänger zugestoßen ist, bevor du den Palast betrittst. Und wer zum ersten Mal spielt, sieht die erste Szene jetzt gleich nach der Einführung.",
+      "en": "The campaign now opens with a short film of its own. It shows what happened to your predecessor before you enter the palace. And if you are playing for the first time, the first scene now follows right after the introduction."
+    }
+  },
+  {
     "id": "2026-12-28-tierische-enden",
     "date": "2026-12-28",
     "image": "vote",
