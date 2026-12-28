@@ -241,6 +241,7 @@ export { EXILE_ACTS, EXILE_ARMS, EXILE_DAYS, EXILE_RISE, exileBlock, exileCost, 
 export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
+export { canPlan, dropWork, planned, planWork, WORK_MAX, workStep } from './worklist';
 export * from './year';
 export * from './waraim';
 export * from './warplan';

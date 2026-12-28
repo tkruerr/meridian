@@ -68,6 +68,7 @@ class AudioEngine {
   private sfx!: GainNode;
   private ambient!: GainNode;
   private beds: Partial<Record<keyof Scene, GainNode>> = {};
+  private wired = new Map<keyof Scene, number>(); // hörbare Umgebungen; 0 oder der Wecker, der die verklungene abhängt
   private scene: Scene = SILENCE;
   private herd: FaunaKind | '' = '';
   private struck = -1e9;
@@ -372,7 +373,7 @@ class AudioEngine {
         o.frequency.value = hz; g.gain.value = depth * part;
         o.connect(g).connect(swell.gain); o.start();
       }
-      src.connect(f).connect(swell).connect(out).connect(this.ambient);
+      src.connect(f).connect(swell).connect(out); // an den Ausgang erst, wenn man es hört (setScene)
       src.start(0, Math.random() * 6);
       this.beds[key] = out;
     };
@@ -390,7 +391,13 @@ class AudioEngine {
     this.scene = q; this.herd = herd;
     if (!this.ctx) return;
     const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075, snow: 0.3, town: 0.06, crowd: 0.11, fire: 0.07 } as const;
-    for (const k of ['sea', 'wind', 'rain', 'snow', 'town', 'crowd', 'fire'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+    for (const k of ['sea', 'wind', 'rain', 'snow', 'town', 'crowd', 'fire'] as const) {
+      const out = this.beds[k], v = this.settings.ambient === 0 ? 0 : q[k] * loud[k], off = this.wired.get(k);
+      if (!out) continue;
+      if (v > 0) { if (off === undefined) out.connect(this.ambient); else if (off) window.clearTimeout(off); this.wired.set(k, 0); }
+      else if (off === 0) this.wired.set(k, window.setTimeout(() => { out.disconnect(); this.wired.delete(k); }, 9000)); // was nicht am Ausgang hängt, rechnet der Browser nicht mit
+      out.gain.setTargetAtTime(v, t, 0.9);
+    }
   }
 
   /** Einzelne Rufe aus der Landschaft; läuft einmal je Sekunde. */
