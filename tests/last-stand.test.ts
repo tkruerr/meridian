@@ -20,10 +20,17 @@ function losing(part: number, army: boolean, max = 60) {
   return { s, p, day };
 }
 it('Bei großem Verlust endet der Krieg, bevor das Land untergeht', () => {
-  const { s, p, day } = losing(0.45, true);
-  expect(day).toBeLessThan(60);
+  const { s, p, day } = losing(0.65, true, 200);
+  expect(day).toBeLessThan(200);
   expect(s.countries[p].alive).toBe(true);
   expect(s.deputy!.log.some((x) => x.area === 'army' && (x.act === 'peace' || x.act === 'sue'))).toBe(true);
+});
+it('Bei knapp der Hälfte kämpft er gegen einen kaum stärkeren Gegner weiter und holt Land zurück', () => {
+  const early = losing(0.45, true), late = losing(0.45, true, 365);
+  expect(early.day).toBe(60);
+  expect(late.day).toBeLessThan(365);
+  expect(late.s.countries[late.p].alive).toBe(true);
+  expect(late.s.stats[late.p].cells).toBeGreaterThan(early.s.stats[early.p].cells);
 });
 it('Ohne Heeresminister entscheidet weiter allein der Spieler, und kleine Verluste sind noch kein Notfall', () => {
   expect(losing(0.45, false).day).toBe(60);

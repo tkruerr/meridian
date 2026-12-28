@@ -1326,6 +1326,16 @@
     }
   },
   {
+    "id": "2026-12-28-alles-fuer-die-heimat",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": { "de": "Deine Minister geben nicht mehr so schnell auf", "en": "Your ministers no longer give up so easily" },
+    "text": {
+      "de": "Greift dich ein stärkeres Land an, steckt der General jetzt das ganze Gold in neue Armeen, statt eine Rücklage zu hüten. Und der Außenminister bittet nicht mehr nach drei Wochen um Frieden, solange der Feind nicht mehr als doppelt so stark ist. In 72 nachgespielten Angriffen hatten die Länder nach einem Jahr im Schnitt rund ein Achtel mehr Land als mit den alten Ministern.",
+      "en": "When a stronger country attacks you, your general now puts all your gold into new armies instead of guarding a reserve. And your foreign minister no longer begs for peace after three weeks unless the enemy is more than twice as strong. In 72 replayed attacks, countries held about an eighth more land after a year than with the old ministers."
+    }
+  },
+  {
     "id": "2026-12-28-heimat-zurueck",
     "date": "2026-12-28",
     "image": "parade",
@@ -2168,6 +2178,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-firmenkalender",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Handel: wissen, was kommt",
+      "en": "Trade: know what is coming"
+    },
+    "text": {
+      "de": "Bei deinen Firmen steht jetzt, wann die nächste Entscheidung ansteht, bei wem und wie riskant es wird. Wackelige Schuldner sind schon vor dem Verleihen markiert, und Reisewerbung sagt dir, wenn sie sich gerade nicht lohnt.",
+      "en": "Your companies now show when the next decision is due, for whom and how risky it is. Shaky debtors are marked before you lend them gold, and travel advertising tells you when it is not worth it right now."
     }
   },
   {
