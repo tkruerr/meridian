@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-treppe",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Eine Stufe höher ins neue Jahr",
+      "en": "One step higher into the new year"
+    },
+    "text": {
+      "de": "Zum Jahreswechsel siehst du jetzt auf neun neuen Bildern, wie dein Land in der Weltrangliste steht. Geht es nach oben, steigst du in den Ballon. Geht es nach unten, wartet die Rutsche. Und wer seinen Platz hält, putzt einfach die Nummer.",
+      "en": "At the turn of the year, nine new pictures now show where your country stands in the world ranking. Move up and you board the balloon. Move down and the slide is waiting. And if you keep your place, you simply polish the number."
+    }
+  },
+  {
     "id": "2026-12-28-frieden-orte",
     "date": "2026-12-28",
     "image": "dawn",
