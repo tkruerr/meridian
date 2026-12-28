@@ -61,6 +61,24 @@ export function newCityBlock(s: GameState): FoundBlock {
   if (!foundSites(s).length) return 'space';
   return s.countries[p].treasury < foundPay(s) ? 'gold' : '';
 }
+/** Mehr Einkommen am Tag, wenn die Stadt ausgewachsen ist: drei Schritte auf alles, was das Kernland selbst einbringt. */
+export function foundGold(s: GameState): number {
+  const st = s.stats[s.player], own = st.income - (st.tradeIncome ?? 0) - (st.visit ?? 0) - (st.road ?? 0) - (st.toll ?? 0);
+  return FOUND_DAYS.length * FOUND_GAIN * Math.max(0, own) * (1 - st.occupied / Math.max(1, st.cells));
+}
+/** So viele Tage kommt das Geld im Mittel später, weil die Stadt erst wachsen muss. */
+export const FOUND_LAG = FOUND_DAYS.reduce((n, d) => n + d, 0) / FOUND_DAYS.length;
+export const FOUND_KEEP = 60; // so viele Tage Einkommen bleiben nach dem Rat in der Kasse: Zu früh gegründet, fehlt das Gold für Fabriken
+/** Lohnt sich jetzt eine neue Stadt, und wo? Fehlt ein Rohstoff, dann an seinem Vorkommen, sonst tief im Land, wo sie am größten wird. */
+export function foundCounsel(s: GameState): { kind: SiteKind; cost: number; gain: number } | null {
+  if (newCityBlock(s) !== '' || (s.countries[s.player].stab ?? 60) < FOUND_STAB) return null;
+  const st = s.stats[s.player], cost = foundPay(s), list = foundSites(s);
+  if (s.countries[s.player].treasury - cost < FOUND_KEEP * inc(s)) return null;
+  const lacks = list.find((x) => x.res !== undefined && (st.dem?.[x.res] ?? 0) > (st.sup?.[x.res] ?? 0));
+  return { kind: (lacks ?? (['heart', 'port', 'mine'] as const).map((k) => list.find((x) => x.kind === k)).find(Boolean))!.kind, cost, gain: foundGold(s) };
+}
+/** Die erste ausgewachsene Stadt, die noch keinen Schwerpunkt hat, oder -1. */
+export const charterDue = (s: GameState): number => (s.founded ? s.cities?.findIndex((q) => q.grow !== undefined && !isYoung(q) && !q.charter && s.owner[q.cell] === s.player) ?? -1 : -1);
 /** Name der neuen Stadt: „Neu-“ und eine der größten Städte des Landes. */
 export function foundName(s: GameState): { de: string; en: string } {
   const own = s.cities!.filter((c) => c.grow === undefined && s.owner[c.cell] === s.player).sort((a, b) => b.pop - a.pop || a.cell - b.cell), c = own[(s.founded ?? 0) % Math.max(1, own.length)];

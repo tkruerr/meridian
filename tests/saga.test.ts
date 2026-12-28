@@ -44,6 +44,11 @@ describe('Kampagne', () => {
     expect(sagaScene(s.saga!.at)!.id).toBe('start');
     expect(loadGame(saveGame(s)).saga).toEqual(s.saga);
   });
+  it('hält sich nicht selbst auf: Nach einer Szene kommt die nächste in gut drei Wochen, auch wenn vorher etwas anderes gefragt wurde', () => {
+    const { s, x } = start(); expect(s.settings.asks).toBe(0);
+    pick(s, 1); settle(s, true); pick(s, 0); const gone = (ask: number) => { const from = s.day; s.asked = from; while (!x.open && s.day < from + 80) { s.day++; if (s.day === from + ask) s.asked = s.day; sagaStep(s); } return s.day - from; };
+    expect(gone(0)).toBe(25); pick(s, 0); expect(gone(20)).toBe(32);
+  });
   it('führt über Frieden und Spuren zum Verräter und zur ganzen Wahrheit', () => {
     const { s, p, x } = start('DEU', 'emil');
     pick(s, 1); settle(s, true); pick(s, 0);

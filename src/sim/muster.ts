@@ -10,21 +10,23 @@ import { enemiesOf } from './state';
 import { disarmed } from './treaty';
 import type { CallAct, GameState } from './types';
 
-export const MUSTER_EVERY = 5, MUSTER_LEAD = 1.5, MUSTER_SHORT = 1.2, MUSTER_RESERVE = 10, MUSTER_LAST = 120;
+export const MUSTER_EVERY = 5, MUSTER_LEAD = 1.5, MUSTER_SHORT = 1.2, MUSTER_RESERVE = 10, MUSTER_LAST = 120, DIRE_LAST = 10;
 export const CALL_MIN = 2, CALL_MAX = 6, CALL_DAYS = 25, CALL_REST = 150, CALL_STAB = 2, CALL_GRIM = 45, HIRE_LAST = 90;
 export const PUSH_FROM = 6, PUSH_TILL = 40, PUSH_REST = 15;
 
 /** Gegner im Krieg oder, solange Frieden ist, wer sichtbar an der Grenze aufmarschiert. */
 const foesOf = (s: GameState): number[] => { const l = enemiesOf(s, s.player); return l.length ? l : s.countries.filter((x) => x.alive && x.plan?.target === s.player && x.plan.seen !== undefined).map((x) => x.id); };
 export const foeMen = (s: GameState): number => foesOf(s).reduce((n, e) => n + s.stats[e].armyStrength, 0);
-/** Wie viele Armeen lassen sich jetzt aufstellen und danach noch MUSTER_LAST Tage bezahlen? */
+/** Wie viele Armeen lassen sich jetzt aufstellen und danach noch MUSTER_LAST Tage (in der Not DIRE_LAST) bezahlen? */
 export function musterRoom(s: GameState): number {
   const p = s.player, k = s.countries[p], x = s.stats[p];
   if (!k?.alive || s.exile || disarmed(s, p) || recruitCell(s, p) < 0) return 0;
-  const cost = recruitCost(s, p), men = Math.floor(k.manpower / ARMY_SIZE), free = k.treasury - MUSTER_RESERVE * Math.max(0, x.income);
+  // Steht ein stärkerer Gegner im Krieg gegen uns, zählt jedes Goldstück jetzt: Er gibt auch alles aus
+  const dire = enemiesOf(s, p).length > 0 && foeMen(s) > x.armyStrength;
+  const cost = recruitCost(s, p), men = Math.floor(k.manpower / ARMY_SIZE), free = k.treasury - (dire ? 0 : MUSTER_RESERVE) * Math.max(0, x.income), last = dire ? DIRE_LAST : MUSTER_LAST;
   const each = x.armyStrength > 0 ? (x.upkeep / x.armyStrength) * ARMY_SIZE : 0, loss = x.upkeep - x.income;
   let n = 0;
-  while (n < men && free >= (n + 1) * cost + MUSTER_LAST * Math.max(0, loss + (n + 1) * each)) n++;
+  while (n < men && free >= (n + 1) * cost + last * Math.max(0, loss + (n + 1) * each)) n++;
   return n;
 }
 /** Der Spieler hat keine einzige Armee: Kann er eine (auch kleine) aufstellen, oder fehlen Rekruten oder Gold? Nur lesend. */
