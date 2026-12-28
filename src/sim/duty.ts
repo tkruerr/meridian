@@ -24,6 +24,8 @@ export function pactValue(s: GameState, a: number, b: number, ia: number, ib: nu
   return Math.min(0.06 * ia, g) * Math.max(0.2, 1 + mods(s, a).trade) * dutyPact(s, a, b);
 }
 const pure = (s: GameState, c: number): number => Math.max(0, s.stats[c].income - (s.stats[c].tradeIncome ?? 0));
+/** Was ein Abkommen mit `o` dem Land `c` am Tag ungefähr einbringt, ob es schon läuft oder nicht. */
+export const pactEarn = (s: GameState, c: number, o: number): number => pactValue(s, c, o, pure(s, c), pure(s, o));
 /** Was der Kurs `d` gegenüber dem jetzigen am Tag ungefähr mehr oder weniger bringt. */
 export function dutyGain(s: GameState, c: number, d: Duty): number {
   const st = s.stats[c], now = DUTY[dutyOf(s, c)], to = DUTY[d], own = pure(s, c);

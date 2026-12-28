@@ -72,6 +72,28 @@ export function strikeVictim(s: GameState, c: number, cell: number): number {
   return -1;
 }
 
+export const MISSILE_WORTH = 8000; // Raketen sind teuer: erst ab so vielen Soldaten im Umkreis
+/** Der lohnendste Schlag gegen diese Feinde: Geschwader fliegen, sobald sie bereit sind, Raketen nur auf lohnende Ziele. Atomwaffen nie. */
+export function bestStrike(s: GameState, id: number, enemies: readonly number[]): { kind: 'air' | 'missile'; cell: number } | null {
+  const c = s.countries[id], kinds: ('air' | 'missile')[] = [];
+  if (c.air && (c.airReady ?? 0) <= s.day) kinds.push('air');
+  if (c.missiles && (c.msReady ?? 0) <= s.day) kinds.push('missile');
+  if (!kinds.length) return null;
+  // Wert eines Ziels: alle Truppen im Umkreis des Einschlags, mehr bei laufender Schlacht und auf eigenem Boden
+  const foes = s.armies.filter((a) => enemies.includes(a.owner) && a.kind !== 'fleet');
+  const list = foes.map((a) => {
+    let men = 0;
+    for (const b of foes) if (cellDistance(a.cell, b.cell, s.W) < 2) men += b.strength;
+    return { cell: a.cell, v: men * (a.battle ? 1.6 : 1) * (s.core[a.cell] === id ? 1.5 : 1) };
+  }).sort((a, b) => b.v - a.v || a.cell - b.cell);
+  for (const e of enemies) list.push({ cell: s.countries[e].capital, v: 0 });
+  for (const kind of kinds) {
+    const x = list.slice(0, 12).concat(list.slice(-enemies.length)).find((y) => (kind === 'air' || y.v > MISSILE_WORTH) && strikeBlock(s, id, kind, y.cell) === '');
+    if (x) return { kind, cell: x.cell };
+  }
+  return null;
+}
+
 export const MISSILE_FORCE = 0.2;
 /** Einschlag mit Wirkung `force`: Truppen, Städte und Kasse. Liefert die Verluste. raze: beschädigt auch Städte. */
 export function strikeHit(s: GameState, c: number, v: number, k: StrikeKind, cell: number, force: number, raze = true): number {
