@@ -437,6 +437,12 @@ export const openingFilm = (o: Studio): Film => reel((function* (): Script {
   const say = t('fo_4' + (way || '')); yield { shot: way ? { k: 'movein', id: `m${way}` as MoveInId, own, face: me, tint: `rgb(${own.color.map((q) => Math.round(q * 0.62)).join()})` } : { k: 'podium', host: own, crowd: 60, war: false }, text: say, ms: Math.max(4600, long(say)), sound: 'cheer' };
 })());
 
+/** Vorspann der Kampagne: die Nacht, mit der alles beginnt. Die erste Szene folgt drei Tage später */
+export const sagaIntro = (o: Studio): Film => reel((function* (): Script {
+  const s = o.s(), own = land(s, s.player), v = { city: capital(o, s.player) };
+  for (let i = 1; i <= 4; i++) { const text = t('sg_pro_' + i, v); yield { shot: { k: 'question', what: 'one', id: 'scene:pro' + i, own }, chap: i < 4 ? t('sg_proNight') : o.date(), title: i === 1 ? t('saga') : undefined, text, ms: Math.max(4600, long(text)), sound: i === 1 ? 'jet' : i === 2 ? 'alarm' : i === 4 ? 'cheer' : undefined }; }
+})());
+
 // ---------- Gipfel ----------
 const TRIP_ICON: Record<TripId, string> = { lake: 'Fish', cook: 'CookingPot', bowl: 'Target', opera: 'Drama', stars: 'Star', train: 'TrainFront', karaoke: 'Music', wheel: 'FerrisWheel', clay: 'Palette', sled: 'Snowflake' };
 export const summitFilm = (o: Studio, fresh: boolean): Film => reel((function* (): Script {
