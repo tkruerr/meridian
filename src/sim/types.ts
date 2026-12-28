@@ -519,7 +519,7 @@ export type GameEvent =
   | { type: 'peace'; a: number; b: number }
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }
-  | { type: 'capital'; country: number; by: number }
+  | { type: 'capital'; country: number; by: number; /** wo sie lag: Beim Anzeigen ist sie schon verlegt */ cell?: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
@@ -1029,6 +1029,7 @@ export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolea
 export interface GameState {
   version: number;
   scenarioId: string;
+  allyAsk?: { by: number; foe: number; at: number }; // letztes Bündnisangebot an den Spieler: von wem, gegen wen, wann
   game?: string; // Kennung der Partie, vergibt die Speicherschicht (das Spiel selbst liest sie nie)
   startDate: string;
   W: number;

@@ -92,14 +92,16 @@ export function tickOff(log: Note[], no?: number): void {
 /** So lange steht eine Eilmeldung: Zeit zum Hinsehen und in Ruhe zu Ende lesen. */
 export const readMs = (b: { title: string; text: string }): number => Math.max(9000, 4000 + (b.title.length + b.text.length) * 65);
 const WAIT_MAX = 3;
-/** Einreihen. Ist die Schlange voll, weicht eine gute Nachricht der schlechten; alle stehen ohnehin unter „Meldungen“. */
-export function enqueue<T extends { bad: boolean; sub?: string }>(queue: T[], b: T, max = WAIT_MAX): void {
+/** Einreihen. Ist die Schlange voll, weicht ein Orden der Nachricht und eine gute Nachricht der schlechten; alle stehen ohnehin unter „Meldungen“. */
+export function enqueue<T extends { bad: boolean; sub?: string; late?: boolean }>(queue: T[], b: T, max = WAIT_MAX): void {
   // Neues zum selben Thema macht das Alte hinfällig: Nach dem Frieden kommt die Kriegserklärung nicht mehr
   if (b.sub) for (let i = queue.length - 1; i >= 0; i--) if (queue[i].sub === b.sub) queue.splice(i, 1);
   if (queue.length >= max) {
-    const i = b.bad ? queue.findIndex((x) => !x.bad) : -1;
+    const late = b.late ? -1 : queue.findIndex((x) => x.late), i = late >= 0 ? late : b.bad ? queue.findIndex((x) => !x.bad) : -1;
     if (i < 0) return;
     queue.splice(i, 1);
   }
-  queue.push(b);
+  // Orden können warten: Was gerade geschieht, kommt davor
+  const at = b.late ? -1 : queue.findIndex((x) => x.late);
+  if (at < 0) queue.push(b); else queue.splice(at, 0, b);
 }

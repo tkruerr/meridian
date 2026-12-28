@@ -390,7 +390,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
 
-**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`), dazu Gesandte, Tribut, Kriegshilfe, Neutralität und Unruhestifter (`src/ui/couriers.ts`, jede Art höchstens alle 60 Tage). Geschenke zeigen sich höchstens alle 60 Tage.
 
 **Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
 
@@ -403,6 +403,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Reden vor vielen Leuten:** Balkon, Marktplatz, Heuwagen, Hafen, Stadion, Straßenbahn und Musikpavillon wechseln sich ab (`src/ui/rally.ts`, `rally()` in `src/ui/films.ts`).
 
 **Eroberungen:** Der Einzug in eine Hauptstadt (sechs Bilder), das Ende eines Landes (fünf) und die neue Landkarte (drei) wechseln sich ab (`src/ui/conquest.ts`).
+
+**Beschlüsse im Weltrat:** Nach der Abstimmung zeigt ein Bild, was sich ändert, eines je Antrag. Für abgelehnte Anträge gibt es drei (`src/ui/verdict.ts`).
 
 **Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
 
@@ -626,6 +628,6 @@ Wie stark ein Bot worauf achtet, steht als Zahl in `src/sim/ai-params.ts`. Diese
 
 ## Klang und Lizenzen
 
-Die Musik richtet sich nach der Lage: Frieden, Krieg, Not (Hauptstadt belagert oder Exil) und Goldenes Zeitalter haben eigene Stücke, die sich mit kurzen Pausen abwechseln. Die Noten stehen in `src/ui/score.ts`, gespielt werden sie von `src/ui/audio.ts`. Welche Umgebungsklänge zum Kartenausschnitt passen (Meer, Vögel, Grillen, Möwen, Tierherden, Schneewind, Stadt), mischt `src/ui/ambience.ts`. Welcher Klang zu welcher Nachricht gehört, steht in `src/ui/cues.ts`.
+Die Musik richtet sich nach der Lage: Frieden, Krieg, Not (Hauptstadt belagert oder Exil) und Goldenes Zeitalter haben eigene Stücke, die sich mit kurzen Pausen abwechseln. Die Noten stehen in `src/ui/score.ts`, gespielt werden sie von `src/ui/audio.ts`. Welche Umgebungsklänge zum Kartenausschnitt passen (Meer, Vögel, Grillen, Möwen, Tierherden, Schneewind, Stadt) und wie Szenen klingen (Gemurmel, Feuer, Uhr), mischt `src/ui/ambience.ts`. Welcher Klang zu welcher Nachricht gehört, steht in `src/ui/cues.ts`.
 
 Alle Klänge werden im Code erzeugt, es gibt keine fremden Audiodateien und damit keine Lizenzpflichten. Wer später echte Aufnahmen möchte, findet gemeinfreie (CC0) Quellen bei [Kenney](https://kenney.nl/assets/interface-sounds) (UI-Klänge) und auf [OpenGameArt](https://opengameart.org/content/cc0-music-1) (CC0-Musik). Dateien dann nach `public/audio/` legen und im Service Worker mit cachen.

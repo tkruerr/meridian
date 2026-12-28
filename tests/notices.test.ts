@@ -130,6 +130,17 @@ test('Der Frieden löst die wartende Kriegsmeldung mit demselben Land ab', () =>
   expect(q).toHaveLength(4); // ohne Thema verdrängt nichts
 });
 
+test('Orden warten, bis die Nachrichten aus dem Krieg gezeigt sind', () => {
+  type Q = { title: string; bad: boolean; late?: boolean };
+  const q: Q[] = [], put = (title: string, bad = false, late = false) => enqueue(q, { title, bad, late }), names = () => q.map((x) => x.title);
+  put('Orden 1', false, true); put('Hauptstadt'); put('Orden 2', false, true);
+  expect(names()).toEqual(['Hauptstadt', 'Orden 1', 'Orden 2']);
+  put('Frieden'); // voll: ein Orden weicht, keine Nachricht
+  expect(names()).toEqual(['Hauptstadt', 'Frieden', 'Orden 2']);
+  put('Orden 3', false, true);
+  expect(names()).toHaveLength(3);
+});
+
 test('Überholte Warnungen müssen nicht mehr abgehakt werden, bleiben aber im Verlauf', () => {
   const log: Note[] = [];
   addNote(log, { day: 1, key: 'ev_pe_start', ids: {}, cls: 'bad', pin: true });
