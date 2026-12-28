@@ -2912,6 +2912,26 @@
     }
   },
   {
+    "id": "2026-12-28-anfang",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": { "de": "Jede Partie beginnt anders", "en": "Every game starts differently" },
+    "text": {
+      "de": "Zeitung, Drache, Weltreise und die anderen langen Geschichten kommen nicht mehr alle im ersten Jahr. Das Los entscheidet, welche sofort beginnen und welche später folgen. Dafür triffst du viel öfter auf seltene Abenteuer.",
+      "en": "The newspaper, the dragon, the world tour and the other long stories no longer all show up in the first year. Chance decides which start right away and which follow later. In return you run into rare adventures far more often."
+    }
+  },
+  {
+    "id": "2026-12-28-gesandter",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": { "de": "Der Besiegte klopft an", "en": "The defeated come knocking" },
+    "text": {
+      "de": "Hältst du Heimatland eines anderen Volkes, steht nach einigen Monaten ein Gesandter vor der Tür. Du kannst das Land verkaufen, gegen ein Bündnis tauschen, verschenken oder behalten. So wird aus einem alten Feind vielleicht ein Freund.",
+      "en": "If you hold the homeland of another people, an envoy will come to your door after a few months. You can sell the land, trade it for an alliance, give it away or keep it. An old enemy may well become a friend."
+    }
+  },
+  {
     "id": "2026-12-27-heimat",
     "date": "2026-12-27",
     "image": "dawn",

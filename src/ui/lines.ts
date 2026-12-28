@@ -14,6 +14,12 @@ export function pickLines<T extends { cls: string }>(items: readonly T[], all: b
 
 /** Woran ein Vorschlag wiedererkannt wird: an seiner Art, sonst am Text ohne Zahlen. */
 export const lineKey = (x: { text: string; k?: string }): string => x.k ?? x.text.replace(/[\d.,\s]+/g, ' ').trim().slice(0, 120);
+const WAR_TIPS = new Set(['strike', 'attack', 'arm', 'ripe']);
+/** Im Krieg zählt zuerst, was den Krieg betrifft: Vorschläge zu einem Gegner und zum eigenen Heer vor Post, Forschung und Handel. */
+export function warFirst<T extends { k?: string; c?: number }>(items: readonly T[], foes: readonly number[]): T[] {
+  const war = (x: T): boolean => foes.length > 0 && (WAR_TIPS.has(x.k ?? '') || (x.c !== undefined && foes.includes(x.c)));
+  return [...items.filter(war), ...items.filter((x) => !war(x))];
+}
 /** Vorschläge ohne die, die der Spieler für eine Weile nicht sehen will. Warnungen lassen sich nicht ausblenden. */
 export function unhushed<T extends { cls: string; text: string; k?: string }>(items: readonly T[], hush: Readonly<Record<string, number>> | undefined, day: number): T[] {
   return hush ? items.filter((x) => x.cls !== 'good' || !(Object.hasOwn(hush, lineKey(x)) && hush[lineKey(x)] > day)) : [...items];

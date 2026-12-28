@@ -5,7 +5,7 @@
 import { landPrice, LAND_TRUCE } from './chance';
 import { addRelation, relation } from './diplomacy';
 import { cedeLand } from './hearts';
-import { asking, grim, quiet } from './pace';
+import { debut, asking, grim, quiet } from './pace';
 import { atWar, enemiesOf } from './state';
 import { borderLand } from './treaty';
 import type { BrokerAct, GameState } from './types';
@@ -86,7 +86,7 @@ export function brokerAdvice(s: GameState): [BrokerAct, number] {
 }
 export function brokerStep(s: GameState): void {
   if (!here(s)) { delete s.broker; return; }
-  if (!s.broker) { if (s.day < 5) return; s.broker = { n: 0, next: Math.max(s.day + 25, BRK_FIRST + Math.floor(odd(s, 2) * BRK_SPREAD)) }; }
+  if (!s.broker) { if (s.day < 5) return; s.broker = { n: 0, next: debut(s, 'broker', Math.max(s.day + 25, BRK_FIRST + Math.floor(odd(s, 2) * BRK_SPREAD))) }; }
   const b = s.broker;
   if (b.card) {
     if (s.day >= b.until! || (b.card === 'deal' && !sells(s, b.pick!)) || (b.card === 'list' && !b.list!.some((n) => sells(s, n)))) rest(s);

@@ -3,7 +3,7 @@
 // anderen ist bekannt, also lohnt sich mal das eine, mal das andere. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
-import { dire, quiet } from './pace';
+import { debut, dire, quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState, WorldgamesAct, WorldSport } from './types';
@@ -104,7 +104,7 @@ export function meetWorldgames(s: GameState, act: WorldgamesAct, won?: number): 
 }
 export function worldgamesStep(s: GameState): void {
   if (!here(s)) { delete s.worldgames; return; }
-  if (!s.worldgames) { if (s.day < 5) return; s.worldgames = { n: 0, phase: 'idle', next: Math.max(s.day + 30, WG_FIRST), form: 0, i: 0, mine: 0 }; }
+  if (!s.worldgames) { if (s.day < 5) return; s.worldgames = { n: 0, phase: 'idle', next: debut(s, 'worldgames', Math.max(s.day + 30, WG_FIRST)), form: 0, i: 0, mine: 0 }; }
   const g = s.worldgames;
   if (g.card) { // Keine Antwort: zuschauen, normal trainieren und auf Nummer sicher gehen
     if (s.day >= g.until!) meetWorldgames(s, ({ bid: 'skip', train: 'steady', event: 'safe', end: 'done' } as const)[g.card]);

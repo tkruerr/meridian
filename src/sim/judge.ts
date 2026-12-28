@@ -4,7 +4,7 @@
 
 import { addRelation, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { debut, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { GameState, JudgeAct, JudgeVoice } from './types';
@@ -93,7 +93,7 @@ function reveal(s: GameState): void {
 }
 export function judgeStep(s: GameState): void {
   if (!here(s)) { delete s.judge; return; }
-  if (!s.judge) { if (s.day < 5) return; s.judge = { n: 0, next: Math.max(s.day + 20, JDG_FIRST), wise: 0 }; }
+  if (!s.judge) { if (s.day < 5) return; s.judge = { n: 0, next: debut(s, 'judge', Math.max(s.day + 20, JDG_FIRST)), wise: 0 }; }
   const j = s.judge;
   if (j.a !== undefined && (!both(s) || atWar(s, j.a, j.b!))) { s.judge = { n: j.n + 1, next: s.day + JDG_EVERY / 2, wise: j.wise }; return; } // eins der Länder ist untergegangen, oder sie schießen schon
   if (j.card) { if (s.day >= j.until!) meetJudge(s, j.card === 'end' ? 'ok' : 'split'); return; }

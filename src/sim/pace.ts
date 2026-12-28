@@ -41,6 +41,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'nextdoor': return e.how === 'start';
     case 'amass': return e.how === 'ready';
     case 'regain': return e.how === 'start' || e.how === 'chance';
+    case 'giveback': return e.how === 'start';
     case 'tide': return e.how === 'start';
     case 'nap': return e.how === 'start';
     case 'phoenix': return e.how === 'start';
@@ -105,6 +106,8 @@ export const weighty = (s: GameState): boolean => (s.asked === undefined || s.da
 const big = (e: GameEvent): boolean => {
   switch (e.type) {
     case 'dilemma': return true;
+    case 'chance': return e.how === 'open';
+    case 'giveback': return e.how === 'start';
     case 'regain': return e.how === 'start' || e.how === 'chance';
     case 'demand': return e.how === 'new';
     case 'showdown': case 'giant': case 'cabal': case 'feud': case 'coup': return e.how === 'start';
@@ -120,8 +123,17 @@ export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDL
  *  Mit festen Tagen lief jedes erste Halbjahr gleich ab. Nur in den ersten Tagen gewürfelt, laufende Partien behalten ihren Plan. */
 export const first = (s: GameState, day: number, key: number, early: number, span: number): number => (s.cities && s.day <= OPENING ? day - early + jitter(s, key, span) : day);
 export const OPENING = 6;
+/** Die acht langen Geschichten. Früher begannen alle in jedem ersten Jahr, und jede Partie fing gleich an. Jetzt lost jede Partie die Hälfte davon
+ *  aus, die gleich beginnt. Die übrigen folgen ab dem zweiten Jahr der Reihe nach, bis dahin haben die seltenen kleinen Abenteuer Platz. */
+export const SAGAS = ['gazette', 'fini', 'dragon', 'clock', 'worldgames', 'voyage', 'broker', 'judge'] as const;
+export const SAGA_NOW = 4, SAGA_LATER = 300, SAGA_STEP = 70;
+export function debut(s: GameState, id: (typeof SAGAS)[number], day: number): number {
+  if (!s.cities || s.day > OPENING || s.relSeed === undefined) return day;
+  const at = (x: string): number => roll(s.relSeed! + 11, 3, x), rank = SAGAS.filter((x) => at(x) < at(id)).length;
+  return rank < SAGA_NOW ? day : day + SAGA_LATER + (rank - SAGA_NOW) * SAGA_STEP;
+}
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
-export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
+export const ADV_GAPS = [110, 36, 24] as const, ADV_AGAIN = 45;
 /** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
 export const GRIM_SHARE = 0.93;
 export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;

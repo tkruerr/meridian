@@ -1,6 +1,6 @@
 // Lage: Warnungen dürfen nicht hinter Vorschlägen verschwinden.
 import { expect, it, describe } from 'vitest';
-import { LINES, lineKey, pickLines, richFirst, unhushed, tidyPast, foldPast } from '../src/ui/lines';
+import { LINES, lineKey, pickLines, richFirst, warFirst, unhushed, tidyPast, foldPast } from '../src/ui/lines';
 
 const make = (s: string) => [...s].map((c, i) => ({ cls: c === 'b' ? 'bad' : c === 'g' ? 'good' : '', i }));
 const show = (s: string, all = false) => { const r = pickLines(make(s), all); return { text: r.list.map((x) => (x.cls === 'bad' ? 'b' : x.cls || '-')[0]).join(''), rest: r.rest, ids: r.list.map((x) => x.i) }; };
@@ -55,4 +55,10 @@ it('Bei voller Kasse steht zuerst, wofür sich das Gold lohnt', () => {
   const l = [{ k: 'target' }, { k: 'grow', fix: [] }, { k: 'spend_loan', fix: [] }, { k: 'grow' }];
   expect(richFirst(l, 900, 2).map((x) => l.indexOf(x))).toEqual([1, 2, 0, 3]);
   expect(richFirst(l, 100, 2)).toEqual(l);
+});
+
+it('im Krieg stehen Vorschläge zum Gegner und zum Heer vor Post und Forschung, im Frieden ändert sich nichts', () => {
+  const l = [{ k: 'mail' }, { k: 'research' }, { k: 'pact', c: 7 }, { k: 'peace', c: 3 }, { k: 'arm' }];
+  expect(warFirst(l, [3]).map((x) => x.k)).toEqual(['peace', 'arm', 'mail', 'research', 'pact']);
+  expect(warFirst(l, [])).toEqual(l);
 });

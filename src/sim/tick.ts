@@ -87,6 +87,7 @@ import { napStep } from './nap';
 import { tideStep } from './tide';
 import { amassStep } from './amass';
 import { regainStep } from './regain';
+import { givebackStep } from './giveback';
 import { nextStep } from './nextdoor';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
@@ -289,7 +290,7 @@ export function* tickParts(s: GameState): Generator<void, void> {
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); ideasNews(s); oracleNews(s); clockStep(s); tinkerStep(s); }
+  if (s.cities) { fleetStep(s); yield; paceStep(s); deputyStep(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
@@ -309,7 +310,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   fameStep(s); yield;
   cabinetStep(s); yield;
   agentStep(s); yield;
-  needStep(s); lastStep(s); tideStep(s); amassStep(s); regainStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
+  needStep(s); lastStep(s); tideStep(s); amassStep(s); regainStep(s); givebackStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
