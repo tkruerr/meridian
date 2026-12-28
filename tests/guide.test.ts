@@ -25,8 +25,8 @@ it('Der Schwerpunkt entscheidet zwischen Fabriken und Universitäten', () => {
   expect(loadGame(saveGame(mind.s)).deputy).toMatchObject({ lean: 'mind' });
 }, 120000);
 it('Wer sparen lässt, hat nach einem Jahr mehr in der Kasse', () => {
-  const some = play(0, 'even', 200), save = play(3, 'even', 200);
-  expect(deputyKeep(save.s)).toBeCloseTo(DEPUTY_KEEP[3] * save.s.stats[save.p].income, 6);
+  const some = play(0, 'even', 200), save = play(2, 'even', 200);
+  expect(deputyKeep(save.s)).toBeCloseTo(DEPUTY_KEEP[2] * save.s.stats[save.p].income, 6);
   expect(save.s.countries[save.p].treasury).toBeGreaterThan(some.s.countries[some.p].treasury);
   expect(save.fab + save.uni).toBeLessThan(some.fab + some.uni);
 }, 120000);

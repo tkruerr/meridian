@@ -105,7 +105,7 @@ export const DEPUTY_LOG = 8, DEPUTY_EVERY = 5, DEPUTY_RESERVE = 10, DEPUTY_RISK 
 export const WING_WAR = 1.5, WING_PEACE = 3; // so viele Preise eines Geschwaders müssen in der Kasse liegen
 type Pick = [act: string, cmd: Command | null];
 
-export const DEPUTY_KEEP: readonly number[] = [DEPUTY_RESERVE, 40, 120, 300]; // Rücklage in Tagen Einkommen, zur Auswahl
+export const DEPUTY_KEEP: readonly number[] = [DEPUTY_RESERVE, 60, 250]; // Rücklage in Tagen Einkommen, zur Auswahl
 export const deputyKeep = (s: GameState): number => DEPUTY_KEEP[s.deputy?.keep ?? 0] * Math.max(0.05, s.stats[s.player].income);
 const LEAN: Record<DeputyLean, number> = { even: GROW_STUDY, gold: 0, mind: 1 }; // so viel zählt eine Universität gegenüber einer Fabrik
 const has = (s: GameState, cost: number): boolean => cost <= 0 || s.countries[s.player].treasury - cost >= deputyKeep(s);
