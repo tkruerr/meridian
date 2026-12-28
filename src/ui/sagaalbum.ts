@@ -20,7 +20,7 @@ const tried = (got: Set<string>, id: string, n: number): number => Array.from({ 
 /** Was davor kommt, als Hinweis auf eine Szene, die noch fehlt. */
 export function albumHint(id: string): string {
   const q = SAGA_SCENES.find((k) => k.id === id)!, task = SAGA_TASKS.find((k) => k.won === id || k.lost === id), last = SAGA_SCENES.find((k) => k.opt.some((o) => o.next === id));
-  if (id === 'wrong') return t('sg_al_wrong'); // führt über keine feste Antwort dorthin
+  if (id === 'wrong' || id === 'decoy') return t('sg_al_' + id); // dorthin führt keine feste Antwort
   if (q.during) return t('sg_al_during', { x: t('sg_' + q.during[0]) });
   if (task) return t(task.won === id ? 'sg_al_won' : 'sg_al_lost', { x: t('sg_' + task.id) });
   return last ? t('sg_al_after', { x: t('sg_' + last.id) }) : '';
