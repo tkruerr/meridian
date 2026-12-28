@@ -1,11 +1,11 @@
 // Der Zoo zieht um (nur Spieler): Ein Räuber, ein Pflanzenfresser und sein Futter müssen über den Fluss, das Boot trägt nur eins davon.
-// Allein gelassen frisst der eine den anderen an. Das alte Rätsel in zwei Besetzungen. Ohne Zufallsstrom.
+// Allein gelassen frisst der eine den anderen an. Das alte Rätsel in vier Besetzungen. Ohne Zufallsstrom.
 
 import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState } from './types';
 
-export const RAFT_TRIPS = 15, RAFT_OOPS = 3, RAFT_BEST = 7, RAFT_FIRST = 55, RAFT_GAP = 540, RAFT_SPREAD = 160, RAFT_DAYS = 12, RAFT_STAB = [1, 1, 2, 3] as const, RAFT_MOOD = 3;
+export const RAFT_TRIPS = 15, RAFT_OOPS = 3, RAFT_BEST = 7, RAFT_FIRST = 55, RAFT_GAP = 540, RAFT_SPREAD = 160, RAFT_DAYS = 12, RAFT_STAB = [1, 1, 2, 3] as const, RAFT_MOOD = 3, RAFT_CASTS = 4;
 /** Ufer (0 alt, 1 neu) von Räuber, Pflanzenfresser, Futter und Boot */
 export type RaftSide = readonly number[];
 export const RAFT_START: RaftSide = [0, 0, 0, 0];
@@ -28,7 +28,7 @@ export function raftTip(from: RaftSide): number {
 }
 export const raftOpen = (s: GameState): boolean => !!s.raft && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openRaft(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'raft'); s.raft = { until: s.day + RAFT_DAYS, cast: seed % 2, side: [...RAFT_START], trips: 0, oops: 0 }; s.raftNext = s.day + RAFT_GAP + jitter(s, 311, RAFT_SPREAD); s.events.push({ type: 'raft', how: 'start' });
+  began(s, 'raft'); s.raftCast = ((s.raftCast ?? Math.abs(Math.floor(seed))) + 1) % RAFT_CASTS; s.raft = { until: s.day + RAFT_DAYS, cast: s.raftCast, side: [...RAFT_START], trips: 0, oops: 0 }; s.raftNext = s.day + RAFT_GAP + jitter(s, 311, RAFT_SPREAD); s.events.push({ type: 'raft', how: 'start' });
 }
 /** 3: alles drüben ohne Missgeschick, 2: mit einem oder nach Umwegen, 1: gerade noch, 0: Der große Kahn musste helfen */
 export const raftScore = (home: boolean, trips: number, oops: number): number => (!home ? 0 : oops > 1 ? 1 : oops || trips > RAFT_BEST + 2 ? 2 : 3);
