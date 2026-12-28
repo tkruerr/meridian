@@ -390,7 +390,7 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 
 **Szenen der Agenten:** Diebstahl, Sabotage, Unruhe und Rufmord zeigen am Ende ein Bild (`src/ui/caper.ts`), geglückt oder geplatzt, mit eigenen Texten für die eigenen Agenten und für fremde im Land. Wer uns erfolgreich geschadet hat, bleibt dabei unbekannt.
 
-**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`). Geschenke zeigen sich höchstens alle 60 Tage.
+**Nachrichten mit Bild:** Generalstreik, ausgebautes Vorkommen, fertiger Stützpunkt, abgelehntes Bündnis, niedergeschlagener Aufstand und das erste Geschenk an ein Land haben eine kurze Szene (`src/ui/tidings.ts`), ebenso Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage (`src/ui/bulletins.ts`), dazu Gesandte, Tribut, Kriegshilfe, Neutralität und Unruhestifter (`src/ui/couriers.ts`, jede Art höchstens alle 60 Tage). Geschenke zeigen sich höchstens alle 60 Tage.
 
 **Szenen der Operationen:** Jede der acht Operationen an der Front hat ein eigenes Bild (`src/ui/opscene.ts`), beim ersten Mal und danach höchstens alle 120 Tage.
 
@@ -403,6 +403,8 @@ Ein **Staatenbund** (Fenster „Weltrat“) macht aus Bündnissen mehr: Mit zwei
 **Reden vor vielen Leuten:** Balkon, Marktplatz, Heuwagen, Hafen, Stadion, Straßenbahn und Musikpavillon wechseln sich ab (`src/ui/rally.ts`, `rally()` in `src/ui/films.ts`).
 
 **Eroberungen:** Der Einzug in eine Hauptstadt (sechs Bilder), das Ende eines Landes (fünf) und die neue Landkarte (drei) wechseln sich ab (`src/ui/conquest.ts`).
+
+**Beschlüsse im Weltrat:** Nach der Abstimmung zeigt ein Bild, was sich ändert, eines je Antrag. Für abgelehnte Anträge gibt es drei (`src/ui/verdict.ts`).
 
 **Silvester:** Fünf Bräuche wechseln sich Jahr für Jahr ab (`src/ui/midnight.ts`).
 

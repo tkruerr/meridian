@@ -179,6 +179,16 @@
     }
   },
   {
+    "id": "2026-12-28-elefantenbesuch",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": { "de": "Besuch mit Rüssel", "en": "A visitor with a trunk" },
+    "text": {
+      "de": "Gesandte kommen jetzt auf dem Elefanten, mit Blaskapelle oder im Heißluftballon. Auch Tribut, Kriegshilfe, Neutralität und Unruhestifter haben ein eigenes Bild. Wer keinen Tribut zahlt, schickt Rüben.",
+      "en": "Envoys now arrive on an elephant, with a brass band or by hot-air balloon. Tribute, war aid, neutrality and troublemakers have their own pictures too. Those who refuse tribute send turnips."
+    }
+  },
+  {
     "id": "2026-12-28-gipfel-ausgang",
     "date": "2026-12-28",
     "image": "vote",
@@ -189,6 +199,16 @@
     "text": {
       "de": "Ein Gipfeltreffen endet jetzt mit einem eigenen Bild: Eis im Park, ein Vogelnest in der Kanone, ein riesiges Sparschwein oder ein Tandem mit zwei Flaggen. Geht es schief, nimmt der Gast auch mal die Torte wieder mit.",
       "en": "Every summit now ends with its own picture: ice cream in the park, a bird's nest in the cannon, a giant piggy bank or a tandem with two flags. If it goes wrong, the guest may well take the cake back home."
+    }
+  },
+  {
+    "id": "2026-12-28-beschluesse",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Limbo am Schlagbaum", "en": "Limbo at the border" },
+    "text": {
+      "de": "Nach einer Abstimmung im Weltrat siehst du jetzt, was sich ändert: Kanonen werden zu Blumentöpfen, eine Rakete wird zur Rutsche, und der Schlagbaum taugt noch für Limbo. Geht ein Antrag schief, fliegen Papierflieger.",
+      "en": "After a vote in the world council you now see what changes: cannons become flower pots, a rocket becomes a slide, and the border barrier is still good for limbo. When a motion fails, paper planes fly."
     }
   },
   {
