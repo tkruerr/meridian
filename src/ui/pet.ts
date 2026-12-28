@@ -14,6 +14,8 @@ type Pose = 'sit' | 'sleep' | 'run' | 'sing' | 'sulk';
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
 export const PET_FILM = 80; // Platz in FILMS (main.ts)
 export interface PetShot { what: 'box' | 'name' | PetTale; kind?: PetKind; own: Land; /** nach der Antwort: Freude oder Schmollen */ mood?: 1 | -1 }
+/** Plätze der Tiere im Karton */
+export const PET_AT = 296, PET_STEP = 102;
 const INK = '#17202e';
 const poly = (c: Ctx, col: string, p: readonly number[]): void => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.fill(); };
 const curve = (c: Ctx, col: string, w: number, x: number, y: number, a: number, b: number, X: number, Y: number): void => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(a, b, X, Y); c.stroke(); };
@@ -41,16 +43,39 @@ function furry(c: Ctx, cat: boolean, t: number, p: Pose): void {
   c.save(); c.translate(0, -58); if (p === 'sing') c.rotate(-0.16 + 0.06 * Math.sin(t * 5)); face(c, cat, t, p); c.restore(); if (cat) { box(c, '#2f62c8', -13, -43, 26, 5, 2); oval(c, '#f4c84a', 0, -37, 4.5, 4.5); } else { box(c, '#c8301f', -13, -43, 26, 6, 2); oval(c, '#f4c84a', 0, -35, 5, 5); }
 }
 function goose(c: Ctx, t: number, p: Pose): void {
-  const W = '#fbfcff', S = '#d8e0ea', B = '#f08a24', step = p === 'run' ? Math.sin(t * 13) * 11 : 0, low = p === 'sleep' ? 15 : 0, sulk = p === 'sulk';
+  const W = '#fff8ec', S = '#e6d8c2', B = '#f08a24', step = p === 'run' ? Math.sin(t * 13) * 11 : 0, low = p === 'sleep' ? 15 : 0, sulk = p === 'sulk';
   if (!low) for (const d of [-1, 1]) { const x = d * 9 + d * step; line(c, B, 5, d * 8, -16, x, -3); poly(c, B, [x - 5, 0, x + 13, 0, x + 3, -6]); }
   poly(c, W, [-28, -34 + low, -50, -48 + low + 2 * Math.sin(t * 6), -24, -18 + low]); oval(c, W, 0, -30 + low, 32, 20); if (sulk) oval(c, S, 0, -28, 20, 13); else oval(c, S, -8, -31 + low + (p === 'run' ? 4 * Math.sin(t * 13) : 0), 20, 11);
   const hx = low ? 4 : p === 'run' ? 40 : sulk ? 4 : 22, hy = low ? -32 : p === 'run' ? -66 : p === 'sing' ? -88 : -80; if (low) { curve(c, W, 14, 24, -20, 44, -40, hx + 8, hy + 2); } else curve(c, W, 14, 20, -38, p === 'run' ? 26 : 32, -58, hx, hy);
   c.save(); c.translate(hx, hy); if (low) c.scale(-1, 1); if (sulk) c.scale(-1, 1); oval(c, W, 2, 0, 12.5, 11); const op = p === 'sing' ? 5 + 2 * Math.sin(t * 9) : 0.6; if (p === 'sing') c.rotate(-0.35); poly(c, B, [11, -5, 32, -1 - op, 12, 1]); poly(c, '#d8701a', [11, 1, 28, 1 + op, 11, 6]); if (low || (t + 1) % 3.7 < 0.14) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(4, -3, 3.4, 0.2, 2.9); c.stroke(); } else { oval(c, INK, 4, -3, 2.6, 3); oval(c, '#fff', 5, -4.2, 0.9, 0.9); } c.restore();
   if (!low && !sulk) { c.save(); c.translate(p === 'run' ? 27 : 25, p === 'run' ? -52 : -54); c.rotate(0.2); poly(c, '#c8301f', [-9, -3, 9, -3, 7, 5, -7, 5]); poly(c, '#c8301f', [-7, 3, -14, 14, -3, 6]); c.restore(); }
 }
+const lids = (c: Ctx, d: number, y: number, shut: boolean, r = 3): void => { if (shut) { c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.arc(d, y, 3.6, 0.2, 2.9); c.stroke(); } else { oval(c, INK, d, y, r, r * 1.2); oval(c, '#fff', d + 1, y - 1.4, 1.1, 1.1); } };
+function penguin(c: Ctx, t: number, p: Pose): void {
+  const N = '#2c3a5a', D = '#1e2944', W = '#fff8ec', B = '#ff9a2e', shut = p === 'sleep' || (t + 1) % 3.7 < 0.14, wide = p === 'sing', sulk = p === 'sulk';
+  if (p === 'run') { // Penguine rutschen auf dem Bauch
+    c.save(); c.translate(0, -19 + 2 * Math.sin(t * 13)); c.rotate(-0.08); for (const d of [-1, 1]) poly(c, B, [-34, d * 5, -52, d * 11 - 4, -50, d * 11 + 5]); oval(c, N, 0, 0, 40, 19); oval(c, W, 6, 8, 34, 11); c.save(); c.translate(-2, -6); c.rotate(-0.5 + 0.3 * Math.sin(t * 13)); oval(c, D, -14, -4, 21, 7); c.restore(); c.save(); c.translate(38, -14); oval(c, N, 0, 0, 17.5, 16.5); oval(c, W, 6, 3, 10, 10); lids(c, 7, -2, shut); poly(c, B, [13, -1, 30, 3, 13, 8]); c.restore(); box(c, '#e8483a', 20, -7, 8, 20, 4); c.restore();
+    for (const q of [0, 1]) line(c, 'rgba(255,255,255,.8)', 3, -62 - q * 8, -10 - q * 14, -44 - q * 6, -10 - q * 14); return;
+  }
+  const low = p === 'sleep' ? 1 + 0.02 * Math.sin(t * 1.8) : 1, flap = wide ? 0.95 + 0.3 * Math.sin(t * 9) : 0.16 + 0.05 * Math.sin(t * 2), wob = p === 'sit' ? 0.03 * Math.sin(t * 2) : p === 'sleep' ? 0.07 : 0;
+  for (const d of [-1, 1]) poly(c, B, [d * 4, -7, d * 22, 1, d * 13, 2, d * 2, 1]); c.save(); c.rotate(wob); c.scale(1, low); for (const d of [-1, 1]) { c.save(); c.translate(d * 21, -46); c.rotate(-d * flap); oval(c, D, 0, 16, 7, 19); c.restore(); }
+  oval(c, N, 0, -31, 26, 29); if (!sulk) oval(c, W, 0, -28, 18.5, 24); c.save(); c.translate(0, -63); if (wide) c.rotate(0.08 * Math.sin(t * 5)); oval(c, N, 0, 0, 20, 18.5); poly(c, N, [-5, -15, -2, -25, 1, -17, 5, -24, 6, -15]);
+  if (!sulk) { for (const d of [-1, 1]) oval(c, W, d * 7, 1, 9, 10); oval(c, W, 0, 7, 12, 8); for (const d of [-1, 1]) { lids(c, d * 7.6, -1, shut); oval(c, 'rgba(255,130,120,.6)', d * 12.4, 6, 3.4, 2.4); } if (wide) { poly(c, '#d8701a', [-7, 6, 7, 6, 0, 15 + 2 * Math.sin(t * 9)]); poly(c, B, [-8, 5, 8, 5, 0, -2]); } else poly(c, B, [-7.5, 3, 7.5, 3, 0, 11]); } c.restore();
+  box(c, '#e8483a', -17, -49, 34, 8, 4); for (const x of [-10, 0, 10]) box(c, '#fff2dc', x - 2, -49, 4, 8, 0); c.save(); c.translate(11, -42); c.rotate(-0.15); box(c, '#e8483a', -4, 0, 9, 18, 2); box(c, '#fff2dc', -4, 11, 9, 4, 0); c.restore(); c.restore();
+}
+function hedgehog(c: Ctx, t: number, p: Pose): void {
+  const S = '#8a5c3c', L = '#b8865a', F = '#f4d8b0', shut = p === 'sleep' || (t + 1) % 3.7 < 0.14, wide = p === 'sing';
+  const prick = (x: number, y: number, rx: number, ry: number, a: number, b: number): void => { for (const [k, col, n] of [[1.24, '#5e3c28', 17], [1.08, S, 14], [0.86, L, 11]] as const) { const q: number[] = []; for (let i = 0; i <= n * 2; i++) { const u = a + ((b - a) * i) / (n * 2), r = i % 2 ? k : k * 0.8, z = 1 + 0.025 * Math.sin(t * 5 + i); q.push(x + Math.cos(u) * rx * r * z, y + Math.sin(u) * ry * r * z); } poly(c, col, q); } };
+  if (p === 'sleep') { prick(0, -23 - Math.sin(t * 1.8), 31, 22, 0, 6.284); oval(c, F, 14, -14, 14, 11); lids(c, 13, -16, true); oval(c, INK, 27, -13, 3.6, 3.2); for (const x of [2, 12]) oval(c, F, x, -4, 6, 4); return; }
+  if (p === 'run') { const a = Math.sin(t * 13) * 9; for (const [x, d] of [[-18, 1], [-6, -1], [14, -1], [24, 1]] as const) { line(c, '#c8986a', 8, x, -16, x + d * a * 0.7, -4); oval(c, '#c8986a', x + d * a * 0.7 + 2, -3, 6, 4); } oval(c, F, 6, -20, 34, 14); prick(-6, -29, 31, 26, 2.6, 6.7); oval(c, F, 32, -26, 17, 13.5); oval(c, '#e8b88a', 23, -36, 6, 6.6); lids(c, 34, -30, shut); oval(c, INK, 50, -25, 4.4, 3.8); c.strokeStyle = INK; c.lineWidth = 1.8; c.beginPath(); c.arc(38, -22, 6, 0.3, 2.2); c.stroke(); return; }
+  prick(0, -40, 34, 36, 0, 6.284); for (const d of [-1, 1]) oval(c, '#c8986a', d * 11, -3, 9, 5.4);
+  if (p === 'sulk') return;
+  oval(c, F, 0, -23, 20, 21); c.save(); c.translate(0, -52); if (wide) c.rotate(0.08 * Math.sin(t * 5)); for (const d of [-1, 1]) { oval(c, F, d * 17, -11, 6.4, 7); oval(c, '#f0a89a', d * 17, -10, 3.4, 4); } oval(c, F, 0, 0, 21, 18); for (const d of [-1, 1]) { lids(c, d * 8.4, -3, shut, 3.4); oval(c, 'rgba(255,130,120,.55)', d * 14, 5, 4, 2.8); } if (wide) { oval(c, '#6a1f2a', 0, 11, 5, 5.6); oval(c, '#f08a9a', 0, 13.4, 3, 2.6); } else { c.strokeStyle = INK; c.lineWidth = 1.7; c.beginPath(); c.arc(0, 6, 5, 0.3, 2.84); c.stroke(); } oval(c, INK, 0, 3, 5, 4.2); oval(c, '#fff', 1.4, 1.6, 1.3, 1); c.restore();
+  for (const d of [-1, 1]) { line(c, F, 7, d * 15, -29, d * 8, wide ? -34 : -22); oval(c, '#e8b88a', d * 7, wide ? -34 : -21, 4.6, 4); } if (!wide) { oval(c, '#e8483a', 0, -23, 8.6, 8); line(c, '#5e3c28', 2, 0, -30, 2, -35); oval(c, '#8cf070', 5.4, -34, 4, 2.2, -0.4); } else { oval(c, '#e8483a', -13, -84, 7, 6.6); line(c, '#5e3c28', 2, -13, -90, -11, -94); }
+}
 /** Tier mit den Füßen bei x, y; k 1 ist etwa 85 hoch */
 export function drawPet(c: Ctx, kind: PetKind, x: number, y: number, k: number, t: number, p: Pose = 'sit', flip = false): void {
-  c.save(); c.lineCap = c.lineJoin = 'round'; c.translate(x, y); oval(c, 'rgba(20,14,24,.25)', 0, 0, 36 * k, 6 * k); c.scale(flip ? -k : k, k); if (kind === 'goose') goose(c, t, p); else furry(c, kind === 'cat', t, p); c.restore();
+  c.save(); c.lineCap = c.lineJoin = 'round'; c.translate(x, y); oval(c, 'rgba(20,14,24,.25)', 0, 0, 36 * k, 6 * k); c.scale(flip ? -k : k, k); if (kind === 'goose') goose(c, t, p); else if (kind === 'penguin') penguin(c, t, p); else if (kind === 'hedgehog') hedgehog(c, t, p); else furry(c, kind === 'cat', t, p); c.restore();
 }
 
 /** Zimmer im Palast */
@@ -59,13 +84,13 @@ function hall(c: Ctx, night = false): void {
   fill(c, night ? ['#3a2a3a', '#241a28'] : ['#b8743e', '#8a5028'], 320, 700); for (const x of [110, 890]) { box(c, night ? '#5a4a5a' : '#8a6234', x - 60, 60, 120, 190, 4); box(c, night ? '#1a2244' : '#9ad4f4', x - 51, 69, 102, 172, 2); line(c, night ? '#5a4a5a' : '#8a6234', 7, x, 66, x, 244); line(c, night ? '#5a4a5a' : '#8a6234', 7, x - 54, 150, x + 54, 150); }
 }
 const note = (c: Ctx, x: number, y: number, col = INK): void => { oval(c, col, x, y, 9, 6.5); line(c, col, 3.5, x + 7.5, y, x + 7.5, y - 32); line(c, col, 5, x + 8, y - 31, x + 18, y - 25); };
-const print = (c: Ctx, x: number, y: number, k: number, col: string, r: number, kind?: PetKind): void => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); if (kind === 'goose') { poly(c, col, [0, 10, -11, -7, -4, -5, 0, -12, 4, -5, 11, -7]); c.restore(); return; } oval(c, col, 0, 4, 8, 6); for (const [a, b] of [[-9, -3], [-3, -9], [4, -9], [10, -3]]) oval(c, col, a, b, 3, 3.8); c.restore(); };
+const print = (c: Ctx, x: number, y: number, k: number, col: string, r: number, kind?: PetKind): void => { c.save(); c.translate(x, y); c.rotate(r); c.scale(k, k); if (kind === 'goose' || kind === 'penguin') { poly(c, col, [0, 10, -11, -7, -4, -5, 0, -12, 4, -5, 11, -7]); c.restore(); return; } oval(c, col, 0, 4, 8, 6); for (const [a, b] of [[-9, -3], [-3, -9], [4, -9], [10, -3]]) oval(c, col, a, b, 3, 3.8); c.restore(); };
 type Draw = (c: Ctx, s: PetShot, t: number, flag: FlagFn, pet: (x: number, y: number, k: number, p?: Pose, flip?: boolean) => void) => void;
 const SCENES: Record<PetShot['what'], Draw> = {
   box(c, _s, t) {
     fill(c, ['#5a86b8', '#cfe2ee'], -60, 300); box(c, '#e8dcc0', -60, -60, 1120, 376, 0); for (let i = 0; i < 7; i++) for (let r = 0; r < 9; r++) box(c, 'rgba(160,130,80,.13)', -60 + i * 170 + (r % 2) * 85, -56 + r * 42, 164, 37, 3); box(c, '#5a3420', 340, -20, 320, 336, 8); for (const x of [354, 506]) { box(c, '#7a4a2c', x, 0, 140, 310, 5); box(c, '#6a3e24', x + 18, 24, 104, 110, 4); box(c, '#6a3e24', x + 18, 158, 104, 126, 4); } for (const x of [486, 514]) oval(c, '#f4c84a', x, 168, 7, 7);
     for (const x of [262, 738]) { box(c, '#fff8e8', x - 24, -60, 48, 376, 0); box(c, '#d8c8a4', x - 32, 292, 64, 24, 2); } fill(c, ['#cfc4b0', '#a89c88'], 316, 700); for (let i = 0; i < 3; i++) box(c, 'rgba(90,76,58,.25)', -60, 340 + i * 34, 1120, 5, 0);
-    PET_KINDS.forEach((k, i) => { const x = 340 + i * 160; drawPet(c, k, x, 338 - 5 * Math.abs(Math.sin(t * 2.4 + i * 2)), 1.75, t + i * 1.3, i === Math.floor(t / 1.6) % 3 ? 'sing' : 'sit'); }); box(c, '#b8864a', 236, 306, 528, 86, 4); box(c, '#d0a062', 236, 306, 528, 12, 2); poly(c, '#c8965a', [236, 308, 194, 338, 206, 350, 240, 330]); poly(c, '#c8965a', [764, 308, 806, 338, 794, 350, 760, 330]); for (const d of [-1, 0, 1]) { c.fillStyle = '#e0483a'; c.beginPath(); const x = 500 + d * 160; c.moveTo(x, 372); c.bezierCurveTo(x - 30, 350, x - 14, 328, x, 344); c.bezierCurveTo(x + 14, 328, x + 30, 350, x, 372); c.fill(); }
+    PET_KINDS.forEach((k, i) => { const x = PET_AT + i * PET_STEP; drawPet(c, k, x, 338 - 5 * Math.abs(Math.sin(t * 2.4 + i * 2)), 1.5, t + i * 1.3, i === Math.floor(t / 1.6) % 5 ? 'sing' : 'sit'); }); box(c, '#b8864a', 236, 306, 528, 86, 4); box(c, '#d0a062', 236, 306, 528, 12, 2); poly(c, '#c8965a', [236, 308, 194, 338, 206, 350, 240, 330]); poly(c, '#c8965a', [764, 308, 806, 338, 794, 350, 760, 330]); for (const d of [-2, -1, 0, 1, 2]) { c.fillStyle = '#e0483a'; c.beginPath(); const x = 500 + d * PET_STEP; c.moveTo(x, 372); c.bezierCurveTo(x - 30, 350, x - 14, 328, x, 344); c.bezierCurveTo(x + 14, 328, x + 30, 350, x, 372); c.fill(); }
   },
   name(c, _s, t, _f, pet) { hall(c); glow(c, 'rgba(255,240,190,.8)', 500, 220, 230); oval(c, '#7a1f38', 500, 340, 150, 26); oval(c, '#a82c4c', 500, 326, 150, 24); for (const d of [-1, 1]) oval(c, '#f4c84a', 500 + d * 146, 330, 11, 11); pet(500, 324, 2.6, Math.floor(t / 2.4) % 2 ? 'sing' : 'sit'); },
   nap(c, s, t, flag, pet) {

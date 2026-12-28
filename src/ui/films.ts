@@ -137,7 +137,7 @@ import { barterSpot, type BarterShot } from './barter';
 import { DARK_FAILS, DARK_ROUNDS, DARK_STAB, darkDone, darkLit, darkOpen, darkScore, darkTown, darkLeft } from '../sim/dark';
 import { darkSpot, type DarkShot } from './dark';
 import { PET_KINDS, PET_TALES, petBlock, petOpen, type PetPick } from '../sim/pet';
-import { petCalled, petSub } from './pet';
+import { PET_AT, PET_STEP, petCalled, petSub } from './pet';
 import { PRANK_ASKS, PRANK_CALLS, PRANK_FACTS, PRANK_STAB, prankBook, prankOpen, prankScore } from '../sim/prank';
 import { type PrankNote, type PrankShot } from './prank';
 import { PREMIERES } from './premiere';
@@ -1887,7 +1887,7 @@ export const petFilm = (o: Studio, fresh: boolean): Film => reel((function* (): 
     const shot: Shot = { k: 'pet', what: 'box', own }; let got = -1;
     yield { shot, chap, title: t('pt_box_t'), text: t('pt_box'), sound: fresh ? 'cheer' : undefined };
     if (s.pet !== x) return;
-    yield { shot, chap, text: t('pt_box_q'), picks: [...PET_KINDS.map((k, i): Pick => ({ icon: '', bare: true, spot: [264 + i * 160, 160, 152, 226], label: t('ptk_' + k), go: () => { got = i; o.run({ t: 'pet', act: 'take', i }); } })), { icon: 'X', cls: 'quiet', label: t('pt_no'), go: () => o.run({ t: 'pet', act: 'take', i: -1 }) }] };
+    yield { shot, chap, text: t('pt_box_q'), picks: [...PET_KINDS.map((k, i): Pick => ({ icon: '', bare: true, spot: [PET_AT - 49 + i * PET_STEP, 176, 98, 212], label: t('ptk_' + k), go: () => { got = i; o.run({ t: 'pet', act: 'take', i }); } })), { icon: 'X', cls: 'quiet', label: t('pt_no'), go: () => o.run({ t: 'pet', act: 'take', i: -1 }) }] };
     if (got < 0) return;
   }
   const kind = s.pet?.kind; if (!kind) return;

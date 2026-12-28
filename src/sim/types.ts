@@ -366,7 +366,7 @@ export type IdeaSuit = 'gold' | 'heart' | 'brain' | 'star';
 export type StarId = 'copy' | 'magnet' | 'alarm' | 'scare' | 'rainbow' | 'gnome' | 'jam' | 'twin';
 export type IdeaId = 'market' | 'boots' | 'pig' | 'sale' | 'ice' | 'party' | 'cake' | 'open' | 'night' | 'contest' | 'crane' | 'tidy' | StarId;
 /** Ottos Trickkarten im Krieg (tricks.ts) */
-export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves';
+export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves' | 'skates' | 'soap' | 'socks' | 'tramp';
 /** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
 export type GazetteTone = 'fact' | 'side' | 'loud';
 export type GazetteAct = 'pick' | 'back' | 'ok' | GazetteTone;
@@ -926,7 +926,7 @@ export interface CircusJob { /** 1: Monster in der Küche */ kit?: number; until
 /** Brot für alle: welches Dorf, Weg des Lieferwagens, wie oft umgekehrt (loaf.ts) */
 export interface LoafJob { /** 1: der Schulhof wird bunt */ kit?: number; until: number; seed: number; round: number; path: number[]; backs: number }
 /** Das Palasttier: Art, Name (Nummer), Zuneigung, offenes Erlebnis und was schon war (pet.ts) */
-export type PetKind = 'cat' | 'dog' | 'goose';
+export type PetKind = 'cat' | 'dog' | 'goose' | 'penguin' | 'hedgehog';
 export type PetTale = 'nap' | 'sausage' | 'paws' | 'anthem' | 'vase' | 'car' | 'lost' | 'photo' | 'sneeze' | 'mud' | 'spy' | 'smoke' | 'dig';
 export interface PetLife { kind?: PetKind; called?: number; love: number; next: number; since?: number; until?: number; tale?: PetTale; seen?: PetTale[]; count?: number; last?: 'hero' | 'day'; stroke?: number }
 /** Der Tauschmarkt: welcher Markt, besuchte Stände, Fehlversuche (barter.ts) */

@@ -169,6 +169,19 @@
     }
   },
   {
+    "id": "2026-12-28-pinguin",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Ein Pinguin im Palast",
+      "en": "A penguin in the palace"
+    },
+    "text": {
+      "de": "Im Karton vor der Tür warten jetzt fünf Tiere. Neu dabei sind der Pinguin, der auf dem Bauch durch den Spiegelsaal rutscht, und der Igel mit seinem Apfel. General Otto hat außerdem vier neue Trickkarten in der Kiste: Rollschuhe für alle, Schmierseife am Hang, Omas Stricksocken und ein Trampolin vor der Mauer.",
+      "en": "Five animals now wait in the box at the door. New are the penguin, who slides through the hall of mirrors belly first, and the hedgehog with its apple. General Otto also has four new trick cards: roller skates for all, soap on the slope, granny's knitted socks and a trampoline by the wall."
+    }
+  },
+  {
     "id": "2026-12-28-neues-zuerst",
     "date": "2026-12-28",
     "image": "deep",

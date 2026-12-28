@@ -6,7 +6,7 @@ import { applyEffect, costPay, type Effect } from './dilemma-more';
 import { grim, quiet } from './pace';
 import type { GameState, PetKind, PetTale } from './types';
 
-export const PET_KINDS: readonly PetKind[] = ['cat', 'dog', 'goose'];
+export const PET_KINDS: readonly PetKind[] = ['cat', 'dog', 'goose', 'penguin', 'hedgehog'];
 export const PET_FIRST = 27, PET_AGAIN = 300, PET_GAP = 48, PET_SPREAD = 30, PET_DAYS = 30, PET_NAMES = 4, PET_LOVE = 40, PET_TRUE = 60, PET_MIN = 3, STROKE_DAYS = 12, STROKE_LOVE = 4;
 export type PetPick = 0 | 1 | 2;
 /** Folge und Zuneigung je Antwort; Gold in Tageseinkommen. hero: nur einmal und nur, wenn es dich mag. */
