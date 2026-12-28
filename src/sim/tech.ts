@@ -83,7 +83,7 @@ export function setResearch(s: GameState, c: number, id: string, after = false):
 
 export function grantTech(s: GameState, c: number, id: string): void {
   const k = s.countries[c];
-  if (hasTech(s, c, id) || k.labs?.includes(id)) return;
+  if (hasTech(s, c, id) || (k.labs?.includes(id) && !LAB_BY_ID[id].again)) return;
   if (LAB_BY_ID[id]) (k.labs ??= []).push(id); else (k.techs ??= []).push(id);
   if (k.research?.id === id) delete k.research;
   if (k.prints) { k.prints = k.prints.filter((x) => x !== id); if (!k.prints.length) delete k.prints; }
