@@ -3666,6 +3666,13 @@ export const moleFilm = (o: Studio, fresh: boolean): Film => reel((function* ():
 // ---------- Kurze Filme zu großen Augenblicken ----------
 /** Kurzfilm zu einem Ereignis des Spielers, sonst null. */
 /** Bilder zu Weltereignissen. */
+/** Eine Operation zeigt ihr Bild beim ersten Mal und dann höchstens alle 120 Tage */
+const opSeen = { game: 0, day: new Map<string, number>() };
+function opFresh(s: GameState, op: string): boolean {
+  if (opSeen.game !== (s.relSeed ?? 0)) { opSeen.game = s.relSeed ?? 0; opSeen.day.clear(); }
+  const last = opSeen.day.get(op); if (last !== undefined && s.day >= last && s.day - last < 120) return false;
+  opSeen.day.set(op, s.day); return true;
+}
 /** Kleine Nachrichten, die ein eigenes Bild bekommen; Geschenke nur beim ersten Mal je Land und höchstens alle 60 Tage */
 const gifted = { from: 0, last: -Infinity, seen: new Set<number>() };
 function tiding(s: GameState, e: GameEvent): { id: TidingId; other?: number; n?: number; good: boolean } | null {
@@ -3881,6 +3888,10 @@ export function shortFilm(o: Studio, e: GameEvent): Film | null {
   if (e.type === 'spy' && (e.by === p || e.target === p)) return reel((function* (): Script { // wie der Einsatz ausging; wer uns erfolgreich bestohlen hat, bleibt unbekannt
     const own = e.by === p, say = t(`cap_${own ? '' : 'x_'}${e.op}_${e.ok ? 'ok' : 'no'}`, { c: own ? o.name(e.target) : e.ok ? '' : o.name(e.by) });
     yield { shot: { k: 'caper', op: e.op, ok: e.ok, at: land(s, e.target) }, chap: t(own ? 'cap_chap' : 'cap_chap_x', { date: o.date() }), title: e.tech ? t('tech_' + e.tech) : t('op_' + e.op), text: say, sound: e.ok === own ? 'cheer' : 'deny', ms: long(say) + 900 };
+  })());
+  if (e.type === 'op' && e.by === p && opFresh(s, e.op)) return reel((function* (): Script { // Operation an der Front (opscene.ts)
+    const say = t('opx_' + e.op, { c: e.target >= 0 ? o.name(e.target) : '' });
+    yield { shot: { k: 'op', op: e.op, own: land(s, p), other: e.target >= 0 ? land(s, e.target) : undefined }, chap: t('opx_chap', { date: o.date() }), title: t('o_' + e.op), text: say, sound: ({ barrage: 'battle', regroup: 'peace', airlift: 'jet', ambush: 'select', partisans: 'select', feint: 'notify' } as Partial<Record<string, 'battle' | 'peace' | 'jet' | 'select' | 'notify'>>)[e.op] ?? 'move', ms: long(say) + 900 };
   })());
   const tide = tiding(s, e); if (tide) return reel((function* (): Script { // Nachrichten mit Bild (tidings.ts)
     const { id, other = -1, n, good } = tide, say = t('tid_' + id + (n !== undefined ? n : ''), { c: other >= 0 ? o.name(other) : '' });
