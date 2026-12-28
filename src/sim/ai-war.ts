@@ -34,6 +34,9 @@ const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechne
 interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean; run?: number[] }
 /** Um so viel stärker muss eine Landung sein, wenn zwei feindliche Flotten den Nachschub sperren: Sie muss gelingen, bevor die Vorräte leer sind. */
 const SHUT_NEED = 1.6;
+/** So viele Meeresfelder fährt ein gleich starkes Heer höchstens: Weiter weg schmilzt es unterwegs schneller, als es dort nützt. Wer dreimal so stark ist, fährt überallhin. */
+export const SAIL_CELLS = 50, SAIL_FREE = 3;
+const SAIL_WAIT = 20;
 const WEAK_FOE = 2, COVERED = 4.5; // so nah steht, wer ein Feld deckt
 interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land'; run?: number[] }
 
@@ -182,6 +185,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
   }
 
+  const might = own.reduce((v, x) => v + x.pow, 0) / Math.max(1, clusters.reduce((v, k) => v + k.pow, 0)), sails = only || might >= SAIL_FREE ? Infinity : SAIL_CELLS * Math.max(0.6, might);
   let paths = only ? PATHS_PLAYER : PATHS + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
   const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
@@ -192,7 +196,16 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     if (paths <= 0) return false;
     if (!dead.some((x) => cellDistance(x, cell, W) <= 3)) {
       paths--;
-      if (orderMove(s, a, cell, far > 0 ? SEARCH_FAR : SEARCH_NEAR)) return true;
+      if (orderMove(s, a, cell, far > 0 ? SEARCH_FAR : SEARCH_NEAR)) {
+        if (s.owner[cell] === id || a.path.length <= sails || a.path.reduce((n, x) => n + (s.terrain[x] === 0 ? 1 : 0), 0) <= sails) return true;
+        // Zu weit übers Meer: Wer schon fährt, kehrt heim, die übrigen bleiben für Näheres da
+        a.path = [];
+        dead.push(cell);
+        const back = s.terrain[a.cell] === 0 ? shelter(s, id, a.cell, clusters) : -1;
+        if (back >= 0) return orderMove(s, a, back, SEARCH_FAR);
+        a.wait = s.day + SAIL_WAIT;
+        return false;
+      }
       if (far > 0) far--;
       dead.push(cell);
     }
@@ -230,6 +243,13 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       continue;
     }
     free.push(x);
+  }
+
+  // Wer auf See ist, bleibt bei seinem Ziel, solange dort noch der Feind oder das eigene Land liegt: Sonst kehrten ganze Heere mitten
+  // auf dem Meer mehrmals um, schmolzen dort weg und kamen nie an
+  if (!only) for (let i = free.length - 1; i >= 0; i--) {
+    const a = free[i].a, end = a.path.length ? a.path[a.path.length - 1] : -1;
+    if (s.terrain[a.cell] === 0 && end >= 0 && s.terrain[end] !== 0 && (isEnemy.has(s.owner[end]) || s.owner[end] === id)) free.splice(i, 1);
   }
 
   yield;
