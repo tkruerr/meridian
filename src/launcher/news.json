@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-letztes-kapitel",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das letzte Kapitel gabelt sich",
+      "en": "Campaign: the final chapter branches out"
+    },
+    "text": {
+      "de": "Auf den friedlichen Wegen zum Ende der Kampagne wartet jetzt je eine neue Szene mit zwei Abzweigungen. Überzeugst du die Zweifler, oder bittest du ausgerechnet deinen Gegner herein? Zeigst du dem Zirkel, was du kannst, oder was du hast? Und wer druckt die Akten, wenn die Druckerei brennt? Dazu kommt ein zehntes Ende. Fremde Länder brechen die Geschichte nun bis zum Schluss nicht mehr mit einem Krieg ab, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
+      "en": "Each peaceful route to the end of the campaign now has a new scene with two ways forward. Do you convince the doubters, or invite your opponent of all people inside? Do you show the Circle what you can do, or what you have? And who will print the files when the printing house is on fire? There is also a tenth ending. Other countries no longer interrupt the story with a war right up to the end, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
     "id": "2026-12-28-zwoelf-masken",
     "date": "2026-12-28",
     "image": "safe",
@@ -156,6 +169,58 @@
     }
   },
   {
+    "id": "2026-12-28-nachrichten-zwei",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Ein Regenschirm für ein ganzes Land",
+      "en": "An umbrella for a whole country"
+    },
+    "text": {
+      "de": "Noch mehr Nachrichten haben jetzt ein Bild: Schutzgarantien, erfüllte Aufträge, Kredite und das Ende einer Friedensauflage. Im leeren Tresor wohnen zwei Motten, und aus der alten Eisenkugel wird eine Kegelkugel.",
+      "en": "Even more news now comes with a picture: guarantees, completed tasks, loans and the end of a peace term. Two moths live in the empty safe, and the old iron ball becomes a bowling ball."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfel-ausgang",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Nach dem Gipfel gibt es Eis",
+      "en": "Ice cream after the summit"
+    },
+    "text": {
+      "de": "Ein Gipfeltreffen endet jetzt mit einem eigenen Bild: Eis im Park, ein Vogelnest in der Kanone, ein riesiges Sparschwein oder ein Tandem mit zwei Flaggen. Geht es schief, nimmt der Gast auch mal die Torte wieder mit.",
+      "en": "Every summit now ends with its own picture: ice cream in the park, a bird's nest in the cannon, a giant piggy bank or a tandem with two flags. If it goes wrong, the guest may well take the cake back home."
+    }
+  },
+  {
+    "id": "2026-12-28-silvester",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zwölf Trauben um Mitternacht",
+      "en": "Twelve grapes at midnight"
+    },
+    "text": {
+      "de": "Silvester sieht jetzt jedes Jahr anders aus: Feuerwerk, zwölf Trauben, ein Sprung vom Stuhl, Eisbaden mit Pinguinen oder eine Turmuhr, die um fünf vor zwölf klemmt.",
+      "en": "New Year's Eve now looks different every year: fireworks, twelve grapes, a jump off a chair, an icy swim with penguins or a tower clock stuck at five to twelve."
+    }
+  },
+  {
+    "id": "2026-12-28-reden-nachwirkung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was von deiner Rede bleibt",
+      "en": "What remains of your speech"
+    },
+    "text": {
+      "de": "Nach jeder Rede siehst du jetzt, was sie bewirkt hat: Mal steht dein Satz an der Schultafel, mal wickelt der Fischhändler Heringe darin ein. Zehn neue Bilder wechseln sich ab.",
+      "en": "After every speech you now see what it did: sometimes your line ends up on the school blackboard, sometimes the fishmonger wraps herring in it. Ten new pictures take turns."
+    }
+  },
+  {
     "id": "2026-12-28-lage-hilft",
     "date": "2026-12-28",
     "image": "shield",
@@ -205,6 +270,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-frontblick",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Direkt zur Front",
+      "en": "Straight to the front"
+    },
+    "text": {
+      "de": "Erklärst du einen Krieg, fährt die Karte gleich dorthin, wo er beginnt: an die gemeinsame Grenze oder an die nächste Küste.",
+      "en": "When you declare war, the map moves straight to where it begins: the shared border or the nearest coast."
     }
   },
   {
@@ -3193,8 +3271,8 @@
       "en": "A new game never erases the old one"
     },
     "text": {
-      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien.",
-      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept."
+      "de": "Bisher teilten sich alle Partien drei automatische Speicherplätze. Jetzt behält jede Partie ihren letzten Stand, und du findest ihn mit Land und Datum unter „Spielstände“. Aufgehoben werden bis zu sechs andere Partien. Ist der neueste Stand einmal beschädigt, geht es mit dem nächstälteren weiter.",
+      "en": "Until now all games shared three automatic save slots. Now every game keeps its latest state, and you find it with country and date under “Saved games”. Up to six other games are kept. If the latest state is ever damaged, you continue from the one before it."
     }
   },
   {

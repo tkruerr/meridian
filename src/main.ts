@@ -10,7 +10,7 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
 import { cellDistance } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
@@ -173,7 +173,7 @@ import {
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
-import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, loadNewest, requestPersistence, saveToSlot, type SaveEntry } from './save';
 import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
@@ -2064,8 +2064,9 @@ async function actSave(a: string, id: string) {
   if (a !== 'del') pendingDelete = '';
   try {
     if (a === 'load') {
-      const r = await loadFromSlot(store, id);
+      const r = savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
       adopt(r.state);
+      if (r.older) pauseNote = 'sav_older';
       started = true;
       savesOpen = false;
       saveMsg = r.migrated ? t('migrated') : '';
@@ -2075,7 +2076,7 @@ async function actSave(a: string, id: string) {
     else if (a === 'del') {
       if (pendingDelete === id) { await store.delete(id); pendingDelete = ''; } else pendingDelete = id;
     }
-  } catch (e) { saveMsg = saveError(e); }
+  } catch (e) { saveMsg = saveError(e); savesOpen = true; } // sonst passiert am Startbildschirm scheinbar nichts
   await refreshSaves();
 }
 
@@ -2184,13 +2185,14 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   render();
 }
 
+/** Abstand zweier Zellen in Feldern, auch über den Kartenrand hinweg. */
+const gap = (cell: number, from: number) => { const x = Math.abs((cell % s.W) - (from % s.W)); return Math.hypot(Math.min(x, s.W - x), Math.floor(cell / s.W) - Math.floor(from / s.W)); };
 /** Die Armee, auf die der Berater zeigt: die in der Hauptstadt, sonst irgendeine an Land. */
 const coachArmy = () => { const p = s.player, mine = s.armies.filter((a) => a.owner === p); return mine.find((x) => x.cell === s.countries[p].capital && x.kind !== 'fleet') ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0]; };
 /** Wohin der Spieler in der Einführung tippen soll: auf seine Armee, dann auf eine Stadt als Ziel, später auf ein Nachbarland. */
 function coachSpots(): { cell: number; army?: number }[] {
   if (!introOpen || s.player < 0) return [];
   if (COACH_STEPS[coachAt] === 'army') { const a = coachArmy(); return a && !selected.size ? [{ cell: a.cell, army: a.id }] : []; }
-  const gap = (cell: number, from: number) => { const x = Math.abs((cell % s.W) - (from % s.W)); return Math.hypot(Math.min(x, s.W - x), Math.floor(cell / s.W) - Math.floor(from / s.W)); };
   if (COACH_STEPS[coachAt] === 'move') {
     const from = s.armies.find((a) => selected.has(a.id) && a.kind !== 'fleet')?.cell;
     if (from === undefined) return [];
@@ -2237,6 +2239,27 @@ function focusCountry(c: number) {
   const side = phone ? 0 : (innerHeight <= 500 ? vp.screenWidth * 0.15 : 120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
   view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
+
+/** Nach der eigenen Kriegserklärung zur Front fahren: Bei Riesen wie Russland zeigt die Karte sonst die halbe Welt. Liegt sie schon nah und im Bild, bleibt der Blick, wo er ist. */
+function focusFront(foe: number) {
+  const vp = view.viewport, cap = s.countries[s.player].capital, W = s.W, nearest = (l: number[], to: number) => l.reduce((b, i) => (gap(i, to) < gap(b, to) ? i : b));
+  let line = borderCells(s, foe);
+  if (!line.length) { // Krieg über das Meer: die beiden Küsten, die sich am nächsten liegen. Ist der Ozean dazwischen, gibt es keine Front zu zeigen
+    const of = (c: number) => s.landCells.filter((i) => s.owner[i] === c), there = nearest([...of(foe)], cap), here = nearest([...of(s.player)], there);
+    if (gap(here, there) > FRONT_REACH * 2) return;
+    line = [here, there];
+  }
+  const at = nearest(line, cap), near = line.filter((i) => line.length === 2 || gap(i, at) <= FRONT_REACH), x0 = at % W;
+  let x = 0, y = 0, wide = 0;
+  for (const i of near) { const d = ((i % W) - x0 + W * 1.5) % W - W / 2; x += d; y += Math.floor(i / W); wide = Math.max(wide, Math.abs(d)); }
+  const cx = x0 + x / near.length + 0.5, cy = y / near.length + 0.5, sw = vp.screenWidth, sh = vp.screenHeight, phone = sh > sw && sw <= 640;
+  const q = vp.toScreen(cx * CELL, cy * CELL), seen = q.x > sw * 0.2 && q.x < sw * (phone ? 0.8 : 0.7) && q.y > sh * 0.25 && q.y < sh * (phone ? 0.5 : 0.8);
+  const scale = Math.max(vp.scale.x, phone ? (1.4 * sh) / vp.worldHeight : 0, Math.min(1.75, Math.max(0.9, (sw * 0.25) / ((wide * 2 + 8) * CELL))));
+  if (seen && scale === vp.scale.x) return;
+  const side = phone ? 0 : 120 * uiz; // rechts steht das Länderfeld, am Handy unten
+  vp.animate({ position: { x: cx * CELL + side / scale, y: cy * CELL + (phone ? sh * 0.16 : -sh * 0.06) / scale }, scale, time: 900, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+const FRONT_REACH = 22;
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
 function showPick(c: number) {
@@ -2588,9 +2611,9 @@ function act(a: string, v: number) {
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': // erst berät der Kriegsrat
       if (s.cities) { warAsk = v; if (matchMedia('(max-width:640px)').matches) { win = ''; view.selectedCountry = -1; } }
-      else { applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); }
+      else { if (applyCommand(s, p, { t: 'declareWar', target: v })) focusFront(v); view.invalidate(); }
       break;
-    case 'warGo': warAsk = -1; applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
+    case 'warGo': warAsk = -1; if (applyCommand(s, p, { t: 'declareWar', target: v })) focusFront(v); view.invalidate(); break;
     case 'warNo': warAsk = -1; break;
     case 'amass': warAsk = -1; applyCommand(s, p, { t: 'amass', foe: v }); view.invalidate(); break;
     case 'warEasier': warAsk = -1; view.selectedCountry = v; view.invalidate(); showPick(v); break;
