@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, dealPrice, loadGame, marketLevel, relation, resPrice, saveGame, surplus, tick, type GameState, type Res } from '../src/sim';
+import { applyCommand, createGame, dealPrice, loadGame, marketLevel, relation, renewCounsel, renewDeal, resPrice, saveGame, surplus, tick, type GameState, type Res } from '../src/sim';
 import { DEAL_DAYS, DEAL_LEAVE, MARKET_DEAR, MARKET_EVERY, MARKET_HIGH, MARKET_LOW, marketGoal, marketStep, RES_PRICE } from '../src/sim/market';
 import { watchOnly } from '../src/ui/watching';
+import { addRelation } from '../src/sim/diplomacy';
 import { updateStats } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -62,6 +63,28 @@ it('Aussteigen kostet Beziehung und trifft den teuersten von mehreren Verträgen
   expect(applyCommand(s, p, { t: 'cancelTrade', target: o, r: 3 })).toBe(true);
   expect(s.trades!.filter((t) => t.a === o && t.b === p && t.r === 3).map((t) => t.p)).toEqual([0.1]);
   expect(relation(s, p, o)).toBe(rel + DEAL_LEAVE);
+});
+it('Neu verhandeln holt den Tagespreis für ein weiteres Jahr und kostet Beziehung', () => {
+  const { s, p } = start(), o = s.countries.findIndex((c) => c.id !== p && c.alive && surplus(s, c.id, 3) > 0);
+  addRelation(s, p, o, 40 - relation(s, p, o));
+  s.market!.p[3] = 1;
+  const now = resPrice(s, 3), t = { a: o, b: p, r: 3 as Res, since: s.day, p: now * 2 };
+  s.trades = [t];
+  const go = () => applyCommand(s, p, { t: 'renew', target: o, r: 3 });
+  expect(renewDeal(s, p, o, 3).why).toBe('soon');
+  expect(go()).toBe(false);
+  s.day += 100;
+  expect(renewCounsel(s)).toMatchObject({ c: o, r: 3 });
+  const rel = relation(s, p, o);
+  expect(go()).toBe(true);
+  expect([t.p, t.since, relation(s, p, o)]).toEqual([now, s.day, rel + DEAL_LEAVE]);
+  // Für den Käufer ist ein gestiegener Preis kein Grund, für den Verkäufer schon
+  s.day += 100; s.market!.p[3] = 1.8;
+  expect(renewDeal(s, p, o, 3).why).toBe('price');
+  s.trades = [{ a: p, b: o, r: 3, since: s.day - 100, p: now }];
+  expect(renewDeal(s, p, o, 3).gain).toBeCloseTo(resPrice(s, 3) - now);
+  addRelation(s, p, o, -relation(s, p, o));
+  expect(renewDeal(s, p, o, 3).why).toBe('relation');
 });
 it('Der Weltmarkt bleibt, wenn der Spieler nur noch zuschaut', () => {
   const { s } = start(); run(s, 5);

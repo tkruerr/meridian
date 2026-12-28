@@ -2272,6 +2272,19 @@
     }
   },
   {
+    "id": "2026-12-28-neu-verhandeln",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Verträge neu verhandeln",
+      "en": "Renegotiate your contracts"
+    },
+    "text": {
+      "de": "Verkaufst du Öl weit unter dem Tagespreis? Unter „Handel“, „Waren“ verhandelst du einen Rohstoffvertrag jetzt mit einem Klick neu. Dein Partner ist danach etwas verstimmt, dafür stimmt der Preis wieder ein Jahr lang.",
+      "en": "Selling oil far below the market price? Under “Trade”, “Goods” you can now renegotiate a resource contract with one click. Your partner will be a little annoyed, but the price is right again for a year."
+    }
+  },
+  {
     "id": "2026-12-28-kursrat",
     "date": "2026-12-28",
     "image": "parade",

@@ -5,7 +5,7 @@ import { canRally, rallyCost, type Command } from './actions';
 import { RALLY_AMOUNT } from './balance';
 import { resPrice } from './cities';
 import { relation } from './diplomacy';
-import { creditsOf, loanBlock, loanRate, loanSum } from './loan';
+import { creditsOf, loanBlock, loanRate, loanSum, shaky } from './loan';
 import { WONDERS, stability, COURSES, TAX } from './mods';
 import { OCC, foreignShare, occOf } from './occupation';
 import { PROJECTS, canBuild, projectCost } from './projects';
@@ -116,7 +116,7 @@ export function bestSpend(s: GameState, p: number, only?: readonly Spend['id'][]
   if (!may('loan') || creditsOf(s, p).length >= SPEND_LOANS) return null;
   let best: Spend | null = null;
   for (const c of s.countries) for (const size of [2, 1, 0]) {
-    if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;
+    if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || shaky(s, c.id) || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;
     const sum = loanSum(s, c.id, size), gain = sum * loanRate(s, p, c.id, size);
     if (sum > 0.5 * k.treasury || (best && gain <= best.gain)) continue;
     best = { id: 'loan', what: '', target: c.id, cmds: [{ t: 'lend', target: c.id, size }], cost: sum, gain };

@@ -293,7 +293,7 @@ export { mightOf, mightRatio, MIGHT_STEPS } from './might';
 export { CALL_STAB, bareLand, callCount, callOpen, foeMen, hireCount, musterRoom, pushing, shortArmies } from './muster';
 export { cellDistance } from './grid';
 export { linked } from './diplomacy';
-export { MAX_IMPORTS } from './trade';
+export { MAX_IMPORTS, RENEW_GAP, RENEW_REL, renewCounsel, renewDeal } from './trade';
 export { occOf } from './occupation';
 export { RALLY_AMOUNT } from './balance';
 export { getPathFinder } from './actions';

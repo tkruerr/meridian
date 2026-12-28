@@ -152,6 +152,8 @@ Vier Rohstoffe kommen aus Vorkommen auf der Karte: Nahrung (sonst sinken Stabili
 
 **Großaufträge** (`src/sim/bulk.ts`): Mit einem Vorratslager bittet dich etwa alle acht Monate ein Land um eine große Lieferung, 60 % eines vollen Lagers binnen 120 Tagen, bei kleinen Ländern weniger. Je nach Stufe des Lagers bringt sie 5 bis 9 Tage Einkommen und +6 Beziehung, oder als Geschenk +16. Was fehlt, füllst du am Weltmarkt auf. Wer nicht liefert, verliert nichts. Der Wirtschaftsminister baut im Frieden von selbst ein erstes Lager, kauft fehlende Ware billig dazu und liefert, sobald das Lager reicht.
 
+**Neu verhandeln** (`renew` in `src/sim/trade.ts`): Ist der Tagespreis für dich um mindestens 10 % besser als der Preis im Rohstoffvertrag, schließt ein Klick unter „Handel“, „Waren“ den Vertrag zum Tagespreis neu ab, wieder für ein Jahr. Das kostet 4 Punkte Beziehung, braucht Beziehungen ab 10, und ein Preis muss mindestens 90 Tage gegolten haben. „Lage“ weist darauf hin, der Wirtschaftsminister erledigt es selbst.
+
 **Rat zum Vorratslager** (`storeCounsel`): „Lage“ rät zum Verkauf, wenn das Lager mindestens halb voll ist und der Preis bei 130 % oder mehr liegt und nicht weiter steigt, und zum Auffüllen, wenn der Preis unter etwa zwei Drittel gefallen ist und nicht weiter fällt. Der Wirtschaftsminister handelt danach.
 
 ### Staat und Stabilität
