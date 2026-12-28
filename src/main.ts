@@ -174,7 +174,7 @@ import {
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
 import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, loadNewest, requestPersistence, saveToSlot, type SaveEntry } from './save';
-import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
+import { initI18n, lang, setLang, t, nth, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
 import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz, topicCue } from './ui/cues';
@@ -423,7 +423,7 @@ const fmt = (v: number): string => {
   return digits(v, a < 1 ? 2 : a < 10 ? 1 : 0);
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
-const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }) };
+const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }) };
 const fdateIso = (iso: string) => DATES[lang()].format(new Date(iso + 'T00:00:00Z'));
 const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -3167,7 +3167,7 @@ function tagName(tag: string): string {
 }
 
 function savesPanel(): string {
-  const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
+  const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
   const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.kind === 'auto' && e.player ? tagName(e.player) : e.name)}</b>
       <span class="hint">${esc(fdateIso(e.gameDate))}${e.kind === 'auto' ? ', ' + esc(t(e.game && saves.find((x) => x.kind === 'auto' && x.game === e.game) === e ? 'sav_last' : 'sav_auto')) : e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
@@ -3445,7 +3445,7 @@ function updateButton(): string {
 }
 
 function buildLabel(): string {
-  const d = BUILD_TIME ? new Date(BUILD_TIME).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'medium' }) : '';
+  const d = BUILD_TIME ? new Date(BUILD_TIME).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium' }) : '';
   return t('versionInfo', { version: GAME_VERSION, build: BUILD_ID }) + (d ? ` · ${d}` : '');
 }
 
@@ -4331,7 +4331,7 @@ function realmStats(): [value: string, label: string][] {
   const rank = ranking(s).findIndex((r) => r.id === p) + 1;
   const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
-  return [[rank ? `${rank}.` : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t(vassals === 1 ? 'one_vassal' : 'vassals')], [years, t(years === '1' ? 'one_year' : 'resYears')]];
+  return [[rank ? nth(rank) : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t(vassals === 1 ? 'one_vassal' : 'vassals')], [years, t(years === '1' ? 'one_year' : 'resYears')]];
 }
 function resultStats(): string {
   return `<dl class="stats">${realmStats().map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;

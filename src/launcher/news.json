@@ -416,6 +416,19 @@
     }
   },
   {
+    "id": "2026-12-28-englisch-daten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Daten und Plätze auf Englisch richtig",
+      "en": "Dates and ranks in proper English"
+    },
+    "text": {
+      "de": "In der englischen Fassung stehen Daten und Plätze jetzt so, wie man sie dort schreibt. Tipps mit abgelaufener Frist verschwinden von selbst.",
+      "en": "Dates read “1 Jan 2026” and ranks read “24th”. Tips whose deadline has passed go away by themselves."
+    }
+  },
+  {
     "id": "2026-12-28-kleines-handy",
     "date": "2026-12-28",
     "image": "land",
