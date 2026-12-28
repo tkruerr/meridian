@@ -1830,6 +1830,19 @@
     }
   },
   {
+    "id": "2026-12-28-stabilitaetsrat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Dein Volk ist unzufrieden? Hier steht, was hilft",
+      "en": "Your people are unhappy? Now you see what helps"
+    },
+    "text": {
+      "de": "Fällt die Stabilität unter 60, nennt das Fenster „Staat“ den wichtigsten Grund und was du dagegen tun kannst.",
+      "en": "If stability falls below 60, the “State” window names the main reason and what you can do about it."
+    }
+  },
+  {
     "id": "2026-12-28-vormachen",
     "date": "2026-12-28",
     "image": "parade",
@@ -2321,6 +2334,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-steuerrat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Rat zu den Steuern",
+      "en": "Advice on taxes"
+    },
+    "text": {
+      "de": "Geht es deinem Volk richtig gut? Dann rechnet dir die „Lage“ vor, wie viel Gold eine Stufe mehr Steuern bringt und wie hoch die Stabilität danach noch ist. Ein Klick genügt, oder dein Wirtschaftsminister erledigt es.",
+      "en": "Are your people doing really well? The situation list now works out how much gold one step more in taxes brings, and how high stability stays afterwards. One click is enough, or your economy minister takes care of it."
     }
   },
   {

@@ -51,7 +51,8 @@ import { beachHtml } from './beach';
 import { roadHtml } from './road';
 import { loreHtml } from './legend';
 import { rolePick, roleSummary, roleTag } from './role';
-import { winInfo } from './help';
+import { helpIndex, winInfo } from './help';
+import { stabAid } from './stabaid';
 import { artHtml, headArt, missionHtml, planHtml, techHtml } from './art';
 import { plenaryHtml } from './plenary';
 import { cityThumb, cityView } from './cityview';
@@ -351,9 +352,10 @@ function state(c: WinCtx): Paged {
     return cmdBtn(c, `${planHtml('c_' + id)}<span><b>${esc(t('c_' + id))}</b><small>${esc(fxText(COURSES[id]) || t('fxNone'))}</small>${on ? '' : shiftHtml(c, COURSES[k.course ?? 'balance'], COURSES[id])}</span>`, { t: 'course', id }, on || canCourse(s, p, id) ? '' : cwait || t('bb_gold'), '', 'opt', on);
   }).join('');
   const top = `<div class="now"><b>${c.icon('Heart')}${esc(t(now === Math.round(tg.value) ? 'stabHold' : 'stabNow', { v: now, t: tg.value }))}</b>${bar(now / 100, now < 40 ? 'low' : now >= 60 ? 'ok' : '')}</div><p>${parts}</p>`;
+  const aid = stabAid(s, p), help = aid ? `<div class="stabaid">${c.icon('Lightbulb')}<p><b>${esc(t('sth', { x: t('sp_' + aid.part) }))}</b> ${esc(t(aid.key))} <button class="link" data-a="help" data-v="${helpIndex(aid.topic)}">${esc(t('sth_more'))}</button></p></div>` : '';
   const laws = `${policy('tax', TAX)}${policy('draft', DRAFT)}${wait ? hint(c, wait) : ''}
     <h3>${esc(t('course'))}</h3><div class="row">${course}</div>${hint(c, t('courseCost', { v: fmt(cost) }) + (cwait ? ' ' + cwait : ''))}${occupationHtml(c)}`;
-  return { top, pages: { rule: coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c, guideHtml(c)), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
+  return { top, pages: { rule: help + coupHtml(c) + moodHtml(c, now) + (s.cities ? hint(c, t('trustHint') + ' ' + t('habitHint')) : '') + phoenixHtml(c) + handsHtml(c) + goldenHtml(c) + lotsHtml(c) + electionHtml(c) + factionHtml(c, fxText) + cabinetHtml(c) + deputyHtml(c, guideHtml(c)), purse: budgetHtml(c), laws, house: houseHtml(c), name: fameHtml(c) + shieldHtml(c) + petHtml(c) + reelsHtml(c) + guestsHtml(c) } };
 }
 
 // ---------- Militär ----------
@@ -463,17 +465,18 @@ function council(c: WinCtx): Paged {
   const act = (s.resolutions ?? []).map((r) => `<li>${planHtml('mo_' + r.kind)}<span class="grow"><b>${esc(motionName(r.kind, r.target, c.name))}</b><small>${esc(t('md_' + r.kind))}</small></span><span class="hint">${esc(t('until', { date: c.fdate(r.until) }))}</span></li>`).join('');
   const from = Math.max(150, (s.nextMotion ?? 300) - 300);
   const sel = c.sel >= 0 && s.countries[c.sel].alive ? c.sel : -1;
+  const poor = k.treasury < motionCost(s, p); // fehlt das Gold, hilft auch kein Ziel
   const list = MOTIONS.map((kind) => {
     const tg = needsTarget(kind) ? (kind === 'sanction' && sel === p ? -1 : sel) : -1;
     const ok = canPropose(s, p, kind, tg);
-    const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
+    const why = ok ? '' : m ? t('councilNow', { date: c.fdate(m.until) }) : s.day < from ? t('proposeWait', { date: c.fdate(from) }) : poor ? t('bb_gold') : needsTarget(kind) && tg < 0 ? t('proposeHint') : (s.resolutions ?? []).some((r) => r.kind === kind && r.target === tg) ? t('tb_have') : t('bb_gold');
     return `<li>${planHtml('mo_' + kind)}<span class="grow"><b>${esc(motionName(kind, tg, c.name))}</b><small>${esc(t('md_' + kind))}</small></span>${cmdBtn(c, esc(t('mo_go')), { t: 'motion', kind, target: tg }, why)}</li>`;
   }).join('');
   // Ziel gleich hier wählen: Am Handy verdeckt das Fenster die Karte
   const near = m ? '' : targetRow(c, fitting(c, true, (x) => canPropose(s, p, 'sanction', x)));
   const v = tally(s), all = s.countries.reduce((n, x) => n + (x.alive ? votesOf(s, x.id) : 0), 0);
   const hall = `${plenaryHtml(all, votesOf(s, p), m ? { yes: v.yes, no: v.no, mine: m.vote ?? 0 } : undefined)}${coldHtml(c)}${now}${gearsHtml(c)}<h3>${esc(t('councilActive'))}</h3>${act ? `<ul class="rows">${act}</ul>` : hint(c, t('councilNone'))}
-    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${!m && s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
+    <h3>${esc(t('propose', { v: fmt(motionCost(s, p)) }))}</h3>${m ? hint(c, t('propose_busy', { date: c.fdate(m.until) })) : s.day < from ? hint(c, t('proposeWait', { date: c.fdate(from) })) : poor ? hint(c, t('propose_poor', { v: fmt(motionCost(s, p)), h: fmt(Math.max(0, k.treasury)) })) : near ? hint(c, t('proposePick')) + near : hint(c, t('proposeHint'))}<ul class="rows">${list}</ul>`;
   return { top: '', pages: { hall, mail: mailHtml(c), powers: concertHtml(c), union: leagueHtml(c, fxText) } };
 }
 
