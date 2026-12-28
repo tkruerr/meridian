@@ -5,7 +5,7 @@ import { adventure, began, jitter } from './pace';
 import { addStab } from './realm';
 import type { GameState, LionHunt } from './types';
 
-export const LION_W = 9, LION_H = 7, LION_CELLS = LION_W * LION_H, LION_HOME = 31, LION_TREES = 12;
+export const LION_W = 9, LION_H = 7, LION_CELLS = LION_W * LION_H, LION_HOME = 31, LION_TREES = 12, LION_KINDS = 3;
 export const LION_FIRST = 145, LION_GAP = 560, LION_SPREAD = 190, LION_DAYS = 20, LION_STAB = [0, 1, 2, 3] as const, LION_MOOD = 6, LION_SPARE = [2, 6] as const;
 type Park = Pick<LionHunt, 'at' | 'trees' | 'bars'>;
 const frac = (a: number, b: number): number => { let h = Math.imul(a + 0x4c1, 0x9e3779b1) ^ Math.imul(b + 0x9a7, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -58,14 +58,15 @@ export const lionOpen = (s: GameState): boolean => !!s.lion && s.player >= 0 && 
 export const lionStars = (x: Pick<LionHunt, 'bars' | 'par' | 'tip'>): number => Math.min(x.tip ? 2 : 3, x.bars.length <= x.par + LION_SPARE[0] ? 3 : x.bars.length <= x.par + LION_SPARE[1] ? 2 : 1);
 export function openLion(s: GameState, seed = s.day * 41 + (s.relSeed ?? 0)): void {
   began(s, 'lion');
-  s.lion = { until: s.day + LION_DAYS, at: LION_HOME, bars: [], ...lionPark(seed) }; s.lionNext = s.day + LION_GAP + jitter(s, 173, LION_SPREAD);
-  s.events.push({ type: 'lion', how: 'start' });
+  const who = (s.lionWho = ((s.lionWho ?? -1) + 1) % LION_KINDS); // Löwe, Pinguin und Elefantin wechseln sich ab
+  s.lion = { ...(who ? { who } : {}), until: s.day + LION_DAYS, at: LION_HOME, bars: [], ...lionPark(seed) }; s.lionNext = s.day + LION_GAP + jitter(s, 173, LION_SPREAD);
+  s.events.push({ type: 'lion', how: 'start', who });
 }
 /** at: Feld für das Gitter; -1: dem Zoo überlassen; -2: Tipp, danach gibt es höchstens 2 Stabilität */
 export function lionBar(s: GameState, at: number): boolean {
   if (!lionOpen(s)) return false;
   const x = s.lion!;
-  if (at === -1) { const n = x.bars.length; delete s.lion; if (n) s.events.push({ type: 'lion', how: 'done', n: 0 }); return true; }
+  if (at === -1) { const n = x.bars.length; delete s.lion; if (n) s.events.push({ type: 'lion', how: 'done', n: 0, who: x.who }); return true; }
   if (at === -2) { if (x.tip) return false; x.tip = true; return true; }
   if (!Number.isInteger(at) || at < 0 || at >= LION_CELLS || at === x.at || x.trees.includes(at) || x.bars.includes(at)) return false;
   x.bars.push(at);
@@ -74,9 +75,9 @@ export function lionBar(s: GameState, at: number): boolean {
   return true;
 }
 function finish(s: GameState, n: number): void {
-  delete s.lion; addStab(s, s.player, LION_STAB[n]);
+  const who = s.lion?.who; delete s.lion; addStab(s, s.player, LION_STAB[n]);
   if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + LION_MOOD);
-  s.events.push({ type: 'lion', how: 'done', n });
+  s.events.push({ type: 'lion', how: 'done', n, who });
 }
 export function lionStep(s: GameState): void {
   const p = s.player;

@@ -16,7 +16,8 @@ export function sockLay(seed: number): number[] {
 export const sockStars = (tries: number): number => (tries <= 9 ? 3 : tries <= 12 ? 2 : 1);
 export const sockOpen = (s: GameState): boolean => !!s.sock && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openSock(s: GameState, seed = s.day * 67 + (s.relSeed ?? 0)): void {
-  began(s, 'sock'); s.sock = { until: s.day + SOCK_DAYS, lay: sockLay(seed), won: [], open: -1, tries: 0 }; s.sockNext = s.day + SOCK_GAP + jitter(s, 233, SOCK_SPREAD); s.events.push({ type: 'sock', how: 'start' });
+  began(s, 'sock'); const kit = (s.sockKit = s.sockKit === 0 ? 1 : 0); // Socken und Handschuhe wechseln sich ab
+  s.sock = { ...(kit ? { kit } : {}), until: s.day + SOCK_DAYS, lay: sockLay(seed), won: [], open: -1, tries: 0 }; s.sockNext = s.day + SOCK_GAP + jitter(s, 233, SOCK_SPREAD); s.events.push({ type: 'sock', how: 'start', kit });
 }
 /** at: Tür 0 bis 11; -1: den Zeugwart machen lassen */
 export function sockGo(s: GameState, at: number): boolean {
@@ -27,7 +28,7 @@ export function sockGo(s: GameState, at: number): boolean {
   if (x.lay[x.open] === x.lay[at]) x.won.push(x.lay[at]);
   x.open = -1; x.tries++; const all = x.won.length === SOCK_PAIRS; if (!all && x.tries < SOCK_MAX) return true;
   const n = all ? sockStars(x.tries) : 1; delete s.sock; addStab(s, s.player, SOCK_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + SOCK_MOOD);
-  s.events.push({ type: 'sock', how: 'done', n });
+  s.events.push({ type: 'sock', how: 'done', n, kit: x.kit });
   return true;
 }
 export function sockStep(s: GameState): void {
