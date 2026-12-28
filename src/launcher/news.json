@@ -715,6 +715,19 @@
     }
   },
   {
+    "id": "2026-12-28-bauplaene",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Baupläne: Wissen kaufen und verkaufen",
+      "en": "Blueprints: buy and sell knowledge"
+    },
+    "text": {
+      "de": "Unter Forschung, Wissen teilen kaufst du jetzt von befreundeten Ländern Baupläne. Damit hast du 40 % einer Technologie schon hinter dir. Und wer mehr weiß als andere, macht daraus Gold: Alle drei Monate kannst du selbst einen Plan verkaufen. Aber überleg gut, an wen, denn das Land holt damit auf.",
+      "en": "Under Research, Share knowledge you can now buy blueprints from friendly countries. One takes care of 40% of a technology. And if you know more than others, turn it into gold: every three months you can sell a blueprint yourself. Think about who gets it, though, because it helps that country catch up."
+    }
+  },
+  {
     "id": "2026-12-28-kassenbuch",
     "date": "2026-12-28",
     "image": "port",

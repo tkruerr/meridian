@@ -27,7 +27,10 @@ import { captiveBlock, captiveOpen, payCost } from './captive';
 import { captureOpen, mercyCost } from './capture';
 import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
+import { printOffers } from './blueprint';
 import { scholarCost } from './scholar';
+
+const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
 import { dutyCounsel, dutyOf } from './duty';
 import { pactUpgrade } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
@@ -235,6 +238,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     if (id) yield ['study', [{ t: 'research', id, after: true }], 0, 'tech_' + id];
     const mate = scholarCounsel(s);
     if (mate >= 0) yield ['scholar', [{ t: 'scholar', target: mate }], scholarCost(s), undefined, mate];
+    const plan = printOffers(s, 1)[0];
+    if (plan && plan.id === k.research?.id && plan.days >= PRINT_LONG) yield ['print', [{ t: 'print', target: plan.from, id: plan.id, sell: false }], plan.gold, 'tech_' + plan.id, plan.from];
     if (x) yield [x.id, x.cmds, x.id === 'research' ? 0 : x.cost, x.id === 'project' ? 'proj_' + x.what : x.id === 'wonder' ? 'wo_' + x.what : undefined];
   } else if (area === 'home') {
     const calm = (k.stab ?? 60) < 45 ? calmRemedy(s, p) : null;

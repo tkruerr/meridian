@@ -230,7 +230,7 @@ export { BLUFF_DAYS, CLAIM_DAYS, ULT_DAYS, massed, ultimatumAnswer, ultimatumBlo
 export { AMBITIONS, ambitionDef, ambitionProgress, chooseAmbition, rivalOf } from './ambition';
 export { AID_SHARE, aidCost, hegemon } from './crisis';
 export { PERKS } from './mods';
-export { INSIGHTS, INSIGHT_SHARE, hasInsight, insightProgress } from './insight';
+export { INSIGHTS, INSIGHT_SHARE, PRINT_SHARE, headStart, hasInsight, insightProgress } from './insight';
 export { STORIES, hasSequel, storyDef } from './story';
 export { NEUTRAL_DAYS, SHIELD_FEE, SHIELD_MAX, SHIELD_REL, isNeutral, neutralBlock, shieldAnswer, shieldCost, shieldOffers, shieldsOf } from './shield';
 export { FUND_DAYS, LEAGUE_FOCUS, LEAGUE_MAX, LEAGUE_REL, UNION_COH, UNION_REL, UNION_YEARS, cohesionTrend, foundBlock, founders, fundBlock, fundGain, joinBlock, leagueCost, leagueTier, unionBlock, unionCost, type LeagueBlock } from './league';
@@ -241,6 +241,7 @@ export { EXILE_ACTS, EXILE_ARMS, EXILE_DAYS, EXILE_RISE, exileBlock, exileCost, 
 export { dayDef, dayId, daySeed, isDay, type DayDef } from './daily';
 export { CHALLENGES, challengeDef, challengeStars, startChallenge, type Challenge } from './challenge';
 export * from './loan';
+export { PRINT_REL, PRINT_WAIT, printBlock, printBuyers, printDays, printOffers, printPrice, sellPrint, type PrintDeal } from './blueprint';
 export { cashTotals, CASH_KEYS, type CashKey } from './cashbook';
 export { canPlan, dropWork, planned, planWork, WORK_MAX, workStep } from './worklist';
 export * from './year';
