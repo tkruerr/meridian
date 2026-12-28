@@ -229,6 +229,7 @@ button.bwide:disabled .art{filter:saturate(.35) brightness(.72)}
 .result dl{display:grid;grid-template-columns:auto auto;gap:3px 24px;margin-top:10px;justify-content:start}.result dt{color:var(--dim)}.result dd{margin:0;text-align:right;font-weight:600}
 .sound{position:fixed;right:10px;top:calc(var(--topH,64px) * var(--uiz,1));width:min(330px,calc(100% - 20px));max-height:calc(100dvh - var(--topH,64px) * var(--uiz,1) - 10px);overflow:auto;z-index:7;background:var(--navy-1)}
 .titled .sound{top:20px;right:20px;max-height:calc(100dvh - 40px)}
+@media (min-width:641px){.titled .sound{right:auto;left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px))}}
 .sound[hidden]{display:none}
 .sound>*:not(h2){margin-left:16px;margin-right:16px}.sound>*:last-child{margin-bottom:12px}
 .sound h3{margin-top:14px;margin-bottom:4px}.sound .row{gap:4px;margin-top:4px}
