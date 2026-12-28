@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, stakes, tick } from '../src/sim';
+import { applyCommand, createGame, stakes, stepGold, tick } from '../src/sim';
 import { updateStats } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -17,6 +17,7 @@ it.each(['BRA', 'DEU', 'KEN'])('Fabrik, Hafen und Ausbau bringen in %s etwa das,
   s.countries[p].treasury = 1e5; updateStats(s);
   for (const x of stakes(s, p).filter((q) => q.id === 'build')) {
     const was = s.stats[p].income, city = s.cities![(x.cmd as { city: number }).city], b = x.what as 'factory';
+    expect(stepGold(s, p, (x.cmd as { city: number }).city, b)).toBeCloseTo(x.gain, 9); // im Stadtfenster steht dieselbe Zahl
     city.b[b] = (city.b[b] ?? 0) + 1; updateStats(s);
     expect((s.stats[p].income - was) / x.gain).toBeGreaterThan(0.8);
     expect((s.stats[p].income - was) / x.gain).toBeLessThan(1.25);
@@ -36,4 +37,8 @@ it('Das Schnellste steht oben, und jeder Vorschlag lässt sich mit genug Gold au
   for (const x of list) { const copy = structuredClone(s); expect(x.wait).toBe(0); expect(applyCommand(copy, p, x.cmd)).toBe(true); }
   s.countries[p].treasury = 0;
   expect(stakes(s, p).every((x) => x.wait > 0)).toBe(true);
+});
+it('Kaserne und Universität bringen kein Gold', () => {
+  const { s, p } = start('DEU'), city = s.cities!.findIndex((x) => s.owner[x.cell] === p);
+  expect(stepGold(s, p, city, 'barracks')).toBe(0); expect(stepGold(s, p, city, 'university')).toBe(0);
 });

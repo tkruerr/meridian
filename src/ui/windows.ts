@@ -56,7 +56,7 @@ import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
   ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, crewBlock, crewCost, crewsOf, CREW_MAX, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
-  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
+  airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, stepGold, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
   lobbyCost, canPlan, planned, WORK_MAX, debtsOf, loanLeft, mineBlock, mineCost, sellRemedy, pactEarn, pactUpgrade, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, headStart, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
   type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
@@ -180,6 +180,11 @@ function research(c: WinCtx): Paged {
 export const B_ICON: Record<BuildingId, string> = { factory: 'Factory', barracks: 'Tent', fort: 'Castle', university: 'GraduationCap', port: 'Anchor', airbase: 'Plane' };
 const CITY_SHOW = 10;
 
+/** Was die nächste Stufe einer Fabrik oder eines Hafens an Gold bringt und wann sie bezahlt ist. Leer bei anderen Gebäuden. */
+function stepPays(c: WinCtx, i: number, b: BuildingId): string {
+  const { s } = c, p = s.player, g = s.cities![i] && buildBlock(s, p, i, b) !== 'max' ? stepGold(s, p, i, b) : 0;
+  return g > 0 ? t('stp_pays', { g: g.toLocaleString(c.lang, { maximumFractionDigits: g < 0.1 ? 3 : 2 }), p: span(buildCost(s, p, i, b) / g, true) }) : '';
+}
 function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
   const { s, esc, fmt } = c, p = s.player, x = s.cities![i];
   return BUILDINGS.map((b) => {
@@ -188,7 +193,9 @@ function cityBuildings(c: WinCtx, i: number, wide: boolean): string {
     const cost = fmt(buildCost(s, p, i, b));
     const dots = `<span class="dots">${'●'.repeat(lvl)}${'○'.repeat(MAX_LEVEL - lvl)}</span>`;
     const tip = `${t('b_' + b)}: ${t('bd_' + b)}${why === 'max' ? '' : ', ' + t('cost', { v: cost })}`;
-    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small></span>${dots}<em>${esc(why === 'max' ? '✓' : cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
+    // Was genau diese Stufe bringt: Gold, sonst Rekruten oder Forschung in Prozent
+    const gain = wide && why !== 'max' ? stepGain(s, p, b) * 100 : 0, pays = !gain ? '' : stepPays(c, i, b) || t('stp_step', { v: t('bg_' + b, { v: gain.toLocaleString(c.lang, { maximumFractionDigits: 1 }) }) });
+    const label = wide ? `${artHtml(b)}<span class="grow"><b>${esc(t('b_' + b))}</b><small>${esc(t('bd_' + b))}</small>${pays ? `<small class="pays">${esc(pays)}</small>` : ''}</span>${dots}<em>${why === 'max' ? '✓' : c.icon('Coins') + esc(cost)}</em>` : `${c.icon(B_ICON[b])}${dots}<small>${esc(t('b_' + b))}</small><em>${why === 'max' ? '✓' : why === 'tech' ? esc(t('bb_needs')) : `${c.icon('Coins')}${esc(cost)}`}</em>`; // Name und Preis nur am Handy, dort gibt es keinen Hinweis beim Darüberfahren
     // Geht es gerade nicht, aber bald: auf die Bauliste statt eines toten Knopfs
     const soon = why && canPlan(s, i, b), n = planned(s, i, b), mark = n ? `<i class="plan">${c.icon('Hourglass')}${n}</i>` : '';
     if (soon) return cmdBtn(c, label + mark, { t: 'plan', city: i, b }, '', `${t('bq_tip', { why: t('bb_' + why) })} ${tip}`, (wide ? 'bwide' : 'bchip') + ' later' + (x.job?.b === b ? ' busy' : ''));
@@ -229,7 +236,7 @@ function cities(c: WinCtx): Paged {
     const next = i === undefined ? own.find((x) => !s.cities![x].job && !planned(s, x, b) && canPlan(s, x, b)) ?? own.find((x) => canPlan(s, x, b)) : undefined; // sonst vormerken
     const any = i ?? next ?? own.find((x) => !['max', 'coast', 'busy', 'young'].includes(buildBlock(s, p, x, b))) ?? own[0];
     const why = i === undefined && next === undefined ? t('bb_' + (buildBlock(s, p, any, b) || 'gold')) : '';
-    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><i class="gain">${esc(t('bg_' + b, { v: (stepGain(s, p, b) * 100).toLocaleString(c.lang, { maximumFractionDigits: 1 }) }))}</i><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}<span>${esc(cityName(s, any, c.lang))}</span>`}</small>`, { t: next === undefined ? 'city' : 'plan', city: any, b }, why, `${next === undefined ? '' : t('bq_tip', { why: t('bb_' + buildBlock(s, p, any, b)) }) + ' '}${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)}, ${t('cost', { v: fmt(buildCost(s, p, any, b)) })}`, next === undefined ? '' : 'later');
+    return cmdBtn(c, `${artHtml(b)}<b>${esc(t('b_' + b))}</b><i class="gain">${esc(t('bg_' + b, { v: (stepGain(s, p, b) * 100).toLocaleString(c.lang, { maximumFractionDigits: 1 }) }))}</i><small>${any < 0 ? '' : `${c.icon('Coins')}${esc(fmt(buildCost(s, p, any, b)))}<span>${esc(cityName(s, any, c.lang))}</span>`}</small>`, { t: next === undefined ? 'city' : 'plan', city: any, b }, why, `${next === undefined ? '' : t('bq_tip', { why: t('bb_' + buildBlock(s, p, any, b)) }) + ' '}${t('cityAutoB', { b: t('b_' + b) })}: ${cityName(s, any, c.lang)}, ${[t('cost', { v: fmt(buildCost(s, p, any, b)) }), stepPays(c, any, b)].filter(Boolean).join('. ')}`, next === undefined ? '' : 'later');
   }).join('');
   const plans = (s.works ?? []).map((x, at) => `<li>${cmdBtn(c, `${c.icon(B_ICON[x.b])}<span><b>${esc(t('cityWork', { b: t('b_' + x.b), city: cityName(s, x.city, c.lang) }))}</b><small>${c.icon('Coins')}${esc(fmt(buildCost(s, p, x.city, x.b)))}</small></span>${c.icon('X')}`, { t: 'unplan', at }, '', t('bq_drop'))}</li>`).join('');
   // Oben die Ansicht der gewählten Stadt, sonst der Hauptstadt
