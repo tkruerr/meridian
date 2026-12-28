@@ -6,7 +6,7 @@ import { canDeclareWar, recruitCell, recruitCost } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, allied, linked, relation } from './diplomacy';
 import { cedeLand } from './hearts';
-import { first, grim, idle, quiet, OPENING } from './pace';
+import { first, grim, idle, weighty, OPENING } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, updateStats, lacks, nearness } from './state';
 import { borderLand } from './treaty';
@@ -78,7 +78,7 @@ export function chanceStep(s: GameState): void {
     return;
   }
   if (s.chanceNext === undefined && s.day <= OPENING) s.chanceNext = first(s, CHANCE_FIRST, 814, 5, 65);
-  if (s.day < (s.chanceNext ?? CHANCE_FIRST) - (s.chanceNext && idle(s) ? CHANCE_PULL : 0) || s.day % 5 || !quiet(s)) return;
+  if (s.day < (s.chanceNext ?? CHANCE_FIRST) - (s.chanceNext && idle(s) ? CHANCE_PULL : 0) || s.day % 5 || !weighty(s)) return;
   const bad = grim(s), due = s.day - (s.summitSeen ?? -INVITE_EVERY) >= INVITE_EVERY;
   const all = (['land', 'weak', 'brain', 'arms', 'vassal', 'invite', 'asylum', 'flood', 'sale', 'games'] as ChanceId[]).filter((x) => (!bad || x === 'arms' || x === 'weak') && (x !== s.chanceLast || (x === 'invite' && due))).flatMap((id) => { const l = hosts(s, id); return l.length ? [{ id, l }] : []; });
   // Einladungen sind fast immer möglich: etwa einmal im Jahr gehen sie vor, sonst kommen sie nur, wenn nichts anderes ansteht

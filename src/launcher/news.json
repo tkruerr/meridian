@@ -2899,6 +2899,16 @@
     }
   },
   {
+    "id": "2026-12-28-anfang",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": { "de": "Jede Partie beginnt anders", "en": "Every game starts differently" },
+    "text": {
+      "de": "Zeitung, Drache, Weltreise und die anderen langen Geschichten kommen nicht mehr alle im ersten Jahr. Das Los entscheidet, welche sofort beginnen und welche später folgen. Dafür triffst du viel öfter auf seltene Abenteuer.",
+      "en": "The newspaper, the dragon, the world tour and the other long stories no longer all show up in the first year. Chance decides which start right away and which follow later. In return you run into rare adventures far more often."
+    }
+  },
+  {
     "id": "2026-12-28-gesandter",
     "date": "2026-12-28",
     "image": "defeat",

@@ -4,7 +4,7 @@
 // trifft vieles davon wieder ein, solange der Spieler es nicht ändert. Ohne Zufallsstrom.
 
 import { isDay } from './daily';
-import { asking, dire, quiet } from './pace';
+import { debut, asking, dire, quiet } from './pace';
 import { addStab } from './realm';
 import type { ClockGift, ClockNote, GameEvent, GameState } from './types';
 
@@ -72,7 +72,7 @@ export function clockJump(now: GameState, was: GameState): void {
 /** Läuft am Ende des Tages, damit auch die Kriege der anderen im Notizbuch stehen */
 export function clockStep(s: GameState): void {
   if (!here(s)) { delete s.clock; return; }
-  if (!s.clock) { if (s.day < 5) return; s.clock = { next: Math.max(s.day + 25, CLK_FIRST), gears: 0 }; }
+  if (!s.clock) { if (s.day < 5) return; s.clock = { next: debut(s, 'clock', Math.max(s.day + 25, CLK_FIRST)), gears: 0 }; }
   const c = s.clock;
   if (c.card && s.day >= c.until!) meetClock(s, c.card === 'meet' ? 'no' : 'ok');
   if (!c.built) {
