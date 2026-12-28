@@ -177,9 +177,12 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
     const seen = met(id), st = id === 'marshal' || id === 'voss' || id === 'seven' || id === 'bird' ? '' : status(x, id);
     return `<li class="${st}">${castHtml(seen ? id : 'unknown')}<span><b>${esc(seen ? castName(c, x, id) : t('sg_unknown'))}</b><small>${esc(seen ? castRole(c, x, id) : t('sg_r_unknown'))}</small>${st && (x.clear.length || x.found || x.blamed) ? `<em>${esc(t('sg_' + st))}</em>` : ''}</span></li>`;
   }).join('');
-  const log = [...x.log].reverse().map((l) => {
+  // Der Verlauf nach Kapiteln, das jüngste zuerst. Ein Zwischenspiel zählt zu dem Kapitel, in dem es kam.
+  let last = 1, head = 0;
+  const log = x.log.map((l) => ({ ...l, ch: (last = Math.max(last, (sagaScene(l.id) ?? sagaTask(l.id))?.ch ?? 1)) })).reverse().map((l) => {
     const task = SAGA_TASKS.some((k) => k.id === l.id), text = task ? t(`sg_${l.id}_${l.opt ? 'lost' : 'won'}`, v) : t(`sg_${l.id}_${l.opt}`, v);
-    return `<li class="${task ? (l.opt ? 'bad' : 'good') : ''}">${c.icon(task ? (l.opt ? 'X' : 'Check') : 'Feather')}<span><b>${esc(sagaTitle(l.id))}</b> ${esc(text)}<small>${esc(c.fdate(l.day))}</small></span></li>`;
+    const top = l.ch === head ? '' : `<li class="part">${esc(`${t('sg_chapter', { n: l.ch })}: ${t('sg_ch' + l.ch)}`)}</li>`; head = l.ch;
+    return `${top}<li class="${task ? (l.opt ? 'bad' : 'good') : ''}">${c.icon(task ? (l.opt ? 'X' : 'Check') : 'Feather')}<span><b>${esc(sagaTitle(l.id))}</b> ${esc(text)}<small>${esc(c.fdate(l.day))}</small></span></li>`;
   }).join('');
   return `<ol class="chapters">${steps}</ol><h3>${esc(t(x.end ? 'sg_ends' : 'sg_now'))}</h3>${now}<h3>${esc(t('sg_cast'))}</h3>${x.found && !x.clear.length ? '' : `<p class="hint">${esc(x.clear.length ? t('sg_trailHint') : t('sg_noTrail'))}</p>`}<ul class="castlist">${cast}</ul>${log ? `<h3>${esc(t('sg_story'))}</h3><ul class="sagalog">${log}</ul>` : ''}`;
 }

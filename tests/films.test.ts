@@ -35,7 +35,7 @@ import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
-import { SAGA_NEEDS, sagaNeeds } from '../src/ui/saga';
+import { SAGA_NEEDS, sagaHtml, sagaNeeds } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
 import { albumCount, albumHint, albumHtml, keepPicks, seenPicks, untried } from '../src/ui/sagaalbum';
@@ -369,6 +369,14 @@ it('Das Ende der Kampagne erinnert an höchstens drei kleine Antworten, die es w
   const told = () => sagaFates(c).map(([, text]) => text).filter((q) => all.includes(q));
   g.end = 'peace'; expect(told()).toEqual([]); g.log = AFTER.map((k, day) => ({ id: k.split('_')[0], opt: Number(k.split('_')[1]), day }));
   expect(told()).toEqual(all.slice(-AFTER_MAX)); g.end = 'zero'; expect(told()).toEqual([]);
+});
+it('Der Verlauf der Kampagne ist nach Kapiteln sortiert, ein Zwischenspiel zählt zum laufenden Kapitel', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU');
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const parts = () => [...sagaHtml(c, () => 0).matchAll(/class="part">([^<]*)/g)].map((m) => m[1]);
+  expect(parts()).toEqual([]);
+  g.log = ['start', 'trace', 'trust', 'coup', 'drill', 'heir'].map((id, day) => ({ id, opt: 0, day }));
+  expect(parts()).toEqual([2, 1].map((n) => `${t('sg_chapter', { n })}: ${t('sg_ch' + n)}`));
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';

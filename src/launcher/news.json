@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kampagne-hilfe",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Hilfe, wenn du sie brauchst",
+      "en": "Campaign: help when you need it"
+    },
+    "text": {
+      "de": "Die Kampagne hat jetzt ein eigenes Hilfethema: was du gerade tun musst, was bei Zeitablauf passiert und warum eine Antwort gesperrt ist. Der Verlauf deiner Geschichte ist jetzt nach Kapiteln geordnet.",
+      "en": "The campaign now has its own help topic: what to do right now, what happens when time runs out and why an answer is locked. The record of your story is now sorted by chapter."
+    }
+  },
+  {
     "id": "2026-12-28-drei-zwischenspiele",
     "date": "2026-12-28",
     "image": "city",

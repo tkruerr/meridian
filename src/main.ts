@@ -2673,7 +2673,7 @@ function act(a: string, v: number) {
     case 'help': openHelp(v); break;
     case 'helpOff': closeHelp(); break;
     case 'helpCoach': closeHelp(); startCoach(); focusCountry(p); break;
-    case 'winfo': hideWinInfo(win); break;
+    case 'winfo': hideWinInfo(v === 1 ? 'saga' : win); break;
     case 'helpGo': {
       const go = HELP[v]?.go;
       closeHelp();
