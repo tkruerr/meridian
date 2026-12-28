@@ -1,4 +1,4 @@
-// Spielt die Kampagne mit einem einfachen Spieler durch (nicht Teil der normalen Tests):
+// Spielt die Kampagne mit einem einfachen Spieler durch (nicht Teil der normalen Tests; PLAN=0, 1 oder 2 wählt den Plan im Kriegsrat):
 // TAG=DEU WAY=0 npx vitest run --mode balance tools/saga.test.ts → Verlauf je Land und Weg. Sind die Aufgaben zu schaffen? WAY=3 legt am Ende alles offen, SIDE=1 nimmt im letzten Kapitel die zweite Abzweigung, WRONG=1 verhaftet den Falschen, OUT nennt die Datei; Länder und Wege lassen sich so nebeneinander rechnen.
 import fs from 'node:fs';
 import { it } from 'vitest';
@@ -15,7 +15,7 @@ it('Kampagne', () => {
     for (let d = 1; d <= 365 * 16 && !s.result; d++) {
       tick(s);
       for (const e of s.events) if (e.type === 'saga' && (e.how === 'won' || e.how === 'lost')) line.push(`${s.day}:${e.id}${e.how === 'won' ? '+' : '-'}`); else if (e.type === 'saga' && e.how === 'scene' && sagaScene(e.id)?.during) line.push(`${s.day}:(${e.id})`); else if (e.type === 'war' && (e.a === p || e.b === p)) line.push(`${s.day}:Krieg ${s.countries[e.a === p ? e.b : e.a].tag} ${Math.round(s.stats[p].armyStrength / 1000)}k/${Math.round(s.stats[e.a === p ? e.b : e.a].armyStrength / 1000)}k`); else if (e.type === 'exile') line.push(`${s.day}:Exil ${e.what}`);
-      if (x.open) { const n = x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'brink' ? 0 : way; do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
+      if (x.open) { const n = x.at === 'blast' && process.env.WRONG ? (['mara', 'emil', 'otto'].indexOf(x.mole) + 1) % 3 : x.at === 'blast' ? ['mara', 'emil', 'otto'].indexOf(x.mole) : ['table', 'price', 'press'].includes(x.at) ? Number(process.env.SIDE ?? 0) : x.at === 'plan' ? Number(process.env.PLAN ?? 0) : x.at === 'brink' ? 0 : way; do_({ t: 'saga', opt: n }) || do_({ t: 'saga', opt: 0 }) || do_({ t: 'saga', opt: 1 }) || do_({ t: 'saga', opt: 2 }) || do_({ t: 'saga', opt: 3 }); }
       if (s.exile) { do_({ t: 'exile', act: 'rise' }) || do_({ t: 'exile', act: 'cells' }) || do_({ t: 'exile', act: 'appeal' }); continue; }
       if (d % 5 || !k.alive) continue;
       const st = s.stats[p], foes = enemiesOf(s, p), q = sagaProgress(s)?.id, keep = !!q && !foes.length && ['trace', 'spies', 'scent', 'throne', 'proof', 'hunt', 'bait', 'calm', 'handshake', 'witness', 'pact', 'swing', 'echo'].includes(q) && k.treasury < 60 * st.income; // Geld für Geschenke und Aufträge zurücklegen
@@ -31,6 +31,7 @@ it('Kampagne', () => {
       if (!keep && q !== 'stake' && q !== 'dues') for (const i of citiesOf(s, p)) for (const b of BUILDINGS) if (buildBlock(s, p, i, b) === '') do_({ t: 'city', city: i, b });
       if (foes.length) do_({ t: 'auto', ids: s.armies.filter((a) => a.owner === p).map((a) => a.id), on: true });
       if (q !== 'strike' && q !== 'comb') for (const e of foes) if (s.day - findWar(s, p, e)!.start > 200 && aiAcceptsPeace(s, e, p)) do_({ t: 'offerPeace', target: e });
+      if (process.env.LOUD && s.day > 2300 && d % 60 === 0) line.push(`\n     ${s.day}:${q} Felder ${st.cells} Heer ${Math.round(st.armyStrength / 1000)}k Gold ${Math.round(k.treasury)} Stab ${Math.round(k.stab ?? 0)} gegen ${foes.map((e) => `${s.countries[e].tag} ${Math.round(s.stats[e].armyStrength / 1000)}k`).join(', ')}`);
       if (q === 'strike' && d % 200 === 0 && findWar(s, p, x.foe)) line.push(`${s.day}:Bilanz ${Math.round(100 * warScore(s, findWar(s, p, x.foe)!, p))}`);
     }
     out.push(`${tag} Weg ${way} gegen ${s.countries[x.foe].tag}: Ende ${x.end ?? '-'} Jahr ${(s.day / 365).toFixed(1)}, Felder ${s.stats[p].cells}, Rel ${relation(s, p, x.foe)}, offen ${x.at}\n   ${line.join(' ')}`);

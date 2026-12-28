@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-kriegsrat",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Drei Pläne und ein Käsebrot",
+      "en": "Campaign: three plans and a cheese sandwich"
+    },
+    "text": {
+      "de": "Vor dem letzten Krieg gegen den Zirkel tagt jetzt der Kriegsrat. Du schickst alle nach vorn, mit Blasmusik und frischen Rekruten, du lässt nachts den Sprit aus den feindlichen Panzern zapfen, oder du bittest ein befreundetes Land um Hilfe. Wer unterwegs Freunde gefunden hat, steht am Ende nicht allein da.",
+      "en": "A war council now meets before the last war against the Circle. Send everyone forward with a brass band and fresh recruits, have the fuel siphoned from the enemy tanks at night, or ask a friendly country for help. If you made friends along the way, you will not stand alone at the end."
+    }
+  },
+  {
     "id": "2026-12-28-koeder",
     "date": "2026-12-28",
     "image": "vote",
