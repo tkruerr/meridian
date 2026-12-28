@@ -24,7 +24,8 @@ export function zodiacSky(seed: number, r: number): { form: ZodiacForm; stars: [
 export const zodiacScore = (pts: number): number => (pts >= 5 ? 3 : pts >= 3 ? 2 : 1);
 export const zodiacOpen = (s: GameState): boolean => !!s.zodiac && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openZodiac(s: GameState, seed = (s.day * 89 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'zodiac'); s.zodiac = { until: s.day + ZODIAC_DAYS, seed, round: 0, pts: 0, pos: 1, slips: 0 }; s.zodiacNext = s.day + ZODIAC_GAP + jitter(s, 491, ZODIAC_SPREAD); s.events.push({ type: 'zodiac', how: 'start' });
+  began(s, 'zodiac'); const kit = (s.zodiacKit = s.zodiacKit === 0 ? 1 : 0); // Sternwarte und Blumenwiese wechseln sich ab
+  s.zodiac = { ...(kit ? { kit } : {}), until: s.day + ZODIAC_DAYS, seed, round: 0, pts: 0, pos: 1, slips: 0 }; s.zodiacNext = s.day + ZODIAC_GAP + jitter(s, 491, ZODIAC_SPREAD); s.events.push({ type: 'zodiac', how: 'start', kit });
 }
 /** Stern antippen. Ohne Fehler gibt ein Bild 2 Punkte, mit einem oder zweien 1, sonst keinen. -1 vor dem ersten Stern abgesagt */
 export function zodiacGo(s: GameState, pick: number): boolean {
@@ -35,7 +36,7 @@ export function zodiacGo(s: GameState, pick: number): boolean {
   if (x.pos < form.at.length && x.slips < ZODIAC_SLIPS) return true;
   if (x.slips < ZODIAC_SLIPS) x.pts += x.slips ? 1 : 2; x.round++; x.pos = 1; x.slips = 0;
   if (x.round < ZODIAC.length) return true;
-  const n = zodiacScore(x.pts); x.done = n; delete s.zodiac; addStab(s, s.player, ZODIAC_STAB[n]); s.events.push({ type: 'zodiac', how: 'done', n }); return true;
+  const n = zodiacScore(x.pts); x.done = n; delete s.zodiac; addStab(s, s.player, ZODIAC_STAB[n]); s.events.push({ type: 'zodiac', how: 'done', n, kit: x.kit }); return true;
 }
 export function zodiacStep(s: GameState): void {
   const p = s.player;

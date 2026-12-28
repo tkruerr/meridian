@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-bienentanz",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Bienentanz, Straußenrennen und ein Krokodil mit Schluckauf",
+      "en": "A bee dance, an ostrich race and a crocodile with hiccups"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Auf der Blumenwiese fliegst du den Tanz der Bienenkönigin nach, in der Savanne geht es auf Straußen um die Wette, und im Bauch des Krokodils Kasimir klappert es verdächtig. Im Museum klopft es in alten Eiern, und nachts schleicht ihr im Schlafanzug zum Vorratsschrank des Palastes.",
+      "en": "Five more mini-games have a second setting. On the flower meadow you copy the dance of the bee queen, on the savanna people race on ostriches, and something is rattling suspiciously in the belly of Casimir the crocodile. At the museum there is knocking inside old eggs, and at night you sneak to the palace larder in your pyjamas."
+    }
+  },
+  {
     "id": "2026-12-28-schnell-geschafft",
     "date": "2026-12-28",
     "image": "dawn",
