@@ -25,7 +25,7 @@ it('Kampagne', () => {
       while (!keep && ((q !== 'stake' && q !== 'dues') || foes.length) && st.upkeep < (foes.length ? 0.95 : 0.6) * st.income && k.treasury > 2 * recruitCost(s, p) && do_({ t: 'recruit' }));
       const calm = q === 'light' || q === 'stand' ? LIGHT_STAB : q === 'seize' || q === 'vow' || q === 'court' ? SEIZE_STAB : 0, soothe = calm ? calmRemedy(s, p, calm) : null;
       if (calm) soothe?.cmds.forEach(do_); else do_({ t: 'tax', v: 1 }); // drückt bei Unruhe den Knopf, den die Seite „Kampagne“ anbietet
-      if (q === 'arms' || q === 'ring') do_({ t: 'recruit' });
+      if (q === 'arms' || q === 'ring' || q === 'muster') do_({ t: 'recruit' });
       if (q === 'trace' || q === 'spies' || q === 'scent' || q === 'throne' || q === 'proof' || q === 'hunt' || q === 'bait') { const c = s.countries.find((c) => c.alive && c.id !== p && canSpy(s, p, c.id)); if (c) do_({ t: 'spy', op: 'smear', target: c.id }); }
       if (keep && st.upkeep > 0.7 * st.income && k.treasury < spyCost(s, p)) { const a = s.armies.find((a) => a.owner === p); if (a) do_({ t: 'disband', id: a.id }); } // der Rat aus dem Fenster „Kampagne“
       if (q === 'calm' || q === 'handshake') do_({ t: 'improveRelations', target: x.foe });

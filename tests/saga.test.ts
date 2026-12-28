@@ -253,6 +253,14 @@ describe('Kampagne', () => {
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
   });
+  it('Ein Manöver vor dem letzten Krieg verkleinert das Heer des Zirkels nur, wenn genug Armeen dazukommen', () => {
+    const men = (s: { armies: { owner: number; strength: number }[] }, foe: number) => s.armies.reduce((n, a) => n + (a.owner === foe ? a.strength : 0), 0);
+    for (const won of [true, false]) {
+      const { s, x } = start('POL', 'mara'); x.at = 'plan'; x.due = s.day; x.ch = 6; wait(s); expect(sagaBlock(s, 3)).toBe(''); pick(s, 3); expect(x.task?.id).toBe('muster');
+      const before = men(s, x.foe); settle(s, won); expect(x.at).toBe('parade'); expect(men(s, x.foe) < before * 0.8).toBe(won);
+      const eve = men(s, x.foe); pick(s, 1); expect(x.task?.id).toBe('strike'); if (won) expect(eve).toBeLessThan(before);
+    }
+  });
   it('Die Zahlenreihe in der Schublade hat eine richtige Antwort an wechselnder Stelle, und nur sie bringt das große Geld', () => {
     const at = new Set<number>(), rows = new Set<string>();
     const next = (r: readonly number[]) => { const n = r.length, d = r.slice(1).map((v, i) => v - r[i]), q = r.slice(1).map((v, i) => v / r[i]), dd = d.slice(1).map((v, i) => v - d[i]); return q.every((v) => v === q[0]) ? r[n - 1] * q[0] : dd.every((v) => v === dd[0]) ? r[n - 1] + d[d.length - 1] + dd[0] : r[n - 1] + r[n - 2]; };
