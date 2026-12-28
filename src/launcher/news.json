@@ -913,7 +913,10 @@
     "id": "2026-12-28-hilfstruppen-der-vasallen",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Vasallen schicken Männer", "en": "Vassals send men" },
+    "title": {
+      "de": "Vasallen schicken Männer",
+      "en": "Vassals send men"
+    },
     "text": {
       "de": "Kleine oder weit entfernte Vasallen erklärten bisher jeden Krieg ihres Herrn mit, kamen aber nie an die Front. Jetzt schicken sie ihm stattdessen Männer. Hast du selbst solche Vasallen, füllt sich deine Reserve bei jedem Kriegsbeginn. Nachbarn des Feindes kämpfen weiter selbst mit.",
       "en": "Small or distant vassals used to join every war of their overlord but never reached the front. Now they send men instead. If you have such vassals yourself, your reserve fills up whenever a war begins. Vassals bordering the enemy still fight in person."
@@ -1476,6 +1479,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-geldanlegen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Wohin mit dem Gold?",
+      "en": "Where to put your gold?"
+    },
+    "text": {
+      "de": "Das Fenster „Staat“ hat eine neue Seite „Haushalt“. Dort steht unter „Geld anlegen“, was dein Gold am schnellsten zurückbringt: Preis, Ertrag am Tag und wann es sich bezahlt gemacht hat. Ein Klick genügt.",
+      "en": "The “State” window has a new “Budget” page. Under “Put gold to work” it shows what pays your gold back fastest: price, gain per day and when it has paid for itself. One click is enough."
     }
   },
   {
