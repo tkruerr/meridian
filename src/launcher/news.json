@@ -34,8 +34,8 @@
       "en": "Campaign: the story album"
     },
     "text": {
-      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen.",
-      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding."
+      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen. Tippe eine Szene an, um deine Antworten und ihre Folgen nachzulesen.",
+      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding. Tap a scene to look back at your answers and what came of them."
     }
   },
   {
@@ -218,6 +218,19 @@
     "text": {
       "de": "In Kapitel 4 feiert der Palast deinen Geburtstag, mit Torte, Kaktus und einem vierten Geschenk, das blinkt. Erzähl dem Mikrofon ein Märchen, und die Jagd nach dem Verräter wird leichter. Und wenn in Kapitel 3 das Archiv verbrennt, bekommst du eine zweite Chance: Kleb die Schnipsel wieder zusammen.",
       "en": "In chapter 4 the palace celebrates your birthday, with a cake, a cactus and a fourth present that blinks. Tell the microphone a fairy tale and the hunt for the traitor gets easier. And if the archive burns down in chapter 3, you get a second chance: glue the scraps back together."
+    }
+  },
+  {
+    "id": "2026-12-28-palastliga",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Die Palastliga: Schlägst du Mara?",
+      "en": "The Palace League: can you beat Mara?"
+    },
+    "text": {
+      "de": "Im Abenteuerbuch fordern dich jetzt acht Figuren heraus, von Waldi bis Mara. Drei Minispiele, die meisten Sterne gewinnen. Traust du dich an ihr Lieblingsfach, gibt es einen Extrastern.",
+      "en": "In the adventure book, eight characters now challenge you, from Waldi to Mara. Three mini-games, most stars wins. Dare to pick their favourite and you get an extra star."
     }
   },
   {
@@ -868,6 +881,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-vasall-sichtbar",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Vasall? So wirst du wieder frei",
+      "en": "A vassal? How to break free"
+    },
+    "text": {
+      "de": "Dienst du einem anderen Land, siehst du das jetzt oben neben deinem Namen. Die „Lage“ zeigt, wie weit der Weg in die Freiheit noch ist. Auch das Exil erklärt sich besser.",
+      "en": "If you serve another country, you now see it at the top next to your name. The situation panel shows how far you are from freedom. The exile explains itself better, too."
     }
   },
   {

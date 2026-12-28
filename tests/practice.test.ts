@@ -7,7 +7,8 @@ import { declareWar } from '../src/sim/actions';
 import type { Beat } from '../src/ui/cinema';
 import type { Studio } from '../src/ui/films';
 import { initI18n } from '../src/ui/i18n';
-import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds } from '../src/ui/practice';
+import { DRILL_IDS, SHELVES, practiceFilm, stars, TOUR_LEN, tourBook, tourFilm, tourIds, matchFilm, matchPicks } from '../src/ui/practice';
+import { DUEL_LEN, RIVALS, rivalStars, rivalWins, rivalsDone } from '../src/ui/matchday';
 
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
@@ -48,4 +49,12 @@ it('Runde: fünf verschiedene Abenteuer, Ergebnis und Bestleistung, Aufhören z�
 
 it('stellt jedes Abenteuer in genau ein Regal', () => {
   expect(Object.values(SHELVES).flat().sort()).toEqual([...DRILL_IDS].sort());
+});
+it('Palastliga: jede Figur ist etwas stärker, ein Sieg öffnet die nächste, Aufgeben zählt nicht', () => {
+  const mean = RIVALS.map((r) => { let n = 0; for (let i = 0; i < 3000; i++) n += rivalStars(r, false, i * 7919 + 13); return n / 3000; }); for (let i = 1; i < mean.length; i++) expect(mean[i]).toBeGreaterThan(mean[i - 1]); expect(mean[0]).toBeLessThan(1); expect(mean[7]).toBeGreaterThan(2);
+  for (const r of RIVALS) { const had = [...SHELVES[r.best].slice(0, 2)]; for (let i = 0; i < 60; i++) { const [a, b] = matchPicks(r, i * 1e6 + 77 * i, had); expect(SHELVES[r.best]).toContain(b); expect(SHELVES[r.best]).not.toContain(a); expect(had).not.toContain(b); } }
+  const was = saveGame(s), play = (i: number, stop: number) => { let k = 0, asked = 0, end: Beat | null = null, n = 0; const f = matchFilm(o, i, () => 1000 + 77777 * k++); for (let b = f.next(); b && n++ < 900; b = f.next()) { if (b.shot.k === 'match' && b.picks) { if (b.shot.end) { end = b; b.picks[1].go(); } else b.picks[asked++ === stop ? 2 : asked % 2].go(); } else b.picks?.find((p) => !p.off)!.go(); } return end; };
+  expect(rivalsDone()).toBe(0); expect(play(0, 1)).toBeNull(); expect(rivalsDone()).toBe(0);
+  let won = 0; for (let i = 0; i < 2; i++) { const e = play(i, -1); if (e?.shot.k !== 'match') throw new Error(); expect(e.shot.mine).toHaveLength(DUEL_LEN); expect(e.shot.theirs).toHaveLength(DUEL_LEN); const a = e.shot.mine.reduce((x, y) => x + y, 0), b = e.shot.theirs.reduce((x, y) => x + y, 0); expect(e.shot.end).toBe(a >= b ? 'won' : 'lost'); expect(rivalWins(RIVALS[i].id)).toBe(a >= b ? 1 : 0); if (a >= b) won++; }
+  expect(rivalsDone()).toBeLessThanOrEqual(won); expect(saveGame(s)).toBe(was);
 });

@@ -71,7 +71,7 @@ export const filmOpen = (): boolean => !!film;
 /** Name der Kulisse für Klang und Musik, wenn es mehrere Bilder gibt mit deren Kennung: 'midnight:3'. */
 export function shotKey(x: Shot): string {
   if (x.k === 'scene') return x.kind;
-  const o = x as unknown as Record<string, unknown>, id = ['id', 'op', 'act', 'what', 'n'].map((f) => o[f]).find((v) => typeof v === 'string' || typeof v === 'number');
+  const o = x as unknown as Record<string, unknown>, id = ['id', 'op', 'act', 'what', 'how', 'n', 'page'].map((f) => o[f]).find((v) => typeof v === 'string' || typeof v === 'number');
   return id === undefined ? x.k : `${x.k}:${id}`;
 }
 export const filmKind = (): string => (beat ? shotKey(beat.shot) : '');

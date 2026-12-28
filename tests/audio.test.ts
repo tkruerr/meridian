@@ -70,6 +70,7 @@ describe('Klang', () => {
     expect(sceneMood('table')).toBe('grand');
     expect(sceneMood('parting:no2')).toBe('play');
     expect(sceneMood('moment:a2')).toBe('grand');
+    expect(sceneMood('moment:p11')).toBe('grand');
     expect(sceneMood('moment:w0')).toBe(null); // Kriegsausbruch: kein Menuett
     expect(sceneMood('midnight:3')).toBe('grand');
     expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst

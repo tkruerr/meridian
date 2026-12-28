@@ -215,7 +215,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, drillShot, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, drillShot, pickShelf, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -556,7 +556,7 @@ const holding = (): boolean => slowOn && askHolds && deck.asking();
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
 const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
-let sagaPickOpen = false, sagaAlbum = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
@@ -1019,7 +1019,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
       case 'eliminated':
-        key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
+        key = e.country === p && s.exile ? 'ev_occupied' : 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
         dropOffers(e.country);
         if (p >= 0 && e.country === p) { gameOver = !s.exile; overExile = false; speed = 0; selected.clear(); view.selectedCountry = -1; }
         break;
@@ -2465,7 +2465,8 @@ function act(a: string, v: number) {
     case 'chalOff': chalOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
-    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; break;
+    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; sagaPage = 0; break;
+    case 'sagaPage': sagaPage = sagaPage === v ? 0 : v; break;
     case 'sagaLand': sagaTag = SAGA_TAGS[v] ?? sagaTag; break;
     case 'sagaGo': beginSaga(sagaTag); break;
     case 'challenge': beginChallenge(CHALLENGES[v]?.id); break;
@@ -2564,6 +2565,7 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
+    case 'rival': playFilm(matchFilm(studio, v, undefined, render)); return;
     case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
     case 'shelf': pickShelf(v); break;
     case 'snaps': pickSnaps(v); break;
@@ -3457,7 +3459,7 @@ function topBar(): string {
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;
-    who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
+    who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>${c.overlord >= 0 ? `<button class="link liegetag" data-a="pick" data-v="${c.overlord}" title="${esc(t('vassalHint', { o: name(c.overlord) }))}">${esc(t('st_isVassal'))}${flagHtml(s.countries[c.overlord])}</button>` : ''}`;
     stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${filling ? `${esc(t('goldFill', { v: `+${fmt(full)}` }))} ` : ''}${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : filling ? '' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
       <button class="stat" data-a="help" data-v="${helpIndex('men')}" title="${esc(t('manpower'))}" aria-label="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b>${cap('men')}</button>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b>${cap('stab')}</button>` : ''}${goalChip()}`;
@@ -3523,7 +3525,7 @@ function titleScreen(): string {
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, sagaPage, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
@@ -3879,6 +3881,8 @@ function situationNow(): string {
   const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number; sign?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...giantSituation(winCtx()), ...cabalSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...cipherSituation(winCtx()), ...restSituation(winCtx()), ...jointSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
   items.push(...coupSituation(winCtx()), ...phoenixSituation(winCtx()), ...handsSituation(winCtx()), ...goldenSituation(winCtx()), ...upsetSituation(winCtx()), ...regainSituation(winCtx()));
   if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
+  // Als Vasall: wem man dient und wie weit die beiden Wege in die Freiheit sind
+  if (k.overlord >= 0) items.unshift({ cls: '', text: t(s.liege ? 'sit_liege' : 'sit_liege0', { o: name(k.overlord), a: Math.round(s.liege?.trust ?? 0), b: Math.round(s.liege?.nerve ?? 0) }), c: k.overlord });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
   else { // ganz ohne Armee: das steht vor allem anderen, auch wenn es nur für eine kleine reicht
@@ -3973,7 +3977,7 @@ function situationNow(): string {
   }
   // Im Frieden eine Richtung vorschlagen: ein schwächerer Nachbar als Ziel, sonst ein möglicher Bündnispartner
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
-    const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
+    const fit = k.overlord < 0 && k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
     if (target >= 0) items.unshift({ cls: 'good', text: t(touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target) }), c: target, k: 'target' });
     // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
