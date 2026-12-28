@@ -282,6 +282,11 @@ describe('Kampagne', () => {
     }
     expect([at.size, ns.size]).toEqual([3, 4]);
   });
+  it('Ab Kapitel 5 nennt kein Text Mara, Emil oder Otto beim Namen: Einer davon könnte in Haft sitzen', () => {
+    const own = new Set(['blast', 'hearing', 'doubt', 'judge', 'eve']); // hier kommt die Fassung aus der Partie, oder noch ist niemand verhaftet
+    for (const l of ['de', 'en'] as const) { setLang(l); for (const q of SAGA_SCENES.filter((k) => k.ch >= 5 && !own.has(k.id))) for (const k of [`sg_${q.id}`, `sg_${q.id}_t`, ...q.opt.flatMap((_, i) => [`sg_${q.id}_${i}`, `sg_re_${q.id}_${i}`, `sg_fin_${q.id}_${i}`]), `sg_re_${q.id}_bad`]) expect(t(k), k).not.toMatch(/\b(Mara|Emil|Otto)/); }
+    setLang('de');
+  });
   it('Die Zahlenreihe in der Schublade hat eine richtige Antwort an wechselnder Stelle, und nur sie bringt das große Geld', () => {
     const at = new Set<number>(), rows = new Set<string>();
     const next = (r: readonly number[]) => { const n = r.length, d = r.slice(1).map((v, i) => v - r[i]), q = r.slice(1).map((v, i) => v / r[i]), dd = d.slice(1).map((v, i) => v - d[i]); return q.every((v) => v === q[0]) ? r[n - 1] * q[0] : dd.every((v) => v === dd[0]) ? r[n - 1] + d[d.length - 1] + dd[0] : r[n - 1] + r[n - 2]; };

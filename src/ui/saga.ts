@@ -7,7 +7,7 @@ import { artHtml, sceneHtml } from './art';
 import { castHtml, type CastId as AnyCast } from './cast';
 import { t } from './i18n';
 import { sagaAid } from './sagaaid';
-import { albumCount, untried } from './sagaalbum';
+import { albumCount, untried, wiseText } from './sagaalbum';
 import { effectText, type WinCtx } from './windows';
 
 const KEY = 'meridian.saga';
@@ -207,6 +207,8 @@ export function sagaHtml(c: WinCtx, winIndex: (id: string) => number): string {
 // ---------- Ende ----------
 /** Kleine Antworten mit Nachspiel: Höchstens so viele davon erzählt das Ende, die jüngsten zuerst. */
 export const AFTER = ['clocks_0', 'week_3', 'queue_3', 'parade_1', 'dial_3', 'depart_3', 'coats_3', 'hamster_2', 'fax_1', 'sketch_0', 'movers_1', 'piano_1', 'match_0', 'atlas_2', 'bucket_2', 'statue_2', 'twin_1', 'heir_0', 'heirLate_2', 'silence_2', 'bird_2', 'bite_2', 'hour_0', 'hour_2', 'wreck_1', 'wreck_2', 'empty_1', 'bird_1', 'chess_2', 'goat_2', 'vote_2', 'drill_2', 'soup_2', 'rails_0', 'baker_0', 'floor_0', 'poker_2', 'waltz_2', 'siege_2', 'bill_2', 'perfume_1', 'tango_0', 'gift_0', 'post_0', 'post_1', 'sugar_2', 'cuckoo_0', 'hedge_0', 'trophy_1', 'suitcase_1', 'suitcase_2', 'phone_1', 'perch_0', 'perch_2', 'stale_0', 'plan_0', 'choir_0', 'tulips_2', 'poster_1', 'puzzle_0', 'file_2', 'spa_2', 'draft_0', 'cat_0', 'eve_0', 'eve_1', 'eve_2'], AFTER_MAX = 3;
+/** Ab so vielen selbst gelösten Rätseln in einer Partie gibt es am Schluss einen Pokal. */
+const WISE = 3;
 /** Was aus den Figuren wurde. */
 export function sagaFates(c: WinCtx): [CastId, string][] {
   const x = c.s.saga!, v = vars(c, x);
@@ -214,7 +216,7 @@ export function sagaFates(c: WinCtx): [CastId, string][] {
   const wrong = x.blamed && x.blamed !== x.mole ? t('sg_m_wrong', { who: suspectName(x.blamed) }) : '';
   const later = x.end === 'zero' ? [] : x.log.map((l) => `${l.id}_${l.opt}`).filter((k) => AFTER.includes(k)).slice(-AFTER_MAX);
   const tone = x.end === 'zero' ? undefined : sagaTone(x), pal = SUSPECTS.find((id) => id !== x.mole && id !== x.blamed); // wer dir treu blieb, sagt, wie man sich an dich erinnert
-  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...later.map((k) => { const who = k.startsWith('eve') ? sagaMate(x) : sagaScene(k.split('_')[0])!.who; return [who === 'unknown' || who === 'mole' ? pal ?? 'mara' : free(x, who), t('sg_fin_' + k)] as [CastId, string]; }), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
+  return [...(x.fate ? [['marshal', t('sg_f_' + x.fate, v)] as [CastId, string]] : []), [x.mole, mole], ...(wrong ? [[x.blamed!, wrong] as [CastId, string]] : []), ...(x.seven ? [['seven', t('sg_7_' + x.seven)] as [CastId, string]] : []), ...(x.chess && x.fate !== 'fled' ? [['marshal', t('sg_chess_end', v)] as [CastId, string]] : []), ['voss', t('sg_v_' + x.end)], ...(x.bird ? [['bird', t(x.end === 'zero' ? 'sg_bird_zero' : 'sg_bird_end')] as [CastId, string]] : []), ...(x.end !== 'zero' && pal && (x.wise?.length ?? 0) >= WISE ? [[pal, t('sg_wise', { n: x.wise!.length, who: suspectName(pal) })] as [CastId, string]] : []), ...(x.bond && x.bond !== x.mole ? [[x.bond, t('sg_bond_' + x.bond)] as [CastId, string]] : []), ...later.map((k) => { const who = k.startsWith('eve') ? sagaMate(x) : sagaScene(k.split('_')[0])!.who; return [who === 'unknown' || who === 'mole' ? pal ?? 'mara' : free(x, who), t('sg_fin_' + k)] as [CastId, string]; }), ...(tone && pal ? [[pal, t('sg_you_' + tone, { who: suspectName(pal) })] as [CastId, string]] : [])];
 }
 export const sagaWho = (c: WinCtx, id: CastId): { name: string; sub: string; face: string } => ({ name: castName(c, c.s.saga!, id), sub: castRole(c, c.s.saga!, id), face: castHtml(id, 'big') });
 /** Ein Ende, das noch fehlt, als Anreiz für die nächste Partie: das nächste in der Reihe, die beiden Niederlagen zuletzt. */
@@ -224,5 +226,5 @@ export function endToTry(now: SagaEnd, seen: readonly string[]): SagaEnd | undef
 }
 export function sagaEpilogue(c: WinCtx): string {
   const x = c.s.saga!, esc = c.esc, next = endToTry(x.end!, seenEnds());
-  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}</p>${next ? `<p class="next">${c.icon('Lightbulb')}<span><b>${esc(t('sg_tryEnd'))}</b> ${esc(t(`sg_e_${next}_s`))}</span></p>` : ''}</div>`;
+  return `<div class="epilogue"><p>${esc(t(`sg_e_${x.end}_t`, vars(c, x)))}</p><ul>${sagaFates(c).map(([id, text]) => `<li>${castHtml(id)}<span>${esc(text)}</span></li>`).join('')}</ul><p class="hint">${esc(t('sg_menuGot', { n: seenEnds().length, m: SAGA_ENDS.length }))}<br>${esc(t('sg_al_t', albumCount()))}<br>${esc(wiseText())}</p>${next ? `<p class="next">${c.icon('Lightbulb')}<span><b>${esc(t('sg_tryEnd'))}</b> ${esc(t(`sg_e_${next}_s`))}</span></p>` : ''}</div>`;
 }
