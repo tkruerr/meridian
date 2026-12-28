@@ -123,6 +123,17 @@ describe('Kampagne', () => {
       expect(x.at, q.id).toBe('eve'); expect(applyCommand(s, p, { t: 'saga', opt: 1 })).toBe(true); expect([x.at, x.task!.until]).toEqual([q.id, until + 40]);
     }
   });
+  it('In Kapitel 2 bis 4 wechselt das Zwischenspiel von Partie zu Partie, es bleibt aber bei einem je Aufgabe', () => {
+    for (const [at, opt, ids] of [['coup', 0, ['chess', 'goat']], ['voss', 0, ['bill', 'perfume']], ['ball', 1, ['fitting', 'tango']]] as const) {
+      const seen = new Set<string>();
+      for (const mole of ['mara', 'emil'] as const) {
+        const { s, p, x } = start('POL', mole); s.countries[p].treasury = 100; x.at = at; x.due = s.day; pick(s, opt); const q = x.task!; q.goal = 1e9;
+        const run = () => { for (let i = 0; i < 90 && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
+        run(); expect(x.open, at).toBe(true); seen.add(x.at); applyCommand(s, p, { t: 'saga', opt: 0 }); run(); expect(x.open).toBeUndefined();
+      }
+      expect([...seen].sort()).toEqual([...ids]);
+    }
+  });
   it('Die erste Wahl bestimmt die erste Aufgabe, und Band und Notizbuch zahlen sich später aus', () => {
     for (const [opt, task, scene] of [[0, 'trace', 'wreck'], [1, 'vow', 'hour'], [2, 'order', 'heir']] as const) for (const won of [true, false]) {
       const { s, x } = start(); pick(s, opt); expect(x.task?.id).toBe(task); expect(sagaProgress(s)!.have).toBe(0); settle(s, won); expect(x.at).toBe(won ? scene : 'heirLate');
@@ -254,7 +265,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { pal: 'Tschechien', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', 'press_folk', 'blast_maid', 'r_queue', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { pal: 'Tschechien', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-ziege",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Eine Ziege, ein Parfüm und ein Tango",
+      "en": "Campaign: a goat, a perfume and a tango"
+    },
+    "text": {
+      "de": "Drei neue Zwischenspiele für die Kampagne: Eine Ziege überquert die Grenze und isst den Marschbefehl, Helena Voss verkauft ein Parfüm mit deinem Gesicht, und Emil bringt dir vor dem Maskenball das Tanzen bei. Welche davon du erlebst, wechselt von Partie zu Partie.",
+      "en": "Three new interludes for the campaign: a goat crosses the border and eats the marching orders, Helena Voss sells a perfume with your face on it, and Emil teaches you to dance before the masked ball. Which of them you get changes from game to game."
+    }
+  },
+  {
     "id": "2026-12-28-brote",
     "date": "2026-12-28",
     "image": "dawn",
