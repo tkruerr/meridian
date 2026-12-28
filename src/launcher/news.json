@@ -572,6 +572,19 @@
     }
   },
   {
+    "id": "2026-12-28-bessere-partner",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Bessere Handelspartner mit einem Klick",
+      "en": "Better trade partners in one click"
+    },
+    "text": {
+      "de": "Im Handelsfenster siehst du jetzt, was jedes Abkommen am Tag bringt. Gibt es einen besseren Partner, tauschst du dein schwächstes Abkommen mit einem Klick aus.",
+      "en": "The trade window now shows what each agreement earns per day. If a better partner is available, you replace your weakest agreement with one click."
+    }
+  },
+  {
     "id": "2026-12-28-bauliste",
     "date": "2026-12-28",
     "image": "city",
