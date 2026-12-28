@@ -247,6 +247,32 @@
     }
   },
   {
+    "id": "2026-12-28-gans",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Eine Gans klaut deine Rede",
+      "en": "A goose steals your speech"
+    },
+    "text": {
+      "de": "Auf dem Platz kann jetzt noch mehr dazwischenkommen: Ein Handy klingelt, der Eiswagen fährt vorbei, das Mikrofon fällt aus, oder ein Brautpaar will durch. Du entscheidest, wie du reagierst, und der Platz zeigt dir, ob es ankam.",
+      "en": "There are more surprises on the square: a phone rings, the ice cream van drives by, the microphone dies, or a bridal couple needs to get through. You decide how to react, and the square shows you how it went down."
+    }
+  },
+  {
+    "id": "2026-12-28-platz",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Bei deiner Rede ist der Platz voller Leben",
+      "en": "The square comes alive during your speech"
+    },
+    "text": {
+      "de": "Hältst du eine Rede, siehst du jetzt, was auf dem Platz passiert: Hüte fliegen, Fremde umarmen sich, und wenn ein Satz danebengeht, hustet jemand in die Stille. 18 neue Szenen sind dabei.",
+      "en": "When you give a speech, you now see what happens on the square: hats fly, strangers hug, and when a line falls flat, someone coughs into the silence. There are 18 new scenes."
+    }
+  },
+  {
     "id": "2026-12-28-verhoer",
     "date": "2026-12-28",
     "image": "safe",
@@ -832,6 +858,19 @@
     }
   },
   {
+    "id": "2026-12-28-woran-es-lag",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Woran es lag",
+      "en": "Why it happened"
+    },
+    "text": {
+      "de": "Nach einer Niederlage zeigt das Spiel bis zu drei Gründe aus deiner Partie. Tipp einen an, und du liest, was beim nächsten Mal hilft.",
+      "en": "After a defeat, the game shows up to three reasons from your own match. Tap one to read what helps next time."
+    }
+  },
+  {
     "id": "2026-12-28-hilfe-versteht",
     "date": "2026-12-28",
     "image": "moon",
@@ -1102,6 +1141,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-pfaendung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Schulden verschwinden nicht mehr einfach",
+      "en": "Debts no longer just vanish"
+    },
+    "text": {
+      "de": "Bisher konntest du dir viel Gold leihen, die Zahlung einstellen und das meiste behalten. Jetzt pfändet der Geldgeber drei Viertel der Restschuld in kleinen Raten. In der Not hilft das immer noch, weil die Raten viel niedriger sind. Verschenktes Gold ist es nicht mehr.",
+      "en": "Until now you could borrow a lot of gold, stop paying and keep most of it. Now the lender seizes three quarters of what is left in small instalments. It still helps in an emergency, because the instalments are much lower. But it is no longer free gold."
     }
   },
   {
@@ -4189,7 +4241,10 @@
     "id": "2026-12-28-angebote",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Das Außenamt sagt selbst Ja", "en": "The foreign office says yes by itself" },
+    "title": {
+      "de": "Das Außenamt sagt selbst Ja",
+      "en": "The foreign office says yes by itself"
+    },
     "text": {
       "de": "Führt dein Außenamt die Geschäfte, nimmt es Bündnisse, das Gold und den Schutz einer Großmacht und Einladungen in Staatenbünde jetzt selbst an. Das Spiel hält dafür nicht mehr an. Kommt das Angebot von deinem Rivalen oder von einem Land, gegen das du etwas planst, fragt es dich weiterhin.",
       "en": "When your foreign office is in charge, it now accepts alliances, gold and protection from a great power, and invitations to leagues by itself. The game no longer stops for them. If the offer comes from your rival or from a country you are planning something against, it still asks you."
