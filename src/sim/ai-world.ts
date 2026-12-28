@@ -7,10 +7,9 @@ import { aiCareer, wanted } from './career';
 import { citiesOf, harborCell, resPrice } from './cities';
 import { canPropose, propose } from './council';
 import { relation } from './diplomacy';
-import { cellDistance } from './grid';
 import { rand } from './rng';
 import { canSpy, spyChance, spyCost, startSpy } from './spy';
-import { buyWeapon, strike, strikeBlock, weaponBlock, weaponCost } from './strikes';
+import { bestStrike, buyWeapon, strike, weaponBlock, weaponCost } from './strikes';
 import { findWar } from './state';
 import { hasTech } from './tech';
 import { growMine } from './mine';
@@ -91,23 +90,8 @@ function aiStrikes(s: GameState, id: number, enemies: number[]): void {
   if (c.nukes && c.nukedBy !== undefined && enemies.includes(c.nukedBy)) {
     if (strike(s, id, 'nuke', s.countries[c.nukedBy].capital)) { delete c.nukedBy; return; }
   }
-  const kinds: StrikeKind[] = [];
-  if (c.air && (c.airReady ?? 0) <= s.day) kinds.push('air');
-  if (c.missiles && (c.msReady ?? 0) <= s.day) kinds.push('missile');
-  if (!kinds.length) return;
-  // Wert eines Ziels: alle Truppen im Umkreis des Einschlags, mehr bei laufender Schlacht und auf eigenem Boden
-  const foes = s.armies.filter((a) => enemies.includes(a.owner) && a.kind !== 'fleet');
-  const list = foes.map((a) => {
-    let men = 0;
-    for (const b of foes) if (cellDistance(a.cell, b.cell, s.W) < 2) men += b.strength;
-    return { cell: a.cell, v: men * (a.battle ? 1.6 : 1) * (s.core[a.cell] === id ? 1.5 : 1) };
-  }).sort((a, b) => b.v - a.v || a.cell - b.cell);
-  for (const e of enemies) list.push({ cell: s.countries[e].capital, v: 0 });
-  for (const k of kinds) {
-    // Raketen sind teuer: nur auf lohnende Ziele; Geschwader fliegen, sobald sie bereit sind
-    const x = list.slice(0, 12).concat(list.slice(-enemies.length)).find((y) => (k === 'air' || y.v > 8000) && strikeBlock(s, id, k, y.cell) === '');
-    if (x) { strike(s, id, k, x.cell); return; }
-  }
+  const x = bestStrike(s, id, enemies);
+  if (x) strike(s, id, x.kind, x.cell);
 }
 
 /** Im Krieg den Gegner schwächen, sonst dem verhasstesten Nachbarn schaden oder von Fortgeschrittenen Technik stehlen. */

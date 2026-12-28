@@ -1,4 +1,4 @@
-// Kriegsrat: Wie steht ein Angriff, bevor er beginnt? Die Aussichten sind an 87 Probekriegen geeicht (tools/council.test.ts):
+// Kriegsrat: Wie steht ein Angriff, bevor er beginnt? Die Aussichten sind an 258 Probekriegen geeicht (tools/council.test.ts):
 // Es zählt die eigene Stärke gegen den Gegner samt allen, die ihm beistehen.
 
 import { power, resistance } from './ai-diplomacy';
@@ -38,7 +38,7 @@ export function shutOff(s: GameState, foe: number): number[] | null {
 }
 
 /** Ab dieser Übermacht: So viele von zehn Angreifern gewannen Land, so viele verloren mindestens ein Zehntel ihres Landes. */
-export const OUTLOOK: readonly { from: number; win: number; lose: number }[] = [{ from: 2, win: 9, lose: 0 }, { from: 1.3, win: 7, lose: 3 }, { from: 0.9, win: 5, lose: 4 }, { from: 0.6, win: 3, lose: 7 }, { from: 0, win: 1, lose: 9 }];
+export const OUTLOOK: readonly { from: number; win: number; lose: number }[] = [{ from: 2, win: 9, lose: 0 }, { from: 1.3, win: 8, lose: 1 }, { from: 0.9, win: 5, lose: 5 }, { from: 0.6, win: 3, lose: 6 }, { from: 0, win: 2, lose: 8 }];
 export const REAR_ODDS = 1.5; // so viel stärker macht einen Nachbarn im Rücken zur Gefahr
 export interface Outlook { odds: number; level: number; win: number; lose: number; mine: number; theirs: number; helpers: number[]; mate: number; rear: number; days: number; anger: number; easier: number; calm: number; land: number; threat: number; far: { share: number; days: number } }
 export function warOutlook(s: GameState, foe: number): Outlook {

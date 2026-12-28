@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import { it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, canDeclareWar, createGame, defensePower, enemiesOf, power, tick, warJoiners } from '../src/sim';
+import { applyCommand, canDeclareWar, createGame, enemiesOf, power, tick, warJoiners, warOutlook } from '../src/sim';
 
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), N = Number(process.env.N ?? 24);
 it('Kriegsrat', () => {
@@ -21,7 +21,7 @@ it('Kriegsrat', () => {
       const near = s.stats[p].neighbors.filter((c) => canDeclareWar(s, p, c) && s.stats[c].cells > 15);
       if (!near.length || enemiesOf(s, p).length || !s.countries[p].alive) continue;
       const foe = near[rnd(near.length)], mine = power(s, p), a = s.stats[p].cells;
-      const row = [s.countries[p].tag, s.countries[foe].tag, seed * 100 + g, (mine / Math.max(1, defensePower(s, foe))).toFixed(2), (mine / Math.max(1, power(s, foe))).toFixed(2), warJoiners(s, p, foe).length,
+      const row = [s.countries[p].tag, s.countries[foe].tag, seed * 100 + g, warOutlook(s, foe).odds.toFixed(2), (mine / Math.max(1, power(s, foe))).toFixed(2), warJoiners(s, p, foe).length,
         (Math.max(0, ...s.stats[p].neighbors.filter((c) => c !== foe).map((c) => power(s, c))) / mine).toFixed(2)];
       applyCommand(s, p, { t: 'declareWar', target: foe });
       for (let d = 0; d < 500 && s.countries[p].alive; d++) {
@@ -30,6 +30,7 @@ it('Kriegsrat', () => {
         tick(s);
       }
       out.push([...row, a, s.stats[p].cells, enemiesOf(s, p).length].join(','));
+      fs.writeFileSync(`play-council-${process.env.SEEDS ?? '1'}.txt`, out.join('\n'));
     }
   }
   fs.writeFileSync(`play-council-${process.env.SEEDS ?? '1'}.txt`, out.join('\n'));

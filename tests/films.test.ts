@@ -34,7 +34,7 @@ import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
-import { sagaFact, sagaLines, sceneText } from '../src/ui/saga';
+import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
@@ -345,6 +345,14 @@ it('Ein Verhör der Kampagne lässt sich lösen: Nur eine Aussage kennt das gehe
     expect(l).toHaveLength(5); expect(l[1]).toMatch(secret[n]); expect(l.slice(2).map((q) => secret[n].test(q))).toEqual(SUSPECTS.map((w) => w === mole));
   }
   expect(seen.size).toBe(3);
+});
+it('Das Ende der Kampagne erinnert an höchstens drei kleine Antworten, die es wirklich gibt', () => {
+  const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true);
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, all = AFTER.map((k) => t('sg_fin_' + k));
+  for (const k of AFTER) { const [id, opt] = k.split('_'); expect(SAGA_SCENES.find((q) => q.id === id)?.opt[Number(opt)], k).toBeTruthy(); expect(t('sg_fin_' + k)).not.toBe('sg_fin_' + k); }
+  const told = () => sagaFates(c).map(([, text]) => text).filter((q) => all.includes(q));
+  g.end = 'peace'; expect(told()).toEqual([]); g.log = AFTER.map((k, day) => ({ id: k.split('_')[0], opt: Number(k.split('_')[1]), day }));
+  expect(told()).toEqual(all.slice(-AFTER_MAX)); g.end = 'zero'; expect(told()).toEqual([]);
 });
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';

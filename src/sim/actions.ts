@@ -168,7 +168,7 @@ import { dropWork, planWork } from './worklist';
 import { setDuty, type Duty } from './duty';
 import { buildGrand } from './grand';
 import { scholarJoin, scholarLeave } from './scholar';
-import { cancelTrade, makeDeal, makePact } from './trade';
+import { tradeUp, cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
@@ -598,6 +598,7 @@ export type Command =
   | { t: 'mine'; r: Res }
   | { t: 'grand'; city: number; id: GrandId }
   | { t: 'duty'; v: Duty }
+  | { t: 'tradeUp'; out: number; by: number }
   | { t: 'plan'; city: number; b: BuildingId }
   | { t: 'unplan'; at: number }
   | { t: 'claim'; from: number; of: number }
@@ -771,6 +772,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'pact':
       return !!s.countries[cmd.target] && makePact(s, who, cmd.target);
+    case 'tradeUp':
+      return !!s.countries[cmd.out] && !!s.countries[cmd.by] && tradeUp(s, who, cmd.out, cmd.by);
     case 'deal':
       return !!s.countries[cmd.target] && makeDeal(s, who, cmd.target, cmd.r, cmd.sell);
     case 'cancelTrade':

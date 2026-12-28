@@ -1,5 +1,6 @@
 // Konkrete Vorschläge für „Lage“: welcher Ausbau in welcher Stadt, welches Abkommen mit wem.
 
+import { pactEarn } from './duty';
 import { dayNet } from './flows';
 import { farArmies } from './garrison';
 import { canDeclareWar, investCost, type Command } from './actions';
@@ -48,11 +49,11 @@ export function bestGrowth(s: GameState, p: number, keep = 0): Growth | null {
   }
   return best;
 }
-/** Das reichste Land, das jetzt ein Handelsabkommen unterschreibt, ohne dafür ein anderes zu verdrängen; -1: keins. */
+/** Das einträglichste Land, das jetzt ein Handelsabkommen unterschreibt, ohne dafür ein anderes zu verdrängen; -1: keins. */
 export function bestPact(s: GameState, p: number): number {
   if (pactsOf(s, p).length >= pactSlots(s, p)) return -1;
   let best = -1;
-  for (const x of s.countries) if (x.alive && pactBlock(s, p, x.id) === '' && pactSwap(s, x.id) < 0 && (best < 0 || s.stats[x.id].income > s.stats[best].income)) best = x.id;
+  for (const x of s.countries) if (x.alive && pactBlock(s, p, x.id) === '' && pactSwap(s, x.id) < 0 && (best < 0 || pactEarn(s, p, x.id) > pactEarn(s, p, best))) best = x.id;
   return best;
 }
 
