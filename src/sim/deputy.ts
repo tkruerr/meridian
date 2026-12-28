@@ -46,6 +46,7 @@ import { scholarCost } from './scholar';
 const PRINT_LONG = 30; // für weniger gesparte Tage kauft der Minister keinen Bauplan
 const PRINT_SALE = 4; // Tage Einkommen: für weniger gibt er keinen Bauplan her
 import { dutyCounsel, dutyOf } from './duty';
+import { taxCounsel } from './taxtip';
 import { pactUpgrade, renewCounsel } from './trade';
 import { grandCounsel, lobbyCounsel, scholarCounsel, techCounsel, voteCounsel } from './counsel';
 import { campaignCost, campaignOn, lostOpen } from './election';
@@ -293,6 +294,8 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
     const shed = storeCounsel(s);
     if (shed && !(loss && shed.act === 'fill')) yield ['shed_' + shed.act, [{ t: 'store', act: shed.act, r: shed.r }], shed.act === 'fill' ? shed.gold : 0, 'res_' + shed.r];
     if (purse?.id === 'raise') yield ['tax', purse.cmds, 0];
+    const levy = loss ? null : taxCounsel(s); // das Volk ist so zufrieden, dass eine Stufe mehr kaum auffällt
+    if (levy) yield ['levy', [{ t: 'tax', v: levy.v }], 0];
     if (pact >= 0) yield ['pact', [{ t: 'pact', target: pact }], 0];
     const up = pactUpgrade(s, p, true); // Dritte verdrängt er nicht
     if (up && up.gain > 0.02 * st.income) yield ['tradeUp', [{ t: 'tradeUp', out: up.out, by: up.by }], 0, undefined, up.by];

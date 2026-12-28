@@ -2272,6 +2272,19 @@
     }
   },
   {
+    "id": "2026-12-28-steuerrat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Rat zu den Steuern",
+      "en": "Advice on taxes"
+    },
+    "text": {
+      "de": "Geht es deinem Volk richtig gut? Dann rechnet dir die „Lage“ vor, wie viel Gold eine Stufe mehr Steuern bringt und wie hoch die Stabilität danach noch ist. Ein Klick genügt, oder dein Wirtschaftsminister erledigt es.",
+      "en": "Are your people doing really well? The situation list now works out how much gold one step more in taxes brings, and how high stability stays afterwards. One click is enough, or your economy minister takes care of it."
+    }
+  },
+  {
     "id": "2026-12-28-neu-verhandeln",
     "date": "2026-12-28",
     "image": "port",
