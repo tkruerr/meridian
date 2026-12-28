@@ -2532,6 +2532,19 @@
     }
   },
   {
+    "id": "2026-12-28-stadtrollen-rat",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Die richtige Stadt für die richtige Rolle",
+      "en": "The right city for the right role"
+    },
+    "text": {
+      "de": "Welche Stadt taugt zur Messestadt, welche zum Bollwerk? Ist eine Stadtrolle frei, nennt dir die „Lage“ jetzt die passende Stadt und was sie bringt. Dein Wirtschaftsminister kümmert sich auf Wunsch selbst darum.",
+      "en": "Which city makes a good trade fair city, and which a bulwark? When a city role is free, the situation list now names the right city and what it brings. Your economy minister can take care of it too."
+    }
+  },
+  {
     "id": "2026-12-28-spitzenforschung",
     "date": "2026-12-28",
     "image": "dawn",
