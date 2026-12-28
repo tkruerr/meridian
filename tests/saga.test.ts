@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaRow, sagaDial, sagaClick, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -105,7 +105,7 @@ describe('Kampagne', () => {
     x.ch = 3; s.counters = { declared: 1 }; expect(canDeclareWar(s, rus, p)).toBe(true);
   });
   it('Zwischenspiele unterbrechen eine Aufgabe genau einmal und führen zu ihr zurück', () => {
-    const { s, x } = start(); skip(x, 'cuckoo'); skip(x, 'piano'); pick(s, 2);
+    const { s, x } = start(); skip(x, 'cuckoo'); skip(x, 'piano'); skip(x, 'dial'); pick(s, 2);
     const until = x.task!.until, base = x.task!.base, days = (n: number) => { for (let i = 0; i < n && !x.open; i++) { s.day++; delete s.asked; sagaStep(s); } };
     days(59); expect(x.open).toBeUndefined(); days(5); expect(x.at).toBe('bird'); expect(sagaProgress(s)!.id).toBe('order');
     expect(applyCommand(s, s.player, { t: 'saga', opt: 0 })).toBe(true); expect(x.bird).toBe(true);
@@ -129,7 +129,7 @@ describe('Kampagne', () => {
     expect(seen.map((q) => q[0]).sort()).toEqual(['bill', 'perfume']); expect(seen[1][1] - seen[0][1]).toBe(240);
   });
   it('Wird die Zeit knapp, mahnt die Geschichte genau einmal, bei guten Tagen früher', () => {
-    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo', 'piano']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
+    const run = (opt: number) => { const { s, x } = start(); for (const id of ['bird', 'cuckoo', 'piano', 'dial']) skip(x, id); pick(s, opt); const from = s.day, days: number[] = []; s.events = []; for (let i = 0; i < 530 && x.task; i++) { s.day++; delete s.asked; s.countries[s.player].stab = 20; sagaStep(s); if (s.events.some((e) => e.type === 'saga' && e.how === 'soon')) days.push(x.task!.until - s.day); s.events = []; } return { days, from }; };
     expect(run(2).days).toEqual([60]); // vier Ausbauten in 540 Tagen
     expect(run(1).days).toEqual([180]); // 120 gute Tage in 480 Tagen
   });
@@ -252,6 +252,24 @@ describe('Kampagne', () => {
       const c = start('POL', 'mara'); skip(c.x, 'twin'); skip(c.x, 'sketch'); if (bird) { c.x.bird = true; skip(c.x, 'file'); } c.x.at = 'judge'; c.x.due = c.s.day; c.x.ch = 5; pick(c.s, 1); run(c.s); expect(c.x.at).toBe(bird ? 'perch' : 'file');
       if (bird) { applyCommand(c.s, c.p, { t: 'saga', opt: 0 }); expect(sagaProgress(c.s)!.have).toBe(20); }
     }
+  });
+  it('Ein Manöver vor dem letzten Krieg verkleinert das Heer des Zirkels nur, wenn genug Armeen dazukommen', () => {
+    const men = (s: { armies: { owner: number; strength: number }[] }, foe: number) => s.armies.reduce((n, a) => n + (a.owner === foe ? a.strength : 0), 0);
+    for (const won of [true, false]) {
+      const { s, x } = start('POL', 'mara'); x.at = 'plan'; x.due = s.day; x.ch = 6; wait(s); expect(sagaBlock(s, 3)).toBe(''); pick(s, 3); expect(x.task?.id).toBe('muster');
+      const before = men(s, x.foe); settle(s, won); expect(x.at).toBe('parade'); expect(men(s, x.foe) < before * 0.8).toBe(won);
+      const eve = men(s, x.foe); pick(s, 1); expect(x.task?.id).toBe('strike'); if (won) expect(eve).toBeLessThan(before);
+    }
+  });
+  it('Die Zahlenreihe in der Schublade hat eine richtige Antwort an wechselnder Stelle, und nur sie bringt das große Geld', () => {
+    const at = new Set<number>(), rows = new Set<string>();
+    const next = (r: readonly number[]) => { const n = r.length, d = r.slice(1).map((v, i) => v - r[i]), q = r.slice(1).map((v, i) => v / r[i]), dd = d.slice(1).map((v, i) => v - d[i]); return q.every((v) => v === q[0]) ? r[n - 1] * q[0] : dd.every((v) => v === dd[0]) ? r[n - 1] + d[d.length - 1] + dd[0] : r[n - 1] + r[n - 2]; };
+    for (let foe = 0; foe < 12; foe++) {
+      const { s, p, x } = start('POL', 'mara'); x.foe = foe; const hit = [0, 1, 2].filter((i) => sagaDial(x, i) === next(sagaRow(x))); expect(hit).toHaveLength(1); expect(sagaClick(x, hit[0])).toBe(true); at.add(hit[0]); rows.add(sagaRow(x).join());
+      const got = [0, 1, 2, 3].map((opt) => { x.at = 'dial'; x.open = true; x.task = { id: 'vow', base: 0, from: s.day, until: s.day + 400, goal: 150 }; s.countries[p].treasury = 500; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.at).toBe('vow'); return s.countries[p].treasury - 500; });
+      for (const i of [0, 1, 2]) expect(got[i] > 0).toBe(i === hit[0]); expect(got[hit[0]]).toBeGreaterThan(got[3]); expect(got[3]).toBeGreaterThan(0);
+    }
+    expect([at.size, rows.size]).toEqual([3, 4]);
   });
   it('Genau ein Zug kommt Punkt 16 Uhr an, und nur er hilft bei der Jagd', () => {
     const gleis = new Set<number>();
@@ -414,7 +432,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40, row: '1, 2, 3', d0: 4, d1: 5, d2: 6 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

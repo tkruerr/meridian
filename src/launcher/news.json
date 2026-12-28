@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-panzer-aus-pappe",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Panzer aus Pappe",
+      "en": "Campaign: cardboard tanks"
+    },
+    "text": {
+      "de": "Ist das Heer des Zirkels vor dem letzten Krieg zu groß? Dann halte jetzt erst ein Manöver ab. Wer rechtzeitig genug Armeen aufstellt, trifft danach auf einen viel kleineren Gegner.",
+      "en": "Is the Circle’s army too big before the last war? You can now hold a manoeuvre first. Raise enough armies in time and you will face a much smaller enemy."
+    }
+  },
+  {
+    "id": "2026-12-28-unterste-schublade",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: Die unterste Schublade",
+      "en": "Campaign: the bottom drawer"
+    },
+    "text": {
+      "de": "Schon in Kapitel 1 wartet jetzt ein Rätsel: Dein Vorgänger hat eine Schublade mit Zahlenschloss hinterlassen. Wer die Zahlenreihe fortsetzt, findet Geld darin.",
+      "en": "There is now a riddle as early as chapter 1: your predecessor has left behind a drawer with a number lock. Continue the row of numbers and you will find money inside."
+    }
+  },
+  {
     "id": "2026-12-28-punkt-sechzehn-uhr",
     "date": "2026-12-28",
     "image": "sea",
@@ -1427,7 +1453,10 @@
     "id": "2026-12-28-aussenamt-antwortet",
     "date": "2026-12-28",
     "image": "vote",
-    "title": { "de": "Dein Außenminister macht seine Post selbst auf", "en": "Your foreign minister now opens the mail" },
+    "title": {
+      "de": "Dein Außenminister macht seine Post selbst auf",
+      "en": "Your foreign minister now opens the mail"
+    },
     "text": {
       "de": "Friedensangebote, Unterwerfungen, Ultimaten, Tributforderungen und Bitten um Kriegshilfe beantwortet dein Außenminister nach einer Woche selbst, wenn du nichts sagst. Außerdem ziehen dich Bündnisse nicht mehr in Kriege am anderen Ende der Welt oder gegen einen Riesen, gegen den du nichts ausrichten kannst.",
       "en": "Peace offers, surrenders, ultimatums, demands for tribute and pleas for help in war are now answered by your foreign minister after a week if you say nothing. And alliances no longer drag you into wars on the other side of the world or against a giant you could do nothing about."
@@ -1847,6 +1876,19 @@
     "text": {
       "de": "Fällt die Stabilität unter 60, nennt das Fenster „Staat“ den wichtigsten Grund und was du dagegen tun kannst.",
       "en": "If stability falls below 60, the “State” window names the main reason and what you can do about it."
+    }
+  },
+  {
+    "id": "2026-12-28-friedenspreis",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was kostet der Frieden?",
+      "en": "What does peace cost?"
+    },
+    "text": {
+      "de": "Läuft ein Krieg schlecht, steht im Friedensvertrag jetzt oben, was du anbieten kannst. Der Knopf „Was würde reichen?“ sucht das kleinste Angebot, das dein Gegner annimmt.",
+      "en": "If a war goes badly, the peace treaty now starts with what you can offer. The “What would convince them?” button finds the smallest offer your opponent accepts."
     }
   },
   {
@@ -2341,6 +2383,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-spitzenforschung",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Gemeinsam zum Durchbruch",
+      "en": "Breakthroughs together"
+    },
+    "text": {
+      "de": "Alle Technologien erforscht? Der Forschungsbund lohnt sich jetzt auch danach: Kennt dein Partner ebenfalls alles, schafft ihr neue Durchbrüche 25 % schneller. Hat er einen schon, geht es für dich noch schneller.",
+      "en": "Researched everything? The research alliance now pays off after that too: if your partner also knows it all, you make new breakthroughs 25% faster. If they already have one, it goes even faster for you."
     }
   },
   {

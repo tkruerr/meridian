@@ -100,7 +100,7 @@ import { ASK_GAPS } from './sim/pace';
 import { answerable, CALM_MS, INVITE_MS, INVITES, keepOpen, limitOf, RUNNING } from './ui/asks';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCounsel, scholarGives, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCounsel, scholarGives, scholarTop, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
@@ -4281,7 +4281,7 @@ function situationNow(): string {
     if (pair) items.push({ cls: 'good', text: t('sit_sister', { a: s.cities[pair.mine][lang()], b: s.cities[pair.theirs][lang()], c: name(cityOwner(s, pair.theirs)), v: fmt(sisterCost(s)) }), c: cityOwner(s, pair.theirs), w: 'cities', pg: 'guests', fix: [{ t: 'sister', mine: pair.mine, theirs: pair.theirs }], k: 'sister' });
     const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
     if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
-    if (mate >= 0) items.push({ cls: 'good', text: t('sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
+    if (mate >= 0) items.push({ cls: 'good', text: t(scholarTop(s, p, mate) ? 'sit_scholar_top' : 'sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
     const sale = seldom('print', () => (s.day < (s.printNext ?? 0) ? null : printBuyers(s, 1)[0] ?? null));
     if (sale && sale.gold >= 8 * s.stats[p].income) items.push({ cls: 'good', text: t('sit_print', { c: name(sale.to), g: fmt(sale.gold), x: t('tech_' + sale.id) }), c: sale.to, w: 'research', pg: 'swap', k: 'print' });
     if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });

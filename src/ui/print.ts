@@ -1,6 +1,6 @@
 // Baupläne im Forschungsfenster: was Freunde verkaufen und wer dem Spieler etwas abkauft.
 
-import { PRINT_REL, PRINT_SHARE, printBlock, printBuyers, printOffers, type PrintDeal } from '../sim';
+import { PRINT_REL, PRINT_SHARE, printBlock, printBuyers, printOffers, treeDone, type PrintDeal } from '../sim';
 import { t } from './i18n';
 import { cmdBtn, flag, hint, type WinCtx } from './windows';
 
@@ -13,5 +13,7 @@ export function printHtml(c: WinCtx): string {
   };
   const list = (l: PrintDeal[], sale: boolean) => `<ul class="rows">${l.map((x) => row(x, sale)).join('')}</ul>`;
   const sales = wait ? hint(c, t('bpr_wait', { date: c.fdate(s.printNext) })) : sell.length ? `<h4>${esc(t('bpr_buyers'))}</h4>${list(sell, true)}` : '';
+  // Wer alles kann, kauft nichts mehr, verkauft aber noch
+  if (treeDone(s, s.player)) return `<h3 class="bpr">${esc(t('bpr'))}</h3>${hint(c, t('bpr_late', { n: PRINT_REL }))}${sales}`;
   return `<h3 class="bpr">${esc(t('bpr'))}</h3>${hint(c, t('bpr_hint', { n: Math.round(PRINT_SHARE * 100) }))}${buy.length ? list(buy, false) : hint(c, t('bpr_noBuy', { n: PRINT_REL }))}${sales}`;
 }
