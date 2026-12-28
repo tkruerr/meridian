@@ -72,7 +72,7 @@ export function mineRemedy(s: GameState, p: number): Remedy | null {
 }
 
 /** Was hebt die Stabilität am meisten? v: so viele Punkte steigt der Zielwert. */
-export function calmRemedy(s: GameState, p: number): Remedy | null {
+export function calmRemedy(s: GameState, p: number, min = 55): Remedy | null {
   const k = s.countries[p], st = s.stats[p], list: Remedy[] = [];
   const add = (id: string, cmd: Command, v: number, cost = 0) => { if (Math.round(v) >= 3) list.push({ id, cmds: [cmd], v: Math.round(v), cost, n: 1 }); };
   const tax = k.tax ?? 0;
@@ -81,7 +81,7 @@ export function calmRemedy(s: GameState, p: number): Remedy | null {
   if (canRally(s, p)) add('rally', { t: 'rally' }, 30 * Math.min(RALLY_AMOUNT, k.weary ?? 0), rallyCost(s, p));
   if ((k.course ?? 'balance') !== 'welfare' && canCourse(s, p, 'welfare')) add('course', { t: 'course', id: 'welfare' }, (COURSES.welfare.stab ?? 0) - (COURSES[k.course ?? 'balance'].stab ?? 0), courseCost(s, p));
   // Beruhigt sich das Land schon von selbst, ist nichts zu tun
-  if (stabTarget(s, p).value >= 55) return null;
+  if (stabTarget(s, p).value >= min) return null;
   return list.sort((a, b) => b.v - a.v)[0] ?? null;
 }
 

@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, fillCost, loadGame, resPrice, saveGame, sellGain, shortages, STORE_ROOM, storeBlock, storeHas, storeLeft, storeUse, surplus, tick, type GameState } from '../src/sim';
+import { applyCommand, createGame, fillCost, loadGame, resPrice, saveGame, sellGain, shortages, STORE_ROOM, storeBlock, storeCounsel, storeHas, storeLeft, storeUse, surplus, tick, type GameState } from '../src/sim';
 import { STORE_WAIT, storeStep } from '../src/sim/store';
 import { updateStats } from '../src/sim/state';
 
@@ -73,4 +73,22 @@ it('Das Lager übersteht Speichern und Laden', () => {
   const back = loadGame(saveGame(s));
   expect(back.store).toEqual(s.store);
   expect(back.stats[p].rel).toEqual(s.stats[p].rel);
+});
+it('Der Rat: teuer verkaufen, billig auffüllen, sonst nichts', () => {
+  const { s, p } = start(2), k = s.countries[p];
+  const price = (v: number, before = v) => { s.market = { p: [1, 1, v, 1], h: [[], [], [before, before, before], []], told: [0, 0, 0, 0] }; };
+  price(0.5);
+  expect(storeCounsel(s)).toBeNull(); // ohne Lager
+  applyCommand(s, p, { t: 'store', act: 'build' });
+  expect(storeCounsel(s)).toMatchObject({ act: 'fill', r: 2 });
+  price(0.5, 0.9); expect(storeCounsel(s)).toBeNull(); // fällt noch
+  price(1); expect(storeCounsel(s)).toBeNull();
+  price(0.5); k.treasury = fillCost(s, 2) + 1; expect(storeCounsel(s)).toBeNull(); // Reserve bleibt
+  const x = start(-3), q = x.s;
+  applyCommand(q, x.p, { t: 'store', act: 'build' });
+  q.store!.v[2] = STORE_ROOM[1];
+  q.market = { p: [1, 1, 1.6, 1], h: [[], [], [1.7, 1.7, 1.7], []], told: [0, 0, 0, 0] };
+  expect(storeCounsel(q)).toMatchObject({ act: 'sell', r: 2, gold: sellGain(q, 2) });
+  q.market.h[2] = [1.2, 1.2, 1.2];
+  expect(storeCounsel(q)).toBeNull(); // steigt noch
 });

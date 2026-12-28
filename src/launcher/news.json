@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-rat",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Guter Rat bei jeder Aufgabe",
+      "en": "Campaign: good advice for every task"
+    },
+    "text": {
+      "de": "Unter „Aufträge“ steht jetzt, woran es bei deiner Aufgabe gerade hakt, und ein Klick hilft gleich weiter. Suchst du Partner, siehst du die drei Länder, die am nächsten dran sind. Fehlt Stabilität, steht dort, was am stärksten drückt. Und reicht das Geld für den Geheimdienst nicht, erfährst du, warum.",
+      "en": "The “Missions” window now tells you what is holding up your current task, and one click helps right away. If you are looking for partners, you see the three countries that are closest. If stability is too low, you see the biggest drag. And if there is no money for a spy mission, you learn why."
+    }
+  },
+  {
     "id": "2026-12-28-maskenball",
     "date": "2026-12-28",
     "image": "dawn",
@@ -1063,6 +1076,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-lager-tipp",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Billig kaufen, teuer verkaufen",
+      "en": "Buy low, sell high"
+    },
+    "text": {
+      "de": "Dein Vorratslager meldet sich jetzt, wenn ein Geschäft lohnt: Ist ein Rohstoff gerade teuer, verkaufst du mit einem Klick, ist er billig, füllst du auf. Führt ein Minister deine Wirtschaft, passt er selbst auf die Preise auf.",
+      "en": "Your storehouse now speaks up when there is a good deal. If a resource is expensive, you sell with one click, and if it is cheap, you fill up. If a minister runs your economy, they watch the prices for you."
     }
   },
   {
