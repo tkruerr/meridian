@@ -130,6 +130,19 @@
     }
   },
   {
+    "id": "2026-12-28-zaun",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Der Zaunkönig",
+      "en": "The fence king"
+    },
+    "text": {
+      "de": "Ein neues Minispiel für friedliche Tage: Du und Bäuerin Berta setzt reihum Zaunstücke auf die Grenzweide. Wer ein Feld schließt, stellt seine Tiere hinein und ist noch einmal dran. Beim zweiten Mal geht es am Strand um die besten Liegeplätze, und Familie Schmitz ist früh aufgestanden.",
+      "en": "A new mini-game for peaceful days: you and farmer Berta take turns putting up fence on the border pasture. Whoever closes a field puts their animals in it and goes again. The second time it is about the best spots on the beach, and the Schmitz family got up early."
+    }
+  },
+  {
     "id": "2026-12-28-fuenf-vor-gestern",
     "date": "2026-12-28",
     "image": "city",
