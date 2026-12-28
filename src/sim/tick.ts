@@ -213,6 +213,7 @@ import { pancakeStep } from './pancake';
 import { heistStep } from './heist';
 import { penpalStep } from './penpal';
 import { fleeStep } from './flee';
+import { radioStep } from './radio';
 import { cogStep } from './cogs';
 import { landStep } from './lander';
 import { duelStep } from './tvduel';
@@ -322,7 +323,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   factionStep(s); yield;
   voteStep(s); duelStep(s); yield;
   eraStep(s); yield;
-  exileStep(s); fleeStep(s); yield;
+  exileStep(s); fleeStep(s); radioStep(s); yield;
   ambitionStep(s); yield;
   nationStep(s); yield;
   crisisStep(s); yield;

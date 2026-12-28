@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-radio-heimat",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Radio Heimat: Musik aus dem Exil",
+      "en": "Radio Home: music from exile"
+    },
+    "text": {
+      "de": "Ist dein Land besetzt, gehst du jetzt vom Dachboden aus auf Sendung. Schau dir an, wie der Störwagen von Haus zu Haus fährt, und schick deine Lieder dorthin, wo viele zuhören und er gleich nicht hält. Je mehr mitsingen, desto größer wird der Rückhalt für deine Rückkehr. Üben kannst du im Abenteuerbuch.",
+      "en": "When your country is occupied, you now go on air from an attic. Watch how the jamming van moves from house to house, and send your songs where many people are listening and it is not about to stop. The more people sing along, the more support you gain for your return. You can practise in the adventure book."
+    }
+  },
+  {
     "id": "2026-12-28-feldpost",
     "date": "2026-12-28",
     "image": "land",
@@ -2902,7 +2915,10 @@
     "id": "2026-12-27-heimat",
     "date": "2026-12-27",
     "image": "dawn",
-    "title": { "de": "Das holen wir uns zurück!", "en": "We will take it back!" },
+    "title": {
+      "de": "Das holen wir uns zurück!",
+      "en": "We will take it back!"
+    },
     "text": {
       "de": "Hast du in einem Krieg Heimatland verloren, fragt General Otto einige Wochen später: Schwörst du, es zurückzuholen, baust du erst das Land wieder auf oder ziehst du einen Schlussstrich? Hat der Sieger später eigene Sorgen, kannst du zuschlagen oder Land zurückkaufen.",
       "en": "If you lost homeland in a war, General Otto asks a few weeks later: do you vow to take it back, rebuild the country first or let it go? If the victor has troubles of their own later on, you can strike or buy land back."
@@ -2912,7 +2928,10 @@
     "id": "2026-12-27-raten",
     "date": "2026-12-27",
     "image": "city",
-    "title": { "de": "Kleinere Raten aushandeln", "en": "Negotiate smaller instalments" },
+    "title": {
+      "de": "Kleinere Raten aushandeln",
+      "en": "Negotiate smaller instalments"
+    },
     "text": {
       "de": "Drücken dich Schulden, kann Emil jetzt mit den Geldgebern reden: halbe Raten, dafür länger und etwas teurer. Und wenn er Armeen nach Hause schickt, bleibt bei Schulden mindestens die Hälfte im Dienst.",
       "en": "If debts weigh on you, Emil can now talk to the lenders: half the instalments, but for longer and a little dearer. And when he sends armies home because of debts, at least half of them stay on duty."
