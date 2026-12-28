@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaQueue, sagaRow, sagaDial, sagaClick, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
+import { applyCommand, atWar, createGame, goalProgress, loadGame, relation, SAGA_ENDS, SAGA_SCENES, SAGA_TAGS, SAGA_TASKS, sagaBlock, sagaBluff, sagaCoats, sagaQueue, sagaWeek, sagaRight, SAGA_RIDDLES, sagaRow, sagaDial, sagaClick, SAGA_ARRIVE, sagaTrain, sagaHide, sagaOdds, sagaPal, sagaPrey, sagaProgress, sagaScene, sagaTask, saveGame, startSaga, SUSPECTS, tick, type GameState, type Suspect } from '../src/sim';
 import { canDeclareWar, makePeace } from '../src/sim/actions';
 import { addRelation } from '../src/sim/diplomacy';
 import { pleaBlock } from '../src/sim/plea';
@@ -112,9 +112,9 @@ describe('Kampagne', () => {
     expect([x.at, x.task!.until, x.task!.base]).toEqual(['order', until, base]); days(90); expect(x.open).toBeUndefined();
     settle(s, true); expect(x.at).toBe('heir');
     // Später spricht der Papagei noch einmal, aber nur, wenn er geblieben ist; sonst kommt die Katze
-    skip(x, 'fax'); x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
+    skip(x, 'fax'); skip(x, 'week'); x.at = 'clock'; x.due = s.day; x.ch = 5; pick(s, 1); const b = x.task!.base; days(70); expect(x.at).toBe('words');
     applyCommand(s, s.player, { t: 'saga', opt: 0 }); expect(x.task!.base).toBe(b - 1); expect(x.at).toBe('pact');
-    const o = start(); skip(o.x, 'fax'); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
+    const o = start(); skip(o.x, 'fax'); skip(o.x, 'week'); o.x.at = 'clock'; o.x.due = o.s.day; o.x.ch = 5; pick(o.s, 1); for (let i = 0; i < 200 && !o.x.open; i++) { o.s.day++; delete o.s.asked; sagaStep(o.s); } expect(o.x.at).toBe('cat');
   });
   it('Vier Enden brauchen eine gute Tat von früher: Papagei, Katze, Ziege und der Chor', () => {
     const last = (at: string, make: (x: NonNullable<GameState['saga']>) => void) => { const { s, x } = start(); make(x); x.at = at; x.ch = 6; x.open = true; delete x.due; return { why: sagaBlock(s, 2), ok: applyCommand(s, s.player, { t: 'saga', opt: 2 }), end: x.end }; };
@@ -271,6 +271,16 @@ describe('Kampagne', () => {
       for (let opt = 0; opt < 4; opt++) { x.ch = 2; x.at = 'queue'; x.open = true; x.task = { id: 'spies', base: 0, from: s.day, until: s.day + 400, goal: 9 }; s.countries[p].treasury = 500; const was = men(); expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(men() < was).toBe(opt === 3 || opt === k.hit); }
     }
     expect([seen.size, hits.size]).toEqual([18, 3]);
+  });
+  it('Der Wochentag stimmt genau einmal, bringt mehr Zeit und zählt nur selbst gelöst fürs Album', () => {
+    const at = new Set<number>(), ns = new Set<number>();
+    for (let foe = 0; foe < 28; foe++) {
+      const { s, p, x } = start('POL', 'mara'); x.foe = foe; const k = sagaWeek(x); let day = k.from; for (let i = 0; i < k.n; i++) day = day === 6 ? 0 : day + 1;
+      expect(k.days.filter((d) => d === day)).toHaveLength(1); expect(k.days[k.hit]).toBe(day); expect(new Set(k.days).size).toBe(3); at.add(k.hit); ns.add(k.n);
+      for (let opt = 0; opt < 4; opt++) { delete x.wise; x.ch = 6; x.at = 'week'; x.open = true; x.task = { id: 'pact', base: 0, from: s.day, until: s.day + 400, goal: 9 }; s.countries[p].treasury = 500; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); expect(x.task.until > s.day + 400).toBe(opt === 3 || opt === k.hit); expect(x.wise ?? []).toEqual(opt === k.hit ? ['week'] : []); }
+      for (const id of SAGA_RIDDLES) { expect([0, 1, 2, 3].filter((i) => sagaRight(x, id, i))).toHaveLength(1); expect(sagaRight(x, id, 3)).toBe(false); }
+    }
+    expect([at.size, ns.size]).toEqual([3, 4]);
   });
   it('Die Zahlenreihe in der Schublade hat eine richtige Antwort an wechselnder Stelle, und nur sie bringt das große Geld', () => {
     const at = new Set<number>(), rows = new Set<string>();
@@ -443,7 +453,7 @@ describe('Kampagne', () => {
   });
   it('Texte gibt es in beiden Sprachen, ohne offene Platzhalter', () => {
     initI18n();
-    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40, row: '1, 2, 3', d0: 4, d1: 5, d2: 6 }, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
+    const v = { n: 3, g: 9, p: 'x', date: 'x', pal: 'Tschechien', prey: 'Litauen', v: 2, foe: 'Polen', m: 'Kowal', who: 'Emil', t: 4, z: 55, w: 25, f: 40, row: '1, 2, 3', d0: 4, d1: 5, d2: 6 , from: 'x', w0: 'x', w1: 'x', w2: 'x'}, more = ['ofDays', ...['joined', 'named', 'seized'].map((e) => 'archive_v_' + e), 'press_folk', 'blast_maid', 'r_queue', 'r_oven', 'broke', 'brokeArmy', 'calmLow', 'calmSoon', 'calmWhy', 'closest', 'foeNow', 'visit', 'visitWait', ...['rest', 'raise', 'tax', 'occ', 'rally', 'course'].map((e) => 'do_' + e), 'poker_hum', 'poker_wipe', 're_poker_bad', 'waltz_tango', 'r_shift', 'someone', 'x_friend', 'judge_bond', 'table_known', 'birdName', 'r_bird', 'bird_end', 'bird_zero', 'chess_end', 'mask_lion', 'mask_owl', 'mask_fox', 'price_seven', 'r_post', 'r_locker', 'r_book', 'odds_good', 'odds_even', 'odds_bad', 'blast_tape', 'ball_code', 'ball_dust', 'cipher_w0', 'cipher_w1', 'cipher_w2', 'logName', 'r_log', 'brink_cell', 'm_mercy', ...['place', 'date', 'weak'].map((e) => 'lie_' + e), ...[0, 1, 2].flatMap((n) => ['fact_' + n, ...SUSPECTS.map((m) => `says_${m}_${n}`)]), ...SUSPECTS.map((m) => 'says_' + m), 'page_bond', 'help', 'r_free', ...SUSPECTS.map((m) => 'bond_' + m), 'voss_f_sold', 'x_ally', 'sevenName', 'r_seven', 'blast_in', 'blast_out', ...SAGA_ENDS.map((e) => 'v_' + e), ...['safe', 'spy', 'used'].map((e) => '7_' + e), ...['peace', 'tried', 'talked', 'serves', 'fled', 'sold'].map((e) => 'f_' + e), ...['joined', 'named', 'seized'].map((e) => 'ball_v_' + e), ...['might', 'voice', 'shade'].flatMap((e) => ['seven_x_' + e, 'you_' + e]), ...[1, 2, 3, 4, 5, 6].flatMap((n) => ['ch' + n, `ch${n}_t`])].map((k) => 'sg_' + k);
     for (const l of ['en', 'de'] as const) {
       setLang(l);
       const keys = [...more, ...SAGA_SCENES.flatMap((q) => ['sg_' + q.id, ...(q.id === 'judge' ? SUSPECTS.map((m) => 'sg_judge_t_' + m) : q.id === 'pal' || q.id === 'eve' ? SUSPECTS.map((m) => `sg_${q.id}_t_${m}`) : [`sg_${q.id}_t`]), ...q.opt.map((_, i) => `sg_${q.id}_${i}`)]), ...SAGA_TASKS.flatMap((q) => ['', '_t', '_won', '_lost'].map((e) => `sg_${q.id}${e}`)), ...SAGA_ENDS.flatMap((e) => ['', '_t', '_s'].map((k) => `sg_e_${e}${k}`))];

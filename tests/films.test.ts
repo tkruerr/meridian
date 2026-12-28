@@ -36,9 +36,9 @@ import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText } from '../src/ui/saga';
 import { endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
-import { SAGA_ENDS, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
+import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
 import { nearest, sagaAid } from '../src/ui/sagaaid';
-import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, untried } from '../src/ui/sagaalbum';
+import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, untried } from '../src/ui/sagaalbum';
 import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
@@ -581,8 +581,9 @@ it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden d
     expect(untried('coup', 3)).toEqual([2]); expect(untried('soup', 3)).toEqual([]);
     keepPicks({ log: ['chess', 'goat', 'bird', 'cuckoo', 'trust'].map((id) => ({ id, opt: 0, day: 1 })) } as never);
     expect(knownSides([])).toEqual(['chess', 'cuckoo']); expect(knownSides(['goat', 'bird'])).toEqual(['chess', 'goat', 'cuckoo']); // der Papagei führt noch zu Szenen, die fehlen
-    keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
-    for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
+    keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'week', opt: 1, day: 2 }, { id: 'cipher', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
+    for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['week', 6, 1], ['cipher', 3, 1], ['coats', 4, 1], ['depart', 5, 2]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
+    const top = () => albumHtml(0, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(top()).toContain(t('sg_al_wise', { n: 0, m: SAGA_RIDDLES.length })); keepPicks({ log: [], wise: ['dial', 'dial', 'quatsch'] }); keepPicks({ log: [], wise: ['week'] }); expect([...solved()]).toEqual(['dial', 'week']); keepPicks({ log: [], wise: [...SAGA_RIDDLES] }); expect(top()).toContain(t('sg_al_wiseAll', { m: SAGA_RIDDLES.length }));
     for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
     for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
   } finally { vi.unstubAllGlobals(); }

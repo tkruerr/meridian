@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-sechs-raetsel",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: In jedem Kapitel ein Rätsel",
+      "en": "Campaign: a riddle in every chapter"
+    },
+    "text": {
+      "de": "In Kapitel 6 musst du jetzt herausfinden, an welchem Wochentag sich der Zirkel trifft. Damit kann in jedem der sechs Kapitel ein Rätsel auftauchen. Das Album zählt mit, wie viele du selbst gelöst hast.",
+      "en": "In chapter 6 you now have to work out on which day of the week the Circle meets. That means a riddle can turn up in each of the six chapters. The album counts how many you have solved yourself."
+    }
+  },
+  {
     "id": "2026-12-28-mann-in-der-mitte",
     "date": "2026-12-28",
     "image": "city",
