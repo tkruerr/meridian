@@ -167,7 +167,7 @@ import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
 import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, INVEST_GAIN, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
   goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
   ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
@@ -1358,6 +1358,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
+      case 'bulk': key = 'ev_bulk_' + e.how; ids = { c: e.c }; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.gold) }; cls = e.how === 'gone' ? '' : 'good'; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
       case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
       case 'pactSwap': key = 'ev_pactSwap'; ids = { c: e.by, h: e.out }; cls = ''; break;
@@ -1679,6 +1680,7 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'sister': return e.how === 'on' ? 'peace' : 'notify';
     case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'duty': return 'notify';
+    case 'bulk': return e.how === 'gone' ? null : 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
@@ -4003,6 +4005,7 @@ function situationNow(): string {
     }
     const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
     if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', pg: 'goods', fix: spare.cmds, k: 'spare' });
+    if (s.bulk && bulkBlock(s) !== 'none') items.push({ cls: 'good', text: t(bulkBlock(s) ? 'sit_bulk_short' : 'sit_bulk', { c: name(s.bulk.c), n: s.bulk.n, r: t('res_' + s.bulk.r), v: fmt(bulkPay(s)), date: fdate(s.bulk.until) }), c: s.bulk.c, w: 'trade', pg: 'goods', ...(bulkBlock(s) ? {} : { fix: [{ t: 'bulk', gift: false }] }), k: 'bulk' });
     const shed = seldom('shed', () => storeCounsel(s));
     if (shed) items.push({ cls: 'good', text: t('sit_shed_' + shed.act, { r: t('res_' + shed.r), v: fmt(shed.gold) }), w: 'trade', pg: 'goods', fix: [{ t: 'store', act: shed.act, r: shed.r }], k: 'shed' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });

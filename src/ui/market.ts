@@ -1,9 +1,9 @@
 // Weltmarkt im Handelsfenster: je Rohstoff der Preis, wohin er läuft und was das für dich heißt; dazu die Preise laufender Verträge.
 
-import { DEAL_LEAVE, dealPrice, dealUntil, fillCost, MARKET_KEEP, marketLevel, marketTrend, resPrice, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse, surplus, type GameState, type Res, type Trade } from '../sim';
+import { BULK_GIFT, BULK_REL, bulkBlock, bulkPay, DEAL_LEAVE, dealPrice, dealUntil, fillCost, MARKET_KEEP, marketLevel, marketTrend, resPrice, sellGain, STORE_DAYS, STORE_ROOM, storeBlock, storeCost, storeHas, storeLeft, storeRoom, storeUse, surplus, type GameState, type Res, type Trade } from '../sim';
 import { chart } from './bubble';
 import { lang, percent, span, t } from './i18n';
-import { bar, cmdBtn, hint, signed, type WinCtx } from './windows';
+import { bar, cmdBtn, flag, hint, signed, type WinCtx } from './windows';
 
 const RES: Res[] = [0, 1, 2, 3], STORE_RES: Res[] = [0, 1, 2];
 export type PriceMood = 'cheap' | 'fair' | 'dear';
@@ -36,6 +36,14 @@ export function dealNote(c: WinCtx, list: readonly Trade[], sell: boolean): stri
 export const leaveTip = (): string => t('mk_leave', { n: -DEAL_LEAVE });
 
 /** Vorratslager: ein Balken je Rohstoff, dazu Auffüllen, Verkaufen und Ausbauen. */
+/** Offener Großauftrag, ganz oben auf der Seite „Waren“. */
+export function bulkHtml(c: WinCtx): string {
+  const { s, esc } = c, x = s.bulk, block = bulkBlock(s);
+  if (!x || block === 'none') return '';
+  const have = Math.floor(storeHas(s, x.r)), why = block ? t('gau_short') : '';
+  return `<h3>${esc(t('gau'))}</h3><div class="now bulk"><b>${flag(c, x.c)}${esc(t('gau_t', { c: c.name(x.c), n: x.n, r: t('res_' + x.r) }))}</b><span class="hint">${esc(t('gau_have', { n: Math.min(have, x.n), max: x.n, date: c.fdate(x.until) }))}</span>${bar(have / x.n, block ? 'low' : 'ok')}
+    <div class="row">${cmdBtn(c, `<span>${esc(t('gau_send'))} <small>${c.icon('Coins')}${esc(c.fmt(bulkPay(s)))}, ${esc(t('gau_rel', { n: BULK_REL }))}</small></span>`, { t: 'bulk', gift: false }, why)}${cmdBtn(c, `<span>${esc(t('gau_gift'))} <small>${esc(t('gau_rel', { n: BULK_GIFT }))}</small></span>`, { t: 'bulk', gift: true }, why)}</div></div>`;
+}
 export function storeHtml(c: WinCtx): string {
   const { s, esc } = c, lv = s.store?.lv ?? 0, room = storeRoom(s), top = lv >= STORE_DAYS.length;
   if (!s.deposits) return '';

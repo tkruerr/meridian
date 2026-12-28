@@ -1557,6 +1557,19 @@
     }
   },
   {
+    "id": "2026-12-28-grossauftrag",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Großaufträge für dein Vorratslager",
+      "en": "Bulk orders for your storehouse"
+    },
+    "text": {
+      "de": "Hast du ein Vorratslager, melden sich andere Länder mit großen Bestellungen. Liefere pünktlich und verdiene gutes Gold, oder verschenk die ganze Ladung und gewinne einen treuen Freund.",
+      "en": "If you own a storehouse, other countries will come to you with large orders. Deliver on time and earn good gold, or give the whole load away and win a loyal friend."
+    }
+  },
+  {
     "id": "2026-12-28-geldanlegen",
     "date": "2026-12-28",
     "image": "city",
