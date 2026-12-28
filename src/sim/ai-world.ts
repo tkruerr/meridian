@@ -22,7 +22,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   const war = enemies.length > 0, days = c.treasury / inc; // Schatz in Tagen Einkommen
 
   // Generäle: Begabungen nach Lage und Wesen
-  const press = war ? enemies.reduce((v, e) => v + warScore(s, findWar(s, id, e)!, id), 0) >= 0 : c.aggression >= 0.5;
+  const press = war ? enemies.reduce((v, e) => { const w = findWar(s, id, e); return w ? v + warScore(s, w, id) : v; }, 0) >= 0 : c.aggression >= 0.5;
   if (days > 50 && rand(s) < 0.1) {
     const best = s.armies.filter((a) => a.owner === id && !a.gen && a.kind !== 'fleet').sort((a, b) => b.strength - a.strength || a.id - b.id)[0];
     if (best && c.treasury > 2 * generalCost(s, id) && canAppoint(s, id, best.id)) appoint(s, id, best.id, wanted(press)[rand(s) < 0.5 ? 0 : 1 + Math.floor(rand(s) * 4)]);
