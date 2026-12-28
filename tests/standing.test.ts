@@ -76,3 +76,18 @@ it('Ohne eigene Wahl greifen sie an, und die eigene Wahl geht vor', () => {
   delete s.standing; expect(standingOf(s)).toBe('attack'); expect(goAhead(s)).toBeNull();
   expect(applyCommand(s, s.player, { t: 'standing', mode: 'guard' })).toBe(true); expect(standingOf(loadGame(saveGame(s)))).toBe('guard');
 });
+it('Flotten ohne Befehl blockieren im Krieg feindliche Häfen, sonst bleiben sie liegen', () => {
+  const run = (mode: StandingId, fight = true, hold = false) => {
+    const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('GB1')), foe = id('ISL');
+    for (let d = 0; d < 10; d++) tick(s);
+    applyCommand(s, p, { t: 'standing', mode });
+    const own = s.armies.filter((a) => a.owner === p && a.kind === 'fleet'), at = own.map((a) => a.cell);
+    if (hold) for (const a of own) a.stance = 'hold';
+    if (fight) expect(applyCommand(s, p, { t: 'declareWar', target: foe })).toBe(true);
+    let shut = 0;
+    for (let d = 0; d < 80; d++) { tick(s); shut = Math.max(shut, s.countries[foe].blockade ?? 0); }
+    return { shut, stay: own.length > 0 && own.every((a, i) => a.cell === at[i]) };
+  };
+  expect(run('attack').shut).toBeGreaterThan(0);
+  for (const x of [run('guard'), run('near'), run('attack', false), run('attack', true, true)]) expect(x).toEqual({ shut: 0, stay: true });
+}, 60000);

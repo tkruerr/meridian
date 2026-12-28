@@ -43,6 +43,9 @@ export function tipStands(s: GameState, p: number, tip: string): boolean {
     case 'besieged': return capitalBesieged(s, p);
     case 'vassal': return s.wars.some((w) => (w.a === p || w.b === p) && warScore(s, w, p) >= VASSAL_DEMAND_SCORE);
     case 'restless': return restlessLands(s, p).length > 0;
-    default: return true;
+    default: { // Angebote mit Frist: Schwerpunkt der Epoche, Reichsziel, Wunsch einer Kraft
+      const f = ['f_era', 'f_ambition', 'f_faction'].includes(tip) && FEATURES.find((x) => 'f_' + x.id === tip);
+      return !f || f.when(s, p);
+    }
   }
 }

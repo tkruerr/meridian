@@ -448,6 +448,8 @@ export const longDays = (x: string): string => x.replace(/(\d[ \u00a0]?(?:von|bi
 });
 /** Prozentzeichen hinter einer Zahl: im Deutschen mit festem Abstand, im Englischen ohne. */
 export const percent = (): string => (i18next.language === 'en' ? '%' : '\u00a0%');
+/** Platz in einer Reihe: „3.“, im Englischen „3rd“. */
+export const nth = (n: number): string => (i18next.language !== 'en' ? `${n}.` : `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`);
 export const lang = () => (i18next.language === 'en' ? 'en' : 'de');
 /** Spanne in der Einheit, in der man sie sich vorstellen kann: Tage, ab drei Monaten Monate, ab zwei Jahren Jahre. `dat`: nach „in etwa“. */
 export function span(days: number, dat = false): string {

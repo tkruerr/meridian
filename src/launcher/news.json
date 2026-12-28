@@ -507,6 +507,19 @@
     }
   },
   {
+    "id": "2026-12-28-englisch-daten",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Daten und Plätze auf Englisch richtig",
+      "en": "Dates and ranks in proper English"
+    },
+    "text": {
+      "de": "In der englischen Fassung stehen Daten und Plätze jetzt so, wie man sie dort schreibt. Tipps mit abgelaufener Frist verschwinden von selbst.",
+      "en": "Dates read “1 Jan 2026” and ranks read “24th”. Tips whose deadline has passed go away by themselves."
+    }
+  },
+  {
     "id": "2026-12-28-kleines-handy",
     "date": "2026-12-28",
     "image": "land",
@@ -3611,6 +3624,16 @@
     "text": {
       "de": "Wer führt die Wirtschaft? Was geschieht nach dem Sieg? Auch die Wahl deiner Minister, Affären, eroberte Städte, bedrohte Städte, das Kriegsende und weitere Karten laufen beim ersten Erscheinen als Szene. Wen du ins Amt holst, der meldet sich gleich selbst. Am Handy sind alle Szenen jetzt deutlich größer.",
       "en": "Who runs the economy? What happens after a victory? Choosing your ministers, scandals, captured cities, threatened cities, the end of a war and other cards now play as a scene when they first appear. Whoever you appoint speaks up right away. On phones, all scenes are now much larger."
+    }
+  },
+  {
+    "id": "2026-12-28-flotte",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": { "de": "Deine Flotte legt von selbst ab", "en": "Your fleet sets sail on its own" },
+    "text": {
+      "de": "Im Krieg griffen deine Armeen schon ohne Befehl an, deine Schiffe lagen aber im Hafen. Jetzt fahren auch sie los, versenken feindliche Schiffe und blockieren feindliche Häfen. Eigene Befehle gehen immer vor. Wer das nicht will, stellt „Armeen ohne Befehl“ auf „Land verteidigen“.",
+      "en": "In war your armies already attacked without orders, but your ships stayed in port. Now they set sail too, sink enemy ships and blockade enemy ports. Your own orders always come first. If you do not want this, set “Armies without orders” to “Defend the country”."
     }
   },
   {
