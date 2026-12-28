@@ -169,6 +169,19 @@
     }
   },
   {
+    "id": "2026-12-28-gipfel-gespraeche",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Gipfel: Der Teppich ist zu kurz",
+      "en": "Summits: the carpet is too short"
+    },
+    "text": {
+      "de": "Beim Gipfel klingt jetzt jedes Gespräch anders. Dein Gegenüber hat rund achtzig neue Sätze, vom Lob für die Kameras bis zum kalten Kaffee. Auch der Weg in den Saal wechselt: mal auf Handtüchern, mal mit Kinderchor. Und während du auf die Antwort wartest, schaut vielleicht eine Ente zum Fenster herein.",
+      "en": "Every summit conversation now sounds different. The other side has around eighty new lines, from praise for the cameras to cold coffee. The way into the hall changes too: sometimes on bath towels, sometimes with a children’s choir. And while you wait for an answer, a duck may look in through the window."
+    }
+  },
+  {
     "id": "2026-12-28-operationen-szenen",
     "date": "2026-12-28",
     "image": "fort",
