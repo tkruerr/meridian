@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-badeente",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Badeente im Hafen, Palast in Rosa",
+      "en": "Rubber duck in the harbour, palace in pink"
+    },
+    "text": {
+      "de": "Dein Rivale hat vier neue Streiche auf Lager: ein Palast in Rosa, eine riesige Badeente im Hafen, hundert Pizzen auf deinen Namen und ein Kundschafter, der im falschen Garten auftaucht. Für jeden gibt es drei Antworten. Bei den Weltspielen kommen dazu Sackhüpfen, Stelzenlauf, Bürostuhl-Rennen und Kellnerlauf.",
+      "en": "Your rival has four new pranks in store: painting the palace pink, leaving a giant rubber duck in the harbour, ordering a hundred pizzas in your name and sending a scout who pops up in the wrong garden. Each has three answers. The World Games add a sack race, a stilt race, office chair racing and a waiters' race."
+    }
+  },
+  {
     "id": "2026-12-28-kampagne-schneller",
     "date": "2026-12-28",
     "image": "safe",

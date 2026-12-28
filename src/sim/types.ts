@@ -382,7 +382,7 @@ export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'ma
 export type FiniTrait = 'brave' | 'wit' | 'heart';
 export type FiniJob = FiniTrait | 'vice';
 /** Weltspiele (worldgames.ts) */
-export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
+export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle' | 'sack' | 'stilt' | 'chair' | 'waiter';
 export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'play' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
@@ -397,7 +397,7 @@ export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 's
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 /** Sticheleien des Widersachers (jab.ts) */
-export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign';
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign' | 'pink' | 'duck' | 'pizza' | 'hole';
 export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
