@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-forschungsbund",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Forschungsbund: zu zweit geht es schneller",
+      "en": "Research alliance: faster together"
+    },
+    "text": {
+      "de": "Gründe mit einem guten Freund einen Forschungsbund. Was dein Partner schon kann, lernst du viel schneller, und er lernt genauso von dir. Also wähl gut: Das klügste Land hilft dir am meisten, aber vielleicht steht es eines Tages auf der anderen Seite.",
+      "en": "Found a research alliance with a good friend. Whatever your partner already knows, you learn much faster, and they learn from you in the same way. So choose well: the smartest country helps you most, but one day it may stand on the other side."
+    }
+  },
+  {
     "id": "2026-12-28-baustellen",
     "date": "2026-12-28",
     "image": "city",
