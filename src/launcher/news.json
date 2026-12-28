@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-ziege",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Kampagne: Eine Ziege, ein Parfüm und ein Tango",
+      "en": "Campaign: a goat, a perfume and a tango"
+    },
+    "text": {
+      "de": "Drei neue Zwischenspiele für die Kampagne: Eine Ziege überquert die Grenze und isst den Marschbefehl, Helena Voss verkauft ein Parfüm mit deinem Gesicht, und Emil bringt dir vor dem Maskenball das Tanzen bei. Welche davon du erlebst, wechselt von Partie zu Partie.",
+      "en": "Three new interludes for the campaign: a goat crosses the border and eats the marching orders, Helena Voss sells a perfume with your face on it, and Emil teaches you to dance before the masked ball. Which of them you get changes from game to game."
+    }
+  },
+  {
     "id": "2026-12-28-brote",
     "date": "2026-12-28",
     "image": "dawn",
@@ -192,6 +205,19 @@
     "text": {
       "de": "Der Zirkel lädt zum Maskenball, und ein alter Buchhalter möchte kündigen. An einem freien Abend besuchst du Mara bei ihren Krähen, Emil am verbrannten Kuchen oder Otto im Tomatenbeet. Spuren zum Verräter haben jetzt ihren Preis, und wer den Falschen verhaftet, kann den Richtigen noch jagen. Geht am Ende alles schief, bleibt ein einziger Anruf: Es hebt nur ab, wen du früher gut behandelt hast. Fremde Kriege unterbrechen die Geschichte vor dem letzten Kapitel nicht mehr, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
       "en": "The Circle invites you to a masked ball, and an old bookkeeper would like to resign. On an evening off you visit Mara and her crows, Emil and his burnt cake or Otto among his tomatoes. Leads to the traitor now come at a price, and if you arrest the wrong person you can still hunt down the right one. If everything goes wrong at the end, you have one single call: only someone you treated well before will pick up. Other countries’ wars no longer interrupt the story before the final chapter, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
+    "id": "2026-12-28-pfoten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was deine Entscheidungen anrichten",
+      "en": "What your decisions stir up"
+    },
+    "text": {
+      "de": "Nach einer Entscheidung siehst du jetzt 26 neue Szenen aus deinem Land. Der Chor übt in der leeren Schatzkammer, eine Katze unterschreibt im frischen Beton, und zwei Wachen setzen sich auf die übervolle Truhe.",
+      "en": "After a decision you now see 26 new scenes from your country. The choir rehearses in the empty treasury, a cat signs the wet concrete, and two guards sit down on the overflowing chest."
     }
   },
   {
