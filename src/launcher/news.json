@@ -1355,7 +1355,10 @@
     "id": "2026-12-28-alles-fuer-die-heimat",
     "date": "2026-12-28",
     "image": "fort",
-    "title": { "de": "Deine Minister geben nicht mehr so schnell auf", "en": "Your ministers no longer give up so easily" },
+    "title": {
+      "de": "Deine Minister geben nicht mehr so schnell auf",
+      "en": "Your ministers no longer give up so easily"
+    },
     "text": {
       "de": "Greift dich ein stärkeres Land an, steckt der General jetzt das ganze Gold in neue Armeen, statt eine Rücklage zu hüten. Und der Außenminister bittet nicht mehr nach drei Wochen um Frieden, solange der Feind nicht mehr als doppelt so stark ist. In 72 nachgespielten Angriffen hatten die Länder nach einem Jahr im Schnitt rund ein Achtel mehr Land als mit den alten Ministern.",
       "en": "When a stronger country attacks you, your general now puts all your gold into new armies instead of guarding a reserve. And your foreign minister no longer begs for peace after three weeks unless the enemy is more than twice as strong. In 72 replayed attacks, countries held about an eighth more land after a year than with the old ministers."
@@ -1736,6 +1739,19 @@
     "text": {
       "de": "Ist der Briefkasten im Weltrat noch leer, steht dort jetzt, womit du Post von anderen Staatschefs bekommst. Und Wetterfrosch Quaki sagt bei Sturm nicht jedes Mal dasselbe.",
       "en": "While the letterbox in the world council is still empty, it now tells you what earns you mail from other heads of state. And Croaky the weather frog no longer says the same thing at every storm."
+    }
+  },
+  {
+    "id": "2026-12-28-rohstoffformen",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Rohstoffe erkennst du an der Form",
+      "en": "Tell resources by their shape"
+    },
+    "text": {
+      "de": "Auf der Karte ist Nahrung jetzt ein Kreis, Öl ein Tropfen, Eisen ein Quadrat und Seltene Erden eine Raute. Wer Rot und Grün schlecht unterscheidet, sieht Freund und Feind mit den passenden Farben in den Einstellungen jetzt viel deutlicher.",
+      "en": "On the map, food is now a circle, oil a drop, iron a square and rare earths a diamond. If you find red and green hard to tell apart, the matching colours in the settings now show friend and foe much more clearly."
     }
   },
   {
