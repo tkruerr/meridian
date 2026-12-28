@@ -390,6 +390,19 @@
     }
   },
   {
+    "id": "2026-12-28-quer-antworten",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Handy quer: Antworten sofort sehen",
+      "en": "Phone sideways: answers in sight"
+    },
+    "text": {
+      "de": "Hältst du das Handy quer, siehst du bei Fragen gleich die erste Antwort. Und die Weltspiele zeigen vor dem Start, wer gegen dich antritt.",
+      "en": "Hold your phone sideways and you see the first answer to a question straight away. The World Games also show who you are up against before they begin."
+    }
+  },
+  {
     "id": "2026-12-28-tipp-passt",
     "date": "2026-12-28",
     "image": "dawn",
