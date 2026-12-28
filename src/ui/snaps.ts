@@ -24,9 +24,11 @@ const small = (l: Land): Land => ({ tag: l.tag, color: [...l.color] });
 let book: Record<string, Snap> = (() => { try { const x = JSON.parse(localStorage.getItem(KEY) || '{}'); return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; } catch { return {}; } })();
 export const snapBook = (): Readonly<Record<string, Snap>> => book;
 export const snapCount = (): number => SNAP_IDS.filter((id) => book[id]).length;
+/** Das Albumfoto zu einem Bild. Wechselt sich eine Szene mit anderen ab, trägt sie ihr Foto unter photo bei sich: Der Augenblick zählt trotzdem. */
+export const photoOf = (s: Shot): Extract<Shot, { k: 'question' }> | null => { const v = 'photo' in s && s.photo ? s.photo : s; return v.k === 'question' && v.what === 'one' && v.id.startsWith('hour:') ? v : null; };
 /** Klebt ein Bild ein und liefert die Zeile für den Film, wenn es neu ist */
-export function snap(s: Shot): string {
-  if (s.k !== 'question' || s.what !== 'one' || !s.id.startsWith('hour:')) return '';
+export function snap(shot: Shot): string {
+  const s = photoOf(shot); if (!s) return '';
   const h = s.id.slice(5), id = snapOf(h); if (book[id] || !SNAP_IDS.includes(id)) return '';
   book = { ...book, [id]: { h, own: small(s.own), ...(s.foe ? { foe: small(s.foe) } : {}) } };
   try { localStorage.setItem(KEY, JSON.stringify(book)); } catch { /* kein Speicher */ }

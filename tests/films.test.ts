@@ -36,6 +36,7 @@ import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
 import { sagaFact, sagaLines, sceneText } from '../src/ui/saga';
 import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
+import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
 import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
@@ -314,6 +315,12 @@ it('Jahreswechsel: Die Fotos des Jahres ersetzen die Schlagzeilen, ältere bleib
   expect(film([at(100, gold.e)]).shot).toMatchObject({ id: 'poster:yearend' });
   expect(film([gold]).shot).toMatchObject({ k: 'question', what: 'one', id: 'hour:gold' });
   expect(film([gold, help, { ...gold, day: 700 }]).shot).toMatchObject({ what: 'cards', ids: ['hour:gold', 'hour:help'], foes: [undefined, { tag: s.countries[foe].tag }] });
+});
+it('Fotoalbum: Auch wenn sich Bilder abwechseln, zählt der Augenblick', () => {
+  const { s, o, foe } = set(), p = s.player, seen = new Set<string>();
+  const both: [string, GameEvent][] = [['hour:help', { type: 'callToArms', ally: foe, helps: p, against: 7 }], ['hour:throne', { type: 'capital', by: p, country: foe, cell: 0 } as GameEvent], ['hour:fled', { type: 'capital', by: foe, country: p, cell: 0 } as GameEvent]];
+  for (let i = 0; i < 6; i++) { s.day += 40; for (const [id, e] of both) { const l = play(shortFilm(o, e)!); l.forEach((b) => seen.add(b.shot!.k)); expect(l.map((b) => photoOf(b.shot!)?.id)).toContain(id); } }
+  expect(seen).toContain('longnight'); expect(seen).toContain('conquest');
 });
 it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   const start = () => {

@@ -221,6 +221,19 @@
     }
   },
   {
+    "id": "2026-12-28-lange-naechte",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Wahlabend mit Hut und Senf",
+      "en": "Election night with hat and mustard"
+    },
+    "text": {
+      "de": "Nach einer gewonnenen Wahl passiert jetzt jedes Mal etwas anderes: Ein Reporter isst seinen Hut, die ganze Straße tanzt, oder eine Hundertvierjährige gibt Autogramme. Kommt dir ein Verbündeter zu Hilfe, rollen Käsezüge ein und Fahrräder klingeln. Und fällt deine Hauptstadt, siehst du, wie das Land trotzdem weitermacht. Zwölf neue Bilder wechseln sich mit den bisherigen ab.",
+      "en": "Winning an election now ends differently each time: a reporter eats a hat, the whole street dances, or a voter aged a hundred and four signs autographs. When an ally comes to help, trains full of cheese roll in and bicycles ring their bells. And if your capital falls, you see how the country carries on. Twelve new pictures take turns with the old ones."
+    }
+  },
+  {
     "id": "2026-12-28-feldpost",
     "date": "2026-12-28",
     "image": "land",
