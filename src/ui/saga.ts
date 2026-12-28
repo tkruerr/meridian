@@ -133,6 +133,14 @@ export function sagaSituation(c: WinCtx): { cls: string; text: string; w: 'missi
   const q = sagaProgress(c.s);
   return q ? [{ cls: q.left < 120 && q.have < q.goal ? 'bad' : '', text: q.goal === 1 ? taskText(c, q.id, 1) : `${taskText(c, q.id, q.goal)} ${t(SAGA_DAYS.has(q.id) ? 'sg_ofDays' : 'sg_of', { v: q.have, t: q.goal })}, ${t('sg_left', { n: q.left })}.`, w: 'missions', pg: 'saga' }] : [];
 }
+/** Für den Rückblick nach dem Laden: Kapitel und Stand der Aufgabe, dazu die letzten Wendungen der Geschichte, neueste zuerst. */
+export function sagaRecap(c: WinCtx, n = 3): { now: string; past: { day: number; cls: string; text: string }[] } | undefined {
+  const x = c.s.saga; if (!x || x.end) return undefined;
+  const v = vars(c, x), ch = `${t('sg_chapter', { n: x.ch })}: ${t('sg_ch' + x.ch)}`;
+  return { now: `${ch}. ${x.open ? t('sg_backAsk') : sagaSituation(c)[0]?.text ?? t('sg_next')}`, past: x.log.filter((l) => l.day >= 0).slice(-n).reverse().map((l) => {
+    const task = !!sagaTask(l.id); return { day: l.day, cls: task ? (l.opt ? 'bad' : 'good') : '', text: task ? t(`sg_${l.id}_${l.opt ? 'lost' : 'won'}`, v) : `${sagaTitle(l.id)}: ${sagaPick(c, l.id, l.opt)}` };
+  }) };
+}
 function status(x: Saga, id: Suspect): string {
   if (x.found && id === x.mole) return 'guilty';
   if (x.blamed === id && id !== x.mole) return 'jailed';

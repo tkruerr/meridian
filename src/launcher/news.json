@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-rueckblick-kampagne",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Wo waren wir stehen geblieben?",
+      "en": "Campaign: where were we?"
+    },
+    "text": {
+      "de": "Wer einen Spielstand der Kampagne lädt, sieht im Rückblick jetzt das Kapitel, die laufende Aufgabe mit ihrem Stand und die letzten drei Wendungen der Geschichte.",
+      "en": "When you load a campaign save, the recap now shows the chapter, the current task and its progress, and the last three turns of the story."
+    }
+  },
+  {
     "id": "2026-12-28-bart",
     "date": "2026-12-28",
     "image": "land",
