@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, stabTarget, surplus, tick, type Res } from '../src/sim';
-import { SPEND_DAYS, bestSpend, buyRemedy, calmRemedy, purseRemedy } from '../src/sim';
+import { SPEND_DAYS, bestSpend, buyRemedy, calmRemedy, purseRemedy, sellRemedy } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -26,6 +26,24 @@ it('Einkauf deckt den Mangel', () => {
     bought += x.n;
   }
   expect(bought).toBeGreaterThan(0);
+});
+
+it('Verkauf bringt Gold für alles, was übrig ist, lässt auf Wunsch eine Reserve und behält Seltene Erden', () => {
+  let sold = 0;
+  for (const tag of ['BRA', 'RUS', 'CAN', 'IRN', 'DEU', 'ARG', 'UKR']) {
+    const { s, p } = start(tag);
+    if (p < 0) continue;
+    const had = ([0, 1, 2] as Res[]).map((r) => surplus(s, p, r)), rare = surplus(s, p, 3), x = sellRemedy(s, p), few = sellRemedy(s, p, 1);
+    expect(few?.n ?? 0).toBeLessThanOrEqual(x?.n ?? 0);
+    if (!x) continue;
+    const before = s.stats[p].tradeIncome ?? 0;
+    for (const c of x.cmds) expect(applyCommand(s, p, c)).toBe(true);
+    ([0, 1, 2] as Res[]).forEach((r) => expect(surplus(s, p, r)).toBeGreaterThanOrEqual(Math.min(0, had[r])));
+    expect(surplus(s, p, 3)).toBe(rare);
+    expect(s.stats[p].tradeIncome! - before).toBeCloseTo(-x.cost, 1);
+    sold += x.n;
+  }
+  expect(sold).toBeGreaterThan(0);
 });
 
 it('Beruhigen hebt den Zielwert, die Kasse wird besser', () => {

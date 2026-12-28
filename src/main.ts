@@ -99,7 +99,7 @@ import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCo
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
-import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio, surplus } from './sim';
+import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, sellRemedy, shortages, supplyRatio, surplus } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
@@ -156,7 +156,7 @@ import { drawPoster, moments } from './ui/poster';
 import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
 import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
-import { DEAL_MANY, groupDeals } from './ui/deals';
+import { DEAL_MANY, freeFirst, groupDeals } from './ui/deals';
 import { allyFear, clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, moreToGet, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
@@ -3744,7 +3744,11 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t(s.owner[s.countries[c].capital] === s.player ? 'goneMine' : 'gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`${raiseBlock(p)}<div class="row">${s.armies.some((x) => x.owner === p) ? `<button data-a="all">${esc(t('selectAll'))}</button>` : ''}${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c), landSays(c));
+      else {
+        // Ein laufendes Kriegsziel steht oben, die Auswahl erst unter „Alle Armeen gegen …“ und „Frieden anbieten“
+        const aim = warAimPanel(winCtx(), c), runs = aim.includes('waraim now');
+        out.push(runs ? aim : '', ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), runs ? '' : aim, frontAgainst(winCtx(), c), landSays(c));
+      }
     } else if (started) out.push(`<div class="row take"><button data-a="takeOver" data-v="${c}" aria-pressed="true">${icon('Crown')}${esc(t('wt_take', { c: name(c) }))}</button></div><p class="hint">${esc(t('wt_takeHint'))}</p>`);
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)}${percent()}</dd>` : ''}
@@ -3900,6 +3904,8 @@ function situationNow(): string {
       const way = buy ? t(buy.n === 1 ? 'fix_buy1' : 'fix_buy', { n: buy.n, g: fmt(buy.cost) }) : mine ? t(mine.n === 1 ? 'fix_mine1' : 'fix_mine', { n: mine.n, g: fmt(mine.cost) }) : short.some((r) => mineBlock(s, p, r) === 'gold') ? t('fix_mineGold', { g: fmt(mineCost(s, p)) }) : t('fix_noOre');
       items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', fix: (buy ?? mine)?.cmds });
     }
+    const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
+    if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', fix: spare.cmds, k: 'spare' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
@@ -4143,7 +4149,7 @@ function diploButtons(c: number): string {
     const score = w ? warScore(s, w, p) : 0;
     const why = !canVassalize(s, p, c) ? t('vassalNoBigger') : score < VASSAL_DEMAND_SCORE ? t('vassalNoScore', { v: Math.round(score * 100) }) : '';
     b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
-    hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? ' · ' + why : '');
+    hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? '. ' + why : '');
     // Wer verliert, kann sich unterwerfen (zweiter Klick bestätigt)
     const no = yieldBlock(s, p, c);
     if (score < 0 && no !== 'impossible') {
@@ -4177,7 +4183,7 @@ function diploButtons(c: number): string {
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
     else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
-    if (s.countries[c].overlord !== p && !allied(s, p, c) && s.stats[p].neighbors.includes(c)) {
+    if (s.countries[c].overlord < 0 && !allied(s, p, c) && s.stats[p].neighbors.includes(c) && tributeAmount(s, c) >= 1) { // Vasallen zahlen schon ihrem Herrn, und wo nichts zu holen ist, lohnt der Knopf nicht
       const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
       const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
       const say = next > s.day ? '' : ans.ok ? 'yes' : 'no';
@@ -4234,8 +4240,8 @@ function diploButtons(c: number): string {
   const deal = b.join('').replace(/>([^<>()]+) \(([^<>()]+)\)<\/button>/g, '><span>$1<small>$2</small></span></button>');
   const many = (deal.match(/<button/g)?.length ?? 0) >= DEAL_MANY;
   const ally = allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : '';
-  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${deal}</div>`;
-  return `${atWar(s, p, c) ? jointHtml(winCtx(), c) : ''}${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${freeFirst(deal)}</div>`;
+  return `${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}${atWar(s, p, c) ? jointHtml(winCtx(), c) : ''}`;
 }
 
 function goalPicker(c: number): string {

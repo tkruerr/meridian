@@ -637,6 +637,32 @@
     }
   },
   {
+    "id": "2026-12-28-krieg-befehle",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Befehle zuerst, wenn Krieg ist",
+      "en": "Orders first when there is war"
+    },
+    "text": {
+      "de": "Tippst du deinen Gegner an, stehen Angriff und Frieden jetzt ganz oben. Die Kriegsziele kommen darunter.",
+      "en": "Tap your enemy and attack and peace are now right at the top. War aims come below."
+    }
+  },
+  {
+    "id": "2026-12-28-knoepfe-vorn",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was geht, steht vorn",
+      "en": "What works comes first"
+    },
+    "text": {
+      "de": "Tippst du ein Land an, siehst du zuerst, was du gerade tun kannst. Gesperrte Knöpfe rücken nach hinten.",
+      "en": "Tap a country and you first see what you can do right now. Locked buttons move to the back."
+    }
+  },
+  {
     "id": "2026-12-28-wunder-warnung",
     "date": "2026-12-28",
     "image": "city",
@@ -803,6 +829,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-ueberschuss",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Überschuss mit einem Klick verkaufen",
+      "en": "Sell your surplus with one click"
+    },
+    "text": {
+      "de": "Hat dein Land Nahrung, Öl oder Eisen übrig, verkaufst du jetzt alles auf einmal an Länder, denen etwas fehlt. Ein Hinweis meldet sich, sobald es Käufer gibt. Führt ein Minister deine Wirtschaft, erledigt er das von selbst und behält eine kleine Reserve.",
+      "en": "If your country has spare food, oil or iron, you can now sell all of it at once to countries that are short. A hint tells you as soon as there are buyers. If a minister runs your economy, they take care of it and keep a small reserve."
     }
   },
   {
