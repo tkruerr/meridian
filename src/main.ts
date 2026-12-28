@@ -466,7 +466,7 @@ const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: 
 const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, petFilm, prankFilm, incogFilm, movieFilm, diveFilm, capsuleFilm, magicFilm, cakeFilm, zodiacFilm, shadowFilm, towerFilm, parcelFilm, tugFilm, anglingFilm, passesFilm, atlasFilm, marblesFilm, suitcaseFilm, fireworksFilm, soapboxFilm, geeseFilm, canteenFilm, ropeFilm, golfFilm, gamesFilm, saleFilm, roofFilm, congaFilm, courtFilm, scentFilm, tripFilm, haggleFilm, bluffFilm, internFilm, newsroomFilm, cheekFilm, overlordFilm, ladderFilm, luckFilm, giantFilm, goldenFilm, mateFilm, visitorFilm, tickFilm, salonFilm, dragonFilm, joustFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, radioFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
-const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
+const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || e.type === 'exact' || (e.type === 'course' && e.country === s.player) || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
 /** Karten mit eigenen Bildern haben ihre eigene Szene. */
 const drawnFilm = (id: string) => (id in DEAL_FILM ? FILMS[DEAL_FILM[id as keyof typeof DEAL_FILM]](studio, true) : null);
 /** Kleine Abenteuer, die mit einem spielbaren Film beginnen, wenn nicht gerade einer lief. */
@@ -1307,6 +1307,7 @@ function handleEvents(evs: GameEvent[]) {
         if (e.what === 'title') { key = 'ev_era_title'; keys = { id: 'er_' + e.id }; ids = { c: e.country }; cls = e.country === p ? 'good' : ''; }
         else { key = 'ev_era_' + e.what; keys = { id: 'er_' + e.id }; raw = { n: String(e.place) }; cls = e.what === 'legacy' ? 'good' : e.what === 'miss' ? 'bad' : ''; }
         break;
+      case 'exact': key = 'ev_exact_' + e.act; cls = 'good'; break;
       case 'exile':
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
         if (e.what === 'end') { gameOver = overExile = true; clearBulletins(); } // die alte Eilmeldung läge sonst über dem Ende
@@ -1591,6 +1592,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
+    case 'exact': return 'notify';
     case 'exile': return e.what === 'back' ? 'triumph' : 'alarm';
     case 'era': return e.country === p && (e.what === 'title' || e.what === 'legacy') ? 'triumph' : null;
     case 'demand': return e.how === 'new' ? 'notify' : e.how === 'kept' ? 'triumph' : null;

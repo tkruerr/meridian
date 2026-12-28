@@ -28,3 +28,8 @@ it('Kommt nur im Exil, bringt Rückhalt und geht nach der Frist', () => {
   // Nach einem Besuch wartet der Sender
   s.exile = { from: s.day - 200, base: 1, support: 20, arms: 0, next: s.day }; delete s.asked; s.guests = { next: 9e9, seen: [], due: [], last: s.day }; day(RADIO_GUEST - 1); expect(s.radio).toBeUndefined(); day(1); expect(s.radio?.nth).toBe(4);
 });
+it('Jede Aktion der Exilregierung meldet sich und zählt mit', () => {
+  s.exile = { from: s.day, base: 1, support: 20, arms: 0, next: s.day }; s.countries[p].treasury = 1e4; const land = s.landCells.filter((i) => s.owner[i] === p), foe = s.countries.findIndex((c) => c.tag === 'POL'); for (const i of land) s.owner[i] = foe;
+  for (const n of [1, 2]) { s.events.length = 0; s.exile.next = s.day; expect(applyCommand(s, p, { t: 'exile', act: 'cells' })).toBe(true); expect(s.events).toEqual([{ type: 'exact', act: 'cells', n }]); }
+  for (const i of land) s.owner[i] = p; delete s.exile;
+});

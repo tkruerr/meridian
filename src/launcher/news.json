@@ -1,5 +1,44 @@
 [
   {
+    "id": "2026-12-28-agenten-szenen",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Deine Agenten berichten jetzt mit Bild",
+      "en": "Your agents now report in pictures"
+    },
+    "text": {
+      "de": "Ob Diebstahl, Sabotage, Unruhe oder Rufmord: Du siehst, wie der Einsatz ausging. Geht es gut, trägt das Plakat plötzlich Bart und Hörner. Geht es schief, ragen zwei Beine aus einem Fass. Auch fremde Agenten in deinem Land bekommen ihren Auftritt.",
+      "en": "Theft, sabotage, unrest or a smear campaign: you now see how the mission went. If it works, the poster suddenly wears a beard and horns. If it goes wrong, two legs stick out of a barrel. Foreign agents in your country get their scene too."
+    }
+  },
+  {
+    "id": "2026-12-28-neuer-kurs",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein neuer Kurs verändert den Marktplatz",
+      "en": "A new course changes the market square"
+    },
+    "text": {
+      "de": "Wählst du einen neuen Staatskurs, siehst du sofort, was er im Land auslöst: Der General und der Bäcker wippen um die Wette, die Wache strickt am geschlossenen Tor, und beim Gleichschritt trägt einer den Kochtopf statt des Helms. Sieben Kurse, sieben kleine Szenen.",
+      "en": "When you choose a new national course, you now see at once what it stirs up: the general and the baker ride the seesaw, the guard knits at the closed gate, and one marcher wears a cooking pot instead of a helmet. Seven courses, seven small scenes."
+    }
+  },
+  {
+    "id": "2026-12-28-exil-szenen",
+    "date": "2026-12-28",
+    "image": "revolt",
+    "title": {
+      "de": "Im Exil siehst du jetzt, was du bewirkst",
+      "en": "In exile you now see what you achieve"
+    },
+    "text": {
+      "de": "Aufruf, Widerstand, Waffenschmuggel und Sabotage haben eigene kleine Szenen: Oma salutiert mit der Pfanne, der Brotverein versteckt Nachrichten im Teig, der Wächter wundert sich über schweren Kohl, und der Besatzer steht vor verdrehten Wegweisern.",
+      "en": "Appeals, resistance, weapon smuggling and sabotage now have small scenes of their own: Grandma salutes with her frying pan, the bread club hides messages in the dough, the guard wonders about very heavy cabbage, and the occupier faces twisted signposts."
+    }
+  },
+  {
     "id": "2026-12-28-radio-heimat",
     "date": "2026-12-28",
     "image": "revolt",
@@ -2972,8 +3011,8 @@
       "en": "Your armies set out on their own"
     },
     "text": {
-      "de": "Erklärst du einem Land den Krieg, greifen deine Armeen jetzt an, auch wenn du nichts befiehlst. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
-      "en": "When you declare war, your armies now attack even if you give no orders. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."
+      "de": "Im Krieg greifen deine Armeen jetzt an, auch wenn du nichts befiehlst, und verteidigen dabei dein Land. Bisher warteten sie daheim, während der Gegner Land nahm. Willst du nur verteidigen, wählst du das im Fenster Militär.",
+      "en": "In war your armies now attack even if you give no orders, and they defend your country while doing so. Until now they waited at home while the enemy took land. If you only want to defend, choose that in the Military window."
     }
   },
   {
