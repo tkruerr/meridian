@@ -471,6 +471,7 @@ body:has(.win) .bulletin,body:has(.saves) .bulletin{display:none}
 
 /* Erste Schritte mit Bildern */
 .intro{width:min(430px,calc(100% - 90px))}
+@media (min-width:641px){.tipbox{width:min(430px,calc(100% - var(--dock) - var(--side) - 40px))}} /* nie unter die rechte Spalte */
 @media (max-width:640px){.intro{width:auto;max-height:70%;padding:10px 14px}body:has(.intro) .right{display:none}}
 
 /* Staatenbund: Fahnenreihe der Mitglieder */
