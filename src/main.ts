@@ -2386,10 +2386,17 @@ function centerOn(cell: number, zoom = 0) {
   vp.animate({ position: { x: (cell % s.W + 0.5) * CELL + side, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
+/** Der Name steht auf der größten Landfläche. Bei Dänemark ist das Grönland, weit weg von Kopenhagen: Dann zählt die Hauptstadt. */
+function farName(c: number): boolean {
+  const st = s.stats[c], cap = s.countries[c].capital;
+  if (s.owner[cap] !== c) return false;
+  const far = cellDistance(Math.floor(st.labelY) * s.W + Math.floor(st.labelX), cap, s.W);
+  return far > 60 && far > st.labelW * 0.6;
+}
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
 function focusCountry(c: number) {
-  const st = s.stats[c];
-  const w = Math.max(14, st.labelW) * CELL;
+  const st = s.stats[c], split = farName(c);
+  const w = Math.max(14, split ? 24 : st.labelW) * CELL;
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
@@ -2398,7 +2405,7 @@ function focusCountry(c: number) {
   const fit = (vp.screenWidth * (tall ? 0.5 : 0.3)) / w, scale = Math.max(coachZoom(cap), Math.min(st.cells <= 12 ? 2.42 : 2.05, Math.max(vp.scale.x, fit > 1.35 ? Math.max(1.75, fit) : fit, tall, 0.75 * near))); // passt das Land ins Bild, so nah, dass Städte und Wahrzeichen stehen; mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
-  let off = st.labelX - (cap % s.W + 0.5);
+  let off = split ? 0 : st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
   const side = phone ? 0 : (innerHeight <= 500 ? vp.screenWidth * 0.15 : 120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
@@ -2433,6 +2440,7 @@ function frontLine(foe: number): number[] | null {
 
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
 function showPick(c: number) {
+  if (farName(c)) { focusCountry(c); return; }
   const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
   const phone = sh > sw, dwarf = st.cells <= 60, w = Math.max(dwarf ? 12 : 24, st.labelW) * CELL; // Zwerge wie Luxemburg sieht man erst aus der Nähe
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
