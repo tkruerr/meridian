@@ -12,13 +12,20 @@ export function concertOf(s: GameState, p: number): number[] {
   return [...new Set([...core, ...near, ...all])].slice(0, MOST);
 }
 export interface Spot { id: number; x: number; y: number }
-/** Plätze in Prozent: rundum nach Himmelsrichtung der Hauptstadt sortiert, Abstand nach Beziehung. */
+/** So viel Platz brauchen Flagge und Name am Handy, in Prozent des Schaubilds. */
+const WIDE = 27, TALL = 14;
+/** Plätze in Prozent: rundum nach Himmelsrichtung der Hauptstadt sortiert, Abstand nach Beziehung. Wo sich zwei verdecken würden, rückt der fernere hinaus. */
 export function concertSpots(s: GameState, p: number, ids: readonly number[]): Spot[] {
   const at = (c: number) => { const cell = s.countries[c].capital; return [cell % s.W, Math.floor(cell / s.W)]; }, [px, py] = at(p);
   const angle = (c: number) => { const [x, y] = at(c); let dx = x - px; if (dx > s.W / 2) dx -= s.W; else if (dx < -s.W / 2) dx += s.W; return Math.atan2(y - py, dx); };
   const list = ids.map((id) => ({ id, a: angle(id) })).sort((u, v) => u.a - v.a || u.id - v.id), n = list.length;
-  return list.map(({ id }, i) => {
-    const a = -Math.PI + ((i + 0.5) / n) * Math.PI * 2, r = 1 - (Math.max(-100, Math.min(100, relation(s, p, id))) + 100) / 200 * 0.55;
-    return { id, x: 50 + Math.cos(a) * r * 43, y: 48 + Math.sin(a) * r * 40 };
-  });
+  const put = (a: number, r: number) => ({ x: 50 + Math.cos(a) * r * 43, y: 48 + Math.sin(a) * r * 40 }), set: Spot[] = [];
+  const seats = list.map(({ id }, i) => ({ id, a: -Math.PI + ((i + 0.5) / n) * Math.PI * 2, r: 1 - (Math.max(-100, Math.min(100, relation(s, p, id))) + 100) / 200 * 0.55 }));
+  for (const q of [...seats].sort((u, v) => u.r - v.r)) {
+    const hit = (o: { x: number; y: number }) => set.some((k) => Math.abs(k.x - o.x) < WIDE && Math.abs(k.y - o.y) < TALL);
+    let r = q.r;
+    while (r < 1 && hit(put(q.a, r))) r = Math.min(1, r + 0.03);
+    set.push({ id: q.id, ...put(q.a, r) });
+  }
+  return seats.map((q) => set.find((k) => k.id === q.id)!);
 }

@@ -793,8 +793,8 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .seachart .mark path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .seachart .mark text{font:600 15px 'Barlow Semi Condensed',sans-serif;fill:currentColor;stroke:#0b1729;stroke-width:3.5;paint-order:stroke;stroke-linejoin:round}
 .seachart .mark:focus-visible{outline:none}.seachart .mark:focus-visible circle:not(.hit),.seachart .mark:hover circle:not(.hit){stroke-width:3.4}
-.chartkey{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0 0 10px;font-size:13px;color:var(--dim)}
-.chartkey i{width:10px;height:10px;border-radius:50%;border:2px solid #efe6d2;margin-left:10px}.chartkey i:first-child{margin-left:0}.chartkey i.mine{border-color:var(--gold)}.chartkey i.shut{border-color:#ee7a66}
+.chartkey{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:0 0 10px;font-size:13px;color:var(--dim)}.chartkey span{display:inline-flex;align-items:center;gap:6px}
+.chartkey i{flex:none;width:10px;height:10px;border-radius:50%;border:2px solid #efe6d2}.chartkey i.mine{border-color:var(--gold)}.chartkey i.shut{border-color:#ee7a66}
 @media (max-width:640px){.seachart .mark text{display:none}.seachart .mark circle:not(.hit){r:12px;stroke-width:3}.seachart .mark path{stroke-width:3}.seachart .mark .hit{r:26px}.seachart .lanes path{stroke-width:3}.seachart .lanes path.mine{stroke-width:4}}
 @media (prefers-reduced-motion:reduce){.seachart .lanes path{animation:none}}
 
@@ -811,7 +811,7 @@ img.landmap{display:block;flex:0 0 100%;width:100%;height:auto;margin:6px 0;box-
 .concert button>span:last-child{white-space:nowrap;padding:0 4px;border-radius:2px;background:rgba(13,26,44,.78)}.concert button b{margin-left:4px}
 .concert button:hover .flag,.concert button:focus-visible .flag{transform:scale(1.12)}
 .chartkey i.line{width:20px;height:0;border:0;border-top:3px solid var(--gold);border-radius:0}.chartkey i.line.pact{border-top:2px solid #8fb7d6}.chartkey i.line.shut{border-top:3px dashed #e0604c}
-@media (max-width:640px){.win .concert button{font-size:11.5px}.concert button .flag{width:30px;height:22px}.concert .me .flag{width:42px;height:31px}}
+@media (max-width:640px){.win .concert button{font-size:11.5px}.concert button>span:last-child{max-width:104px;white-space:normal;text-align:center}.concert button b{white-space:nowrap}.concert button .flag{width:30px;height:22px}.concert .me .flag{width:42px;height:31px}}
 
 /* Streckenbild der großen Handelsroute */
 .track{position:relative;flex:0 0 100%;aspect-ratio:640/130;min-height:96px;width:100%;margin:6px 0;overflow:hidden;border:1px solid var(--line);background:linear-gradient(#0c1a31,#2c3c5c 58%,#8a6a5a 78%)}

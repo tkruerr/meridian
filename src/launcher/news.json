@@ -624,6 +624,19 @@
     }
   },
   {
+    "id": "2026-12-28-ziele",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Echte Nachbarn zuerst",
+      "en": "Real neighbours first"
+    },
+    "text": {
+      "de": "Suchst du ein Ziel für Kriegsplan, Handelskrieg oder Befestigung, stehen große Nachbarn jetzt vor winzigen Inseln.",
+      "en": "When you pick a target for a war plan, trade war or border wall, big neighbours now come before tiny islands."
+    }
+  },
+  {
     "id": "2026-12-28-land-im-blick",
     "date": "2026-12-28",
     "image": "dawn",

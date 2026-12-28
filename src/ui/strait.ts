@@ -29,7 +29,7 @@ export function straitHtml(c: WinCtx): string {
   };
   const ids = STRAIT_IDS.filter((x) => !own.includes(x)).sort((a, b) => Number(isShut(s, b, p)) - Number(isShut(s, a, p)));
   const doors = ids.filter((id) => isShut(s, id, p)).map((id) => passHtml(c, id)).join('');
-  return `<h3>${esc(t('sz'))}</h3><p class="hint">${esc(t('sz_t'))}</p>${seaChart(s, (id) => t('sz_' + id), esc, t('sz'))}<p class="chartkey"><i class="mine"></i>${esc(t('sz_k_mine'))}<i></i>${esc(t('sz_ok'))}<i class="shut"></i>${esc(t('sz_k_shut'))}</p>${own.map(row).join('')}${doors ? `<section class="cold waraim"><div class="aims">${doors}</div></section>` : ''}<ul class="rows two">${ids.map(row).join('')}</ul>`;
+  return `<h3>${esc(t('sz'))}</h3><p class="hint">${esc(t('sz_t'))}</p>${seaChart(s, (id) => t('sz_' + id), esc, t('sz'))}<p class="chartkey"><span><i class="mine"></i>${esc(t('sz_k_mine'))}</span><span><i></i>${esc(t('sz_ok'))}</span><span><i class="shut"></i>${esc(t('sz_k_shut'))}</span></p>${own.map(row).join('')}${doors ? `<section class="cold waraim"><div class="aims">${doors}</div></section>` : ''}<ul class="rows two">${ids.map(row).join('')}</ul>`;
 }
 export function straitSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'power' }[] {
   const { s } = c, p = s.player;
