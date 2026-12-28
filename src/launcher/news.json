@@ -2158,6 +2158,19 @@
     }
   },
   {
+    "id": "2026-12-28-gruenderrat",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Platz für eine neue Stadt?",
+      "en": "Room for a new city?"
+    },
+    "text": {
+      "de": "Liegt im Frieden genug Gold bereit, schlägt „Lage“ vor, eine Stadt zu gründen, und nennt gleich, was sie später bringt. Auch „Geld anlegen“ rechnet damit, und dein Wirtschaftsminister gründet selbst, sobald nichts Schnelleres ansteht.",
+      "en": "When there is peace and enough gold, the situation list now suggests founding a city and tells you what it will bring later. “Put gold to work” includes it too, and your economy minister founds one when nothing faster is waiting."
+    }
+  },
+  {
     "id": "2026-12-28-staedte-ordnen",
     "date": "2026-12-28",
     "image": "city",

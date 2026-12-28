@@ -36,6 +36,7 @@ import { promotion, talentChoices } from './career';
 import { canChoose, dilemmaCost } from './dilemma';
 import { printBuyers, printOffers } from './blueprint';
 import { expoCounsel, pavilionBlock, pavilionCost } from './expo';
+import { charterDue, foundCounsel } from './found';
 import { nightCounsel } from './nightshift';
 import { prizeCounsel } from './prize';
 import { detour, giftPay, nextBlock, roadAsk, roadCounsel, roadPay } from './road';
@@ -285,7 +286,11 @@ function* chores(s: GameState, area: DeputyArea): Generator<Job> {
       if (r && why === '' && has(s, roadPay(s) + save)) yield ['road_build', [{ t: 'road', act: 'build' }], roadPay(s), undefined, r.path[r.built]];
       if (r && detour(s)) yield ['road_detour', [{ t: 'road', act: 'detour' }], 0, undefined, r.path[r.path.length - 1]];
     }
+    const town = charterDue(s), site = peace && !loss ? foundCounsel(s) : null;
+    if (town >= 0) yield ['charter', [{ t: 'charter', city: town, id: s.deputy?.lean === 'mind' ? 'science' : 'trade' }], 0, s.deputy?.lean === 'mind' ? 'nc_c_science' : 'nc_c_trade'];
     if (grow && !grow.days) yield [grow.id, grow.cmds, grow.cost, grow.id === 'build' ? 'b_' + grow.what : grow.id === 'project' ? 'proj_' + grow.what : undefined];
+    // Eine neue Stadt zahlt sich erst nach Jahren aus: nur, wenn Gold übrig ist und nichts Schnelleres ansteht
+    if (site) yield ['town_new', [{ t: 'found', kind: site.kind }], site.cost, 'nc_' + site.kind];
     // Ein erstes Vorratslager macht sich durch Großaufträge schneller bezahlt als eine Fabrik
     if (peace && !loss && !s.store && storeBlock(s, 'build') === '') yield ['shed_build', [{ t: 'store', act: 'build' }], storeCost(s)];
     // Nichts Besseres in Sicht, alle Baustellen belegt und viel Gold übrig: ein Bautrupp mehr
