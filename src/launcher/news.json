@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-hase",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Ein Hase auf dem Schlachtfeld",
+      "en": "A hare on the battlefield"
+    },
+    "text": {
+      "de": "In großen Schlachten passiert mehr: Sechs neue Überraschungen wie Bienen im Wäldchen oder ein verirrter Hochzeitsballon ändern, welcher Befehl sich lohnt. Danach siehst du zehn neue Szenen, vom Stadtbus voller Soldaten bis zum Panzer im Karpfenteich.",
+      "en": "More happens in great battles: six new surprises, such as bees in the wood or a honeymoon balloon gone astray, change which order pays off. Afterwards you see ten new scenes, from a city bus full of soldiers to a tank in the carp pond."
+    }
+  },
+  {
     "id": "2026-12-28-zwoelf-masken",
     "date": "2026-12-28",
     "image": "safe",

@@ -16,6 +16,7 @@ export const RESERVE_SHARE = 0.3, RESERVE_MORALE = 0.12, FLANK_HIT = -0.35, FLAN
 export const FIELDS: Record<FieldId, { flank: number; morale: number }> = {
   fog: { flank: 0.15, morale: 0 }, mud: { flank: -0.15, morale: 0.04 }, snow: { flank: -0.1, morale: 0.06 }, cows: { flank: 0.12, morale: 0 },
   map: { flank: 0.2, morale: 0 }, song: { flank: 0, morale: 0.08 }, bridge: { flank: 0.05, morale: -0.06 }, sun: { flank: 0.1, morale: 0.02 },
+  hare: { flank: 0.08, morale: 0 }, mail: { flank: 0, morale: 0.07 }, balloon: { flank: 0.12, morale: 0 }, corn: { flank: 0.16, morale: 0 }, bees: { flank: -0.12, morale: 0.05 }, wind: { flank: 0.1, morale: -0.03 },
 };
 export const FIELD_IDS = Object.keys(FIELDS) as FieldId[], FIELD_SNOW = 44;
 /** Schnee liegt nur im Winter der jeweiligen Halbkugel und weit genug vom Äquator. */
@@ -24,7 +25,7 @@ export function snowTime(s: GameState, cell: number): boolean {
   return lat > FIELD_SNOW ? m === 11 || m < 2 : lat < -FIELD_SNOW && m > 4 && m < 8;
 }
 function fieldOf(s: GameState, cell: number): FieldId {
-  const snow = snowTime(s, cell), l = FIELD_IDS.filter((x) => (x === 'snow' ? snow : x !== 'mud' || !snow));
+  const snow = snowTime(s, cell), l = FIELD_IDS.filter((x) => (x === 'snow' ? snow : !snow || (x !== 'mud' && x !== 'corn' && x !== 'bees')));
   let h = Math.imul(s.day + 11, 0x9e3779b1) ^ Math.imul(cell + 5, 0x85ebca77);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
   return l[((h ^ (h >>> 13)) >>> 0) % l.length];
