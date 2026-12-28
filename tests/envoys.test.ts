@@ -5,6 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, atWar, createGame, tick, warJoiners } from '../src/sim';
 import { CARD_WAIT, DEPUTY_EVERY, deputyParts, deputyStep, OFFER_WAIT, WAR_WAIT } from '../src/sim/deputy';
 import { CAB_FIRST } from '../src/sim/cabinet';
+import { AIDE_STAB, AIDE_WAIT, openSpeech, speechAide } from '../src/sim/speech';
 import { CHANCE_DAYS } from '../src/sim/chance';
 import { declareWar } from '../src/sim/actions';
 import { formAlliance, openWar } from '../src/sim/diplomacy';
@@ -134,4 +135,22 @@ it('Im Lagezimmer bleibt im Krieg keine dringende Frage liegen', () => {
   s.wedge = { foe: other, lead: foe, until: s.day + WEDGE_ASK - OFFER_WAIT }; deputyStep(s); expect(atWar(s, p, other)).toBe(false);
   s.last = { next: 0, foe, until: s.day + LAST_DAYS - CARD_WAIT }; deputyStep(s); expect(s.last.until).toBeUndefined();
   for (const x of ['clash_reserve', 'clash_flank', 'clash_go', 'peril_watch', 'peril_relief', 'peril_none', 'need_levy', 'need_world', 'last_hills', 'last_deal', 'frost_gear', 'frost_camp', 'convoy_own', 'convoy_hunt', 'convoy_none', 'wedge_buy', 'wedge_rumor', 'wedge_none', 'proxy_take', 'proxy_counter', 'proxy_cut', 'proxy_none']) expect(t('dp_' + x)).not.toBe('dp_' + x);
+});
+
+it('Der Innenminister hält eine liegengebliebene Rede, aber nie eine angefangene', () => {
+  const { s, p } = start('FR1');
+  openSpeech(s, 'holiday');
+  expect(speechAide(s)).toBe(false);
+  s.day += AIDE_WAIT;
+  s.countries[p].stab = 50;
+  s.speech!.said = ['hope'];
+  expect(speechAide(s)).toBe(false);
+  s.speech!.said = [];
+  s.day = Math.ceil(s.day / DEPUTY_EVERY) * DEPUTY_EVERY;
+  expect(applyCommand(s, p, { t: 'deputy', area: 'home', on: true })).toBe(true);
+  deputyStep(s);
+  expect(s.speech).toBeUndefined();
+  expect(s.countries[p].stab).toBeGreaterThanOrEqual(50 + AIDE_STAB);
+  expect(s.deputy!.log.some((x) => x.topic === 'speech' && x.act === 'aide')).toBe(true);
+  expect(t('dp_speech_aide')).not.toBe('dp_speech_aide');
 });

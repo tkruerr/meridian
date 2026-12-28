@@ -156,6 +156,19 @@
     }
   },
   {
+    "id": "2026-12-28-stau",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Stau an der Grenze",
+      "en": "Jam at the border"
+    },
+    "text": {
+      "de": "Ein neues Minispiel: Laster, Busse und Eiswagen stehen kreuz und quer, und mittendrin steckt der Krankenwagen. Schieb alles so hin und her, dass er hinauskommt. Beim zweiten Mal ist es ein voller Hafen, und draußen wartet ein kleiner Seehund. Du findest es auch im Abenteuerbuch.",
+      "en": "A new mini-game: lorries, buses and ice-cream vans are parked every which way, and the ambulance is stuck in the middle. Shift everything until it can get out. The second time it is a crowded harbour, and a little seal is waiting outside. You can also find it in the book of adventures."
+    }
+  },
+  {
     "id": "2026-12-28-zurufe",
     "date": "2026-12-28",
     "image": "city",
@@ -1622,6 +1635,16 @@
     "text": {
       "de": "Beginnt ein Krieg, siehst du jetzt auch, was daheim los ist: Uniformen aus Blümchenvorhängen, ein Schuster mit zehntausend Stiefeln, ein Postbote unter einem Berg Briefe und ein Elefant vor dem Kohlenwagen. Sieben neue Bilder wechseln sich ab. Auch Kriegserklärungen, Bündnisse, Rivalen und Weltmeldungen erzählen jetzt öfter etwas Neues.",
       "en": "When a war begins, you now also see what is going on at home: uniforms made of flowery curtains, a cobbler with ten thousand boots, a postman under a mountain of letters and an elephant pulling the coal cart. Seven new pictures take turns. Declarations of war, alliances, rivals and world news also have something new to say more often."
+    }
+  },
+  {
+    "id": "2026-12-28-ministerbuch",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": { "de": "Nachlesen, was deine Minister entschieden haben", "en": "Read up on what your ministers decided" },
+    "text": {
+      "de": "Das Protokoll deiner Minister merkt sich jetzt 40 statt 8 Entscheidungen. Die älteren klappst du einfach auf. Bleibt eine Rede an die Nation fast zwei Wochen liegen, dann hält sie dein Innenminister für dich.",
+      "en": "Your ministers' log now remembers 40 decisions instead of 8. Just unfold the older ones. If a speech to the nation is left waiting for almost two weeks, your home minister gives it for you."
     }
   },
   {
