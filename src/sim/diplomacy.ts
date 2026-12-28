@@ -258,7 +258,25 @@ function mayJoin(s: GameState, j: number, enemy: number): boolean {
 
 /** Wer würde b beistehen, wenn a ihm jetzt den Krieg erklärt? (Vorschau für die Oberfläche) */
 export function warJoiners(s: GameState, a: number, b: number): number[] {
-  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b));
+  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b) && !sendsMen(s, j, b, a));
+}
+const CORPS_NEAR = 45, CORPS_PART = 0.08, CORPS_MEN = 0.3;
+/** Ein kleiner oder ferner Vasall zieht nicht selbst in den Krieg seines Herrn: Er käme nie an die Front und schickt ihm lieber Männer. */
+export function sendsMen(s: GameState, j: number, lord: number, foe: number): boolean {
+  if (!s.cities || j === s.player || s.countries[j].overlord !== lord || s.stats[j].neighbors.includes(foe)) return false;
+  const far = (x: number): boolean => cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) > CORPS_NEAR;
+  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && !s.stats[j].neighbors.includes(lord));
+}
+/** Die Hilfstruppen dieser Vasallen gehen in die Reserve des Lehnsherrn. */
+function corps(s: GameState, lord: number, foe: number): void {
+  let men = 0;
+  for (const j of vassalsOf(s, lord)) {
+    if (!mayJoin(s, j, foe) || !sendsMen(s, j, lord, foe)) continue;
+    const n = Math.floor(Math.max(0, s.countries[j].manpower) * CORPS_MEN);
+    s.countries[j].manpower -= n; men += n;
+  }
+  s.countries[lord].manpower += men;
+  if (lord === s.player && men >= 1000) s.events.push({ type: 'corps', men, foe });
 }
 /** Wer weiter weg ist und nicht zu den stärksten Heeren zählt, kann in fremden Kriegen nichts ausrichten und bleibt zu Hause: Sonst wird aus
  *  einem Angriff mehrerer Länder ein Krieg jeder gegen jeden. Bündnisse des Spielers, Vasallen und Lehnsherren gelten immer. */
@@ -326,8 +344,9 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
     openWar(s, j, a).help = b;
     s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
   }
+  if (s.cities && !alone) { corps(s, a, b); corps(s, b, a); }
   for (const j of vassalsOf(s, a)) {
-    if (!mayJoin(s, j, b)) continue;
+    if (!mayJoin(s, j, b) || sendsMen(s, j, a, b)) continue;
     openWar(s, j, b).help = a;
     s.events.push({ type: 'callToArms', ally: j, helps: a, against: b });
   }
