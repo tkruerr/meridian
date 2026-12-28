@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-dritte-antwort",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Kampagne: Sieben neue Antworten",
+      "en": "Campaign: seven new answers"
+    },
+    "text": {
+      "de": "Wo du in der Kampagne bisher nur zwischen zwei Antworten wählen konntest, gibt es jetzt oft eine dritte. Lass die Köche zweier Armeen gemeinsam kochen, gib einem Reporter für einen Tag dein Amt oder warte im Dunkeln, wer seine Maske abholt.",
+      "en": "Where the campaign used to offer only two answers, there is now often a third. Have the cooks of two armies make dinner together, let a reporter govern for a day, or wait in the dark to see who comes back for a mask."
+    }
+  },
+  {
+    "id": "2026-12-28-album",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Das Album der Geschichte",
+      "en": "Campaign: the story album"
+    },
+    "text": {
+      "de": "Jede Szene, die du erlebst, klebt jetzt in einem Album, über alle Partien hinweg. Du findest es im Startmenü unter Kampagne. Es zeigt auch, wie viele Antworten du schon probiert hast und wo sich die Szenen verstecken, die dir noch fehlen.",
+      "en": "Every scene you live through now goes into an album that spans all your games. You find it in the start menu under Campaign. It also shows how many answers you have tried and where the scenes you are still missing are hiding."
+    }
+  },
+  {
     "id": "2026-12-28-suppe",
     "date": "2026-12-28",
     "image": "land",
@@ -845,6 +871,19 @@
     }
   },
   {
+    "id": "2026-12-28-woran-es-lag",
+    "date": "2026-12-28",
+    "image": "defeat",
+    "title": {
+      "de": "Woran es lag",
+      "en": "Why it happened"
+    },
+    "text": {
+      "de": "Nach einer Niederlage zeigt das Spiel bis zu drei Gründe aus deiner Partie. Tipp einen an, und du liest, was beim nächsten Mal hilft.",
+      "en": "After a defeat, the game shows up to three reasons from your own match. Tap one to read what helps next time."
+    }
+  },
+  {
     "id": "2026-12-28-hilfe-versteht",
     "date": "2026-12-28",
     "image": "moon",
@@ -1115,6 +1154,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-pfaendung",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Schulden verschwinden nicht mehr einfach",
+      "en": "Debts no longer just vanish"
+    },
+    "text": {
+      "de": "Bisher konntest du dir viel Gold leihen, die Zahlung einstellen und das meiste behalten. Jetzt pfändet der Geldgeber drei Viertel der Restschuld in kleinen Raten. In der Not hilft das immer noch, weil die Raten viel niedriger sind. Verschenktes Gold ist es nicht mehr.",
+      "en": "Until now you could borrow a lot of gold, stop paying and keep most of it. Now the lender seizes three quarters of what is left in small instalments. It still helps in an emergency, because the instalments are much lower. But it is no longer free gold."
     }
   },
   {

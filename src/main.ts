@@ -37,6 +37,7 @@ import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
 import { cardPic, filmPic, playPic } from './ui/cardpic';
+import { albumHtml, keepPicks } from './ui/sagaalbum';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -147,6 +148,7 @@ import { FEATURES, FEATURE_GAP, featureTip, tipStands } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
 import { HELP, findHelp, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
+import { lessonHtml } from './ui/lesson';
 import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
 import { FerrisWheel, Palette, Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Image as Picture, Share2, House } from 'lucide';
 import { loadScenario } from './data/scenario';
@@ -554,7 +556,7 @@ const holding = (): boolean => slowOn && askHolds && deck.asking();
 const inMenus = (): boolean => started && (soundOpen || savesOpen);
 const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
-let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let sagaPickOpen = false, sagaAlbum = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
@@ -1032,6 +1034,7 @@ function handleEvents(evs: GameEvent[]) {
         key = 'ev_sg_' + e.how; cls = e.how === 'lost' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
         raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
         if (e.how === 'end') keepEnd(e.id as SagaEnd);
+        if (s.saga) keepPicks(s.saga);
         break;
       case 'nation': key = e.crown ? 'ev_nationCrown' : 'ev_nation'; raw = { x: t('nw_' + e.id), fx: nationGain(winCtx(), nationStepDef(e.id)!) }; cls = 'good'; break;
       case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
@@ -2462,6 +2465,7 @@ function act(a: string, v: number) {
     case 'chalOff': chalOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
+    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; break;
     case 'sagaLand': sagaTag = SAGA_TAGS[v] ?? sagaTag; break;
     case 'sagaGo': beginSaga(sagaTag); break;
     case 'challenge': beginChallenge(CHALLENGES[v]?.id); break;
@@ -3520,7 +3524,7 @@ function titleScreen(): string {
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
     ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow() }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
@@ -4409,7 +4413,7 @@ function overPanel(): string {
   const best = bestStats();
   const again = s.settings.victory.type === 'challenge' || s.saga;
   return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
-    <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${historyChart()}${replayBox()}${chronicleList(40)}
+    <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${lessonHtml(s, overExile, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow"><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
 }
 function resultPanel(): string {
@@ -4421,7 +4425,7 @@ function resultPanel(): string {
   // Der naheliegende Schritt steht vorn und ist golden: nach dem Sieg weiterspielen, nach einer verlorenen Herausforderung noch einmal
   const again = ch || tale ? `<button data-a="chalRetry"${r.won && alive ? '' : ' aria-pressed="true"'}>${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : '';
   const keep = alive ? `<button data-a="keep"${again && !r.won ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('keepPlaying'))}</button>` : '';
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) + chapterRow() : ''}${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) + chapterRow() : ''}${alive ? resultStats() : r.won ? '' : lessonHtml(s, false, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow">${again && !r.won ? again + keep : keep + again}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${menuButton()}${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
 }
 

@@ -6,6 +6,20 @@ import { HELP, CARD_TOPICS, cardTopic, findHelp, forTouch, helpIndex, linkTerms,
 import { initI18n, setLang, t } from '../src/ui/i18n';
 import { deHelp, enHelp } from '../src/ui/i18n-help';
 import { PAGE_WIN } from '../src/ui/pages';
+import { ALLIANCE_MIN_REL, ANNEX_DAYS, ARMY_SIZE, IMPROVE_COOLDOWN_DAYS, MAX_ALLIANCES, MAX_GUARANTEES, REL_IMPROVE, SIEGE_DAYS_BASE, SIEGE_DAYS_PER_LOG_POP, THREAT_COALITION, TRUCE_DAYS, VASSAL_DEMAND_SCORE, WEARY_MAX_COST } from '../src/sim/balance';
+import { ERA_DAYS } from '../src/sim/era';
+import { EXILE_DAYS } from '../src/sim/exile';
+import { FIRMS_MAX } from '../src/sim/firm';
+import { GOLDEN_AT, GOLDEN_BREAK, GOLDEN_COST, GOLDEN_DAYS, GOLDEN_HOLD } from '../src/sim/golden';
+import { GRAND_LEVELS } from '../src/sim/grand';
+import { INSIGHT_SHARE, PRINT_SHARE } from '../src/sim/insight';
+import { WONDERS } from '../src/sim/mods';
+import { BLOCKADE_MAX, BLOCKADE_PER_FLEET } from '../src/sim/navy';
+import { SCHOLAR_REL } from '../src/sim/scholar';
+import { SPY_DAYS } from '../src/sim/spy';
+import { STRAITS } from '../src/sim/strait';
+import { COMBINED_ARMS } from '../src/sim/units';
+import { WG_EVERY } from '../src/sim/worldgames';
 
 beforeAll(() => initI18n());
 const ids = (q: string, l: 'de' | 'en' = 'de') => findHelp(q, l).map((i) => HELP[i].id);
@@ -13,6 +27,24 @@ const ids = (q: string, l: 'de' | 'en' = 'de') => findHelp(q, l).map((i) => HELP
 describe('Spielhilfe', () => {
   it('hat zu jedem Thema ein Bild', () => {
     expect(HELP.filter((x) => !hasArt(x.art)).map((x) => x.id)).toEqual([]);
+  });
+  it('nennt dieselben Zahlen wie die Spielregeln', () => {
+    const word = ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'], year = (d: number) => word[Math.round(d / 365)], pct = (v: number) => `${Math.round(v * 100)} %`;
+    const siege = (mio: number) => (SIEGE_DAYS_BASE + SIEGE_DAYS_PER_LOG_POP * Math.log2(1 + mio)) / 30;
+    expect([Math.round(siege(0.5)), Math.round(siege(1400))], 'Belagerung: ein bis drei Monate').toEqual([1, 3]);
+    const facts: [topic: string, text: string][] = [
+      ['men', `bis zu ${ARMY_SIZE.toLocaleString('de-DE')} Rekruten`], ['siege', 'ein bis drei Monaten'], ['army', `${pct(COMBINED_ARMS)} stärker`],
+      ['friends', `etwa +${ALLIANCE_MIN_REL} `], ['friends', `Mehr als ${word[MAX_ALLIANCES]} Bündnisse`], ['friends', `${REL_IMPROVE} Punkte und geht alle ${IMPROVE_COOLDOWN_DAYS} Tage`],
+      ['threat', `Ab ${THREAT_COALITION} `], ['peace', `+${VASSAL_DEMAND_SCORE * 100} `], ['peace', `${year(TRUCE_DAYS)} Jahre lang`], ['weary', `bis zu ${pct(WEARY_MAX_COST)}`],
+      ['vassal', `Nach ${year(ANNEX_DAYS)} Jahren`], ['deals', `bis zu ${word[MAX_GUARANTEES]} kleinere Länder`], ['spy', `${SPY_DAYS} Tage`], ['firms', `bis zu ${word[FIRMS_MAX]} Firmen`],
+      ['research', `${pct(INSIGHT_SHARE)} der Forschung`], ['research', `${pct(PRINT_SHARE)} der Forschung`], ['research', `ab +${SCHOLAR_REL}`], ['cities', `Ab ${GRAND_LEVELS} Ausbaustufen`],
+      ['fleet', `${pct(BLOCKADE_PER_FLEET)} Einkommen`], ['fleet', `höchstens ${pct(BLOCKADE_MAX)}`], ['exile', `bis zu ${year(EXILE_DAYS)} Jahre`], ['path', `Epoche dauert ${year(ERA_DAYS)} Jahre`],
+      ['golden', `${word[GOLDEN_HOLD / 30]} Monate lang mindestens ${GOLDEN_AT} `], ['golden', `kostet ${GOLDEN_COST} Stabilität`], ['golden', `unter ${GOLDEN_BREAK}`], ['missions', `Alle ${year(WG_EVERY)} Jahre`],
+    ];
+    expect(GOLDEN_DAYS / 360, 'Goldenes Zeitalter: anderthalb Jahre').toBe(1.5);
+    expect([Object.keys(STRAITS).length, WONDERS.length], 'acht Meerengen, acht Weltwunder').toEqual([8, 8]);
+    const all = (id: string) => { const x = HELP[helpIndex(id)]; return x ? [x.de[1], ...x.de[2]].join(' ') : `kein Thema ${id}`; };
+    expect(facts.filter(([id, text]) => !all(id).includes(text)).map(([id, text]) => `${id}: ${text}`)).toEqual([]);
   });
   it('verweist nur auf Themen und Seiten, die es gibt', () => {
     expect(new Set(HELP.map((x) => x.id)).size).toBe(HELP.length);
