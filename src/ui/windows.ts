@@ -128,6 +128,8 @@ export interface WinCtx {
 
 /** Bei diesen Werten ist weniger besser. */
 const LESS_IS_GOOD = new Set<ModKey>(['upkeep', 'admin', 'build', 'oil', 'weary', 'threat']);
+/** Gold in der Kasse, wie es in der Kopfzeile steht: Angebrochene Stücke zählen erst, wenn sie voll sind. */
+export const wholeGold = (v: number): number => (v >= 10 ? Math.floor(v) : v);
 export const signed = (v: number, digits = 0) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(digits);
 
 /** Wirkungen als Text, z. B. „+5 % Kampfkraft, −10 % Unterhalt“. */
@@ -161,7 +163,7 @@ function research(c: WinCtx): Paged {
   const best = techCounsel(s);
   const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)}, ${t(best.steps > 1 ? 'resPath' : 'resLeft', { n: span(best.days, true), k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
-  const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
+  const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((x, i) => cmdBtn(c, `<b>${esc(t('rb_' + i))}</b><small>${esc(x.cost ? t('rbg_cost', { v: c.fmt(Math.max(0, s.stats[p].income) * x.cost) }) : t('rbg_free'))}</small>${cur ? `<small>${esc(t('rbg_done', { n: span((cur.left / rate) * (RES_BUDGET[k.resBudget ?? 0].f / x.f), true) }))}</small>` : `<small>${esc(x.f > 1 ? t('rbg_more', { n: Math.round((x.f - 1) * 100) }) : '')}</small>`}`, { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
   const ins = insightProgress(s, p), mate = scholarMate(s);
   const cols = BRANCHES.map((b) => `<section><h3>${esc(t('br_' + b))}</h3>${TECHS.filter((x) => x.branch === b).map((x) => {
     const done = hasTech(s, p, x.id), now = cur?.id === x.id, open = x.need.every((n) => hasTech(s, p, n));
@@ -479,7 +481,7 @@ function wonders(c: WinCtx): string {
   // Warum sind alle Knöpfe grau? Der Sparstand steht oben, mit der Zeit, die es beim jetzigen Überschuss noch dauert
   const goal = wonderCost(s, p), left = dayNet(s, p), days = left > 0 ? Math.ceil((goal - k.treasury) / left) : 0;
   const save = !k.wonder && k.treasury < goal && WONDERS.some((w) => wonderOwner(s, w.id) < 0)
-    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(fmt(k.treasury) === cost ? t('wonderAlmost', { v: fmt(Math.max(1, goal - k.treasury)) }) : t('wonderSave', { v: cost, have: fmt(Math.max(0, k.treasury)) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
+    ? `<div class="now pic">${artHtml('goldport')}<b>${esc(fmt(wholeGold(k.treasury)) === cost ? t('wonderAlmost', { v: fmt(Math.max(1, goal - k.treasury)) }) : t('wonderSave', { v: cost, have: fmt(wholeGold(Math.max(0, k.treasury))) }))}</b>${bar(Math.max(0, k.treasury) / goal)}<span class="hint">${esc(days > 0 ? t(days > 3650 ? 'wonderSaveLong' : left <= (s.fillPay ?? 0) ? 'wonderSaveFill' : 'wonderSaveDays', { n: span(days, true) }) : t('wonderSaveNo'))}</span></div>` : '';
   return `${s.bazaar?.lot ? bazaarHtml(c) : ''}${save}${hint(c, t('wonderHint'))}<ul class="rows gallery">${rows}</ul>${s.bazaar?.lot ? '' : bazaarHtml(c)}`;
 }
 
