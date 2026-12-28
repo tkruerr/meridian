@@ -100,7 +100,7 @@ Nachbarn sind auch Länder, die nur eine schmale Meerenge trennt (bis etwa 270 k
 
 Die 32 Technologien stehen in vier Zweigen. Ein Klick auf eine ferne Technologie merkt alle Zwischenschritte vor; ohne Auswahl forscht dein Land an der billigsten weiter. Ein höheres Forschungsbudget kostet Einkommen. Was viele Länder schon können, ist billiger.
 
-**Geistesblitze** verbinden die Forschung mit dem Spiel: Unter jeder Technologie steht eine Bedingung, etwa zwei Fabrikstufen für die Industrie oder drei Armeen auf feindlichem Land für die Logistik. Wer sie erfüllt, spart 35 % der Forschung, auch im Voraus. Das gilt für alle Länder gleich.
+**Geistesblitze** verbinden die Forschung mit dem Spiel: Unter jeder Technologie steht eine Bedingung, etwa zwei Fabrikstufen für die Industrie oder drei Armeen auf feindlichem Land für die Logistik. Wer sie erfüllt, spart 35 % der Forschung, auch im Voraus. Das gilt für alle Länder gleich. Im Forschungsfenster nennt „Geistesblitze zum Greifen nah“ (`src/sim/spark.ts`) bis zu drei, die ein Klick näher bringt, mit Preis und gesparter Zeit. Der Forschungsminister lässt dafür bauen, wenn die Zeit den Preis wert ist (0,35 Tage Einkommen je gespartem Tag).
 
 **Geld anlegen** (`stakes` in `src/sim/advice.ts`): Das Fenster „Staat“ hat eine Seite „Haushalt“ mit Einnahmen, Ausgaben und Kassenbuch. Dazwischen steht, was mehr Gold am Tag bringt: Wirtschaft ausbauen, Großprojekte, die günstigste Fabrik, der beste Hafen, der nächste Abschnitt der Handelsroute, das Vorratslager und Reisewerbung. Jede Zeile nennt Preis, Ertrag und die Zeit, bis sie sich bezahlt gemacht hat, das Schnellste steht oben.
 

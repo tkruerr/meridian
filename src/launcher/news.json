@@ -1,15 +1,15 @@
 [
   {
-    "id": "2026-12-28-mitternachtsimbiss",
+    "id": "2026-12-28-neues-zuerst",
     "date": "2026-12-28",
-    "image": "city",
+    "image": "deep",
     "title": {
-      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
-      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+      "de": "Kampagne: Neues zuerst",
+      "en": "Campaign: new scenes first"
     },
     "text": {
-      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
-      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
+      "de": "Beginnst du die Kampagne noch einmal, kommen bei den kleinen Szenen zwischendurch zuerst die, die du noch nicht kennst. So füllt sich auch dein Album schneller.",
+      "en": "When you start the campaign again, the short scenes in between now begin with the ones you have not seen yet. That also fills your album faster."
     }
   },
   {
@@ -153,6 +153,19 @@
     "text": {
       "de": "Gefundene Enden kannst du jetzt im Startmenü der Kampagne mit Bild noch einmal lesen. Und wenn sich eine Aufgabe lange hinzieht, kommt nach acht Monaten ein zweites Zwischenspiel dazu.",
       "en": "You can now reread the endings you have found, with their picture, in the campaign menu. And if a task drags on, a second interlude turns up after eight months."
+    }
+  },
+  {
+    "id": "2026-12-28-mitternachtsimbiss",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mitternachtsimbiss, Hamster Krümel und ansteckendes Lachen",
+      "en": "Midnight snack, Crumb the hamster and contagious laughter"
+    },
+    "text": {
+      "de": "Fünf weitere Minispiele haben einen zweiten Schauplatz. Im Palastkeller bestellen Gespenster und Mumien Knochenkekse, Hamster Krümel sucht durch bunte Röhren nach Hause, und im Parlament steckt ein Kichern das nächste an. Außerdem wollen alle Katzen in den Korb, und im Museum ist der Kritzler unterwegs.",
+      "en": "Five more mini-games have a second setting. In the palace cellar ghosts and mummies order bone biscuits, a hamster looks for the way home through colourful tubes, and in parliament one giggle sets off the next. All the cats also want into the basket, and a scribbler is on the loose in the museum."
     }
   },
   {
@@ -1095,7 +1108,10 @@
     "id": "2026-12-28-heer-kommt-heim",
     "date": "2026-12-28",
     "image": "beach",
-    "title": { "de": "Das Heer kommt nach Hause", "en": "The army comes home" },
+    "title": {
+      "de": "Das Heer kommt nach Hause",
+      "en": "The army comes home"
+    },
     "text": {
       "de": "Nach einem Krieg auf einer fernen Insel blieb dein Heer bisher dort stehen, und zu Hause marschierte der Nachbar ein. Führt dein Armeeminister die Truppen, holt er sie jetzt zurück und lässt nur eine Armee als Besatzung da. Bei fernen Kriegen bleibt eine Wache daheim. Armeen mit dem Befehl „Halten“ rührt er nicht an.",
       "en": "After a war on a distant island, your army used to stay there while a neighbour marched into your homeland. If your army minister leads the troops, they are now brought back and only one army stays as a garrison. For distant wars, a guard remains at home. Armies ordered to hold are left alone."
@@ -1333,6 +1349,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-pfeile",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Pfeile zeigen, wer gewinnt",
+      "en": "Arrows show who is winning"
+    },
+    "text": {
+      "de": "Neben kämpfenden Armeen steht jetzt ein Pfeil: grün nach oben, wenn es gut aussieht, rot nach unten, wenn Hilfe nötig ist.",
+      "en": "Fighting armies now carry an arrow: green pointing up when things look good, red pointing down when help is needed."
     }
   },
   {
@@ -1762,6 +1791,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-geistesblitze",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Geistesblitze zum Greifen nah",
+      "en": "Insights within reach"
+    },
+    "text": {
+      "de": "Das Forschungsfenster zeigt jetzt, mit welchem Klick du am schnellsten zum nächsten Geistesblitz kommst, was er kostet und wie viel Zeit er spart. Auch deine Minister denken mit: Sie bauen von selbst ein Vorratslager, beliefern Großaufträge und bauen für Geistesblitze.",
+      "en": "The research window now shows which click gets you to the next insight fastest, what it costs and how much time it saves. Your ministers are thinking ahead too: they build a storehouse on their own, deliver bulk orders and build for insights."
     }
   },
   {

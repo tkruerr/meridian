@@ -140,7 +140,7 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   // Eins je Aufgabe, bei langen Aufgaben später ein zweites; stehen mehrere bereit, wechselt es von Partie zu Partie
   const had = x.log.filter((l) => l.day >= began(q) && sagaScene(l.id)?.during);
   if (had.length > 1 || (had[0] && s.day - had[0].day < SIDE_AGAIN)) return undefined;
-  const list = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird));
+  const free = SAGA_SCENES.filter((k) => k.during?.includes(q.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
