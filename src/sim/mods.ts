@@ -36,6 +36,7 @@ import { lastFx } from './last';
 import { phoenixFx } from './phoenix';
 import { napFx } from './nap';
 import { tideFx } from './tide';
+import { regainFx } from './regain';
 import { banFx } from './coalition';
 import { finaleFx } from './finale';
 import { guardFx } from './plot';
@@ -178,6 +179,7 @@ export function refreshMods(s: GameState): void {
   if (s.golden && s.countries[s.player]?.alive) for (const fx of goldenFx(s)) add(list[s.player], fx);
   if (s.nap?.raid !== undefined && s.countries[s.player]?.alive) { const fx = napFx(s); if (fx) add(list[s.player], fx); }
   if (s.phoenix && s.countries[s.player]?.alive) for (const fx of phoenixFx(s)) add(list[s.player], fx);
+  if (s.regain && s.countries[s.player]?.alive) { const fx = regainFx(s); if (fx) add(list[s.player], fx); }
   if (s.tide?.fx && s.countries[s.player]?.alive) { const fx = tideFx(s); if (fx) add(list[s.player], fx); }
   if (s.last?.fx && s.countries[s.player]?.alive) add(list[s.player], lastFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));

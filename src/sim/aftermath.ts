@@ -5,6 +5,7 @@ import { makePeace } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
+import { noteDefeat } from './regain';
 import { findWar, updateStats, lacks } from './state';
 import type { AfterId, Aftermath, GameState, War } from './types';
 
@@ -51,7 +52,7 @@ export function dozeStep(s: GameState): void {
 export function afterStep(s: GameState): void {
   const x = s.aftermath;
   if (!x) return;
-  if (s.player < 0 || !s.countries[s.player].alive || s.day > x.day + AFTER_DAYS) { delete s.aftermath; return; }
+  if (s.player < 0 || !s.countries[s.player].alive || s.day > x.day + AFTER_DAYS) { if (afterOutcome(x) === 'lost') noteDefeat(s, x.foe); delete s.aftermath; return; }
   if (s.day > x.day + 1) return; // Unterwerfung folgt erst nach dem Frieden
   x.now = s.stats[s.player].cells;
   if (s.countries[x.foe].overlord === s.player || !s.countries[x.foe].alive) x.fate = 1;
@@ -91,6 +92,7 @@ export function setAftermath(s: GameState, id: AfterId | 'none'): boolean {
     s.events.push({ type: 'aftermath', how: id, foe });
     updateStats(s);
   }
+  if (afterOutcome(s.aftermath!) === 'lost') noteDefeat(s, foe);
   delete s.aftermath;
   return true;
 }

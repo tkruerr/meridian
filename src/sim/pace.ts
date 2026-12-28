@@ -40,6 +40,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'broker': return e.how === 'open';
     case 'nextdoor': return e.how === 'start';
     case 'amass': return e.how === 'ready';
+    case 'regain': return e.how === 'start' || e.how === 'chance';
     case 'tide': return e.how === 'start';
     case 'nap': return e.how === 'start';
     case 'phoenix': return e.how === 'start';
@@ -104,6 +105,7 @@ export const weighty = (s: GameState): boolean => (s.asked === undefined || s.da
 const big = (e: GameEvent): boolean => {
   switch (e.type) {
     case 'dilemma': return true;
+    case 'regain': return e.how === 'start' || e.how === 'chance';
     case 'demand': return e.how === 'new';
     case 'showdown': case 'giant': case 'cabal': case 'feud': case 'coup': return e.how === 'start';
     case 'cabinet': return e.how === 'affair';
