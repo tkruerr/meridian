@@ -87,6 +87,7 @@ import { napStep } from './nap';
 import { tideStep } from './tide';
 import { amassStep } from './amass';
 import { regainStep } from './regain';
+import { givebackStep } from './giveback';
 import { nextStep } from './nextdoor';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
@@ -308,7 +309,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   fameStep(s); yield;
   cabinetStep(s); yield;
   agentStep(s); yield;
-  needStep(s); lastStep(s); tideStep(s); amassStep(s); regainStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
+  needStep(s); lastStep(s); tideStep(s); amassStep(s); regainStep(s); givebackStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
