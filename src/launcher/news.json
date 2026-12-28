@@ -195,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-vorhang",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Vorhang auf nach dem Sieg",
+      "en": "Curtain up after victory"
+    },
+    "text": {
+      "de": "Wer gewinnt, bekommt jetzt ein richtiges Finale: Auf der großen Bühne erfährst du, was aus Otto, Mara, Emil und den anderen wurde. Fini probiert deinen Stuhl aus, Waldi und Mimi trinken zusammen Kakao, und am Ende verbeugen sich alle vor dir. Auch eine Niederlage endet jetzt mit einem kleinen Bild statt nur mit einer Tafel.",
+      "en": "Win a game and you now get a proper finale: on the big stage you learn what became of Otto, Mara, Emil and the others. Fini tries out your chair, Waldi and Mimi share a cocoa, and in the end everyone takes a bow for you. A defeat now also ends with a small scene, not just a panel."
+    }
+  },
+  {
     "id": "2026-12-28-neuer-kurs",
     "date": "2026-12-28",
     "image": "parade",
