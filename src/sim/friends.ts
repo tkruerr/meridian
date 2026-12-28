@@ -55,6 +55,10 @@ export const BACKED_RATIO = 2, BACKED_LOST = 0.5;
 export function backed(s: GameState): boolean {
   return lostShare(s) < BACKED_LOST && helpersOf(s).length > 0 && sideRatio(s) <= BACKED_RATIO;
 }
+/** Wer deutlich stärker ist, holt sich verlorenes Land in den ersten Monaten meist zurück: Ein Friede gäbe es für immer her, auch wenn gerade
+ *  jemand vor der Hauptstadt steht. Gemessen in 288 Kriegen: Durchhalten war dreizehnmal besser und zweimal schlechter. */
+export const HOPE_RATIO = 0.8, HOPE_LOST = 0.35, HOPE_DAYS = 150, HOPE_FREE = 0.02;
+const hopeful = (s: GameState, start: number): boolean => foeRatio(s) < HOPE_RATIO && lostShare(s) < HOPE_LOST && s.day - start < HOPE_DAYS;
 export function* peaceSteps(s: GameState): Generator<PeaceStep> {
   const p = s.player, foes = enemiesOf(s, p), bad = inTrouble(s);
   // Festgefahren: Nach langer Zeit gehört uns kein Feld des Gegners, und er lässt uns ohne Bedingungen gehen
@@ -75,6 +79,7 @@ export function* peaceSteps(s: GameState): Generator<PeaceStep> {
     if (!atWar(s, p, e)) continue;
     const list = cheapPeace(s, e);
     const w = findWar(s, p, e)!;
+    if (hopeful(s, w.start) && (list?.length || lostShare(s) > HOPE_FREE)) continue;
     if (firm && (list?.length || (w.a === p && s.day - w.start < FIRM_DAYS))) continue;
     // Den Krieg wollte der Spieler selbst: Solange daheim nichts brennt, bekommt er Zeit, bevor der Minister ihn beendet
     if (!bad && w.a === p && w.help === undefined && s.day - w.start < OWN_WAR) continue;

@@ -89,3 +89,17 @@ it('Kämpfen Verbündete mit, zahlt niemand für einen Frieden: Er wartet auf ih
   expect(sideRatio(s)).toBeLessThan(alone);
   expect(paid()).toBe(0);
 });
+it('Wer klar stärker ist, gibt in den ersten Monaten kein Land her, auch wenn ein Feind vor der Hauptstadt steht', () => {
+  const steps = (days: number, foeMen: number) => {
+    const { s, p } = start('DEU'), foe = s.countries.findIndex((c) => c.tag === 'DN1'), cap = s.countries[p].capital;
+    s.alliances = []; s.day = 400; openWar(s, p, foe);
+    [...s.landCells].filter((c) => s.owner[c] === p && c !== cap).slice(0, 40).forEach((c) => { s.owner[c] = foe; });
+    s.ownerVersion++;
+    for (const a of s.armies) { if (a.owner === p) a.strength = 20000; if (a.owner === foe) { a.strength = foeMen; a.cell = cap + 1; a.path = []; a.next = -1; } }
+    updateStats(s); s.day += days;
+    return [...peaceSteps(s)].filter((x) => x.act !== 'plea');
+  };
+  expect(steps(20, 9000)).toEqual([]);
+  expect(steps(200, 9000).length).toBe(1); // nach Monaten ohne Wende
+  expect(steps(20, 60000).length).toBeGreaterThan(0); // gegen einen Stärkeren sucht er weiter sofort einen Ausweg
+});
