@@ -1,11 +1,11 @@
-// Bildnisse der fünf Figuren der Kampagne, dazu ein Schattenriss für alle, die noch nicht aufgetreten sind.
+// Bildnisse der sechs Figuren der Kampagne, dazu ein Schattenriss für alle, die noch nicht aufgetreten sind.
 
 import { blob, limb, poly, type Ctx } from '../render/scenes';
 import { make } from './art';
 import { plain as bare } from './tone';
 
 const S = 96, INK = '#0c1423', GOLD = '#e6b93f', IVORY = '#f4efe3';
-export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia' | 'unknown';
+export type CastId = 'mara' | 'emil' | 'otto' | 'marshal' | 'voss' | 'seven' | 'fini' | 'trude' | 'mimi' | 'waldi' | 'rita' | 'bluff' | 'tilda' | 'knall' | 'lotte' | 'blip' | 'pia' | 'unknown';
 interface Look { sky: [string, string]; skin: [string, string]; hair: string; cloth: string; brow: string; lips: string; w: number }
 const LOOK: Record<CastId, Look> = {
   mara: { sky: ['#14283f', '#4f8a9a'], skin: ['#d9a47c', '#b57f5a'], hair: '#17151b', cloth: '#1d2836', brow: '#17151b', lips: '#93453c', w: 13.4 },
@@ -13,6 +13,7 @@ const LOOK: Record<CastId, Look> = {
   otto: { sky: ['#263a33', '#b9a566'], skin: ['#dda985', '#b67f5e'], hair: '#c4c3bf', cloth: '#46543c', brow: '#a9a8a4', lips: '#8c4d40', w: 15.4 },
   marshal: { sky: ['#2a1420', '#c9502f'], skin: ['#e0b08c', '#b9825f'], hair: '#2b2522', cloth: '#2a2f38', brow: '#211c1a', lips: '#7c4035', w: 15 },
   voss: { sky: ['#1a1230', '#8a7fb0'], skin: ['#f2d8c4', '#d3b09a'], hair: '#e9e6df', cloth: '#f0ece2', brow: '#9c958a', lips: '#a3202c', w: 12.6 },
+  seven: { sky: ['#1c2a26', '#8fa07a'], skin: ['#ecc9ab', '#c69b7b'], hair: '#dcdad4', cloth: '#4a5a4e', brow: '#c4c0b8', lips: '#93594c', w: 13 },
   fini: { sky: ['#1d4a52', '#f0b56a'], skin: ['#f3cba8', '#d69e76'], hair: '#b4502a', cloth: '#e0a02e', brow: '#8f3f22', lips: '#b55a4c', w: 12.8 },
   trude: { sky: ['#3a5f86', '#f2c48c'], skin: ['#efc9a8', '#cf9f7c'], hair: '#d9d6d2', cloth: '#a3405a', brow: '#a8a29c', lips: '#b23a3a', w: 13.6 },
   mimi: { sky: ['#1b1440', '#7a5fa8'], skin: ['#efc4a4', '#c9977a'], hair: '#23202c', cloth: '#2a2438', brow: '#17151b', lips: '#c0304a', w: 12.8 },
@@ -120,6 +121,7 @@ function face(c: Ctx, id: CastId, l: Look, X: number): void {
     c.strokeStyle = l.hair; for (const q of [-1, 1]) { c.lineWidth = 2.6; c.beginPath(); c.moveTo(X, 54.6); c.quadraticCurveTo(X + q * 8, 58, X + q * 13, 53); c.stroke(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(X + q * 13, 53); c.quadraticCurveTo(X + q * 18, 47, X + q * 14.4, 45.6); c.quadraticCurveTo(X + q * 11.6, 46.4, X + q * 13.6, 49); c.stroke(); }
     c.fillStyle = l.hair; poly(c, X - 3, 61.4, X + 3, 61.4, X, 70); c.strokeStyle = GOLD; c.lineWidth = 1.4; c.beginPath(); c.arc(X + 7, 44, 5, 0, 7); c.stroke(); limb(c, 0.8, X + 11.6, 46, X + 17, 58, X + 14, 72);
   }
+  if (id === 'seven') { c.strokeStyle = INK; c.lineWidth = 1.1; for (const q of [-1, 1]) { c.beginPath(); c.arc(X + q * 7, 45.6, 4.4, 0, 7); c.stroke(); } limb(c, 1.1, X - 2.6, 45, X + 2.6, 45); c.strokeStyle = 'rgba(120,80,60,.45)'; for (const q of [-1, 1]) limb(c, 0.8, X + q * 8, 52, X + q * 9.6, 57); }
   if (id === 'marshal') { c.strokeStyle = '#f3d3bd'; limb(c, 1.3, X + 10.5, 35.5, X + 8.4, 41, X + 10.6, 52); c.strokeStyle = 'rgba(70,40,30,.45)'; limb(c, 0.6, X + 11.2, 35.8, X + 9.1, 41, X + 11.3, 52); }
   if (id === 'emil') { c.strokeStyle = GOLD; c.lineWidth = 1.1; for (const q of [-1, 1]) { c.beginPath(); c.arc(X + q * 7, 44, 4.5, 0, 7); c.stroke(); } limb(c, 1.1, X - 2.5, 43.6, X + 2.5, 43.6); }
 }
@@ -131,6 +133,10 @@ function hair(c: Ctx, id: CastId, l: Look, X: number, w: number): void {
   } else if (id === 'emil') { // gewelltes Haar mit Seitenscheitel
     c.beginPath(); c.moveTo(X - w - 1.4, 40); c.quadraticCurveTo(X - w - 5, 20, X - 6, 17); c.quadraticCurveTo(X + 6, 10, X + w + 2, 22); c.quadraticCurveTo(X + w + 4, 30, X + w + 1.4, 40); c.quadraticCurveTo(X + w - 1, 32, X + 9, 29); c.quadraticCurveTo(X, 31, X - 6, 25); c.quadraticCurveTo(X - 9, 31, X - w + 1, 32); c.fill();
     c.strokeStyle = 'rgba(255,235,190,.35)'; limb(c, 1.1, X - 4, 20, X + 4, 18, X + 11, 23);
+  } else if (id === 'seven') { // Haarkranz, die Maske mit der Sieben in die Stirn geschoben
+    for (const q of [-1, 1]) for (const [x, y, r] of [[13, 38, 4], [15, 43, 4], [13.6, 48, 3]]) ell(c, X + q * x, y, r, r);
+    c.fillStyle = IVORY; c.beginPath(); c.moveTo(X - 16, 23); c.quadraticCurveTo(X, 13, X + 16, 23); c.quadraticCurveTo(X + 15, 36, X + 6, 34.6); c.quadraticCurveTo(X, 30, X - 6, 34.6); c.quadraticCurveTo(X - 15, 36, X - 16, 23); c.fill(); c.strokeStyle = GOLD; c.lineWidth = 1.2; c.stroke();
+    c.fillStyle = INK; for (const q of [-1, 1]) ell(c, X + q * 9, 28.4, 3.4, 2); c.fillStyle = '#a3202c'; c.font = '700 9px Marcellus, serif'; c.textAlign = 'center'; c.fillText('7', X, 27);
   } else if (id === 'fini') { // Pony, zwei Zöpfe mit Schleifen
     c.beginPath(); c.moveTo(X - w - 1.6, 42); c.quadraticCurveTo(X - w - 5, 15, X, 14); c.quadraticCurveTo(X + w + 5, 15, X + w + 1.6, 42); c.quadraticCurveTo(X + w - 1, 34, X + w - 2.6, 31); c.quadraticCurveTo(X + 6, 36, X + 1, 30); c.quadraticCurveTo(X - 5, 36, X - w + 2.6, 31); c.quadraticCurveTo(X - w + 1, 34, X - w - 1.6, 42); c.fill();
     c.strokeStyle = 'rgba(255,190,130,.45)'; limb(c, 1.1, X - 8, 21, X - 2, 18, X + 6, 19);
@@ -185,6 +191,9 @@ function dress(c: Ctx, id: CastId, l: Look, X: number): void {
     c.fillStyle = '#2b3a4d'; poly(c, X - 14, 69, X - 5, 82, X - 12, S, X - 27, S); poly(c, X + 14, 69, X + 5, 82, X + 12, S, X + 27, S); c.fillStyle = '#0f1722'; poly(c, X - 10, 66, X, 73, X + 10, 66, X + 9, 80, X, 84, X - 9, 80); c.fillStyle = GOLD; ell(c, X - 17, 84, 1.8, 1.8);
   } else if (id === 'emil') { // Anzug, Fliege, Einstecktuch
     c.fillStyle = IVORY; poly(c, X - 10, 69, X, 78, X + 10, 69, X + 7, S, X - 7, S); c.fillStyle = l.cloth; poly(c, X - 13, 69, X - 3, 88, X - 6, S, X - 20, S); poly(c, X + 13, 69, X + 3, 88, X + 6, S, X + 20, S); c.fillStyle = '#23405c'; poly(c, X, 78, X - 7, 74, X - 7, 82); poly(c, X, 78, X + 7, 74, X + 7, 82); ell(c, X, 78, 1.8, 2); c.fillStyle = IVORY; poly(c, X + 22, 83, X + 26, 79, X + 30, 82, X + 30, 86, X + 22, 87);
+  } else if (id === 'seven') { // Weste, Ärmelschoner, Rechnungsbuch
+    c.fillStyle = IVORY; poly(c, X - 11, 69, X, 79, X + 11, 69, X + 8, S, X - 8, S); c.fillStyle = '#2f3b33'; poly(c, X - 12, 70, X - 1, 90, X - 3, S, X - 19, S); poly(c, X + 12, 70, X + 1, 90, X + 3, S, X + 19, S); c.fillStyle = '#7c2f36'; poly(c, X - 5, 75, X, 78, X + 5, 75, X + 5, 82, X, 79, X - 5, 82);
+    c.fillStyle = '#6a2430'; poly(c, X + 16, 82, X + 34, 79, X + 37, S, X + 19, S); c.fillStyle = GOLD; poly(c, X + 21, 86, X + 31, 84.4, X + 31.5, 87, X + 21.5, 88.6);
   } else if (id === 'fini') { // gelber Regenmantel, Notizbuch unterm Arm
     c.fillStyle = '#f6efe0'; poly(c, X - 10, 69, X, 79, X + 10, 69, X + 6, 84, X - 6, 84); c.strokeStyle = 'rgba(90,50,10,.5)'; limb(c, 1.2, X, 82, X, S); c.fillStyle = '#5a3a14'; for (const y of [86, 93]) ell(c, X + 4, y, 1.5, 1.5);
     c.fillStyle = '#23405c'; poly(c, X + 18, 79, X + 34, 76, X + 37, S, X + 20, S); c.fillStyle = IVORY; poly(c, X + 22, 83, X + 31, 81.4, X + 31.6, 85, X + 22.5, 86.6);

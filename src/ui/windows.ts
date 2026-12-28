@@ -22,6 +22,8 @@ import { grumHtml } from './grum';
 import { oracleHtml } from './oracle';
 import { ideasFull, ideasHtml } from './ideas';
 import { labHtml } from './lab';
+import { grandPick, grandSummary, grandTag } from './grand';
+import { scholarHtml } from './scholar';
 import { electionHtml } from './election';
 import { firmHtml } from './firm';
 import { spaceHtml } from './space';
@@ -47,10 +49,10 @@ import { seatOf } from './seat';
 import { snowy } from './season';
 import { flagHtml } from './flags';
 import {
-  ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, BUILD_SLOTS, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
+  ACHIEVEMENTS, BUILDINGS, BUILD_DAYS, buildSlots, SLOT_CITIES, COURSE_IDS, COURSES, DRAFT, MAX_LEVEL, MISSILE_MAX, MOTIONS, NUKE_MAX, RES_BUDGET, SPY_OPS, TAX, TECHS, TECH_BY_ID, TRAITS, UNITS, UNIT_KINDS, WONDERS, ARMY_SIZE, NONE,
   airCap, atWar, buildBlock, buildCost, buildJobs, canAppoint, canCourse, canPropose, canRecruitKind, canSpy, stepGain, citiesOf, courseCost, enemiesOf, generalCost, generalCount, generalLevel, generalSlots, goodsBlock, hasTech, harborCell,
-  lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
-  type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
+  lobbyCost, mineBlock, mineCost, mods, shortages, missionDef, missionGold, missionProgress, motionCost, needsTarget, hasInsight, insightProgress, INSIGHT_SHARE, pactBlock, pactSwap, SWAP_FRIEND, SWAP_HATE, SWAP_REL, pactSlots, pactsOf, ranking, recruitCost, relation, researchRate, scholarMate, resPrice, spyChance, spyCost, stabTarget, surplus, tally, techCost, votesOf, weaponBlock, weaponCost, wonderBlock, wonderCost, WONDER_DAYS, wonderOwner,
+  type Branch, type BuildingId, type Command, type Fx, type GameState, type ModKey, type Res, type StrikeKind, type Trade, type UnitKind, lobbyCounsel, strideFor, voteCounsel,
   techCounsel, MIN_RECRUIT, bareLand, MERC_POOL, mercCost, mercsAvailable, nextMercDay } from '../sim';
 import { PACT_REL } from '../sim/trade';
 import { forgeHtml } from './forge';
@@ -58,6 +60,7 @@ import { standingHtml } from './standing';
 import { PAGE_ICON, pickPage, type Paged, type PageId } from './pages';
 import { fillHtml, restHtml } from './rest';
 import { bubbleHtml } from './bubble';
+import { cash, dealNote, leaveTip, marketHtml, storeHtml } from './market';
 import { goldenHtml } from './golden';
 import { lotsHtml } from './gavel';
 import { upsetHtml } from './upset';
@@ -151,18 +154,18 @@ function research(c: WinCtx): Paged {
   const advice = best ? `<div class="now pic advice">${techHtml(best.id)}<small>${esc(t(cur ? 'resThen' : 'resBest'))}</small><b>${esc(t('tech_' + best.id))}</b><span class="hint">${esc(`${fxText(best.fx)}, ${t(best.steps > 1 ? 'resPath' : 'resLeft', { n: span(best.days, true), k: best.steps })}`)}</span>${cmdBtn(c, `${c.icon('FlaskConical')}${esc(t(cur ? 'resAdd' : 'resGo'))}`, { t: 'research', id: best.id, after: true })}</div>` : '';
   const next = (k.resQueue ?? []).filter((x) => x !== cur?.id);
   const budget = `<div class="row budget"><span class="lbl">${esc(t('resBudget'))}</span>${RES_BUDGET.map((_, i) => cmdBtn(c, esc(t('rb_' + i)).replace(/ \((.*)\)$/, ' <small>$1</small>'), { t: 'resBudget', level: i }, '', '', '', (k.resBudget ?? 0) === i)).join('')}</div>`;
-  const ins = insightProgress(s, p);
+  const ins = insightProgress(s, p), mate = scholarMate(s);
   const cols = BRANCHES.map((b) => `<section><h3>${esc(t('br_' + b))}</h3>${TECHS.filter((x) => x.branch === b).map((x) => {
     const done = hasTech(s, p, x.id), now = cur?.id === x.id, open = x.need.every((n) => hasTech(s, p, n));
     const state = done ? 'done' : now ? 'cur' : queue.has(x.id) ? 'queued' : open ? 'open' : 'locked';
-    const lit = hasInsight(s, p, x.id), cost = techCost(s, x.id) * (lit ? 1 - INSIGHT_SHARE : 1), days = Math.max(1, Math.ceil((now ? cur!.left : cost) / rate));
+    const lit = hasInsight(s, p, x.id), cost = techCost(s, x.id) * (lit ? 1 - INSIGHT_SHARE : 1), days = Math.max(1, Math.ceil((now ? cur!.left : cost) / Math.max(0.01, researchRate(s, p, x.id))));
     const unlock = t('tu_' + x.id) !== 'tu_' + x.id ? t('tu_' + x.id) : '';
     const what = [unlock, fxText(x.fx)].filter(Boolean).join('. ');
     const known = s.countries.reduce((n, q) => n + (q.alive && q.techs?.includes(x.id) ? 1 : 0), 0);
-    const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known })].filter(Boolean).join(', ');
+    const tip = [x.need.length && !open ? t('wb_tech', { tech: x.need.filter((n) => !hasTech(s, p, n)).map((n) => t('tech_' + n)).join(', ') }) : '', t('resKnown', { n: known }), !done && mate >= 0 && hasTech(s, mate, x.id) ? t('sch_tip', { c: c.name(mate) }) : ''].filter(Boolean).join(', ');
     return `<button class="tech ${state}" ${done ? 'disabled' : ''} data-cmd="${esc(JSON.stringify({ t: 'research', id: x.id }))}" title="${esc(tip)}">${techHtml(x.id)}${done ? '<i class="ok">✓</i>' : ''}<b>${esc(t('tech_' + x.id))}</b><span>${esc(what)}</span><em>${esc(done ? t('resDone') : t('resDays', { n: span(days) }))}</em>${done ? '' : `<i class="spark ${lit ? 'lit' : ''}">${c.icon('Lightbulb')}${esc(lit ? t('inLit') : `${t('in_' + x.id, { n: ins[x.id].goal })} (${ins[x.id].have}/${ins[x.id].goal})`)}</i>`}</button>`;
   }).join('')}</section>`).join('');
-  return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, knall: tinkerHtml(c), feats: spaceHtml(c) + polarHtml(c) } };
+  return { top: '', pages: { tree: `${head}${labHtml(c)}${advice}${next.length ? hint(c, t('resQueue', { list: next.map((x) => t('tech_' + x)).join(', ') })) : ''}<p class="hint">${esc(t('resRate', { v: c.fmt(rate) }))}</p>${budget}${scholarHtml(c)}${hint(c, t('inHint', { n: Math.round(INSIGHT_SHARE * 100) }))}<div class="tree">${cols}</div>${hint(c, t('resHint'))}`, knall: tinkerHtml(c), feats: spaceHtml(c) + polarHtml(c) } };
 }
 
 // ---------- Städte ----------
@@ -205,7 +208,7 @@ function cities(c: WinCtx): Paged {
     const x = s.cities![i];
     const cap = s.countries[p].capital === x.cell;
     return `<li class="${i === c.city ? 'open' : ''}">${c.allCities && own.indexOf(i) >= CITY_SHOW ? '<span class="art none"></span>' : cityThumb(x, harborCell(s, i) >= 0, { snow: snowy(s, x.cell) })}<button class="link" data-a="openCity" data-v="${i}">${cap ? c.icon('Star') : ''}<b>${esc(x[c.lang])}</b><span class="hint">${esc(t('cityPop', { pop: fmt(x.pop * 1000) }))}${cap ? ', ' + esc(t('cityCapital')) : ''}</span></button>
-      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
+      ${x.job ? `<span class="job">${esc(t('cityBuild', { b: t('b_' + x.job.b), until: t('until', { date: c.fdate(x.job.done) }) }))}</span>` : ''}${roleTag(c, i)}${grandTag(c, i)}<div class="chips">${cityBuildings(c, i, i === c.city)}</div>${i === c.city ? grandPick(c, i) + rolePick(c, i) + cityExtra(c, i) : ''}</li>`;
   };
   const list = c.allCities ? own : own.slice(0, CITY_SHOW);
   for (const i of own) if (s.cities![i].grow !== undefined && !s.cities![i].charter && !list.includes(i)) list.push(i); // eigene Gründungen immer zeigen
@@ -225,9 +228,9 @@ function cities(c: WinCtx): Paged {
     const x = s.cities![i], b = x.job!.b, left = Math.max(0, x.job!.done - s.day), all = BUILD_DAYS + 60 * (x.b[b] ?? 0);
     return `<li><button class="link" data-a="openCity" data-v="${i}">${c.icon(B_ICON[b])}<span><b>${esc(t('cityWork', { b: t('b_' + b), city: x[c.lang] }))}</b><i class="bar"><i style="width:${Math.round(Math.min(1, Math.max(0.02, 1 - left / all)) * 100)}%"></i></i></span><small>${esc(t('cityWorkLeft', { n: Math.max(1, left) }))}</small></button></li>`;
   }).join('');
-  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: BUILD_SLOTS }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>${works ? `<ul class="works">${works}</ul>` : ''}
+  const towns = `${view}<p>${esc(t('cityCount', { n: own.length, jobs, max: buildSlots(s, p) }))}${(s.stats[p].cityIncome ?? 0) > 0.005 ? ', ' + esc(t('cityBonus', { v: fmt(s.stats[p].cityIncome!) })) : ''}</p>${works ? `<ul class="works">${works}</ul>` : ''}
     <h3>${esc(t('cityAuto'))}</h3><div class="raise builds">${quick}</div>
-    ${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint'))}`;
+    ${grandSummary(c)}${roleSummary(c)}<ul class="cities">${list.map(row).join('')}</ul>${own.length > CITY_SHOW ? `<div class="row"><button data-a="allCities" aria-pressed="${c.allCities}">${esc(t('cityMore', { n: own.length }))}</button></div>` : ''}${lostHtml(c)}${hint(c, t('cityHint', { n: SLOT_CITIES }))}`;
   return { top: '', pages: { towns, hearts: heartsHtml(c), found: foundHtml(c) } };
 }
 
@@ -240,7 +243,7 @@ function trade(c: WinCtx): Paged {
     const have = Math.floor(st.sup?.[r] ?? 0), need = st.dem?.[r] ?? 0, d = surplus(s, p, r);
     const seller = others.find((o) => goodsBlock(s, o, p, r, false) === '');
     const buyer = others.find((o) => goodsBlock(s, p, o, r, true) === '');
-    const price = fmt(resPrice(s, r));
+    const price = cash(resPrice(s, r));
     const rn = t('res_' + r);
     // Partner und Preis stehen auf dem Knopf, am Handy gibt es keinen Hinweis beim Zeigen
     const deal = (k: string, o?: number) => `<span>${esc(t(k))}</span>${o === undefined ? '' : `<small>${flag(c, o)}${esc(t('tradeDay', { v: price }))}</small>`}`;
@@ -259,16 +262,16 @@ function trade(c: WinCtx): Paged {
   const free = open.filter((o) => pactSwap(s, o) < 0), taken = open.filter((o) => pactSwap(s, o) >= 0), offers = [...free.slice(0, taken.length ? Math.max(3, 6 - taken.length) : 6), ...taken].slice(0, 6);
   const swap = (o: number) => { const x = pactSwap(s, o); return x < 0 ? '' : `<small class="out">${esc(t('pactOut', { c: c.name(x) }))}</small>`; };
   // gleiche Verträge zusammenfassen
-  const deals = new Map<string, { o: number; r: Res; sell: boolean; n: number }>();
+  const deals = new Map<string, { o: number; r: Res; sell: boolean; list: Trade[] }>();
   for (const x of s.trades ?? []) {
     if (x.r < 0 || (x.a !== p && x.b !== p)) continue;
     const sell = x.a === p, o = sell ? x.b : x.a, key = `${o}|${x.r}|${sell}`;
-    const e = deals.get(key) ?? { o, r: x.r as Res, sell, n: 0 };
-    e.n++;
+    const e = deals.get(key) ?? { o, r: x.r as Res, sell, list: [] };
+    e.list.push(x);
     deals.set(key, e);
   }
-  const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.n, r: t('res_' + d.r), c: c.name(d.o) }))}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r })}</li>`).join('');
-  const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>
+  const contracts = [...deals.values()].map((d) => `<li>${planHtml('r_' + d.r)}<span class="grow with">${flag(c, d.o)}<span>${esc(t(d.sell ? 'contractSell' : 'contractBuy', { n: d.list.length, r: t('res_' + d.r), c: c.name(d.o) }))}${dealNote(c, d.list, d.sell)}</span></span>${cmdBtn(c, esc(t('pactEnd')), { t: 'cancelTrade', target: d.o, r: d.r }, '', leaveTip())}</li>`).join('');
+  const goods = `${tradeNetHtml(c, offers)}<h3>${esc(t('tradeRes'))}</h3><ul class="rows">${rows}</ul>${marketHtml(c)}${storeHtml(c)}
     <h3>${esc(t('pacts', { n: pacts.length, max }))}</h3>${mine ? `<ul class="rows">${mine}</ul>` : ''}
     ${offers.length ? `<p class="hint">${esc(t('pactNew'))}</p><div class="raise pick lands">${offers.map((o) => cmdBtn(c, `${capitalPic(s, o)}${flag(c, o)}<b>${esc(c.name(o))}</b>${pactGain(s, p, o) < 0.005 ? '' : `<small class="gain">+${fmt(pactGain(s, p, o))}</small>`}${swap(o)}`, { t: 'pact', target: o }, '', pactSwap(s, o) < 0 ? t('pactOffer', { c: c.name(o), v: fmt(pactGain(s, p, o)) }) : t('pactOutTip', { c: c.name(o), h: c.name(pactSwap(s, o)), v: -SWAP_HATE }))).join('')}</div>` : pacts.length < max ? hint(c, t('pactNone')) : ''}${!taken.length && pacts.length < max ? hint(c, t('pactSwapHint', { a: SWAP_REL, b: SWAP_FRIEND })) : ''}${hint(c, t('pactHint'))}
     ${contracts ? `<h3>${esc(t('contracts'))}</h3><ul class="rows">${contracts}</ul>` : ''}${hint(c, t('tradeSum', { a: fmt(st.tradeIncome ?? 0), b: fmt(st.tradeCost ?? 0) }))}`;

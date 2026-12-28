@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-zwoelf-masken",
+    "date": "2026-12-28",
+    "image": "safe",
+    "title": {
+      "de": "Kampagne: neues Kapitel und drei neue Enden",
+      "en": "Campaign: a new chapter and three new endings"
+    },
+    "text": {
+      "de": "Der Zirkel lädt zum Maskenball, und ein alter Buchhalter möchte kündigen. An einem freien Abend besuchst du Mara bei ihren Krähen, Emil am verbrannten Kuchen oder Otto im Tomatenbeet. Spuren zum Verräter haben jetzt ihren Preis, und wer den Falschen verhaftet, kann den Richtigen noch jagen. Geht am Ende alles schief, bleibt ein einziger Anruf: Es hebt nur ab, wen du früher gut behandelt hast. Fremde Kriege unterbrechen die Geschichte vor dem letzten Kapitel nicht mehr, außer auf „Meister“ oder wenn du selbst einen Krieg erklärst.",
+      "en": "The Circle invites you to a masked ball, and an old bookkeeper would like to resign. On an evening off you visit Mara and her crows, Emil and his burnt cake or Otto among his tomatoes. Leads to the traitor now come at a price, and if you arrest the wrong person you can still hunt down the right one. If everything goes wrong at the end, you have one single call: only someone you treated well before will pick up. Other countries’ wars no longer interrupt the story before the final chapter, except on “Master” or if you declare a war yourself."
+    }
+  },
+  {
     "id": "2026-12-28-weniger-fragen",
     "date": "2026-12-28",
     "image": "dawn",
@@ -195,6 +208,32 @@
     }
   },
   {
+    "id": "2026-12-28-fensterpause",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "In Ruhe einstellen",
+      "en": "Settings in peace"
+    },
+    "text": {
+      "de": "Solange die Einstellungen oder die Spielstände offen sind, steht die Zeit. Danach läuft sie im gewählten Tempo weiter.",
+      "en": "Time stands still while the settings or saved games are open. Afterwards it goes on at your chosen speed."
+    }
+  },
+  {
+    "id": "2026-12-28-zeichen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Entscheidungen auf einen Blick",
+      "en": "Decisions at a glance"
+    },
+    "text": {
+      "de": "Bei jeder Entscheidung zeigt ein Zeichen am Knopf, worum es geht: Gold, Rekruten, Freundschaft, Forschung oder die Stimmung im Volk.",
+      "en": "In every decision a small sign on the button shows what it is about: gold, recruits, friendship, research or the mood of the people."
+    }
+  },
+  {
     "id": "2026-12-28-spielhilfe",
     "date": "2026-12-28",
     "image": "vote",
@@ -205,6 +244,71 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-prachtbauten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Prachtbauten: deine Stadt bekommt eine Oper",
+      "en": "Grand buildings: your city gets an opera"
+    },
+    "text": {
+      "de": "Wer viel in eine Stadt steckt, darf dort einen Prachtbau errichten: Opernhaus, Börse, Sternwarte, Messepalast oder Heldentor. Jeder hilft dem ganzen Land. Aber Vorsicht, auch die Nachbarn bauen, und wer eine Stadt erobert, bekommt das Haus gleich dazu.",
+      "en": "Put a lot into one city and you may put up a grand building there: opera house, stock exchange, observatory, trade palace or heroes' gate. Each one helps the whole country. But careful, your neighbours build too, and whoever captures a city gets the building with it."
+    }
+  },
+  {
+    "id": "2026-12-28-forschungsbund",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Forschungsbund: zu zweit geht es schneller",
+      "en": "Research alliance: faster together"
+    },
+    "text": {
+      "de": "Gründe mit einem guten Freund einen Forschungsbund. Was dein Partner schon kann, lernst du viel schneller, und er lernt genauso von dir. Also wähl gut: Das klügste Land hilft dir am meisten, aber vielleicht steht es eines Tages auf der anderen Seite.",
+      "en": "Found a research alliance with a good friend. Whatever your partner already knows, you learn much faster, and they learn from you in the same way. So choose well: the smartest country helps you most, but one day it may stand on the other side."
+    }
+  },
+  {
+    "id": "2026-12-28-baustellen",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Mehr Baustellen für große Länder",
+      "en": "More building sites for large countries"
+    },
+    "text": {
+      "de": "Bisher durfte jedes Land nur in drei Städten zugleich bauen, ob Island oder die USA. Jetzt bringen je 15 Städte eine weitere Baustelle, dazu je eine die Schnellbahnen und die Automatisierung. Wer viel besitzt, kann sein Land endlich auch ausbauen.",
+      "en": "Until now every country could build in only three cities at once, whether Iceland or the USA. Now every 15 cities add another building site, and so do high-speed rail and automation. If you own a lot, you can finally build it up."
+    }
+  },
+  {
+    "id": "2026-12-28-vorratslager",
+    "date": "2026-12-28",
+    "image": "fort",
+    "title": {
+      "de": "Vorratslager: gerüstet für schlechte Zeiten",
+      "en": "Storehouse: ready for hard times"
+    },
+    "text": {
+      "de": "Bau im Handelsfenster ein Lager für Nahrung, Öl und Eisen. Dein Überschuss wandert von selbst hinein, und wenn im Krieg das Öl ausbleibt, fahren die Panzer damit weiter. Ist gerade alles billig, füllst du es mit einem Klick auf, und wenn die Preise klettern, verkaufst du.",
+      "en": "Build a storehouse for food, oil and iron in the trade window. Your surplus goes in by itself, and when the oil stops coming in wartime, your tanks keep rolling on it. Fill it with one click while prices are low, and sell when they climb."
+    }
+  },
+  {
+    "id": "2026-12-28-weltmarkt",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Weltmarkt: Preise steigen und fallen",
+      "en": "World market: prices rise and fall"
+    },
+    "text": {
+      "de": "Nahrung, Öl, Eisen und Seltene Erden haben jetzt schwankende Preise. Wird etwas überall knapp, wird es teuer. Verträge halten ihren Preis ein Jahr lang fest: Wer billig einkauft, ist fein raus, wenn die Ölkrise kommt. Kurven im Handelsfenster zeigen, wohin es geht.",
+      "en": "Food, oil, iron and rare earths now have changing prices. When something runs short everywhere, it gets expensive. Contracts lock their price for a year, so buying cheap pays off when an oil crisis hits. Charts in the trade window show where prices are heading."
     }
   },
   {

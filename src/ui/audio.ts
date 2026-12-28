@@ -58,6 +58,8 @@ export const SFX_GAP: Record<Sfx, number> = {
   jet: 2000, flash: 150, ring: 700, cheer: 600, boo: 600, curtain: 400, voice: 60, note0: 90, note1: 90, note2: 90, note3: 90,
 };
 
+const HOLD = 20, LAGE = new Set<Mood>(['peace', 'war', 'gloom', 'golden']);
+
 class AudioEngine {
   settings: AudioSettings;
   private ctx: AudioContext | null = null;
@@ -80,6 +82,8 @@ class AudioEngine {
   private pieceAt: Partial<Record<Mood, number>> = {}; // wo die Stimmung beim nächsten Mal weitermacht
   private take: GainNode | null = null; // das laufende Stück; beim Wechsel der Stimmung wird es ausgeblendet
   private wet = new WeakMap<AudioNode, GainNode>(); // Weg in den Hall je Ausgang, damit der Hall denselben Reglern folgt
+  private since = -HOLD;
+  private heat = 0; // 0 bis 1: wie viele eigene Armeen gerade kämpfen
   private film = false;
   private hush = 0; // bis dahin tritt die Musik für Töne zurück, auf die es ankommt
   private chordIdx = 0;
@@ -148,7 +152,17 @@ class AudioEngine {
 
   onChange(f: () => void): void { this.listeners.add(f); }
 
-  setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.tune(m); }
+  setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.follow(); }
+  /** Zur Lage wechseln. Schwankt sie im Tagestakt (Belagerung ja, nein, ja), bleibt ein Stück mindestens HOLD Sekunden. */
+  private follow(): void {
+    if (this.base === this.mood) return;
+    const now = this.ctx?.currentTime ?? 0;
+    if (this.ctx && LAGE.has(this.base) && LAGE.has(this.mood) && now - this.since < HOLD) return; // schedule() holt es nach
+    this.since = now;
+    this.tune(this.base);
+  }
+  /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
+  setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
   /** Spielt gerade die eigene Musik einer Szene? */
   private own(): boolean { return this.mood === 'play' || this.mood === 'tense'; }
   private tune(m: Mood): void {
@@ -482,6 +496,7 @@ class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     this.rumble();
     this.life();
+    if (!this.film) this.follow();
     if (this.settings.muted || this.settings.music === 0 || this.settings.master === 0) {
       this.nextChord = Math.max(this.nextChord, ctx.currentTime + 0.5);
       return;
@@ -508,6 +523,7 @@ class AudioEngine {
       ?? (step % 4 !== 3 || Math.random() < 0.3 ? phrase(chord, p.scale, this.lastNote, Math.random, sec) : []);
     for (const q of tune) { this.sing(p.lead, q.m, at + q.at, q.dur, out); this.lastNote = q.m; }
     this.accompany(p, chord, step, at, beat, out);
+    if (this.heat && (this.mood === 'war' || this.mood === 'gloom')) this.battery(at, sec, out);
   }
 
   /** Überlappende Flächen mit Grundton. */
@@ -557,6 +573,16 @@ class AudioEngine {
     } else {
       this.tone(f, at, d, 0.055, 'sine', out, 0, 0.06, 0.8);
       this.tone(f, at, d * 0.6, 0.014, 'triangle', out, 0, 0.03, 0.8);
+    }
+  }
+
+  /** Trommeln der Schlacht über einem Akkord, in Sechzehnteln eines Takts von rund zwei Sekunden. */
+  private battery(at: number, sec: number, out: AudioNode): void {
+    const bars = Math.round(sec / 2), step = sec / bars / 16, h = this.heat;
+    for (let b = 0; b < bars; b++) for (let i = 0; i < 16; i++) {
+      const t = at + (b * 16 + i) * step;
+      if (i === 0 || i === 6 || (h > 0.5 && i === 10)) this.drum(t, 0.07 + 0.07 * h, i ? 78 : 62, out);
+      if (i === 4 || i === 12 || (h > 0.3 && i > 12) || (h > 0.7 && i % 4 === 2)) this.hiss(t, 0.08, (i % 8 === 4 ? 0.03 : 0.016) * (0.6 + 0.6 * h), 'bandpass', 1900, 0.8, out, 0.3);
     }
   }
 
