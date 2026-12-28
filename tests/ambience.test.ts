@@ -1,6 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { SCENES } from '../src/render/scenes';
-import { airOf, mix, SILENCE, type Sight } from '../src/ui/ambience';
+import { AIR_KEYS, airOf, mix, SILENCE, type Sight } from '../src/ui/ambience';
 
 const calm: Sight = { scale: 5, sea: 0, rain: 0, fights: 0, green: 0, desert: 0, jungle: 0, lat: 50, season: 0, people: 0, herd: '' };
 
@@ -40,4 +41,9 @@ test('Jede Szene des Startbildschirms hat eine Umgebung, Unbekanntes bleibt stil
   expect(airOf('parting:peace').birds).toBeGreaterThan(0); // ein Bild von mehreren
   expect(airOf('kick:2')).toEqual(airOf('kick'));
   expect(airOf('')).toEqual(SILENCE);
+});
+
+test('Jedes Einzelbild gehört zu einer Kulisse, die es gibt', () => {
+  const set = readFileSync('src/ui/filmset.ts', 'utf8');
+  for (const k of new Set(AIR_KEYS.filter((x) => x.includes(':')).map((x) => x.split(':')[0]))) expect(set, k).toContain(`k: '${k}'`);
 });
