@@ -1,5 +1,31 @@
 [
   {
+    "id": "2026-12-28-brote",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Kampagne: Zwei Brote um Mitternacht",
+      "en": "Campaign: two sandwiches at midnight"
+    },
+    "text": {
+      "de": "Kurz vor dem Ende der Kampagne wird es noch einmal still. Mara, Emil oder Otto kommt nachts mit zwei Broten vorbei und fragt, was du machst, wenn alles vorbei ist. Wer kommt, hängt davon ab, wem du geholfen hast. Und wie es mit deinem Plan weiterging, erzählt das Ende.",
+      "en": "Just before the end of the campaign, things go quiet once more. Mara, Emil or Otto drops by at night with two sandwiches and asks what you will do when it is all over. Who comes depends on whom you helped. And the ending tells you what became of your plan."
+    }
+  },
+  {
+    "id": "2026-12-28-sprechstunde",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Kampagne: Nummer 212, bitte",
+      "en": "Campaign: number 212, please"
+    },
+    "text": {
+      "de": "Wer dem Volk am Anfang der Kampagne die Wahrheit verspricht, eröffnet jetzt eine Sprechstunde. Vierhundert Menschen kommen, einer davon mit einem Hund, der Minister werden will. Hör allen zu, sprich nur mit der einen Zeugin oder verlange Eintritt. Was du hier entscheidest, zahlt sich erst viel später aus.",
+      "en": "If you promise the people the truth at the start of the campaign, you now hold an open hour. Four hundred people turn up, one of them with a dog that wants to be a minister. Listen to everyone, talk only to the one witness, or charge admission. What you decide here pays off much later."
+    }
+  },
+  {
     "id": "2026-12-28-kriegsrat",
     "date": "2026-12-28",
     "image": "land",
@@ -169,6 +195,19 @@
     }
   },
   {
+    "id": "2026-12-28-pfoten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Was deine Entscheidungen anrichten",
+      "en": "What your decisions stir up"
+    },
+    "text": {
+      "de": "Nach einer Entscheidung siehst du jetzt 26 neue Szenen aus deinem Land. Der Chor übt in der leeren Schatzkammer, eine Katze unterschreibt im frischen Beton, und zwei Wachen setzen sich auf die übervolle Truhe.",
+      "en": "After a decision you now see 26 new scenes from your country. The choir rehearses in the empty treasury, a cat signs the wet concrete, and two guards sit down on the overflowing chest."
+    }
+  },
+  {
     "id": "2026-12-28-weniger-fragen",
     "date": "2026-12-28",
     "image": "dawn",
@@ -192,6 +231,19 @@
     "text": {
       "de": "Geht eine Stadt verloren, erzählt das Spiel jetzt eine kleine Geschichte: von Kindern, die den Stadtschlüssel vergraben, von einem Esel voller Bücher oder von einer Katze, die nicht mitkommen will. Holst du die Stadt zurück, siehst du, wie sie ausgeht.",
       "en": "When a city is lost, the game now tells a small story: about children who bury the key to the city, a donkey loaded with books or a cat that refuses to leave. Take the city back and you will see how it ends."
+    }
+  },
+  {
+    "id": "2026-12-28-thronhund",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Hund auf deinem Thron",
+      "en": "A dog on your throne"
+    },
+    "text": {
+      "de": "Wer einem Lehnsherrn dient, bekommt jetzt vier neue Wünsche auf den Tisch: ein Gedicht mit 84 Strophen, einen Hund mit Krone, eine fremde Uhrzeit und einen Strand für einen allein. Mitmachen, heimlich Streiche spielen oder Nein sagen, das entscheidest wie immer du.",
+      "en": "If you serve a liege, four new wishes now land on your desk: a poem with 84 verses, a dog with a crown, a foreign time of day and a beach for one. Play along, pull a secret prank or say no, that is up to you as always."
     }
   },
   {
@@ -598,6 +650,45 @@
     }
   },
   {
+    "id": "2026-12-28-land-im-blick",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Dein Land steht frei im Bild",
+      "en": "Your country in full view"
+    },
+    "text": {
+      "de": "Wählst du ein Land, zeigt die Karte es ganz, auch am Handy. An Zwerge wie Luxemburg oder Malta fährt sie näher heran.",
+      "en": "Pick a country and the map shows all of it, on phones too. It moves closer to tiny ones such as Luxembourg or Malta."
+    }
+  },
+  {
+    "id": "2026-12-28-krieg-befehle",
+    "date": "2026-12-28",
+    "image": "land",
+    "title": {
+      "de": "Befehle zuerst, wenn Krieg ist",
+      "en": "Orders first when there is war"
+    },
+    "text": {
+      "de": "Tippst du deinen Gegner an, stehen Angriff und Frieden jetzt ganz oben. Die Kriegsziele kommen darunter.",
+      "en": "Tap your enemy and attack and peace are now right at the top. War aims come below."
+    }
+  },
+  {
+    "id": "2026-12-28-knoepfe-vorn",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Was geht, steht vorn",
+      "en": "What works comes first"
+    },
+    "text": {
+      "de": "Tippst du ein Land an, siehst du zuerst, was du gerade tun kannst. Gesperrte Knöpfe rücken nach hinten.",
+      "en": "Tap a country and you first see what you can do right now. Locked buttons move to the back."
+    }
+  },
+  {
     "id": "2026-12-28-wunder-warnung",
     "date": "2026-12-28",
     "image": "city",
@@ -764,6 +855,19 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-ueberschuss",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Überschuss mit einem Klick verkaufen",
+      "en": "Sell your surplus with one click"
+    },
+    "text": {
+      "de": "Hat dein Land Nahrung, Öl oder Eisen übrig, verkaufst du jetzt alles auf einmal an Länder, denen etwas fehlt. Ein Hinweis meldet sich, sobald es Käufer gibt. Führt ein Minister deine Wirtschaft, erledigt er das von selbst und behält eine kleine Reserve.",
+      "en": "If your country has spare food, oil or iron, you can now sell all of it at once to countries that are short. A hint tells you as soon as there are buyers. If a minister runs your economy, they take care of it and keep a small reserve."
     }
   },
   {
@@ -3809,7 +3913,10 @@
     "id": "2026-12-28-strand",
     "date": "2026-12-28",
     "image": "beach",
-    "title": { "de": "Am Strand sitzt niemand mehr im Kessel", "en": "Nobody is cut off on the beach any more" },
+    "title": {
+      "de": "Am Strand sitzt niemand mehr im Kessel",
+      "en": "Nobody is cut off on the beach any more"
+    },
     "text": {
       "de": "Landete deine Armee auf einer Insel und belagerte dort eine Hafenstadt, hieß es oft: „Wir sitzen im Kessel!“ Jetzt bringen Schiffe den Nachschub direkt an den Strand. Erst feindliche Flotten vor der Küste sperren ihn. So kommt diese Frage bei Landungen kaum noch.",
       "en": "When your army landed on an island and besieged a port there, you often heard that it was cut off. Now ships bring supplies straight to the beach. Only enemy fleets off the coast can block them. So this question hardly ever comes up in landings any more."

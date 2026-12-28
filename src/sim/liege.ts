@@ -10,7 +10,7 @@ import { addStab } from './realm';
 import { rebuildAccessMatrix } from './state';
 import type { GameState, LiegeAct, LiegeId } from './types';
 
-export const LIEGE_IDS: readonly LiegeId[] = ['cook', 'parade', 'stamp', 'birthday', 'aunt', 'flag', 'portrait', 'medal'];
+export const LIEGE_IDS: readonly LiegeId[] = ['cook', 'parade', 'stamp', 'birthday', 'aunt', 'flag', 'portrait', 'medal', 'poem', 'dog', 'clock', 'beach'];
 export const LIEGE_FIRST = 20, LIEGE_EVERY = 45, LIEGE_PATIENCE = 25, LIEGE_OPEN = 25, LIEGE_FULL = 100, LIEGE_TRUST = 30, LIEGE_NERVE = 10;
 /** Was eine Antwort bringt: Vertrauen des Lehnsherrn, Mut im Volk, Stabilität, Beziehung. */
 export const LIEGE_MOVE: Record<'bow' | 'trick' | 'refuse' | 'caught', { trust: number; nerve: number; stab: number; rel: number }> = {

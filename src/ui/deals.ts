@@ -5,6 +5,11 @@ export type DealGroup = 'friend' | 'press' | 'war';
 export const DEAL_MANY = 6;
 const PRESS = /data-a="(tribute|tradeWar|incite|upset|win|annex)"/, WAR = /class="war"|data-a="(war|warPlan|peace|peaceGold|vassal|yieldAsk)"/;
 
+/** Was gerade geht, steht vorn, Gesperrtes und das Ende eines Bündnisses dahinter: Am Handy sind nur die ersten Knöpfe zu sehen. */
+export function freeFirst(html: string): string {
+  const off: string[] = [], rest = html.replace(/<button[\s\S]*?<\/button>/g, (b) => (/^<button[^>]*\s(disabled(?=[\s>])|data-a="unally")/.test(b) ? (off.push(b), '') : b));
+  return rest + off.join('');
+}
 /** `data-g` am Knopf geht vor, sonst entscheidet die Aktion. Was kein Knopf ist, bleibt bei der Freundschaft. */
 export function groupDeals(html: string, war: boolean): { id: DealGroup; html: string }[] {
   const out: Record<DealGroup, string> = { friend: '', press: '', war: '' }, rest = html.replace(/<button[\s\S]*?<\/button>/g, (b) => {
@@ -14,5 +19,5 @@ export function groupDeals(html: string, war: boolean): { id: DealGroup; html: s
   });
   out.friend += rest;
   const order: DealGroup[] = war ? ['war', 'press', 'friend'] : ['friend', 'press', 'war'];
-  return order.filter((id) => out[id]).map((id) => ({ id, html: out[id] }));
+  return order.filter((id) => out[id]).map((id) => ({ id, html: freeFirst(out[id]) }));
 }
