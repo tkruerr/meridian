@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-postkarten",
+    "date": "2026-12-28",
+    "image": "sea",
+    "title": {
+      "de": "Post nach der Kampagne",
+      "en": "Mail after the campaign"
+    },
+    "text": {
+      "de": "Wer nach dem Ende der Kampagne weiterspielt, bekommt jetzt Postkarten: von einer treuen Figur, vom Marschall und von jemandem ohne Absender. Was darauf steht, hängt davon ab, wie deine Geschichte ausging.",
+      "en": "If you keep playing after the campaign ends, postcards now arrive: from a loyal friend, from the marshal and from somebody who leaves no name. What they say depends on how your story ended."
+    }
+  },
+  {
     "id": "2026-12-28-schluss-in-ruhe",
     "date": "2026-12-28",
     "image": "dawn",

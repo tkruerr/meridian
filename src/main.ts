@@ -107,7 +107,7 @@ import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, 
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
-import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { CHAPTER_SCENE, END_SCENE, keepEnd, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
 import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
 import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
@@ -952,6 +952,7 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'saga' && e.how === 'chapter' && !filmMode) show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
+  else if (e.type === 'saga' && e.how === 'mail') show('sea', t('sg_mailNew'), mailText(winCtx(), s.saga!, e.id), [], false, () => { win = 'missions'; pageOf[win] = 'saga'; savesOpen = rankOpen = false; }, t('sg_mailRead'));
   else if (e.type === 'saga' && e.how === 'soon') show('dawn', t('sg_soon'), sagaSituation(winCtx())[0]?.text ?? '', [], true, () => { win = 'missions'; pageOf[win] = 'saga'; savesOpen = rankOpen = false; }, t('sg_now'));
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
@@ -1082,7 +1083,7 @@ function handleEvents(evs: GameEvent[]) {
         if (e.how === 'chapter' && Number(e.id) > 1) keepChapter(Number(e.id));
         if (e.how === 'scene') break;
         key = 'ev_sg_' + e.how; cls = e.how === 'lost' || e.how === 'soon' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
-        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
+        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'mail' ? {} : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
         if (e.how === 'end') keepEnd(e.id as SagaEnd);
         if (s.saga) keepPicks(s.saga);
         break;
