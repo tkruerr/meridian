@@ -533,6 +533,19 @@
     }
   },
   {
+    "id": "2026-12-28-wunder-warnung",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Weltwunder: gewarnt, bevor das Gold weg ist",
+      "en": "Wonders: warned before the gold is gone"
+    },
+    "text": {
+      "de": "Wird ein anderes Land vor dir fertig, steht das jetzt rot am Weltwunder. Und fehlt dir ein Rohstoff, den niemand verkaufen will, sagt das Handelsfenster warum.",
+      "en": "If another country will finish first, the wonder now says so in red. And if you lack a resource nobody will sell, the trade window tells you why."
+    }
+  },
+  {
     "id": "2026-12-28-unterwerfung",
     "date": "2026-12-28",
     "image": "parade",
