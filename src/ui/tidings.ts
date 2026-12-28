@@ -4,13 +4,14 @@
 import { dusk, type Flag, man, pole, poly, star } from './dusk';
 import type { Land } from './filmset';
 import { BULLETINS, type BulletinId } from './bulletins';
+import { type CourierId, COURIERS } from './couriers';
 import { box, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
-export type TidingId = 'strike' | 'mine' | 'base' | 'refuse' | 'calm' | 'gift' | BulletinId;
+export type TidingId = 'strike' | 'mine' | 'base' | 'refuse' | 'calm' | 'gift' | BulletinId | CourierId;
 /** own: eigenes Land; other: das andere darin; n: Rohstoff im Bergwerk oder welches Geschenk */
 export interface TidingShot { id: TidingId; own: Land; other?: Land; n?: number }
-const SCENES: Record<Exclude<TidingId, BulletinId>, (c: Ctx, t: number, s: TidingShot, flag: Flag) => void> = {
+const SCENES: Record<Exclude<TidingId, BulletinId | CourierId>, (c: Ctx, t: number, s: TidingShot, flag: Flag) => void> = {
   strike: (c, t) => { // Fabriktor zu, die Leute spielen Karten; der Schornstein raucht nicht
     dusk(c, '#6e6068'); box(c, '#5a4a58', 180, 236, 640, 160, 0); for (let i = 0; i < 5; i++) poly(c, '#4a3c4a', 180 + i * 128, 238, 180 + i * 128, 196, 308 + i * 128, 238); for (const x of [240, 730]) { box(c, '#7a5450', x, 128, 40, 112, 2); box(c, '#8e6a60', x - 4, 122, 48, 12, 2); } for (const x of [222, 306, 640, 724]) box(c, '#3a3042', x, 262, 58, 50, 2);
     box(c, '#33283a', 416, 254, 168, 142, 3); for (let i = 0; i < 8; i++) line(c, '#8a8494', 5, 426 + i * 21, 258, 426 + i * 21, 396); line(c, '#8a8494', 6, 418, 300, 582, 300); line(c, '#c89a48', 6, 470, 322, 530, 338); line(c, '#c89a48', 6, 530, 322, 470, 338); box(c, '#e6b93f', 484, 318, 32, 27, 4);
@@ -54,5 +55,5 @@ const SCENES: Record<Exclude<TidingId, BulletinId>, (c: Ctx, t: number, s: Tidin
     else { box(c, '#2a2430', X - 62, Y - 104, 124, 96, 4); box(c, '#443c4c', X - 62, Y - 104, 124, 12, 3); box(c, '#2a2430', X - 68, Y - 62, 136, 16, 3); box(c, '#fffaf0', X - 62, Y - 60, 124, 9, 1); for (let i = 0; i < 12; i++) if (i % 7 !== 2 && i % 7 !== 6) box(c, '#1a1620', X - 55 + i * 10, Y - 60, 5, 5, 0); for (const d of [-1, 1]) box(c, '#c4523c', X - 5 + d * 0.1, Y - 104, 10, 42, 0); poly(c, '#c4523c', X - 24, Y - 118, X, Y - 104, X + 24, Y - 118, X + 24, Y - 96, X, Y - 104, X - 24, Y - 96); for (const d of [-50, 50]) oval(c, '#8a8890', X + d, Y - 4, 7); }
   },
 };
-const ALL = { ...SCENES, ...BULLETINS };
+const ALL = { ...SCENES, ...BULLETINS, ...COURIERS };
 export function drawTiding(c: Ctx, s: TidingShot, t: number, flag: Flag): void { c.save(); c.lineCap = c.lineJoin = 'round'; ALL[s.id](c, t, s, flag); c.restore(); }

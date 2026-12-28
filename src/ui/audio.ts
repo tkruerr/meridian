@@ -155,11 +155,23 @@ class AudioEngine {
   setMood(m: Mood): void { this.base = m; if (!this.film || !this.own()) this.follow(); }
   /** Zur Lage wechseln. Schwankt sie im Tagestakt (Belagerung ja, nein, ja), bleibt ein Stück mindestens HOLD Sekunden. */
   private follow(): void {
-    if (this.base === this.mood) return;
+    if (this.wish || this.base === this.mood) return;
     const now = this.ctx?.currentTime ?? 0;
     if (this.ctx && LAGE.has(this.base) && LAGE.has(this.mood) && now - this.since < HOLD) return; // schedule() holt es nach
     this.since = now;
     this.tune(this.base);
+  }
+  private tock = 0; // Sekunde des letzten Uhrschlags
+  private wish = ''; // Stück, das der Spieler in den Einstellungen gewählt hat
+  get wished(): string { return this.wish; }
+  /** Ein Stück zum Anhören; '' oder das Ende des Stücks kehrt zur Musik der Lage zurück. */
+  hear(id: string): void {
+    const m = (Object.keys(PIECES) as Mood[]).find((k) => PIECES[k].some((x) => x.id === id));
+    this.wish = m ? id : '';
+    if (this.ctx) { this.endTake(1); this.nextChord = this.ctx.currentTime + 0.6; }
+    this.mood = m ?? this.base;
+    if (m) this.pieceAt[m] = PIECES[m].findIndex((x) => x.id === id);
+    for (const f of this.listeners) f();
   }
   /** Je mehr eigene Armeen kämpfen, desto dichter trommelt die Kriegsmusik. */
   setHeat(fights: number): void { this.heat = Math.min(1, fights / 6); }
@@ -174,6 +186,7 @@ class AudioEngine {
   }
   /** In Zwischensequenzen spielt die Musik leiser, damit Stimmen und Klänge der Szene vorn stehen. own: Musik der Szene, gilt bis zum Schluss. */
   setFilm(on: boolean, own: Mood | null = null): void {
+    if (on && this.wish) this.hear('');
     if (own && !this.own()) this.tune(own); else if (!on) this.tune(this.base);
     if (on !== this.film) { this.film = on; this.applyGains(); }
   }
@@ -368,14 +381,16 @@ class AudioEngine {
     bed('rain', 'highpass', 2600, 0.3, 1, 0.21, 0.12);
     bed('snow', 'bandpass', 760, 5, 0.7, 0.09, 0.6); // pfeift
     bed('town', 'lowpass', 240, 0.7, 0.5, 0.05, 0.2);
+    bed('crowd', 'bandpass', 430, 0.9, 0.8, 0.7, 0.35); // Gemurmel
+    bed('fire', 'lowpass', 190, 0.6, 0.7, 0.9, 0.35);
     this.setScene(this.scene, this.herd);
   }
 
   setScene(q: Scene, herd: FaunaKind | '' = ''): void {
     this.scene = q; this.herd = herd;
     if (!this.ctx) return;
-    const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075, snow: 0.3, town: 0.06 } as const;
-    for (const k of ['sea', 'wind', 'rain', 'snow', 'town'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
+    const t = this.ctx.currentTime, loud = { sea: 0.1, wind: 0.2, rain: 0.075, snow: 0.3, town: 0.06, crowd: 0.11, fire: 0.07 } as const;
+    for (const k of ['sea', 'wind', 'rain', 'snow', 'town', 'crowd', 'fire'] as const) this.beds[k]?.gain.setTargetAtTime(q[k] * loud[k], t, 0.9);
   }
 
   /** Einzelne Rufe aus der Landschaft; läuft einmal je Sekunde. */
@@ -391,6 +406,12 @@ class AudioEngine {
       else this.bird(at, o, q.jungle, 0.6);
     }
     if (r() < q.town * 0.03) { const o = pan(); for (let i = 0; i < 3; i++) for (const [k, v] of [[1, 0.02], [2.4, 0.01], [3.9, 0.005]]) this.tone(392 * k, at + i * 1.3, 2.4 / k, v * q.town, 'sine', o, 0, 0.004, 0.8); } // Glocken
+    if (r() < q.crowd * 0.75) this.chatter(at, pan(), q.crowd);
+    if (q.fire) for (let i = 0; i < 9 * q.fire; i++) if (r() < 0.6) this.hiss(at - 0.05 + r(), 0.012 + r() * 0.03, (0.02 + r() * r() * 0.09) * q.fire, 'bandpass', 900 + r() * 2600, 1.2, this.ambient, 0.15); // Knistern
+    if (q.clock) { // Ticktack im festen Takt
+      const now = this.ctx!.currentTime, n = Math.max(this.tock + 1, Math.ceil(now + 0.05));
+      if (n < now + 1.5) { this.tock = n; this.hiss(n, 0.022, 0.11 * q.clock, 'bandpass', n % 2 ? 2300 : 1750, 5, this.ambient, 0.35); this.tone(n % 2 ? 620 : 470, n, 0.035, 0.026 * q.clock, 'sine', this.ambient, 0, 0.002, 0.35); }
+    }
     if (this.herd && this.ctx!.currentTime > this.quiet && r() < 0.14 && q.front < 0.4) { this.quiet = this.ctx!.currentTime + 7; this.animal(this.herd, at, pan()); }
   }
 
@@ -402,6 +423,15 @@ class AudioEngine {
     this.wet.set(p, this.wet.get(this.ambient)!);
     window.setTimeout(() => p.disconnect(), (at - this.ctx!.currentTime + 7) * 1000);
     return p;
+  }
+
+  /** Ein paar Silben ohne Worte, wie aus einem Gespräch nebenan; manchmal ein Lachen. */
+  private chatter(at: number, o: AudioNode, loud: number): void {
+    const r = Math.random, f = r() < 0.5 ? 105 + r() * 35 : 185 + r() * 50, laugh = r() < 0.12, n = laugh ? 5 : 3 + Math.floor(r() * 4);
+    for (let i = 0, d = 0; i < n; i++) {
+      const l = laugh ? 0.09 : 0.09 + r() * 0.12, g = f * (laugh ? 1.5 - i * 0.07 : 1.1 - (i / n) * 0.2 + r() * 0.12);
+      this.cry(o, at + d, l, 0.035 * loud, g, g * 0.92, 420 + r() * 700, 0); d += l + (laugh ? 0.07 : 0.02 + r() * 0.05);
+    }
   }
 
   /** Vogelstimme: Triller, Ruf aus zwei Tönen oder kurze Strophe. */
@@ -523,11 +553,12 @@ class AudioEngine {
       const p = this.piece;
       this.playChord(this.nextChord, p, this.take!);
       this.nextChord += p.sec;
-      if (this.chordIdx < p.chords.length * p.rounds || this.mood === 'title') continue; // das Startthema läuft durch
+      if (this.chordIdx < p.chords.length * p.rounds || (this.mood === 'title' && !this.wish)) continue; // das Startthema läuft durch
       this.nextChord += BREATH;
       const old = this.take!; // klingt von selbst aus
       window.setTimeout(() => { old.disconnect(); this.wet.get(old)?.disconnect(); }, (p.sec + BREATH + 6) * 1000);
       this.take = null;
+      if (this.wish) { this.wish = ''; this.mood = this.base; for (const f of this.listeners) f(); }
     }
   }
 

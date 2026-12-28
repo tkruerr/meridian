@@ -67,12 +67,23 @@ describe('Klang', () => {
     expect(sceneMood('cake')).toBe('play');
     expect(sceneMood('coup')).toBe('tense');
     expect(sceneMood('table')).toBe('grand');
+    expect(sceneMood('parting:no2')).toBe('play');
+    expect(sceneMood('midnight:3')).toBe('grand');
     expect(sceneMood('band')).toBe(null); // hier spielt der Spieler selbst
     const now = () => (audio as unknown as { mood: string }).mood;
     audio.setMood('war'); audio.setFilm(true, 'play'); expect(now()).toBe('play');
     audio.setFilm(true, 'tense'); expect(now()).toBe('play');
     audio.setMood('peace'); expect(now()).toBe('play');
     audio.setFilm(false); expect(now()).toBe('peace');
+  });
+
+  it('Ein gewähltes Stück spielt, bis eine Szene kommt', () => {
+    const now = () => (audio as unknown as { mood: string }).mood;
+    audio.setMood('peace'); audio.hear('march'); expect(now()).toBe('war'); expect(audio.wished).toBe('march');
+    audio.setMood('golden'); expect(now()).toBe('war');
+    audio.setFilm(true); expect(audio.wished).toBe(''); expect(now()).toBe('golden'); audio.setFilm(false);
+    audio.hear('gibt es nicht'); expect(audio.wished).toBe('');
+    expect(new Set(all.map((p) => p.id)).size).toBe(all.length);
   });
 
   it('Die Musik folgt der Lage', () => {
