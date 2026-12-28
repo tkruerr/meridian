@@ -23,6 +23,13 @@ function pine(c: Ctx, f: string, x: number, y: number, h: number): void { for (l
 
 const raceSky = (c: Ctx, f: string): void => { c.fillStyle = '#8ec5e8'; c.fillRect(0, 0, W, H); for (const [x, y] of [[24, 14], [104, 10]] as const) for (const d of [-9, 0, 10]) { c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x + d, y - (d ? 0 : 3), 9, 6, 0, 0, 7); c.fill(); } c.fillStyle = f; c.fillRect(0, 60, W, 24); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(0, 60, W, 2); };
 const DRAWN: Record<string, (c: Ctx) => void> = {
+  orchard(c) {
+    box(c, '#a8d0e0', 0, 0, W, H); hill(c, '#b8c46a', 30, 60, 60, 30); hill(c, '#a0b45a', 100, 62, 60, 28); box(c, '#a89a54', 0, 70, W, 30); box(c, '#6e4424', 20, 18, 92, 58, 3); box(c, '#f0dcb0', 24, 22, 84, 50, 2); const f = ['#d8403c', '#f6d244', '#7a50b0', '#84b840', '#f09040'], q = [0, 0, 1, 3, 2, 2, 1, 0, 3, 3, 4, 2, 1, 4, 4, 0, 0, 1];
+    for (let i = 0; i < 18; i++) { const x = 31 + (i % 6) * 14, y = 31 + Math.floor(i / 6) * 16; if (q[i] === 1) oval(c, f[1], x, y, 6.4, 4.6, -0.4); else if (q[i] === 3) { oval(c, f[3], x, y + 2, 5, 5); oval(c, f[3], x, y - 2.5, 3, 4); } else if (q[i] === 2) for (const [a, b] of [[-3, -2], [3, -2], [0, 3]]) oval(c, f[2], x + a, y + b, 3); else oval(c, f[q[i]], x, y, 5.6); line(c, '#6a4428', 1, x, y - 5, x + 1, y - 8); } box(c, '#d8483a', 14, 10, 104, 10, 2); for (let i = 0; i < 5; i++) box(c, '#fff4e0', 24 + i * 20, 10, 10, 10);
+  },
+  airtent(c) {
+    box(c, '#fff0d0', 0, 0, W, H); for (let i = 0; i < 9; i += 2) { c.fillStyle = '#f0705c'; c.beginPath(); c.moveTo(66, -30); c.lineTo(i * 15 - 2, H); c.lineTo(i * 15 + 13, H); c.fill(); } const f = ['#e05048', '#4896dc', '#f6cc46', '#5ab878', '#e878b4']; for (let i = 0; i < 17; i++) { const x = 16 + (i % 7) * 16.6 + (i > 6 ? (i > 13 ? 28 : 6) : 0), y = 16 + Math.floor(i / 7) * 21; line(c, 'rgba(120,90,80,.6)', 0.8, x, y + 8, x + 1, y + 16); oval(c, f[(i * 3 + (i >> 2)) % 5], x, y, 7, 8.4); oval(c, 'rgba(255,255,255,.6)', x - 2.4, y - 3, 1.4, 2.4); }
+  },
   paddock(c) {
     box(c, '#8cb462', 0, 0, W, H); hill(c, '#a8c880', 30, 14, 60, 14); hill(c, '#98be70', 104, 14, 50, 12); box(c, '#b8dce8', 0, 0, W, 5); for (let i = 0; i < 14; i++) line(c, 'rgba(70,110,50,.5)', 1, (i * 37) % 130, 24 + ((i * 23) % 58), ((i * 37) % 130) - 1, 20 + ((i * 23) % 58));
     box(c, 'rgba(47,154,138,.45)', 24, 30, 40, 34, 2); box(c, 'rgba(216,122,58,.45)', 66, 30, 40, 34, 2); for (const [x, y] of [[40, 48], [50, 56]]) { for (const [a, b] of [[-4, 0], [0, -3], [4, 0], [0, 1]]) oval(c, '#f8f2e6', x + a, y + b, 4.4); oval(c, '#4a3c40', x + 8, y - 2, 2.8, 3.2); } box(c, '#b8683c', 76, 42, 18, 10, 4); oval(c, '#fbf0e0', 82, 46, 3); box(c, '#b8683c', 92, 37, 7, 8, 3); for (const x of [78, 90]) box(c, '#6a4430', x, 51, 2, 6);
