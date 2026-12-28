@@ -3,6 +3,8 @@
 import { QUIZ_STAB, type quizShape } from '../sim/quiz';
 import { topicHtml } from './art';
 import { t } from './i18n';
+import { SIGHT } from './sights';
+import type { SightId } from '../sim/types';
 import { box, glow, line, oval } from './slips';
 import type { WinCtx } from './windows';
 
@@ -11,7 +13,7 @@ type Land = { tag: string; color: readonly number[] };
 type FlagFn = (l: Land, x: number, y: number, w: number, h: number) => void;
 export const QUIZ_FILM = 53; // Platz in FILMS (main.ts)
 /** head: Wort auf der Tafel; land: Flagge auf der Tafel; shape: Umriss; names: Text unter den Antworten, leer bei der Flaggenfrage */
-export interface QuizShot { what: 'door' | 'ask' | 'end'; kind?: string; picks?: Land[]; names?: string[]; head?: string; land?: Land; shape?: ReturnType<typeof quizShape>; ok?: number; pick?: number; n?: number }
+export interface QuizShot { what: 'door' | 'ask' | 'end'; kind?: string; sight?: SightId; picks?: Land[]; names?: string[]; head?: string; land?: Land; shape?: ReturnType<typeof quizShape>; ok?: number; pick?: number; n?: number }
 const INK = '#0b1220', SK = ['#f0c9a4', '#8a5a3c', '#d9a274', '#e8b98c'], TOP = ['#a8443a', '#3f6a94', '#c8963a', '#5a7a4a', '#7a5488', '#b06a3a'], PX = [314, 500, 686] as const, PY = 340, PW = 166, PH = 122;
 export const quizSpot = (i: number): [number, number, number, number] => [PX[i] - PW / 2, PY - PH / 2, PW, PH];
 /** Kinder und Zuschauer in jeder Szene: schlank, in gedeckten Farben und mit einer Lichtkante von der Abendsonne; Füße 26 k unter y */
@@ -37,6 +39,8 @@ function ask(c: Ctx, s: QuizShot, t: number, flag: FlagFn): void {
   const done = s.pick !== undefined, good = s.pick === s.ok, picks = s.picks ?? [], X = 500, Y = 160; box(c, 'rgba(60,40,16,.3)', 314, 68, 380, 192, 8); box(c, '#8a6234', 308, 62, 384, 194, 8); box(c, '#2f5a4a', 318, 72, 364, 174, 4); for (let i = 0; i < 7; i++) line(c, 'rgba(255,255,255,.05)', 9, 340 + i * 50, 90 + ((i * 37) % 60), 380 + i * 46, 100 + ((i * 53) % 110)); box(c, '#8a6234', 330, 252, 340, 9, 3); box(c, '#fff', 420, 247, 26, 6, 2); box(c, '#ffd36b', 456, 247, 20, 6, 2);
   if (s.kind === 'shape' && s.shape) shape(c, s.shape, X, Y, 330, 150);
   else if (s.kind === 'near' && s.land) { flag(s.land, X - 54, 92, 108, 70); label(c, s.head ?? '', X, 186, 320, 25, '#fff'); for (const d of [-1, 1]) { line(c, '#ffd98a', 4, X + 84 * d, 127, X + 140 * d, 127); line(c, '#ffd98a', 4, X + 126 * d, 115, X + 140 * d, 127, X + 126 * d, 139); label(c, '?', X + 158 * d, 128, 30, 34, '#ffd98a'); } }
+  else if (s.kind === 'sight' && s.sight) { c.save(); c.translate(X, 238); SIGHT[s.sight](c, t); c.restore(); }
+  else if (s.kind === 'north') { for (const [r, w] of [[70, 4], [52, 2]]) { c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = w; c.beginPath(); c.arc(X, Y, r, 0, 7); c.stroke(); } for (let i = 0; i < 4; i++) { c.save(); c.translate(X, Y); c.rotate(i * Math.PI / 2 + (i ? 0 : 0.04 * Math.sin(t * 3))); cut(c, i ? '#fff' : '#ff9a8a', -11, 0, 0, i ? -46 : -64, 11, 0); c.restore(); } line(c, '#ffd98a', 6, X + 118, 214, X + 118, 104 + 4 * Math.sin(t * 4)); cut(c, '#ffd98a', X + 100, 110 + 4 * Math.sin(t * 4), X + 118, 82 + 4 * Math.sin(t * 4), X + 136, 110 + 4 * Math.sin(t * 4)); for (const [x, y, r] of [[-120, 96, 12], [-98, 112, 7], [-136, 114, 6]]) for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; line(c, '#fff', 2.6, X + x - r * Math.cos(a), y - r * Math.sin(a), X + x + r * Math.cos(a), y + r * Math.sin(a)); } cut(c, 'rgba(255,217,138,.85)', X - 146, 214, X - 118, 172, X - 90, 214); }
   else if (s.kind === 'size') { for (let i = 0; i < 3; i++) { const r = 20 + i * 13; c.strokeStyle = i > 1 ? '#ffd98a' : '#fff'; c.lineWidth = 4; c.beginPath(); for (let q = 0; q <= 12; q++) { const a = (q / 12) * Math.PI * 2, z = r * (1 + 0.16 * Math.sin(a * 3 + i * 2)); c.lineTo(392 + i * 104 + z * Math.cos(a), Y + z * 0.9 * Math.sin(a)); } c.stroke(); } }
   else if (s.kind === 'rich') for (let i = 0; i < 3; i++) for (let j = 0; j <= i * 2 + 1; j++) { oval(c, '#b8862a', 392 + i * 106, 222 - j * 17, 34, 11); oval(c, '#ffd36b', 392 + i * 106, 218 - j * 17, 34, 11); }
   else if (s.kind === 'city') { for (let i = 0; i < 9; i++) { const h = 30 + ((i * 41) % 52); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; c.strokeRect(352 + i * 33, 232 - h, 27, h); for (let q = 0; q < h / 18 - 1; q++) box(c, '#ffd98a', 362 + i * 33, 240 - h + q * 16, 7, 7, 1); } label(c, s.head ?? '', X, 112, 330, 38, '#fff'); }
