@@ -182,6 +182,19 @@
     }
   },
   {
+    "id": "2026-12-28-thronhund",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Ein Hund auf deinem Thron",
+      "en": "A dog on your throne"
+    },
+    "text": {
+      "de": "Wer einem Lehnsherrn dient, bekommt jetzt vier neue Wünsche auf den Tisch: ein Gedicht mit 84 Strophen, einen Hund mit Krone, eine fremde Uhrzeit und einen Strand für einen allein. Mitmachen, heimlich Streiche spielen oder Nein sagen, das entscheidest wie immer du.",
+      "en": "If you serve a liege, four new wishes now land on your desk: a poem with 84 verses, a dog with a crown, a foreign time of day and a beach for one. Play along, pull a secret prank or say no, that is up to you as always."
+    }
+  },
+  {
     "id": "2026-12-28-treppe",
     "date": "2026-12-28",
     "image": "vote",
