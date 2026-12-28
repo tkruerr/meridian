@@ -1,5 +1,18 @@
 [
   {
+    "id": "2026-12-28-tierische-enden",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Kampagne: Zwei tierische Enden",
+      "en": "Campaign: two endings with animals"
+    },
+    "text": {
+      "de": "Die Geschichte hat jetzt zwölf Enden. Zwei davon findest du nur, wenn du dich vorher um den Papagei Admiral oder die Katze Null gekümmert hast.",
+      "en": "The story now has twelve endings. Two of them you will only find if you have taken care of Admiral the parrot or Zero the cat along the way."
+    }
+  },
+  {
     "id": "2026-12-28-enden-nachlesen",
     "date": "2026-12-28",
     "image": "sea",
