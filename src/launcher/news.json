@@ -117,6 +117,45 @@
     }
   },
   {
+    "id": "2026-12-28-schlosstreppe",
+    "date": "2026-12-28",
+    "image": "strait",
+    "title": {
+      "de": "Händedruck auf der Grenzbrücke",
+      "en": "Handshake on the border bridge"
+    },
+    "text": {
+      "de": "Verträge werden nicht mehr nur im Pressesaal besiegelt: Ihr trefft euch auf der Schlosstreppe, am Hafen, auf der Brücke an der Grenze oder auf dem Marktplatz. Jedes Länderpaar hat seinen festen Ort. Und wer geht, geht jetzt in den Garten, in den Schnee oder ans Meer.",
+      "en": "Treaties are no longer sealed only in the press room: you meet on the palace steps, at the harbour, on the border bridge or in the market square. Every pair of countries has its own place. And whoever leaves now walks out into the garden, the snow or down to the sea."
+    }
+  },
+  {
+    "id": "2026-12-28-krisengespraech",
+    "date": "2026-12-28",
+    "image": "duel",
+    "title": {
+      "de": "Krisengespräch in der Badewanne",
+      "en": "Crisis talks in the bathtub"
+    },
+    "text": {
+      "de": "Wenn das rote Telefon klingelt, wird jetzt genau dort verhandelt, wo es dich erwischt: in der Palastküche, in der Badewanne, im Bett um drei Uhr nachts, am Frühstückstisch oder auf der Kegelbahn. Auch Verschwörer haben neue Verstecke, vom Taubenschlag bis zum leeren Haus voller Pizzakartons.",
+      "en": "When the red telephone rings, you now negotiate wherever it catches you: in the palace kitchen, in the bathtub, in bed at three in the morning, at the breakfast table or at the bowling alley. Conspirators have new hideouts too, from a dovecote to an empty house full of pizza boxes."
+    }
+  },
+  {
+    "id": "2026-12-28-gipfelorte",
+    "date": "2026-12-28",
+    "image": "port",
+    "title": {
+      "de": "Gipfel auf der Jacht",
+      "en": "Summit on the yacht"
+    },
+    "text": {
+      "de": "Verhandelt wird jetzt auch im Rosenpavillon, im fahrenden Salonwagen, auf einer Jacht, in der Berghütte und vor dem großen Aquarium. Und am Flughafen reicht ein Händedruck nicht mehr immer: Mal verbeugst du dich, mal stößt ihr mit Apfelsaft an. Nicht zu fest, sonst gibt es Scherben!",
+      "en": "Talks now also take place in a rose pavilion, a moving saloon car, on a yacht, in a mountain hut and by a great aquarium. And at the airport a handshake is not always enough: sometimes you bow, sometimes you clink glasses of apple juice. Not too hard, or there will be shards!"
+    }
+  },
+  {
     "id": "2026-12-28-kapitel-noch-einmal",
     "date": "2026-12-28",
     "image": "vote",
