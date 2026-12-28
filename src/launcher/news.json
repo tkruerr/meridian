@@ -208,6 +208,19 @@
     }
   },
   {
+    "id": "2026-12-28-fensterpause",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "In Ruhe einstellen",
+      "en": "Settings in peace"
+    },
+    "text": {
+      "de": "Solange die Einstellungen oder die Spielstände offen sind, steht die Zeit. Danach läuft sie im gewählten Tempo weiter.",
+      "en": "Time stands still while the settings or saved games are open. Afterwards it goes on at your chosen speed."
+    }
+  },
+  {
     "id": "2026-12-28-zeichen",
     "date": "2026-12-28",
     "image": "city",
@@ -231,6 +244,32 @@
     "text": {
       "de": "Frag die Spielhilfe jetzt einfach so, wie du sprichst: „Wie gewinne ich?“ führt zum Ziel. Neu erklärt sind Speichern, Einstellungen, Schwierigkeit, Spielarten, Abkommen und was hilft, wenn das Spiel ruckelt.",
       "en": "Ask the game guide the way you talk: “How do I win?” now gets you there. New topics explain saving, settings, difficulty, game modes, deals and what helps when the game stutters."
+    }
+  },
+  {
+    "id": "2026-12-28-prachtbauten",
+    "date": "2026-12-28",
+    "image": "city",
+    "title": {
+      "de": "Prachtbauten: deine Stadt bekommt eine Oper",
+      "en": "Grand buildings: your city gets an opera"
+    },
+    "text": {
+      "de": "Wer viel in eine Stadt steckt, darf dort einen Prachtbau errichten: Opernhaus, Börse, Sternwarte, Messepalast oder Heldentor. Jeder hilft dem ganzen Land. Aber Vorsicht, auch die Nachbarn bauen, und wer eine Stadt erobert, bekommt das Haus gleich dazu.",
+      "en": "Put a lot into one city and you may put up a grand building there: opera house, stock exchange, observatory, trade palace or heroes' gate. Each one helps the whole country. But careful, your neighbours build too, and whoever captures a city gets the building with it."
+    }
+  },
+  {
+    "id": "2026-12-28-forschungsbund",
+    "date": "2026-12-28",
+    "image": "moon",
+    "title": {
+      "de": "Forschungsbund: zu zweit geht es schneller",
+      "en": "Research alliance: faster together"
+    },
+    "text": {
+      "de": "Gründe mit einem guten Freund einen Forschungsbund. Was dein Partner schon kann, lernst du viel schneller, und er lernt genauso von dir. Also wähl gut: Das klügste Land hilft dir am meisten, aber vielleicht steht es eines Tages auf der anderen Seite.",
+      "en": "Found a research alliance with a good friend. Whatever your partner already knows, you learn much faster, and they learn from you in the same way. So choose well: the smartest country helps you most, but one day it may stand on the other side."
     }
   },
   {

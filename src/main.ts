@@ -550,7 +550,9 @@ const deck = new Deck();
 let slowOn = (() => { try { return localStorage.getItem('meridian.slow') !== '0'; } catch { return true; } })(); // Zeitlupe, solange eine Entscheidung offen liegt
 let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steht
 const holding = (): boolean => slowOn && askHolds && deck.asking();
-const pace = () => (holding() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+/** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
+const inMenus = (): boolean => started && (soundOpen || savesOpen);
+const pace = () => (holding() || inMenus() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
 let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
@@ -1296,6 +1298,8 @@ function handleEvents(evs: GameEvent[]) {
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
       case 'mine': key = 'ev_mine'; keys = { what: 'res_' + e.r }; cls = 'good'; break;
+      case 'grand': if (e.country === p || e.from === p) { key = e.from < 0 ? 'ev_grandDone' : e.country === p ? 'ev_grandWon' : 'ev_grandLost'; keys = { g: 'gr_' + e.id }; ids = { by: e.country }; raw = { city: `city:${e.city}` }; cls = e.country === p ? 'good' : 'bad'; } break;
+      case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
       case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
       case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
       case 'pactSwap': key = 'ev_pactSwap'; ids = { c: e.by, h: e.out }; cls = ''; break;
@@ -1610,6 +1614,8 @@ function rawSound(e: GameEvent, p: number): Sfx | null {
     case 'wonder': return e.country === p && e.done ? 'triumph' : null;
     case 'wonderLost': return e.country === p ? 'loss' : null;
     case 'mine': return 'notify';
+    case 'grand': return e.country === p ? 'triumph' : e.from === p ? 'loss' : null;
+    case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
     case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
@@ -2387,7 +2393,7 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
     case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
@@ -3148,7 +3154,7 @@ function renderSound() {
   const slider = (k: 'master' | 'music' | 'sfx' | 'ambient') => `<label><span>${esc(t('vol_' + k))}</span>
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
+    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}${s.player >= 0 && speed > 0 ? ' ' + esc(t('set_hold')) : ''}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(touchUI() ? t('mute').replace(/ \(.*\)$/, '') : t('mute'))}</span></label>
     ${canBuzz() ? `<label class="check"><input type="checkbox" name="buzz" ${buzzes() ? 'checked' : ''}><span>${esc(t('buzz'))}</span></label>` : ''}
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>

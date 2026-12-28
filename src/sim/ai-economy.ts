@@ -6,6 +6,7 @@ import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, inve
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
 import { buildSlots, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
+import { buildGrand, cityLevels, GRAND_IDS, GRAND_LEVELS, GRANDS, grandBlock, grandCities, grandCost, grandSlots } from './grand';
 import { linked, relation } from './diplomacy';
 import { COURSE_IDS, COURSES, mods, WONDERS, type Fx } from './mods';
 import { PROJECTS, projectCost, startProject } from './projects';
@@ -183,6 +184,13 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
         if ((x.b.fort ?? 0) < MAX_LEVEL) offer((x.cell === c.capital ? 0.03 : 0.012) * p.wDef * 2 * (0.4 + dng) / (1 + (x.b.fort ?? 0)), buildCost(s, id, i, 'fort'), () => buildInCity(s, id, i, 'fort'));
         if (air && (x.b.airbase ?? 0) < MAX_LEVEL) offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
       }
+    }
+    const own = grandCities(s, id);
+    if (own.length < grandSlots(s, id)) {
+      let at = -1;
+      for (const i of list) if (!s.cities[i].grand && cityLevels(s.cities[i]) >= GRAND_LEVELS && (at < 0 || s.cities[i].pop > s.cities[at].pop || (s.cities[i].cell === c.capital))) at = i;
+      const fav = GRAND_IDS[(id * 7 + own.length) % GRAND_IDS.length]; // jedes Land hat seinen Geschmack, sonst stünde überall eine Börse
+      if (at >= 0) for (const g of GRAND_IDS) { const b = grandBlock(s, id, at, g, own); if (b === '' || b === 'gold') offer(fxValue(GRANDS[g], p, mind) * (g === fav ? 6 : 1), grandCost(s, id), () => buildGrand(s, id, at, g)); }
     }
     if (!c.wonder && wonderSize(s, id)) for (const w of WONDERS) {
       if (!hasTech(s, id, w.tech)) continue;
