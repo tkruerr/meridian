@@ -861,7 +861,10 @@
     "id": "2026-12-28-grenzen",
     "date": "2026-12-28",
     "image": "land",
-    "title": { "de": "Klare Grenzen auf der Weltkarte", "en": "Clean borders on the world map" },
+    "title": {
+      "de": "Klare Grenzen auf der Weltkarte",
+      "en": "Clean borders on the world map"
+    },
     "text": {
       "de": "Nach vielen Kriegen zogen sich bisher schmale Streifen quer durch fremde Länder. Jetzt begradigen die Länder ihre Grenzen nach dem Frieden von selbst, und du erkennst auch nach Jahren, wem was gehört. Städte bleiben bei ihrem Land. Du selbst verlierst dabei kein einziges Feld.",
       "en": "After many wars, narrow strips used to run right through other countries. Now countries straighten their borders after a peace by themselves, and even years later you can see who owns what. Cities stay with their country. You never lose a single field to this."
@@ -1034,6 +1037,19 @@
     "text": {
       "de": "Im Startfenster blätterst du jetzt mit zwei Pfeilen oder dem Mausrad durch die letzten dreißig Neuigkeiten. Alles Ältere steht weiter unter „Änderungen“.",
       "en": "In the launcher you can now page through the latest thirty news items with two arrows or the mouse wheel. Everything older is still listed under “Changes”."
+    }
+  },
+  {
+    "id": "2026-12-28-tagesrunde-serie",
+    "date": "2026-12-28",
+    "image": "dawn",
+    "title": {
+      "de": "Eine Serie für die Tagesrunde",
+      "en": "A streak for the daily round"
+    },
+    "text": {
+      "de": "Spielst du die Tagesrunde an mehreren Tagen hintereinander, zählt das Spiel deine Serie mit. Du siehst sie direkt auf dem Knopf.",
+      "en": "Play the daily round several days in a row and the game keeps count of your streak. You can see it right on the button."
     }
   },
   {
@@ -4511,7 +4527,10 @@
     "id": "2026-12-28-empfang",
     "date": "2026-12-28",
     "image": "city",
-    "title": { "de": "Mara empfängt deine Gäste", "en": "Mara receives your guests" },
+    "title": {
+      "de": "Mara empfängt deine Gäste",
+      "en": "Mara receives your guests"
+    },
     "text": {
       "de": "Lässt du einen Gast im Palast warten, geht er nicht mehr ungehört nach Hause. Führt Mara das Innere, hört sie ihn nach 20 Tagen an und hilft, wenn das Gold reicht. Monate später meldet er sich wieder und erzählt, was daraus wurde.",
       "en": "If you keep a guest waiting in the palace, they no longer go home unheard. When Mara runs home affairs, she listens to them after 20 days and helps if there is enough gold. Months later they return and tell you what came of it."
