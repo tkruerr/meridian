@@ -36,6 +36,8 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'heir', ch: 1, who: 'otto', art: 'speaker', opt: [{ fx: { stab: 6 }, next: 'trust' }, { fx: { gold: 25 }, next: 'trust' }, { tone: 'shade', fx: { stab: 3, gold: 12 }, next: 'trust' }] },
   { id: 'wreck', ch: 1, who: 'mara', art: 'letters', opt: [{ fx: { gold: -5 }, next: 'trust' }, { tone: 'voice', fx: { stab: 6 }, next: 'trust' }, { tone: 'shade', fx: { gold: 25 }, next: 'trust' }] },
   { id: 'hour', ch: 1, who: 'unknown', art: 'crowd', opt: [{ tone: 'voice', fx: { stab: 4, gold: -5 }, next: 'trust' }, { tone: 'shade', fx: { stab: -3 }, next: 'trust' }, { tone: 'might', fx: { gold: 25, stab: -4 }, next: 'trust' }] },
+  { id: 'cold', ch: 1, who: 'mara', art: 'letters', opt: [{ tone: 'shade', fx: { gold: -5, research: 0.1 }, next: 'trust' }, { tone: 'voice', fx: { stab: 2, threat: 2 }, next: 'trust' }, { tone: 'might', fx: { stab: -2, morale: 1 }, next: 'trust' }] },
+  { id: 'rumour', ch: 1, who: 'emil', art: 'headline', opt: [{ tone: 'voice', fx: { gold: -8, stab: 3 }, next: 'trust' }, { tone: 'shade', fx: { gold: -5, threat: -3 }, next: 'trust' }, { tone: 'might', fx: { stab: -4, men: 0.05 }, next: 'trust' }] },
   { id: 'heirLate', ch: 1, who: 'emil', art: 'headline', opt: [{ fx: { gold: -15, stab: 4 }, next: 'trust' }, { fx: { stab: -6 }, next: 'trust' }, { tone: 'voice', fx: { stab: 1, gold: -5 }, next: 'trust' }] },
   { id: 'trust', ch: 1, who: 'mara', art: 'vault', opt: [{ next: 'coup' }, { next: 'coup' }, { next: 'coup' }] },
   // Kapitel 2: Der Marschall
@@ -131,6 +133,9 @@ export const SAGA_SCENES: readonly SagaScene[] = [
   { id: 'robot', ch: 3, who: 'otto', during: ['glue'], art: 'boxes', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { research: 0.3, gold: -5 }, next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'stars', ch: 5, who: 'mole', during: ['bait'], art: 'letters', opt: [{ tone: 'shade', next: 'back' }, { tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'might', fx: { threat: -5 }, next: 'back' }] },
   { id: 'detour', ch: 6, who: 'emil', during: ['strike'], art: 'tank', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1, gold: -5 }, next: 'back' }] },
+  { id: 'class', ch: 1, who: 'mara', during: ['order', 'trace', 'vow'], art: 'crowd', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { gold: 12 }, next: 'back' }, { tone: 'might', fx: { morale: 1, men: 0.03 }, next: 'back' }] },
+  { id: 'hiccup', ch: 1, who: 'emil', during: ['order', 'trace', 'vow'], art: 'speaker', opt: [{ tone: 'voice', fx: { stab: 4 }, next: 'back' }, { tone: 'shade', fx: { threat: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
+  { id: 'stone', ch: 2, who: 'otto', during: ['arms', 'calm', 'spies'], art: 'bridge', opt: [{ tone: 'voice', fx: { stab: 2, rel: 8 }, next: 'back' }, { tone: 'shade', fx: { gold: 12, rel: -4 }, next: 'back' }, { tone: 'might', fx: { men: 0.05 }, next: 'back' }] },
   { id: 'icing', ch: 2, who: 'otto', during: ['war'], art: 'bread', opt: [{ tone: 'voice', fx: { stab: 3, weary: -0.15 }, next: 'back' }, { tone: 'shade', next: 'back' }, { tone: 'might', fx: { morale: 1 }, next: 'back' }] },
   { id: 'golf', ch: 3, who: 'voss', during: ['seat', 'witness', 'seize'], art: 'patron', opt: [{ tone: 'voice', fx: { stab: 3, threat: -2 }, next: 'back' }, { tone: 'shade', fx: { research: 0.15 }, next: 'back' }, { tone: 'might', fx: { morale: 1, gold: 10 }, next: 'back' }] },
   { id: 'paint', ch: 6, who: 'emil', during: ['swing', 'handshake', 'proof', 'dues', 'echo', 'stand', 'comb', 'scent'], art: 'patron', opt: [{ tone: 'voice', next: 'back' }, { tone: 'might', fx: { gold: -5, stab: 5 }, next: 'back' }, { tone: 'shade', fx: { gold: 20, threat: 1 }, next: 'back' }] },
@@ -168,10 +173,12 @@ function sideScene(s: GameState, x: Saga): SagaScene | undefined {
   return nextSide(x, q.id);
 }
 /** Zwischenspiele, die auch nach einem schnellen Erfolg noch passen: Sie handeln nicht von der Aufgabe selbst. */
-const LOOSE: ReadonlySet<string> = new Set(['bird', 'cuckoo', 'piano', 'dial', 'chess', 'goat', 'atlas', 'queue', 'perfume', 'golf', 'bill', 'statue', 'tango', 'fitting', 'lift', 'coats', 'cat', 'fax']);
+const LOOSE: ReadonlySet<string> = new Set(['class', 'hiccup', 'stone', 'bird', 'cuckoo', 'piano', 'dial', 'chess', 'goat', 'atlas', 'queue', 'perfume', 'golf', 'bill', 'statue', 'tango', 'fitting', 'lift', 'coats', 'cat', 'fax']);
 const LOOSE_GAP = 12;
+/** Diese vier öffnen später ein eigenes Ende. Sie kommen doppelt so oft dran, damit neue Szenen sie nicht verdrängen. */
+const DOORS: ReadonlySet<string> = new Set(['bird', 'goat', 'cat', 'choir']);
 function nextSide(x: Saga, task: string, ok: (id: string) => boolean = () => true): SagaScene | undefined {
-  const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), list = fresh.length ? fresh : free;
+  const free = SAGA_SCENES.filter((k) => k.during?.includes(task) && ok(k.id) && !x.log.some((l) => l.id === k.id) && ((k.id !== 'words' && k.id !== 'perch') || x.bird)), fresh = free.filter((k) => !x.known?.includes(k.id)), pool = fresh.length ? fresh : free, list = [...pool, ...pool.filter((k) => DOORS.has(k.id))];
   return list[(x.foe + x.marshal.length + SUSPECTS.indexOf(x.mole)) % Math.max(1, list.length)];
 }
 export const sagaScene = (id: string | undefined): SagaScene | undefined => SAGA_SCENES.find((x) => x.id === id);
@@ -253,8 +260,8 @@ const calmer = (_s: GameState, x: Saga): number => Math.round(120 * (x.folk ? EA
 
 export const SAGA_TASKS: readonly SagaTask[] = [
   { id: 'order', ch: 1, art: 'skycity', days: 540, goal: 4, won: 'heir', lost: 'heirLate', have: (s, x) => counter(s, 'built') + counter(s, 'tech') - (x.task!.base ?? 0) },
-  { id: 'trace', ch: 1, art: 'spy', days: 540, goal: 2, won: 'wreck', lost: 'heirLate', have: plus('spy') },
-  { id: 'vow', ch: 1, art: 'crowd', days: 480, goal: 120, won: 'hour', lost: 'heirLate', have: steady(SEIZE_STAB) },
+  { id: 'trace', ch: 1, art: 'spy', days: 540, goal: 2, won: 'wreck', lost: 'cold', have: plus('spy') },
+  { id: 'vow', ch: 1, art: 'crowd', days: 480, goal: 120, won: 'hour', lost: 'rumour', have: steady(SEIZE_STAB) },
   { id: 'arms', ch: 2, art: 'draftall', days: 365, goal: 4, won: 'drill', lost: 'raid', have: plus('recruits'), size: (s) => Math.max(1, Math.min(4, Math.floor(s.stats[s.player].manpowerCap / 15000))) },
   { id: 'calm', ch: 2, art: 'summit', days: 420, goal: 40, won: 'soup', lost: 'raid', have: (s, x) => (gone(s, x.foe) ? 40 : relation(s, s.player, x.foe) - (x.task!.base ?? 0)) },
   { id: 'spies', ch: 2, art: 'spy', days: 420, goal: 2, won: 'rails', lost: 'raid', have: plus('spy') },
