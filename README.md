@@ -580,17 +580,19 @@ Jeder Merge auf `main` wird geprüft und lässt sich ohne Handarbeit spielen:
 
 1. **GitHub Actions** (`.github/workflows/ci.yml`) prüft jeden Pull Request und jeden Stand auf `main`: Typen, Tests, Build.
 2. **Lokal spielen** (aktuell): `git pull && npm install && npm run build && npm run preview`. Ein schon offenes Spiel im Browser merkt den neuen Build und bietet das Update an.
-   Optional später **Cloudflare Pages** (siehe unten): baut `main` neu und stellt es online. Schlägt ein Test fehl, bricht der Build ab und die bisherige Version bleibt online.
+   **Im Browser und auf dem iPhone**: `.github/workflows/pages.yml` baut `main` und stellt es unter https://tkruerr.github.io/meridian/ online. Schlägt der Build fehl, bleibt die bisherige Version online.
 3. **Im Spiel**: Jeder Build legt `version.json` (Version, Commit, Zeit) neben `index.html`. Das laufende Spiel fragt sie beim Start, alle 15 Minuten und beim Zurückkehren in den Tab ab. Ist online eine neuere Version, erscheint oben rechts der Knopf „Neue Version“. Ein Klick speichert das laufende Spiel automatisch (Autosave) und lädt neu. Version und Build stehen unten im Spielstände-Fenster.
 
 Offline läuft weiter die zuletzt geladene Version; der Service Worker holt `index.html` immer zuerst aus dem Netz.
 
-### Später online stellen: Cloudflare Pages (kostenlos, Repo bleibt privat)
+### Auf dem iPhone spielen
 
-1. Bei [dash.cloudflare.com](https://dash.cloudflare.com) anmelden, **Workers & Pages → Erstellen → Pages → Mit Git verbinden**.
-2. GitHub verbinden und nur das Repository `meridian` freigeben.
-3. Einstellungen: Produktionszweig `main`, Framework „Keines“, Build-Befehl `npm test && npm run build`, Ausgabeverzeichnis `dist`. Die Node-Version kommt aus `.node-version`.
-4. Speichern. Das Spiel ist danach unter `https://<projektname>.pages.dev` erreichbar und lässt sich dort als App installieren bzw. offline spielen.
+Einmalig für die Webseite: im Repository unter **Settings → Pages → Source** „GitHub Actions“ wählen.
+
+1. https://tkruerr.github.io/meridian/ in Safari öffnen.
+2. **Teilen → Zum Home-Bildschirm**. Meridian bekommt ein eigenes Symbol, startet ohne Safari-Leisten und läuft nach dem ersten Start auch offline.
+
+Spielstände liegen auf dem Gerät. Zum Umziehen ein Spiel als Datei exportieren und dort importieren. Auch Safari und das Symbol auf dem Home-Bildschirm haben getrennte Spielstände.
 
 Die Versionsnummer steht in `package.json`. Für größere Updates dort erhöhen (z. B. `npm version minor --no-git-tag-version`); für den Update-Hinweis reicht aber jeder neue Commit.
 

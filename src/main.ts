@@ -1,3 +1,4 @@
+import 'pixi.js/unsafe-eval'; // Shader ohne eval: läuft auch auf Seiten mit strenger CSP
 import { NEWS, newsList } from './ui/whatsnew';
 import { DayLoop, MAX_BEHIND } from './ui/dayloop';
 import { mount, patch, touched } from './ui/mount';
