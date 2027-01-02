@@ -36,22 +36,22 @@ export const outageOpen = (s: GameState): boolean => !!s.outage && s.player >= 0
 export const outageCost = (s: GameState): number => OUT_PAY * Math.max(0.05, s.stats[s.player].income);
 export const outageMax = (x: Outage): number => x.par + OUT_SPARE;
 export function openOutage(s: GameState, seed = s.day * 13 + (s.relSeed ?? 0)): void {
-  const { grid, par } = gridMake(seed);
-  s.outage = { until: s.day + OUT_DAYS, grid, par, n: 0 };
+  const { grid, par } = gridMake(seed), kit = (s.outageKit = s.outageKit === 0 ? 1 : 0); // Strom und Wasser wechseln sich ab
+  s.outage = { ...(kit ? { kit } : {}), until: s.day + OUT_DAYS, grid, par, n: 0 };
   s.outageNext = s.day + OUT_GAP + jitter(s, 109, OUT_SPREAD);
   began(s, 'outage');
-  s.events.push({ type: 'outage', how: 'start' });
+  s.events.push({ type: 'outage', how: 'start', kit });
 }
 function finish(s: GameState, n: number): void {
-  delete s.outage; addStab(s, s.player, OUT_STAB[n]);
+  const kit = s.outage?.kit; delete s.outage; addStab(s, s.player, OUT_STAB[n]);
   if (n === GRID_H && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + OUT_MOOD);
-  s.events.push({ type: 'outage', how: 'done', n });
+  s.events.push({ type: 'outage', how: 'done', n, kit });
 }
 /** at: Kabelstück drehen, -1: so lassen, -2: eine Firma bezahlen */
 export function outageTurn(s: GameState, at: number): boolean {
   if (!outageOpen(s)) return false;
   const x = s.outage!, k = s.countries[s.player];
-  if (at === -2 && !x.n) { const v = outageCost(s); if (k.treasury < v) return false; k.treasury -= v; delete s.outage; s.events.push({ type: 'outage', how: 'paid' }); return true; }
+  if (at === -2 && !x.n) { const v = outageCost(s); if (k.treasury < v) return false; k.treasury -= v; delete s.outage; s.events.push({ type: 'outage', how: 'paid', kit: x.kit }); return true; }
   if (at === -1 && x.n) { finish(s, gridLit(x.grid)); return true; }
   if (!Number.isInteger(at) || at < 0 || at >= x.grid.length) return false;
   x.grid[at] = turned(x.grid[at]); x.n++;

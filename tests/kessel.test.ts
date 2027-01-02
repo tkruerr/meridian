@@ -35,3 +35,9 @@ it('Fremde Armee im Kessel: Suppe, Musik und die Lücke', () => {
   const x = loadGame(saveGame(s)), rel = relation(x, p, e); expect(kesselAct(x, 'gap')).toBe(true); expect(x.armies.find((q) => q.id === a.id)!.cell).toBe(x.countries[e].capital); expect(relation(x, p, e)).toBeGreaterThan(rel);
   a.morale = 0.9; s.countries[p].treasury = 100; expect(kesselAct(s, 'song')).toBe(true); expect(a.morale).toBeCloseTo(0.55); s.day += 40; kesselStep(s); expect(kesselOpen(s)).toBe(false);
 });
+it('Allein im fremden Land ist noch kein Kessel: Otto fragt erst, wenn das Essen knapp wird', () => {
+  const { s, a, b } = start(true); delete s.kessel; s.events = []; b.cell = s.countries[b.owner].capital;
+  for (const x of s.armies) if (x.owner === b.owner) x.cell = b.cell;
+  a.sup = 0.9; kesselStep(s); expect(kesselOpen(s)).toBe(false);
+  a.sup = 0.05; kesselStep(s); expect(kesselOpen(s)).toBe(true);
+});

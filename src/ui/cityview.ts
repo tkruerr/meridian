@@ -1,5 +1,6 @@
 // Stadtansicht im Städtefenster: wächst mit Einwohnern und Bauten, gleiche Stadt sieht immer gleich aus.
 
+import { bornName } from '../sim';
 import { at, blob, jet, limb, poly, soldier, tank, type Ctx } from '../render/scenes';
 import type { BuildingId, City } from '../sim';
 import { landmarkOn } from '../render/landmarks';
@@ -20,7 +21,7 @@ export interface CityLook { snow?: boolean; fire?: boolean; siege?: boolean }
 
 export function cityView(c: City, coastal: boolean, name: string, look: CityLook = {}): string {
   const lv = (b: BuildingId) => c.b[b] ?? 0;
-  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}${look.siege ? 'b!' : ''}`;
+  const key = `stadt${c.cell}:${Math.round(Math.sqrt(c.pop) / 6)}:${coastal}:${(['factory', 'barracks', 'fort', 'university', 'port', 'airbase'] as const).map(lv).join('')}${c.job ? 'b' : ''}${c.expo !== undefined ? 'x' : ''}${look.snow ? 's' : ''}${look.fire ? 'f' : ''}${look.siege ? 'b!' : ''}`;
   return `<img class="cityview" alt="${name}" src="${make(key, W, H, 2, (g) => draw(g, c, coastal, lv, look), true)}">`;
 }
 
@@ -65,7 +66,7 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
   }
   // Schnee bis an die Kante, an der Küste bleibt die Kaimauer als dunkler Streifen frei
   if (snow) { const ice = g.createLinearGradient(0, G, 0, H); ice.addColorStop(0, SNOW); ice.addColorStop(1, '#7f8fae'); g.fillStyle = ice; poly(g, 0, H, 0, G, coastal ? shore - 9 : shore, G, coastal ? shore - 3 : shore, H); }
-  const hill = city.de === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
+  const hill = bornName(city) === 'Kapstadt'; // der Tafelberg steht hinter der Stadt
   if (hill) { g.fillStyle = '#5d6f6a'; poly(g, 150, G, 214, G - 44, 238, G - 82, 424, G - 82, 448, G - 44, 514, G); g.fillStyle = 'rgba(255,240,205,.14)'; poly(g, 238, G - 82, 424, G - 82, 430, G - 73, 232, G - 73); }
   // Innenstadt mit erleuchteten Fenstern
   const n = 5 + Math.round(big * 11), x0 = 330 - n * 8.5;
@@ -108,6 +109,13 @@ function draw(g: Ctx, city: City, coastal: boolean, lv: (b: BuildingId) => numbe
     g.fillStyle = '#17324a'; g.fillRect(x - w, G - 20, w * 2, 22); g.beginPath(); g.ellipse(x, G - 31, 15, 16, 0, Math.PI, 0); g.fill(); g.fillRect(x - 16, G - 32, 32, 8); poly(g, x - 24, G - 20, x, G - 29, x + 24, G - 20);
     limb((g.strokeStyle = '#17324a', g), 1.8, x, G - 46, x, G - 55);
     g.fillStyle = IVORY; for (let k = -w + 4; k < w - 3; k += 7) g.fillRect(x + k, G - 17, 3, 16); g.fillRect(x - w, G - 20, w * 2, 2); g.fillRect(x - w - 2, G - 1, w * 2 + 4, 2.4);
+  }
+  if (city.expo !== undefined) { // Turm und Riesenrad der Weltausstellung
+    g.fillStyle = '#17324a'; poly(g, 104, G + 2, 116, G - 34, 119, G - 80, 121, G - 80, 124, G - 34, 136, G + 2, 129, G + 2, 120, G - 18, 111, G + 2);
+    g.fillRect(110, G - 36, 20, 3); g.fillRect(114, G - 60, 12, 2.4); g.fillStyle = GOLD; g.beginPath(); g.arc(120, G - 84, 4.4, 0, 7); g.fill();
+    g.strokeStyle = IVORY; g.lineWidth = 1.4; g.beginPath(); g.arc(156, G - 21, 17, 0, 7); g.stroke();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, x = 156 + Math.cos(a) * 17, y = G - 21 + Math.sin(a) * 17; limb(g, 0.7, 156, G - 21, x, y); g.fillStyle = ['#ee5a3c', GOLD, '#7fb2c9', '#8fd3a2'][k % 4]; g.fillRect(x - 2, y - 1, 4, 4); }
+    limb(g, 1.6, 156, G - 21, 148, G + 1); limb(g, 1.6, 156, G - 21, 164, G + 1);
   }
   if (port) { // Kai, Kräne und ein Frachter
     for (let i = 0; i < port; i++) { const x = 520 + i * 24; g.fillStyle = INK; g.strokeStyle = INK; g.fillRect(x - 12, G - 2, 34, 24); limb(g, 2.4, x, G, x, G - 40); limb(g, 2.4, x + 12, G, x + 12, G - 40); limb(g, 2.4, x - 14, G - 40, x + 34, G - 40); limb(g, 1.2, x + 6, G - 52, x - 12, G - 40); limb(g, 1.2, x + 6, G - 52, x + 32, G - 40); limb(g, 1.8, x + 6, G - 52, x + 6, G - 40); limb(g, 1, x + 28, G - 40, x + 28, G - 27); g.fillStyle = '#ee5a3c'; g.fillRect(x + 24, G - 27, 9, 6); }

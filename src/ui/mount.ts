@@ -18,13 +18,37 @@ function patchNodes(el: Element, next: ChildNode[]): void {
     else el.replaceChild(b, a);
   }
 }
+/** Merkt sich, was in Suchfeldern steht und wo der Cursor ist, und trägt es in das neue Feld ein: Wer gerade tippt, soll weitertippen können. */
+function keepTyping(el: Element): (() => void) | null {
+  const old = [...el.querySelectorAll<HTMLInputElement>('input[type=search]')].filter((x) => x.value);
+  if (!old.length) return null;
+  const was = old.map((x) => ({ x, v: x.value, on: document.activeElement === x, at: x.selectionStart }));
+  return () => {
+    if (was.every(({ x }) => x.isConnected)) return;
+    const fresh = [...el.querySelectorAll<HTMLInputElement>('input[type=search]')];
+    for (const { x, v, on, at } of was) {
+      const y = fresh.find((n) => n.placeholder === x.placeholder); if (!y || x.isConnected) continue;
+      y.value = v; if (on) { y.focus({ preventScroll: true }); y.setSelectionRange(at, at); }
+    }
+  };
+}
 const sameBox = (a: Element, b: Element) => a.tagName === b.tagName && a.attributes.length === b.attributes.length && [...b.attributes].every((x) => a.getAttribute(x.name) === x.value);
-function parse(html: string): DocumentFragment { const tpl = document.createElement('template'); tpl.innerHTML = html; return tpl.content; }
+/** Baut HTML auf. Was in `old` aufgeklappt ist, bleibt aufgeklappt. */
+function parse(html: string, old: Element): DocumentFragment {
+  const tpl = document.createElement('template'); tpl.innerHTML = html;
+  if (html.includes('<details')) {
+    const open = new Set([...old.querySelectorAll('details[open]>summary')].map((x) => x.textContent));
+    if (open.size) for (const x of tpl.content.querySelectorAll('details>summary')) if (open.has(x.textContent)) x.parentElement!.setAttribute('open', '');
+  }
+  return tpl.content;
+}
 
 /** Setzt den Inhalt eines Elements. false: Es stand schon genau so da. */
 export function patch(el: Element, html: string): boolean {
   if (shown.get(el) === html) return false;
-  patchNodes(el, [...parse(html).childNodes]);
+  const back = keepTyping(el);
+  patchNodes(el, [...parse(html, el).childNodes]);
+  back?.();
   shown.set(el, html);
   return true;
 }
@@ -32,12 +56,13 @@ export function patch(el: Element, html: string): boolean {
 let parts = new Map<string, ChildNode[]>(); // HTML-Stück → seine Elemente
 /** Setzt die Oberfläche aus Stücken zusammen; gleiche Stücke behalten ihre Elemente, ähnliche werden angepasst. */
 export function mount(root: Element, list: readonly string[]): void {
+  const back = keepTyping(root);
   const next = new Map<string, ChildNode[]>(), rest = new Set([...parts.values()].filter((n) => n.every((x) => x.parentNode === root))), all: ChildNode[] = [];
   const take = list.map((html) => { const old = parts.get(html); if (!old || !rest.has(old) || !clean.has(old)) return undefined; rest.delete(old); return old; });
   list.forEach((html, i) => {
     let nodes = take[i];
     if (!nodes) {
-      nodes = [...parse(html).childNodes];
+      nodes = [...parse(html, root).childNodes];
       const one = nodes.length === 1 && nodes[0] instanceof Element ? nodes[0] : null;
       if (one) for (const old of rest) {
         const a = old[0];
@@ -59,6 +84,7 @@ export function mount(root: Element, list: readonly string[]): void {
   // Nur verschieben, was nicht schon an seinem Platz steht: Umhängen würde Animationen und Rollstand zurücksetzen
   let at = root.firstChild;
   for (const n of all) { if (n === at) at = at.nextSibling; else root.insertBefore(n, at); }
+  back?.();
 }
 const clean = new WeakSet<ChildNode[]>();
 /** Der Inhalt eines Stücks wurde zwischendurch geändert: beim nächsten Aufbau vergleichen statt übernehmen. */

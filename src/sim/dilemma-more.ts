@@ -4,7 +4,7 @@
 
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
-import { LAGE } from './dilemma-lage';
+import { LAGE, NOT_LAGE } from './dilemma-lage';
 import { storyDef } from './story';
 import { hasTech } from './tech';
 import { isCore } from './state';
@@ -42,7 +42,7 @@ export const MORE_DILEMMAS: readonly MoreDilemma[] = [
   { kind: 'volunteers', a: { men: 0.2, threat: 3 }, b: { research: 0.15 } },
   { kind: 'lottery', a: { gold: -10, stab: 5 }, b: { gold: 14, stab: -5 } },
 ];
-export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? LAGE.find((d) => d.kind === kind) ?? storyDef(kind);
+export const moreDilemma = (kind: string): MoreDilemma | undefined => MORE_DILEMMAS.find((d) => d.kind === kind) ?? LAGE.find((d) => d.kind === kind) ?? NOT_LAGE.find((d) => d.kind === kind) ?? storyDef(kind);
 
 /** Ein Tageseinkommen, in dem die Folgen rechnen; im Exil zählt das von früher. */
 export const GAIN_FLOOR = 0.5, COST_FLOOR = 0.1;

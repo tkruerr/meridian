@@ -1,16 +1,23 @@
 // Städte und Rohstoffe: Jede Stadt gehört, wem ihre Zelle gehört. Gebäude wirken nach Ausbaugrad des ganzen Landes
 // (Summe der Stufen geteilt durch das Maximum), damit kleine Länder mit einer Stadt genauso viel davon haben wie große.
 
+import { bornName } from './christen';
+import { DUTY, dutyOf, pactValue } from './duty';
+import { bloomIncome } from './bloom';
+import { grandStep, grandTaken } from './grand';
 import { noteCapture } from './capture';
 import { slumpLoss } from './bubble';
 import { branchIncome } from './firm';
 import { baseRent } from './base';
 import { isYoung } from './found';
 import { roadIncome } from './road';
+import { visitIncome } from './tourism';
 import { wallRent } from './wall';
+import { storeRelease } from './store';
 import { straitIncome } from './strait';
 import { bump } from './counters';
 import { cellDistance } from './grid';
+import { dealPrice, resPrice } from './market';
 import { mods, stability } from './mods';
 import { hasTech, RES_BUDGET, setUniShare } from './tech';
 import { roleTaken } from './role';
@@ -20,14 +27,14 @@ import { NONE, type BuildingId, type City, type GameState, type Res } from './ty
 export const BUILDINGS: readonly BuildingId[] = ['factory', 'barracks', 'fort', 'university', 'port', 'airbase'];
 export const MAX_LEVEL = 3;
 export const BUILD_DAYS = 120; // je Stufe 60 Tage mehr
-export const BUILD_SLOTS = 3; // so viele Städte können gleichzeitig bauen
+export const BUILD_SLOTS = 3; // so viele Städte können am Anfang gleichzeitig bauen
+export const SLOT_CITIES = 15, SLOT_SIZE_MAX = 3, SLOT_TECHS = ['rail', 'automation'] as const; // je so viele Städte und je Technologie eine Baustelle mehr
 /** Kosten je Stufe in Tagen Einkommen: `n` wird durch die Zahl der Städte geteilt, `f` ist fest. */
 const COST: Record<BuildingId, { n: number; f: number }> = {
   factory: { n: 150, f: 0 }, barracks: { n: 90, f: 0 }, university: { n: 110, f: 0 }, port: { n: 60, f: 4 }, fort: { n: 0, f: 12 }, airbase: { n: 0, f: 18 },
 };
 export const FULL: Record<'factory' | 'port' | 'barracks', number> = { factory: 0.3, port: 0.15, barracks: 0.4 };
 
-export const RES_PRICE = 0.12; // Gold je Einheit und Tag
 export const FOOD_DIV = 6;
 export const IRON_DIV = 3; // Fabriken: ein Drittel der Wurzel aller Stufen, sonst bräuchte die Welt ein Vielfaches ihrer Förderung
 
@@ -42,8 +49,8 @@ export function cityAt(s: GameState, cell: number): number {
 
 export const cityOwner = (s: GameState, i: number): number => s.owner[s.cities![i].cell];
 export function citiesOf(s: GameState, c: number): number[] {
-  const out: number[] = [];
-  (s.cities ?? []).forEach((x, i) => { if (s.owner[x.cell] === c) out.push(i); });
+  const out: number[] = [], all = s.cities, owner = s.owner;
+  if (all) for (let i = 0; i < all.length; i++) if (owner[all[i].cell] === c) out.push(i);
   return out;
 }
 
@@ -54,7 +61,7 @@ const SEA_MIN = 100; // kleinere Gewässer sind Binnenseen ohne Weg aufs Meer
 const RIVER_PORTS = new Set(['Hamburg', 'Bremen', 'London', 'Belém', 'Macapá', 'Matadi', 'Qaanaaq', 'Narsarsuaq', 'Sues', 'Bordeaux', 'Nantes', 'Kalkutta', 'Palembang', 'Port Harcourt', 'Bergen', 'Trondheim', 'Sundsvall', 'Glasgow', 'Washington', 'Portland']);
 const SHORE = 1.5; // Zellen (≈ 65 km)
 /** Hafen wie bei harborCell, aber nur, wo man wirklich Schiffe sieht: nicht in Mailand, Turin oder Florenz. */
-export function seaPort(s: GameState, i: number): number { const h = harborCell(s, i); return h >= 0 && (RIVER_PORTS.has(s.cities![i].de) || cellDistance(h, s.cities![i].cell, s.W) <= SHORE) ? h : -1; }
+export function seaPort(s: GameState, i: number): number { const h = harborCell(s, i); return h >= 0 && (RIVER_PORTS.has(bornName(s.cities![i])) || cellDistance(h, s.cities![i].cell, s.W) <= SHORE) ? h : -1; }
 /** Nächste Meereszelle vor der Stadt oder -1 (Binnenstadt). */
 export function harborCell(s: GameState, i: number): number {
   const list = s.cities!;
@@ -78,7 +85,10 @@ export function harborCell(s: GameState, i: number): number {
   return m[i];
 }
 /** Wasserzellen, die zu einem großen Gewässer gehören. */
+const seas = new WeakMap<Uint8Array, Uint8Array>();
 function openSea(s: GameState): Uint8Array {
+  const old = seas.get(s.terrain);
+  if (old) return old;
   const { W, H, terrain } = s, out = new Uint8Array(W * H), seen = new Uint8Array(W * H);
   for (let start = 0; start < W * H; start++) {
     if (terrain[start] || seen[start]) continue;
@@ -90,6 +100,7 @@ function openSea(s: GameState): Uint8Array {
     }
     if (part.length >= SEA_MIN) for (const c of part) out[c] = 1;
   }
+  seas.set(s.terrain, out);
   return out;
 }
 
@@ -112,6 +123,9 @@ export function buildJobs(s: GameState, c: number): number {
   return n;
 }
 
+/** Baustellen, die ein Land zugleich betreiben kann: Große Länder und solche mit Schnellbahnen und Automatisierung schaffen mehr, dazu kommen angeworbene Bautrupps. */
+export const buildSlots = (s: GameState, c: number): number =>
+  BUILD_SLOTS + Math.min(SLOT_SIZE_MAX, Math.floor((s.stats[c].cityCount ?? 0) / SLOT_CITIES)) + SLOT_TECHS.filter((t) => hasTech(s, c, t)).length + (s.countries[c].crews ?? 0);
 export type BuildBlock = '' | 'max' | 'busy' | 'slots' | 'gold' | 'coast' | 'tech' | 'war' | 'young';
 export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): BuildBlock {
   const x = s.cities?.[i];
@@ -121,7 +135,7 @@ export function buildBlock(s: GameState, c: number, i: number, b: BuildingId): B
   if (x.job) return 'busy';
   if (b === 'port' && harborCell(s, i) < 0) return 'coast';
   if (b === 'airbase' && !hasTech(s, c, 'flight')) return 'tech';
-  if (buildJobs(s, c) >= BUILD_SLOTS) return 'slots';
+  if (buildJobs(s, c) >= buildSlots(s, c)) return 'slots';
   return s.countries[c].treasury < buildCost(s, c, i, b) ? 'gold' : '';
 }
 
@@ -137,6 +151,7 @@ export function cityStep(s: GameState): void {
   if (!s.cities) return;
   for (let i = 0; i < s.cities.length; i++) {
     const x = s.cities[i];
+    if (x.grand) grandStep(s, i);
     if (!x.job || x.job.done > s.day) continue;
     const { b } = x.job;
     delete x.job;
@@ -157,6 +172,7 @@ export function onCityTaken(s: GameState, cell: number, from: number, by: number
   if (by === s.player) bump(s, 'cities');
   s.events.push({ type: 'cityTaken', city: i, from, by });
   roleTaken(s, i, from, by);
+  grandTaken(s, i, from, by);
   noteCapture(s, i, from, by);
 }
 export function damageCity(x: City): void {
@@ -166,9 +182,7 @@ export function damageCity(x: City): void {
 /** Bedarf an Nahrung: wächst mit der Wurzel der Einwohnerzahl, Kleinstaaten versorgen sich selbst. */
 export const foodNeed = (pop: number): number => Math.floor(Math.sqrt(pop / 1e6) / FOOD_DIV);
 
-export function resPrice(s: GameState, r: number): number {
-  return RES_PRICE * (r === 1 && s.worldEvent?.kind === 'oilshock' ? 2 : r === 0 && s.worldEvent?.kind === 'drought' ? 2 : 1);
-}
+export { resPrice };
 
 /** Versorgungsgrad 0…1 eines Rohstoffs (1 = genug), Stand des letzten Wirtschaftstags. */
 export function supplyRatio(s: GameState, c: number, r: Res): number {
@@ -190,20 +204,20 @@ export function stepGain(s: GameState, c: number, b: BuildingId): number {
   const full = b === 'university' ? 0.6 : b === 'factory' || b === 'port' || b === 'barracks' ? FULL[b] : 0;
   return full / Math.max(1, (s.stats[c].cityCount ?? 0) * MAX_LEVEL);
 }
-const CITY_FIELDS = 6;
+const CITY_FIELDS = 8;
 /**
  * Teil von updateStats: Städte, Rohstoffe, Handel, Stabilität, Sanktionen und Blockaden auf Einkommen, Unterhalt
  * und Rekruten anrechnen. `x.income` enthält bis hierher das Einkommen der Gebiete.
  */
 export function applyWorldStats(s: GameState): void {
   const n = s.countries.length;
-  const acc = new Float64Array(n * CITY_FIELDS); // Zahl, Fabrik, Kaserne, Universität, Hafen, Flugplatz
+  const acc = new Float64Array(n * CITY_FIELDS); // Zahl, Fabrik, Kaserne, Universität, Hafen, Flugplatz, Einwohner jetzt und am Anfang
   for (const x of s.cities ?? []) {
     const o = s.owner[x.cell];
     if (o === NONE || isYoung(x)) continue; // im Aufbau: zählt noch nicht zum Ausbaugrad
     const k = o * CITY_FIELDS;
     acc[k]++;
-    acc[k + 1] += x.b.factory ?? 0; acc[k + 2] += x.b.barracks ?? 0; acc[k + 3] += x.b.university ?? 0; acc[k + 4] += x.b.port ?? 0; acc[k + 5] += x.b.airbase ?? 0;
+    acc[k + 1] += x.b.factory ?? 0; acc[k + 2] += x.b.barracks ?? 0; acc[k + 3] += x.b.university ?? 0; acc[k + 4] += x.b.port ?? 0; acc[k + 5] += x.b.airbase ?? 0; acc[k + 6] += x.pop; acc[k + 7] += x.from ?? x.pop;
   }
   const uni = new Float64Array(n);
   const sanctioned = new Set((s.resolutions ?? []).filter((r) => r.kind === 'sanction').map((r) => r.target));
@@ -214,14 +228,16 @@ export function applyWorldStats(s: GameState): void {
     uni[c.id] = acc[k + 3] / cap;
     const base = x.income;
     const port = (acc[k + 4] / cap) * FULL.port * (s.worldEvent?.kind === 'pirates' ? 0 : 1);
-    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port);
-    let f = 1 + m.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
+    const duty = DUTY[dutyOf(s, c.id)];
+    x.cityIncome = base * ((acc[k + 1] / cap) * FULL.factory + port) * (1 + duty.city) + base * (acc[k + 7] > 0 ? bloomIncome(acc[k + 6] / acc[k + 7] - 1) : 0);
+    let f = 1 + m.income + duty.income + (stability(s, c.id) - 60) * 0.0025 - (c.blockade ?? 0);
     if (sanctioned.has(c.id)) f -= 0.12;
     if (s.slump) f -= slumpLoss(s, c.id);
     if (s.pinch) f -= c.id === s.player ? s.pinch.loss : c.id === s.pinch.by ? s.pinch.back ?? 0 : 0;
     if (s.straits?.loss) f -= s.straits.loss[c.id] ?? 0; // gesperrte Meerengen (strait.ts)
     if (s.squeeze) f -= c.id === s.squeeze.foe ? s.squeeze.grip : c.id === s.player ? s.squeeze.cost : 0; // Handelskrieg
-    x.income = (base + x.cityIncome) * Math.max(0.3, f);
+    x.gross = base + x.cityIncome;
+    x.income = x.gross * Math.max(0.3, f);
     x.manpowerCap *= Math.max(0.3, 1 + m.manpower + (acc[k + 2] / cap) * FULL.barracks);
     x.tradeIncome = 0; x.tradeCost = 0; x.resCost = 0; x.toll = 0; x.road = 0;
     const kinds = x.kinds ?? {};
@@ -242,21 +258,21 @@ export function applyWorldStats(s: GameState): void {
     const A = s.stats[t.a], B = s.stats[t.b];
     if (t.r < 0) {
       // Handelsabkommen: beide verdienen am kleineren der beiden Märkte, höchstens 6 % des eigenen Einkommens
-      const small = Math.min(A.income, B.income);
-      const g = 0.02 * small + 0.01 * Math.sqrt(Math.max(0, A.income * B.income));
-      A.tradeIncome! += Math.min(0.06 * A.income, g) * Math.max(0.2, 1 + mods(s, t.a).trade);
-      B.tradeIncome! += Math.min(0.06 * B.income, g) * Math.max(0.2, 1 + mods(s, t.b).trade);
+      A.tradeIncome! += pactValue(s, t.a, t.b, A.income, B.income);
+      B.tradeIncome! += pactValue(s, t.b, t.a, B.income, A.income);
     } else {
-      const p = resPrice(s, t.r);
+      const p = dealPrice(s, t);
       A.tradeIncome! += p; A.sup![t.r]--;
-      B.tradeCost! += p; B.sup![t.r]++;
+      B.tradeCost! += p * (1 + DUTY[dutyOf(s, t.b)].goods); B.sup![t.r]++;
     }
   }
+  storeRelease(s);
   if (s.firms?.length && s.player >= 0) s.stats[s.player].tradeIncome! += branchIncome(s); // Filialen heimischer Firmen (firm.ts)
-  const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive);
+  visitIncome(s);
+  const loans = (s.loans ?? []).filter((l) => s.countries[l.a].alive && s.countries[l.b].alive && !(l.seized && atWar(s, l.a, l.b)));
   for (const c of s.countries) {
     const x = s.stats[c.id];
-    x.income += x.tradeIncome!;
+    x.income += x.tradeIncome! + x.visit!;
     if (c.prey) x.income += Math.min(c.prey, Math.max(0, x.income) * 0.15); // Beute der Kaperflotten, höchstens 15 %
     x.resCost = Math.max(0, x.income) * RES_BUDGET[c.resBudget ?? 0].cost;
     x.upkeep += x.tradeCost! + x.resCost;

@@ -6,7 +6,7 @@ import { SETTLED } from './occupation';
 import { bump } from './counters';
 import { addRelation, addThreat, allied, linked, relation } from './diplomacy';
 import { stability } from './mods';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, lacks, updateGeography, updateStats } from './state';
 import { borderLand, cityLand } from './treaty';
@@ -159,7 +159,7 @@ export function heartsStep(s: GameState): void {
   if ((x.rest ?? 0) > s.day) return;
   const ask = (what: 'protest' | 'vote', days: number) => { x.ask = what; x.until = s.day + days; s.events.push({ type: 'hearts', how: what, foe: x.foe, city: x.city }); };
   x.v = Math.min(100, x.v + heartsPace(s, x.foe, x.city));
-  if (!quiet(s)) return;
+  if (!weighty(s)) return;
   if (!x.act && x.v >= HEARTS_PROTEST) ask('protest', HEARTS_ASK);
   else if (x.v >= 100) ask('vote', HEARTS_VOTE);
 }

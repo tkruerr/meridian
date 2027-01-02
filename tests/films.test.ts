@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, openSpeech, loadGame, saveGame, type Command, type GameEvent } from '../src/sim';
 import type { Beat, Film } from '../src/ui/cinema';
-import { oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
+import { inTurn, inTurn1, oneOf, campaignFilm, chanceEnd, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, sagaFilm, sagaIntro, yearFilm, battleFilm, cabinetFilm, cabinetRow, captiveFilm, homeMap, needFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from '../src/ui/films';
 import { ASKS, FOE_ACTS, HECKLE_IDS, MOTTOS, OMENS, OWN_ACTS, SLIP_ACTS, SPEECH_TONES, TONES } from '../src/sim';
 import { PET_IDS } from '../src/sim/pet';
 import { HELLOS as HELLO_IDS, SLIPS as SLIP_IDS } from '../src/sim/summit';
@@ -34,10 +34,14 @@ import { SCENE_ART } from '../src/ui/sagascene';
 import { SPEECH_ART } from '../src/ui/speechart';
 import { keepReel, REELS_MAX, rerun } from '../src/ui/reels';
 import { deTurns, enTurns } from '../src/ui/i18n-turns';
-import { sagaLines } from '../src/ui/saga';
-import { SAGA_ENDS, SAGA_SCENES, SUSPECTS, startSaga } from '../src/sim/saga';
+import { AFTER, AFTER_MAX, sagaFact, sagaFates, sagaLines, sceneText, suspectName } from '../src/ui/saga';
+import { choiceFace, sagaResult, endToTry, mailText, SAGA_NEEDS, sagaHtml, sagaNeeds, speaker } from '../src/ui/saga';
+import { SAGA_ENDS, SAGA_RIDDLES, SAGA_SCENES, SAGA_TASKS, SUSPECTS, sagaOpen, startSaga } from '../src/sim/saga';
+import { nearest, sagaAid } from '../src/ui/sagaaid';
+import { albumCount, albumHint, albumHtml, keepPicks, knownSides, seenPicks, solved, seenTasks, untried } from '../src/ui/sagaalbum';
+import { photoOf } from '../src/ui/snaps';
 import type { WinCtx } from '../src/ui/windows';
-import { LAGE } from '../src/sim/dilemma-lage';
+import { LAGE, NOT_LAGE } from '../src/sim/dilemma-lage';
 import { MORE_DILEMMAS } from '../src/sim/dilemma-more';
 import { plotDoubter } from '../src/sim/plot';
 import { DILEMMA_KINDS } from '../src/sim/dilemma';
@@ -47,6 +51,7 @@ import { initI18n, t } from '../src/ui/i18n';
 import { placeKey } from '../src/ui/films';
 
 vi.mock('../src/ui/portrait', async (o) => ({ ...(await o<object>()), portraitHtml: () => '' }));
+vi.mock('../src/ui/cardpic', () => ({ cardPic: () => '' })); // die Bilder malt erst der Browser
 vi.mock('../src/ui/cast', () => ({ castHtml: () => '' }));
 vi.mock('../src/ui/flags', () => ({ flagHtml: () => '' }));
 const rd = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8'));
@@ -77,8 +82,8 @@ it('Gipfel: drei Runden, dann eine Bitte mit klarem Ausgang', () => {
     const { s, foe, o, run } = set();
     run({ t: 'summit', act: 'invite', target: foe });
     const l = play(summitFilm(o, true), (_, n) => (n < 3 ? k : 0));
-    expect(l[0].shot.k).toBe('arrival');
-    expect(['deal', 'leave']).toContain(l.at(-1)!.shot.k);
+    expect(['arrival', 'entrance']).toContain(l[0].shot.k); // Flugzeug oder einer der fünf anderen Auftritte
+    expect(l.at(-1)!.shot.k).toBe('parting');
     expect(s.summit).toBeUndefined();
   }
 });
@@ -89,7 +94,7 @@ it('Gipfel: Abreisen und Weiterspielen einer begonnenen Runde', () => {
   b!.picks![0].go(); // danach auf später gelegt
   const l = play(summitFilm(o, false), (x) => x.picks!.length - 1);
   expect(l[0].picks).toBeTruthy();
-  expect(l.at(-1)!.shot.k).toBe('leave');
+  expect(l.at(-1)!.shot).toMatchObject({ k: 'parting', id: expect.stringMatching(/^bye/) });
   expect(s.summit).toBeUndefined();
 });
 it('Machtprobe: jede Antwort führt zu einem Ende', () => {
@@ -120,12 +125,20 @@ it('Große Schlacht: jeder Befehl zeigt seinen Ausgang', () => {
     s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
     const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
     s.clash = { cell: a.cell, foe, until: s.day + 8 };
-    const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot;
-    if (k === 0) { expect(s.clash?.lead?.round).toBe(0); expect(end.k === 'battle' && end.act).toBeFalsy(); continue; } // selbst befehligen: Der Film endet, das Schlachtfeld übernimmt
-    expect(end.k === 'battle' && end.act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k - 1].find((x) => end.k === 'battle' && x === end.act));
-    expect(end.k === 'battle' && end.act).toBeTruthy();
+    const l = play(battleFilm(o, true), () => k), end = l.at(-1)!.shot, act = end.k === 'battle' ? end.act : end.k === 'afield' ? end.how : undefined; // Totale oder Szene mittendrin
+    if (k === 0) { expect(s.clash?.lead?.round).toBe(0); expect(act).toBeFalsy(); continue; } // selbst befehligen: Der Film endet, das Schlachtfeld übernimmt
+    expect(act).toBe([['reserve'], ['flankWin', 'flankLose'], ['pull'], ['go']][k - 1].find((x) => x === act));
+    expect(act).toBeTruthy();
     expect(s.clash).toBeUndefined();
   }
+});
+it('Große Schlacht: Ist sie vorbei, bevor der Befehl ankommt, sagt die Szene das', () => {
+  const { s, p, foe, o } = set();
+  s.countries[p].manpower = 1e5; declareWar(s, p, foe); s.events.length = 0;
+  const a = s.armies.find((x) => x.owner === p)!, b = s.armies.find((x) => x.owner === foe)!; b.cell = a.cell;
+  s.clash = { cell: a.cell, foe, until: s.day + 8 };
+  const l = play(battleFilm(o, true), () => { delete s.clash; return 3; });
+  expect(l.at(-1)!.text).toBe(t('fb_gone'));
 });
 it('Verschwörung: herauskaufen, bis der Tisch leer ist, oder beobachten', () => {
   for (const kind of ['war', 'ban', 'stir'] as const) for (const k of [0, 1, 3]) {
@@ -209,6 +222,7 @@ it('Staatsbankett: umsetzen geht, und am Ende gibt es ein Fest oder Erbsen', () 
 it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   const { s, p, foe, o } = set();
   const own: GameEvent[] = [{ type: 'war', a: p, b: foe }, { type: 'war', a: foe, b: p }, { type: 'peace', a: foe, b: p }, { type: 'allianceFormed', a: p, b: foe }, { type: 'vassalized', vassal: foe, overlord: p }, { type: 'vassalized', vassal: p, overlord: foe }, { type: 'capital', country: foe, by: p }, { type: 'capital', country: p, by: foe }] as GameEvent[];
+  const past = s.chronicle; s.chronicle = [{ day: s.day - 40, key: 'ev_warOnUs_weak', ids: { a: foe, b: p }, cls: 'bad' }, { day: s.day, key: 'ev_peace', ids: { a: foe, b: p }, cls: 'good' }]; expect(play(shortFilm(o, { type: 'peace', a: foe, b: p })!).at(-1)!.text).toContain('40'); s.chronicle = past; // Der Friede nennt die Dauer des Krieges
   for (const e of own) for (const b of play(shortFilm(o, e)!)) { expect(b.ms).toBeGreaterThan(0); expect(b.ms! - 250).toBeGreaterThan((b.text.length / 52) * 1000); }
   s.finale = { path: 'war', since: s.day, foes: [foe] };
   const big = [{ type: 'finale', how: 'open' }, { type: 'finale', how: 'strike' }, ...(['war', 'pact', 'gold'] as const).map((path) => ({ type: 'finale', how: 'won', path })), { type: 'victory', won: true, goal: 'rank' }, { type: 'exile', what: 'start', by: foe }, { type: 'exile', what: 'back', by: foe }, ...(['strong', 'narrow', 'lost'] as const).map((how) => ({ type: 'vote', how, v: how === 'lost' ? 44.2 : 61 })), { type: 'beach', how: 'hit', foe, cell: 1 }, { type: 'polar', how: 'pole', foe }, { type: 'polar', how: 'second', foe }, { type: 'strike', kind: 'nuke', by: foe, on: p, cell: 1, lost: 9, shot: false }, { type: 'strike', kind: 'nuke', by: p, on: foe, cell: 1, lost: 9, shot: false }, { type: 'wonder', country: p, wonder: 'expo', done: true }] as GameEvent[];
@@ -237,6 +251,18 @@ it('Kurze Filme laufen von selbst und nur zu eigenen Augenblicken', () => {
   expect(shortFilm(o, { type: 'war', a: foe, b: s.stats[foe].neighbors.find((n) => n !== p)! })).toBeNull();
   expect(play(openingFilm(o))).toHaveLength(4);
 });
+it('Kampagne: Teilt sich der Weg, sagt jede Antwort, was danach verlangt wird', () => {
+  expect(Object.keys(SAGA_NEEDS).sort()).toEqual(SAGA_TASKS.map((q) => q.id).sort());
+  expect(sagaNeeds('start')).toEqual(['spy', 'calm', 'build']); expect(sagaNeeds('clock').slice(0, 4)).toEqual(['war', 'friends', 'spy', 'calm']);
+  expect(sagaNeeds('judge')).toEqual(['spy', 'calm']); expect(sagaNeeds('trust')).toEqual(['', '', '']); expect(sagaNeeds('door').every((n) => !n)).toBe(true);
+  for (const n of Object.values(SAGA_NEEDS)) expect(t('sg_need_' + n)).not.toBe('sg_need_' + n);
+});
+it('Kampagne: der Vorspann zeigt die Nacht vor dem Anfang, mit deiner Hauptstadt', () => {
+  const { s, o } = set(); expect(startSaga(s, 'DEU')).toBe(true);
+  const beats = play(sagaIntro(o)); expect(beats).toHaveLength(4);
+  for (const b of beats) { expect(b.shot).toMatchObject({ k: 'question' }); expect(b.text).not.toMatch(/\{\{|^sg_/); expect(b.ms).toBeGreaterThan(4000); }
+  expect(beats[3].text).toContain('Berlin'); expect(sagaOpen(s)).toBe(false);
+});
 it('Stunde der Not: die Wandkarte zeigt die verlorene Heimat, jeder Weg hat einen Schluss', () => {
   for (const k of [0, 1, 2]) {
     const { s, p, foe, o } = set();
@@ -256,7 +282,7 @@ it('Gefangener General: jede Antwort zeigt, was aus ihm wird', () => {
   }
 });
 it('Entscheidungen im Kabinett: jede Art, jede Antwort, mit Bild und Schluss', () => {
-  const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind)];
+  const kinds = [...DILEMMA_KINDS, ...MORE_DILEMMAS.map((d) => d.kind), ...LAGE.map((d) => d.kind), ...NOT_LAGE.map((d) => d.kind)];
   const { s, p, foe, o } = set(); // ein Spiel für alle Fälle: Das Anlegen dauert länger als die Szenen selbst
   let rows = 0;
   for (const kind of kinds) for (const k of [0, 1, 2]) {
@@ -276,7 +302,7 @@ it('Nachrichtenbilder: Jedes gerufene Bild ist gezeichnet, und keines liegt unge
 });
 it('Große Bilder: Jedes gerufene ist gezeichnet, und keines liegt ungenutzt', () => {
   const src = ['films', 'turns'].map((f) => fs.readFileSync(`src/ui/${f}.ts`, 'utf8')).join('\n'), at = [...src.matchAll(/grand\((?:s, )?([^()]*'[^()]*)\)/g)].map((m) => m[1].replace(/=== '\w+'/g, ''));
-  const used = at.flatMap((x) => [...x.matchAll(/'(\w+)'/g)].map((q) => q[1])).filter((x) => x !== 'strait_'), made = ['peace', 'iron', 'master', 'ash', 'truth', 'zero'].flatMap((x) => [x + 1, x + 2]).concat(['strait_got', 'strait_lost', 'strait_shut']);
+  const used = at.flatMap((x) => [...x.matchAll(/'(\w+)'/g)].map((q) => q[1])).filter((x) => x !== 'strait_'), made = [...SAGA_ENDS].flatMap((x) => [x + 1, x + 2]).concat(['strait_got', 'strait_lost', 'strait_shut']);
   expect([...new Set([...used, ...made])].map((x) => 'grand:' + x).sort()).toEqual(Object.keys(GRAND_ART).sort());
 });
 it('Fortsetzungsgeschichten: Jeder Teil hat sein eigenes Bild und spielt durch', () => {
@@ -292,7 +318,8 @@ it('Jahreswechsel: Rückblick und Losung', () => {
     const { s, o } = set(), m = { rank: 20, cells: 100, income: 5, army: 1000, techs: 1 };
     s.day = 365; s.year = { prev: { ...m, rank: 20 + k - 1 }, now: m, start: 365 };
     s.keeps = k ? { quiz: s.year!.start - 5, egg: s.year!.start - 9, soda: s.year!.start - 400 } : undefined;
-    const l = play(yearFilm({ ...o, past: () => ['A', 'B'] }, true), (b) => Math.min(k, b.picks!.length - 1));
+    const l = play(yearFilm({ ...o, past: () => ['A', 'B!', 'C.'] }, true), (b) => Math.min(k, b.picks!.length - 1));
+    expect(l[2].text).toMatch(/ A\. B! C\.$/); // jeder Satz endet mit genau einem Zeichen
     expect(l).toHaveLength(k ? 9 : 8); if (k) expect(l[3].shot).toMatchObject({ k: 'vitrine', have: ['quiz', 'egg'] }); expect(s.year.omen).toBeTruthy(); expect(s.year.motto).toBeTruthy(); expect(l.at(-1)!.title).toBeTruthy();
   }
 });
@@ -304,6 +331,12 @@ it('Jahreswechsel: Die Fotos des Jahres ersetzen die Schlagzeilen, ältere bleib
   expect(film([at(100, gold.e)]).shot).toMatchObject({ id: 'poster:yearend' });
   expect(film([gold]).shot).toMatchObject({ k: 'question', what: 'one', id: 'hour:gold' });
   expect(film([gold, help, { ...gold, day: 700 }]).shot).toMatchObject({ what: 'cards', ids: ['hour:gold', 'hour:help'], foes: [undefined, { tag: s.countries[foe].tag }] });
+});
+it('Fotoalbum: Auch wenn sich Bilder abwechseln, zählt der Augenblick', () => {
+  const { s, o, foe } = set(), p = s.player, seen = new Set<string>();
+  const both: [string, GameEvent][] = [['hour:help', { type: 'callToArms', ally: foe, helps: p, against: 7 }], ['hour:throne', { type: 'capital', by: p, country: foe, cell: 0 } as GameEvent], ['hour:fled', { type: 'capital', by: foe, country: p, cell: 0 } as GameEvent]];
+  for (let i = 0; i < 6; i++) { s.day += 40; for (const [id, e] of both) { const l = play(shortFilm(o, e)!); l.forEach((b) => seen.add(b.shot!.k)); expect(l.map((b) => photoOf(b.shot!)?.id)).toContain(id); } }
+  expect(seen).toContain('longnight'); expect(seen).toContain('conquest');
 });
 it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   const start = () => {
@@ -319,6 +352,78 @@ it('Kampagne: jede Szene mit jeder Antwort und jedes Ende', () => {
   const { o, g } = start();
   for (const end of SAGA_ENDS) for (const who of SUSPECTS) { g.end = end; g.fate = 'tried'; g.blamed = who; expect(play(shortFilm(o, { type: 'saga', how: 'end', id: end })!).length).toBeGreaterThan(2); }
 });
+it('Ein Verhör der Kampagne lässt sich lösen: Nur eine Aussage kennt das geheime Detail', () => {
+  const secret = [/Brücke/, /vier/, /Geige|Musiker|Noten/], x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true);
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, seen = new Set<number>();
+  g.at = 'hearing';
+  for (const mole of SUSPECTS) for (const m of ['Jan', 'Igor', 'Pavel']) {
+    g.mole = mole; g.marshal = m; const n = sagaFact(g), l = sceneText(c, g); seen.add(n);
+    expect(l).toHaveLength(5); expect(l[1]).toMatch(secret[n]); expect(l.slice(2).map((q) => secret[n].test(q))).toEqual(SUSPECTS.map((w) => w === mole));
+  }
+  expect(seen.size).toBe(3);
+});
+it('Das Ende der Kampagne erinnert an höchstens drei kleine Antworten, die es wirklich gibt', () => {
+  const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true);
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, all = AFTER.map((k) => t('sg_fin_' + k));
+  for (const k of AFTER) { const [id, opt] = k.split('_'); expect(SAGA_SCENES.find((q) => q.id === id)?.opt[Number(opt)], k).toBeTruthy(); expect(t('sg_fin_' + k)).not.toBe('sg_fin_' + k); }
+  const told = () => sagaFates(c).map(([, text]) => text).filter((q) => all.includes(q));
+  g.end = 'peace'; expect(told()).toEqual([]); g.log = AFTER.map((k, day) => ({ id: k.split('_')[0], opt: Number(k.split('_')[1]), day }));
+  expect(told()).toEqual(all.slice(-AFTER_MAX)); g.end = 'zero'; expect(told()).toEqual([]);
+});
+it('Der Verlauf der Kampagne ist nach Kapiteln sortiert, ein Zwischenspiel zählt zum laufenden Kapitel', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU');
+  const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const parts = () => [...sagaHtml(c, () => 0).matchAll(/class="part">([^<]*)/g)].map((m) => m[1]);
+  expect(parts()).toEqual([]);
+  g.log = ['start', 'trace', 'trust', 'coup', 'drill', 'heir'].map((id, day) => ({ id, opt: 0, day }));
+  expect(parts()).toEqual([2, 1].map((n) => `${t('sg_chapter', { n })}: ${t('sg_ch' + n)}`));
+});
+it('Die Kampagnenseite sagt, woher eine Entlastung kommt und wer am Hafen war', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const from = new Set(fs.readFileSync('src/sim/saga.ts', 'utf8').split('\n').filter((l) => /clue\(s, x/.test(l)).map((l) => /id === '(\w+)'/.exec(l)![1]));
+  expect(from.size).toBeGreaterThan(12);
+  for (const id of from) expect(t('sg_why_' + id), id).not.toBe('sg_why_' + id);
+  g.mole = 'otto'; g.clear = ['mara']; g.why = { mara: 'pizza' }; g.tail = 'otto'; const html = sagaHtml(c, () => 0);
+  expect(html).toContain(t('sg_why_pizza')); expect(html).toContain(t('sg_hot')); expect(html).toContain(t('sg_why_hot'));
+  delete g.why; expect(sagaHtml(c, () => 0)).not.toContain('sg_why');
+});
+it('Die Figurenliste sagt, was aus Marschall, Voss, Nummer Sieben und dem Verräter wurde', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  const has = (key: string) => { expect(t(key)).not.toBe(key); expect(sagaHtml(c, () => 0), key).toContain(t(key)); };
+  expect(sagaHtml(c, () => 0)).not.toContain('fate'); g.ch = 6;
+  for (const f of ['peace', 'tried', 'talked', 'serves', 'fled', 'sold'] as const) { g.fate = f; has('sg_st_marshal_' + f); }
+  for (const v of ['joined', 'named', 'seized'] as const) { g.voss = v; has('sg_st_voss_' + v); }
+  for (const v of ['safe', 'spy', 'used'] as const) { g.seven = v; has('sg_st_seven_' + v); }
+  g.found = true; g.turned = true; has('sg_st_mole_turned'); g.turned = false; has('sg_st_mole_tried'); g.mercy = true; has('sg_st_mole_mercy');
+});
+it('Nach der Verhaftung spricht in keiner Szene mehr, wer sitzt', () => {
+  const people = ['mara', 'emil', 'otto'] as const;
+  for (const mole of people) for (const blamed of [undefined, ...people.filter((q) => q !== mole)]) for (const q of SAGA_SCENES.filter((q) => q.ch >= 5 && q.who !== 'mole' && q.id !== 'blast')) { // der Doppelagent darf reden, und beim Anschlag ist noch niemand überführt
+    if (q.id === 'doubt' && blamed) continue; // dort wurde niemand verhaftet
+    const who = speaker({ at: q.id, mole, blamed, log: [] } as unknown as Parameters<typeof speaker>[0]); expect([mole, blamed], `${q.id} ${mole}`).not.toContain(who);
+  }
+});
+it('Beim Anschlag verrät die Szene nicht, wer der Verräter ist, und am Schluss erzählt er auch nicht, was aus allem wurde', () => {
+  for (const mole of ['mara', 'emil', 'otto'] as const) expect(speaker({ at: 'blast', mole, log: [] } as unknown as Parameters<typeof speaker>[0])).toBe('otto');
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  g.end = 'peace'; g.found = true; g.log = [{ id: 'hamster', opt: 2, day: 1 }, { id: 'fax', opt: 1, day: 2 }, { id: 'goat', opt: 2, day: 3 }];
+  for (const mole of ['mara', 'emil', 'otto'] as const) for (const blamed of [undefined, ...(['mara', 'emil', 'otto'] as const).filter((q) => q !== mole)]) {
+    g.mole = mole; g.blamed = blamed;
+    for (const [wise, n] of [[['dial', 'week'], 0], [['dial', 'week', 'cipher'], 1]] as const) { g.wise = [...wise]; const cup = sagaFates({ ...c }).filter(([id, text]) => text === t('sg_wise', { n: 3, who: suspectName(id as 'mara') })); expect(cup).toHaveLength(n); if (n) expect([mole, blamed]).not.toContain(cup[0][0]); } delete g.wise;
+    const told = sagaFates(c).filter(([, text]) => [t('sg_fin_hamster_2'), t('sg_fin_fax_1'), t('sg_fin_goat_2')].includes(text)); expect(told).toHaveLength(3);
+    for (const [who] of told) expect([mole, blamed]).not.toContain(who);
+  }
+});
+it('Jede Postkarte nach der Kampagne hat ihren Text', () => {
+  const x = set(); x.s.saga = undefined; startSaga(x.s, 'DEU'); const g = x.s.saga!, c = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String, fdate: String } as unknown as WinCtx;
+  for (const id of ['mara', 'emil', 'otto', 'bird', 'unknown']) expect(mailText(c, g, id)).not.toMatch(/^sg_|\{\{/);
+  for (const fate of ['peace', 'tried', 'talked', 'serves', 'fled', 'sold'] as const) { g.fate = fate; expect(mailText(c, g, 'marshal')).not.toMatch(/^sg_|\{\{/); }
+});
+it('Der Schluss der Kampagne schlägt ein Ende vor, das noch fehlt, und Niederlagen zuletzt', () => {
+  expect(endToTry('peace', ['peace'])).toBe('seat'); expect(endToTry('goat', ['goat'])).toBe('peace'); expect(endToTry('zero', [])).toBe('peace');
+  const wins = SAGA_ENDS.filter((e) => e !== 'zero' && e !== 'call');
+  expect(endToTry('peace', wins)).toBe('call'); expect(endToTry('peace', SAGA_ENDS)).toBeUndefined();
+});
 it('Untertitel der Kampagne reißen keine wörtliche Rede auseinander', () => {
   const x = '„Es war so. Ganz sicher.“ Mara legt eine Karte hin. „Er hatte sie bei sich. Eine Linie, ein Wort: Null.“ Dann geht sie.';
   expect(sagaLines(x, 60)).toEqual(['„Es war so. Ganz sicher.“ Mara legt eine Karte hin.', '„Er hatte sie bei sich. Eine Linie, ein Wort: Null.“', 'Dann geht sie.']);
@@ -333,6 +438,8 @@ it('Gesehene Filme lassen sich später mit dem Datum von damals noch einmal anse
   play(keepReel(s, e, shortFilm(o, e)!)); expect(s.reels).toMatchObject([{ day: 77, e }]); expect(s.reels![0].title).toBeTruthy();
   s.day = 200; const seen: (number | undefined)[] = []; const f = rerun(o, 0, (d) => { seen.push(d); return String(d); })!; expect(play(f).length).toBeGreaterThan(0); expect(seen.every((d) => d === 77)).toBe(true);
   expect(loadGame(saveGame(s)).reels).toEqual(s.reels);
+  // Was nur alle paar Wochen läuft, bleibt im Album trotzdem jedes Mal zu sehen
+  for (const x of [{ type: 'relationsImproved', a: s.player, b: 3 }, { type: 'envoy', from: 3, to: s.player, good: true }, { type: 'op', by: s.player, op: 'barrage', target: 3 }] as unknown as GameEvent[]) { keepReel(s, x, shortFilm(o, x)!); s.day += 9; for (let i = 0; i < 2; i++) expect(rerun(o, s.reels!.length - 1, String), x.type).not.toBeNull(); expect(shortFilm(o, x), x.type).toBeNull(); }
   for (let i = 0; i < 40; i++) keepReel(s, e, shortFilm(o, e)!); expect(s.reels).toHaveLength(REELS_MAX); expect(rerun(o, 99, String)).toBeNull();
 });
 it('Jeder Weg einer Gelegenheit endet mit eigenem Bild und eigenem Wort', () => {
@@ -383,9 +490,20 @@ it('Rede: für jeden Ton und jede Reaktion auf einen Zwischenfall gibt es ein Bi
   expect(Object.keys(SPEECH_ART).filter((k) => k.startsWith('speech:')).sort()).toEqual(want.sort());
 });
 
+it('Kampagne: Nach jeder Aufgabe sagt die nächste Szene zuerst, wie sie ausging', () => {
+  const x = set(); x.s.saga = undefined; expect(startSaga(x.s, 'DEU')).toBe(true); const g = x.s.saga!, win = { s: x.s, name: x.o.name, fmt: x.o.fmt, icon: () => '', esc: String } as unknown as WinCtx, o = { ...x.o, win: () => win };
+  for (const q of SAGA_TASKS) for (const opt of [0, 1]) {
+    g.at = opt ? q.lost : q.won; g.ch = q.ch; g.open = true; g.log = [{ id: q.id, opt, day: 1 }, { id: 'goat', opt: 0, day: 2 }]; // ein Zwischenspiel danach ändert nichts
+    const r = sagaResult(win, g)!; expect(r.won).toBe(!opt); expect(r.head + r.text).not.toMatch(/sg_|\{\{/); expect(play(sagaFilm(o, true), () => 0)[0].text ?? '').not.toBe('');
+  }
+  g.at = 'trust'; g.log = [{ id: 'order', opt: 0, day: 1 }, { id: 'heir', opt: 0, day: 2 }]; expect(sagaResult(win, g)).toBeUndefined();
+});
+it('Kampagne: Nur Antworten, die eine Person meinen, zeigen ein Gesicht', () => {
+  expect([0, 1, 2, 3].map((i) => choiceFace('trap', i))).toEqual([...SUSPECTS, undefined]); expect(choiceFace('blast', 3)).toBeUndefined(); expect(choiceFace('brink', 2)).toBeUndefined(); expect(choiceFace('coup', 0)).toBeUndefined();
+});
 it('Kampagne: für jede Antwort gibt es ein Bild', () => {
   expect(Object.keys(SAGA_ART).sort()).toEqual(SAGA_SCENES.flatMap((q) => q.opt.map((_, i) => `saga:${q.id}_${i}`)).sort());
-  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5].map((n) => `scene:ch${n}`).concat(SAGA_SCENES.flatMap((q) => (q.id === 'judge' ? ['mara', 'emil', 'otto'].map((m) => 'judge_' + m) : [q.id])).map((x) => 'scene:' + x)).sort());
+  expect(Object.keys(SCENE_ART).sort()).toEqual([1, 3, 4, 5, 6].map((n) => `scene:ch${n}`).concat([1, 2, 3, 4].map((n) => `scene:pro${n}`), SAGA_SCENES.flatMap((q) => (q.id === 'judge' || q.id === 'pal' || q.id === 'eve' ? ['mara', 'emil', 'otto'].map((m) => `${q.id}_${m}`) : [q.id])).map((x) => 'scene:' + x)).sort());
 });
 
 it('Palastnächte: für jede Antwort gibt es ein Bild', () => {
@@ -398,7 +516,7 @@ it('Palasttier: für jede Antwort gibt es ein Bild', () => {
 });
 
 it('Gipfel: für jede Panne und jeden Empfang gibt es je Reaktion ein Bild', () => {
-  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.map((x) => 'talk:' + x), ASKS.map((x) => 'ask:' + x), ['raise', 'last', 'deal', 'scout', 'yield'].map((x) => 'dare:' + x));
+  const want = [...SLIP_IDS.map((x) => 'slip:' + x), ...HELLO_IDS.map((x) => 'hello:' + x)].flatMap((x) => SLIP_ACTS.map((a) => `${x}_${a}`)).concat(TONES.flatMap((x) => ['', 3, 4].map((n) => `talk:${x}${n}`)), ASKS.flatMap((x) => ['ask:' + x, `ask:${x}2`]), ['raise', 'last', 'deal', 'scout', 'yield'].map((x) => 'dare:' + x));
   expect(Object.keys(SLIP_ART).sort()).toEqual(want.sort());
 });
 
@@ -440,8 +558,49 @@ it('Berater treffen einen zehnmal nacheinander an verschiedenen Orten', () => {
 
 it('wechselnde Sätze: zu jedem gibt es alle Fassungen, keine doppelt', () => {
   const sets: [string[], number][] = [
-    [['sp_w_fire', 'sp_w_truth', 'sp_w_hope', 'sp_w_unity', 'fb_ask', 'fb_say_reserve', 'fb_say_flank', 'fb_say_pull', 'fb_say_go', 'fb_end_reserve', 'fb_end_flankWin', 'fb_end_flankLose', 'fb_end_pull', 'fb_end_go', ...['cityLost', 'cityBack', 'ally'].flatMap((k) => [`tw_${k}_1`, `tw_${k}_2`])], 3],
-    [['sp_q_fire', 'sp_q_truth', 'sp_q_hope', 'sp_q_unity', 'sp_r_good', 'sp_r_ok', 'sp_r_bad', 'fb_open', 'swp_next', 'dq_in', 'fpo_more'], 4],
+    [['sp_w_fire', 'sp_w_truth', 'sp_w_hope', 'sp_w_unity', 'dkn_yes_fire', 'dkn_yes_water', 'dkn_yes_stone', 'dkn_slow', 'dkn_love', 'dkn_same', 'dkn_ask_feed', 'lmp_help', 'gy_miss', 'bkz_miss', 'fpo_ok_c', 'hk_bad', 'blz_oh', 'mgc_watch', 'ls_back', 'rop_walk', 'mrb_roll', 'ku_with', 'ft_say_raise', 'ft_say_deal', 'ft_say_scout', 'fb_ask', 'fb_say_reserve', 'fb_say_flank', 'fb_say_pull', 'fb_say_go', 'fb_end_reserve', 'fb_end_flankWin', 'fb_end_flankLose', 'fb_end_pull', 'fb_end_go', ...['cityLost', 'cityBack', 'ally'].flatMap((k) => [`tw_${k}_1`, `tw_${k}_2`])], 3],
+    [['sp_q_fire', 'sp_q_truth', 'sp_q_hope', 'sp_q_unity', 'sp_r_good', 'sp_r_ok', 'sp_r_bad', 'fb_open', 'swp_next', 'dq_in', 'fpo_more', 'blz_second', 'blz_ask', 'fp_sign'], 4],
+    [['lmp_next'], 8], [['rop_boing'], 2], [['lmp_late'], 6],
   ];
+  expect(new Set(Array.from({ length: 9 }, (_, i) => t('ls_to' + (1 + i)))).size).toBe(9); expect(t('ls_to9')).not.toBe('ls_to9');
   for (const [keys, n] of sets) for (const k of keys) { const say = Array.from({ length: n }, (_, i) => t(oneOf(k, n, i), { n: 'n', c: 'c' })); expect(say.some((x) => x.startsWith(k)), k).toBe(false); expect(new Set(say).size, k).toBe(n); }
+});
+
+it('Sätze der Reihe nach: erst alle anderen, dann wieder derselbe, und derselbe Anlass behält seinen Satz', () => {
+  for (const stamps of [[3, 6, 9, 12], ['5|Prag', '5|Wien', '8|Prag', '9|Rom']]) {
+    const key = 'reihe_' + stamps[0], got = stamps.map((x) => { const a = inTurn(key, 3, x); expect(inTurn(key, 3, x)).toBe(a); return a; });
+    expect(new Set(got.slice(0, 3)).size).toBe(3); expect(got[3]).toBe(got[0]);
+  }
+  expect(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'].map((x) => inTurn1('zaehl', 9, x)).sort()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => 'zaehl' + n));
+});
+it('Der Rat zur Aufgabe sagt, woran es hakt, und hilft mit einem Klick', () => {
+  const read = (n: string) => JSON.parse(fs.readFileSync(`public/data/${n}.json`, 'utf8')), s = createGame(buildScenario(read('modern'), read('modern-extras')), 3); startSaga(s, 'POL');
+  const p = s.player, k = s.countries[p], st = s.stats[p], x = s.saga!, c = { s, esc: (q: unknown) => String(q), fmt: (v: number) => String(Math.round(v)), name: (i: number) => s.countries[i].tag, icon: () => '', fdate: String };
+  const at = (scene: string, opt: number) => { delete x.task; delete x.due; x.at = scene; x.open = true; k.treasury = 1e5; expect(applyCommand(s, p, { t: 'saga', opt })).toBe(true); return sagaAid(c); };
+  expect(at('start', 0)).toBe(''); expect(x.task?.id).toBe('trace');
+  k.treasury = 0; st.upkeep = 0; const poor = sagaAid(c); st.upkeep = st.income; const army = sagaAid(c); expect(poor).not.toBe(''); expect(army).not.toBe(poor);
+  k.stab = 80; k.tax = 1; k.weary = 0; const vow = at('start', 1); expect(x.task?.id).toBe('vow'); k.stab = 30; k.weary = 0.9; const low = sagaAid(c); expect(low).not.toBe(vow); expect(low).toContain('30'); expect(low).toContain('data-cmd');
+  const pals = at('voss', 1), ids = nearest(s, 25); expect(x.task?.id).toBe('witness'); expect(ids.length).toBe(3); for (const i of ids) expect(pals).toContain(`data-a="improve" data-v="${i}"`);
+  expect(at('coup', 1)).toContain(`data-v="${x.foe}"`);
+  for (const text of [poor, army, low, pals, sagaAid(c)]) { expect(text).not.toContain('{{'); expect(text).not.toMatch(/sg_|sp_|NaN|undefined/); }
+});
+it('Das Album sammelt Szenen über Partien hinweg und weist zu jeder fehlenden den Weg', () => {
+  const box = new Map<string, string>(); vi.stubGlobal('localStorage', { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) });
+  try {
+    expect(albumCount()).toMatchObject({ n: 0, a: 0 });
+    keepPicks({ log: [{ id: 'coup', opt: 0, day: 1 }, { id: 'gibtesnicht', opt: 0, day: 2 }] as never }); keepPicks({ log: [{ id: 'coup', opt: 1, day: 1 }, { id: 'coup', opt: 0, day: 9 }] as never });
+    expect([...seenPicks()].sort()).toEqual(['coup_0', 'coup_1']); expect(albumCount()).toMatchObject({ n: 1, a: 2 });
+    const at = SAGA_SCENES.findIndex((q) => q.id === 'coup') + 1, page = albumHtml(2, at, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(page).toContain(t('sg_coup_0')); expect(page).toContain(t('sg_al_untried')); expect(page).not.toContain(t('sg_coup_2'));
+    expect(untried('coup', 3)).toEqual([2]); expect(untried('soup', 3)).toEqual([]);
+    keepPicks({ log: ['chess', 'goat', 'bird', 'cuckoo', 'trust'].map((id) => ({ id, opt: 0, day: 1 })) } as never);
+    expect(knownSides([])).toEqual(['chess', 'cuckoo']); expect(knownSides(['goat', 'bird'])).toEqual(['chess', 'goat', 'cuckoo']); // der Papagei führt noch zu Szenen, die fehlen
+    keepPicks({ log: [{ id: 'dial', opt: 0, day: 1 }, { id: 'queue', opt: 1, day: 2 }, { id: 'week', opt: 1, day: 2 }, { id: 'cipher', opt: 1, day: 2 }, { id: 'coats', opt: 1, day: 2 }, { id: 'depart', opt: 2, day: 3 }] });
+    for (const [id, ch, n] of [['dial', 1, 0], ['queue', 2, 1], ['week', 6, 1], ['cipher', 3, 1], ['coats', 4, 1], ['depart', 5, 2], ['bells', 6, 1]] as const) { const text = albumHtml(ch, SAGA_SCENES.findIndex((q) => q.id === id) + 1, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(text).not.toContain('{{'); expect(text).not.toContain(t(`sg_re_${id}_${n}`)); } // ein Rätsel verrät nicht, ob die Antwort stimmte
+    const top = () => albumHtml(0, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(top()).toContain(t('sg_al_wise', { n: 0, m: SAGA_RIDDLES.length })); keepPicks({ log: [], wise: ['dial', 'dial', 'quatsch'] }); keepPicks({ log: [], wise: ['week'] }); expect([...solved()]).toEqual(['dial', 'week']); keepPicks({ log: [], wise: [...SAGA_RIDDLES] }); expect(top()).toContain(t('sg_al_wiseAll', { m: SAGA_RIDDLES.length }));
+    const page2 = () => albumHtml(2, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(page2()).toContain(t('sg_al_never')); keepPicks({ log: [{ id: 'arms', opt: 1, day: 1 }, { id: 'war', opt: 0, day: 2 }, { id: 'coup', opt: 0, day: 3 }] }); expect(seenTasks().has('arms_1')).toBe(true); expect(page2()).toContain(t('sg_al_failed')); expect(page2()).toContain(t('sg_al_did')); expect(page2()).not.toMatch(/sg_|\{\{/); keepPicks({ log: [{ id: 'arms', opt: 0, day: 1 }] }); expect(page2()).not.toContain(t('sg_al_failed'));
+    box.delete('meridian.saga.tasks'); keepPicks({ log: [{ id: 'soup', opt: 0, day: 1 }] }); expect(seenTasks().has('calm_0')).toBe(true); expect(seenTasks().has('arms_0')).toBe(false); // ein altes Album: Zur Suppe führt nur ein gelungenes „calm“
+    const two = albumHtml(1, 0, { tag: 'DEU', color: [1, 2, 3] }, String, () => ''); expect(two).toContain(t('sg_al_right')); expect(two).not.toContain(t('sg_al_open'));
+    for (const k of [...box.keys()]) box.set(k, '{kaputt'); expect(seenPicks().size).toBe(0);
+    for (const q of SAGA_SCENES) { const h = albumHint(q.id); if (q.id !== 'start') expect(h, q.id).not.toBe(''); expect(h).not.toMatch(/sg_|\{\{/); }
+  } finally { vi.unstubAllGlobals(); }
 });

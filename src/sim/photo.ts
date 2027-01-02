@@ -6,12 +6,12 @@ import { asking } from './pace';
 import { addStab } from './realm';
 import type { GameState, PhotoJob } from './types';
 
-export const PHOTO_SHOTS = 3, PHOTO_FACES = 4, PHOTO_LOOP = 64, PHOTO_WIN = [12, 11, 10] as const, PHOTO_DAYS = 14, PHOTO_GAP = 180, PHOTO_STAB = [0, 1, 2, 3] as const, PHOTO_REL = [3, 6, 10, 15] as const;
+export const PHOTO_SHOTS = 3, PHOTO_FACES = 4, PHOTO_SITES = 3, PHOTO_LOOP = 64, PHOTO_WIN = [12, 11, 10] as const, PHOTO_DAYS = 14, PHOTO_GAP = 180, PHOTO_STAB = [0, 1, 2, 3] as const, PHOTO_REL = [3, 6, 10, 15] as const;
 /** Wie viele in den sechs Abschnitten zwischen zwei guten Augenblicken gerade nicht lächeln. */
 const OFF = [1, 2, 3, 3, 2, 1];
 const mix = (a: number, b: number): number => { let h = Math.imul(a + 0x5d3, 0x9e3779b1) ^ Math.imul(b + 0x71f, 0xc2b2ae35); h = Math.imul(h ^ (h >>> 15), 0x85ebca77); h = Math.imul(h ^ (h >>> 13), 0x27d4eb2f); return (h ^ (h >>> 16)) >>> 0; };
 export const photoStart = (seed: number, n: number): number => 24 + (mix(seed, n) % 28);
-/** Gesichter zum Zeitpunkt at (Zehntelsekunden): 0 lächelt, 1 bis 3 gerade nicht. Reihenfolge: du, das andere Land, Kind, Ziege. */
+/** Gesichter zum Zeitpunkt at (Zehntelsekunden): 0 lächelt, 1 bis 3 gerade nicht. Reihenfolge: du, das andere Land, Kind, Tier. */
 export function photoFaces(seed: number, n: number, at: number): number[] {
   const win = PHOTO_WIN[Math.min(n, PHOTO_SHOTS - 1)], q = (((at - photoStart(seed, n)) % PHOTO_LOOP) + PHOTO_LOOP) % PHOTO_LOOP, out = [0, 0, 0, 0];
   if (q < win) return out;
@@ -23,7 +23,8 @@ export const photoStars = (faces: readonly number[]): number => Math.max(0, face
 export const photoBest = (x: Pick<PhotoJob, 'seed' | 'at'>): number => x.at.reduce((b, a, i) => (b < 0 || photoStars(photoFaces(x.seed, i, a)) > photoStars(photoFaces(x.seed, b, x.at[b])) ? i : b), -1);
 export const photoOpen = (s: GameState): boolean => !!s.photo && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.photo.foe]?.alive;
 export function openPhoto(s: GameState, foe: number, seed = s.day * 47 + (s.relSeed ?? 0)): void {
-  asking(s); s.photo = { foe, until: s.day + PHOTO_DAYS, seed, at: [] }; s.photoNext = s.day + PHOTO_GAP;
+  asking(s); s.photoSite = ((s.photoSite ?? Math.abs(Math.floor(seed))) + 1) % PHOTO_SITES; // Brücke, Hafen und Alm wechseln sich ab
+  s.photo = { foe, until: s.day + PHOTO_DAYS, seed, at: [], site: s.photoSite }; s.photoNext = s.day + PHOTO_GAP;
   s.events.push({ type: 'photo', how: 'start', foe });
 }
 /** Nach einem ausgehandelten Frieden zwischen a und b. */

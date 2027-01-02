@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { applyCommand, COUP_DAYS, COUP_NIGHT_DAYS, coupAsk, coupBlock, coupChance, coupDeal, coupGuard, coupNight, createGame, JUNTA_FX, loadGame, saveGame, type GameState } from '../src/sim';
-import { coupStep, COUP_FROM, COUP_GRUDGE, COUP_JUNTA } from '../src/sim/coup';
+import { tuneFree, TUNES, TUNE_BAD, TUNE_GOOD, coupStep, COUP_FROM, COUP_GRUDGE, COUP_JUNTA } from '../src/sim/coup';
 import { mods, refreshMods } from '../src/sim/mods';
+import { tuneNoise } from '../src/ui/tune';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(read('modern'), read('modern-extras'));
@@ -53,4 +54,19 @@ it('Wer verliert, teilt ein Jahr lang die Macht mit einem Militärrat', () => {
 it('Schweigt der Spieler in der Nacht, kämpfen seine Truppen für ihn', () => {
   const { s } = game(); run(s, COUP_GRUDGE + 10); toNight(s); run(s, COUP_NIGHT_DAYS + 2);
   expect(s.coup).toBeUndefined();
+});
+
+it('Ist die Nacht vorbei, während ihre Szene noch läuft, stürzt die Anzeige der Aussichten nicht ab', () => {
+  const s = createGame(scn, 3); s.player = 0; delete s.coup;
+  for (const how of ['radio', 'guard', 'deal'] as const) expect(coupChance(s, how)).toBe(0);
+  expect(coupDeal(s)).toBeGreaterThanOrEqual(0);
+});
+
+it('Radiokeller: Der freie Sender hilft der Rede, ein gestörter schadet ihr, und gesucht wird nur einmal', () => {
+  const { s, p } = game(), tune = (n: number) => applyCommand(s, p, { t: 'coup', act: 'tune', n }); run(s, COUP_GRUDGE + 10); expect(tune(0)).toBe(false); toNight(s); s.factions!.mood.people = 40; const was = coupChance(s, 'radio'), free = tuneFree(s);
+  for (const n of [5, -2, 0.5, NaN]) expect(tune(n)).toBe(false);
+  expect(tune(free)).toBe(true); expect(tune(free)).toBe(false); expect(coupChance(s, 'radio')).toBeCloseTo(was + TUNE_GOOD);
+  delete s.coup!.tune; tune((free + 2) % TUNES); expect(coupChance(s, 'radio')).toBeCloseTo(was - TUNE_BAD); delete s.coup!.tune; tune(-1); expect(coupChance(s, 'radio')).toBeCloseTo(was);
+  // Jeder andere Sender verrät sich in vier Sekunden mindestens einmal für lange genug
+  for (let f = 0; f < TUNES; f++) for (let i = 0; i < TUNES; i++) { const loud = Array.from({ length: 80 }, (_, k) => tuneNoise(f, i, k * 0.05)).filter((v) => v > 0.6).length; if (i === f) expect(loud).toBe(0); else expect(loud).toBeGreaterThan(12); }
 });

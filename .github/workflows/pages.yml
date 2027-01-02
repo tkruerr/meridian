@@ -1,0 +1,44 @@
+# Stellt jeden Stand von main als Webseite online: https://tkruerr.github.io/meridian/
+# Braucht einmalig: Settings → Pages → Source "GitHub Actions". Bis dahin baut der Lauf nur und überspringt das Ausliefern.
+name: Webseite
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Ein laufendes Ausliefern nicht abbrechen; von den wartenden zählt nur das neueste.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - id: pages
+        uses: actions/configure-pages@v6
+        continue-on-error: true
+      - if: steps.pages.outcome == 'success'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - id: deploy
+        if: steps.pages.outcome == 'success'
+        uses: actions/deploy-pages@v5

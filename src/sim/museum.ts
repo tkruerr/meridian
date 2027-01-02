@@ -35,8 +35,9 @@ export function noteMuseum(s: GameState, city: number, foe: number): void {
   s.museum = { city, foe, from: s.day + MUSEUM_WAIT, seed: s.day * 59 + city + (s.relSeed ?? 0) };
 }
 export function openMuseum(s: GameState): void {
-  const x = s.museum!; asking(s); x.until = s.day + MUSEUM_DAYS; s.museumNext = s.day + MUSEUM_GAP;
-  s.events.push({ type: 'museum', how: 'start', foe: x.foe, city: x.city });
+  const x = s.museum!, kit = (s.museumKit = s.museumKit === 0 ? 1 : 0); if (kit) x.kit = kit; asking(s); // Museum und Zoo wechseln sich ab
+  x.until = s.day + MUSEUM_DAYS; s.museumNext = s.day + MUSEUM_GAP;
+  s.events.push({ type: 'museum', how: 'start', foe: x.foe, city: x.city, kit });
 }
 /** pack: ein Bit je Stück; -1: anderen überlassen */
 export function museumPack(s: GameState, pack: number): boolean {
@@ -45,7 +46,7 @@ export function museumPack(s: GameState, pack: number): boolean {
   if (pack === -1) { delete s.museum; return true; }
   if (!Number.isInteger(pack) || pack < 1 || pack >= 1 << MUSEUM_N || museumRoom(pack) > MUSEUM_ROOM) return false;
   const n = museumStars(museumHearts(x.seed), pack); delete s.museum;
-  addStab(s, s.player, MUSEUM_STAB[n]); addRelation(s, s.player, x.foe, MUSEUM_REL[n]); addThreat(s, s.player, -MUSEUM_THREAT[n]); s.events.push({ type: 'museum', how: 'done', foe: x.foe, city: x.city, n });
+  addStab(s, s.player, MUSEUM_STAB[n]); addRelation(s, s.player, x.foe, MUSEUM_REL[n]); addThreat(s, s.player, -MUSEUM_THREAT[n]); s.events.push({ type: 'museum', how: 'done', foe: x.foe, city: x.city, n, kit: x.kit });
   return true;
 }
 export function museumStep(s: GameState): void {

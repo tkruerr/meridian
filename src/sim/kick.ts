@@ -30,10 +30,11 @@ export function kickOver(m: KickMatch): boolean {
   return x === y && x >= KICK_ROUNDS && (a !== b || x >= KICK_MAX);
 }
 export function openKick(s: GameState, foe: number): void {
-  s.kick = { foe, until: s.day + KICK_DAYS, seed: s.day * 31 + foe + (s.relSeed ?? 0), mine: [], theirs: [] };
+  const kit = (s.kickKit = s.kickKit === 0 ? 1 : 0); // Stadion und Savanne wechseln sich ab
+  s.kick = { ...(kit ? { kit } : {}), foe, until: s.day + KICK_DAYS, seed: s.day * 31 + foe + (s.relSeed ?? 0), mine: [], theirs: [] };
   s.kickNext = s.day + KICK_GAP + jitter(s, 97, KICK_SPREAD);
   began(s, 'kick');
-  s.events.push({ type: 'kick', how: 'start', foe });
+  s.events.push({ type: 'kick', how: 'start', foe, kit });
 }
 export function kickAt(s: GameState, at: number): boolean {
   if (!kickOpen(s)) return false;
@@ -47,7 +48,7 @@ export function kickAt(s: GameState, at: number): boolean {
   delete s.kick;
   addRelation(s, p, m.foe, how === 'won' ? KICK_REL : KICK_REL_LOST);
   if (how === 'won') { addStab(s, p, KICK_STAB); if (s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + KICK_MOOD); }
-  s.events.push({ type: 'kick', how, foe: m.foe, a, b });
+  s.events.push({ type: 'kick', how, foe: m.foe, a, b, kit: m.kit });
   return true;
 }
 /** Wer einlädt: ein Nachbar, mit dem schon länger Frieden herrscht (kurz nach einem Krieg spielt niemand Fußball), sonst das Land, das uns am liebsten mag. */

@@ -29,6 +29,16 @@ function reach(s: GameState): number[][] {
 const joins = (s: GameState, a: number, b: number): boolean => s.stats[a].neighbors.includes(b) || !s.stats[a].neighbors.length || !s.stats[b].neighbors.length;
 /** Kürzester Weg von `from` nach `to` (ohne `from`), vorbei an Feinden und an `avoid`; freundliche Länder gehen vor. */
 export function roadPath(s: GameState, from: number, to: number, avoid: readonly number[] = []): number[] | null {
+  return follow(ways(s, from, to, avoid), from, to);
+}
+function follow(prev: Map<number, number>, from: number, to: number): number[] | null {
+  if (!prev.has(to)) return null;
+  const out: number[] = [];
+  for (let x = to; x !== from; x = prev.get(x)!) out.unshift(x);
+  return out;
+}
+/** Vorgänger jedes Landes auf dem kürzesten Weg; mit `to` = -1 zu allen Ländern. */
+function ways(s: GameState, from: number, to: number, avoid: readonly number[]): Map<number, number> {
   const p = s.player, near = reach(s), cost = new Map<number, number>([[from, 0]]), prev = new Map<number, number>(), open = new Set([from]);
   while (open.size) {
     let cur = -1;
@@ -41,10 +51,7 @@ export function roadPath(s: GameState, from: number, to: number, avoid: readonly
       if (v < (cost.get(x) ?? Infinity) - 1e-9) { cost.set(x, v); prev.set(x, cur); open.add(x); }
     }
   }
-  if (!prev.has(to)) return null;
-  const out: number[] = [];
-  for (let x = to; x !== from; x = prev.get(x)!) out.unshift(x);
-  return out;
+  return prev;
 }
 export const roadWilling = (s: GameState, x: number): boolean => s.countries[x].alive && !atWar(s, s.player, x) && (linked(s, s.player, x) || relation(s, s.player, x) >= ROUTE_REL);
 
@@ -62,6 +69,27 @@ export function planRoad(s: GameState, to: number): boolean {
   s.road = { path: roadPath(s, s.player, to)!, built: 0, since: s.day, share: [], calm: {} };
   s.events.push({ type: 'road', how: 'plan', c: to });
   return true;
+}
+/** Wie wahrscheinlich ein Land die Strecke offen hält: Freunde fast sicher, Länder im Krieg oder kühle Nachbarn weniger. */
+const trust = (s: GameState, x: number): number => {
+  const r = relation(s, s.player, x);
+  return (linked(s, s.player, x) ? 0.98 : r >= 40 ? 0.96 : r >= 15 ? 0.92 : 0.84) * (s.wars.some((w) => w.a === x || w.b === x) ? 0.85 : 1);
+};
+/** Das lohnendste Ziel: Jeder Abschnitt zählt nur so viel, wie der Weg bis dorthin sicher ist. Alle Länder müssen heute schon mitmachen. */
+export function roadCounsel(s: GameState): { to: number; n: number; share: number } | null {
+  const p = s.player;
+  if (!s.cities || p < 0 || s.road || s.exile || !s.countries[p].alive) return null;
+  const prev = ways(s, p, -1, []);
+  let best: { to: number; n: number; share: number } | null = null, top = 0;
+  for (const { id } of s.countries) {
+    const path = id === p ? null : follow(prev, p, id);
+    if (!path || path.length < ROUTE_MIN || path.length > ROUTE_MAX || !path.every((x) => roadWilling(s, x))) continue;
+    let safe = 1, v = 0;
+    for (const x of path) { safe *= trust(s, x); v += safe * ROUTE_YIELD; }
+    v += safe * ROUTE_GOAL;
+    if (v > top) { top = v; best = { to: id, n: path.length, share: path.length * ROUTE_YIELD + ROUTE_GOAL }; }
+  }
+  return best;
 }
 export const roadPay = (s: GameState): number => ROUTE_PAY * inc(s);
 export const giftPay = (s: GameState): number => ROUTE_GIFT * inc(s);
@@ -116,14 +144,18 @@ export function roadIncome(s: GameState): void {
   s.stats[s.player].road = v;
   s.stats[s.player].income += v;
 }
-/** Umweg ab der ersten Störung: neuer Weg zum selben Ziel, der das störende Land meidet. */
+/** Umweg ab der ersten Störung: neuer Weg zum selben Ziel. Er meidet das störende Land und jedes andere, das heute nicht mitmacht;
+ *  sonst spränge die Route zwischen zwei gesperrten Wegen hin und her. */
 export function detour(s: GameState): number[] | null {
   const r = s.road;
   if (!r || r.doing) return null;
   const n = roadOpen(s), to = r.path[r.path.length - 1], bad = r.path[n];
   if (n >= r.path.length || bad === to || (n === r.built && roadWilling(s, bad) && joins(s, n ? r.path[n - 1] : s.player, bad))) return null;
-  const keep = r.path.slice(0, n), rest = roadPath(s, n ? keep[n - 1] : s.player, to, [...keep, bad]);
-  return rest && n + rest.length <= ROUTE_MAX + 1 ? [...keep, ...rest] : null;
+  const keep = r.path.slice(0, n), cold = s.countries.filter((c) => c.alive && c.id !== to && c.id !== s.player && !roadWilling(s, c.id)).map((c) => c.id);
+  const rest = roadPath(s, n ? keep[n - 1] : s.player, to, [...keep, bad, ...cold]);
+  if (!rest || n + rest.length > ROUTE_MAX + 1) return null;
+  const path = [...keep, ...rest];
+  return path.some((x, i) => i >= n && i > 0 && atWar(s, path[i - 1], x)) ? null : path; // auch zwei Länder auf dem Weg dürfen nicht miteinander im Krieg sein
 }
 export const roadAsk = (s: GameState): number => s.road?.ask?.c ?? -1;
 

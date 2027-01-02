@@ -35,6 +35,8 @@ import { needFx } from './need';
 import { lastFx } from './last';
 import { phoenixFx } from './phoenix';
 import { napFx } from './nap';
+import { tideFx } from './tide';
+import { regainFx } from './regain';
 import { banFx } from './coalition';
 import { finaleFx } from './finale';
 import { guardFx } from './plot';
@@ -46,8 +48,9 @@ import { cabinetFx } from './cabinet';
 import { eachEraFx } from './era';
 import { factionFx } from './faction';
 import { eachRoleFx } from './role';
+import { eachGrandFx } from './grand';
 import { LAB_BY_ID, TECH_BY_ID } from './techtree';
-import type { CourseId, GameState, LeagueFocus } from './types';
+import type { CourseId, GameState, LeagueFocus, QuarterId } from './types';
 
 export const MOD_KEYS = ['dmg', 'def', 'speed', 'hostile', 'siege', 'income', 'upkeep', 'manpower', 'regen', 'research', 'admin', 'build', 'slots', 'trade', 'oil', 'food', 'stab', 'weary', 'spy', 'spyDef', 'fleet', 'air', 'shield', 'threat', 'integrate'] as const;
 export type ModKey = (typeof MOD_KEYS)[number];
@@ -80,6 +83,8 @@ export const WONDERS: { id: string; tech: string; fx: Fx }[] = [
 ];
 
 /** Dauerhafte Vorteile aus erreichten Reichszielen (Bedingungen in ambition.ts). */
+/** Fertige Viertel eines Zwergstaats, siehe quarter.ts. */
+export const QUARTERS: Record<QuarterId, Fx> = { bank: { income: 0.05 }, campus: { research: 0.15 }, old: { stab: 4, trade: 0.1 } };
 export const PERKS: Record<string, Fx> = {
   realm: { hostile: 0.25, integrate: 0.4, admin: -0.15 },
   rival: { dmg: 0.05, def: 0.05 },
@@ -139,6 +144,7 @@ export function refreshMods(s: GameState): void {
     if (c.tax) add(m, TAX[c.tax]);
     if (c.draft) add(m, DRAFT[c.draft]);
     if (c.wonders) for (const w of c.wonders) add(m, WONDERS.find((x) => x.id === w)?.fx);
+    if (c.quarters) for (const x of c.quarters) add(m, QUARTERS[x]);
     if (c.perks) for (const x of c.perks) add(m, PERKS[x]);
     if (inLeague[c.id]) add(m, inLeague[c.id]);
     if (c.neutral !== undefined) add(m, NEUTRAL_FX);
@@ -177,6 +183,8 @@ export function refreshMods(s: GameState): void {
   if (s.golden && s.countries[s.player]?.alive) for (const fx of goldenFx(s)) add(list[s.player], fx);
   if (s.nap?.raid !== undefined && s.countries[s.player]?.alive) { const fx = napFx(s); if (fx) add(list[s.player], fx); }
   if (s.phoenix && s.countries[s.player]?.alive) for (const fx of phoenixFx(s)) add(list[s.player], fx);
+  if (s.regain && s.countries[s.player]?.alive) { const fx = regainFx(s); if (fx) add(list[s.player], fx); }
+  if (s.tide?.fx && s.countries[s.player]?.alive) { const fx = tideFx(s); if (fx) add(list[s.player], fx); }
   if (s.last?.fx && s.countries[s.player]?.alive) add(list[s.player], lastFx(s));
   if (s.needFx && s.countries[s.player]?.alive) add(list[s.player], needFx(s));
   if (s.ban && s.countries[s.player]?.alive) add(list[s.player], banFx(s));
@@ -196,6 +204,7 @@ export function refreshMods(s: GameState): void {
   if (s.grum) for (const [c, fx] of grumFx(s)) add(list[c], fx);
   if (s.era) eachEraFx(s, (c, fx) => add(list![c], fx));
   if (s.cities) eachRoleFx(s, (c, fx) => add(list![c], fx));
+  if (s.cities) eachGrandFx(s, (c, fx) => add(list![c], fx));
 }
 
 function add(m: Mods, fx: Fx | undefined | null): void {

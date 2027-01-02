@@ -14,7 +14,7 @@ import { hasTech } from './tech';
 import type { Army, GameState } from './types';
 import { isFleet } from './units';
 
-export const KSL_AFTER = 3, KSL_OPEN = 12, KSL_GAP = 14, KSL_MEN = 3000, KSL_BIG = 5000, KSL_REACH = 14;
+export const KSL_AFTER = 3, KSL_OPEN = 12, KSL_GAP = 14, KSL_MEN = 3000, KSL_BIG = 5000, KSL_REACH = 14, KSL_HUNGRY = 3;
 export const KSL_LOST = 0.1, KSL_CAUGHT = 0.25, KSL_AIR = 6, KSL_AIR_MIN = 6, KSL_AIR_DAYS = 25, KSL_FLAG_MEN = 0.5, KSL_FLAG_STAB = -3, KSL_FLAG_REL = 10, KSL_HERO_STAB = 4, KSL_HERO_XP = 0.3;
 export const KSL_SONG = 2, KSL_SONG_MIN = 2, KSL_SONG_MORALE = 0.35, KSL_LOOT = 0.4, KSL_FED = 0.3, KSL_GAP_LOSS = 0.3, KSL_GAP_REL = 18, KSL_GAP_STAB = 2;
 export type KesselAct = 'night' | 'hold' | 'air' | 'flag' | 'soup' | 'song' | 'gap' | 'wait';
@@ -109,7 +109,8 @@ export function kesselStep(s: GameState): void {
   if (s.day % 2 || s.day < (s.kessel?.next ?? 0) || !s.wars.some((w) => w.a === p || w.b === p)) return;
   const seen = (s.kessel?.seen ?? []).filter((id) => s.armies.some((a) => a.id === id && a.cut));
   const ripe = s.armies.filter((a) => (a.cut ?? 0) >= KSL_AFTER && !isFleet(a) && !a.retreating && !seen.includes(a.id)).sort((x, y) => y.strength - x.strength || x.id - y.id);
-  const mine = ripe.find((a) => a.owner === p && !a.op && a.strength >= KSL_MEN), a = mine ?? ripe.find((b) => b.strength >= KSL_BIG && atWar(s, p, b.owner) && ring(s, b).some((x) => x.owner === p));
+  // Ohne Feinde ringsum, etwa gleich nach einer Landung, ist es noch kein Kessel: Otto fragt erst, wenn das Essen knapp wird
+  const mine = ripe.find((a) => a.owner === p && !a.op && a.strength >= KSL_MEN && (kesselRing(s, a) || kesselFood(a) <= KSL_HUNGRY)), a = mine ?? ripe.find((b) => b.strength >= KSL_BIG && atWar(s, p, b.owner) && ring(s, b).some((x) => x.owner === p));
   if (!a) { if (s.kessel) s.kessel.seen = seen; return; }
   s.kessel = { n: s.kessel?.n ?? 0, next: s.day, seen: [...seen, a.id], card: mine ? 'in' : 'foe', id: a.id, open: s.day + KSL_OPEN, home: mine ? kesselHome(s, a) : -1 };
   s.events.push({ type: 'kessel', how: mine ? 'in' : 'foe', c: mine ? kesselFoe(s, a) : a.owner, n: Math.round(a.strength) });

@@ -16,7 +16,8 @@ export const dogMaybe = (x: Pick<DogJob, 'at' | 'seen'>): number[] => Array.from
 export const dogStars = (tries: number): number => (tries <= 4 ? 3 : tries <= 6 ? 2 : 1);
 export const dogOpen = (s: GameState): boolean => !!s.dog && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openDog(s: GameState, seed = s.day * 61 + (s.relSeed ?? 0)): void {
-  began(s, 'dog'); s.dog = { until: s.day + DOG_DAYS, at: dogSpot(seed), seen: [] }; s.dogNext = s.day + DOG_GAP + jitter(s, 229, DOG_SPREAD); s.events.push({ type: 'dog', how: 'start' });
+  began(s, 'dog'); const kit = (s.dogKit = s.dogKit === 0 ? 1 : 0); // Wald und Berge wechseln sich ab
+  s.dog = { ...(kit ? { kit } : {}), until: s.day + DOG_DAYS, at: dogSpot(seed), seen: [] }; s.dogNext = s.day + DOG_GAP + jitter(s, 229, DOG_SPREAD); s.events.push({ type: 'dog', how: 'start', kit });
 }
 /** at: Feld 0 bis 31; -1: die Bergwacht machen lassen */
 export function dogGo(s: GameState, at: number): boolean {
@@ -25,7 +26,7 @@ export function dogGo(s: GameState, at: number): boolean {
   if (!Number.isInteger(at) || at < 0 || at >= DOG_CELLS || x.seen.includes(at)) return false;
   x.seen.push(at); if (at !== x.at && x.seen.length < DOG_MAX) return true;
   const n = at === x.at ? dogStars(x.seen.length) : 1; delete s.dog; addStab(s, s.player, DOG_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + DOG_MOOD);
-  s.events.push({ type: 'dog', how: 'done', n });
+  s.events.push({ type: 'dog', how: 'done', n, kit: x.kit });
   return true;
 }
 export function dogStep(s: GameState): void {

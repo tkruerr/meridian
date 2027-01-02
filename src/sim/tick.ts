@@ -1,5 +1,10 @@
 // Ein Spieltag. Reihenfolge: Bewegung → Kampf → Belagerung → Front → Wirtschaft → Diplomatie → Ausscheiden → Siegziele → KI.
 
+import { shiftStep } from './shift';
+import { bloomStep } from './bloom';
+import { sisterStep } from './sister';
+import { book, closeDay, openDay } from './cashbook';
+import { workStep } from './worklist';
 import { leagueStep } from './league';
 import { nationStep } from './nation';
 import { sagaStep } from './saga';
@@ -12,7 +17,8 @@ import { aiParts, autoStep } from './ai';
 import { diplomacyStep, onEliminated } from './diplomacy';
 import { checkVictory } from './victory';
 import { defendStep, flipStep, battleStep, moveStep, siegeStep } from './war';
-import { teleportHome } from './actions';
+import { followStep, teleportHome } from './actions';
+import { guestMen, volunteerStep } from './volunteers';
 import { projectStep } from './projects';
 import { yearStep } from './year';
 import { showdownStep } from './showdown';
@@ -61,6 +67,10 @@ import { loanStep } from './loan';
 import { tributeStep } from './tribute';
 import { disarmed, treatyStep } from './treaty';
 import { ultimatumStep } from './ultimatum';
+import { marketStep } from './market';
+import { expoStep } from './expo';
+import { bulkStep } from './bulk';
+import { storeStep } from './store';
 import { plagueActive, worldEventStep } from './worldevents';
 import { REVOLT_INTERVAL, revoltStep } from './revolt';
 import { dilemmaStep } from './dilemma';
@@ -84,6 +94,11 @@ import { lastStep } from './last';
 import { handsStep } from './hands';
 import { phoenixStep } from './phoenix';
 import { napStep } from './nap';
+import { tideStep } from './tide';
+import { amassStep } from './amass';
+import { regainStep } from './regain';
+import { givebackStep } from './giveback';
+import { spoilsStep } from './spoils';
 import { nextStep } from './nextdoor';
 import { paceStep } from './pace';
 import { agentStep } from './agent';
@@ -93,10 +108,11 @@ import { bubbleStep } from './bubble';
 import { voteStep } from './election';
 import { firmStep } from './firm';
 import { spaceStep } from './space';
-import { deputyStep } from './deputy';
+import { deputyParts } from './deputy';
 import { baseStep, nearBase } from './base';
 import { wallStep } from './wall';
 import { foundStep } from './found';
+import { quarterStep } from './quarter';
 import { mineStep } from './mine';
 import { frostStep } from './frost';
 import { ringStep } from './ring';
@@ -172,6 +188,13 @@ import { caveStep } from './cave';
 import { fairStep } from './fair';
 import { junctionStep } from './junction';
 import { congaStep } from './conga';
+import { mazeStep } from './maze';
+import { pongStep } from './pong';
+import { mosaicStep } from './mosaic';
+import { gridlockStep } from './gridlock';
+import { paddockStep } from './paddock';
+import { orchardStep } from './orchard';
+import { anagramStep } from './anagram';
 import { roofStep } from './roof';
 import { golfStep } from './golf';
 import { ropeStep } from './rope';
@@ -210,7 +233,9 @@ import { pancakeStep } from './pancake';
 import { heistStep } from './heist';
 import { penpalStep } from './penpal';
 import { fleeStep } from './flee';
+import { radioStep } from './radio';
 import { cogStep } from './cogs';
+import { borderStep } from './border';
 import { landStep } from './lander';
 import { duelStep } from './tvduel';
 import { speechStep } from './speech';
@@ -249,6 +274,7 @@ export function tick(s: GameState): void {
 export function* tickParts(s: GameState): Generator<void, void> {
   s.events = [];
   s.day++;
+  const cash = openDay(s);
   refreshMods(s); yield;
   moveStep(s); yield;
   battleStep(s); yield;
@@ -259,9 +285,11 @@ export function* tickParts(s: GameState): Generator<void, void> {
   if (s.day % DEFEND_INTERVAL === 0) defendStep(s); yield;
   if (s.day % FLIP_INTERVAL === 0) flipStep(s); yield;
   if (s.cities) corridorStep(s); yield;
+  borderStep(s); yield;
   expelStep(s); yield;
   remnantStep(s); yield;
   updateStats(s); yield;
+  if (cash && s.countries[cash.p].alive) cash.daily = s.stats[cash.p].income - s.stats[cash.p].upkeep;
   economyStep(s); yield;
   if (s.day % WEARY_INTERVAL === 0) wearyStep(s); yield;
   projectStep(s); yield;
@@ -278,26 +306,27 @@ export function* tickParts(s: GameState): Generator<void, void> {
   diplomacyStep(s); yield;
   const gone = eliminationStep(s);
   checkVictory(s);
-  recordHistory(s);
+  recordHistory(s); shiftStep(s);
   recordReplay(s);
   // Nach dem Ausscheiden eines Landes sofort neu: sonst stünde sein Name noch bis zu 10 Tage auf der Karte.
   if (s.day % LABEL_INTERVAL === 0 || gone) { yield; yield* geographyParts(s); yield; }
   s.truces = s.truces.filter((t) => t.until > s.day);
   yield* aiParts(s);
   autoStep(s); yield;
-  if (s.cities) { fleetStep(s); paceStep(s); deputyStep(s); postStep(s); gazetteNews(s); tricksNews(s); ideasNews(s); oracleNews(s); clockStep(s); tinkerStep(s); }
+  if (s.cities) { fleetStep(s); yield; paceStep(s); yield* deputyParts(s); yield; postStep(s); gazetteNews(s); yield; tricksNews(s); ideasNews(s); oracleNews(s); yield; clockStep(s); tinkerStep(s); }
+  closeDay(s, cash);
 }
 
 /** Alles, was Städte, Rohstoffe und Forschung braucht (nur in Welten mit Kartenzusätzen). */
 function* worldParts(s: GameState): Generator<void, void> {
-  cityStep(s); yield;
-  insightStep(s); yield;
+  cityStep(s); book(s, 'build', () => workStep(s), 'city'); yield;
+  sisterStep(s); expoStep(s); bloomStep(s); insightStep(s); yield;
   researchStep(s); yield;
   if (s.day % STAB_INTERVAL === 0) stabStep(s); yield;
-  if (s.day % 10 === 5) tradeStep(s); yield;
+  marketStep(s); storeStep(s); bulkStep(s); if (s.day % 10 === 5) tradeStep(s); yield;
   loanStep(s); yield;
   showdownStep(s); yield;
-  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); ideasStep(s); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
+  feudStep(s); giantStep(s); cabalStep(s); fallStep(s); yokeStep(s); warbondStep(s); liegeStep(s); ladderStep(s); worldgamesStep(s); finiStep(s); voyageStep(s); thiefStep(s); gazetteStep(s); tricksStep(s); book(s, 'event', () => ideasStep(s), 'idea'); gearsStep(s); oracleStep(s); grumStep(s); bazaarStep(s); pirateStep(s); stormStep(s); meteorStep(s); kesselStep(s); judgeStep(s); baronStep(s); brokerStep(s); alienStep(s); houseStep(s); dragonStep(s); joustStep(s); yield;
   proxyStep(s); yield;
   heartsStep(s); yield;
   courtStep(s); yield;
@@ -305,21 +334,21 @@ function* worldParts(s: GameState): Generator<void, void> {
   fameStep(s); yield;
   cabinetStep(s); yield;
   agentStep(s); yield;
-  needStep(s); lastStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
+  needStep(s); lastStep(s); tideStep(s); amassStep(s); regainStep(s); givebackStep(s); spoilsStep(s); phoenixStep(s); napStep(s); handsStep(s); nextStep(s); yield;
   coalitionStep(s); yield;
   finaleStep(s); yield;
   warAimStep(s); yield;
-  dozeStep(s); afterStep(s); yield;
+  dozeStep(s); followStep(s); volunteerStep(s); afterStep(s); yield;
   if (s.day % BLOCKADE_INTERVAL === 0) blockadeStep(s); yield;
   spyStep(s); yield;
   councilStep(s); yield;
   wonderStep(s); yield;
-  missionStep(s); yield;
+  book(s, 'mission', () => missionStep(s), 'done'); yield;
   paceStep(s); yield;
-  factionStep(s); yield;
+  book(s, 'home', () => factionStep(s), 'faction'); yield;
   voteStep(s); duelStep(s); yield;
   eraStep(s); yield;
-  exileStep(s); fleeStep(s); yield;
+  exileStep(s); fleeStep(s); radioStep(s); yield;
   ambitionStep(s); yield;
   nationStep(s); yield;
   crisisStep(s); yield;
@@ -344,7 +373,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   jointStep(s); goldenStep(s); upsetTick(s); coupStep(s); yield;
   musterStep(s); callStep(s); dryStep(s); gavelStep(s); yield;
   wedgeStep(s); yield;
-  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
+  cogStep(s); convoyStep(s); cipherStep(s); kickStep(s); feastStep(s); outageStep(s); blazeStep(s); bandStep(s); fakeStep(s); ratStep(s); lionStep(s); shredStep(s); coonStep(s); boatStep(s); dogStep(s); sockStep(s); lampStep(s); questStep(s); sweepStep(s); coinStep(s); veilStep(s); glyphStep(s); raftStep(s); quizStep(s); fourStep(s); floeStep(s); stillStep(s); spanStep(s); eggStep(s); gourdStep(s); sodaStep(s); cargoStep(s); caveStep(s); fairStep(s); junctionStep(s); congaStep(s); mazeStep(s); pongStep(s); mosaicStep(s); gridlockStep(s); paddockStep(s); orchardStep(s); anagramStep(s); roofStep(s); golfStep(s); ropeStep(s); canteenStep(s); geeseStep(s); soapboxStep(s); fireworksStep(s); suitcaseStep(s); marblesStep(s); atlasStep(s); passesStep(s); anglingStep(s); tugStep(s); parcelStep(s); towerStep(s); shadowStep(s); zodiacStep(s); cakeStep(s); magicStep(s); diveStep(s); movieStep(s); incogStep(s); prankStep(s); darkStep(s); barterStep(s); loafStep(s); circusStep(s); sheepStep(s); bikeStep(s); morseStep(s); seekStep(s); dudStep(s); snowballStep(s); pralineStep(s); pancakeStep(s); heistStep(s); penpalStep(s); curlStep(s); airStep(s); craneStep(s); trainStep(s); photoStep(s); crestStep(s); museumStep(s); townStep(s); salvoStep(s); landStep(s); yield;
   captiveStep(s); yield;
   legendStep(s); yield;
   talksStep(s); yield;
@@ -355,7 +384,7 @@ function* worldParts(s: GameState): Generator<void, void> {
   schemeStep(s); yield;
   straitStep(s); yield;
   baseStep(s); yield;
-  foundStep(s); yield;
+  foundStep(s); quarterStep(s); yield;
   mineStep(s); yield;
   ringStep(s); yield;
   polarStep(s); yield;
@@ -424,7 +453,7 @@ export function economyStep(s: GameState): void {
     if (!c.alive) continue;
     const st = s.stats[c.id];
     c.treasury += st.income - st.upkeep;
-    c.manpower = Math.min(st.manpowerCap, c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1) * Math.max(0.2, 1 + mods(s, c.id).regen) * (0.6 + 0.4 * supplyRatio(s, c.id, 0)));
+    c.manpower = Math.min(st.manpowerCap + guestMen(c, st.manpowerCap), c.manpower + (st.manpowerCap / (365 * MANPOWER_REGEN_YEARS)) * (plague ? 0.5 : 1) * Math.max(0.2, 1 + mods(s, c.id).regen) * (0.6 + 0.4 * supplyRatio(s, c.id, 0)));
     if (c.treasury < 0) {
       // Pleite: Truppen desertieren
       for (const a of s.armies) if (a.owner === c.id) { a.strength *= 0.99; a.morale = Math.max(0, a.morale - 0.01); }

@@ -1,4 +1,4 @@
-# Cache-Regeln für statisches Hosting (Netlify, Cloudflare Pages).
+# Cache-Regeln für statisches Hosting (Netlify, Cloudflare Pages; GitHub Pages ignoriert diese Datei).
 # index.html immer neu prüfen, damit Updates sofort ankommen.
 /
   Cache-Control: no-cache

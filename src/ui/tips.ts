@@ -1,6 +1,6 @@
 // Tipps zu den Möglichkeiten des Spiels: einer nach dem anderen, im Frieden und nur, wenn er gerade etwas nützt.
 
-import { ROLES, SPY_OPS, WONDERS, enemiesOf, focusBlock, forgeCost, foundBlock, heartsBlock, heartsNear, leagueOf, relation, restBlock, roleBlock, schemeBlock, upsetBlock, baseBlock, wallBlock, planBlock, beachBlock, newCityBlock, ringGiant, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
+import { ROLES, SPY_OPS, WONDERS, VASSAL_DEMAND_SCORE, capitalBesieged, restlessLands, warScore, enemiesOf, focusBlock, forgeCost, foundBlock, heartsBlock, heartsNear, leagueOf, relation, restBlock, roleBlock, schemeBlock, upsetBlock, baseBlock, wallBlock, planBlock, beachBlock, newCityBlock, ringGiant, straitsOf, roleCities, roleSlots, citiesOf, shieldOffers, canSpy, wonderBlock, type GameState } from '../sim';
 import type { PageId } from './pages';
 import type { WindowId } from './windows';
 
@@ -35,4 +35,17 @@ export function featureTip(s: GameState, seen: ReadonlySet<string>): Feature | n
   const p = s.player;
   if (!s.cities || p < 0 || !s.countries[p]?.alive || enemiesOf(s, p).length) return null;
   return FEATURES.find((f) => !seen.has('f_' + f.id) && s.day >= f.from && f.when(s, p)) ?? null;
+}
+/** Gilt noch, was ein Tipp zur Lage erklärt? Nach dem Frieden hilft „Du bist im Krieg“ niemandem mehr. */
+export function tipStands(s: GameState, p: number, tip: string): boolean {
+  switch (tip) {
+    case 'war': return enemiesOf(s, p).length > 0;
+    case 'besieged': return capitalBesieged(s, p);
+    case 'vassal': return s.wars.some((w) => (w.a === p || w.b === p) && warScore(s, w, p) >= VASSAL_DEMAND_SCORE);
+    case 'restless': return restlessLands(s, p).length > 0;
+    default: { // Angebote mit Frist: Schwerpunkt der Epoche, Reichsziel, Wunsch einer Kraft
+      const f = ['f_era', 'f_ambition', 'f_faction'].includes(tip) && FEATURES.find((x) => 'f_' + x.id === tip);
+      return !f || f.when(s, p);
+    }
+  }
 }

@@ -43,7 +43,8 @@ export function fourReply(moves: readonly number[], seed: number, deep = FOUR_TH
 }
 export const fourOpen = (s: GameState): boolean => !!s.four && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile && !!s.countries[s.four.foe]?.alive && !atWar(s, s.player, s.four.foe);
 export function openFour(s: GameState, foe: number, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'four'); s.four = { until: s.day + FOUR_DAYS, foe, seed, moves: [], ...(s.fourWon ? { deep: FOUR_THINK + 1 } : {}) }; s.fourNext = s.day + FOUR_GAP + jitter(s, 353, FOUR_SPREAD); s.events.push({ type: 'four', how: 'start', foe });
+  began(s, 'four'); const kit = (s.fourKit = s.fourKit === 0 ? 1 : 0); // Wohnzimmer und Eisdiele wechseln sich ab
+  s.four = { ...(kit ? { kit } : {}), until: s.day + FOUR_DAYS, foe, seed, moves: [], ...(s.fourWon ? { deep: FOUR_THINK + 1 } : {}) }; s.fourNext = s.day + FOUR_GAP + jitter(s, 353, FOUR_SPREAD); s.events.push({ type: 'four', how: 'start', foe, kit });
 }
 /** x: Spalte 0 bis 6, der Gast zieht gleich nach; -1: höflich abgesagt */
 export function fourGo(s: GameState, x: number): boolean {
@@ -53,7 +54,7 @@ export function fourGo(s: GameState, x: number): boolean {
   g.moves.push(x); if (!fourOver(g.moves)) g.moves.push(fourReply(g.moves, g.seed, g.deep));
   const how = fourOver(g.moves); if (!how) return true;
   const n = how === 'won' ? 3 : how === 'draw' ? 2 : 1; delete s.four; if (n === 3) s.fourWon = true; addStab(s, s.player, FOUR_STAB[n]); addRelation(s, s.player, g.foe, FOUR_REL[n]);
-  s.events.push({ type: 'four', how: 'done', foe: g.foe, n });
+  s.events.push({ type: 'four', how: 'done', foe: g.foe, n, kit: g.kit });
   return true;
 }
 export function fourStep(s: GameState): void {

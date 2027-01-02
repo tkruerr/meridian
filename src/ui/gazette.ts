@@ -3,6 +3,7 @@
 import { GAZ_FINE, GAZ_OOPS, GAZ_RANKS, GAZ_REL, GAZ_STAB, GAZ_START, gazetteFx, gazetteGain, gazetteGroup, gazetteRank, gazetteRisk, gazetteSides, gazetteTones, type GazetteAct, type GazetteTale, type GazetteTone } from '../sim';
 import { topicHtml } from './art';
 import { castHtml } from './cast';
+import { inTurn } from './films';
 import { percent, t } from './i18n';
 import { NEWSROOM_FILM } from './newsroom';
 import { cityName, fxText, signed, type WinCtx } from './windows';
@@ -19,10 +20,10 @@ export function gazetteWords(c: Words) {
   const btn = (act: GazetteAct, at: number, icon: string, title: string, sub: string): Btn => ({ act, at, icon, title, sub });
   const next = GAZ_RANKS[gazetteRank(s)], now = fxText(gazetteFx(s));
   const goal = next ? t('gaz_next', { v: num(next.from), fx: fxText(next.fx) }) : now;
-  if (k === 'desk') return { n, goal, head: t('gaz_desk_h'), text: g.n ? t('gaz_desk_t') : t('gaz_first', n), hint: t('gaz_until', n), btns: g.desk!.map((y, i) => btn('pick', i, { world: 'Earth', own: 'Landmark', fun: 'PawPrint' }[gazetteGroup(y)], headline(c, y, 'fact'), t('gaz_g_' + gazetteGroup(y)) + (g.last === gazetteGroup(y) ? ` · ${t('gaz_again')}` : ''))) };
+  if (k === 'desk') return { n, goal, head: t('gaz_desk_h'), text: g.n ? t(inTurn('gaz_desk_t', 4, g.n)) : t('gaz_first', n), hint: t('gaz_until', n), btns: g.desk!.map((y, i) => btn('pick', i, { world: 'Earth', own: 'Landmark', fun: 'PawPrint' }[gazetteGroup(y)], headline(c, y, 'fact'), t('gaz_g_' + gazetteGroup(y)) + (g.last === gazetteGroup(y) ? `, ${t('gaz_again')}` : ''))) };
   if (k === 'tone') {
     const y = x!, own = gazetteGroup(y) === 'own', sides = gazetteSides(y);
-    const sub = (tone: GazetteTone): string => [t('gaz_plus', { v: num(gazetteGain(s, y, tone)) }), own && `${t('gaz_stab')} ${signed(tone === 'loud' ? GAZ_STAB * 2 : GAZ_STAB)}`, tone === 'side' ? `${c.name(sides[0])} ${signed(GAZ_REL.help)}, ${c.name(sides[1])} ${signed(GAZ_REL.blame)}` : !own && [y.a, y.b].filter((q) => q !== undefined).map((q) => `${c.name(q!)} ${signed(GAZ_REL[tone])}`).join(', '), tone === 'loud' && t('gaz_risk', n)].filter(Boolean).join(' · ');
+    const sub = (tone: GazetteTone): string => [t('gaz_plus', { v: num(gazetteGain(s, y, tone)) }), own && `${t('gaz_stab')} ${signed(tone === 'loud' ? GAZ_STAB * 2 : GAZ_STAB)}`, tone === 'side' ? `${c.name(sides[0])} ${signed(GAZ_REL.help)}, ${c.name(sides[1])} ${signed(GAZ_REL.blame)}` : !own && [y.a, y.b].filter((q) => q !== undefined).map((q) => `${c.name(q!)} ${signed(GAZ_REL[tone])}`).join(', '), tone === 'loud' && t('gaz_risk', n)].filter(Boolean).join(', ');
     return { n, goal, head: t('gaz_tone_h'), text: t('gaz_tone_t'), hint: t('gaz_warn', n), btns: [...gazetteTones(y).map((tone) => btn(tone, 0, ICON[tone], headline(c, y, tone), `${t('gaz_t_' + tone)}: ${sub(tone)}`)), btn('back', 0, 'ArrowLeft', t('gaz_back'), t('gaz_back_s'))] };
   }
   return { n, goal, head: t('gaz_page_h'), text: t('gaz_sold', { n: num(g.gain ?? 0), v: fmt(g.gold ?? 0) }), hint: g.fans <= GAZ_START * 2 ? t('gaz_hint') : t('gaz_until', n), btns: [btn('ok', 0, 'Check', t('gaz_ok'), t('gaz_ok_s'))] };

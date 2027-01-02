@@ -147,29 +147,39 @@ export function eachRoleFx(s: GameState, add: (c: number, fx: Fx) => void): void
   for (const [c, fx] of m.list) add(c, fx);
 }
 
+export const ROLE_KEEP = 1.6; // so oft muss der Preis in der Kasse liegen
+export interface RoleTip { city: number; role: CityRole; cost: number }
+/** Welche Stadt soll welche Rolle bekommen? Im Krieg an der Front, im Frieden dort, wo sie am meisten bringt. */
+export function bestRole(s: GameState, c: number): RoleTip | null {
+  const cost = s.cities ? roleCost(s, c) : 0;
+  if (!s.cities || s.countries[c].treasury < ROLE_KEEP * cost || roleCities(s, c).length >= roleSlots(s, c)) return null;
+  const war = s.wars.some((w) => w.a === c || w.b === c), has = roleCities(s, c).map((i) => s.cities![i].role);
+  let best = 0, city = -1, role: CityRole = 'market';
+  s.cities!.forEach((x, i) => {
+    if (x.role || s.owner[x.cell] !== c) return;
+    const m = marketReach(s, c, i), big = Math.min(1, x.pop / 1e4) * 0.01;
+    const foes = m.lands.filter((o) => s.warMatrix[c * s.countries.length + o] || s.relations[c * s.countries.length + o] < -30).length;
+    const opts: [CityRole, number][] = [
+      ['market', m.war ? 0 : MARKET_SHARE * marketGain(s, c, i)],
+      ['campus', has.includes('campus') ? 0 : 0.5 * CAMPUS_LEVEL * (x.b.university ?? 0)],
+      ['bulwark', has.includes('bulwark') ? 0 : foes * (war ? 0.08 : 0.035)],
+      ['depot', has.includes('depot') || !war ? 0 : foes * 0.05],
+      ['meeting', has.includes('meeting') ? 0 : 0.15 * Math.min(0.5, s.stats[c].occupied / Math.max(1, s.stats[c].cells))],
+    ];
+    for (const [r, v] of opts) if (v >= 0.03 && v + big > best) { best = v + big; city = i; role = r; }
+  });
+  return city >= 0 ? { city, role, cost } : null;
+}
+/** Rat für den Spieler: Hier ist noch eine Stadtrolle frei. */
+export const roleCounsel = (s: GameState): RoleTip | null => (s.countries[s.player]?.alive && !s.exile ? bestRole(s, s.player) : null);
+
 /** Alle 90 Tage vergibt jedes KI-Land höchstens eine Rolle: im Krieg an der Front, im Frieden dort, wo sie am meisten bringt. */
 export function roleStep(s: GameState): void {
   // Nachbarschaft der Messestädte alle zehn Tage neu ansehen; sie steht im Spielstand, damit Laden nichts ändert
   if (s.day % 10 === 0) for (const x of s.cities!) if (x.role === 'market' && s.owner[x.cell] !== NONE) x.near = scanMarket(s, s.owner[x.cell], x.cell);
   for (const k of s.countries) {
     if (!k.alive || k.id === s.player || (s.day + k.id) % 90) continue;
-    const c = k.id;
-    if (k.treasury < 1.6 * roleCost(s, c) || roleCities(s, c).length >= roleSlots(s, c)) continue;
-    const war = s.wars.some((w) => w.a === c || w.b === c), has = roleCities(s, c).map((i) => s.cities![i].role);
-    let best = 0, city = -1, role: CityRole = 'market';
-    s.cities!.forEach((x, i) => {
-      if (x.role || s.owner[x.cell] !== c) return;
-      const m = marketReach(s, c, i), big = Math.min(1, x.pop / 1e4) * 0.01;
-      const foes = m.lands.filter((o) => s.warMatrix[c * s.countries.length + o] || s.relations[c * s.countries.length + o] < -30).length;
-      const opts: [CityRole, number][] = [
-        ['market', m.war ? 0 : MARKET_SHARE * marketGain(s, c, i)],
-        ['campus', has.includes('campus') ? 0 : 0.5 * CAMPUS_LEVEL * (x.b.university ?? 0)],
-        ['bulwark', has.includes('bulwark') ? 0 : foes * (war ? 0.08 : 0.035)],
-        ['depot', has.includes('depot') || !war ? 0 : foes * 0.05],
-        ['meeting', has.includes('meeting') ? 0 : 0.15 * Math.min(0.5, s.stats[c].occupied / Math.max(1, s.stats[c].cells))],
-      ];
-      for (const [r, v] of opts) if (v >= 0.03 && v + big > best) { best = v + big; city = i; role = r; }
-    });
-    if (city >= 0) setRole(s, c, city, role);
+    const x = bestRole(s, k.id);
+    if (x) setRole(s, k.id, x.city, x.role);
   }
 }

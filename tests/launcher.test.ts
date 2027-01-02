@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { isNewSince, parseManifest, parseNews, planUpdate } from '../src/launcher/manifest';
+import { isNewSince, mixNews, parseManifest, parseNews, planUpdate } from '../src/launcher/manifest';
 import news from '../src/launcher/news.json';
 // @ts-expect-error reines Node-Skript ohne Typen
-import { parseChanges } from '../tools/build-manifest.mjs';
+import { latestNews, parseChanges } from '../tools/build-manifest.mjs';
 
 const cur = { build: 'aaaaaaa', builtAt: '2026-12-25T10:00:00.000Z' };
 const next = { version: '0.2.0', build: 'bbbbbbb', builtAt: '2026-12-25T11:00:00.000Z' };
@@ -16,6 +16,12 @@ describe('Launcher', () => {
   });
   it('startet direkt nach einem Update kein zweites von selbst (keine Endlosschleife)', () => {
     expect(planUpdate(next, cur, true, true)).toBe('offer');
+  });
+  it('mischt die Themen eines Tages, ohne Tage zu vertauschen', () => {
+    const n = (id: string, date: string, de: string) => ({ id, date, image: 'land' as const, title: { de, en: de }, text: { de: '', en: '' } });
+    const l = [n('a', '2026-12-28', 'Kampagne: A'), n('b', '2026-12-28', 'Kampagne: B'), n('c', '2026-12-28', 'Krieg'), n('d', '2026-12-28', 'Handel'), n('e', '2026-12-27', 'Kampagne: E'), n('f', '2026-12-27', 'Meer')];
+    expect(mixNews(l).map((x) => x.id).join('')).toBe('acdbfe');
+    expect(mixNews(parseNews(news))).toHaveLength(news.length);
   });
   it('lässt kaputte Einträge weg und verwirft Angaben ohne Version', () => {
     expect(parseManifest({ news: [] })).toBeNull();
@@ -45,4 +51,10 @@ describe('Launcher', () => {
       { title: 'Klang verbessert', date: '2026-12-24T03:08:07.000Z', pr: 88 },
     ]);
   });
+});
+
+it('schickt nur die neuesten Meldungen mit, und zwar die, die der Launcher auch mitgeliefert zeigen würde', () => {
+  const list = latestNews(news);
+  expect(list).toHaveLength(60);
+  expect(parseNews(list).map((n) => n.id)).toEqual(parseNews(news).slice(0, 60).map((n) => n.id));
 });

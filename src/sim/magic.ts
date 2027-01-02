@@ -33,7 +33,8 @@ export const magicRight = (seed: number, r: number): number => ('hats' in MAGIC_
 export const magicScore = (hits: number): number => (hits >= 4 ? 3 : hits >= 2 ? 2 : 1);
 export const magicOpen = (s: GameState): boolean => !!s.magic && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openMagic(s: GameState, seed = s.day * 89 + (s.relSeed ?? 0)): void {
-  began(s, 'magic'); s.magic = { until: s.day + MAGIC_DAYS, seed, round: 0, hits: 0 }; s.magicNext = s.day + MAGIC_GAP + jitter(s, 487, MAGIC_SPREAD); s.events.push({ type: 'magic', how: 'start' });
+  began(s, 'magic'); const kit = (s.magicKit = s.magicKit === 0 ? 1 : 0); // Theater und Riff wechseln sich ab
+  s.magic = { ...(kit ? { kit } : {}), until: s.day + MAGIC_DAYS, seed, round: 0, hits: 0 }; s.magicNext = s.day + MAGIC_GAP + jitter(s, 487, MAGIC_SPREAD); s.events.push({ type: 'magic', how: 'start', kit });
 }
 /** Antwort auf den Trick: Nummer des Huts oder der Wahl; -1 vor dem ersten Trick abgesagt */
 export function magicGo(s: GameState, pick: number): boolean {
@@ -42,7 +43,7 @@ export function magicGo(s: GameState, pick: number): boolean {
   const d = MAGIC_ROUNDS[x.round]; if (pick < 0 || pick >= ('hats' in d ? d.hats : MAGIC_CHOICES)) return false;
   if (pick === magicRight(x.seed, x.round)) x.hits++; x.round++;
   if (x.round < MAGIC_ROUNDS.length) return true;
-  const n = magicScore(x.hits); x.done = n; delete s.magic; addStab(s, s.player, MAGIC_STAB[n]); s.events.push({ type: 'magic', how: 'done', n }); return true;
+  const n = magicScore(x.hits); x.done = n; delete s.magic; addStab(s, s.player, MAGIC_STAB[n]); s.events.push({ type: 'magic', how: 'done', n, kit: x.kit }); return true;
 }
 export function magicStep(s: GameState): void {
   const p = s.player;

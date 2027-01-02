@@ -17,24 +17,30 @@ import { drillAwe } from './drill';
 import { dragonAwe } from './dragon';
 import { ideaAwe } from './ideas';
 import { feudBold } from './feud';
-import { defendersOf, wantsBack, relation, vassalsOf } from './diplomacy';
+import { JAB_BOND } from './jab';
+import { defendersOf, linked, wantsBack, relation, vassalsOf } from './diplomacy';
 import { COAST_GUARD, COAST_MEN, digCover } from './front';
 import { aiUltimatum } from './ultimatum';
 import { cellDistance, DIRS8, dxWrap, neighbor } from './grid';
 import { rand } from './rng';
 import { atWar, enemiesOf, findWar, hasAccess, hasTruce, isCore } from './state';
+import { cellWeight } from './wild';
 import { NONE, type Army, type GameState, type WarMotive } from './types';
 import { isFleet, unit } from './units';
 
 const SEARCH_NEAR = 6000; // Wegsuche in der Nähe
 const SEARCH_FAR = 25000; // Übersee: höchstens eine je Nachdenken
-const PATHS = 5, PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still
+export const PATHS = 12, PATHS_EASY = 5; const PATHS_ARMIES = 40, PATHS_PER = 8; // neue Wege je Schritt, sehr große Heere entsprechend mehr: sonst steht der größte Teil still. Einsteiger-Bots bleiben träge
 const PATHS_PLAYER = 24; // der Spieler sieht jede müßige Armee, und es rechnet nur ein Land
 
-interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean }
+interface Cluster { cell: number; pow: number; n: number; siege: boolean; inside: boolean; run?: number[] }
 /** Um so viel stärker muss eine Landung sein, wenn zwei feindliche Flotten den Nachschub sperren: Sie muss gelingen, bevor die Vorräte leer sind. */
 const SHUT_NEED = 1.6;
-interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land' }
+/** So viele Meeresfelder fährt ein gleich starkes Heer höchstens: Weiter weg schmilzt es unterwegs schneller, als es dort nützt. Wer dreimal so stark ist, fährt überallhin. */
+export const SAIL_CELLS = 50, SAIL_FREE = 3;
+const SAIL_WAIT = 20;
+const WEAK_FOE = 2, COVERED = 4.5; // so nah steht, wer ein Feld deckt
+interface Task { cell: number; need: number; value: number; kind: 'defend' | 'attack' | 'land'; run?: number[] }
 
 export function armyPower(s: GameState, a: Army): number {
   const u = unit(a);
@@ -99,6 +105,14 @@ function around(s: GameState, list: { cell: number; pow: number }[], cell: numbe
   return p;
 }
 
+const MEET_STEP = 3, MEET_SPARE = 2; // jedes wievielte Feld des Wegs geprüft wird; so viele Felder früher muss man dort sein
+/** Wo schneidet man einem marschierenden Feind den Weg ab? Das erste Feld auf seinem Weg, das man vor ihm erreicht, sonst dort, wo er steht. */
+function meetAt(s: GameState, from: number, at: number, run?: readonly number[]): number {
+  if (!run) return at;
+  for (let i = 0; i < run.length; i += MEET_STEP) if (s.terrain[run[i]] !== 0 && cellDistance(from, run[i], s.W) + MEET_SPARE <= i + 1) return run[i];
+  return at;
+}
+
 /** Nächste eigene Kernzelle ohne Feind in der Nähe (zum Ausruhen und Auffüllen), sonst -1. */
 function shelter(s: GameState, id: number, from: number, foes: Cluster[]): number {
   let best = -1, bs = Infinity;
@@ -129,6 +143,19 @@ function daring(s: GameState, id: number, e: number): number {
  */
 /** Schwerpunkt „Heimat“: nur Eindringlinge schlagen und eigenes Kernland zurückholen. */
 export const HOME = -2;
+/** Ein Zwerg mit höchstens so vielen Armeen hält gegen einen so vielfach Stärkeren die Hauptstadt, statt durchs Nachbarland zu spazieren. */
+export const DWARF_ARMIES = 2, DWARF_RATIO = 2.5, DWARF_LANDING = 1.5; // Landung bei so einem Zwerg: weniger Aufschlag, er kommt nicht an den Strand
+const dwarfed = (s: GameState, id: number, e: number, help: number): boolean =>
+  !!s.cities && s.stats[id].armies <= DWARF_ARMIES && s.stats[e].armyStrength > DWARF_RATIO * (s.stats[id].armyStrength + help);
+const SAIL_FAR = 40, HOME_WATCH = 0.35, EXPOSED = 0.15;
+/** Wohin eine Armee unterwegs ist. */
+const headed = (a: Army): number => (a.path.length ? a.path[a.path.length - 1] : a.next >= 0 ? a.next : a.cell);
+/** Hat das Land einen Nachbarn auf der eigenen Landmasse, der ein leeres Kernland nehmen könnte? */
+const exposed = (s: GameState, id: number): boolean => {
+  const home = landmass(s, s.countries[id].capital), mine = power(s, id);
+  return s.stats[id].neighbors.some((n) => s.countries[n]?.alive && !linked(s, id, n) && power(s, n) > EXPOSED * mine && landmass(s, s.countries[n].capital) === home);
+};
+const WILD_LURE = 0.15; // leeres Land lockt kaum ein Heer an
 const DRAINED = 3; // so wenige Tage Einkommen in der Kasse: Armeen füllen sich kaum noch auf
 export function commandArmies(s: GameState, id: number, enemies: number[], p: AiParams, only?: (a: Army) => boolean, focus?: number): void {
   for (const _ of commandParts(s, id, enemies, p, only, focus)) { /* ohne Pause weiter */ }
@@ -139,7 +166,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   const isEnemy = new Set(enemies);
   const own: { a: Army; cell: number; pow: number }[] = [];
   const friends: { cell: number; pow: number }[] = []; // Mitstreiter gegen dieselben Gegner
-  const clusters: Cluster[] = [];
+  const clusters: Cluster[] = [], watch = focus === HOME; // nur die Heimatwache des Spielers schneidet Wege ab, Bots drängen lieber nach vorn
   // Freund oder unbeteiligt? Je Land einmal gefragt; Kampfkraft nur für Armeen, die hier mitspielen
   const ally = new Map<number, boolean>();
   const helps = (o: number): boolean => { let v = ally.get(o); if (v === undefined) ally.set(o, (v = enemies.some((e) => atWar(s, o, e)) && !atWar(s, id, o))); return v; };
@@ -151,8 +178,8 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       const pow = armyPower(s, a);
       const inside = s.owner[a.cell] === id || s.core[a.cell] === id;
       const near = clusters.find((k) => cellDistance(k.cell, a.cell, W) <= 2.5);
-      if (near) { near.pow += pow; near.n++; near.siege ||= !!a.siege; near.inside ||= inside; }
-      else clusters.push({ cell: a.cell, pow, n: 1, siege: !!a.siege, inside });
+      if (near) { near.pow += pow; near.n++; near.siege ||= !!a.siege; near.inside ||= inside; if (watch && a.path.length > (near.run?.length ?? 0)) near.run = a.path; }
+      else clusters.push({ cell: a.cell, pow, n: 1, siege: !!a.siege, inside, ...(watch && a.path.length ? { run: a.path } : {}) });
     } else if (!a.retreating && helps(a.owner)) friends.push({ cell: a.cell, pow: armyPower(s, a) });
   }
   if (!own.length) return;
@@ -169,7 +196,8 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       own.splice(0, own.length, ...own.filter((o) => s.armies.includes(o.a)).map((o) => ({ ...o, pow: armyPower(s, o.a) }))); break; }
   }
 
-  let paths = only ? PATHS_PLAYER : PATHS + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
+  const might = own.reduce((v, x) => v + x.pow, 0) / Math.max(1, clusters.reduce((v, k) => v + k.pow, 0)), sails = only || might >= SAIL_FREE ? Infinity : SAIL_CELLS * Math.max(0.6, might);
+  let paths = only ? PATHS_PLAYER : (p.tempo === 0 ? PATHS_EASY : PATHS) + Math.ceil(Math.max(0, s.stats[id].armies - PATHS_ARMIES) / PATHS_PER), far = 1;
   const dead: number[] = []; // Ziele, zu denen gerade kein Weg gefunden wurde: die Kameraden suchen dort nicht noch einmal
   /** Marschbefehl; steht schon einer in diese Gegend, bleibt er bestehen. */
   const send = (a: Army, cell: number): boolean => {
@@ -179,7 +207,16 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     if (paths <= 0) return false;
     if (!dead.some((x) => cellDistance(x, cell, W) <= 3)) {
       paths--;
-      if (orderMove(s, a, cell, far > 0 ? SEARCH_FAR : SEARCH_NEAR)) return true;
+      if (orderMove(s, a, cell, far > 0 ? SEARCH_FAR : SEARCH_NEAR)) {
+        if (s.owner[cell] === id || a.path.length <= sails || a.path.reduce((n, x) => n + (s.terrain[x] === 0 ? 1 : 0), 0) <= sails) return true;
+        // Zu weit übers Meer: Wer schon fährt, kehrt heim, die übrigen bleiben für Näheres da
+        a.path = [];
+        dead.push(cell);
+        const back = s.terrain[a.cell] === 0 ? shelter(s, id, a.cell, clusters) : -1;
+        if (back >= 0) return orderMove(s, a, back, SEARCH_FAR);
+        a.wait = s.day + SAIL_WAIT;
+        return false;
+      }
       if (far > 0) far--;
       dead.push(cell);
     }
@@ -203,7 +240,13 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     }
     if (a.siege) continue;
     // Im Kessel: ausbrechen, solange noch Kraft da ist (ein Belagerer der Hauptstadt hält durch)
-    if (a.cut) { if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10; continue; }
+    if (a.cut) {
+      // Steht nebenan nur ein kleiner Trupp, räumt man den weg, statt davonzulaufen
+      const k = clusters.find((q) => (q.inside || focus === undefined) && cellDistance(q.cell, x.cell, W) <= COVERED && s.terrain[q.cell] !== 0 && q.pow * WEAK_FOE < x.pow);
+      if (k && send(a, k.cell)) { yield; continue; }
+      if (a.next < 0 && (a.wait ?? 0) <= s.day && !breakout(s, a)) a.wait = s.day + 10;
+      continue;
+    }
     if ((a.wait ?? 0) > s.day) continue;
     const homeCell = s.owner[x.cell] === id && isCore(s, x.cell, id);
     if (a.morale < p.restMorale || (a.strength < ARMY_SIZE * p.restStrength && !drained)) {
@@ -211,6 +254,13 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       continue;
     }
     free.push(x);
+  }
+
+  // Wer auf See ist, bleibt bei seinem Ziel, solange dort noch der Feind oder das eigene Land liegt: Sonst kehrten ganze Heere mitten
+  // auf dem Meer mehrmals um, schmolzen dort weg und kamen nie an
+  if (!only) for (let i = free.length - 1; i >= 0; i--) {
+    const a = free[i].a, end = a.path.length ? a.path[a.path.length - 1] : -1;
+    if (s.terrain[a.cell] === 0 && end >= 0 && s.terrain[end] !== 0 && (isEnemy.has(s.owner[end]) || s.owner[end] === id)) free.splice(i, 1);
   }
 
   yield;
@@ -221,24 +271,31 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   let capitalFoe = 0;
   const friend = coverOf(s, id);
   for (const k of clusters) {
-    const dCap = cellDistance(k.cell, c.capital, W);
+    const dCap = cellDistance(k.cell, c.capital, W), dGoal = k.inside && k.run ? Math.min(dCap, cellDistance(k.run[k.run.length - 1], c.capital, W)) : dCap;
     if (dCap <= p.homeGuard) capitalFoe = Math.max(capitalFoe, k.pow);
     if (k.inside) {
-      const near = k.siege || dCap < 3 ? 2.5 : dCap < p.homeGuard ? 1.4 : 1;
-      tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend' });
+      const near = k.siege || dGoal < 3 ? 2.5 : dGoal < p.homeGuard ? 1.4 : 1;
+      tasks.push({ cell: k.cell, need: k.pow * (s.core[k.cell] === id ? p.defRatio : p.attRatio), value: p.wDefend * near * (k.siege ? 1 : Math.max(p.smallFoe, Math.min(1.2, k.pow / unitPow))), kind: 'defend', ...(k.run ? { run: k.run } : {}) });
     } else if (friend >= 0 && (s.owner[k.cell] === friend || s.core[k.cell] === friend)) {
       tasks.push({ cell: k.cell, need: k.pow * p.defRatio, value: p.wDefend * COVER_WEIGHT * (k.siege ? 2 : 1), kind: 'defend' });
-    } else if ((focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
+    } else if (!(!only && s.countries[s.owner[k.cell]] && atWar(s, id, s.owner[k.cell]) && dwarfed(s, id, s.owner[k.cell], 0)) && (focus === undefined || s.owner[k.cell] === focus) && s.owner[k.cell] !== NONE && s.terrain[k.cell] !== 0 && (atWar(s, id, s.owner[k.cell]) || hasAccess(s, id, s.owner[k.cell]))) tasks.push({ cell: k.cell, need: k.pow * p.attRatio, value: p.wHunt, kind: 'attack' });
   }
   // Verteidiger am Ziel zählen voll, solche in Marschweite zum Teil
   const guard = (cell: number) => { let v = 0; for (const k of clusters) { const d = cellDistance(k.cell, cell, W); if (d <= 4) v += k.pow; else if (d <= 11) v += k.pow * p.relief; } return v; };
   const open = reachable(s, id);
+  const help = only ? 0 : new Set(s.armies.filter((a) => !isFleet(a) && a.owner !== id && helps(a.owner)).map((a) => a.owner)), aid = help ? [...help].reduce((v, o) => v + s.stats[o].armyStrength, 0) : 0;
+  let stay = !only && enemies.length > 0;
   for (const e of focus === undefined || focus === HOME ? enemies : [focus]) {
     if (focus === HOME) {
       const back = [...(s.cities ? citiesOf(s, e).map((i) => s.cities![i].cell) : []), ...s.stats[e].samples];
       for (const cell of back) if (s.core[cell] === id && s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio, value: p.wLand * 2.5, kind: 'land' });
       continue;
     }
+    if (!only && dwarfed(s, id, e, aid)) {
+      for (const cell of [...(s.cities ? citiesOf(s, e).map((i) => s.cities![i].cell) : []), ...s.stats[e].samples]) if (s.core[cell] === id && s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio, value: p.wLand * 2.5, kind: 'land' });
+      continue;
+    }
+    stay = false;
     if (!open.has(e) || (focus === undefined && remote(s, id, e))) continue;
     const cap = s.countries[e].capital, dare = only ? 1 : daring(s, id, e);
     const small = Math.min(2, 0.7 + s.stats[id].income / Math.max(0.1, s.stats[e].income) * 0.3); // lohnendes, schaffbares Ziel zuerst
@@ -248,7 +305,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       if (cell === cap) continue;
       tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wCity * (s.core[cell] === id ? 2 : 1), kind: 'land' });
     }
-    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : 1), kind: 'land' });
+    for (const cell of s.stats[e].samples) if (s.owner[cell] === e) tasks.push({ cell, need: guard(cell) * p.attRatio * dare * DEFENDER_BONUS, value: p.wLand * (s.core[cell] === id ? 2.5 : Math.max(WILD_LURE, cellWeight(s, s.core[cell]))), kind: 'land' });
   }
 
   // Gemeinsames Ziel mit dem Spieler: Dorthin zieht alles, was daheim nicht gebraucht wird
@@ -274,21 +331,23 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
   }
 
   // 4. Aufgaben verteilen, die wertvollste (nach Nähe) zuerst
+  const homeland = landmass(s, c.capital), ownPow = own.reduce((v, x) => v + x.pow, 0), watchful = !!s.cities && own.length > 2 && exposed(s, id);
   while (free.length && tasks.length) {
     let bi = -1, bs = 0;
     for (let i = 0; i < tasks.length; i++) {
       const t = tasks[i];
       let d = Infinity;
-      for (const x of free) { const q = cellDistance(x.cell, t.cell, W), end = x.a.path.length ? x.a.path[x.a.path.length - 1] : x.a.next; d = Math.min(d, end >= 0 && cellDistance(end, t.cell, W) <= 3 ? q * p.persist : q); }
+      for (const x of free) { const q = cellDistance(x.cell, meetAt(s, x.cell, t.cell, t.run), W), end = x.a.path.length ? x.a.path[x.a.path.length - 1] : x.a.next; d = Math.min(d, end >= 0 && cellDistance(end, t.cell, W) <= 3 ? q * p.persist : q); }
       const v = t.value / (p.distBase + d);
       if (v > bs) { bs = v; bi = i; }
     }
     if (bi < 0) break;
     const t = tasks.splice(bi, 1)[0];
+    if (t.run) { let q = Infinity, to = t.cell; for (const x of free) { const m = meetAt(s, x.cell, t.cell, t.run), v = cellDistance(x.cell, m, W); if (v < q) { q = v; to = m; } } t.cell = to; }
     const helpers = around(s, friends, t.cell, 4);
     free.sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W));
     const landing = landmass(s, free[0].cell) !== landmass(s, t.cell);
-    const need = Math.max(0, t.need - helpers) * (landing ? p.landing * (patrol.filter((c) => cellDistance(c, t.cell, W) <= COAST_GUARD).length > 1 ? SHUT_NEED : 1) : 1);
+    const need = Math.max(0, t.need - helpers) * (landing ? (only && s.countries[s.owner[t.cell]] && dwarfed(s, s.owner[t.cell], id, 0) ? Math.min(p.landing, DWARF_LANDING) : p.landing) * (patrol.filter((c) => cellDistance(c, t.cell, W) <= COAST_GUARD).length > 1 ? SHUT_NEED : 1) : 1);
     const team: typeof free = [];
     let sum = around(s, own.filter((x) => x.a.battle && !x.a.retreating), t.cell, 3);
     for (const x of free) {
@@ -297,6 +356,17 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
       team.push(x); sum += x.pow;
     }
     if (!team.length || sum < need) continue; // nicht zu schaffen: nächste Aufgabe
+    // Weit übers Meer geht nie das ganze Heer: Daheim bleibt eine Wache, sonst nimmt der Nachbar das leere Kernland
+    if (landing && watchful && t.kind !== 'defend' && cellDistance(c.capital, t.cell, W) > SAIL_FAR) {
+      const left = own.reduce((v, x) => v + (team.includes(x) || landmass(s, headed(x.a)) !== homeland ? 0 : x.pow), 0);
+      if (left < HOME_WATCH * ownPow) continue;
+    }
+    // Schon dort, und trotzdem gehört das Feld dem Feind: Ein Trupp nebenan deckt es. Der muss weg, sonst wartet man hier ewig
+    if (t.kind !== 'defend' && team[0].cell === t.cell && s.countries[s.owner[t.cell]]?.capital !== t.cell && atWar(s, id, s.owner[t.cell])) {
+      const k = clusters.filter((q) => cellDistance(q.cell, t.cell, W) <= COVERED && s.terrain[q.cell] !== 0).sort((a, b) => cellDistance(a.cell, t.cell, W) - cellDistance(b.cell, t.cell, W))[0];
+      if (!k || sum < k.pow * p.defRatio) continue;
+      t.cell = k.cell;
+    }
     for (const x of team) free.splice(free.indexOf(x), 1);
     // Gemeinsam losschlagen: wer vorn steht, wartet auf die anderen
     const lead = team[0], leadD = cellDistance(lead.cell, t.cell, W);
@@ -315,6 +385,7 @@ export function* commandParts(s: GameState, id: number, enemies: number[], p: Ai
     // benachbarte Ziele nicht doppelt anlaufen
     for (let i = tasks.length - 1; i >= 0; i--) if (tasks[i].kind === 'land' && cellDistance(tasks[i].cell, t.cell, W) < 4) tasks.splice(i, 1);
   }
+  if (stay) for (const x of free) if (cellDistance(x.cell, c.capital, W) > 0) { send(x.a, c.capital); yield; }
 }
 
 /** Platz des i-ten Verbands beim gemeinsamen Angriff: nebeneinander statt übereinander, denn Angriffe aus mehreren Richtungen treffen härter. */
@@ -334,6 +405,7 @@ function flank(s: GameState, id: number, from: number, to: number, i: number): n
 // ---------- Kriegsplanung ----------
 
 const CALM_WARS = 3, CALM_START = 365, CALM_UP = 1 / 900, CALM_DOWN = 1 / 450;
+const FEUD_WARM = 15, FEUD_AID = 60, FEUD_FAR = 0.35;
 const CALM_BOLD = 0.5; // so viel stärkere Gegner nimmt man nach langer Ruhe höchstens in Kauf
 /**
  * Täglich: Herrscht jahrelang Frieden auf der Welt, werden die Länder mutiger. Sonst gäbe es dort, wo alle gleich stark sind
@@ -348,16 +420,17 @@ export function calmStep(s: GameState): void {
 /** Wie verlockend ist ein Krieg gegen n? 0 oder weniger: lieber nicht. */
 export function warAppeal(s: GameState, id: number, n: number, p: AiParams): number {
   if (!canDeclareWar(s, id, n) || deterred(s, id, n)) return 0;
-  const c = s.countries[id], t = s.countries[n];
+  const c = s.countries[id], t = s.countries[n], feud = s.feud?.foe === id && n === s.player;
   let mine = power(s, id);
   for (const v of vassalsOf(s, id)) mine += 0.5 * power(s, v);
   let theirs = power(s, n) * drillAwe(s, n) * dragonAwe(s, n) * ideaAwe(s, n) * wallAwe(s, id, n);
-  for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8);
+  for (const d of defendersOf(s, n)) if (d !== id && !hasTruce(s, d, id)) theirs += power(s, d) * (enemiesOf(s, d).length ? 0.4 : 0.8) * (feud && !s.stats[id].neighbors.includes(d) && cellDistance(s.countries[d].capital, c.capital, s.W) > FEUD_AID ? FEUD_FAR : 1);
   if (s.countries[n].neutral !== undefined) theirs *= NEUTRAL_AWE;
   let busy = 0;
   for (const e of enemiesOf(s, n)) busy += power(s, e);
   theirs *= 1 - p.warBusy * Math.min(1, busy / Math.max(1, theirs));
-  const rel = relation(s, id, n);
+  // Ein Widersacher lässt sich nicht mit Geschenken besänftigen, nur mit Respekt (jab.ts); auf Helfer vom anderen Ende der Welt gibt er wenig
+  const rel = feud && (s.feud!.jab?.hits ?? 0) < JAB_BOND ? Math.min(FEUD_WARM, relation(s, id, n)) : relation(s, id, n);
   // Verlorenes Kernland zurückzuholen lohnt mehr und beunruhigt niemanden (die Prüfung ist teuer, daher erst jetzt)
   const back = (theirs / Math.max(1, mine)) * 0.75 < p.warRatio * (1 + CALM_BOLD) && wantsBack(s, id, n);
   const ratio = (theirs / Math.max(1, mine)) * (back ? 0.75 : 1);

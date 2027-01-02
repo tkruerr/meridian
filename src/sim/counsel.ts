@@ -2,6 +2,9 @@
 // Disziplin lohnt der Schwerpunkt der Epoche, wie stimmt man im Weltrat zum eigenen Vorteil, und welche Forschung bringt am meisten?
 // Alles nur gelesen und ohne Zufall: Die Vorschläge ändern am Spielstand nichts.
 
+import { headStart } from './insight';
+import { GRAND_IDS, GRAND_LEVELS, GRANDS, cityLevels, grandBlock, grandCities, grandCost } from './grand';
+import { scholarBlock, scholarGives, scholarPicks, scholarTop } from './scholar';
 import { recruitCost } from './actions';
 import { bestTarget, neighborRisk, TARGET_ODDS } from './advice';
 import { defensePower, power } from './ai-diplomacy';
@@ -18,7 +21,7 @@ import { atWar, enemiesOf } from './state';
 import { hasTech, researchRate, techCost, techPath } from './tech';
 import { TECH_BY_ID, TECHS } from './techtree';
 import { pactSlots, pactsOf } from './trade';
-import type { BuildingId, GameState, TitleId } from './types';
+import type { BuildingId, GameState, GrandId, TitleId } from './types';
 import { wonderCost } from './wonders';
 
 const clamp = (v: number, a = 0.05, b = 0.9): number => Math.max(a, Math.min(b, v));
@@ -142,6 +145,23 @@ export function techCounsel(s: GameState): { id: string; steps: number; days: nu
   if (!goal) return null;
   const path = techPath(s, p, goal).filter((x) => x !== k.research?.id), fx: Fx = {};
   for (const x of path) for (const [key, v] of Object.entries(TECH_BY_ID[x].fx) as [keyof Fx, number][]) fx[key] = (fx[key] ?? 0) + v;
-  const points = path.reduce((n, x) => n + techCost(s, x), k.research?.left ?? 0);
-  return { id: goal, steps: path.length, days: Math.ceil(points / Math.max(0.01, researchRate(s, p))), fx };
+  // Jeder Schritt mit seinem eigenen Tempo: Forschungsbund und Geistesblitz helfen nicht bei allem gleich
+  const time = (points: number, x?: string): number => points / Math.max(0.01, researchRate(s, p, x));
+  const days = path.reduce((n, x) => n + time(techCost(s, x) * (1 - headStart(s, p, x)), x), k.research ? time(k.research.left) : 0);
+  return { id: goal, steps: path.length, days: Math.ceil(days), fx };
+}
+/** Prachtbau, der jetzt geht: die größte Stadt, die weit genug ist, und die Art, die am meisten bringt. */
+export function grandCounsel(s: GameState): { city: number; id: GrandId; cost: number } | null {
+  const p = s.player;
+  if (p < 0 || !s.cities || !s.countries[p]?.alive) return null;
+  let city = -1;
+  s.cities.forEach((x, i) => { if (!x.grand && s.owner[x.cell] === p && cityLevels(x) >= GRAND_LEVELS && (city < 0 || x.pop > s.cities![city].pop)) city = i; });
+  if (city < 0) return null;
+  const own = grandCities(s, p), id = GRAND_IDS.filter((g) => grandBlock(s, p, city, g, own) === '').sort((a, b) => fxValue(GRANDS[b], DEFAULT_PARAMS, 0.4) - fxValue(GRANDS[a], DEFAULT_PARAMS, 0.4))[0];
+  return id ? { city, id, cost: grandCost(s, p) } : null;
+}
+export const SCHOLAR_WORTH = 2; // so viele neue Technologien muss ein Partner mitbringen, damit ihn jemand empfiehlt
+export function scholarCounsel(s: GameState): number {
+  const p = s.player, c = p < 0 || !s.countries[p]?.alive ? undefined : scholarPicks(s, 1)[0];
+  return c !== undefined && scholarBlock(s, c) === '' && (scholarGives(s, c, p) >= SCHOLAR_WORTH || scholarTop(s, p, c)) ? c : -1;
 }

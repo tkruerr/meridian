@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
+import { CLAP_WAYS, clapLoud } from '../src/ui/clap';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, FLAT_STAB, HECKLE_BEST, HECKLE_IDS, heckleOpen, HECKLES, SLIP_ACTS, GREAT_STAB, openSpeech, SPEECH_DAYS, SPEECH_PARTS, speechOpen, speechStep, speechTones, speechWish, tick, type Command, type SpeechTone } from '../src/sim';
+import { clapHit, CLAP_GAIN, applyCommand, createGame, FLAT_STAB, HECKLE_BEST, HECKLE_IDS, heckleOpen, HECKLES, SLIP_ACTS, GREAT_STAB, openSpeech, SPEECH_DAYS, SPEECH_PARTS, speechOpen, speechStep, speechTones, speechWish, tick, type Command, type SpeechTone } from '../src/sim';
 import { declareWar } from '../src/sim/actions';
 import { deFilm, enFilm } from '../src/ui/i18n-film';
 
@@ -96,4 +97,18 @@ it('Nach dem ersten Teil gibt es einen Zwischenfall, auf den man genau einmal an
   // Jeder Zwischenfall hat genau eine beste Antwort, und nicht immer dieselbe
   for (const id of HECKLE_IDS) expect(SLIP_ACTS.filter((x) => HECKLES[id][x] >= HECKLE_BEST)).toHaveLength(1);
   expect(new Set(HECKLE_IDS.map((id) => SLIP_ACTS.find((x) => HECKLES[id][x] >= HECKLE_BEST))).size).toBe(3);
+});
+it('Kein Zwischenfall wiederholt sich, bevor alle dran waren', () => {
+  const { s, run } = game(), seen: string[] = [];
+  for (const _ of HECKLE_IDS) { openSpeech(s, 'holiday'); run({ t: 'speech', act: 'say', id: speechWish(s) }); seen.push(s.speech!.heckle!); delete s.speech; }
+  expect(new Set(seen).size).toBe(HECKLE_IDS.length);
+});
+
+it('Pause im Beifall: einmal, vor dem letzten Teil, und nur im lautesten Augenblick lohnt sie sich ganz', () => {
+  for (const [v, hit] of [[0.1, 0], [0.5, 1], [0.95, 2], [-1, -1]] as const) {
+    const { s, run } = game(); openSpeech(s, 'holiday'); expect(run({ t: 'speech', act: 'pause', v })).toBe(false); run({ t: 'speech', act: 'say', id: speechWish(s) }); expect(run({ t: 'speech', act: 'pause', v })).toBe(false); run({ t: 'speech', act: 'say', id: speechWish(s) });
+    s.speech!.crowd = 50; expect(run({ t: 'speech', act: 'pause', v: 2 })).toBe(false); expect(run({ t: 'speech', act: 'pause', v: NaN })).toBe(false); expect(run({ t: 'speech', act: 'pause', v })).toBe(true); expect(s.speech!.crowd).toBe(50 + (hit === -1 ? 0 : CLAP_GAIN[hit])); expect(run({ t: 'speech', act: 'pause', v })).toBe(false); expect(run({ t: 'speech', act: 'say', id: speechWish(s) })).toBe(true); expect(s.speech).toBeUndefined();
+  }
+  // Jeder Verlauf hat genau einen großen Beifall, und davor lockt mindestens ein kleiner
+  for (let w = 0; w < CLAP_WAYS; w++) { const l = Array.from({ length: 130 }, (_, i) => clapHit(clapLoud(w, i * 0.05))), first = l.indexOf(2); expect(l.slice(0, first)).toContain(0); expect(l.filter((x) => x === 2).length).toBeGreaterThan(5); expect(l.slice(0, 30)).not.toContain(2); }
 });

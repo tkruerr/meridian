@@ -70,11 +70,12 @@ function wrap(g: Ctx, text: string, max: number, rows = 2): string[] {
 }
 
 function drawMap(g: Ctx, s: GameState): void {
-  const me = s.countries[s.player], f = homeFrame(s, s.player, me.capital, POSTER_W / MAP_H);
+  const me = s.countries[s.player], land = me.alive ? s.owner : s.owner.map((o, c) => (s.core[c] === s.player ? s.player : o)); // gefallenes Land: seine Heimat bleibt golden
+  const f = homeFrame({ ...s, owner: land }, s.player, me.capital, POSTER_W / MAP_H);
   let codes: Uint16Array = new Uint16Array(f.w * f.h), w = f.w, h = f.h;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const c = (f.y + y) * s.W + (((f.x + x) % s.W) + s.W) % s.W;
-    codes[y * w + x] = !s.terrain[c] ? 0 : s.owner[c] === NONE ? 1 : s.owner[c] + 2;
+    codes[y * w + x] = !s.terrain[c] ? 0 : land[c] === NONE ? 1 : land[c] + 2;
   }
   while (w < POSTER_W) { codes = smooth2x(codes, w, h); w *= 2; h *= 2; }
   const cv = Object.assign(document.createElement('canvas'), { width: w, height: h }), c = cv.getContext('2d')!, img = c.createImageData(w, h);

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import type { GameEvent, GameState } from '../src/sim';
 import { AWAY_DAYS, AWAY_MS, cardTitle, Deck, lookedAway, REST_DAYS, REST_MS, SLOW_MS, TURN_MS, type Card } from '../src/ui/deck';
-import { addNote, enqueue, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
+import { addNote, enqueue, joinAwards, OWN_MAX, PIN_MAX, pinned, readMs, subject, tickOff, ownDoing, putAway, settled, weighty, type Note } from '../src/ui/notices';
 
 const N = (o: Partial<Note> = {}): Note => ({ day: 1, key: 'k', ids: {}, cls: '', ...o });
 const sub = (e: GameEvent) => subject(e, 0);
@@ -130,6 +130,17 @@ test('Der Frieden löst die wartende Kriegsmeldung mit demselben Land ab', () =>
   expect(q).toHaveLength(4); // ohne Thema verdrängt nichts
 });
 
+test('Orden warten, bis die Nachrichten aus dem Krieg gezeigt sind', () => {
+  type Q = { title: string; bad: boolean; late?: boolean };
+  const q: Q[] = [], put = (title: string, bad = false, late = false) => enqueue(q, { title, bad, late }), names = () => q.map((x) => x.title);
+  put('Orden 1', false, true); put('Hauptstadt'); put('Orden 2', false, true);
+  expect(names()).toEqual(['Hauptstadt', 'Orden 1', 'Orden 2']);
+  put('Frieden'); // voll: ein Orden weicht, keine Nachricht
+  expect(names()).toEqual(['Hauptstadt', 'Frieden', 'Orden 2']);
+  put('Orden 3', false, true);
+  expect(names()).toHaveLength(3);
+});
+
 test('Überholte Warnungen müssen nicht mehr abgehakt werden, bleiben aber im Verlauf', () => {
   const log: Note[] = [];
   addNote(log, { day: 1, key: 'ev_pe_start', ids: {}, cls: 'bad', pin: true });
@@ -144,6 +155,11 @@ test('Eine Warnung ist erledigt, sobald die Sache im Spielstand vorbei ist', () 
   expect(settled(N({ key: 'ev_blz_start' }), at({ blaze: {} }))).toBe(false);
   expect(settled(N({ key: 'ev_blz_start' }), at({}))).toBe(true);
   expect(settled(N({ key: 'ev_cityLost' }), at({}))).toBe(false);
+  // Alte Meldungen rutschen in den Verlauf, aber erst nach einem halben Spieljahr und drei echten Minuten
+  const old = N({ key: 'ev_cityLost', day: 10, at: 1000 });
+  expect(settled(old, at({ day: 400 }), 20_000)).toBe(false);
+  expect(settled(old, at({ day: 60 }), 500_000)).toBe(false);
+  expect(settled(old, at({ day: 400 }), 500_000)).toBe(true);
 });
 
 test('Eine lange ungelesene Karte macht einer dringenden Platz und wartet dann als Zeile', () => {
@@ -193,4 +209,14 @@ test('Eine Stadt in Gefahr löst ein ungelesenes Kriegsziel ab, aber nicht im er
   const r = d.deal([aim, peril], 16_000);
   expect([r.open?.id, r.waiting.map((c) => c.id)]).toEqual(['peril', ['warAim']]);
   expect(new Deck().deal([aim, peril], 0).open?.id).toBe('peril');
+});
+
+test('Wartende Orden kommen auf eine gemeinsame Meldung', () => {
+  type Q = { title: string; awards?: readonly string[] };
+  const q: Q[] = [{ title: 'Krieg' }], join = (ids: string[]): Q => ({ title: ids.join('+'), awards: ids });
+  expect(joinAwards(q, join(['a']), join)).toBe(false); // noch keiner da: ganz normal einreihen
+  q.push(join(['a']));
+  expect(joinAwards(q, join(['b', 'a']), join)).toBe(true);
+  expect(joinAwards(q, { title: 'Frieden' }, join)).toBe(false);
+  expect(q.map((x) => x.title)).toEqual(['Krieg', 'a+b']);
 });

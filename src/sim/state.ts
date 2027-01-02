@@ -1,4 +1,5 @@
 import { forgeFx } from './forge';
+import { emptyCells } from './wild';
 import { REST_UPKEEP } from './rest';
 import { startNavies } from './seapower';
 import { SETTLED, SETTLED_INCOME, occOf } from './occupation';
@@ -42,8 +43,7 @@ import {
   type CountryStats,
   type GameState,
   type Scenario,
-  type Settings,
-} from './types';
+  type Settings, type StandingId } from './types';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
@@ -55,6 +55,26 @@ function emptyStats(): CountryStats {
     labelX: 0, labelY: 0, labelW: 0, labelCells: 0, samples: [], neighbors: [],
   };
 }
+
+const lands: { W: number; terrain: Uint8Array }[] = [];
+/** Haben zwei Felder denselben Inhalt? */
+function same(a: Uint8Array | Uint16Array, b: Uint8Array | Uint16Array): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+/**
+ * Dasselbe Gelände nur einmal im Speicher: Es ändert sich im Spiel nie, und was sich daraus ergibt (Landmassen, Meere, Küsten), hängt an diesem
+ * Feld. So rechnet eine neue Partie oder ein geladener Spielstand es nicht noch einmal aus.
+ */
+export function sharedLand(terrain: Uint8Array, W: number): Uint8Array {
+  const old = lands.find((x) => x.W === W && same(x.terrain, terrain));
+  if (old) return old.terrain;
+  lands.push({ W, terrain });
+  if (lands.length > LAND_KEEP) lands.shift();
+  return terrain;
+}
+const LAND_KEEP = 3;
 
 export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> = {}): GameState {
   const W = scn.width;
@@ -116,7 +136,7 @@ export function createGame(scn: Scenario, seed = 1, settings: Partial<Settings> 
     W, H,
     day: 0,
     rng: seed | 0,
-    terrain,
+    terrain: sharedLand(terrain, W),
     landCells: Int32Array.from(land),
     owner,
     core,
@@ -188,6 +208,9 @@ export function rebuildWarMatrix(s: GameState): void {
 }
 
 /** Durchmarschrecht: Verbündete sowie Lehnsherr und Vasall dürfen das Land des anderen betreten. */
+/** Was Armeen des Spielers ohne eigenen Befehl im Krieg tun. Hat er nichts gewählt, greifen sie an: Das schließt die Verteidigung ein. Als sie nur
+ *  daheim warteten, verloren sie auch gegen Schwächere Land (je 40 Probekriege: als Angreifer −7 % statt +31 %, überfallen −5 % statt +37 %). */
+export const standingOf = (s: GameState): StandingId => s.standing ?? (s.cities ? 'attack' : 'guard');
 export function hasAccess(s: GameState, a: number, b: number): boolean {
   if (a === NONE || b === NONE || a === b) return false;
   return s.accessMatrix[a * s.countries.length + b] === 1;
@@ -349,6 +372,7 @@ export function updateStats(s: GameState): void {
     if (x.cells > x.occupied) x.income += BASE_INCOME * c.costFactor;
     x.income *= worldIncomeFactor(s, c.id);
     if (c.air) x.upkeep += c.air * 20 * UPKEEP_PER_1000_PER_DAY * c.costFactor;
+    x.pay = x.upkeep;
     x.upkeep *= Math.max(0.3, 1 + mods(s, c.id).upkeep);
   }
   applyWorldStats(s);
@@ -376,7 +400,7 @@ export function coreCount(s: GameState, c: number): number {
 
 /** Anteil des Einkommens, den die Verwaltung eines über sein Ursprungsland hinaus gewachsenen Reiches kostet. */
 export function adminShare(s: GameState, c: number): number {
-  const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells;
+  const base = Math.max(1, coreCount(s, c)), cells = s.stats[c].cells - emptyCells(s, c);
   if (cells <= base) return 0;
   const reform = s.countries[c].projects?.includes('reform') ? PROJECT_REFORM_ADMIN : 1;
   return Math.min(ADMIN_MAX, ADMIN_PER_DOUBLING * Math.log2(cells / base)) * reform * Math.max(0.2, 1 + mods(s, c).admin);
@@ -392,6 +416,7 @@ const GEO_DY = [-1, -1, -1, 0, 0, 1, 1, 1];
 export const SEA_REACH = 6; // so viele Meeresfelder (je ~45 km) trennen Seenachbarn höchstens
 const SEA_PAIRS_PER_CORE = 3;
 const seaPairCache = new WeakMap<GameState, Int32Array>();
+const pairsOf: { terrain: Uint8Array; core: Uint16Array; n: number; pairs: Int32Array }[] = []; // die letzten Ergebnisse, für neue und geladene Partien mit derselben Karte
 
 /**
  * Zellpaare (Küste, Küste) verschiedener Ursprungsländer, die höchstens SEA_REACH Meeresfelder trennen.
@@ -402,6 +427,8 @@ export function seaPairs(s: GameState): Int32Array {
   const hit = seaPairCache.get(s);
   if (hit) return hit;
   const { W, H, terrain, core } = s;
+  const old = pairsOf.find((x) => x.terrain === terrain && x.n === s.countries.length && same(x.core, core));
+  if (old) { seaPairCache.set(s, old.pairs); return old.pairs; }
   const N = W * H, n = s.countries.length;
   const stamp = new Int32Array(N), depth = new Uint8Array(N), queue = new Int32Array(N);
   const per = new Uint8Array(n * n);
@@ -448,6 +475,8 @@ export function seaPairs(s: GameState): Int32Array {
   }
   const res = Int32Array.from(out);
   seaPairCache.set(s, res);
+  pairsOf.push({ terrain, core: core.slice(), n, pairs: res });
+  if (pairsOf.length > LAND_KEEP) pairsOf.shift();
   return res;
 }
 

@@ -16,6 +16,7 @@ export const RESERVE_SHARE = 0.3, RESERVE_MORALE = 0.12, FLANK_HIT = -0.35, FLAN
 export const FIELDS: Record<FieldId, { flank: number; morale: number }> = {
   fog: { flank: 0.15, morale: 0 }, mud: { flank: -0.15, morale: 0.04 }, snow: { flank: -0.1, morale: 0.06 }, cows: { flank: 0.12, morale: 0 },
   map: { flank: 0.2, morale: 0 }, song: { flank: 0, morale: 0.08 }, bridge: { flank: 0.05, morale: -0.06 }, sun: { flank: 0.1, morale: 0.02 },
+  hare: { flank: 0.08, morale: 0 }, mail: { flank: 0, morale: 0.07 }, balloon: { flank: 0.12, morale: 0 }, corn: { flank: 0.16, morale: 0 }, bees: { flank: -0.12, morale: 0.05 }, wind: { flank: 0.1, morale: -0.03 },
 };
 export const FIELD_IDS = Object.keys(FIELDS) as FieldId[], FIELD_SNOW = 44;
 /** Schnee liegt nur im Winter der jeweiligen Halbkugel und weit genug vom Äquator. */
@@ -24,7 +25,7 @@ export function snowTime(s: GameState, cell: number): boolean {
   return lat > FIELD_SNOW ? m === 11 || m < 2 : lat < -FIELD_SNOW && m > 4 && m < 8;
 }
 function fieldOf(s: GameState, cell: number): FieldId {
-  const snow = snowTime(s, cell), l = FIELD_IDS.filter((x) => (x === 'snow' ? snow : x !== 'mud' || !snow));
+  const snow = snowTime(s, cell), l = FIELD_IDS.filter((x) => (x === 'snow' ? snow : !snow || (x !== 'mud' && x !== 'corn' && x !== 'bees')));
   let h = Math.imul(s.day + 11, 0x9e3779b1) ^ Math.imul(cell + 5, 0x85ebca77);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
   return l[((h ^ (h >>> 13)) >>> 0) % l.length];
@@ -72,7 +73,16 @@ export function flankChance(s: GameState): number {
   const x = clashSides(s, s.clash!.cell, s.clash!.foe);
   const gen = Math.max(0, ...x.mine.map((a) => (a.gen ? 1 + generalLevel(a.gen.xp) : 0)));
   const dig = x.foes.reduce((v, a) => Math.max(v, a.dig ?? 0), 0);
-  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0)));
+  return Math.max(0.15, Math.min(0.85, 0.42 + 0.07 * gen + 0.25 * (x.own / Math.max(1, x.own + x.their) - 0.5) * 2 - 0.12 * dig + (s.clash!.field ? FIELDS[s.clash!.field].flank : 0) + (s.clash!.path === 1 ? TRAIL_GOOD : s.clash!.path === 0 ? -TRAIL_BAD : 0)));
+}
+// ---------- Der Schleichweg: nur in der Szene, vor dem Stoß in die Flanke ----------
+export const TRAILS = 3, TRAIL_GOOD = 0.12, TRAIL_BAD = 0.1;
+export const trailOpen = (s: GameState): boolean => clashOpen(s) && !s.clash!.lead && s.clash!.path === undefined;
+export const trailSeed = (s: GameState): number => (s.clash ? Math.abs(s.clash.cell * 7 + Math.floor(s.clash.until) * 3 + s.clash.foe) : 0);
+export const trailFree = (s: GameState): number => trailSeed(s) % TRAILS;
+export function scoutClash(s: GameState, n: number): boolean {
+  if (!trailOpen(s) || !Number.isInteger(n) || n < -1 || n >= TRAILS) return false;
+  s.clash!.path = n < 0 ? -1 : n === trailFree(s) ? 1 : 0; return true;
 }
 export function settleClash(s: GameState, act: ClashAct): boolean {
   if (!clashOpen(s) || s.clash!.lead) return false; // wer selbst befehligt, bleibt dabei

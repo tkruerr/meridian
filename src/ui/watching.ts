@@ -1,6 +1,6 @@
 // Nach der Niederlage nur noch zuschauen: Was dem Spieler gehörte oder auf ihn wartete, gibt es ohne ihn nicht mehr.
 
-import type { GameState } from '../sim';
+import { markGiven, type GameState } from '../sim';
 
 type Must = { [K in keyof GameState]-?: Record<never, never> extends Pick<GameState, K> ? never : K }[keyof GameState];
 // Pflichtfelder hat jede Partie. Fehlt hier ein neues, meldet es die Typprüfung.
@@ -10,7 +10,7 @@ const MUST: Record<Must, 1> = {
   ownerVersion: 1, warVersion: 1,
 };
 // Dazu gehört zur Welt, was alle Länder betrifft. Alles Übrige ist Sache des Spielers (Regierung, Vorhaben, Fragen, Chronik) und geht mit ihm.
-const WORLD = ['leagues', 'guarantees', 'straits', 'spaceWinner', 'relSeed', 'relief', 'settled', 'cities', 'deposits', 'trades', 'council', 'resolutions', 'era', 'calm', 'tributeDemands', 'crisis',
+const WORLD = ['expo', 'patents', 'leagues', 'guarantees', 'straits', 'spaceWinner', 'relSeed', 'relief', 'settled', 'cities', 'deposits', 'trades', 'loans', 'market', 'council', 'resolutions', 'era', 'calm', 'tributeDemands', 'crisis',
   'lastCrisis', 'worldEvent', 'treaties', 'ultimata', 'claims', 'replay', 'heartsWorld', 'cold'] as const satisfies readonly (keyof GameState)[];
 /** Termine (…Next, next…) bleiben, sonst stünde alles auf einmal an. */
 const stays = (k: string): boolean => k in MUST || (WORLD as readonly string[]).includes(k) || /Next$|^next/.test(k);
@@ -20,6 +20,9 @@ function dropOwn(s: GameState): void {
 
 /** Macht aus der Partie eine Welt ohne Spieler. */
 export function watchOnly(s: GameState): void {
+  // Kredite der anderen laufen weiter, die des Spielers gehen mit ihm
+  s.loans = s.loans?.filter((l) => l.a !== s.player && l.b !== s.player);
+  if (!s.loans?.length) delete s.loans;
   s.player = -1;
   dropOwn(s);
 }
@@ -33,5 +36,6 @@ export function takeOver(s: GameState, c: number): boolean {
   s.result = null; s.prosperityDays = 0;
   s.player = c;
   s.history = [s.day, s.stats[c].cells, Math.round(s.stats[c].income * 100), Math.round(s.stats[c].armyStrength / 1000)];
+  markGiven(s);
   return true;
 }

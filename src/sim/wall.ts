@@ -16,11 +16,26 @@ export const WALL_DETOUR = 1.5;
 
 const inc = (s: GameState): number => Math.max(0.05, s.stats[s.player].income);
 export const wallOf = (s: GameState, foe: number): Wall | undefined => s.walls?.find((w) => w.foe === foe);
-/** Eigene Zellen, die an das Land `foe` grenzen. */
+const rims = new WeakMap<GameState, { key: string; by: Map<number, number[]> }>();
+/** Eigene Zellen, die an das Land `foe` grenzen. Ein Gang über das Land sammelt alle Nachbarn auf einmal: Fenster fragen für jedes Land einzeln, mehrmals je Sekunde. */
 export function borderCells(s: GameState, foe: number): number[] {
-  const p = s.player, out: number[] = [];
-  for (const i of s.landCells) if (s.owner[i] === p && touches(s, i, (o) => o === foe)) out.push(i);
-  return out;
+  const p = s.player, key = `${s.ownerVersion}.${p}`;
+  let hit = rims.get(s);
+  if (hit?.key !== key) {
+    const by = new Map<number, number[]>();
+    for (const i of s.landCells) {
+      if (s.owner[i] !== p) continue;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const c = neighbor(i, dx, dy, s.W, s.H), o = c >= 0 && s.terrain[c] !== 0 ? s.owner[c] : p;
+        if (o === p) continue;
+        const list = by.get(o) ?? [];
+        if (!list.length) by.set(o, list);
+        if (list[list.length - 1] !== i) list.push(i);
+      }
+    }
+    rims.set(s, (hit = { key, by }));
+  }
+  return [...(hit.by.get(foe) ?? [])];
 }
 function touches(s: GameState, i: number, ok: (o: number) => boolean): boolean {
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -90,8 +105,11 @@ export const walled = (s: GameState, cell: number): boolean => !!s.walls && !!wa
 export const wallCover = (s: GameState, a: Army): number => (s.walls && a.owner === s.player && a.kind !== 'fleet' && near(s, a.cell, 'bunker') ? 1 - WALL_COVER : 1);
 export const wallSlow = (s: GameState, a: Army): number => (s.walls && a.owner !== s.player && wallAt(s, a.next)?.works.includes('mines') ? WALL_SLOW : 1);
 /** Umweg für die Wegsuche: Kosten je Zelle, oder nichts, wenn es keine Linien gibt. */
-export const wallCosts = (s: GameState, who: number): ((cell: number) => number) | null =>
-  s.walls && who >= 0 && who !== s.player && atWar(s, who, s.player) ? (cell) => (wallAt(s, cell)?.works.length ?? 0) * WALL_DETOUR : null;
+export function wallCosts(s: GameState, who: number): ((cell: number) => number) | null {
+  if (!s.walls || who < 0 || who === s.player || !atWar(s, who, s.player)) return null;
+  const map = wallMap(s), owner = s.owner, p = s.player; // einmal nachschlagen: Die Suche fragt zigtausend Zellen ab
+  return map.size ? (cell) => (owner[cell] === p ? (map.get(cell)?.works.length ?? 0) * WALL_DETOUR : 0) : null;
+}
 /** Bots greifen eine befestigte Grenze seltener an. */
 export const wallAwe = (s: GameState, id: number, target: number): number => (s.walls && target === s.player ? 1 + AWE * (wallOf(s, id)?.works.length ?? 0) : 1);
 

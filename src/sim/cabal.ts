@@ -7,7 +7,7 @@ import { COAL_ODDS, power, resistance } from './ai-diplomacy';
 import { ARMY_SIZE } from './balance';
 import { addRelation, linked, openWar } from './diplomacy';
 import { cellDistance } from './grid';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { atWar, enemiesOf, hasTruce, updateStats } from './state';
 import type { CabalAct, GameState } from './types';
 
@@ -31,7 +31,7 @@ export const cabalRatio = (s: GameState, me = !!s.cabal!.join): number =>
 /** Weiht den Spieler ein, statt sofort loszuschlagen. Falsch: Er ist zu weit weg, selbst beschäftigt oder hat gerade erst entschieden. */
 export function startCabal(s: GameState, foe: number, ids: number[]): boolean {
   const p = s.player;
-  if (!s.cities || s.cabal || !here(s) || foe === p || !ids.length || s.day < (s.cabalNext ?? 0) || enemiesOf(s, p).length || !quiet(s)) return false;
+  if (!s.cities || s.cabal || !here(s) || foe === p || !ids.length || s.day < (s.cabalNext ?? 0) || enemiesOf(s, p).length || !weighty(s)) return false;
   if (!s.stats[p].neighbors.includes(foe) && cellDistance(s.countries[p].capital, s.countries[foe].capital, s.W) > CABAL_RANGE) return false;
   // Über ein Land, das ohnehin schon am Boden liegt, muss niemand flüstern
   if ([...new Set([...ids, ...enemiesOf(s, foe)])].reduce((n, c) => n + power(s, c), 0) > CABAL_EASY * resistance(s, ids[0], foe)) return false;

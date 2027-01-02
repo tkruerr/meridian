@@ -17,5 +17,7 @@ it('Wer schon gegen zwei Länder kämpft, hat keine Hand frei', () => {
   const { s, id, de, cz, at } = start(); openWar(s, at, id('SVN')); expect(warJoiners(s, de, cz)).toEqual([at]); openWar(s, at, id('SVK')); expect(warJoiners(s, de, cz)).toEqual([]);
 });
 it('Vasallen und Lehnsherren stehen in der Pflicht', () => {
-  const { s, id, de, cz } = start(), sk = id('SVK'); vassalize(s, sk, cz); s.stats[sk].armyStrength = 100; expect(warJoiners(s, de, cz)).toContain(sk); expect(fellowRebels(s, sk)).toEqual([]);
+  const { s, id, de, cz } = start(), sk = id('SVK'); vassalize(s, sk, cz); expect(warJoiners(s, de, cz)).toContain(sk);
+  // Wer gegen den Feind nichts ausrichtet, schickt seinem Herrn Männer, statt selbst Krieg zu führen (corps.test.ts)
+  s.stats[sk].armyStrength = 100; expect(warJoiners(s, de, cz)).not.toContain(sk); expect(fellowRebels(s, sk)).toEqual([]);
 });

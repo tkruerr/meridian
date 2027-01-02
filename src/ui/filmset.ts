@@ -9,9 +9,21 @@ import { topicArt } from './art';
 import { drawGifts, showGift } from './gifts';
 import type { FieldId, GuestId, HeckleId, OmenId, SlipId, TellId } from '../sim';
 import { drawField } from './fields';
+import { drawChat, type ChatShot } from './chatform';
+import { drawScout, type ScoutState } from './scout';
+import { drawBlink, type BlinkState } from './blink';
+import { clapLoud, drawClap, type ClapState } from './clap';
+import { drawPockets, type PocketShot } from './pockets';
 import { drawHeckle } from './heckles';
 import { drawLead } from './lead';
+import { hideoutLive, hideoutSet } from './hideouts';
+import { jailLive, jailOf, jailSet } from './jails';
+import { stageLive, stageSet } from './stages';
+import { warLive, warSet } from './warland';
+import { doorView, pactLive, pactPlace, pactSet } from './pactplace';
+import { roomFront, roomSet } from './redrooms';
 import { drawSlip } from './slips';
+import { venueLive, venueSet, wallLast } from './venues';
 import { drawTell } from './tells';
 import { drawLineup, type Lineup } from './mole';
 import { drawSafe, type SafeShot } from './safe';
@@ -42,6 +54,7 @@ import { drawRaft, type RaftShot } from './raft';
 import { drawQuiz, type QuizShot } from './quiz';
 import { drawFour, type FourShot } from './four';
 import { drawTour, type TourShot } from './tour';
+import { drawChamps, drawMatch, type ChampShot, type MatchShot } from './matchday';
 import { drawFloe, type FloeShot } from './floe';
 import { drawStill, type StillShot } from './still';
 import { drawSpan, type SpanShot } from './span';
@@ -54,6 +67,14 @@ import { drawCave, type CaveShot } from './cave';
 import { drawFair, type FairShot } from './fair';
 import { drawJunction, type JunctionShot } from './junction';
 import { drawConga, type CongaShot } from './conga';
+import { drawMaze, type MazeShot } from './maze';
+import { drawPong, type PongShot } from './pong';
+import { drawMosaic, type MosaicShot } from './mosaic';
+import { drawGridlock, type GridlockShot } from './gridlock';
+import { drawPaddock, type PaddockShot } from './paddock';
+import { drawOrchard, type OrchardShot } from './orchard';
+import { drawAnagram, type AnagramShot } from './anagram';
+import { awayLight, awaySet } from './hideaway';
 import { drawRoof, type RoofShot } from './roof';
 import { drawGolf, type GolfShot } from './golf';
 import { drawRope, type RopeShot } from './rope';
@@ -99,6 +120,7 @@ import { drawIncog, type IncogShot } from './incog';
 import { drawPrank, type PrankShot } from './prank';
 import { drawPremiere, type PremiereShot } from './premiere';
 import { drawRibbon, type RibbonShot } from './ribbon';
+import { RIBBONS_B } from './ribbonb';
 import { drawMoment, type MomentShot } from './moments';
 import { drawPet, drawPetShot, type PetShot } from './pet';
 import type { PetKind } from '../sim/types';
@@ -119,6 +141,37 @@ import { drawHeist, type HeistShot } from './heist';
 import { drawPenpal, type PenpalShot } from './penpal';
 import { drawAlbum, type AlbumShot } from './album';
 import { drawFlee, type FleeShot } from './flee';
+import { drawExact, type ExactShot } from './exact';
+import { drawSquare, type SquareShot } from './square';
+import { drawCaper, type CaperShot } from './caper';
+import { drawParting, type PartingShot } from './farewells';
+import { drawMidnight, type MidnightShot } from './midnight';
+import { drawEcho, type EchoShot } from './ovation';
+import { drawTale, type TaleShot } from './citytale';
+import { drawSigning, type SigningShot } from './signing';
+import { drawOp, type OpShot } from './opscene';
+import { SCENES_B } from './opsceneb';
+import { drawVerdict, type VerdictShot } from './verdict';
+import { type ConquestShot, drawConquest } from './conquest';
+import { drawFirstDay, type FirstDayShot } from './firstday';
+import { drawLongNight, type LongNightShot } from './longnight';
+import { type BowsShot, drawBows } from './bows';
+import { drawRung, type RungShot } from './rungs';
+import { drawRedline, type RedlineShot } from './redline';
+import { type AshoreShot, drawAshore } from './ashore';
+import { type CarpetShot, drawCarpet } from './carpet';
+import { drawPoll, type PollShot } from './poll';
+import { drawLift, type LiftShot } from './liftoff';
+import { drawStash, type StashShot } from './stash';
+import { drawNabbed, type NabbedShot } from './nabbed';
+import { drawMoveIn, type MoveInShot } from './movein';
+import { drawTipoff, type TipoffShot } from './tipoff';
+import { type EntranceShot, drawEntrance } from './entrance';
+import { type AccordShot, drawAccord } from './accord';
+import { type DaybreakShot, drawDaybreak } from './daybreak';
+import { drawRally, type RallyShot } from './rally';
+import { drawTiding, type TidingShot } from './tidings';
+import { drawRadio, type RadioShot } from './radio';
 import { drawPalace, type PalaceShot } from './palace';
 import { drawCogs, type CogShot } from './cogs';
 import { drawFloats, drawVitrine, type FloatShot, type VitrineShot } from './vitrine';
@@ -131,7 +184,10 @@ import { drawPhoto, type PhotoShot } from './photo';
 import { drawBalloon, type BalloonShot } from './balloon';
 import { drawCrane, type CraneShot } from './crane';
 import { drawLander, type LandShot } from './lander';
+import { drawEncore } from './caperb';
+import { type AfieldShot, drawAfield } from './afield';
 import { castBust } from './cast';
+import { drawPodium, type PodiumShot } from './podia';
 import { drawUpshot, type UpshotShot } from './upshot';
 import { drawHomeward, type HomewardShot } from './homeward';
 import { drawEvening, type EveningShot } from './evening';
@@ -155,22 +211,23 @@ export type Shot =
   | { k: 'scene'; kind: SceneKind }
   | { k: 'globe'; map: Globe; hi: readonly number[]; from: number; to: number; spin?: boolean }
   | { k: 'arrival'; host: Land; guest: Land }
-  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId }
+  | { k: 'table'; host: Land; guest: Land; face: Face; mood: number; slip?: SlipId; at?: number }
   | { k: 'deal'; host: Land; guest: Land }
   | { k: 'leave'; guest: Land }
-  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId }
-  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId }
-  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId }
-  | { k: 'plot'; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
+  | { k: 'phone'; foe: Land; face: Face; heat: number; calm?: boolean; tell?: TellId; at?: number; blink?: BlinkState }
+  | ({ k: 'pockets' } & PocketShot)
+  | { k: 'podium'; host: Land; crowd: number; war: boolean; heckle?: HeckleId; at?: number; clap?: ClapState }
+  | { k: 'battle'; own: Land; foe: Land; share: number; act?: 'reserve' | 'flankWin' | 'flankLose' | 'pull' | 'go'; field?: FieldId; at?: number; scout?: ScoutState }
+  | { k: 'plot'; at?: number; own: Land; foes: readonly Land[]; gone?: Land; /** Fahnen über den Köpfen, weil die Wimpel am Rechner hinter den Antworten liegen */ ear?: boolean }
   | { k: 'paper'; a: Land; b: Land }
-  | { k: 'crisis'; own: Land; foe: Land; map: Home }
+  | { k: 'crisis'; own: Land; foe: Land; map: Home; /** 1 U-Bahn-Station, 2 Weinkeller (hideaway.ts) */ at?: number }
   | { k: 'cell'; own: Land; foe: Land; face: Face; side: 'own' | 'foe'; open?: boolean }
   | { k: 'ballot'; own: Land; share: number; you: string; rest: string }
   | { k: 'ramp'; own: Land; foe: Land }
   | { k: 'topic'; kind: string }
   | { k: 'newyear'; own: Land }
   | { k: 'lead'; id?: OmenId }
-  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind; view?: View }
+  | { k: 'visit'; own: Land; face?: Face; kind: string; mood: number; gifts?: readonly GuestId[]; put?: GuestId; pet?: PetKind; view?: View; chat?: ChatShot }
   | ({ k: 'lineup' } & Lineup)
   | ({ k: 'countdown' } & CountShot)
   | ({ k: 'hunt' } & HuntShot)
@@ -196,6 +253,8 @@ export type Shot =
   | ({ k: 'quiz' } & QuizShot)
   | ({ k: 'four' } & FourShot)
   | ({ k: 'tour' } & TourShot)
+  | ({ k: 'match'; face: Face } & MatchShot)
+  | ({ k: 'champs'; face: Face } & ChampShot)
   | ({ k: 'floe' } & FloeShot)
   | ({ k: 'still' } & StillShot)
   | ({ k: 'span' } & SpanShot)
@@ -208,6 +267,13 @@ export type Shot =
   | ({ k: 'fair' } & FairShot)
   | ({ k: 'junction' } & JunctionShot)
   | ({ k: 'conga' } & CongaShot)
+  | ({ k: 'maze' } & MazeShot)
+  | ({ k: 'pong' } & PongShot)
+  | ({ k: 'mosaic' } & MosaicShot)
+  | ({ k: 'gridlock' } & GridlockShot)
+  | ({ k: 'paddock' } & PaddockShot)
+  | ({ k: 'orchard' } & OrchardShot)
+  | ({ k: 'anagram' } & AnagramShot)
   | ({ k: 'roof' } & RoofShot)
   | ({ k: 'golf' } & GolfShot)
   | ({ k: 'rope' } & RopeShot)
@@ -275,6 +341,38 @@ export type Shot =
   | ({ k: 'penpal' } & PenpalShot)
   | ({ k: 'album' } & AlbumShot)
   | ({ k: 'flee' } & FleeShot)
+  | ({ k: 'radio' } & RadioShot)
+  | ({ k: 'tiding' } & TidingShot)
+  | ({ k: 'rally' } & RallyShot)
+  | ({ k: 'verdict' } & VerdictShot)
+  | ({ k: 'conquest'; photo?: Shot } & ConquestShot)
+  | ({ k: 'firstday' } & FirstDayShot)
+  | ({ k: 'bows' } & BowsShot)
+  | ({ k: 'rung' } & RungShot)
+  | ({ k: 'redline' } & RedlineShot)
+  | ({ k: 'carpet' } & CarpetShot)
+  | ({ k: 'ashore' } & AshoreShot)
+  | ({ k: 'poll' } & PollShot)
+  | ({ k: 'liftoff' } & LiftShot)
+  | ({ k: 'stash' } & StashShot)
+  | ({ k: 'nabbed'; face: Face; land: Land } & NabbedShot)
+  | ({ k: 'movein'; own: Land; face: Face } & MoveInShot)
+  | ({ k: 'tipoff' } & TipoffShot)
+  | ({ k: 'entrance'; guest: Face; host: Face; lands: readonly [Land, Land] } & EntranceShot)
+  | ({ k: 'accord'; own: Face; guest: Face; lands: readonly [Land, Land] } & AccordShot)
+  | ({ k: 'daybreak'; photo?: Shot } & DaybreakShot)
+  | ({ k: 'longnight'; photo?: Shot } & LongNightShot)
+  | ({ k: 'op' } & OpShot)
+  | ({ k: 'signing' } & SigningShot)
+  | ({ k: 'tale' } & TaleShot)
+  | ({ k: 'echo' } & EchoShot)
+  | ({ k: 'midnight' } & MidnightShot)
+  | ({ k: 'parting' } & PartingShot)
+  | ({ k: 'caper' } & CaperShot)
+  | ({ k: 'plaza' } & PodiumShot)
+  | ({ k: 'afield' } & AfieldShot)
+  | ({ k: 'square' } & SquareShot)
+  | ({ k: 'exact' } & ExactShot)
   | ({ k: 'palace' } & PalaceShot)
   | ({ k: 'coup' } & CoupShot)
   | ({ k: 'hall' } & HallShot)
@@ -447,9 +545,9 @@ export class FilmSet {
       case 'table': this.table(c, s, t, res, f.talk); break;
       case 'deal': this.deal(c, s, t, res); break;
       case 'leave': this.leave(c, s, t, res); break;
-      case 'phone': this.phone(c, s, t, res, f.talk); break;
-      case 'podium': this.podium(c, s, t, res); break;
-      case 'battle': this.battle(c, s, t, f.still ? 3 : f.b, res); break;
+      case 'phone': if (s.blink) drawBlink(c, s.blink, s.face.name, t, f.b); else this.phone(c, s, t, res, f.talk); break;
+      case 'podium': this.podium(c, s.clap && s.clap.hit === undefined ? { ...s, crowd: 100 * clapLoud(s.clap.way, f.b) } : s, t, res); if (s.clap) drawClap(c, s.clap, t, f.b); break;
+      case 'battle': if (s.scout) drawScout(c, s.scout, t, f.b, rgb(s.own), rgb(s.foe)); else this.battle(c, s, t, f.still ? 3 : f.b, res); break;
       case 'plot': this.plot(c, s, t, f.still ? 3 : f.b, res); break;
       case 'paper': this.paper(c, s, t, res); break;
       case 'ballot': this.ballot(c, s, t, res); break;
@@ -478,6 +576,29 @@ export class FilmSet {
       case 'hall': drawHall(c, s, t, f.still ? 4 : f.b); break;
       case 'coup': drawCoup(c, s, t); break;
       case 'palace': drawPalace(c, s, t, f.still ? 4 : f.b); break;
+      case 'exact': drawExact(c, s, t); break;
+      case 'square': drawSquare(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'caper': (s.more ? drawEncore : drawCaper)(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4)); break;
+      case 'parting': drawParting(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'midnight': drawMidnight(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'echo': drawEcho(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'tale': drawTale(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'signing': drawSigning(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'op': drawOp(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), s.more ? SCENES_B : undefined); break;
+      case 'conquest': drawConquest(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'firstday': drawFirstDay(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'daybreak': drawDaybreak(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'carpet': drawCarpet(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'afield': drawAfield(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
+      case 'plaza': drawPodium(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'redline': drawRedline(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
+      case 'rung': drawRung(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'bows': drawBows(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id))); break;
+      case 'longnight': drawLongNight(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'verdict': drawVerdict(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'rally': drawRally(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'tiding': drawTiding(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
+      case 'radio': drawRadio(c, s, t, f.still ? 3 : f.b); break;
       case 'flee': drawFlee(c, s, t, f.still ? 4 : f.b); break;
       case 'album': drawAlbum(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), bust: (x, y, k, mood) => at(c, x, y, k, () => drawBust(c, 'Greta Lindner', 'attack', 1, { mood, talk: 0, blink: 0 })) }); break;
       case 'penpal': drawPenpal(c, s, t, f.still ? 4 : f.b); break;
@@ -494,11 +615,12 @@ export class FilmSet {
       case 'upshot': drawUpshot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'homeward': drawHomeward(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7), (x, y, k) => at(c, x - 48 * k, y + 2 * Math.sin(t * 2.4), k, () => castBust(c, 'otto'))); break;
       case 'evening': { const w = (t + 1.4) % 4.1; drawEvening(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
+      case 'pockets': { const w = (t + 1.4) % 4.1; drawPockets(c, s, t, f.b, (q, x, y, k, mood, shut) => at(c, x - 42 * k, y + Math.sin(t * 1.5 + x) * 1.5, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: shut ? 1 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }))); break; }
       case 'barter': drawBarter(c, s, t, f.still ? 4 : f.b); break;
       case 'dark': drawDark(c, s, t, f.still ? 4 : f.b); break;
       case 'pet': drawPetShot(c, s, t, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'moment': drawMoment(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
-      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
+      case 'ribbon': drawRibbon(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), RIBBONS_B); break;
       case 'premiere': drawPremiere(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'prank': { const w = (t + 0.7) % 4.1; drawPrank(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6), bust: (a, x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, a.name, a.trait, a.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'incog': drawIncog(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
@@ -544,8 +666,15 @@ export class FilmSet {
       case 'golf': drawGolf(c, s, t, f.b); break;
       case 'roof': drawRoof(c, s, t, f.b); break;
       case 'conga': drawConga(c, s, t, f.b); break;
+      case 'maze': drawMaze(c, s, t, f.b); break;
+      case 'pong': drawPong(c, s, t, f.b); break;
+      case 'mosaic': drawMosaic(c, s, t, f.b); break;
+      case 'gridlock': drawGridlock(c, s, t, f.b); break;
+      case 'paddock': drawPaddock(c, s, t, f.b); break;
+      case 'orchard': drawOrchard(c, s, t, f.b); break;
+      case 'anagram': drawAnagram(c, s, t, f.b); break;
       case 'junction': drawJunction(c, s, t, f.still && s.what !== 'run' ? 4 : f.b); break;
-      case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b); break;
+      case 'fair': drawFair(c, s, t, f.still && s.what !== 'play' ? 4 : f.b, (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, 'otto'))); break;
       case 'cave': drawCave(c, s, t, f.still ? 4 : f.b); break;
       case 'cargo': drawCargo(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.7)); break;
       case 'soda': drawSoda(c, s, t, f.still ? 4 : f.b); break;
@@ -556,6 +685,17 @@ export class FilmSet {
       case 'still': drawStill(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.6)); break;
       case 'floe': drawFloe(c, s, t, f.still ? 4 : f.b, (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.8)); break;
       case 'tour': drawTour(c, s, t, f.still ? 4 : f.b); break;
+      case 'champs': drawChamps(c, s, t, f.still ? 4 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)), own: (x, y, k) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: 1, talk: 0, blink: 0 })) }); break;
+      case 'accord': { const w = (t + 1.4) % 4.1, bust = (q: Face) => (x: number, y: number, k: number, mood: number): void => at(c, x - 42 * k, y, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })); drawAccord(c, s, t, f.still ? 4 : f.b, { own: bust(s.own), guest: bust(s.guest), flag: (own, x, y, wd, h) => flag(c, s.lands[own ? 0 : 1], x, y, wd, h, t * 0.6 + x, 0.5) }); break; }
+      case 'entrance': { const w = (t + 1.4) % 4.1, bust = (q: Face) => (x: number, y: number, k: number, mood: number): void => at(c, x - 42 * k, y, k, () => drawBust(c, q.name, q.trait, q.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })); drawEntrance(c, s, f.still ? 5 : t, { guest: bust(s.guest), host: bust(s.host), flag: (g, x, y, wd, h) => flag(c, s.lands[g ? 0 : 1], x, y, wd, h, t * 0.6 + x, 0.5) }); break; }
+      case 'tipoff': drawTipoff(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)) }); break;
+      case 'movein': { const w = (t + 1.4) % 4.1; drawMoveIn(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)), own: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })), flag: (x, y, wd, h) => flag(c, s.own, x, y, wd, h, t * 0.6 + x, 0.5) }); break; }
+      case 'nabbed': { const w = (t + 1.4) % 4.1; drawNabbed(c, s, t, f.still ? 5 : f.b, { bust: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })), flag: (x, y, wd, h) => flag(c, s.land, x, y, wd, h, t * 0.6 + x, 0.5) }); break; }
+      case 'stash': drawStash(c, s, t, f.still ? 5 : f.b); break;
+      case 'liftoff': drawLift(c, s, t, f.still ? 5 : f.b); break;
+      case 'poll': drawPoll(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)) }); break;
+      case 'ashore': drawAshore(c, s, t, f.still ? 5 : f.b, { cast: (id, x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, id)), flag: (x, y, w, h) => flag(c, s.land, x, y, w, h, t * 0.6 + x, 0.5) }); break;
+      case 'match': { const w = (t + 1.4) % 4.1; drawMatch(c, s, t, f.still ? 4 : f.b, { foe: (x, y, k) => at(c, x - 48 * k, y - 96 * k, k, () => castBust(c, s.id)), own: (x, y, k, mood) => at(c, x - 42 * k, y, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'praline': { const w = (t + 1.4) % 4.1; drawPraline(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'snowball': { const w = (t + 1.4) % 4.1; drawSnowball(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
       case 'four': { const w = (t + 1.4) % 4.1; drawFour(c, s, t, f.still ? 4 : f.b, { flag: (l, x, y, w, h) => flag(c, l, x, y, w, h, t, 0.4), bust: (x, y, k, mood) => at(c, x, y + Math.sin(t * 1.5) * 1.5, k, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood, talk: 0, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 })) }); break; }
@@ -650,7 +790,9 @@ export class FilmSet {
 
   private table(c: Ctx, s: Extract<Shot, { k: 'table' }>, t: number, res: number, talk: boolean): void {
     const m = s.mood, sky = m > 0.35 ? 2 : m > -0.1 ? 1 : 0;
-    this.layer(c, 'hall' + sky, res, (q) => {
+    const spot = s.at ?? 0, set = (): void => this.layer(c, `venue${spot}_${sky}`, res, (q) => venueSet(q, spot, sky));
+    if (spot) { c.save(); c.lineCap = c.lineJoin = 'round'; if (wallLast(spot)) { venueLive(c, spot, sky, t); set(); } else { set(); venueLive(c, spot, sky, t); } c.restore(); }
+    else this.layer(c, 'hall' + sky, res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#231b26', '#3a2a2c', '#1a1620'); q.fillRect(0, 0, FW, FH);
       for (let i = 0; i < 10; i++) { const x = i * 104 - 20; q.fillStyle = 'rgba(0,0,0,.22)'; q.fillRect(x, 40, 88, 400); q.strokeStyle = 'rgba(230,185,63,.22)'; q.lineWidth = 1.2; q.strokeRect(x + 8, 52, 72, 376); }
       q.save(); q.beginPath(); q.moveTo(268, 420); q.lineTo(268, 150); q.quadraticCurveTo(500, -70, 732, 150); q.lineTo(732, 420); q.closePath(); q.clip();
@@ -662,7 +804,7 @@ export class FilmSet {
       for (const d of [-1, 1]) { q.fillStyle = grad(q, 0, 430, '#6d1f2b', '#43131d'); q.beginPath(); q.moveTo(500 + d * 246, 0); q.quadraticCurveTo(500 + d * 206, 210, 500 + d * 264, 430); q.lineTo(500 + d * 330, 430); q.lineTo(500 + d * 330, 0); q.fill(); q.strokeStyle = 'rgba(0,0,0,.3)'; for (let i = 0; i < 4; i++) limb(q, 3, 500 + d * (262 + i * 18), 0, 500 + d * (258 + i * 18), 430); }
       for (const x of [120, 880]) { blob(q, '#ffd28a', x, 160, 130, 0.6); q.fillStyle = IVORY; poly(q, x - 17, 170, x + 17, 170, x + 10, 136, x - 10, 136); q.fillStyle = GOLD; q.fillRect(x - 2, 170, 4, 26); }
     });
-    if (sky === 0) { // Gewitter hinter der Scheibe
+    if (sky === 0 && !spot) { // Gewitter hinter der Scheibe
       c.save(); c.beginPath(); c.moveTo(272, 418); c.lineTo(272, 150); c.quadraticCurveTo(500, -66, 728, 150); c.lineTo(728, 418); c.closePath(); c.clip(); const q = (t % 6.3) / 0.22; if (q < 1) { c.fillStyle = `rgba(205,220,255,${0.5 * (1 - q)})`; c.fillRect(260, 0, 480, 430); }
       c.strokeStyle = 'rgba(190,206,232,.34)'; for (let i = 0; i < 70; i++) { const x = 270 + 470 * hash(i * 1.7), y = ((hash(i * 4.3) + t * (1.5 + hash(i))) % 1) * 440; limb(c, 1.1, x, y, x - 5, y + 19); } c.restore();
     }
@@ -671,7 +813,7 @@ export class FilmSet {
     for (const [x, k] of [[296, 1], [706, 1.06]] as const) at(c, x, 452, 1.5 * k, () => aide(c, '#0f1524', 'rgba(255,214,150,.35)'), x < 500);
     // Gast: atmet, blinzelt, bewegt beim Sprechen Mund und Kopf
     const speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, b = (t + 1.4) % 4.1, breathe = Math.sin(t * 1.5) * 1.6;
-    blob(c, INK, 500, 300, 250, 0.5);
+    blob(c, INK, 500, 300, 250, spot ? 0.28 : 0.5);
     at(c, 500 - 42 * 3.9 + Math.sin(t * 0.7) * 3, 82 + breathe, 3.9, () => drawBust(c, s.face.name, s.face.trait, s.face.level, { mood: Math.max(-1, Math.min(1, m)), talk: speak, blink: b < 0.16 ? 1 - Math.abs(b / 0.08 - 1) : 0 }));
     this.layer(c, 'desk' + s.host.tag, res, (q) => {
       q.fillStyle = grad(q, 396, 560, '#6b3d28', '#43241a', '#1f100e'); poly(q, 60, 402, 940, 402, 1120, 562, -120, 562); q.fillStyle = 'rgba(255,214,150,.4)'; q.fillRect(60, 401, 880, 2.4);
@@ -684,7 +826,8 @@ export class FilmSet {
   }
 
   private deal(c: Ctx, s: Extract<Shot, { k: 'deal' }>, t: number, res: number): void {
-    this.layer(c, 'press', res, (q) => {
+    const site = pactPlace(s.host.tag, s.guest.tag); if (site) { this.layer(c, 'pact' + site, res, (q) => pactSet(q, site)); pactLive(c, site, t); }
+    else this.layer(c, 'press', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#152544', '#28406a', '#101a30'); q.fillRect(0, 0, FW, FH); disc(q, 500, 214, 190, '#3e639a', '#26436f', 'rgba(244,239,227,.2)');
       q.fillStyle = grad(q, 430, 560, '#7d2430', '#3c1019'); q.fillRect(0, 432, FW, 130); q.fillStyle = 'rgba(255,214,150,.45)'; q.fillRect(0, 431, FW, 2);
       for (const d of [-1, 1]) { q.fillStyle = 'rgba(255,240,205,.07)'; poly(q, 500 + d * 420, 0, 500 + d * 470, 0, 500 + d * 60, 470, 500 - d * 120, 470); }
@@ -698,9 +841,9 @@ export class FilmSet {
   }
 
   private leave(c: Ctx, s: Extract<Shot, { k: 'leave' }>, t: number, res: number): void {
-    this.layer(c, 'door', res, (q) => {
+    this.layer(c, 'door' + s.guest.tag, res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#161420', '#2a2129', '#0d0c14'); q.fillRect(0, 0, FW, FH); for (let i = 0; i < 10; i++) { q.strokeStyle = 'rgba(230,185,63,.14)'; q.lineWidth = 1.2; q.strokeRect(i * 104 - 12, 40, 72, 340); }
-      q.fillStyle = grad(q, 80, 400, '#dfeaf2', '#f6e3b6'); q.fillRect(402, 84, 196, 316); blob(q, '#f6e3b6', 500, 250, 330, 0.4); q.strokeStyle = GOLD; q.lineWidth = 5; q.strokeRect(402, 84, 196, 316);
+      q.fillStyle = grad(q, 80, 400, '#dfeaf2', '#f6e3b6'); q.fillRect(402, 84, 196, 316); doorView(q, s.guest.tag); blob(q, '#f6e3b6', 500, 250, 330, 0.4); q.strokeStyle = GOLD; q.lineWidth = 5; q.strokeRect(402, 84, 196, 316);
       q.fillStyle = '#3a2420'; poly(q, 402, 84, 330, 60, 330, 432, 402, 400); poly(q, 598, 84, 670, 60, 670, 432, 598, 400);
       q.fillStyle = '#1a141c'; q.fillRect(0, 400, FW, 160); q.fillStyle = 'rgba(246,227,182,.4)'; poly(q, 402, 400, 598, 400, 820, 562, 180, 562);
     });
@@ -712,7 +855,8 @@ export class FilmSet {
   }
 
   private phone(c: Ctx, s: Extract<Shot, { k: 'phone' }>, t: number, res: number, talk: boolean): void {
-    this.layer(c, 'room', res, (q) => {
+    const at0 = s.at ?? 0;
+    if (at0) this.layer(c, 'redroom' + at0, res, (q) => roomSet(q, at0)); else this.layer(c, 'room', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#050a14', '#0d1b2c', '#060b15'); q.fillRect(0, 0, FW, FH);
       for (const [x, y, w, h] of [[40, 66, 216, 132], [40, 214, 216, 132], [744, 66, 216, 132], [744, 214, 216, 132]]) { q.fillStyle = '#0a2032'; q.fillRect(x, y, w, h); q.strokeStyle = '#2b5068'; q.lineWidth = 3; q.strokeRect(x, y, w, h); q.strokeStyle = 'rgba(127,178,201,.22)'; for (let i = 1; i < 6; i++) { limb(q, 1, x + (i * w) / 6, y, x + (i * w) / 6, y + h); if (i < 4) limb(q, 1, x, y + (i * h) / 4, x + w, y + (i * h) / 4); }
         q.fillStyle = 'rgba(127,178,201,.4)'; for (let j = 0; j < 4; j++) { q.beginPath(); for (let i = 0; i < 9; i++) { const a = (i / 9) * Math.PI * 2, r = 13 + 17 * hash(i + j * 9 + x + y); q.lineTo(x + 34 + j * 50 + Math.cos(a) * r, y + h * (0.35 + 0.3 * hash(j + x)) + Math.sin(a) * r * 0.7); } q.fill(); } }
@@ -725,10 +869,12 @@ export class FilmSet {
     if (s.tell) drawTell(c, s.tell, t);
     c.fillStyle = 'rgba(4,10,20,.2)'; for (let y = 48; y < 358; y += 5) c.fillRect(302, y, 396, 2); const sweep = 48 + ((t * 70) % 360); c.fillStyle = 'rgba(190,225,240,.08)'; c.fillRect(302, sweep, 396, 34); c.restore();
     c.strokeStyle = '#3c6a84'; c.lineWidth = 5; c.strokeRect(300, 46, 400, 314);
-    for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;
+    if (!at0) for (let i = 0; i < 11; i++) { const x = i % 2 ? 60 + 176 * hash(i) : 764 + 176 * hash(i), y = i % 3 ? 84 + 96 * hash(i * 2.2) : 232 + 96 * hash(i * 2.2), q = (t * 0.9 + hash(i * 5)) % 1; c.strokeStyle = i % 4 ? '#7fd0e6' : '#ff7a55'; c.globalAlpha = 1 - q; c.lineWidth = 2; c.beginPath(); c.arc(x, y, 2 + 12 * q, 0, 7); c.stroke(); } c.globalAlpha = 1;
     for (const x of [272, 728]) { c.fillStyle = `rgba(${s.calm ? '120,214,150' : '255,70,48'},${0.35 + 0.65 * beat})`; c.beginPath(); c.arc(x, 34, 9, 0, 7); c.fill(); blob(c, s.calm ? '#78d696' : '#ff4630', x, 34, 170, beat * (0.18 + 0.16 * s.heat)); }
-    for (const [x, k] of [[150, 4.3], [858, 4.6]] as const) at(c, x, 560, k * 0.36, () => aide(c, '#04070e', 'rgba(127,178,201,.55)'), x > 500);
-    c.fillStyle = '#0a111d'; poly(c, 120, 398, 880, 398, 1060, 562, -60, 562); c.fillStyle = 'rgba(127,178,201,.4)'; c.fillRect(120, 397, 760, 2);
+    if (at0) roomFront(c, at0, t); else {
+      for (const [x, k] of [[150, 4.3], [858, 4.6]] as const) at(c, x, 560, k * 0.36, () => aide(c, '#04070e', 'rgba(127,178,201,.55)'), x > 500);
+      c.fillStyle = '#0a111d'; poly(c, 120, 398, 880, 398, 1060, 562, -60, 562); c.fillStyle = 'rgba(127,178,201,.4)'; c.fillRect(120, 397, 760, 2);
+    }
     // Rotes Telefon: klingelt, bis jemand spricht
     const ring = t < 2.4 && t % 1.2 < 0.7 ? Math.sin(t * 60) * 2.4 : 0;
     at(c, 640, 428, 1.18, () => { c.fillStyle = 'rgba(0,0,0,.5)'; c.beginPath(); c.ellipse(0, 24, 62, 9, 0, 0, 7); c.fill(); c.fillStyle = grad(c, -16, 26, '#e23b32', '#8a1519'); poly(c, -34, -8, 34, -8, 52, 24, -52, 24); c.fillStyle = '#f3e4d4'; c.beginPath(); c.ellipse(0, 8, 18, 10, 0, 0, 7); c.fill(); c.fillStyle = '#8a1519'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(Math.cos(i * 0.785) * 12, 8 + Math.sin(i * 0.785) * 6.4, 2, 0, 7); c.fill(); } c.strokeStyle = '#d3302a'; at(c, 0, -14 + ring - (ring ? 3 : 0), 1, () => { limb(c, 11, -34, 0, -20, -9, 20, -9, 34, 0); c.fillStyle = '#b3221f'; c.beginPath(); c.ellipse(-38, 3, 12, 9, 0, 0, 7); c.ellipse(38, 3, 12, 9, 0, 0, 7); c.fill(); }); });
@@ -737,7 +883,8 @@ export class FilmSet {
 
   private podium(c: Ctx, s: Extract<Shot, { k: 'podium' }>, t: number, res: number): void {
     const q01 = s.crowd / 100;
-    this.layer(c, 'square' + (s.war ? 1 : 0), res, (q) => {
+    const site = s.at ?? 0; if (site) { this.layer(c, 'stage' + site, res, (q) => stageSet(q, site)); stageLive(c, site, t); }
+    else this.layer(c, 'square' + (s.war ? 1 : 0), res, (q) => {
       q.fillStyle = s.war ? grad(q, 0, 420, '#0b0d1c', '#3a1f33', '#a5452f') : grad(q, 0, 420, '#16264a', '#5b4a6b', '#e09a5c'); q.fillRect(0, 0, FW, FH);
       for (let i = 0; i < 24; i++) { q.save(); q.translate(hash(i * 1.7) * FW, 30 + 220 * hash(i + 3)); q.scale(4.6, 0.42); blob(q, i % 3 ? '#1d1a30' : '#f0a05e', 0, 0, 34 + 40 * hash(i * 2.9), 0.16); q.restore(); }
       disc(q, 500, 212, 150, '#fbe6b4', s.war ? '#d9603c' : '#f0a25e', 'rgba(120,44,30,.36)'); skyline(q, 400, 36, 70, '#241c33', '#ffd88a', 3); at(q, 500, 402, 1.16, () => parliament(q, '#1a1a30', 'rgba(255,214,150,.6)'));
@@ -765,7 +912,8 @@ export class FilmSet {
 
   /** Blick vom Feldherrnhügel: links das eigene Heer, rechts der Feind; act zeigt, was dein Befehl bewirkt. */
   private battle(c: Ctx, s: Extract<Shot, { k: 'battle' }>, t: number, b: number, res: number): void {
-    this.layer(c, 'field2', res, (q) => {
+    const site = s.at ?? 0; if (site) { this.layer(c, 'war' + site, res, (q) => warSet(q, site)); warLive(c, site, t); }
+    else this.layer(c, 'field2', res, (q) => {
       q.fillStyle = grad(q, 0, 330, '#1b1f38', '#5c3f56', '#c3664b', '#f2b06f'); q.fillRect(0, 0, FW, 340);
       for (let i = 0; i < 26; i++) { q.save(); q.translate(hash(i * 1.7) * FW, 20 + 220 * hash(i + 3)); q.scale(4.6, 0.42); blob(q, i % 3 ? '#38293f' : '#ffb98a', 0, 0, 34 + 40 * hash(i * 2.9), 0.18); q.restore(); }
       disc(q, 500, 168, 112, '#ffe9b8', '#ef8d58', 'rgba(140,60,40,.32)');
@@ -808,12 +956,14 @@ export class FilmSet {
   /** Kellergewölbe bei Kerzenlicht, durch den Türspalt gesehen. */
   private plot(c: Ctx, s: Extract<Shot, { k: 'plot' }>, t: number, b: number, res: number): void {
     const flick = 0.86 + 0.08 * Math.sin(t * 9) + 0.06 * Math.sin(t * 23.7);
-    this.layer(c, 'cellar', res, (q) => {
+    const den = s.at ?? 0;
+    if (den) { this.layer(c, 'hideout' + den, res, (q) => hideoutSet(q, den)); hideoutLive(c, den, t); }
+    else this.layer(c, 'cellar', res, (q) => {
       q.fillStyle = '#0d0a10'; q.fillRect(0, 0, FW, FH);
       for (let y = 0; y < 13; y++) for (let x = 0; x < 15; x++) { const v = hash(x * 3.1 + y * 7.7), d = Math.hypot((x * 74 - 500) / 420, (y * 34 - 210) / 260), l = Math.max(0.1, 1 - d * 0.8); q.fillStyle = `rgb(${(74 + 26 * v) * l},${(48 + 16 * v) * l},${(42 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 74 - (y % 2) * 37, y * 34, 71, 31, 4); q.fill(); }
       q.strokeStyle = '#1a1116'; q.lineWidth = 30; for (const d of [300, 470]) { q.beginPath(); q.ellipse(500, 420, d, d * 0.98, 0, Math.PI, 0); q.stroke(); } q.fillStyle = '#120c12'; q.fillRect(0, 420, FW, 150);
     });
-    blob(c, '#ffb35c', 500, 316, 460 * flick, 0.55 * flick);
+    blob(c, '#ffb35c', 500, 316, 460 * flick, (den ? 0.34 : 0.55) * flick);
     const n = s.foes.length, seat = (i: number) => plotSeat(i, n);
     c.save(); c.beginPath(); c.rect(0, 0, FW, 440); c.clip();
     s.foes.forEach((_, i) => {
@@ -858,7 +1008,7 @@ export class FilmSet {
   private crisis(c: Ctx, s: Extract<Shot, { k: 'crisis' }>, t: number, res: number): void {
     const hit = t % 3.7, shake = hit < 0.5 ? Math.sin(hit * 70) * 5 * (1 - hit / 0.5) : 0, lamp = Math.sin(t * 1.7) * 0.09 + shake * 0.02;
     c.save(); c.translate(shake * 0.5, shake);
-    this.layer(c, 'bunker', res, (q) => {
+    if (s.at) this.layer(c, 'away' + s.at, res, (q) => awaySet(q, s.at!)); else this.layer(c, 'bunker', res, (q) => {
       q.fillStyle = grad(q, 0, FH, '#1b1f22', '#33352f', '#121416'); q.fillRect(-20, -20, FW + 40, FH + 40);
       for (let y = 0; y < 6; y++) for (let x = 0; x < 9; x++) { q.fillStyle = `rgba(0,0,0,${0.06 + 0.12 * hash(x * 2.3 + y * 5.1)})`; q.fillRect(x * 126 - (y % 2) * 63, y * 76, 124, 74); }
       q.fillStyle = '#14171a'; for (const x of [150, 826]) { q.fillRect(x, 0, 24, 430); q.fillStyle = 'rgba(255,220,160,.12)'; q.fillRect(x, 0, 3, 430); q.fillStyle = '#14171a'; } q.fillRect(0, 18, FW, 20);
@@ -873,7 +1023,7 @@ export class FilmSet {
     c.strokeStyle = 'rgba(20,30,40,.28)'; for (let i = 1; i < 8; i++) limb(c, 1, 272 + i * 57, 62, 272 + i * 57, 366); for (let i = 1; i < 5; i++) limb(c, 1, 272, 62 + i * 61, 728, 62 + i * 61); c.restore();
     flag(c, s.own, 40, 96, 92, 64, t * 0.4, 0.4); flag(c, s.foe, 868, 96, 92, 64, t * 0.4 + 1, 0.4); c.strokeStyle = '#d8573c'; limb(c, 6, 872, 92, 956, 164); limb(c, 6, 956, 92, 872, 164);
     // Pendelnde Lampe
-    c.save(); c.translate(500, 0); c.rotate(lamp); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 40); c.fillStyle = '#20262b'; poly(c, -12, 38, 12, 38, 40, 62, -40, 62); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 63, 22, 7, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.1)'; poly(c, -40, 62, 40, 62, 330, 560, -330, 560); blob(c, '#ffd58c', 0, 70, 210, 0.45); c.globalCompositeOperation = 'source-over'; c.restore();
+    if (s.at) awayLight(c, s.at, t, lamp); else { c.save(); c.translate(500, 0); c.rotate(lamp); c.strokeStyle = '#0a0b0d'; limb(c, 3, 0, 0, 0, 40); c.fillStyle = '#20262b'; poly(c, -12, 38, 12, 38, 40, 62, -40, 62); c.fillStyle = '#fff1c4'; c.beginPath(); c.ellipse(0, 63, 22, 7, 0, 0, 7); c.fill(); c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,214,140,.1)'; poly(c, -40, 62, 40, 62, 330, 560, -330, 560); blob(c, '#ffd58c', 0, 70, 210, 0.45); c.globalCompositeOperation = 'source-over'; c.restore(); }
     c.fillStyle = 'rgba(214,202,176,.55)'; for (let i = 0; i < 40; i++) { const q = hit / 1.9 - hash(i) * 0.3; if (q > 0 && q < 1) c.fillRect(1000 * hash(i * 3.7), 30 + 420 * q * q, 2, 3 + 5 * q); }
     for (const [x, k, f] of [[232, 1.62, 0], [330, 1.5, 0], [764, 1.66, 1]] as const) at(c, x + Math.sin(t * 0.8 + x) * 2, 524, k, () => aide(c, '#07090d', 'rgba(255,214,150,.42)'), !!f);
     // Kartentisch mit Fähnchen
@@ -886,7 +1036,8 @@ export class FilmSet {
   /** Gefangener General: der eigene hinter Gittern, der fremde bei uns am Verhörtisch. open schiebt das Gitter auf. */
   private cell(c: Ctx, s: Extract<Shot, { k: 'cell' }>, t: number, b: number, res: number, talk: boolean): void {
     const own = s.side === 'own', free = s.open ? span(b, 0.3, 2.4) : 0;
-    this.layer(c, 'cell' + s.side, res, (q) => {
+    const site = jailOf(s.face.name); if (site) { this.layer(c, `cell${s.side}${site}`, res, (q) => jailSet(q, own, site)); jailLive(c, own, site, t); }
+    else this.layer(c, 'cell' + s.side, res, (q) => {
       q.fillStyle = own ? '#141a26' : '#1f1d20'; q.fillRect(0, 0, FW, FH);
       for (let y = 0; y < 12; y++) for (let x = 0; x < 11; x++) { const v = hash(x * 2.9 + y * 6.3), l = Math.max(0.24, 1 - Math.hypot((x * 104 - 470) / 560, (y * 44 - 200) / 360) * 0.75); q.fillStyle = own ? `rgb(${(52 + 18 * v) * l},${(64 + 20 * v) * l},${(86 + 22 * v) * l})` : `rgb(${(92 + 16 * v) * l},${(84 + 14 * v) * l},${(74 + 12 * v) * l})`; q.beginPath(); q.roundRect(x * 104 - (y % 2) * 52, y * 44, 100, 40, 5); q.fill(); }
       if (own) { q.fillStyle = grad(q, 50, 170, '#8fb0d8', '#d5e2ee'); q.fillRect(640, 46, 118, 116); blob(q, '#ffffff', 706, 94, 60, 0.7); q.strokeStyle = '#0a0e16'; for (let i = 0; i < 4; i++) limb(q, 7, 658 + i * 28, 46, 658 + i * 28, 162); q.lineWidth = 9; q.strokeRect(640, 46, 118, 116); q.fillStyle = 'rgba(190,212,240,.11)'; poly(q, 640, 162, 758, 162, 560, 560, 250, 560); q.strokeStyle = 'rgba(226,232,240,.5)'; for (let i = 0; i < 13; i++) { const x = 846 + (i % 7) * 11 + (i > 6 ? 20 : 0), y = i > 6 ? 250 : 204; if (i % 7 === 4) limb(q, 2.4, x - 44, y + 24, x - 4, y + 4); else limb(q, 2.4, x, y, x - 2, y + 27); } }
@@ -978,7 +1129,8 @@ export class FilmSet {
     if (tall) high.forEach((x, i) => { c.save(); c.translate(x + 7, 27); c.scale(0.6, 0.6); moveView(c, 0, 0, 240, 153, view, i, t); c.restore(); c.fillStyle = '#1b2440'; c.fillRect(x + 76, 20, 6, 106); });
     standard(c, s.own, 214, 150, 250, t);
     const w = (t + 0.4) % 3.9, speak = talk ? Math.max(0, Math.sin(t * 15) * 0.5 + Math.sin(t * 9.3) * 0.5 + 0.15) : 0, step = 1 - span(t, 0, 0.9);
-    const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    const who = s.face; if (who) at(c, 596 - 42 * 3.5 + step * 260 + Math.sin(t * 0.6) * 3, 128 + Math.sin(t * 1.4) * 1.6 + Math.abs(Math.sin(t * 9)) * 7 * step, 3.5, () => drawBust(c, who.name, who.trait, who.level, { mood: s.mood, talk: speak, blink: s.chat?.form === 'tired' && !s.chat.hit ? 0.62 : w < 0.16 ? 1 - Math.abs(w / 0.08 - 1) : 0 }));
+    if (s.chat && who) drawChat(c, s.chat, t, t, who.name, who.trait);
     // Worum es geht: ein Bild wie eine Denkblase
     const a = s.put ? null : topicArt(s.kind), z = span(t, 0.7, 1.3);
     if (a && z > 0) {

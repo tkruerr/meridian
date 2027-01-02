@@ -1,6 +1,6 @@
 // Große Handelsroute: Abschnitt im Handelsfenster, Karte für die Forderung eines Landes und Zeile in der Lage.
 
-import { detour, giftPay, nextBlock, planBlock, roadAsk, roadGold, roadOpen, roadPath, roadPay, roadShare, roadWilling, sectionState, relation, ROUTE_CLOSED, ROUTE_DAYS, ROUTE_GOAL, ROUTE_MAX, ROUTE_MIN, ROUTE_REFUSE, ROUTE_SHARE, ROUTE_YIELD, type RoadMove } from '../sim';
+import { detour, giftPay, nextBlock, planBlock, roadAsk, roadCounsel, roadGold, roadOpen, roadPath, roadPay, roadShare, roadWilling, sectionState, relation, ROUTE_CLOSED, ROUTE_DAYS, ROUTE_GOAL, ROUTE_MAX, ROUTE_MIN, ROUTE_REFUSE, ROUTE_SHARE, ROUTE_YIELD, type Command, type RoadMove } from '../sim';
 import { topicHtml } from './art';
 import { DEAL_FILM } from './dealart';
 import { lang, t } from './i18n';
@@ -31,7 +31,10 @@ export function roadHtml(c: WinCtx): string {
     const n = { c: to >= 0 ? c.name(to) : '', n: path.length, min: ROUTE_MIN, max: ROUTE_MAX, v: pct(path.length * ROUTE_YIELD + ROUTE_GOAL), g: c.fmt(roadPay(s)), d: ROUTE_DAYS };
     const rows = path.map((x, i) => `<li>${flag(c, x)}<span class="grow"><b>${i + 1}.</b> ${link(c, x)}</span><b class="${roadWilling(s, x) ? 'good' : 'bad'}">${esc(signed(Math.round(relation(s, p, x))))}</b></li>`).join('');
     const plan = why === '' ? `${trackHtml(c, path, 0, 0)}<p>${esc(t('rd_way', n))}</p><ul class="rows">${rows}</ul><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'road', act: 'plan', to }))}">${c.icon('Flag')}<span>${esc(t('rd_plan', n))}<small>${esc(t('rd_plan_s', n))}</small></span></button></div>` : `<p class="hint">${esc(t(why === 'none' ? 'rd_pick' : 'rd_no_' + why, n))}</p>`;
-    return `<section class="cold waraim">${topicHtml('road')}<h3>${esc(t('rd'))}</h3><p class="hint">${esc(t('rd_t', { ...n, y: pct(ROUTE_YIELD), z: pct(ROUTE_GOAL) }))}</p>${targetRow(c, fitting(c, false, (x) => planBlock(s, x) === ''))}${plan}</section>`;
+    // Ohne Auswahl gleich ein Vorschlag mit einem Klick
+    const tip = why === '' ? null : roadCounsel(s), m = tip ? { ...n, c: c.name(tip.to), n: tip.n, v: pct(tip.share) } : n;
+    const best = tip ? `<p>${esc(t('rd_best'))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'road', act: 'plan', to: tip.to }))}">${c.icon('Flag')}<span>${esc(t('rd_plan', m))}<small>${esc(t('rd_plan_s', m))}</small></span></button></div>` : '';
+    return `<section class="cold waraim">${topicHtml('road')}<h3>${esc(t('rd'))}</h3><p class="hint">${esc(t('rd_t', { ...n, y: pct(ROUTE_YIELD), z: pct(ROUTE_GOAL) }))}</p>${best}${targetRow(c, fitting(c, false, (x) => planBlock(s, x) === ''))}${plan}</section>`;
   }
   const open = roadOpen(s), to = r.path[r.path.length - 1], why = nextBlock(s), next = r.path[r.built], alt = detour(s);
   const rows = r.path.map((x, i) => {
@@ -53,10 +56,11 @@ export function roadCard(c: WinCtx): string {
   const { s, esc } = c, x = roadAsk(s);
   return `<div class="offer dilemma waraim cabinet" role="dialog">${topicHtml('road', 'road:ask', x)}<b>${esc(t('rd_ask'))}</b><p>${esc(t('rd_ask_t', { c: c.name(x), date: c.fdate(s.road!.ask!.until) }))}</p><button class="link" data-a="pick" data-v="${x}">${flag(c, x)}${esc(c.name(x))}</button><div class="aims"><button data-a="film" data-v="${DEAL_FILM.road}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_road'))}</small></span></button></div>${askRow(c)}</div>`;
 }
-export function roadSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'firms' }[] {
+export function roadSituation(c: WinCtx): { cls: string; text: string; w: 'trade'; pg: 'firms'; fix?: Command[]; k?: string }[] {
   const { s } = c, r = s.road;
   if (!r) return [];
   const n = roadOpen(s), to = c.name(r.path[r.path.length - 1]);
   if (n < r.built) return [{ cls: 'bad', text: t('sit_rd_cut', { c: c.name(r.path[n]) }), w: 'trade', pg: 'firms' }];
-  return nextBlock(s) === '' ? [{ cls: '', text: t('sit_rd_go', { c: to, n: r.path.length - r.built }), w: 'trade', pg: 'firms' }] : [];
+  const left = r.path.length - r.built;
+  return nextBlock(s) === '' ? [{ cls: 'good', text: t(left === 1 ? 'sit_rd_go1' : 'sit_rd_go', { c: to, n: left, v: c.fmt(roadPay(s)) }), w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'build' }], k: 'road' }] : [];
 }

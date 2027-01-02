@@ -20,6 +20,7 @@ import {
   SPEED_LAND,
   SPEED_SEA, ROUT_LOSS, RETREAT_DAMAGE, RETREAT_SEARCH, FLANK_BONUS, LANDING_PENALTY } from './balance';
 import { homePort, orderMove, teleportHome } from './actions';
+import { linked } from './diplomacy';
 import { DIRS8, cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { gateAt } from './strait';
@@ -42,15 +43,22 @@ import { NONE as NO_ONE, type Army, type GameState } from './types';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
+/** Befreit ein Verbündeter, Vasall oder Lehnsherr Heimatland eines Freundes vom gemeinsamen Feind, gehört es gleich wieder dem Freund. Früher
+ *  behielten Helfer es für immer, und wer mit Freunden gewann, hatte danach weniger Land als vorher.
+ *  Nur wo der Spieler beteiligt ist: Zwischen Bots gab es damit in drei Probewelten ein Viertel weniger Kriege, weil alte Rechnungen fehlen. */
+export function freedFor(s: GameState, cell: number, by: number): number {
+  const home = s.core[cell], prev = s.owner[cell];
+  return s.cities && (home === s.player || by === s.player) && home !== by && home !== prev && prev !== NONE && s.countries[home]?.alive && atWar(s, home, prev) && linked(s, home, by) ? home : by;
+}
 /** Übergibt eine Zelle an einen neuen Besitzer und führt die Kriegsbilanz. */
-export function captureCell(s: GameState, cell: number, by: number): void {
-  const prev = s.owner[cell];
+export function captureCell(s: GameState, cell: number, hand: number): void {
+  const prev = s.owner[cell], by = freedFor(s, cell, hand);
   if (prev === by || s.terrain[cell] === 0) return;
   s.owner[cell] = by;
   if (s.settled) s.settled[cell] = 0;
   s.ownerVersion++;
   if (prev === NONE) return;
-  if (by === s.player) bump(s, 'cells');
+  if (hand === s.player) bump(s, 'cells');
   onCityTaken(s, cell, prev, by);
   const war = findWar(s, by, prev);
   if (war) {
@@ -64,7 +72,7 @@ export function captureCell(s: GameState, cell: number, by: number): void {
     const loot = Math.max(0, Math.min(loser.treasury * CAPITAL_LOOT, s.cities ? LOOT_DAYS * Math.max(0.05, s.stats[by].income) : Infinity));
     loser.treasury -= loot;
     s.countries[by].treasury += loot;
-    if (loser.capitalName !== null) s.events.push({ type: 'capital', country: prev, by }); // nur die ursprüngliche Hauptstadt melden
+    if (loser.capitalName !== null) s.events.push({ type: 'capital', country: prev, by, cell }); // nur die ursprüngliche Hauptstadt melden
     relocateCapital(s, prev);
   }
 }
@@ -98,14 +106,38 @@ export function byTrain(s: GameState, a: Army): boolean {
   for (const c of [a.cell, a.next]) if (s.terrain[c] === 0 || s.owner[c] !== a.owner || !isCore(s, c, a.owner)) return false;
   return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind !== 'fleet' && cellDistance(a.cell, b.cell, s.W) <= TRAIN_FOE && atWar(s, a.owner, b.owner));
 }
+export const LINER_MIN = 10, LINER_FOE = 6, LINER_SPEED = 2.2;
+/** Hohe See: Weit vom Ziel und ohne feindliche Flotte in der Nähe fahren Schiffe mit voller Kraft. Die letzten Felder vor der Küste geht es vorsichtig weiter. */
+export function fullSteam(s: GameState, a: Army): boolean {
+  if (!s.cities || a.next < 0 || a.path.length + 1 <= LINER_MIN || a.retreating || a.battle || s.terrain[a.cell] !== 0 || s.terrain[a.next] !== 0 || Number(s.startDate.slice(0, 4)) + s.day / 365 < TRAIN_YEAR) return false;
+  return !s.wars.some((w) => w.a === a.owner || w.b === a.owner) || !s.armies.some((b) => b.kind === 'fleet' && cellDistance(a.cell, b.cell, s.W) <= LINER_FOE && atWar(s, a.owner, b.owner));
+}
+/** Ungefähre Fahrzeit für so viele Felder übers Meer. */
+export const sailDays = (cells: number): number => (Math.min(cells, LINER_MIN) + Math.max(0, cells - LINER_MIN) / LINER_SPEED) / SPEED_SEA;
 export const trainSpeed = (s: GameState, a: Army): number => (byTrain(s, a) ? (s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) : 1);
-export function speedOf(s: GameState, a: Army): number {
+export function speedOf(s: GameState, a: Army, taken = false): number {
   const sea = s.terrain[a.next] === 0 || s.terrain[a.cell] === 0;
-  if (sea) return stormSpeed(s, a) * SPEED_SEA * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
+  if (sea) return stormSpeed(s, a) * SPEED_SEA * (fullSteam(s, a) ? LINER_SPEED : 1) * (a.retreating ? RETREAT_SPEED_BONUS : 1) * (isFleet(a) ? speedFactor(s, a, false) : 1);
   if (a.retreating) return stormSpeed(s, a) * SPEED_LAND * RETREAT_SPEED_BONUS * speedFactor(s, a, false);
   // In Feindesland muss jede Zelle erst besetzt werden – das kostet Zeit.
-  const hostile = atWar(s, a.owner, s.owner[a.next]);
+  const hostile = !taken && atWar(s, a.owner, s.owner[a.next]);
   return (hostile ? SPEED_HOSTILE : SPEED_LAND) * speedFactor(s, a, hostile) * (hostile ? wallSlow(s, a) : trainSpeed(s, a)) * frostSpeed(s, a) * stormSpeed(s, a);
+}
+
+/** Reine Auskunft für die Anzeige: Tage bis zum Ziel, wenn nichts dazwischenkommt, und ob der Weg durch Feindesland führt. */
+export function marchDays(s: GameState, a: Army): { days: number; to: number; hostile: boolean } | null {
+  if (a.next < 0) return null;
+  const way = [a.next, ...a.path];
+  let days = 0, cell = a.cell, hostile = false;
+  for (let i = 0; i < way.length; i++) {
+    const c = way[i], foe = s.terrain[c] !== 0 && atWar(s, a.owner, s.owner[c]);
+    // Offenes Feindesland nimmt die Armee schon von der Nachbarzelle aus ein, siehe occupyAround; dort bremst es sie nicht mehr
+    const taken = i > 0 && foe && s.terrain[cell] !== 0 && s.countries[s.owner[c]].capital !== c && !isGuarded(s, c) && !fortAt(s, c) && !walled(s, c);
+    days += (i ? 1 : 1 - a.progress) / Math.max(0.01, speedOf(s, { ...a, cell, next: c, path: way.slice(i + 1) }, taken));
+    hostile ||= foe;
+    cell = way[i];
+  }
+  return { days: Math.max(1, Math.ceil(days)), to: cell, hostile };
 }
 
 // Kontrollzonen: Für jede Zelle merken wir, ob eine (nicht fliehende) Armee ihres Besitzers
@@ -156,35 +188,50 @@ export function siegeNeed(s: GameState, cell: number): number {
   return s.countries[o].capital === cell ? siegeDays(s, o) : FORT_SIEGE_DAYS * fortAt(s, cell);
 }
 
+/** Fortschritt einer Belagerung je Tag. */
+const siegeRate = (s: GameState, a: Army): number => unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege') + loreBonus(a, 'breach'));
+/** Hauptstadt oder Festungsstadt, die diese Armee von hier aus belagern kann, sonst -1. held: auch solche mit Verteidigern in der Nähe. */
+function siegeTarget(s: GameState, a: Army, held: boolean): number {
+  if (s.terrain[a.cell] === 0) return -1;
+  let target = -1;
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const c = neighbor(a.cell, dx, dy, s.W, s.H);
+      if (c < 0) continue;
+      const o = s.owner[c];
+      if (o === NONE || o === a.owner || !atWar(s, a.owner, o) || (s.countries[o].capital !== c && !fortAt(s, c))) continue;
+      if (!held && isGuarded(s, c)) continue; // Verteidiger in der Nähe verhindern den Beginn, Entsatz muss angreifen
+      if (target < 0 || s.countries[o].capital === c) target = c; // die Hauptstadt geht vor
+    }
+  }
+  return target;
+}
+export interface SiegeInfo { cell: number; /** Tage, die es insgesamt dauert und noch fehlen. */ total: number; left: number; /** Was den Beginn verhindert. */ block: '' | 'guard' | 'march' }
+/** Auskunft über die Belagerung dieser Armee; null, wenn neben ihr nichts zu belagern ist. Ändert nichts am Spielstand. */
+export function siegeInfo(s: GameState, a: Army): SiegeInfo | null {
+  if (a.retreating || isFleet(a)) return null;
+  const free = siegeTarget(s, a, !!a.siege), cell = free >= 0 ? free : siegeTarget(s, a, true);
+  if (cell < 0) return null;
+  const rate = Math.max(0.05, siegeRate(s, a)), need = siegeNeed(s, cell);
+  return { cell, total: Math.ceil(need / rate), left: Math.max(1, Math.ceil((need - (a.siege ?? 0)) / rate)), block: a.next >= 0 ? 'march' : free < 0 || (a.battle && !a.siege) ? 'guard' : '' };
+}
+
 /**
  * Belagerung: Eine Hauptstadt fällt nicht im Vorbeimarsch. Eine Armee muss neben oder auf ihr stehen,
  * ohne dass Verteidiger in der Nähe sind, bis die Belagerungszeit um ist. Entsatzangriffe halten sie
  * nicht auf, solange der Belagerer standhält; Abziehen oder Rückzug beendet sie.
  */
 export function siegeStep(s: GameState): void {
-  const { W, H } = s;
   const fighting = new Uint8Array(s.countries.length);
   for (const w of s.wars) { fighting[w.a] = 1; fighting[w.b] = 1; }
   for (const a of s.armies) {
-    let target = -1;
     // Eine laufende Belagerung geht auch während Kämpfen weiter, solange der Belagerer standhält.
-    if (fighting[a.owner] && !a.retreating && (!a.battle || a.siege) && a.next < 0 && s.terrain[a.cell] !== 0) {
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-          const c = neighbor(a.cell, dx, dy, W, H);
-          if (c < 0) continue;
-          const o = s.owner[c];
-          if (o === NONE || o === a.owner || !atWar(s, a.owner, o) || (s.countries[o].capital !== c && !fortAt(s, c))) continue;
-          if (isGuarded(s, c) && !a.siege) continue; // Verteidiger in der Nähe verhindern den Beginn, Entsatz muss angreifen
-          if (target < 0 || s.countries[o].capital === c) target = c; // die Hauptstadt geht vor
-        }
-      }
-    }
+    const target = fighting[a.owner] && !a.retreating && (!a.battle || a.siege) && a.next < 0 ? siegeTarget(s, a, !!a.siege) : -1;
     if (target < 0) {
       if (a.siege !== undefined) delete a.siege;
       continue;
     }
-    a.siege = (a.siege ?? 0) + unit(a).siege * (1 + mods(s, a.owner).siege + genBonus(a, 'siege') + loreBonus(a, 'breach'));
+    a.siege = (a.siege ?? 0) + siegeRate(s, a);
     if (a.siege >= siegeNeed(s, target)) {
       delete a.siege;
       noteBreach(s, a);
@@ -386,7 +433,7 @@ export function battleStep(s: GameState): void {
 }
 
 export const FORT_COVER = 0.12; // je Festungsstufe weniger Schaden für Verteidiger in oder neben der Stadt
-function nearFort(s: GameState, a: Army): number {
+export function nearFort(s: GameState, a: Army): number {
   if (!s.cities || isFleet(a)) return 0;
   let best = 0;
   for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
@@ -396,7 +443,7 @@ function nearFort(s: GameState, a: Army): number {
   return best;
 }
 /** Steht eine eigene Landarmee anderer Gattung auf derselben oder einer Nachbarzelle? */
-function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
+export function hasOtherArm(s: GameState, a: Army, byCell: Map<number, Army[]>): boolean {
   if (!s.cities || isFleet(a)) return false;
   for (let k = -1; k < DIRS8.length; k++) {
     const c = k < 0 ? a.cell : neighbor(a.cell, DIRS8[k][0], DIRS8[k][1], s.W, s.H);

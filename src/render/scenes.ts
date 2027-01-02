@@ -1228,7 +1228,9 @@ export class Stage {
     };
     this.raf = requestAnimationFrame(loop);
   }
-  stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; this.scenes.clear(); this.size = ''; }
+  stop(): void { cancelAnimationFrame(this.raf); this.raf = 0; this.scenes.clear(); this.size = ''; this.kind = ''; }
+  /** Welche Szene gerade läuft, für den Klang dazu. */
+  kind: SceneKind | '' = '';
 
   private get(kind: SceneKind, w: number, h: number, k: number): Scene {
     let s = this.scenes.get(kind);
@@ -1242,7 +1244,8 @@ export class Stage {
     if (this.size !== `${w}x${h}`) { this.size = `${w}x${h}`; this.scenes.clear(); this.canvas.width = Math.round(w * k); this.canvas.height = Math.round(h * k); }
     const c = this.canvas.getContext('2d')!, span = 16, i = Math.floor(t / span), q = t % span;
     c.setTransform(k, 0, 0, k, 0, 0);
-    this.get(this.kinds[i % this.kinds.length], w, h, k).draw(c, t);
+    this.kind = this.kinds[i % this.kinds.length];
+    this.get(this.kind, w, h, k).draw(c, t);
     // Blende über Schwarzblau zwischen den Szenen
     const fade = Math.max(0, 1 - q / 0.9, 1 - (span - q) / 0.9);
     if (fade > 0 && !this.still.matches) { c.fillStyle = `rgba(7,14,26,${fade})`; c.fillRect(0, 0, w, h); }

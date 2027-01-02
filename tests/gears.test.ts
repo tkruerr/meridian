@@ -34,3 +34,9 @@ it('Beim großen Gähnen erklärt niemand einen Krieg', () => {
 it('Der Außenminister zieht den Hebel, der passt', () => {
   const { s, p } = start('EST'); ask(s); s.gears!.ask!.ids = ['wind', 'gold', 'small']; expect(gearAdvice(s)).toBe('small'); s.gears!.ask!.by = p + 1; expect(gearAdvice(s)).toBe('wind');
 });
+it('Wer beim Umlegen zu den Großen zählt, bleibt es bis zum Ende, auch in alten Spielständen', () => {
+  const { s } = start(), few = GEAR_FX.small.few!; rule(s, 'small'); gearsStep(s); const top = s.gears!.cur!.top!; expect(top).toHaveLength(GEAR_TOP);
+  const last = top.at(-1)!, big = top[0]; s.stats[last].income = 0; s.stats[big].income = 0; refreshMods(s);
+  for (const c of [last, big]) { s.countries[c].course = undefined; expect(s.gears!.cur!.top).toContain(c); }
+  const back = loadGame(saveGame(s)); expect(back.gears!.cur!.top).toEqual(top); expect(mods(back, last).income).toBeCloseTo(mods(s, last).income); expect(few.income).toBeLessThan(0);
+});

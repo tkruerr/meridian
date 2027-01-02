@@ -5,11 +5,14 @@
 import { addStab } from './realm';
 import type { FindId, GameState } from './types';
 
-export const FIND_FIRST = 25, FIND_STAY = 120, FIND_GAP = 110, FIND_SPREAD = 90, FIND_ALL_DAYS = 40, FIND_FAR = 5;
-/** gold in Tageseinnahmen, stab in Punkten, mood für Volk oder Handel. */
+export const FIND_FIRST = 25, FIND_STAY = 120, FIND_GAP = 80, FIND_SPREAD = 60, FIND_ALL_DAYS = 40, FIND_PAGE = 10, FIND_FAR = 5;
+/** Nach je FIND_PAGE verschiedenen Funden gibt es FIND_ALL_DAYS Tageseinnahmen extra.
+ *  gold in Tageseinnahmen, stab in Punkten, mood für Volk oder Handel. */
 export const FINDS: Record<FindId, { sea?: boolean; gold?: number; stab?: number; mood?: 'people' | 'trade' }> = {
   balloon: { stab: 2 }, chest: { gold: 10 }, sheep: { mood: 'people' }, ufo: { gold: 6 }, bones: { gold: 5, stab: 1 }, kite: { stab: 2 },
   bottle: { sea: true, gold: 6 }, whale: { sea: true, stab: 2 }, duck: { sea: true, mood: 'people' }, wreck: { sea: true, gold: 12 },
+  gnome: { stab: 2 }, piano: { mood: 'people' }, sock: { gold: 3, stab: 1 }, booth: { mood: 'trade' }, shroom: { stab: 2 }, key: { gold: 9 }, robot: { gold: 6, stab: 1 },
+  turtle: { sea: true, stab: 2 }, islet: { sea: true, mood: 'trade' }, crate: { sea: true, mood: 'people' },
 };
 export const FIND_IDS = Object.keys(FINDS) as FindId[], FIND_MOOD = 6;
 
@@ -49,12 +52,12 @@ export function findStep(s: GameState): void {
 export function takeFind(s: GameState): boolean {
   const f = s.finds, p = s.player;
   if (!f?.now || !s.countries[p]?.alive || s.exile) return false;
-  const { id } = f.now, w = FINDS[id], k = s.countries[p], full = f.got.length >= FIND_IDS.length;
+  const { id } = f.now, w = FINDS[id], k = s.countries[p], had = f.got.length;
   k.treasury += findGold(s, id);
   if (w.stab) addStab(s, p, w.stab);
   if (w.mood && s.factions?.mood) s.factions.mood[w.mood] = Math.min(100, s.factions.mood[w.mood] + FIND_MOOD);
   if (!f.got.includes(id)) f.got.push(id);
-  if (!full && f.got.length >= FIND_IDS.length) k.treasury += FIND_ALL_DAYS * Math.max(0.05, s.stats[p].income);
+  if (f.got.length > had && f.got.length % FIND_PAGE === 0) k.treasury += FIND_ALL_DAYS * Math.max(0.05, s.stats[p].income);
   delete f.now;
   f.next = s.day + FIND_GAP + (hash(s.day, p + 3) % FIND_SPREAD);
   return true;

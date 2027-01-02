@@ -31,14 +31,15 @@ export const fireworksScore = (got: readonly number[]): number => { const n = go
 export const fireworksOpen = (s: GameState): boolean => !!s.fireworks && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const fireworksBegun = (s: GameState): boolean => !!s.fireworks && s.fireworks.got.length + s.fireworks.lit.length > 0;
 export function openFireworks(s: GameState, seed = (s.day * 149 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'fireworks'); s.fireworks = { until: s.day + FIREWORKS_DAYS, seed, lit: [], got: [] }; s.fireworksNext = s.day + FIREWORKS_GAP + jitter(s, 511, FIREWORKS_SPREAD); s.events.push({ type: 'fireworks', how: 'start' });
+  began(s, 'fireworks'); const kit = (s.fireworksKit = s.fireworksKit === 0 ? 1 : 0); // Feuerwerk und Gelächter wechseln sich ab
+  s.fireworks = { ...(kit ? { kit } : {}), until: s.day + FIREWORKS_DAYS, seed, lit: [], got: [] }; s.fireworksNext = s.day + FIREWORKS_GAP + jitter(s, 511, FIREWORKS_SPREAD); s.events.push({ type: 'fireworks', how: 'start', kit });
 }
 /** at: Laterne für das nächste Streichholz, null vor dem ersten abgesagt */
 export function fireworksGo(s: GameState, at: number | null): boolean {
   if (!fireworksOpen(s)) return false; const x = s.fireworks!; if (at === null) { if (fireworksBegun(s)) return false; delete s.fireworks; return true; }
   const m = fireworksSky(x.seed, x.got.length); if (!Number.isInteger(at) || at < 0 || at >= m.all.length || fireworksChain(m.hits, x.lit)[at] >= 0) return false;
   x.lit.push(at); const n = fireworksLit(m, x.lit); if (x.lit.length < m.m && n < m.all.length) return true; x.got.push(n); x.lit = []; if (x.got.length < FIREWORKS_ROUNDS) return true;
-  const v = (x.done = fireworksScore(x.got)); delete s.fireworks; addStab(s, s.player, FIREWORKS_STAB[v]); s.events.push({ type: 'fireworks', how: 'done', n: v }); return true;
+  const v = (x.done = fireworksScore(x.got)); delete s.fireworks; addStab(s, s.player, FIREWORKS_STAB[v]); s.events.push({ type: 'fireworks', how: 'done', n: v, kit: x.kit }); return true;
 }
 export function fireworksStep(s: GameState): void {
   const p = s.player;

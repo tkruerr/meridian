@@ -2,6 +2,7 @@
 
 import { beachArmies, beachGuard, foundSites, isYoung, type GameState, type SiteKind } from '../sim';
 import { cellDistance } from '../sim/grid';
+import { onSight } from './lazypic';
 import { type Post } from './staff';
 import { atWar, enemiesOf } from '../sim';
 import { BLUE, cellsFrame, edge, INK, label, labelHalf, PW, RED, sheet, WIDE, type Ctx } from './planmap';
@@ -9,12 +10,12 @@ import { BLUE, cellsFrame, edge, INK, label, labelHalf, PW, RED, sheet, WIDE, ty
 const PH = 290, INLAND = 34; // so weit darf die feindliche Hauptstadt vom Strand entfernt sein, um noch ins Bild zu kommen
 const cache = new Map<string, string>();
 function keep(key: string, draw: () => HTMLCanvasElement): string {
-  const old = cache.get(key);
-  if (old) return old;
-  const url = draw().toDataURL('image/jpeg', 0.94);
-  if (cache.size > 7) cache.delete(cache.keys().next().value!);
-  cache.set(key, url);
-  return url;
+  return cache.get(key) ?? onSight(() => {
+    const url = draw().toDataURL('image/jpeg', 0.94);
+    if (cache.size > 7) cache.delete(cache.keys().next().value!);
+    cache.set(key, url);
+    return url;
+  });
 }
 /** Pfeil mit dem Stift, leicht gebogen, von a nach b. */
 function pen(g: Ctx, a: [number, number], b: [number, number], w: number, col: string, dash: boolean): void {
@@ -67,6 +68,7 @@ const SIGN: Record<SiteKind, (g: Ctx) => void> = {
   mine: (g) => { for (const v of [-1, 1]) { g.save(); g.rotate((v * Math.PI) / 4); g.beginPath(); g.moveTo(0, 11); g.lineTo(0, -9); g.moveTo(-8, -6); g.quadraticCurveTo(0, -13, 8, -6); g.stroke(); g.restore(); } },
   port: (g) => { g.beginPath(); g.arc(0, -9, 3, 0, 7); g.moveTo(0, -6); g.lineTo(0, 11); g.moveTo(-6, -2); g.lineTo(6, -2); g.moveTo(-10, 3); g.quadraticCurveTo(-8, 11, 0, 11); g.quadraticCurveTo(8, 11, 10, 3); g.stroke(); },
   heart: (g) => { g.beginPath(); g.moveTo(-11, 0); g.lineTo(0, -10); g.lineTo(11, 0); g.moveTo(-8, -2); g.lineTo(-8, 10); g.lineTo(8, 10); g.lineTo(8, -2); g.moveTo(-2, 10); g.lineTo(-2, 3); g.lineTo(3, 3); g.lineTo(3, 10); g.stroke(); },
+  near: (g) => { g.beginPath(); g.moveTo(-12, 10); g.lineTo(-12, -2); g.lineTo(-6, -8); g.lineTo(0, -2); g.lineTo(0, 10); g.moveTo(0, 2); g.lineTo(6, -4); g.lineTo(12, 2); g.lineTo(12, 10); g.lineTo(-12, 10); g.stroke(); },
 };
 /** Das eigene Land mit allen Städten und den freien Bauplätzen. */
 export function foundMap(s: GameState, lang: 'de' | 'en'): string {

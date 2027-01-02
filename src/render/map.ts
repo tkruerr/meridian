@@ -1,6 +1,7 @@
 // Kartendarstellung mit PixiJS: Landfläche als Shader (siehe terrain.ts), darüber Städte, Namen,
 // Truppen als taktische Zeichen wie auf einer Lagekarte und die Gefechte.
 
+import { DIPLO_CB, HEAT_CB, MINE_CB, type DiploKey, type RGB } from './palette';
 import { cityMark } from './citymark';
 import { tableTop } from './table';
 import { LANDS, SEAS } from './placenames';
@@ -10,7 +11,8 @@ import { FAUNA_ZOOM, faunaLayer, type FaunaKind } from './fauna';
 import { FLORA_ZOOM, floraLayer } from './flora';
 import { Application, Container, Graphics, RenderTexture, Sprite, Text, Texture } from 'pixi.js';
 import { Viewport } from 'pixi-viewport';
-import { METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
+import { cellDistance } from '../sim/grid';
+import { bornName, mightOf, METEOR_WORK, meteorOn, stormCell, stormOn, stormSize, pirateHere, pirateHome, piratePal, grumHere, grumPal, alienHere, brokerLand, dragonHere, NONE, alliesOf, roadOpen, polarCoast, type Wall, STRAITS, STRAIT_IDS, hasStraits, isShut, isYoung, foundStage, straitOwner, ARMY_SIZE, ROLE_RANGE, cityAt, roleActive, type Army, type City, type FirmKind, type GameState, type StrikeKind, atWar } from '../sim';
 import { RETREAT_MORALE } from '../sim/balance';
 import { countryName } from '../ui/names';
 import { brandHtml } from '../ui/brand';
@@ -31,6 +33,7 @@ import { PEAKS, PEAK_NAME_ZOOM, PEAK_ZOOM, drawPeak, peakAt } from './peaks';
 import { BERGS, SEA_ZOOM, WHALES, drawBerg, drawWhale, seaAt } from './sealife';
 import { airways, drawAirways, type Airway } from './airways';
 import { drawTrenches } from './trenches';
+import { drawHomeland, outlines } from './homeland';
 import { cloth } from './flagcloth';
 import { LAUNCH_TIME, crafts, drawLaunch, drawOrbit, type Launch } from './orbit';
 import { RAISE_TIME, blastTime, drawRaise, drawStrike, type Blast } from './strikes';
@@ -42,18 +45,25 @@ import { BURN_DAYS, hurtNow, type Hurt, type HurtKind } from './ruins';
 import { holdSpan } from './span';
 import { drawBuildSite, drawCityscape, drawDeposit, roadNet, type Road } from './cityscape';
 import { SeaLanes, drawLanes } from './sealanes';
-import { gfxLevel } from './quality';
+import { gfxBare, gfxLevel } from './quality';
 
 export const CELL = 8; // Weltkoordinaten pro Zelle
 /** Kartenansichten, in der Reihenfolge der Taste L. */
-export const MAP_MODES = ['political', 'diplomacy', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
+export const MAP_MODES = ['political', 'diplomacy', 'might', 'terrain', 'resources', 'stability', 'tech', 'leagues'] as const;
 export type MapMode = (typeof MAP_MODES)[number];
-type RGB = [number, number, number];
 export const RELIEF_COLORS: RGB[] = [[122, 146, 96], [128, 116, 106], [208, 182, 128], [54, 106, 72], [184, 198, 202]]; // Ebene, Gebirge, Wüste, Dschungel, Tundra
 export const RES_COLORS: RGB[] = [[242, 201, 76], [40, 40, 48], [196, 98, 66], [156, 110, 224]]; // Nahrung, Öl, Eisen, Seltene Erden
+/** Zeichen eines Vorkommens. Jeder Rohstoff hat eine eigene Form, damit man ihn nicht nur an der Farbe erkennt: Kreis, Tropfen, Quadrat, Raute (wie `.gem` in style.css). */
+export const RES_DROP = [0, -1.35, 0.42, -0.62, 0.8, 0.05, 0.86, 0.45, 0.6, 0.86, 0, 1.05, -0.6, 0.86, -0.86, 0.45, -0.8, 0.05, -0.42, -0.62];
+function resourceSign(g: Graphics, r: number, x: number, y: number, q: number): Graphics {
+  if (r === 0) return g.circle(x, y, q * 0.84);
+  if (r === 1) return g.poly(RES_DROP.map((v, i) => (i % 2 ? y : x) + v * q));
+  if (r === 2) return g.rect(x - q * 0.76, y - q * 0.76, q * 1.52, q * 1.52);
+  return g.poly([x, y - q, x + q, y, x, y + q, x - q, y]);
+}
 const HEAT_NORMAL: RGB[] = [[180, 90, 80], [208, 186, 126], [100, 150, 118]]; // niedrig, mittel, hoch
-const HEAT_CB: RGB[] = [[186, 96, 58], [212, 196, 146], [72, 118, 176]]; // Orange gegen Blau, auch bei Rot-Grün-Sehschwäche zu trennen
 export const HEAT: RGB[] = [...HEAT_NORMAL];
+const LAND_REST = [400, 66, 50]; // so lange bleibt das Gelände je Grafikstufe stehen, wenn sich nur Wellen und Wolken bewegen; in der einfachen Stufe ziehen nur noch flache Wellen
 const LAND_SCALE = 0.7; // Auflösung der Landfläche in der mittleren und einfachen Grafikstufe; Schrift und Zeichen bleiben scharf
 const CITY_ZOOM = 0.42; // ab hier erscheinen Städte
 const CITY_NAME_ZOOM = 1;
@@ -76,6 +86,7 @@ const MIN_LABEL_PX = 8.5; // kleinere Namen sind nicht lesbar und bleiben weg
 const MAX_LABEL_PX = 40;
 // größte Schrift der Ländernamen auf dem Bildschirm
 
+const POINT_TIME = 5000; // so lange umkreist der Ring einen gezeigten Ort
 const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const CLAMP = { direction: 'all', underflow: 'center' } as const;
 const labelLook = new WeakMap<Text, string>(); // zuletzt gesetzter Schriftstil
@@ -246,7 +257,27 @@ function drawUfo(g: Graphics, s: GameState, u: number): void {
 /** Grundstücke der Maklerin: goldene Felder mit derselben Nummer wie auf der Karte */
 function drawPlots(g: Graphics, s: GameState, u: number): void {
   const b = s.broker!, list = b.card === 'list' ? b.list! : [b.pick!], land = list.map((n) => brokerLand(s, n));
-  for (const l of land) for (const c of l) g.rect((c % s.W) * CELL, Math.floor(c / s.W) * CELL, CELL, CELL).fill({ color: GOLD, alpha: 0.55 });
+  for (const l of land) {
+    // Abgesteckt wie auf einem Lageplan: zarte Fläche, ringsum eine klare Linie. Ecken sind gebrochen, sonst sähe man das Raster
+    const own = new Set(l), x0 = (c: number) => (c % s.W) * CELL, y0 = (c: number) => Math.floor(c / s.W) * CELL, q = CELL * 0.45;
+    for (const c of l) g.rect(x0(c), y0(c), CELL, CELL);
+    if (l.length) g.fill({ color: GOLD, alpha: 0.3 });
+    const line = (): void => { for (const c of l) {
+      const x = x0(c), y = y0(c), z = x + CELL, w = y + CELL, up = !own.has(c - s.W), down = !own.has(c + s.W), left = !own.has(c - 1), right = !own.has(c + 1);
+      const a = left && up ? q : 0, b = right && up ? q : 0, d = right && down ? q : 0, e = left && down ? q : 0;
+      if (up) g.moveTo(x + a, y).lineTo(z - b, y);
+      if (b) g.lineTo(z, y + b);
+      if (right) g.moveTo(z, y + b).lineTo(z, w - d);
+      if (d) g.lineTo(z - d, w);
+      if (down) g.moveTo(z - d, w).lineTo(x + e, w);
+      if (e) g.lineTo(x, w - e);
+      if (left) g.moveTo(x, w - e).lineTo(x, y + a);
+      if (a) g.lineTo(x + a, y);
+    } };
+    if (!l.length) continue;
+    line(); g.stroke({ color: INK, width: 3.4 * u, alpha: 0.7, cap: 'round' });
+    line(); g.stroke({ color: GOLD, width: 1.8 * u, cap: 'round' });
+  }
   drawPins(g, s, u, land.map((l) => l[0] ?? -1), list.map((n) => (b.list ?? list).indexOf(n)));
 }
 function drawPins(g: Graphics, s: GameState, u: number, cells: readonly number[], nums?: readonly number[]): void {
@@ -369,6 +400,7 @@ export class MapView {
   night = true;
   private calm = matchMedia('(prefers-reduced-motion: reduce)');
   private low = false;
+  private bare = false; // einfache Zeichnung auch ohne das, was still auf der Karte steht
   private cityG = new Graphics();
   /** Nahe Stadtbilder: je Stadt eine fertige Form, die beim Schieben und Zoomen nur verschoben und vergrößert wird. */
   private townRoot = new Container({ sortableChildren: true });
@@ -388,10 +420,13 @@ export class MapView {
   private peakNames = new Container();
   private cityLabels = new Container();
   private cityPool: Text[] = [];
+  private cityX: number[] = [];
   private cityY: number[] = []; // gewöhnlicher Platz jedes Städtenamens, unter dem Punkt
   private cityKey = '';
   private cityNameKey = '';
   private ringG = new Graphics();
+  private homelandG = new Graphics(); // Umriss der besetzten Heimat im Exil
+  private homelandKey = ''; private homelandDay = -1; private homeland: [number, number][][] = [];
   private rings: { cell: number; r: number }[] = [];
   private ringScale = -1;
   private labels = new Container();
@@ -446,7 +481,7 @@ export class MapView {
     this.seaLabels.alpha = 0.5;
     if (this.app.renderer.name === 'canvas') this.viewport.addChild(this.land.mesh);
     else { this.landRoot.addChild(this.land.mesh); this.app.stage.addChildAt(this.landView, 0); }
-    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.frontG, this.peakG, this.peakNames, this.townRoot, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
+    this.viewport.addChild(this.riverG, this.lakeG, this.scarG, this.frameG, this.seaLabels, this.lifeG, this.laneG, this.roadG, this.trafficG, this.clouds.view, this.riverNames, this.homelandG, this.frontG, this.peakG, this.peakNames, this.townRoot, this.cityG, this.caravanG, this.ringG, this.skyG, this.labels, this.cityLabels, this.armyG, this.selG, this.badges, this.fxG, this.airG, this.markG, this.orbitG);
     this.viewport.addChildAt(this.landLabels, this.viewport.getChildIndex(this.frontG));
     this.viewport.addChildAt(this.brandBox, this.viewport.getChildIndex(this.armyG));
     this.applyQuality();
@@ -466,7 +501,7 @@ export class MapView {
     if (renderer.name === 'canvas') return;
     const level = gfxLevel(), res = renderer.resolution * (level === 2 ? 1 : LAND_SCALE), w = Math.max(1, Math.ceil(screen.width)), h = Math.max(1, Math.ceil(screen.height));
     const key = `${v.x}|${v.y}|${v.scale.x}|${w}|${h}|${res}|${this.land.version}`;
-    if (key === this.landKey && (this.calm.matches || now - this.landAt < (level === 2 ? 50 : 66))) return;
+    if (key === this.landKey && (this.calm.matches || now - this.landAt < LAND_REST[level])) return;
     this.landKey = key; this.landAt = now;
     // Bei neuer Fenstergröße ein neues Bild: Nach `resize` behielte das Sprite die alte Größe, und das Gelände läge gestaucht unter Namen und Truppen
     if (!this.landTex || this.landTex.width !== w || this.landTex.height !== h || this.landTex.source.resolution !== res) {
@@ -483,7 +518,7 @@ export class MapView {
   applyQuality(): void {
     const res = this.resolution();
     if (this.app.renderer.resolution !== res) this.app.renderer.resize(this.app.screen.width, this.app.screen.height, res);
-    this.low = gfxLevel() === 0;
+    this.low = gfxLevel() === 0; this.bare = gfxBare();
     this.land.simple = this.low;
     this.roadKey = this.cityKey = '-';
   }
@@ -570,6 +605,7 @@ export class MapView {
     if (far) { this.drawPeaks(s); this.drawWeather(s); }
     this.drawRoads(s);
     this.drawFront(s);
+    this.drawLostHome(s);
     this.drawCities(s);
     if (this.townTodo.size) this.buildTowns(full);
     this.drawBrands(s);
@@ -612,7 +648,7 @@ export class MapView {
   }
 
   /** Ansichten, deren Farben sich mit der Zeit ändern (alle 10 Tage neu). */
-  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues'; }
+  private timed(): boolean { return this.mode === 'diplomacy' || this.mode === 'stability' || this.mode === 'tech' || this.mode === 'leagues' || this.mode === 'might'; }
 
   /** Fernschlag: Flugbahn vom Startort, dann der Einschlag. shot: kurz vor dem Ziel abgefangen. */
   markBlast(cell: number, kind: StrikeKind, from = -1, shot = false): void {
@@ -621,6 +657,7 @@ export class MapView {
     if (from >= 0) { [fx, fy] = center(from, W); if (Math.abs(fx - x) > (W * CELL) / 2) fx += fx < x ? W * CELL : -W * CELL; }
     const flight = from >= 0 && from !== cell ? (kind === 'air' ? 1100 : 1400) : 0;
     this.marks.push({ x, y, fx, fy, flight, t: performance.now(), kind, shot });
+    this.onBlast?.(kind, flight, shot);
   }
 
   /** Nach dem Einschlag bleibt der Boden gezeichnet. flown: Der Flug war auf der Karte zu sehen. */
@@ -689,7 +726,7 @@ export class MapView {
 
   /** Flüsse nur neu zeichnen, wenn sich Zoom oder Ausschnitt spürbar geändert haben. */
   private drawRivers(): void {
-    this.riverG.visible = !this.low; this.riverG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.5;
+    this.riverG.visible = !this.bare; this.riverG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.5;
     this.lakeG.alpha = this.mode === 'political' || this.mode === 'terrain' ? 1 : 0.75;
     const v = this.viewport, scale = v.scale.x, vb = v.getVisibleBounds(), box = this.riverBox;
     const inside = vb.x >= box.x && vb.y >= box.y && vb.x + vb.width <= box.x + box.width && vb.y + vb.height <= box.y + box.height;
@@ -711,13 +748,13 @@ export class MapView {
     this.lakeIce = iceKey((this.lakes ??= lakeShapes(CELL)), this.riverBox, CELL, season);
     // Beim Zoomen kommen Seen und Straßen je ein Bild nach den Flüssen dran, damit nicht alles auf einmal anfällt
     if (inside) this.redrawn = this.lakeDue = true; else lakes();
-    if (!this.low) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
+    if (!this.bare) drawRivers(this.riverG, (this.rivers ??= riverLines(CELL)), scale, this.riverBox);
   }
 
   /** Flussnamen, entlang des Laufs geneigt. Texte entstehen erst, wenn sie zum ersten Mal im Bild sind. */
   private drawRiverNames(): void {
     const v = this.viewport, scale = v.scale.x, box = this.riverNames;
-    box.visible = !this.low && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
+    box.visible = !this.bare && (this.mode === 'political' || this.mode === 'terrain') && scale >= 1.5;
     if (!box.visible) return;
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de', vb = v.getVisibleBounds();
     if (this.riverLang !== lang) { this.riverLang = lang; box.removeChildren().forEach((c) => c.destroy()); for (let i = 0; i < RIVER_NAMES.length + LAKE_NAMES.length; i++) box.addChild(new Container()); }
@@ -787,17 +824,25 @@ export class MapView {
   }
   private lit = false;
   onThunder?: () => void;
+  onBlast?: (kind: StrikeKind, flight: number, shot: boolean) => void;
   /** Was gerade im Bild ist, für den Umgebungsklang. */
   sight(s: GameState): Sight {
     const vb = this.viewport.getVisibleBounds(), scale = this.viewport.scale.x, N = 6;
+    const land = [0, 0, 0, 0, 0]; // Zellen je Geländeart, siehe relief
     let sea = 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const x = Math.floor((vb.x + (vb.width * (i + 0.5)) / N) / CELL), y = Math.floor((vb.y + (vb.height * (j + 0.5)) / N) / CELL);
-      if (y >= 0 && y < s.H && !s.terrain[y * s.W + (((x % s.W) + s.W) % s.W)]) sea++;
+      if (y < 0 || y >= s.H) continue;
+      const cell = y * s.W + (((x % s.W) + s.W) % s.W);
+      if (s.terrain[cell]) land[s.relief?.[cell] ?? 0]++; else sea++;
     }
     const inside = (x: number, y: number) => x > vb.x && x < vb.x + vb.width && y > vb.y && y < vb.y + vb.height;
     const rain = this.low || this.mode !== 'political' || !this.clouds.view.renderable ? [] : showers(performance.now() / 1000, s.day, s.W, s.H).filter((q) => q.sky !== 'snow' && inside(q.x * CELL, q.y * CELL)).map((q) => q.force);
-    return { scale, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
+    const at = (x: number, y: number) => inside((x + 0.5) * CELL, (y + 0.5) * CELL), mx = (vb.x + vb.width / 2) / CELL, my = (vb.y + vb.height / 2) / CELL;
+    let people = 0, herd: FaunaKind | '' = '', best = Infinity;
+    if (scale > 2.5) for (const c of s.cities ?? []) if (c.pop > people && at(c.cell % s.W, Math.floor(c.cell / s.W))) people = c.pop;
+    if (this.fauna?.view.visible) for (const h of this.fauna.list) { const d = Math.hypot(h.x - mx, h.y - my); if (d < best && at(h.x, h.y)) { best = d; herd = h.kind; } }
+    return { scale, green: land[0] / (N * N), desert: land[2] / (N * N), jungle: land[3] / (N * N), lat: 90 - (my * 360) / s.W, season: this.land.season, people, herd, sea: sea / (N * N), rain: Math.max(0, ...rain), fights: s.armies.filter((a) => a.battle && inside(((a.cell % s.W) + 0.5) * CELL, (Math.floor(a.cell / s.W) + 0.5) * CELL)).length };
   }
 
   /** Regen, Schnee und Gewitter aus der Nähe; in den Datenansichten bleibt der Himmel klar. */
@@ -820,7 +865,7 @@ export class MapView {
   }
   /** Bewuchs: steht fest auf der Karte, hier ändert sich nur, wie kräftig er zu sehen ist. */
   private drawFlora(s: GameState): void {
-    const scale = this.viewport.scale.x, on = !this.low && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
+    const scale = this.viewport.scale.x, on = !this.bare && scale > FLORA_ZOOM && this.mode === 'political' && this.app.renderer.name !== 'canvas';
     if (on) this.plant(s);
     if (!this.flora) return;
     this.flora.view.visible = on;
@@ -839,7 +884,7 @@ export class MapView {
   }
   /** Tierherden: rund 12 Bilder in der Sekunde reichen für ihren Gang. */
   private drawFauna(s: GameState, scale: number): void {
-    const on = this.flora!.view.visible && scale > FAUNA_ZOOM, now = performance.now();
+    const on = !this.low && this.flora!.view.visible && scale > FAUNA_ZOOM, now = performance.now();
     if (on) this.settle(s);
     if (!this.fauna) return;
     this.fauna.view.visible = on;
@@ -864,7 +909,7 @@ export class MapView {
     return side;
   }
   private drawPeaks(s: GameState): void {
-    const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.low && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
+    const g = this.peakG, names = this.peakNames, scale = this.viewport.scale.x, on = !this.bare && scale >= PEAK_ZOOM && (this.mode === 'political' || this.mode === 'terrain');
     g.clear();
     g.visible = names.visible = on;
     if (!on) return;
@@ -908,7 +953,7 @@ export class MapView {
 
   /** Flüsse, Seen, Straßen und Brücken in ruhigen Momenten vorbereiten, damit das erste Hineinzoomen nicht hängt. */
   warm(s: GameState): void {
-    const jobs = [() => { if (!this.low && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { if (!this.low && this.app.renderer.name !== 'canvas') this.settle(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
+    const jobs = [() => { if (!this.bare && this.app.renderer.name !== 'canvas') this.plant(s); }, () => { if (!this.bare && this.app.renderer.name !== 'canvas') this.settle(s); }, () => { this.rivers ??= riverLines(CELL); }, () => { this.lakes ??= lakeShapes(CELL); }, () => { if (s.cities) this.roads ??= roadNet(s, CELL); }, () => { if (this.roads) this.crossed(); }, () => { if (this.roads) this.spans(); }];
     const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
     const next = () => { jobs.shift()?.(); if (jobs.length) later(next); };
     later(next);
@@ -922,7 +967,7 @@ export class MapView {
 
   /** Straßen zwischen benachbarten Städten, einmal berechnet. */
   private drawRoads(s: GameState): void {
-    const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.low && this.mode !== 'resources';
+    const scale = this.viewport.scale.x, on = !!s.cities && scale >= ROAD_ZOOM && !this.bare && this.mode !== 'resources';
     // Straßen folgen dem Ausschnitt und der Zoomstufe der Flüsse
     const key = on ? String(this.riverDraw) : '';
     if (key === this.roadKey || (key && this.roadKey && this.redrawn)) return;
@@ -970,6 +1015,17 @@ export class MapView {
     if (vb) drawTrenches(this.frontG, s, { x: vb.x - pad, y: vb.y - pad, width: vb.width + pad * 2, height: vb.height + pad * 2 }, scale, CELL, (x, y) => inLake((this.lakes ??= lakeShapes(CELL)), x, y));
   }
 
+  /** Im Exil: die besetzte Heimat umranden. Das Kernland wird höchstens einmal im Monat neu gelesen. */
+  private drawLostHome(s: GameState): void {
+    const month = s.exile && s.player >= 0 ? Math.floor(s.day / 30) : -1, step = Math.round(Math.log(this.zoom || 1) / 0.22), key = month < 0 ? '' : `${s.player}|${step}|${month}`; // Strichstärke in groben Stufen: beim Zoomen nicht bei jedem Bild neu
+    if (key === this.homelandKey) return;
+    this.homelandKey = key;
+    this.homelandG.clear();
+    if (month < 0) { this.homeland = []; this.homelandDay = -1; return; }
+    if (month !== this.homelandDay || !this.homeland.length) { this.homelandDay = month; this.homeland = outlines(Array.from(s.landCells).filter((i) => s.core[i] === s.player), s.W); }
+    drawHomeland(this.homelandG, this.homeland, CELL, Math.exp(step * 0.22), GOLD, INK);
+  }
+
   /** Reichweitenkreise für die Zielwahl (Radius in Zellen). */
   setRings(rings: { cell: number; r: number }[]): void { this.rings = rings; this.ringScale = -1; }
   private drawRings(): void {
@@ -1002,7 +1058,7 @@ export class MapView {
   /** Firmenlogos auf der Karte: groß am Sitz, klein an der Hauptstadt eines Landes mit Filiale. */
   private drawBrands(s: GameState): void {
     const box = this.brandBox, scale = this.viewport.scale.x, W = s.W;
-    box.visible = !!s.firms?.length && !!s.cities && scale >= SKYLINE_ZOOM && !this.low && this.mode === 'political';
+    box.visible = !!s.firms?.length && !!s.cities && scale >= SKYLINE_ZOOM && !this.bare && this.mode === 'political';
     if (!box.visible) return;
     const key = s.firms!.map((f) => `${f.kind}${f.name}${f.city}>${f.out.map((o) => `${o}@${s.countries[o].capital}`)}`).join('|');
     if (key !== this.brandKey) {
@@ -1034,7 +1090,7 @@ export class MapView {
   }
   private showTown(s: GameState, c: City, x: number, y: number, u: number, cap: boolean, own: number, wonders: readonly string[] | undefined, site: boolean): void {
     const young = isYoung(c), hurt = this.hurtOf(s, c.cell), works = this.rebuilding(s, c.cell);
-    const key = young ? `neu${foundStage(c)}|${own}` : `${c.de}|${Math.round(Math.sqrt(c.pop) / 2)}|${cap}|${own}|${wonders?.join() ?? ''}|${site}|${hurt.toFixed(2)}|${works}|${!!c.job}|${c.b.factory ?? 0}.${c.b.university ?? 0}.${c.b.airbase ?? 0}.${c.b.port ?? 0}.${c.b.fort ?? 0}`;
+    const key = young ? `neu${foundStage(c)}|${own}` : `${bornName(c)}|${Math.round(Math.sqrt(c.pop) / 2)}|${cap}|${own}|${wonders?.join() ?? ''}|${site}|${hurt.toFixed(2)}|${works}|${!!c.job}|${c.b.factory ?? 0}.${c.b.university ?? 0}.${c.b.airbase ?? 0}.${c.b.port ?? 0}.${c.b.fort ?? 0}`;
     let t = this.towns.get(c.cell);
     if (!t) {
       if (this.towns.size >= 220) for (const [k, old] of this.towns) if (!old.g.visible) { old.g.destroy(); this.towns.delete(k); this.townTodo.delete(k); }
@@ -1060,7 +1116,7 @@ export class MapView {
     const show = !!s.cities && scale >= CITY_ZOOM, dep = !!s.deposits && (this.mode === 'resources' || scale >= 1.1);
     const lang = document.documentElement.lang === 'en' ? 'en' : 'de';
     // Neu nur, wenn sich an den Städten etwas geändert hat, oder beim Zoomen
-    const skyline = show && scale >= SKYLINE_ZOOM && !this.low;
+    const skyline = show && scale >= SKYLINE_ZOOM && !this.bare;
     const vb = skyline ? this.viewport.getVisibleBounds() : null, pad = vb ? Math.max(vb.width, vb.height) * 0.3 : 0, pan = this.steady(pad) * 0.6;
     const seen = vb ? (cell: number) => { const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL; return x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad; } : undefined;
     const drk = s.cities && dragonHere(s) ? `d${s.dragon!.kind ?? 0}${s.dragon!.job ? s.dragon!.job.act + (s.dragon!.job.act === 'guard' ? 0 : s.day) : ''}${s.countries[s.player].capital}` : '', ufo = s.cities && alienHere(s) ? `u${s.alien!.cell}` : '', fair = s.cities && (s.bazaar?.lot || s.bazaar?.arts) ? `b${s.bazaar.lot ? s.countries[s.player].capital : ''}.${(s.bazaar.arts ?? []).map((a) => a.cell + (s.owner[a.cell] === s.player ? '+' : '')).join()}` : '', wish = s.cities && meteorOn(s) ? `m${s.meteor!.cell}.${Math.round(Math.max(0, ...s.meteor!.work!.map((w) => w[1])))}` : '', gale = s.cities && stormOn(s) ? `w${stormCell(s)}.${s.storm!.at}.${s.storm!.path!.length}.${Math.round(stormSize(s))}` : '', corsair = s.cities && (pirateHere(s) || piratePal(s)) ? `k${s.pirate!.cell ?? 'p' + pirateHome(s)}.${s.pirate!.sail ? '' : s.pirate!.opts?.join() ?? ''}.${s.pirate!.trap ?? ''}.${!!s.pirate!.hunt}.${s.pirate!.card === 'won'}` : '', hill = s.cities && (grumHere(s) || grumPal(s)) ? `g${s.grum!.cell ?? 'z' + s.countries[s.player].capital}.${s.grum!.to ?? ''}.${s.grum!.rest ?? ''}.${(s.grum!.mad ?? 0) > 45}` : '', plots = s.cities && (s.broker?.card === 'list' || s.broker?.card === 'deal') ? `${s.broker.card}${s.broker.list?.join()}.${s.broker.pick ?? ''}.${s.ownerVersion}` : '', trip = s.voyage?.path && s.cities ? `${s.voyage.path.join('.')}.${s.voyage.to ?? ''}.${voyagePart(s, s.voyage)}.${s.voyage.card ?? ''}` : '', hunt = s.thief?.path && s.cities ? `${s.thief.path.join('.')}.${s.thief.to ?? ''}.${voyagePart(s, s.thief)}.${s.thief.card ?? ''}.${s.thief.opts?.join()}` : '';
@@ -1073,7 +1129,7 @@ export class MapView {
       if (dep) for (const [r, cell] of s.deposits!) {
         const x = ((cell % W) + 0.5) * CELL, y = (Math.floor(cell / W) + 0.5) * CELL, q = (this.mode === 'resources' ? 6 : 4) * u, c = RES_COLORS[r];
         if (vb && !isCity(s, cell) && scale > 2) { if (x > vb.x - pad && x < vb.x + vb.width + pad && y > vb.y - pad && y < vb.y + vb.height + pad) drawDeposit(g, r, x, y, u * (0.75 + scale * 0.26)); continue; }
-        g.poly([x, y - q, x + q, y, x, y + q, x - q, y]).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
+        resourceSign(g, r, x, y, q).fill({ color: (c[0] << 16) | (c[1] << 8) | c[2] }).stroke({ color: 0xffffff, width: u, alpha: 0.9 });
       }
       if (dep && hasStraits(s)) for (const id of STRAIT_IDS) {
         // Meerenge: zwei Ufer und der Durchgang; Gold gehört uns, Rot ist für uns gesperrt
@@ -1084,7 +1140,7 @@ export class MapView {
         g.moveTo(x - q * 0.36, y - q * 0.6).lineTo(x - q * 0.36, y + q * 0.6).moveTo(x + q * 0.36, y - q * 0.6).lineTo(x + q * 0.36, y + q * 0.6).stroke({ color: col, width: 1.6 * u });
       }
       if (show) {
-        const min = minCityPop(scale), home = !vb && !this.low && scale >= HOME_SKYLINE, wonders = vb || home ? wonderSites(s) : new Map<City, string[]>();
+        const min = minCityPop(scale), home = !vb && !this.bare && scale >= HOME_SKYLINE, wonders = vb || home ? wonderSites(s) : new Map<City, string[]>();
         for (const c of s.cities!) {
           const o = s.owner[c.cell], cap = o !== NONE && s.countries[o].capital === c.cell;
           if (c.pop < min && !cap && c.grow === undefined) continue;
@@ -1131,17 +1187,19 @@ export class MapView {
         g.poly([x, y - 17 * m, x + 11 * m, y - 13 * m, x, y - 9 * m]).fill({ color: GOLD, alpha }).stroke({ color: INK, width: m, alpha });
       }
     }
-    const names = show && scale >= CITY_NAME_ZOOM;
+    const far = scale < CITY_NAME_ZOOM; // noch weit weg: nur die größten eigenen Städte tragen Namen, passend zu ihren Stadtbildern
+    const names = show && (!far || (!this.bare && scale >= HOME_SKYLINE && s.player >= 0));
     const b = names ? this.viewport.getVisibleBounds() : null;
     const step = 120 / this.zoom;
-    const nameKey = b ? `${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
+    const nameKey = b ? `${far ? s.cities!.reduce((n, c) => n + (s.owner[c.cell] === s.player ? 1 : 0), 0) : ''}|${lang}|${mapUi}|${s.scenarioId}|${s.cities?.length ?? 0}|${this.zoom}|${Math.round(b.x / step)}|${Math.round(b.y / step)}` : '';
     if (nameKey === this.cityNameKey) return;
     this.cityNameKey = nameKey;
     let k = 0;
     if (b) {
       const min = minCityPop(scale);
-      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return (c.pop >= min || c.grow !== undefined) && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
-        .sort((p, q) => q.pop - p.pop).slice(0, MAX_CITY_NAMES);
+      const seat = s.player >= 0 ? s.countries[s.player].capital : -1; // die eigene Hauptstadt hat immer Vorrang
+      const vis = s.cities!.filter((c) => { const x = (c.cell % W) * CELL, y = Math.floor(c.cell / W) * CELL; return (c.pop >= min || c.grow !== undefined || c.cell === seat) && (!far || s.owner[c.cell] === s.player) && x > b.x - step && x < b.x + b.width + step && y > b.y - step && y < b.y + b.height + step; })
+        .sort((p, q) => (q.cell === seat ? 1e9 : q.pop) - (p.cell === seat ? 1e9 : p.pop)).slice(0, far ? 14 : MAX_CITY_NAMES);
       const boxes: [number, number, number][] = [], wanted = new Set(vis.map((c) => c[lang]));
       for (const c of vis) {
         const x = ((c.cell % W) + 0.5) * CELL, y = (Math.floor(c.cell / W) + 0.5) * CELL + (13 * mapUi + nameDrop(scale)) / scale;
@@ -1164,7 +1222,7 @@ export class MapView {
         if (tx.text !== c[lang]) tx.text = c[lang];
         tx.scale.set((mapUi * (1 + Math.max(0, scale - 3) * 0.08)) / scale);
         tx.position.set(x, y);
-        this.cityY[k] = y;
+        this.cityX[k] = x; this.cityY[k] = y;
         k++;
       }
     }
@@ -1187,8 +1245,10 @@ export class MapView {
     const lift = (30 * mapUi + nameDrop(scale) * 2 + (scale > SKYLINE_ZOOM ? 16 : 0)) / scale;
     const names = this.cityPool.filter((tx) => tx.visible), W = names.map((tx) => tx.width / 2), h = (6 * mapUi) / scale, placed: number[] = [];
     const army = (x: number, y: number, w: number) => { for (let k = 0; k < spots.length; k += 3) if (Math.abs(spots[k] - x) < w + spots[k + 2] * 1.1 && Math.abs(spots[k + 1] - y) < h + spots[k + 2] * 0.75) return true; return false; };
+    names.forEach((tx, i) => { tx.x = this.cityX[i]; }); // seit dem letzten Mal vielleicht zur Seite gerückt
     const lands: number[] = [];
     for (const tx of this.labelPool) if (tx.visible && tx.renderable) lands.push(tx.x, tx.y, tx.width * 0.5, tx.height * 0.3);
+    const far = scale < CITY_NAME_ZOOM, clear = (x: number, y: number, w: number) => !far || !land(x, y, w); // aus der Ferne geht der Ländername vor
     const land = (x: number, y: number, w: number) => { for (let k = 0; k < lands.length; k += 4) if (Math.abs(lands[k] - x) < w + lands[k + 2] && Math.abs(lands[k + 1] - y) < h + lands[k + 3]) return true; return false; };
     const move = names.map((tx, i) => army(tx.x, this.cityY[i], W[i])), up = names.map((tx, i) => !move[i] && land(tx.x, this.cityY[i], W[i]));
     const put = (i: number, y: number) => { names[i].y = y; names[i].renderable = true; placed.push(names[i].x, y, W[i]); };
@@ -1199,20 +1259,36 @@ export class MapView {
       let free = !army(tx.x, y, W[i]) && !land(tx.x, y, W[i]);
       for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
       for (let k = i + 1; free && k < names.length; k++) if (up[k] && Math.abs(names[k].x - tx.x) < W[k] + W[i] && Math.abs(this.cityY[k] - y) < h * 2.1) free = false; // die dürfen noch stehen bleiben
-      put(i, free ? y : this.cityY[i]);
+      if (free || !far) put(i, free ? y : this.cityY[i]); else tx.renderable = false;
     });
     names.forEach((tx, i) => {
       if (!move[i]) return;
       const y = this.cityY[i] - lift;
-      let free = !army(tx.x, y, W[i]);
+      let free = !army(tx.x, y, W[i]) && clear(tx.x, y, W[i]);
       for (let k = 0; free && k < placed.length; k += 3) if (Math.abs(placed[k] - tx.x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - y) < h * 2.1) free = false;
-      if (free) put(i, y); else tx.renderable = false;
+      if (free) { put(i, y); return; }
+      // Über und unter der Stadt ist es eng: neben das Stadtbild, links oder rechts
+      const near = 13 * mapUi / scale, side = this.cityY[i] - near * 1.35;
+      for (const x of [this.cityX[i] - W[i] - near, this.cityX[i] + W[i] + near]) {
+        if (army(x, side, W[i]) || !clear(x, side, W[i])) continue;
+        let ok = true;
+        for (let k = 0; ok && k < placed.length; k += 3) if (Math.abs(placed[k] - x) < placed[k + 2] + W[i] && Math.abs(placed[k + 1] - side) < h * 2.1) ok = false;
+        if (ok) { tx.x = x; put(i, side); return; }
+      }
+      tx.renderable = false;
     });
   }
 
   /** Kurzer Ring am Marschziel als Rückmeldung auf einen Befehl. */
   markTarget(cell: number, W = this.worldW): void {
     this.marks.push({ x: ((cell % W) + 0.5) * CELL, y: (Math.floor(cell / W) + 0.5) * CELL, t: performance.now() });
+  }
+
+  /** „Auf der Karte zeigen“: Ein goldener Ring umkreist den Ort einige Sekunden. Es gibt immer nur einen. */
+  pointAt(cell: number): void {
+    const [x, y] = center(cell, this.worldW);
+    this.marks = this.marks.filter((q) => !q.point);
+    this.marks.push({ x, y, t: performance.now(), point: true });
   }
 
   /** Eine Stadt wechselt im Krieg den Besitzer: Seine Fahne steigt auf. Hauptstädte bekommen eine größere. */
@@ -1224,10 +1300,18 @@ export class MapView {
 
   /** Zellen, die der Spieler in der Einführung finden soll: Ein goldener Ring bleibt dort, bis er getippt hat. */
   beacons: readonly { cell: number; army?: number }[] = [];
+  /** Wie Gefechte eigener Armeen stehen: Pfeil neben dem Schild. */
+  courses: ReadonlyMap<number, 'good' | 'bad'> = new Map();
+  /** Goldener Ring mit laufender Welle, r in Bildpunkten. */
+  private ring(x: number, y: number, r: number, alpha: number, now: number): void {
+    const g = this.markG, scale = this.viewport.scale.x, k = (now / 1500) % 1;
+    g.circle(x, y, r / scale).stroke({ color: 0x09111d, width: 6 / scale, alpha: 0.5 * alpha }).circle(x, y, r / scale).stroke({ color: GOLD, width: 3 / scale, alpha });
+    if (!calmMotion.matches) g.circle(x, y, (r + 26 * k) / scale).stroke({ color: GOLD, width: 2.5 / scale, alpha: (1 - k) * alpha });
+  }
   private drawMarks(s: GameState): void {
     if (!this.marks.length && !this.beacons.length && !this.markG.visible) return;
     const now = performance.now();
-    this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : 600));
+    this.marks = this.marks.filter((q) => now - q.t < (q.flag !== undefined ? RAISE_TIME : q.kind ? blastTime(q) : q.point ? POINT_TIME : 600));
     const g = this.markG;
     g.clear();
     g.visible = this.marks.length > 0 || this.beacons.length > 0;
@@ -1235,14 +1319,12 @@ export class MapView {
     for (const b of this.beacons) {
       const a = b.army === undefined ? undefined : s.armies.find((q) => q.id === b.army); // das Schild einer Armee steht neben ihrer Stadt
       const [x, y] = a ? armySpot(s, a, scale) : center(b.cell, this.worldW), r = Math.max(27, a ? armyRadius(a.strength, scale) * scale * 2.3 : 0);
-      g.circle(x, y, r / scale).stroke({ color: 0x09111d, width: 6 / scale, alpha: 0.5 }).circle(x, y, r / scale).stroke({ color: GOLD, width: 3 / scale });
-      if (calmMotion.matches) continue;
-      const k = (now / 1500) % 1;
-      g.circle(x, y, (r + 26 * k) / scale).stroke({ color: GOLD, width: 2.5 / scale, alpha: 1 - k });
+      this.ring(x, y, r, 1, now);
     }
     for (const q of this.marks) {
       if (q.flag !== undefined) { drawRaise(g, q, now - q.t, 1 / scale, Math.min(1.5, 0.75 + scale * 0.3), q.tag ? cloth(q.tag) : undefined); continue; }
       if (q.kind) { drawStrike(g, q, now - q.t, 1 / scale, Math.min(1.6, 0.7 + scale * 0.4)); continue; }
+      if (q.point) { this.ring(q.x, q.y, 34, Math.min(1, (POINT_TIME - now + q.t) / 600), now); continue; }
       const k = (now - q.t) / 600;
       g.circle(q.x, q.y, (4 + 14 * k) / Math.sqrt(scale) * 2).stroke({ color: GOLD, width: 2 / scale, alpha: 1 - k });
     }
@@ -1394,11 +1476,11 @@ export class MapView {
         labelLook.set(tx, look);
         tx.style.fontSize = raster; tx.style.letterSpacing = raster * 0.1;
         tx.style.fill = bright ? (dark ? 0xffe6a3 : IVORY) : pale ? IVORY : INK;
-        tx.style.dropShadow = bright ? { color: INK, alpha: 0.9, blur: 5, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.6, blur: raster * 0.16, distance: 0, angle: 0 };
+        tx.style.dropShadow = bright ? { color: INK, alpha: 0.9, blur: 5, distance: 0, angle: 0 } : { color: pale ? INK : IVORY, alpha: pale ? 0.75 : 0.8, blur: raster * 0.18, distance: 0, angle: 0 };
         tx.style.stroke = { color: INK, width: bright ? 3 : 0, join: 'round' };
       }
       tx.scale.set(onScreen / raster / zoom);
-      tx.alpha = bright ? 1 : 0.9 - (pale ? 0.22 : 0.36) * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
+      tx.alpha = bright ? 1 : 0.94 - (pale ? 0.22 : 0.2) * Math.max(0, Math.min(1, (zoom - 0.45) / 0.75)); // nah treten sie hinter Städte und Truppen zurück
       tx.renderable = onScreen >= MIN_LABEL_PX || (mineLabel.get(tx) ?? false);
       if (tx.renderable) shown.push(tx);
     }
@@ -1537,6 +1619,8 @@ export class MapView {
       if (!c.alive || st.labelCells < (c.id === s.player ? 1 : 12)) continue; // das eigene Land behält seinen Namen, auch als kleiner Rest
       const m = labelArea(s, c.id, st.labelX, st.labelY, st.labelW);
       put(c.id, m.x, m.y, m.w, false);
+      // Dänemarks Name steht auf Grönland. Kopenhagen liegt einen halben Erdteil weiter: Dort steht er noch einmal klein
+      if (s.owner[c.capital] === c.id && cellDistance(Math.floor(m.y) * s.W + Math.floor(m.x), c.capital, s.W) > Math.max(60, m.w * 0.6)) put(c.id, (c.capital % s.W) + 0.5, Math.floor(c.capital / s.W) + 0.5, 16, true);
       at.set(c.id, m);
       yield;
     }
@@ -1578,12 +1662,14 @@ export class MapView {
       const [x, y] = armySpot(s, a, scale);
       const close = a.owner === s.player || a.battle || (s.player >= 0 && !!s.warMatrix[s.player * s.countries.length + a.owner]);
       const aside = !close && !!near && scale < 2.4 && !near.has(a.owner);
+      const veil = aside && !sel.has(a.id) ? Math.max(0, Math.min(1, (scale - (a.rest ? 0.95 : 0.65)) / 0.3)) : 1; // von Weitem gar nicht: Dutzende winzige Schilder verdecken nur Länder und Namen, Ruhende kommen zuletzt
+      if (!veil) continue;
       const r = armyRadius(a.strength, scale) * (aside ? 0.72 : 1) * (close ? 1 : Math.max(0.7, Math.min(1, 0.7 + (scale - 0.4) * 0.5))); // aus der Ferne treten unbeteiligte Truppen zurück, eigene und feindliche bleiben groß
       if (!sel.has(a.id) && (x < vb.x - pad || x > vb.x + vb.width + pad || y < vb.y - pad || y > vb.y + vb.height + pad)) continue;
       const mine = a.owner === s.player;
       // Weltübersicht: nur eigene Truppen, Kriegsgegner und laufende Gefechte
       if (scale < 0.3 && !mine && !a.battle && !(s.player >= 0 && s.warMatrix[s.player * s.countries.length + a.owner])) continue;
-      const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 : 1); // blass: auf dem Rückzug oder in der Kaserne
+      const alpha = (a.retreating ? 0.55 : a.rest ? 0.7 : 1) * (aside ? 0.6 * veil : 1); // blass: auf dem Rückzug oder in der Kaserne
       spots.push(x, y, r);
       if (!mine && a.op?.id === 'ambush' && !a.battle && !sel.has(a.id)) { if (scale > 0.3) bush(g, x, y, r * 0.95, true); continue; }
       // Aus der Nähe stehen Figuren neben dem Schild, im Gefecht zum Gegner gewandt; ein Stapel zeigt sie einmal
@@ -1602,6 +1688,11 @@ export class MapView {
       if (a.op?.id === 'ambush') bush(g, x, y, r, false);
       // Kaserne: ein Zelt sitzt auf dem Schild
       if (a.rest && mine && a.kind !== 'fleet' && scale > 0.25) tent(g, x - r * 0.9, y - r * 0.92, r * 0.62, 0xe9dfc6);
+      // Gemerkte Gruppe: goldene römische Zahl links am Schild
+      if (mine && s.squads && r * scale >= 6) { const q = s.squads.findIndex((l) => l.includes(a.id)); if (q >= 0) numeral(g, x - r * 1.72, y + r * 0.1, r * 0.76, q); }
+      // Gefecht: Pfeil nach oben, wo der Gegner wohl zuerst weicht, nach unten, wo es für uns schlecht steht
+      const course = mine && a.battle && r * scale >= 6 ? this.courses.get(a.id) : undefined;
+      if (course) { const d = course === 'good' ? -1 : 1, ax = x + r * 1.95, ay = y + r * 0.1, q = r * 0.62; g.poly([ax, ay + d * q, ax + q * 0.95, ay - d * q * 0.1, ax + q * 0.38, ay - d * q * 0.1, ax + q * 0.38, ay - d * q, ax - q * 0.38, ay - d * q, ax - q * 0.38, ay - d * q * 0.1, ax - q * 0.95, ay - d * q * 0.1]).fill({ color: d < 0 ? fit : 0xff6a4a }).stroke({ color: INK, width: r * 0.16, join: 'round' }); }
       // Eingegraben: Wall aus Sandsäcken vor dem Schild, dichter mit der Zeit
       if ((a.dig ?? 0) > 0.15 && r * scale >= 5) {
         const n = 3 + Math.round((a.dig ?? 0) * 4);
@@ -1644,7 +1735,7 @@ export class MapView {
         if (!marches.has(k)) { marches.add(k); marchArrow(this.selG, pathOf(a, x, y, s), 1 / scale, false); }
       }
     }
-    if (scale >= CITY_NAME_ZOOM) this.dodgeNames(spots, scale);
+    if (scale >= HOME_SKYLINE) this.dodgeNames(spots, scale);
     // Schlachten merken; drawFights lässt sie in jedem Bild aufblitzen
     this.fights = [];
     const fighting = s.armies.filter((a) => a.battle && !a.retreating);
@@ -1674,6 +1765,14 @@ function bush(g: Graphics, x: number, y: number, r: number, eyes: boolean): void
   for (const [a, b, q] of leaf) g.circle(x + a * r, y + b * r, q * r).fill(0x4f8f4c);
   for (const [a, b, q] of leaf) g.circle(x + a * r - q * r * 0.25, y + b * r - q * r * 0.3, q * r * 0.42).fill({ color: 0x8cc46a, alpha: 0.55 });
   if (eyes) for (const q of [-1, 1]) g.ellipse(x + q * r * 0.45, y - r * 0.05, r * 0.32, r * 0.4).fill(IVORY).circle(x + q * r * 0.45 + r * 0.08, y, r * 0.16).fill(INK);
+}
+/** Römische Zahl I bis V auf dunklem Schildchen; h ist die halbe Höhe, der Anker liegt rechts, damit nichts über das Zeichen der Armee ragt. */
+function numeral(g: Graphics, x: number, y: number, h: number, i: number): void {
+  const step = h * 0.62, wide = [0.5, 1.1, 1.7, 2.2, 1.6][i] * step + h * 0.7, l = x - wide + h * 0.35 + step * 0.25, pen = { color: GOLD, width: h * 0.32, cap: 'round' as const, join: 'round' as const };
+  const bar = (k: number) => g.moveTo(l + k * step, y - h * 0.6).lineTo(l + k * step, y + h * 0.6), vee = (k: number) => g.moveTo(l + k * step, y - h * 0.6).lineTo(l + (k + 0.6) * step, y + h * 0.6).lineTo(l + (k + 1.2) * step, y - h * 0.6);
+  g.roundRect(x - wide, y - h, wide, h * 2, h * 0.3).fill({ color: INK, alpha: 0.92 });
+  if (i < 3) for (let k = 0; k <= i; k++) bar(k); else if (i === 3) { bar(0); vee(0.7); } else vee(0);
+  g.stroke(pen);
 }
 function tent(g: Graphics, x: number, y: number, k: number, color: number): void {
   g.poly([x - k, y, x, y - k * 1.25, x + k, y]).fill({ color }).stroke({ color: INK, width: k * 0.16, join: 'round' });
@@ -1798,7 +1897,17 @@ export function heatOf(s: GameState, mode: MapMode): number[] {
   const max = Math.max(1, ...s.countries.map((c) => (c.alive ? c.techs?.length ?? 0 : 0)));
   return s.countries.map((c) => Math.max(0, Math.min(1, mode === 'tech' ? (c.techs?.length ?? 0) / max : ((c.stab ?? 60) - 15) / 70)));
 }
+/** Farbe zwischen niedrig (0) und hoch (1). */
+const heatTint = (v: number): RGB => {
+  const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
+};
+/** „Gehört zu dir“ im Kräftevergleich. Für Farbenblinde dunkel, weil „viel schwächer“ dort schon blau ist. */
+const MINE: RGB = [92, 160, 224];
+/** Farbe einer Stufe aus dem Kräftevergleich: Grün heißt schwächer als du, Rot heißt stärker. */
+export const mightTint = (g: number): RGB => (g === -1 ? [...DIPLO.me] : g === -2 ? [...MINE] : heatTint(1 - g / 4)) as RGB;
 function modeColors(s: GameState, mode: MapMode): RGB[] | null {
+  if (mode === 'might') return s.player >= 0 ? s.countries.map((c) => mightTint(c.alive ? mightOf(s, c.id) : 2)) : null;
   if (mode === 'resources') return s.countries.map((c) => c.color.map((v) => 120 + v * 0.35) as RGB);
   if (mode === 'leagues') {
     const col = leagueColors(s), out = s.countries.map(() => [...LEAGUE_NONE] as RGB);
@@ -1807,10 +1916,7 @@ function modeColors(s: GameState, mode: MapMode): RGB[] | null {
     return out;
   }
   if (mode !== 'stability' && mode !== 'tech') return null;
-  return heatOf(s, mode).map((v) => {
-    const [a, b, k] = v < 0.5 ? [HEAT[0], HEAT[1], v * 2] : [HEAT[1], HEAT[2], v * 2 - 1];
-    return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * k) as RGB;
-  });
+  return heatOf(s, mode).map(heatTint);
 }
 
 /**
@@ -1883,15 +1989,9 @@ function labelSpot(s: GameState, c: number, x: number, y: number, width: number,
 }
 
 /** Farben der diplomatischen Karte (siehe Legende in main.ts: DIPLO_LEGEND). */
-type DiploKey = 'me' | 'vassal' | 'overlord' | 'ally' | 'war' | 'truce' | 'good' | 'neutral' | 'bad';
 const DIPLO_NORMAL: Record<DiploKey, [number, number, number]> = {
   me: [236, 196, 84], vassal: [214, 170, 96], overlord: [176, 142, 210], ally: [92, 160, 224],
-  war: [222, 84, 64], truce: [160, 160, 168], good: [118, 192, 128], neutral: [150, 156, 162], bad: [214, 132, 92],
-};
-// Für Rot-Grün-Sehschwäche: Krieg und Freund unterscheiden sich in Farbton UND Helligkeit (Blau gegen Magenta)
-const DIPLO_CB: Record<DiploKey, [number, number, number]> = {
-  me: [240, 228, 66], vassal: [230, 159, 0], overlord: [130, 100, 190], ally: [0, 114, 178],
-  war: [190, 40, 110], truce: [190, 190, 196], good: [86, 180, 233], neutral: [140, 146, 152], bad: [222, 150, 190],
+  war: [222, 84, 64], truce: [234, 228, 210], good: [118, 192, 128], neutral: [150, 156, 162], bad: [214, 132, 92],
 };
 export const DIPLO: Record<DiploKey, [number, number, number]> = { ...DIPLO_NORMAL };
 let fit = 0x7cc98f; // Balken einer Armee in guter Verfassung
@@ -1899,6 +1999,7 @@ let fit = 0x7cc98f; // Balken einer Armee in guter Verfassung
 export function setDiploPalette(colorblind: boolean): void {
   Object.assign(DIPLO, colorblind ? DIPLO_CB : DIPLO_NORMAL);
   fit = colorblind ? 0x7cc7f7 : 0x7cc98f;
+  Object.assign(MINE, colorblind ? MINE_CB : DIPLO_NORMAL.ally);
   Object.assign(HEAT, colorblind ? HEAT_CB : HEAT_NORMAL);
 }
 

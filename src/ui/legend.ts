@@ -30,7 +30,7 @@ export function fallenCard(c: WinCtx): string {
 export function loreLine(c: WinCtx, a: Army): string {
   const { s, esc } = c;
   if (a.owner !== s.player) return '';
-  if (a.lore) return `<p class="lore">${bannerHtml(a.lore.id, a.lore.n >= LORE_GREAT ? 'great' : 'new')}<span><b>${esc(loreName(s, a.lore))}</b><small>${esc(`${loreFx(a.lore.id, a.lore.n >= LORE_GREAT)} · ${t(a.lore.n >= LORE_GREAT ? 'lgWinsGreat' : 'lgWins', { n: a.lore.n, m: LORE_GREAT })}`)}</small></span></p>`;
+  if (a.lore) return `<p class="lore">${bannerHtml(a.lore.id, a.lore.n >= LORE_GREAT ? 'great' : 'new')}<span><b>${esc(loreName(s, a.lore))}</b><small>${esc(`${loreFx(a.lore.id, a.lore.n >= LORE_GREAT)}, ${t(a.lore.n >= LORE_GREAT ? 'lgWinsGreat' : 'lgWins', { n: a.lore.n, m: LORE_GREAT })}`)}</small></span></p>`;
   return a.hon && legends(s).length < LORE_MAX ? `<p class="hint">${esc(t('lgWay', { n: Math.min(a.hon.n, LORE_WINS), m: LORE_WINS }))}</p>` : '';
 }
 /** Abschnitt im Militärfenster. */

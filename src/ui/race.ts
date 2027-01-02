@@ -21,9 +21,9 @@ export function raceCard(c: WinCtx): string {
   const { s, esc, fmt } = c, p = s.player, r = raceRival(s), w = s.countries[p].wonder!, ahead = s.countries[r].wonder!.done <= w.done;
   const cost = (v: number) => t('awCost', { v: fmt(v) });
   const sub: Record<string, string> = {
-    push: `${t('raPushSub', { n: PUSH_DAYS })} · ${signed(-PUSH_STAB)} ${t('awStab')} · ${cost(pushCost(s, p))}`,
-    deal: `${t('raDealSub')} · ${cost(dealCost(s, r))}`,
-    sabotage: `${t('raSabSub', { n: SABOTAGE_DAYS, v: Math.round(spyChance(s, p, r) * 100) })} · ${cost(spyCost(s, p))}`,
+    push: `${t('raPushSub', { n: PUSH_DAYS })}, ${signed(-PUSH_STAB)} ${t('awStab')}, ${cost(pushCost(s, p))}`,
+    deal: `${t('raDealSub')}, ${cost(dealCost(s, r))}`,
+    sabotage: `${t('raSabSub', { n: SABOTAGE_DAYS, v: Math.round(spyChance(s, p, r) * 100) })}, ${cost(spyCost(s, p))}`,
   };
   const btns = (['push', 'deal', 'sabotage'] as RaceAct[]).map((a) => { const b = raceBlock(s, r, a); return button(c, { t: 'race', act: a }, ICON[a], t('ra_' + a), b === 'relation' ? t('raNeedRel', { n: DEAL_REL }) : sub[a], b !== ''); }).join('');
   return `<div class="offer dilemma waraim" role="dialog">${wideArt(w.id)}<b>${esc(t('wo_' + w.id))}</b><p>${esc(t(ahead ? 'raAhead' : 'raClose', { c: c.name(r) }))}</p>${raceBars(c, r)}<div class="aims"><button data-a="film" data-v="${DEAL_FILM.race}">${c.icon('Play')}<span>${esc(t('spr_go'))}<small>${esc(t('dls_go_race'))}</small></span></button>${btns}</div><button class="link" data-cmd="${esc(JSON.stringify({ t: 'race', act: 'none' }))}">${esc(t('raNone'))}</button></div>`;

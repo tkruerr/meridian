@@ -3,7 +3,11 @@ import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
 import { FRIEND_NEAR } from '../src/sim/advice';
+import { declareWar } from '../src/sim/actions';
 import { power } from '../src/sim/ai-diplomacy';
+import { openWar } from '../src/sim/diplomacy';
+import { updateStats } from '../src/sim/state';
+import { helpersOf, sideRatio } from '../src/sim/ways';
 import { allianceAnswer, alliesOf, applyCommand, canAlly, cellDistance, createGame, defensePower, friendSteps, neighborRisk, peaceSteps, relation, shieldsOf, tick, wooTarget } from '../src/sim';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -45,7 +49,7 @@ it('Der Außenminister sucht von selbst Schutz, erklärt aber keinen Krieg', () 
   applyCommand(s, p, { t: 'deputy', area: 'abroad', on: true });
   for (let d = 0; d < 400; d++) tick(s);
   expect(alliesOf(s, p).length + shieldsOf(s, p).length).toBeGreaterThan(0);
-  expect(s.deputy!.log.every((x) => x.area === 'abroad' && (['mail', 'ferry', 'showdown', 'gears'].includes(x.topic) || x.topic === 'council' || (x.topic === 'work' && (x.act === 'lobby' || x.c !== undefined))))).toBe(true);
+  expect(s.deputy!.log.every((x) => x.area === 'abroad' && (['mail', 'ferry', 'showdown', 'gears', 'ally', 'woo', 'league', 'offer', 'pleaAsk', 'chance', 'pinch', 'feud'].includes(x.topic) || x.topic === 'council' || (x.topic === 'work' && (x.act === 'lobby' || x.c !== undefined))))).toBe(true);
   expect(s.wars.some((w) => w.a === p)).toBe(false);
 }, 60000);
 
@@ -67,4 +71,35 @@ it('empfiehlt als Schutz zuerst ein nahes Land, nicht eines am anderen Ende der 
   }
   expect(seen).toBeGreaterThan(3);
   expect(far).toBeLessThan(seen / 4);
+});
+it('Kämpfen Verbündete mit, zahlt niemand für einen Frieden: Er wartet auf ihre Hilfe', () => {
+  const { s, p } = start('GRC'), id = (t: string) => s.countries.findIndex((c) => c.tag === t), foe = id('TUR');
+  for (let d = 0; d < 30; d++) tick(s);
+  expect(declareWar(s, foe, p)).toBe(true);
+  s.day += 200;
+  const home = [...s.owner.keys()].filter((c) => s.owner[c] === p && s.core[c] === p && c !== s.countries[p].capital);
+  for (const c of home.slice(0, Math.floor(home.length * 0.32))) s.owner[c] = foe;
+  s.ownerVersion++; updateStats(s);
+  const paid = () => [...peaceSteps(s)].filter((x) => x.act === 'sue' || (x.act === 'peace' && x.cmds.some((c) => c.t === 'treaty' && c.list.length))).length;
+  expect(helpersOf(s)).toEqual([]);
+  expect(paid()).toBeGreaterThan(0);
+  const alone = sideRatio(s);
+  openWar(s, id('ITA'), foe);
+  expect(helpersOf(s)).toEqual([id('ITA')]);
+  expect(sideRatio(s)).toBeLessThan(alone);
+  expect(paid()).toBe(0);
+});
+it('Wer klar stärker ist, gibt in den ersten Monaten kein Land her, auch wenn ein Feind vor der Hauptstadt steht', () => {
+  const steps = (days: number, foeMen: number) => {
+    const { s, p } = start('DEU'), foe = s.countries.findIndex((c) => c.tag === 'DN1'), cap = s.countries[p].capital;
+    s.alliances = []; s.day = 400; openWar(s, p, foe);
+    [...s.landCells].filter((c) => s.owner[c] === p && c !== cap).slice(0, 40).forEach((c) => { s.owner[c] = foe; });
+    s.ownerVersion++;
+    for (const a of s.armies) { if (a.owner === p) a.strength = 20000; if (a.owner === foe) { a.strength = foeMen; a.cell = cap + 1; a.path = []; a.next = -1; } }
+    updateStats(s); s.day += days;
+    return [...peaceSteps(s)].filter((x) => x.act !== 'plea');
+  };
+  expect(steps(20, 9000)).toEqual([]);
+  expect(steps(200, 9000).length).toBe(1); // nach Monaten ohne Wende
+  expect(steps(20, 300000).length).toBeGreaterThan(0); // gegen einen weit Stärkeren sucht er weiter sofort einen Ausweg
 });

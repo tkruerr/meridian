@@ -10,7 +10,7 @@ import { GIANT_PAUSE, startGiant } from './giant';
 import { addRelation, defendersOf, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
 import { BOND_REL, BOND_TRUCE, BRAG_STAB, jabAwe, jabEnd, jabStep } from './jab';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { enemiesOf, hasTruce } from './state';
 import type { FeudAct, GameState } from './types';
@@ -18,7 +18,7 @@ import type { FeudAct, GameState } from './types';
 /** Ruhige Tage, bis sich ein Widersacher findet, je nach Schwierigkeit; danach gilt wieder so viel Ruhe. */
 export const FEUD_LULL = [1000, 640, 420] as const, FEUD_DAYS = 365, FEUD_ASK = 45, FEUD_RETRY = 40;
 /** So viel riskanter plant der Widersacher, je nach Schwierigkeit. Für Einsteiger ist er ein Großmaul: schwächer, aber umso dreister. */
-export const FEUD_BOLD = [3.5, 1.55, 1.55] as const;
+export const FEUD_BOLD = [3.5, 2.3, 3] as const;
 export const FEUD_CHANCE = 18; // und so viel öfter
 export const FEUD_PAY = 40, FEUD_CALM_REL = 25, FEUD_CALM_STAB = -3, FEUD_TRUCE = 540;
 export const FEUD_ARM = 18, FEUD_GUARD: Fx = { def: 0.15 }, FEUD_AWE = 1.2;
@@ -87,7 +87,7 @@ export function feudStep(s: GameState): void {
   }
   // Nur echte Ruhe zählt: Nach jedem Krieg beginnt die Frist von vorn
   if (foes.length) { s.feudNext = Math.max(s.feudNext, s.day + Math.round(lull(s) * 0.7)); return; }
-  if (s.day < s.feudNext || s.exile || s.giant || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !quiet(s)) return;
+  if (s.day < s.feudNext || s.exile || s.giant || s.countries[p].overlord >= 0 || s.plot || s.finale?.path || !weighty(s)) return;
   // Erst ein Widersacher, dann der Bund, dann wieder einer: So fordert nicht jahrzehntelang derselbe Nachbar heraus
   if (s.giantDue && startGiant(s)) { delete s.giantDue; s.feudNext = s.day + GIANT_PAUSE * lull(s); return; }
   const foe = pick(s);

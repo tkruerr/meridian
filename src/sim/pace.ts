@@ -21,7 +21,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'saga': return e.how === 'scene';
     case 'finale': return e.how === 'open' || e.how === 'twist';
     case 'demand': return e.how === 'new';
-    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'conga': case 'roof': case 'golf': case 'rope': case 'canteen': case 'geese': case 'soapbox': case 'fireworks': case 'suitcase': case 'marbles': case 'atlas': case 'passes': case 'angling': case 'tug': case 'parcel': case 'tower': case 'shadow': case 'zodiac': case 'cake': case 'magic': case 'dive': case 'movie': case 'incog': case 'prank': case 'dark': case 'barter': case 'loaf': case 'circus': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
+    case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'conga': case 'maze': case 'pong': case 'mosaic': case 'gridlock': case 'paddock': case 'orchard': case 'anagram': case 'roof': case 'golf': case 'rope': case 'radio': case 'canteen': case 'geese': case 'soapbox': case 'fireworks': case 'suitcase': case 'marbles': case 'atlas': case 'passes': case 'angling': case 'tug': case 'parcel': case 'tower': case 'shadow': case 'zodiac': case 'cake': case 'magic': case 'dive': case 'movie': case 'incog': case 'prank': case 'dark': case 'barter': case 'loaf': case 'circus': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': case 'pancake': case 'heist': case 'penpal': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': return e.how === 'start';
     case 'speech': case 'showdown': case 'need': case 'plot': case 'clash': return ('how' in e ? e.how : e.what) === 'start';
     case 'chance': return e.how === 'open';
     case 'proxy': return e.how === 'foe' || e.how === 'us';
@@ -39,6 +39,11 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
     case 'alien': return e.how !== 'home' && e.how !== 'sold';
     case 'broker': return e.how === 'open';
     case 'nextdoor': return e.how === 'start';
+    case 'amass': return e.how === 'ready';
+    case 'regain': return e.how === 'start' || e.how === 'chance';
+    case 'spoils': return e.how === 'cut';
+    case 'giveback': return e.how === 'start';
+    case 'tide': return e.how === 'start';
     case 'nap': return e.how === 'start';
     case 'phoenix': return e.how === 'start';
     case 'hands': return e.how === 'open';
@@ -84,6 +89,7 @@ export function asks(e: GameEvent, p: number, s?: GameState): boolean {
 }
 /** Wurde der Spieler heute etwas gefragt? Läuft mehrmals am Tag, damit auch Fragen vom selben Tag zählen. */
 export function paceStep(s: GameState): void {
+  if (s.player >= 0 && s.bigAsk !== s.day && s.events.some((e) => big(e) && asks(e, s.player, s))) s.bigAsk = s.day;
   if (s.player < 0 || s.asked === s.day || !s.events.some((e) => asks(e, s.player, s))) return;
   if (s.asked === undefined) delete s.askedWas; else s.askedWas = s.asked;
   s.asked = s.day;
@@ -95,9 +101,40 @@ export function forgetAsk(s: GameState, done: readonly GameEvent['type'][]): voi
 }
 /** Ist seit der letzten Frage genug Zeit vergangen? */
 export const quiet = (s: GameState): boolean => s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)];
+/** Große Entscheidungen mit Folgen haben Vorfahrt: Sie warten nur halb so lange wie alles andere, sonst käme ihnen jedes Mal ein kleines Abenteuer zuvor. Untereinander halten sie den vollen Abstand. */
+export const BIG_SHARE = 0.5;
+export const weighty = (s: GameState): boolean => (s.asked === undefined || s.day - s.asked >= ASK_GAPS[rate(s)] * BIG_SHARE) && (s.bigAsk === undefined || s.day - s.bigAsk >= ASK_GAPS[rate(s)]);
+const big = (e: GameEvent): boolean => {
+  switch (e.type) {
+    case 'dilemma': return true;
+    case 'chance': return e.how === 'open';
+    case 'giveback': return e.how === 'start';
+    case 'regain': return e.how === 'start' || e.how === 'chance';
+    case 'demand': return e.how === 'new';
+    case 'showdown': case 'giant': case 'cabal': case 'feud': case 'coup': return e.how === 'start';
+    case 'cabinet': return e.how === 'affair';
+    case 'hearts': return e.how === 'protest' || e.how === 'vote';
+    case 'stray': return e.how === 'start' || e.how === 'again';
+    case 'squeeze': return e.how === 'hit' || e.how === 'leak';
+    default: return false;
+  }
+};
 export const idle = (s: GameState): boolean => s.day - (s.asked ?? 0) >= ASK_IDLES[rate(s)];
+/** Der Anfang einer Partie: erste Tage von Entscheidung, Kabinett, Gelegenheit, Forderung und Fini, je Partie versetzt um 0 bis span Tage.
+ *  Mit festen Tagen lief jedes erste Halbjahr gleich ab. Nur in den ersten Tagen gewürfelt, laufende Partien behalten ihren Plan. */
+export const first = (s: GameState, day: number, key: number, early: number, span: number): number => (s.cities && s.day <= OPENING ? day - early + jitter(s, key, span) : day);
+export const OPENING = 6;
+/** Die acht langen Geschichten. Früher begannen alle in jedem ersten Jahr, und jede Partie fing gleich an. Jetzt lost jede Partie die Hälfte davon
+ *  aus, die gleich beginnt. Die übrigen folgen ab dem zweiten Jahr der Reihe nach, bis dahin haben die seltenen kleinen Abenteuer Platz. */
+export const SAGAS = ['gazette', 'fini', 'dragon', 'clock', 'worldgames', 'voyage', 'broker', 'judge'] as const;
+export const SAGA_NOW = 4, SAGA_LATER = 300, SAGA_STEP = 70;
+export function debut(s: GameState, id: (typeof SAGAS)[number], day: number): number {
+  if (!s.cities || s.day > OPENING || s.relSeed === undefined) return day;
+  const at = (x: string): number => roll(s.relSeed! + 11, 3, x), rank = SAGAS.filter((x) => at(x) < at(id)).length;
+  return rank < SAGA_NOW ? day : day + SAGA_LATER + (rank - SAGA_NOW) * SAGA_STEP;
+}
 /** Kleine Abenteuer (Elfmeterschießen, Waldbrand, Maulwurf …) haben ihren eigenen Takt: Sonst kämen ihnen Entscheidungen immer zuvor. */
-export const ADV_GAPS = [110, 50, 32] as const, ADV_AGAIN = 45;
+export const ADV_GAPS = [110, 36, 24] as const, ADV_AGAIN = 45;
 /** Steht der Feind im eigenen Land, ist niemandem nach Socken und Seifenkisten: So viel vom Kernland muss im Krieg noch frei sein. */
 export const GRIM_SHARE = 0.93;
 export const grim = (s: GameState): boolean => s.player >= 0 && s.wars.some((w) => w.a === s.player || w.b === s.player) && homeShare(s) < GRIM_SHARE;

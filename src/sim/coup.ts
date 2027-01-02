@@ -6,7 +6,7 @@ import { addRelation, addThreat, alliesOf } from './diplomacy';
 import { bump } from './counters';
 import { cellDistance } from './grid';
 import type { Fx } from './mods';
-import { asking, jitter, quiet } from './pace';
+import { asking, jitter, weighty } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { CoupAct, CoupNight, FactionId, GameState } from './types';
@@ -48,10 +48,19 @@ export function coupGuard(s: GameState): number {
   return all > 0 ? near / all : 0;
 }
 export function coupChance(s: GameState, how: CoupNight): number {
-  const x = s.coup!, plus = x.done.includes('watch') ? COUP_WATCH : 0;
+  const x = s.coup; if (!x) return 0; // die Nacht ist schon vorbei, während die Szene noch läuft
+  const plus = x.done.includes('watch') ? COUP_WATCH : 0;
   if (how === 'deal') return 1;
-  if (how === 'radio') return clamp(0.12 + (s.factions?.mood.people ?? 50) / 160 + (s.countries[s.player].stab ?? 60) / 500 + plus, 0.1, 0.92);
+  if (how === 'radio') return clamp(0.12 + (s.factions?.mood.people ?? 50) / 160 + (s.countries[s.player].stab ?? 60) / 500 + plus + (x.tune === 1 ? TUNE_GOOD : x.tune === 0 ? -TUNE_BAD : 0), 0.1, 0.92);
   return clamp(0.1 + 0.4 * coupGuard(s) + x.v / 170 + plus, 0.1, 0.92);
+}
+// ---------- Der freie Sender: nur in der Szene, vor der Rede im Radio ----------
+export const TUNES = 5, TUNE_GOOD = 0.15, TUNE_BAD = 0.06;
+export const tuneOpen = (s: GameState): boolean => coupNight(s) && s.coup!.tune === undefined;
+export const tuneFree = (s: GameState): number => (s.coup ? Math.abs(Math.floor(s.coup.until) * 7 + s.player * 3 + (s.relSeed ?? 0)) % TUNES : 0);
+export function tuneCoup(s: GameState, n: number): boolean {
+  if (!tuneOpen(s) || !Number.isInteger(n) || n < -1 || n >= TUNES) return false;
+  s.coup!.tune = n < 0 ? -1 : n === tuneFree(s) ? 1 : 0; return true;
 }
 function end(s: GameState, how: 'calm' | 'won' | 'deal' | 'lost'): void {
   delete s.coup;
@@ -103,7 +112,7 @@ export function coupStep(s: GameState): void {
   if (s.day % 10 !== 4 || s.day < COUP_FROM - COUP_GRUDGE || s.junta !== undefined) return;
   const mood = s.factions?.mood.army ?? 50, stab = s.countries[p].stab ?? 60;
   s.grudge = clamp((s.grudge ?? 0) + (mood < COUP_MOOD || stab < 35 ? 10 : -20), 0, COUP_GRUDGE + 100);
-  if (s.grudge < COUP_GRUDGE || s.day < Math.max(COUP_FROM, s.coupNext ?? 0) || enemiesOf(s, p).length || s.countries[p].overlord >= 0 || !quiet(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
+  if (s.grudge < COUP_GRUDGE || s.day < Math.max(COUP_FROM, s.coupNext ?? 0) || enemiesOf(s, p).length || s.countries[p].overlord >= 0 || !weighty(s) || s.dilemma || s.summit || s.showdown || s.speech) return;
   s.coup = { until: s.day + COUP_DAYS, v: Math.round(clamp(COUP_START + (mood - 38) * 0.6, 15, 34)), done: [] };
   s.events.push({ type: 'coup', how: 'start' });
   asking(s);

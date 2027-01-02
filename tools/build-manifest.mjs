@@ -19,6 +19,11 @@ export function parseChanges(log) {
   });
 }
 
+/** Die neuesten Meldungen. Der Launcher zeigt 30 und mischt sie aus 60; alle Hunderte mitzuschicken macht jede Suche nach Updates zehnmal so groß. */
+export function latestNews(list, keep = 60) {
+  return [...list].sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, keep);
+}
+
 function main(dir) {
   const git = execFileSync('git', ['log', '--first-parent', '-60', '--format=%cI%x1f%s%x1f%b%x1e'], { encoding: 'utf8' });
   const file = (name) => {
@@ -28,7 +33,7 @@ function main(dir) {
   const manifest = {
     ...JSON.parse(readFileSync('dist/version.json', 'utf8')),
     files: { setup: file('Meridian-Setup.exe'), portable: file('Meridian.exe') },
-    news: JSON.parse(readFileSync('src/launcher/news.json', 'utf8')),
+    news: latestNews(JSON.parse(readFileSync('src/launcher/news.json', 'utf8'))),
     changes: parseChanges(git).slice(0, 40),
   };
   writeFileSync(join(dir, 'latest.json'), JSON.stringify(manifest, null, 1) + '\n');

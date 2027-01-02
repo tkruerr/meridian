@@ -39,7 +39,8 @@ export function dudFuse(seed: number, round: number): DudFuse {
 export const dudScore = (ok: number): number => Math.max(1, ok);
 export const dudOpen = (s: GameState): boolean => !!s.dud && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openDud(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'dud'); s.dud = { until: s.day + DUD_DAYS, seed, round: 0, ok: 0 }; s.dudNext = s.day + DUD_GAP + jitter(s, 461, DUD_SPREAD); s.events.push({ type: 'dud', how: 'start' });
+  began(s, 'dud'); const kit = (s.dudKit = s.dudKit === 0 ? 1 : 0); // Stadtpark und Museum wechseln sich ab
+  s.dud = { ...(kit ? { kit } : {}), until: s.day + DUD_DAYS, seed, round: 0, ok: 0 }; s.dudNext = s.day + DUD_GAP + jitter(s, 461, DUD_SPREAD); s.events.push({ type: 'dud', how: 'start', kit });
 }
 /** Draht an Platz at durchschneiden, -1: die Feuerwerker machen es allein */
 export function dudGo(s: GameState, at: number): boolean {
@@ -48,7 +49,7 @@ export function dudGo(s: GameState, at: number): boolean {
   if (!Number.isInteger(at) || at < 0 || at >= DUD_PLAN[x.round][0]) return false;
   if (dudFuse(x.seed, x.round).at === at) x.ok++;
   if (++x.round < DUD_PLAN.length) return true;
-  const n = dudScore(x.ok); delete s.dud; addStab(s, s.player, DUD_STAB[n]); s.events.push({ type: 'dud', how: 'done', n }); return true;
+  const n = dudScore(x.ok); delete s.dud; addStab(s, s.player, DUD_STAB[n]); s.events.push({ type: 'dud', how: 'done', n, kit: x.kit }); return true;
 }
 export function dudStep(s: GameState): void {
   const p = s.player;

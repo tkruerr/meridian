@@ -6,6 +6,8 @@ import { voyageLine } from './voyage';
 import { thiefLine } from './thief';
 import { CLAIM_DAYS, DISARM_SHARE, REPAR_SHARE, TREATY_YEARS, ULT_DAYS, atWar, borderLand, cityLand, clauseCost, clauseGold, clauseOptions, clauseTech, isGive, aiAcceptsPeace, EAGER_DAYS, stillConfident, stillEager, enemiesOf, findWar, coldWar, massed, offeredDeal, rumpLand, treatyBudget, treatyRest, ultimatumAnswer, ultimatumBlock, ultimatumOptions, type Clause, type Command, type GameState } from '../sim';
 import { topicHtml } from './art';
+import { alliesOf } from '../sim/diplomacy';
+import { MAX_ALLIANCES } from '../sim/balance';
 import { flagHtml } from './flags';
 import { bestTerms } from './harvest';
 import { t } from './i18n';
@@ -33,7 +35,14 @@ const clauseTip = (c: WinCtx, by: number, on: number, x: Clause) => t('cld_' + x
 export const treatyFirst = (html: string, buttons: string): string[] => (open ? [html, buttons] : [buttons, html]);
 export function toggleTreaty(): void { open = !open; }
 /** Verhandlungstisch mit dem besten Paket öffnen; vorgelegt wird es erst mit „Vertrag vorlegen“. */
-export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? []; }
+export function fillBest(s: GameState, on: number): void { open = true; draftFor = on; draft = bestTerms(s, on) ?? buyTerms(s, on) ?? []; }
+/** Mit welchem Zugeständnis unterschreibt der Gegner jetzt? Das kleinste, das reicht, sonst alles; `null`, wenn auch das zu wenig ist oder nichts nötig ist. */
+export function buyTerms(s: GameState, on: number): Clause[] | null {
+  const p = s.player, gives = clauseOptions(s, p, on).filter(isGive);
+  if (treatyBudget(s, p, on) >= 0 || !gives.length) return null;
+  const one = gives.filter((x) => treatyRest(s, p, on, [x]) >= 0).sort((a, b) => clauseCost(s, p, on, a) - clauseCost(s, p, on, b))[0];
+  return one ? [one] : treatyRest(s, p, on, gives) >= 0 ? gives : null;
+}
 /** Klausel an- oder abwählen; v ist ihr Platz in der Liste der möglichen Klauseln. */
 export function toggleClause(s: GameState, on: number, v: number): void {
   if (on < 0 || !findWar(s, s.player, on)) return; // Tipp auf einen Vertrag, der gerade verschwunden ist
@@ -49,20 +58,21 @@ function treatyHtml(c: WinCtx, on: number): string {
   if (draftFor !== on) { draftFor = on; draft = []; }
   const opt = clauseOptions(s, p, on);
   draft = draft.filter((x) => opt.includes(x));
-  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft), best = bestTerms(s, on);
+  const budget = treatyBudget(s, p, on), rest = treatyRest(s, p, on, draft), best = bestTerms(s, on) ?? buyTerms(s, on), lost = budget < 0;
   const chip = (x: Clause) => {
     const v = clauseCost(s, p, on, x), had = draft.includes(x);
     return `<button data-a="clause" data-v="${opt.indexOf(x)}" aria-pressed="${had}" title="${esc(clauseTip(c, p, on, x))}"><span>${esc(clauseText(c, p, on, x))}</span><b class="${isGive(x) ? 'good' : !had && v > rest ? 'bad' : ''}">${isGive(x) ? '+' : '−'}${v}</b></button>`;
   };
   const gives = opt.filter(isGive), given = draft.filter(isGive).reduce((x, y) => x + clauseCost(s, p, on, y), 0), all = Math.max(1, budget + given), used = all - rest;
+  // Will der Gegner noch keinen Frieden, steht oben, was ihn überzeugt, und erst darunter, was man fordern könnte
+  const want = `<h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>`, offer = gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : '';
   return `<div class="paper"><div class="signers">${flagHtml(s.countries[p], 'big')}<b>${esc(t('trDoc'))}</b>${flagHtml(s.countries[on], 'big')}</div>
     <img class="landmap" alt="" src="${landMap(s, on, draft.flatMap((x) => landOf(s, p, on, x)), [], c.lang)}">
     <p>${esc(t('trBudget', { v: plus(budget) || '0' }))}</p><i class="purse ${rest < 0 ? 'over' : ''}"><i style="width:${Math.round(Math.max(0, Math.min(1, used / all)) * 100)}%"></i></i>
-    <h4>${esc(t('trWant'))}</h4><div class="clauses">${opt.filter((x) => !isGive(x)).map(chip).join('')}</div>
-    ${gives.length ? `<h4>${esc(t('trGive'))}</h4><div class="clauses">${gives.map(chip).join('')}</div>` : ''}<span class="seal">${c.icon('Star')}</span></div>
+    ${lost ? `${offer || `<p>${esc(t('trNothing'))}</p>`}${want}` : want + offer}<span class="seal">${c.icon('Star')}</span></div>
     ${stillEager(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trEager', { c: c.name(on), d: EAGER_DAYS }))}</p>` : stillConfident(s, findWar(s, p, on)!, on) ? `<p class="hint">${esc(t('trSure', { c: c.name(on) }))}</p>` : ''}
-    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t('trBest'))}</button>` : ''}</div>
-    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}</p></div>`;
+    <div class="sign"><div class="row">${cmd(c, `${c.icon('Handshake')}${esc(t('trSend'))}`, { t: 'treaty', target: on, list: draft }, rest < 0, rest < 0 ? t('trNo', { v: -rest }) : t('trYes'))}${best && best.length && (best.length !== draft.length || best.some((x) => !draft.includes(x))) ? `<button data-a="harvest" data-v="${on}">${c.icon('Star')}${esc(t(lost ? 'trBuy' : 'trBest'))}</button>` : ''}</div>
+    <p class="hint ${rest < 0 ? 'bad' : 'good'}">${esc(rest < 0 ? t('trNo', { v: -rest }) : t(draft.length ? 'trYes' : 'trPlain'))}${lost && !best ? `. ${esc(t('trFar'))}` : ''}</p></div>`;
 }
 
 function ultimatumHtml(c: WinCtx, to: number): string {
@@ -79,10 +89,12 @@ function ultimatumHtml(c: WinCtx, to: number): string {
 }
 
 /** Knopf für Vertrag oder Ultimatum in der passenden Gruppe, solange das Schriftstück zugeklappt ist. */
-export function treatyButton(c: WinCtx, target: number): string {
+/** Gibt der Gegner jetzt mehr her als bloßen Frieden? */
+export const moreToGet = (s: GameState, foe: number): boolean => !!s.cities && !!bestTerms(s, foe)?.length;
+export function treatyButton(c: WinCtx, target: number, more = false): string {
   const { s, esc } = c, p = s.player;
   if (open || !s.cities || p < 0 || target === p) return '';
-  if (atWar(s, p, target)) return `<button data-g="war" data-a="treatyFold" aria-expanded="false">${c.icon('Feather')}${esc(t('trOpen'))}</button>`;
+  if (atWar(s, p, target)) return `<button data-g="war" data-a="treatyFold" aria-expanded="false">${c.icon('Feather')}${more ? `<span>${esc(t('trOpen'))}<small>${esc(t('trMore'))}</small></span>` : esc(t('trOpen'))}</button>`;
   if (ultimatumBlock(s, p, target) === 'no') return '';
   return `<button data-g="press" data-a="treatyFold" aria-expanded="false" title="${esc(t('ulHint', { d: ULT_DAYS, claim: CLAIM_DAYS }))}">${c.icon('Flag')}${esc(t('ulTitle'))}</button>`;
 }
@@ -127,6 +139,11 @@ export function offerStand(c: WinCtx, from: number): string {
   const one = (w.a === s.player ? 1 : -1) * (w.takenA - w.takenB), here = enemiesOf(s, s.player).length > 1 && one !== d ? t(one ? (one > 0 ? 'ofHereUp' : 'ofHereDown') : 'ofHere0', { c: c.name(from), n: fmt(Math.abs(one)) }) + ' ' : '';
   return `<p class="hint">${esc(here)}${esc(`${d ? t((d > 0 ? 'ofUp' : 'ofDown') + (Math.abs(d) === 1 ? '1' : ''), { n: fmt(Math.abs(d)) }) : t('ofEven')} ${t('ofNo')}`)}</p>`;
 }
+/** Warum ein Land ein Bündnis anbietet und was es bedeutet. */
+export function allyFear(c: WinCtx): string {
+  const { s, esc, fmt } = c, x = s.allyAsk!, n = alliesOf(s, s.player).length;
+  return `<p>${esc(t('allyw_foe', { c: c.name(x.foe), n: fmt(Math.round(s.stats[x.by].armyStrength)) }))}</p><p class="hint">${esc(t('allyw_deal'))} ${esc(t('allyw_room', { k: n, m: MAX_ALLIANCES }))}</p>`;
+}
 /** Karte zu einem Angebot oder Ultimatum, wenn Land den Besitzer wechselt. */
 function dealMap(c: WinCtx, by: number, on: number, list: readonly Clause[], back: number[] = []): string {
   const { s } = c, p = s.player, land = list.flatMap((x) => landOf(s, by, on, x));
@@ -147,8 +164,8 @@ export function treatyLog(c: Pick<WinCtx, 's' | 'name' | 'fmt' | 'lang'>, key: s
   const [, by, on, ...rest] = key.split(':');
   return rest.join(':').split('|').filter(Boolean).map((x) => clauseText(c, Number(by), Number(on), x, false)).join(', ');
 }
-export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number }[] {
-  const { s } = c, p = s.player, out: { cls: string; text: string; c?: number }[] = [];
+export function treatySituation(c: WinCtx): { cls: string; text: string; c?: number; deal?: number }[] {
+  const { s } = c, p = s.player, out: { cls: string; text: string; c?: number; deal?: number }[] = [];
   const bet = ladderLine(c);
   if (bet) out.push(bet);
   const trip = voyageLine(c);
@@ -162,7 +179,12 @@ export function treatySituation(c: WinCtx): { cls: string; text: string; c?: num
   // Lange Kriege ohne Ergebnis machen nur müde: sagen, wer zum Frieden bereit ist
   if (p >= 0) for (const e of enemiesOf(s, p)) {
     const w = findWar(s, p, e)!;
-    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) out.push({ cls: 'good', text: t(coldWar(s, w) ? 'sit_cold' : 'sit_peace', { c: c.name(e) }), c: e });
+    if (s.day - w.start > 90 && s.countries[e].overlord !== p && aiAcceptsPeace(s, e, p)) {
+      // Gibt der Gegner etwas her, führt der Hinweis an den Verhandlungstisch, statt den Sieg zu verschenken
+      const best = s.cities && !coldWar(s, w) ? bestTerms(s, e) ?? [] : [];
+      if (best.length) out.push({ cls: 'good', text: t('sit_peaceBest', { c: c.name(e), list: best.map((x) => clauseText(c, p, e, x)).join(', ') }), c: e, deal: e });
+      else out.push({ cls: 'good', text: t(coldWar(s, w) ? 'sit_cold' : 'sit_peace', { c: c.name(e) }), c: e });
+    }
   }
   return out;
 }

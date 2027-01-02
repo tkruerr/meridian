@@ -3,13 +3,13 @@
 // anderen ist bekannt, also lohnt sich mal das eine, mal das andere. Ohne Zufallsstrom.
 
 import { addRelation, relation } from './diplomacy';
-import { dire, quiet } from './pace';
+import { debut, dire, quiet } from './pace';
 import { addStab } from './realm';
 import { enemiesOf } from './state';
 import type { GameState, WorldgamesAct, WorldSport } from './types';
 import { ranking } from './victory';
 
-export const WG_SPORTS: readonly WorldSport[] = ['tub', 'pull', 'cheese', 'stairs', 'boot', 'cycle'];
+export const WG_SPORTS: readonly WorldSport[] = ['tub', 'pull', 'cheese', 'stairs', 'boot', 'cycle', 'sack', 'stilt', 'chair', 'waiter'];
 export const WG_FIRST = 240, WG_EVERY = 730, WG_OPEN = 25, WG_PATIENCE = 40, WG_TRAIN = 120, WG_START = 60, WG_EVENTS = 3;
 export const WG_BID_DAYS = 15, WG_LAVISH_DAYS = 40, WG_COACH_DAYS = 12, WG_SOUP_DAYS = 3, WG_BACK_REL = 12, WG_HOST_DAYS = 60, WG_HOST_REL = 6;
 export const WG_BONUS = { bid: 12, lavish: 20 } as const, WG_FORM = { steady: 0, coach: 0.1, soup: 0.18 } as const, WG_HOST_FORM = 0.1, WG_SCANDAL = 0.25, WG_SCANDAL_STAB = -5;
@@ -104,7 +104,7 @@ export function meetWorldgames(s: GameState, act: WorldgamesAct, won?: number): 
 }
 export function worldgamesStep(s: GameState): void {
   if (!here(s)) { delete s.worldgames; return; }
-  if (!s.worldgames) { if (s.day < 5) return; s.worldgames = { n: 0, phase: 'idle', next: Math.max(s.day + 30, WG_FIRST), form: 0, i: 0, mine: 0 }; }
+  if (!s.worldgames) { if (s.day < 5) return; s.worldgames = { n: 0, phase: 'idle', next: debut(s, 'worldgames', Math.max(s.day + 30, WG_FIRST)), form: 0, i: 0, mine: 0 }; }
   const g = s.worldgames;
   if (g.card) { // Keine Antwort: zuschauen, normal trainieren und auf Nummer sicher gehen
     if (s.day >= g.until!) meetWorldgames(s, ({ bid: 'skip', train: 'steady', event: 'safe', end: 'done' } as const)[g.card]);

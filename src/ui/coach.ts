@@ -28,18 +28,18 @@ export const coachDrift = (at: number, ran: number): number => (at < COACH_STEPS
 const WHO: Record<CoachStep, CastId> = { army: 'otto', move: 'otto', play: 'otto', pause: 'otto', research: 'mara', city: 'mara', land: 'emil', end: 'emil' };
 /** Unter so vielen Kartenfeldern findet niemand „eine andere Stelle in deinem Land“. */
 export const COACH_ROOM = 6;
-/** Schritte, bei denen ein Knopf die Karte an die richtige Stelle rückt. */
-const SHOW = new Set<CoachStep>(['army', 'move', 'land']);
+/** Schritte, bei denen ein Knopf an die richtige Stelle führt: auf der Karte oder ins passende Fenster. */
+const SHOW = new Set<CoachStep>(['army', 'move', 'research', 'city', 'land']);
 /** Wege nach der Einführung: Bild und Thema der Spielhilfe. */
 export const COACH_WAYS = [['factory', 'cities'], ['summit', 'friends'], ['tank', 'war']] as const;
 
-export interface CoachCtx { at: number; fresh: boolean; done: boolean; lost?: boolean; name: string; touch: boolean; esc(v: unknown): string; icon(n: string): string; topic(id: string): number }
+export interface CoachCtx { at: number; fresh: boolean; done: boolean; lost?: boolean; /** „Zeig es mir“ war schon dran: jetzt bietet der Berater an, es selbst zu machen */ shown?: boolean; name: string; touch: boolean; esc(v: unknown): string; icon(n: string): string; topic(id: string): number }
 export function coachHtml(c: CoachCtx): string {
   const { esc } = c, id = COACH_STEPS[c.at], n = COACH_STEPS.length - 1, end = id === 'end';
   const say = c.lost && id === 'move' ? 'co_lost' : c.touch && ['army', 'move', 'play', 'pause', 'research'].includes(id) ? `co_${id}T` : `co_${id}`;
   const dots = `<span class="dots" role="img" aria-label="${esc(t('co_of', { v: Math.min(c.at + 1, n), t: n }))}">${COACH_STEPS.slice(0, n).map((_, i) => `<i class="${i < c.at ? 'on' : i === c.at ? 'now' : ''}"></i>`).join('')}</span>`;
   const ways = end ? `<div class="ways3">${COACH_WAYS.map(([art, topic], i) => `<button data-a="help" data-v="${c.topic(topic)}">${artHtml(art)}<span>${esc(t('co_way' + i))}</span></button>`).join('')}</div>` : '';
   const row = end ? `<button data-a="coachEnd" aria-pressed="true">${c.icon('Play')}${esc(t('co_go'))}</button>`
-    : `${SHOW.has(id) ? `<button data-a="coachShow">${c.icon('MapPin')}${esc(t('co_show'))}</button>` : ''}<button class="link" data-a="coachSkip">${esc(t('co_skip'))}</button><button class="link" data-a="coachEnd">${esc(t('co_quit'))}</button>`;
+    : `${SHOW.has(id) && c.shown ? `<button data-a="coachDo" aria-pressed="true">${c.icon('Hand')}${esc(t('co_do'))}</button>` : SHOW.has(id) ? `<button data-a="coachShow">${c.icon('MapPin')}${esc(t('co_show'))}</button>` : ''}<button class="link" data-a="coachSkip">${esc(t('co_skip'))}</button><button class="link" data-a="coachEnd">${esc(t('co_quit'))}</button>`;
   return `<section class="coach${c.fresh ? ' new' : ''}" role="note" aria-live="polite"><div class="say">${castHtml(WHO[id])}<div><small>${c.at && c.done ? `<em>${esc(t('co_ok'))}</em>` : esc(t('co_title'))}${dots}</small><h2>${esc(t(`co_${id}_h`, { name: c.name }))}</h2><p>${esc(t(say))}</p></div></div>${ways}<div class="row">${row}</div></section>`;
 }

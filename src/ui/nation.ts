@@ -18,7 +18,7 @@ export function nationHtml(c: WinCtx): string {
   const part = x ? 1 - nationLeft(s, x.id) / NATION_DAYS[x.tier] : 0;
   const now = x
     ? `<div class="now pic">${artHtml(x.art)}<b>${esc(t('nw_now', { x: t('nw_' + x.id) }))}</b><span class="hint">${esc(t('nw_left', { n: nationDays(s, x.id) }))}</span><span class="bar ok"><i style="width:${Math.round(part * 100)}%"></i></span></div>`
-    : `<p class="hint ${tip ? 'warn' : ''}">${esc(t(tip ? 'nw_none' : 'nw_all'))}</p>${best ? `<div class="now pic advice">${artHtml(best.art)}<small>${esc(t('gv_best'))}</small><b>${esc(t('nw_' + best.id))}</b><span class="hint">${esc(nationGain(c, best))} · ${esc(t('nw_days', { n: nationDays(s, best.id) }))}</span><button data-cmd="${esc(JSON.stringify({ t: 'nation', id: best.id }))}">${c.icon('Flag')}${esc(t('nw_go'))}</button></div>` : ''}`;
+    : `<p class="hint ${tip ? 'warn' : ''}">${esc(t(tip ? 'nw_none' : 'nw_all'))}</p>${best ? `<div class="now pic advice">${artHtml(best.art)}<small>${esc(t('gv_best'))}</small><b>${esc(t('nw_' + best.id))}</b><span class="hint">${esc(nationGain(c, best))}, ${esc(t('nw_days', { n: nationDays(s, best.id) }))}</span><button data-cmd="${esc(JSON.stringify({ t: 'nation', id: best.id }))}">${c.icon('Flag')}${esc(t('nw_go'))}</button></div>` : ''}`;
   const war = enemiesOf(s, s.player).length ? `<p class="hint">${esc(t('nw_war', { a: Math.round((NATION_WAR.might - 1) * 100), b: Math.round((1 - NATION_WAR.wealth) * 100) }))}</p>` : '';
   const cols = NATION_BRANCHES.map((b) => `<section><h3>${esc(t('nw_b_' + b))}</h3>${[1, 2, 3, 4, 5].map((tier) => {
     const cards = NATION.filter((y) => y.branch === b && y.tier === tier).map((y) => {

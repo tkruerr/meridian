@@ -5,7 +5,7 @@ import { canRally, rallyCost, type Command } from './actions';
 import { RALLY_AMOUNT } from './balance';
 import { resPrice } from './cities';
 import { relation } from './diplomacy';
-import { creditsOf, loanBlock, loanRate, loanSum } from './loan';
+import { creditsOf, loanBlock, loanRate, loanSum, shaky } from './loan';
 import { WONDERS, stability, COURSES, TAX } from './mods';
 import { OCC, foreignShare, occOf } from './occupation';
 import { PROJECTS, canBuild, projectCost } from './projects';
@@ -40,6 +40,25 @@ export function buyRemedy(s: GameState, p: number): Remedy | null {
   return cmds.length ? { id: 'buy', cmds, v: 0, cost, n: cmds.length } : null;
 }
 
+/** Verkauft, was übrig ist, an Länder in Not, die besten Freunde zuerst. `keep` Einheiten je Rohstoff bleiben als Reserve im Land.
+ * Seltene Erden verkauft nur der Spieler selbst, denn sie beschleunigen die Forschung. `cost` ist negativ: Gold am Tag. */
+export function sellRemedy(s: GameState, p: number, keep = 0): Remedy | null {
+  const cmds: Command[] = [], took = new Map<number, number>();
+  let gain = 0;
+  if (!s.countries[p]?.alive) return null;
+  for (const r of [0, 1, 2] as Res[]) {
+    let left = surplus(s, p, r) - keep;
+    if (left <= 0) continue;
+    const buyers = s.countries.filter((c) => goodsBlock(s, p, c.id, r, true) === '').sort((a, b) => relation(s, p, b.id) - relation(s, p, a.id) || a.id - b.id);
+    for (const c of buyers) {
+      const room = MAX_IMPORTS - (s.trades ?? []).filter((t) => t.b === c.id && t.r >= 0).length - (took.get(c.id) ?? 0), n = Math.min(left, room, -surplus(s, c.id, r));
+      for (let k = 0; k < n; k++) { cmds.push({ t: 'deal', target: c.id, r, sell: true }); gain += resPrice(s, r); }
+      if (n > 0) { left -= n; took.set(c.id, (took.get(c.id) ?? 0) + n); }
+    }
+  }
+  return cmds.length ? { id: 'sell', cmds, v: 0, cost: -gain, n: cmds.length } : null;
+}
+
 /** Verkauft niemand, hilft das eigene Land: So viele Vorkommen ausbauen, wie fehlen und wie die Kasse hergibt. */
 export function mineRemedy(s: GameState, p: number): Remedy | null {
   const cmds: Command[] = [], price = mineCost(s, p);
@@ -53,7 +72,7 @@ export function mineRemedy(s: GameState, p: number): Remedy | null {
 }
 
 /** Was hebt die Stabilität am meisten? v: so viele Punkte steigt der Zielwert. */
-export function calmRemedy(s: GameState, p: number): Remedy | null {
+export function calmRemedy(s: GameState, p: number, min = 55): Remedy | null {
   const k = s.countries[p], st = s.stats[p], list: Remedy[] = [];
   const add = (id: string, cmd: Command, v: number, cost = 0) => { if (Math.round(v) >= 3) list.push({ id, cmds: [cmd], v: Math.round(v), cost, n: 1 }); };
   const tax = k.tax ?? 0;
@@ -62,7 +81,7 @@ export function calmRemedy(s: GameState, p: number): Remedy | null {
   if (canRally(s, p)) add('rally', { t: 'rally' }, 30 * Math.min(RALLY_AMOUNT, k.weary ?? 0), rallyCost(s, p));
   if ((k.course ?? 'balance') !== 'welfare' && canCourse(s, p, 'welfare')) add('course', { t: 'course', id: 'welfare' }, (COURSES.welfare.stab ?? 0) - (COURSES[k.course ?? 'balance'].stab ?? 0), courseCost(s, p));
   // Beruhigt sich das Land schon von selbst, ist nichts zu tun
-  if (stabTarget(s, p).value >= 55) return null;
+  if (stabTarget(s, p).value >= min) return null;
   return list.sort((a, b) => b.v - a.v)[0] ?? null;
 }
 
@@ -97,7 +116,7 @@ export function bestSpend(s: GameState, p: number, only?: readonly Spend['id'][]
   if (!may('loan') || creditsOf(s, p).length >= SPEND_LOANS) return null;
   let best: Spend | null = null;
   for (const c of s.countries) for (const size of [2, 1, 0]) {
-    if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;
+    if (c.id === p || !c.alive || stability(s, c.id) < 50 || relation(s, p, c.id) < 0 || shaky(s, c.id) || enemiesOf(s, c.id).length || loanBlock(s, p, c.id, size) !== '') continue;
     const sum = loanSum(s, c.id, size), gain = sum * loanRate(s, p, c.id, size);
     if (sum > 0.5 * k.treasury || (best && gain <= best.gain)) continue;
     best = { id: 'loan', what: '', target: c.id, cmds: [{ t: 'lend', target: c.id, size }], cost: sum, gain };

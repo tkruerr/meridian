@@ -7,12 +7,12 @@ import { aiCareer, wanted } from './career';
 import { citiesOf, harborCell, resPrice } from './cities';
 import { canPropose, propose } from './council';
 import { relation } from './diplomacy';
-import { cellDistance } from './grid';
 import { rand } from './rng';
 import { canSpy, spyChance, spyCost, startSpy } from './spy';
-import { buyWeapon, strike, strikeBlock, weaponBlock, weaponCost } from './strikes';
+import { bestStrike, buyWeapon, strike, weaponBlock, weaponCost } from './strikes';
 import { findWar } from './state';
 import { hasTech } from './tech';
+import { growMine } from './mine';
 import { goodsBlock, makeDeal, makePact, pactBlock, pactSlots, pactsOf, surplus } from './trade';
 import { appoint, canAppoint, generalCost } from './units';
 import { type GameState, type Res, type SpyOp, type StrikeKind } from './types';
@@ -22,7 +22,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   const war = enemies.length > 0, days = c.treasury / inc; // Schatz in Tagen Einkommen
 
   // Generäle: Begabungen nach Lage und Wesen
-  const press = war ? enemies.reduce((v, e) => v + warScore(s, findWar(s, id, e)!, id), 0) >= 0 : c.aggression >= 0.5;
+  const press = war ? enemies.reduce((v, e) => { const w = findWar(s, id, e); return w ? v + warScore(s, w, id) : v; }, 0) >= 0 : c.aggression >= 0.5;
   if (days > 50 && rand(s) < 0.1) {
     const best = s.armies.filter((a) => a.owner === id && !a.gen && a.kind !== 'fleet').sort((a, b) => b.strength - a.strength || a.id - b.id)[0];
     if (best && c.treasury > 2 * generalCost(s, id) && canAppoint(s, id, best.id)) appoint(s, id, best.id, wanted(press)[rand(s) < 0.5 ? 0 : 1 + Math.floor(rand(s) * 4)]);
@@ -32,10 +32,11 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   // Handel
   if (rand(s) < 0.3) {
     for (const r of [0, 1, 2, 3] as Res[]) {
-      if (surplus(s, id, r) >= (r === 3 ? 1 : 0) || (r === 3 && days < 100) || resPrice(s, r) > (r === 0 ? 0.15 : 0.07) * inc) continue; // Hunger kostet mehr als das Korn
-      const from = seller(s, id, r);
-      if (from >= 0) makeDeal(s, id, from, r, false);
-      break;
+      if (surplus(s, id, r) >= (r === 3 ? 1 : 0) || (r === 3 && days < 100)) continue;
+      const dear = resPrice(s, r) > (r === 0 ? 0.15 : 0.07) * (days > MINE_KEEP ? 3 : 1) * inc; // Hunger kostet mehr als das Korn, und eine volle Kasse darf helfen
+      const from = dear ? -1 : seller(s, id, r);
+      // Zu teuer oder niemand verkauft: Wer Geld hat, baut wie der Spieler das eigene Vorkommen aus. Geht beides nicht, ist der nächste Rohstoff dran
+      if (from >= 0 ? makeDeal(s, id, from, r, false) : r !== 3 && !war && days > MINE_KEEP && growMine(s, id, r)) break;
     }
   }
   if (rand(s) < 0.1 && pactsOf(s, id).length < pactSlots(s, id)) {
@@ -71,6 +72,7 @@ export function aiExtra(s: GameState, id: number, enemies: number[]): void {
   }
 }
 
+const MINE_KEEP = 60; // ab so vielen Tagen Einkommen kauft ein Land auch teuer ein oder baut ein Vorkommen aus
 function seller(s: GameState, id: number, r: Res): number {
   let best = -1, bs = -Infinity;
   for (const o of s.countries) {
@@ -88,23 +90,8 @@ function aiStrikes(s: GameState, id: number, enemies: number[]): void {
   if (c.nukes && c.nukedBy !== undefined && enemies.includes(c.nukedBy)) {
     if (strike(s, id, 'nuke', s.countries[c.nukedBy].capital)) { delete c.nukedBy; return; }
   }
-  const kinds: StrikeKind[] = [];
-  if (c.air && (c.airReady ?? 0) <= s.day) kinds.push('air');
-  if (c.missiles && (c.msReady ?? 0) <= s.day) kinds.push('missile');
-  if (!kinds.length) return;
-  // Wert eines Ziels: alle Truppen im Umkreis des Einschlags, mehr bei laufender Schlacht und auf eigenem Boden
-  const foes = s.armies.filter((a) => enemies.includes(a.owner) && a.kind !== 'fleet');
-  const list = foes.map((a) => {
-    let men = 0;
-    for (const b of foes) if (cellDistance(a.cell, b.cell, s.W) < 2) men += b.strength;
-    return { cell: a.cell, v: men * (a.battle ? 1.6 : 1) * (s.core[a.cell] === id ? 1.5 : 1) };
-  }).sort((a, b) => b.v - a.v || a.cell - b.cell);
-  for (const e of enemies) list.push({ cell: s.countries[e].capital, v: 0 });
-  for (const k of kinds) {
-    // Raketen sind teuer: nur auf lohnende Ziele; Geschwader fliegen, sobald sie bereit sind
-    const x = list.slice(0, 12).concat(list.slice(-enemies.length)).find((y) => (k === 'air' || y.v > 8000) && strikeBlock(s, id, k, y.cell) === '');
-    if (x) { strike(s, id, k, x.cell); return; }
-  }
+  const x = bestStrike(s, id, enemies);
+  if (x) strike(s, id, x.kind, x.cell);
 }
 
 /** Im Krieg den Gegner schwächen, sonst dem verhasstesten Nachbarn schaden oder von Fortgeschrittenen Technik stehlen. */

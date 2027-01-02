@@ -1,6 +1,6 @@
 // Der nächste lohnende Zug im Krieg: eine schwach verteidigte Stadt in Reichweite oder eine eigene, die Hilfe braucht.
 
-import { armyPower, cellDistance, citiesOf, enemiesOf, foeRatio, getPathFinder, isFleet, landmass, mods, siegeDays, UNITS, type Army, type GameState } from '../sim';
+import { armyPower, cellDistance, citiesOf, enemiesOf, foeRatio, getPathFinder, isFleet, landmass, siegeInfo, type Army, type GameState } from '../sim';
 
 export const STRIKE_ODDS = 1.6, STRIKE_REACH = 16, NEAR = 3, GUARD_NEAR = 4, MAX_MARCH = 6, STRIKE_FOES = 1.1, HOME = 5;
 const TRIES = 4, EXPAND = 5000; // Wegsuche nur für die besten Ziele
@@ -78,11 +78,11 @@ export function bestGuard(s: GameState): Move | null {
 
 /** Tage, bis die belagerte Hauptstadt fällt, geschätzt am Belagerer, der am weitesten ist. -1: Feinde stehen davor, die Belagerung hat aber noch nicht begonnen. */
 export function siegeLeft(s: GameState, c: number): number {
-  const cap = s.countries[c].capital, foes = enemiesOf(s, c), need = siegeDays(s, c); let left = -1;
+  const cap = s.countries[c].capital, foes = enemiesOf(s, c); let left = -1;
   for (const a of s.armies) {
     if (!a.siege || a.retreating || !foes.includes(a.owner) || cellDistance(a.cell, cap, s.W) >= 2) continue;
-    const n = Math.max(1, Math.ceil((need - a.siege) / Math.max(0.1, UNITS[a.kind ?? 'inf'].siege * (1 + mods(s, a.owner).siege))));
-    left = left < 0 ? n : Math.min(left, n);
+    const x = siegeInfo(s, a);
+    if (x?.cell === cap) left = left < 0 ? x.left : Math.min(left, x.left);
   }
   return left;
 }

@@ -8,8 +8,8 @@ import { buildBlock, citiesOf } from './cities';
 import { counter } from './counters';
 import { alliesOf } from './diplomacy';
 import type { Fx } from './mods';
-import { grim, dire, quiet } from './pace';
-import type { BuildingId, FactionId, GameState } from './types';
+import { first, grim, dire, quiet } from './pace';
+import type { ChatAct, ChatForm, BuildingId, FactionId, GameState } from './types';
 import { WONDERS } from './mods';
 import { wonderBlock } from './wonders';
 
@@ -25,6 +25,8 @@ export const FACTION_FX: Record<FactionId, { good: Fx; bad: Fx }> = {
 export const RIVAL: Record<FactionId, FactionId> = { army: 'people', people: 'trade', trade: 'science', science: 'army' };
 export const DEMAND_ANSWER = 45, DEMAND_FIRST = 72, DEMAND_PAUSE = 60;
 export const KEEP = 25, BREAK = -25, REFUSE = -10, ENVY = -6, KEEP_GOLD = 12, BREAK_STAB = 3;
+/** Vorschuss: weniger Gold als am Ende, dafür sofort. Wer dann sein Wort bricht, zahlt mehr zurück, als er bekam. */
+export const ADVANCE_SHARE = 2 / 3, ADVANCE_BACK = 1.5;
 
 const inWar = (s: GameState, p: number) => s.wars.some((w) => w.a === p || w.b === p);
 const levels = (s: GameState, p: number, b: BuildingId) => (s.cities ?? []).reduce((n, x) => n + (s.owner[x.cell] === p ? x.b[b] ?? 0 : 0), 0);
@@ -102,12 +104,23 @@ export function demandState(s: GameState): { have: number; goal: number } | null
   const d = s.factions?.demand;
   return d ? { have: Math.min(d.goal, demandDef(d.id).now(s, s.player)), goal: d.goal } : null;
 }
-export const demandGold = (s: GameState): number => Math.max(1, s.stats[s.player].income) * KEEP_GOLD;
+export const demandGold = (s: GameState): number => Math.max(1, s.stats[s.player].income) * KEEP_GOLD * (s.factions?.demand?.chat ? 1 + CHAT_GOLD : 1);
+export const advanceGold = (s: GameState): number => demandGold(s) * ADVANCE_SHARE;
 export function factionFx(s: GameState): Fx[] {
   const m = s.factions?.mood;
   return m ? FACTIONS.flatMap((f) => (m[f] >= HAPPY ? [FACTION_FX[f].good] : m[f] <= ANGRY ? [FACTION_FX[f].bad] : [])) : [];
 }
 
+// ---------- Plauderei vor der Forderung: nur in der Szene ----------
+export const CHAT_GOLD = 0.4, CHAT_MOOD = [-3, 5] as const;
+export const CHAT_FORMS: readonly ChatForm[] = ['hum', 'rush', 'cold', 'party', 'bags', 'tired'], CHAT_ACTS: readonly ChatAct[] = ['joke', 'quick', 'tea'];
+export const chatOpen = (s: GameState): boolean => { const d = s.factions?.demand; return !!d && !d.yes && d.chat === undefined; };
+export const chatForm = (s: GameState): ChatForm => CHAT_FORMS[Math.floor(mix(Math.floor(s.factions!.demand!.until) * 5 + 3, s.player + 17 + (s.relSeed ?? 0)) * CHAT_FORMS.length)];
+export const chatWish = (x: ChatForm): ChatAct => CHAT_ACTS[CHAT_FORMS.indexOf(x) % 3];
+export function chatDemand(s: GameState, c: number, act: ChatAct): boolean {
+  if (c !== s.player || !chatOpen(s) || !CHAT_ACTS.includes(act)) return false;
+  const d = s.factions!.demand!, hit = act === chatWish(chatForm(s)) ? 1 : 0; d.chat = hit; shift(s, d.f, CHAT_MOOD[hit]); return true;
+}
 function shift(s: GameState, f: FactionId, d: number): void {
   const m = s.factions!.mood;
   m[f] = Math.max(0, Math.min(100, m[f] + d));
@@ -115,23 +128,27 @@ function shift(s: GameState, f: FactionId, d: number): void {
 function close(s: GameState, how: 'kept' | 'broken' | 'refused'): void {
   const x = s.factions!, d = x.demand!, k = s.countries[s.player];
   shift(s, d.f, how === 'kept' ? KEEP : how === 'broken' ? BREAK : REFUSE);
-  const gold = how === 'kept' ? demandGold(s) : 0;
+  const gold = how === 'kept' && !d.paid ? demandGold(s) : how === 'broken' && d.paid ? -d.paid * ADVANCE_BACK : 0;
   k.treasury += gold;
   if (how === 'broken') k.stab = Math.max(0, (k.stab ?? 60) - BREAK_STAB);
-  s.events.push({ type: 'demand', f: d.f, id: d.id, how, gold });
+  s.events.push({ type: 'demand', f: d.f, id: d.id, how, gold, ...(d.paid ? { paid: d.paid } : {}) });
   x.last = d.id;
   x.past = [...(x.past ?? []), d.id].slice(-PAST);
   delete x.demand;
   x.next = s.day + DEMAND_PAUSE;
 }
 /** Antwort des Spielers auf eine Forderung. */
-export function answerDemand(s: GameState, c: number, yes: boolean): boolean {
+export function answerDemand(s: GameState, c: number, yes: boolean, advance = false): boolean {
   const d = s.factions?.demand;
   if (c !== s.player || !d || d.yes) return false;
   if (!yes) { close(s, 'refused'); return true; }
   d.yes = true;
   d.until = s.day + demandDef(d.id).days;
   shift(s, RIVAL[d.f], ENVY);
+  if (advance) {
+    d.paid = advanceGold(s); s.countries[c].treasury += d.paid;
+    s.events.push({ type: 'demand', f: d.f, id: d.id, how: 'advance', gold: d.paid });
+  }
   return true;
 }
 
@@ -143,7 +160,7 @@ function mix(a: number, b: number): number {
 export function factionStep(s: GameState): void {
   const p = s.player;
   if (p < 0 || !s.countries[p]?.alive) return;
-  const x = (s.factions ??= { mood: { army: 50, trade: 50, people: 50, science: 50 }, next: s.day + DEMAND_FIRST });
+  const x = (s.factions ??= { mood: { army: 50, trade: 50, people: 50, science: 50 }, next: s.day + first(s, DEMAND_FIRST, 813, 22, 55) });
   if (s.day % FACTION_STEP === 0) for (const f of FACTIONS) {
     const t = factionTarget(s, f).value, v = x.mood[f];
     x.mood[f] = v < t ? Math.min(t, v + 1) : Math.max(t, v - 1);

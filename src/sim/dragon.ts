@@ -4,7 +4,7 @@
 
 import { cellDistance } from './grid';
 import type { Fx } from './mods';
-import { asking, grim, quiet } from './pace';
+import { debut, asking, grim, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { Army, DragonAct, DragonJob, DragonKind, GameState } from './types';
@@ -120,7 +120,7 @@ function land(s: GameState): void { // Auftrag erledigt
 }
 export function dragonStep(s: GameState): void {
   if (!here(s)) { if (s.dragon?.card) delete s.dragon.card; return; }
-  if (!s.dragon) { if (s.day < 5) return; s.dragon = { next: Math.max(s.day + 30, DGN_FIRST + Math.floor(odd(s, 1) * DGN_SPREAD)) }; }
+  if (!s.dragon) { if (s.day < 5) return; s.dragon = { next: debut(s, 'dragon', Math.max(s.day + 30, DGN_FIRST + Math.floor(odd(s, 1) * DGN_SPREAD))) }; }
   const d = s.dragon;
   if (d.sold) return;
   if (d.card) { if (s.day >= d.until!) { if (d.card === 'egg') { delete d.card; d.next = s.day + 150; } else meetDragon(s, dragonAdvice(s)); } return; }

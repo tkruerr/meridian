@@ -17,7 +17,7 @@ export function aftermathCard(c: WinCtx): string {
   // Was gerade nicht geht, steht unten
   const ids = [...AFTER_IDS].sort((a, b) => Number(!!afterBlock(s, a)) - Number(!!afterBlock(s, b)));
   const btns = ids.map((id) => {
-    const b = afterBlock(s, id), cost = AFTER_COST[id] ? ` · ${t('afCost', { v: fmt(afterCost(s, id)) })}` : '';
+    const b = afterBlock(s, id), cost = AFTER_COST[id] ? `, ${t('afCost', { v: fmt(afterCost(s, id)) })}` : '';
     return `<button data-cmd="${esc(JSON.stringify({ t: 'aftermath', id }))}" ${b ? 'disabled' : ''}>${c.icon(ICON[id])}<span>${esc(t('af_' + id))}<small>${esc(b === 'won' ? t('afOnlyWon') : b === 'gold' ? t('bb_gold') + cost : t('afd_' + id, v) + cost)}</small></span></button>`;
   }).join('');
   // Was der Krieg verschoben hat: fremdes Kernland in deiner Hand und eigenes in der des Gegners

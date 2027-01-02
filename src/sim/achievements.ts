@@ -77,6 +77,10 @@ export const ACHIEVEMENTS = [
   C('bazaar', 'star', 3, (s, p) => (s.bazaar?.arts ?? []).filter((a) => s.owner[a.cell] === p).length),
   C('artthief', 'star', 1, (s) => counter(s, 'bazaarLoot')),
   C('stormaid', 'star', 3, (s) => counter(s, 'stormAid')),
+  C('turned', 'swords', 1, (s) => counter(s, 'turned')),
+  C('gaveback', 'heart', 1, (s) => counter(s, 'gaveback')),
+  C('regained', 'flag', 1, (s) => counter(s, 'regained')),
+  C('tide', 'medal', 1, (s) => counter(s, 'tide')),
   C('nap', 'medal', 1, (s) => counter(s, 'nap')),
   C('phoenix', 'star', 1, (s) => counter(s, 'phoenix')),
   C('fence', 'shield', 1, (s) => counter(s, 'fence')),
@@ -97,7 +101,18 @@ export const ACHIEVEMENTS = [
   T('pacifist', 'heart', (s) => s.day >= 3650 && counter(s, 'cells') === 0),
 ];
 export type AchievementId = string;
+/** Im Exil gibt es keine Orden für Handel oder volle Kassen: Erst muss das Land zurück sein. */
 export function earned(s: GameState): string[] {
   const p = s.player;
-  return p < 0 ? [] : ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
+  if (p < 0 || !s.countries[p].alive) return [];
+  const met = ACHIEVEMENTS.filter((a) => a.test(s, p)).map((a) => a.id);
+  if (!s.given) return met;
+  s.given = s.given.filter((id) => met.includes(id)); // einmal verloren und selbst zurückgeholt zählt wieder
+  return met.filter((id) => !s.given!.includes(id));
+}
+/** Zu Beginn oder nach der Übernahme eines Landes: Was es schon hat, ist nicht dein Verdienst. */
+export function markGiven(s: GameState): void {
+  delete s.given;
+  const met = earned(s);
+  if (met.length) s.given = met;
 }

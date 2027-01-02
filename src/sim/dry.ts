@@ -3,7 +3,7 @@
 
 import { disbandArmy } from './actions';
 import { MERC_UPKEEP_FACTOR } from './balance';
-import { debtsOf, lend, loanBlock, loanRate, loanSum } from './loan';
+import { debtsOf, lend, loanBlock, loanRate, loanSum, stretchLoans, stretchSave } from './loan';
 import { addStab } from './realm';
 import { REST_UPKEEP, resting, restBlock, setRest } from './rest';
 import { enemiesOf, updateStats } from './state';
@@ -12,12 +12,18 @@ import { takeWarbond, warbondTakeBlock } from './warbond';
 import type { Army, DryAct, GameState } from './types';
 import { UNITS } from './units';
 
-export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 200, DRY_SHARE = 0.8;
+export const DRY_START = 60, DRY_LEFT = 20, DRY_DAYS = 30, DRY_REST = 120, DRY_SHARE = 0.8, DRY_ARMY = 0.5; // kostet das Heer weniger als die Hälfte der Einnahmen, liegt es nicht am Heer
 export const DRY_HOME_STAB = 3, DRY_TAX = 40, DRY_TAX_STAB = -8;
-export const DRY_ACTS: readonly DryAct[] = ['rest', 'home', 'bond', 'loan', 'tax', 'wait'];
+export const DRY_ACTS: readonly DryAct[] = ['rest', 'stretch', 'home', 'bond', 'loan', 'tax', 'wait'];
 
 /** Was am Tag übrig bleibt, mit Tribut, Reparationen und Schutzgeld. */
 export const dryNet = (s: GameState): number => dayNet(s, s.player);
+/** Klamm im Frieden: Es bleibt kaum etwas übrig, und in der Truhe liegt fast nichts. Pleite geht so niemand, aber bauen kann man auch nicht. */
+export const TIGHT_DAYS = 15, TIGHT_GOLD = 8, TIGHT_NET = 0.12;
+export function dryTight(s: GameState): boolean {
+  const p = s.player, inc = Math.max(0.05, s.stats[p]?.income ?? 0);
+  return !enemiesOf(s, p).length && s.countries[p].treasury < TIGHT_GOLD * inc && dryNet(s) < TIGHT_NET * inc;
+}
 /** So viele Tage reicht das Gold noch; unendlich, wenn mehr hereinkommt als hinausgeht. */
 export function dryLeft(s: GameState): number {
   const k = s.countries[s.player], v = dryNet(s);
@@ -41,13 +47,19 @@ export function dryHome(s: GameState): Army[] {
   const mine = s.armies.filter((a) => a.owner === p), all = mine.reduce((n, a) => n + raw(a), 0);
   const land = mine.filter((a) => a.kind !== 'fleet' && !a.battle).sort((a, b) => Number(!!b.merc) - Number(!!a.merc) || a.strength - b.strength || a.id - b.id);
   const army = armyPay(s), out: Army[] = [];
-  let up = x.income - dryNet(s);
+  let up = x.income - dryNet(s), pay = army;
   for (const a of land) {
     if (up <= DRY_SHARE * x.income || out.length >= land.length - 1) break;
-    out.push(a); up -= all > 0 ? (raw(a) / all) * army : 0;
+    // Liegt es nicht am Heer, sondern an Schulden oder der Verwaltung, geht höchstens die Hälfte: Sonst steht das Land schutzlos da und ist trotzdem pleite
+    if (pay <= DRY_ARMY * x.income && out.length >= Math.max(1, Math.floor(land.length / 2))) break;
+    const cost = all > 0 ? (raw(a) / all) * army : 0;
+    out.push(a); up -= cost; pay -= cost;
   }
   return out;
 }
+/** Lohnt es sich, mit den Geldgebern zu reden? Nur, wenn die Raten spürbar drücken. */
+export const DRY_STRETCH = 0.08;
+export const dryStretch = (s: GameState): number => { const v = stretchSave(s); return v >= DRY_STRETCH * Math.max(0.05, s.stats[s.player].income) ? v : 0; };
 /** Wer leiht am günstigsten? Die mittlere Summe, sonst die kleine. */
 export function dryLender(s: GameState): { from: number; size: number; gold: number; rate: number } | null {
   for (const size of [1, 0]) {
@@ -59,15 +71,16 @@ export function dryLender(s: GameState): { from: number; size: number; gold: num
 export const dryTax = (s: GameState): number => Math.max(0.05, s.stats[s.player].income) * DRY_TAX;
 export const dryOpen = (s: GameState): boolean => !!s.dry && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const dryBlock = (s: GameState, act: DryAct): '' | 'war' | 'few' | 'nobody' | 'peace' | 'owed' | 'trust' =>
-  act === 'rest' ? (dryRest(s) ? '' : 'few') : act === 'home' ? (enemiesOf(s, s.player).length ? 'war' : dryHome(s).length ? '' : 'few') : act === 'bond' ? warbondTakeBlock(s) : act === 'loan' && !dryLender(s) ? 'nobody' : '';
+  act === 'rest' ? (dryRest(s) ? '' : 'few') : act === 'stretch' ? (dryStretch(s) ? '' : 'few') : act === 'home' ? (enemiesOf(s, s.player).length ? 'war' : dryHome(s).length ? '' : 'few') : act === 'bond' ? warbondTakeBlock(s) : act === 'loan' && !dryLender(s) ? 'nobody' : '';
 
 /** Was gerade zur Wahl steht: Kaserne, wenn sie reicht, im Frieden sonst Entlassungen, im Krieg eine Anleihe beim eigenen Volk. */
-export const dryActs = (s: GameState): DryAct[] => { const war = enemiesOf(s, s.player).length > 0, rest = dryRest(s) > 0; return DRY_ACTS.filter((a) => (a === 'rest' ? rest : a === 'home' ? !war && !rest : a === 'bond' ? war : true)); };
+export const dryActs = (s: GameState): DryAct[] => { const war = enemiesOf(s, s.player).length > 0, rest = dryRest(s) > 0; return DRY_ACTS.filter((a) => (a === 'rest' ? rest : a === 'stretch' ? dryStretch(s) > 0 : a === 'home' ? !war && !rest : a === 'bond' ? war : true)); };
 export function meetDry(s: GameState, act: DryAct): boolean {
   if (!dryOpen(s) || !DRY_ACTS.includes(act) || dryBlock(s, act)) return false;
   const p = s.player;
   let n = 0;
   if (act === 'rest') { n = dryRest(s); setRest(s, p, true); }
+  else if (act === 'stretch') n = stretchLoans(s);
   else if (act === 'home') { for (const a of dryHome(s)) if (disbandArmy(s, p, a.id)) n++; addStab(s, p, DRY_HOME_STAB); }
   else if (act === 'bond') { if (!takeWarbond(s)) return false; }
   else if (act === 'loan') { const l = dryLender(s)!; if (!lend(s, l.from, p, l.size)) return false; }
@@ -79,8 +92,9 @@ export function meetDry(s: GameState, act: DryAct): boolean {
 }
 export function dryStep(s: GameState): void {
   const p = s.player;
-  if (s.dry && (!dryOpen(s) || s.day > s.dry || dryLeft(s) > 3 * DRY_LEFT)) delete s.dry;
-  if (!s.cities || p < 0 || s.dry || s.exile || s.day % 3 || s.day < Math.max(DRY_START, s.dryNext ?? 0) || !s.countries[p].alive || s.speech || s.clash || s.need || dryLeft(s) > DRY_LEFT) return;
+  if (s.dry && (!dryOpen(s) || s.day > s.dry || (dryLeft(s) > 3 * DRY_LEFT && !dryTight(s)))) delete s.dry;
+  if (p >= 0 && s.countries[p]?.alive && dryTight(s)) s.tightAt ??= s.day; else delete s.tightAt;
+  if (!s.cities || p < 0 || s.dry || s.exile || s.day % 3 || s.day < Math.max(DRY_START, s.dryNext ?? 0) || !s.countries[p].alive || s.speech || s.clash || s.need || (dryLeft(s) > DRY_LEFT && s.day - (s.tightAt ?? s.day) < TIGHT_DAYS)) return;
   s.dry = s.day + DRY_DAYS;
   s.dryNext = s.day + DRY_REST;
   s.events.push({ type: 'dry', how: 'start' });

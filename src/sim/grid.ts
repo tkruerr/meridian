@@ -34,3 +34,10 @@ export function cellDistance(a: number, b: number, W: number): number {
 export function cellLat(y: number, H: number): number {
   return 90 - ((y + 0.5) * 180) / H;
 }
+
+/** Entfernung auf der Kugel in Kilometern: Zellen allein überschätzen weite Wege im Norden. */
+export function kmBetween(a: number, b: number, W: number, H: number): number {
+  const r = Math.PI / 180, la = cellLat((a / W) | 0, H) * r, lb = cellLat((b / W) | 0, H) * r;
+  const lon = (dxWrap(a % W, b % W, W) * 360 * r) / W;
+  return 6371 * Math.acos(Math.min(1, Math.max(-1, Math.sin(la) * Math.sin(lb) + Math.cos(la) * Math.cos(lb) * Math.cos(lon))));
+}

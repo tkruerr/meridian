@@ -5,6 +5,7 @@
 // Bedrohung (0 … 100) je Land steigt durch Eroberung und Kriegserklärungen und lässt Nachbarn
 // zusammenrücken: erst Bündnisse, ab THREAT_COALITION auch gemeinsame Kriege (siehe ai-diplomacy.ts).
 
+import { dutyMood } from './duty';
 import { crestCall } from './crest';
 import {
   THREAT_LOSS_FACTOR,
@@ -36,8 +37,10 @@ import { blocBonus } from './blocs';
 import { cellDistance } from './grid';
 import { mods } from './mods';
 import { atWar, hasTruce, rebuildAccessMatrix, rebuildWarMatrix } from './state';
+import { cellWeight, noteWild } from './wild';
 import { NONE as NO_ONE, type GameState, type League, type War } from './types';
 import { ruleDrift, ruleOf, RULES } from './vassal';
+import { addMen } from './volunteers';
 
 const NONE = NO_ONE; // lokal: in den Schleifen über alle Zellen ist ein importierter Wert im Testlauf spürbar langsamer
 
@@ -257,21 +260,52 @@ function mayJoin(s: GameState, j: number, enemy: number): boolean {
 
 /** Wer würde b beistehen, wenn a ihm jetzt den Krieg erklärt? (Vorschau für die Oberfläche) */
 export function warJoiners(s: GameState, a: number, b: number): number[] {
-  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b));
+  return defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && !tooFar(s, j, a, b) && !tooWeak(s, j, a, b) && !sendsMen(s, j, b, a) && !giftsMen(s, j, b, a));
+}
+const CORPS_NEAR = 45, CORPS_PART = 0.08, CORPS_MEN = 0.3, GIFT_MEN = 0.3;
+/** Ein kleiner oder ferner Vasall zieht nicht selbst in den Krieg seines Herrn: Er käme nie an die Front und schickt ihm lieber Männer.
+ *  Die Vasallen des Spielers kämpfen eher selbst mit, wenn sie an sein Land grenzen. */
+export function sendsMen(s: GameState, j: number, lord: number, foe: number): boolean {
+  if (!s.cities || j === s.player || s.countries[j].overlord !== lord || s.stats[j].neighbors.includes(foe)) return false;
+  const far = (x: number): boolean => cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) > CORPS_NEAR;
+  return s.stats[j].armyStrength < CORPS_PART * s.stats[foe].armyStrength || (far(foe) && (!s.stats[j].neighbors.includes(lord) || (lord !== s.player && !topArmy(s, j))));
+}
+/** Auch schwache und ferne Verbündete stehen dem Opfer nur mit Männern bei: Ihre Kriegserklärung bliebe auf dem Papier, denn gekämpft wird nie. Dem Spieler stehen alle selbst bei. */
+export function giftsMen(s: GameState, j: number, friend: number, foe: number): boolean {
+  if (!s.cities || s.player < 0 || friend === s.player || j === s.player || j === foe || s.countries[j].overlord === friend || s.countries[friend].overlord === j || s.stats[j].neighbors.includes(foe)) return false;
+  return s.stats[j].armyStrength < JOIN_PART * s.stats[foe].armyStrength || (cellDistance(s.countries[j].capital, s.countries[foe].capital, s.W) > JOIN_NEAR && !topArmy(s, j));
+}
+/** Wer dem Opfer b nur Männer schickt, wenn a es angreift. */
+export const warGivers = (s: GameState, a: number, b: number): number[] => defendersOf(s, b).filter((j) => j !== a && mayJoin(s, j, a) && !staysOut(s, j, a, b) && giftsMen(s, j, b, a));
+const topArmy = (s: GameState, j: number): boolean => s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length < JOIN_BIG;
+/** Die Hilfstruppen dieser Vasallen gehen in die Reserve des Lehnsherrn. */
+function corps(s: GameState, lord: number, foe: number): void {
+  let men = 0;
+  for (const j of vassalsOf(s, lord)) {
+    if (!mayJoin(s, j, foe) || !sendsMen(s, j, lord, foe)) continue;
+    const n = Math.floor(Math.max(0, s.countries[j].manpower) * CORPS_MEN);
+    s.countries[j].manpower -= n; men += n;
+  }
+  for (const j of warGivers(s, foe, lord)) {
+    const n = Math.floor(Math.max(0, s.countries[j].manpower) * GIFT_MEN);
+    s.countries[j].manpower -= n; men += n;
+  }
+  addMen(s.countries[lord], men);
+  if (lord === s.player && men >= 1000) s.events.push({ type: 'corps', men, foe });
 }
 /** Wer weiter weg ist und nicht zu den stärksten Heeren zählt, kann in fremden Kriegen nichts ausrichten und bleibt zu Hause: Sonst wird aus
- *  einem Angriff mehrerer Länder ein Krieg jeder gegen jeden. Bündnisse des Spielers, Vasallen und Lehnsherren gelten immer. */
+ *  einem Angriff mehrerer Länder ein Krieg jeder gegen jeden. Dem Spieler stehen alle bei, Vasallen und Lehnsherren gelten immer; für seine Partner gilt dasselbe wie für Bots. */
 export const JOIN_NEAR = 120, JOIN_BIG = 12;
 export function tooFar(s: GameState, j: number, a: number, b: number): boolean {
-  if (!s.cities || s.player < 0 || [j, a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
+  if (!s.cities || s.player < 0 || [a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
   const near = (x: number): boolean => s.stats[j].neighbors.includes(x) || cellDistance(s.countries[j].capital, s.countries[x].capital, s.W) <= JOIN_NEAR;
-  return !near(a) && !near(b) && s.countries.filter((k) => k.alive && s.stats[k.id].armyStrength > s.stats[j].armyStrength).length >= JOIN_BIG;
+  return !near(a) && !near(b) && !topArmy(s, j);
 }
-/** Ein Bot zieht nicht für einen anderen in einen Krieg, in dem er nur untergeht: wenn sein Heer neben dem des Angreifers kaum zählt oder er schon
- *  gegen mehrere kämpft. Bündnisse des Spielers, Vasallen und Lehnsherren gelten immer. */
+/** Niemand zieht für einen anderen in einen Krieg, in dem er nur untergeht: wenn sein Heer neben dem des Angreifers kaum zählt oder er schon
+ *  gegen mehrere kämpft. Dem Spieler stehen alle bei, Vasallen und Lehnsherren gelten immer; für seine Partner gilt dasselbe wie für Bots. */
 export const JOIN_PART = 0.12, JOIN_BUSY = 2;
 export function tooWeak(s: GameState, j: number, a: number, b: number): boolean {
-  if (!s.cities || [j, a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
+  if (!s.cities || [a, b].includes(s.player) || s.countries[j].overlord === b || s.countries[b].overlord === j) return false;
   return s.stats[j].armyStrength < JOIN_PART * s.stats[a].armyStrength || s.wars.filter((w) => w.a === j || w.b === j).length >= JOIN_BUSY;
 }
 export const FRIEND_OUT = 50; // ab dieser Beziehung zieht niemand für einen Dritten gegen den Spieler in den Krieg
@@ -325,8 +359,12 @@ export function onWarDeclared(s: GameState, a: number, b: number, independence =
     openWar(s, j, a).help = b;
     s.events.push({ type: 'callToArms', ally: j, helps: b, against: a });
   }
+  if (s.cities && !alone) { corps(s, a, b); corps(s, b, a); }
+  // Der Spieler erfährt, warum er diesmal nicht mitzieht; wer doch helfen will, erklärt dem Angreifer selbst den Krieg
+  const p = s.player;
+  if (!alone && p >= 0 && p !== a && !helpers.includes(p) && defendersOf(s, b).includes(p) && mayJoin(s, p, a)) s.events.push({ type: 'homeStay', ally: b, foe: a, far: tooFar(s, p, a, b) });
   for (const j of vassalsOf(s, a)) {
-    if (!mayJoin(s, j, b)) continue;
+    if (!mayJoin(s, j, b) || sendsMen(s, j, a, b)) continue;
     openWar(s, j, b).help = a;
     s.events.push({ type: 'callToArms', ally: j, helps: a, against: b });
   }
@@ -366,24 +404,25 @@ export function diplomacyStep(s: GameState): void {
  * gemessen an der eigenen Größe. Netto gerechnet, damit hin und her wechselnde Frontzellen nicht zählen.
  */
 function threatStep(s: GameState): void {
-  const foreign = new Int32Array(s.countries.length);
-  const held = new Int32Array(s.countries.length); // auch Kerngebiet untergegangener Länder
+  noteWild(s);
+  const foreign = new Float64Array(s.countries.length), weight = s.countries.map((c) => cellWeight(s, c.id));
+  const held = new Float64Array(s.countries.length); // auch Kerngebiet untergegangener Länder
   const { landCells, owner, core } = s, NO = NONE, alive = Uint8Array.from(s.countries, (c) => (c.alive ? 1 : 0));
   for (let k = 0; k < landCells.length; k++) {
     const i = landCells[k], o = owner[i], c = core[i];
     if (c === o || o === NO || c === NO) continue;
-    held[o]++;
-    foreign[o] += alive[c];
+    held[o] += weight[c];
+    foreign[o] += alive[c] * weight[c];
   }
   for (const c of s.countries) {
-    const now = foreign[c.id];
+    const now = Math.round(foreign[c.id]);
     const gain = c.foreignCells >= 0 ? now - c.foreignCells : 0;
     c.foreignCells = now;
     if (gain > 0 && c.alive) addThreat(s, c.id, ((THREAT_GROWTH * gain) / Math.max(50, s.stats[c.id].cells - gain)) * Math.max(0.2, 1 + mods(s, c.id).threat));
     // Wer Erobertes wieder verliert, wirkt weniger bedrohlich: so endet eine Koalition, wenn sie ihr Ziel erreicht.
     // Gezählt wird alles gehaltene fremde Kerngebiet, damit der Untergang eines Landes nicht als Verlust gilt.
-    const loss = c.heldForeign !== undefined ? c.heldForeign - held[c.id] : 0;
-    c.heldForeign = held[c.id];
+    const loss = c.heldForeign !== undefined ? c.heldForeign - Math.round(held[c.id]) : 0;
+    c.heldForeign = Math.round(held[c.id]);
     if (loss > 0 && c.alive && c.threat > 0) addThreat(s, c.id, -(THREAT_LOSS_FACTOR * THREAT_GROWTH * loss) / Math.max(50, s.stats[c.id].cells + loss));
   }
 }
@@ -444,6 +483,9 @@ function relationsStep(s: GameState): void {
   for (const c of s.countries) tie(c.id, c.overlord);
   for (const x of s.alliances) tie(x.a, x.b);
   for (const l of s.leagues ?? []) for (const a of l.members) for (const b of l.members) tie(a, b);
+  // Zölle zwischen Handelspartnern (duty.ts)
+  const mood = new Map<number, number>();
+  for (const t of s.trades ?? []) if (t.r < 0) { const v = dutyMood(s, t.a, t.b); if (v) mood.set(Math.min(t.a, t.b) * n + Math.max(t.a, t.b), v); }
   const p = s.player;
   // Drift: Partner Richtung +50, alle anderen Richtung 0
   for (let a = 0; a < n; a++) {
@@ -456,7 +498,7 @@ function relationsStep(s: GameState): void {
       if (v0 >= 0) v = ruleDrift(r, ruleOf(s, v0));
       else if (link[a * n + b] === 1) v = r < 50 ? Math.min(50, r + REL_ALLY_DRIFT) : r;
       else {
-        const base = bases[a * n + b] + (s.pals && ((a === p && s.pals.includes(b)) || (b === p && s.pals.includes(a))) ? PAL_REL : 0);
+        const base = bases[a * n + b] + (mood.get(a * n + b) ?? 0) + (s.pals && ((a === p && s.pals.includes(b)) || (b === p && s.pals.includes(a))) ? PAL_REL : 0);
         if (r > base) v = Math.max(base, r - REL_DECAY);
         else if (r < base) v = Math.min(base, r + REL_DECAY);
       }

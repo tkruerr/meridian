@@ -6,7 +6,7 @@ import { citiesOf } from './cities';
 import { addRelation, allied, linked } from './diplomacy';
 import { cedeLand, HEARTS_CELLS } from './hearts';
 import { stability } from './mods';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, lacks } from './state';
 import { cityLand } from './treaty';
@@ -47,7 +47,7 @@ export function courtStep(s: GameState): void {
   const p = s.player, x = s.stray;
   if (!s.cities || p < 0 || s.exile || !s.countries[p].alive) return;
   if (!x) {
-    if (s.day % 5 || s.day < (s.strayNext ?? COURT_FROM) || s.stats[p].cells < COURT_CELLS || stability(s, p) >= COURT_SAD || enemiesOf(s, p).length || !quiet(s)) return;
+    if (s.day % 5 || s.day < (s.strayNext ?? COURT_FROM) || s.stats[p].cells < COURT_CELLS || stability(s, p) >= COURT_SAD || enemiesOf(s, p).length || !weighty(s)) return;
     const y = suitor(s);
     if (!y) return;
     s.stray = { ...y, since: s.day, v: 15, ask: s.day + COURT_ASK };
@@ -58,7 +58,7 @@ export function courtStep(s: GameState): void {
   if (x.ask && s.day >= x.ask) delete x.ask;
   x.v = Math.min(100, x.v + courtPace(s));
   if (x.v <= 0) { end(s, 'stay'); return; }
-  if (!x.ask && !x.again && x.v >= COURT_AGAIN && quiet(s)) { x.again = true; x.ask = s.day + COURT_ASK; s.events.push({ type: 'stray', how: 'again', by: x.by, city: x.city }); return; }
+  if (!x.ask && !x.again && x.v >= COURT_AGAIN && weighty(s)) { x.again = true; x.ask = s.day + COURT_ASK; s.events.push({ type: 'stray', how: 'again', by: x.by, city: x.city }); return; }
   if (x.v < 100 || x.ask) return;
   cedeLand(s, x.by, courtLand(s));
   (s.claims ??= []).push({ a: p, b: x.by, until: s.day + COURT_CLAIM }); // wer sich die Region zurückholt, empört niemanden

@@ -11,8 +11,8 @@ it('Zufallsbefehle', () => {
   const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
   const scn = buildScenario(read('modern'), read('modern-extras'));
   const out: string[] = [];
-  for (const [seed, tag] of [[21, 'DEU'], [22, 'BRA'], [23, 'LUX'], [24, 'IND']] as const) {
-    if (process.env.TAG && process.env.TAG !== tag) continue; // einzeln, um mehrere Läufe zu verteilen
+  const all: [number, string][] = [[21, 'DEU'], [22, 'BRA'], [23, 'LUX'], [24, 'IND']], one = process.env.TAG; // einzeln, um mehrere Läufe zu verteilen; auch andere Länder
+  for (const [seed, tag] of one ? [all.find((x) => x[1] === one) ?? [Number(process.env.SEED ?? 25), one] as [number, string]] : all) {
     let s = createGame(scn, seed, { aiAggression: 1.6 });
     const p = (s.player = s.countries.findIndex((c) => c.tag === tag));
     let r = seed * 7919;
@@ -84,6 +84,7 @@ it('Zufallsbefehle', () => {
           { t: 'bazaar' }, { t: 'bazaarFuss', i: rnd(4) }, { t: 'bazaarBid', act: (['sell', 'swap', 'more', 'no'] as const)[rnd(4)] }, ...(s.bazaar?.arts ?? []).slice(0, 2).map((a) => ({ t: 'bazaarSneak' as const, id: a.id })),
           { t: 'storm', act: (['bags', 'mills', 'wait', 'aid', 'big', 'no'] as const)[rnd(6)] },
           { t: 'nextdoor', act: one('take', 'wing', 'home', 'no') },
+          { t: 'tide', act: one('peace', 'push', 'no') },
           { t: 'nap', act: one('card', 'gold', 'raid', 'no') },
           { t: 'phoenix', plan: one('sleeves', 'friends', 'home') },
           { t: 'hands', act: one('build', 'gold', 'men', 'later', 'feast') },

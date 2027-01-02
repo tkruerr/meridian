@@ -1,7 +1,7 @@
 // Oberfläche der Fronttaktik: Haltung, Stellung, Nachschub und Operationen im Armee- und Länderpanel.
 // Nur HTML aus dem Spielstand; Knöpfe tragen ihren Befehl als data-cmd (siehe main.ts).
 
-import { byTrain, TRAIN_FAST, TRAIN_SPEED, CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
+import { byTrain, fullSteam, LINER_SPEED, TRAIN_FAST, TRAIN_SPEED, CP_MAX, OPS, OP_IDS, POCKET_DAYS, STANCE_IDS, atWar, cpOf, cpRate, digCover, enemiesOf, escort, isFleet, opArmies, opBlock, type Army, type Command, type FleetJob, type GameState, type OpId } from '../sim';
 import { artHtml } from './art';
 import { t } from './i18n';
 import { touchUI } from './touchwords';
@@ -32,11 +32,11 @@ export function frontPanel(c: WinCtx, list: Army[]): string {
   const sea = list.filter((a) => a.owner === s.player && isFleet(a));
   if (!land.length) return sea.length ? seaPanel(c, sea) : '';
   const ids = land.map((a) => a.id);
-  const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.stance ?? '') === x));
-  const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), land.every((a) => (a.stance ?? '') === x))).join('')}</div>${cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
+  const cur = (['', ...STANCE_IDS] as const).find((x) => land.every((a) => (a.ownStance ? 'own' : a.stance ?? '') === x)), own = land.length > 0 && land.every((a) => a.ownStance && a.stance === land[0].stance) ? land[0].stance : undefined;
+  const stance = `<h3>${esc(t('stance'))}</h3><div class="row acts four">${(['', ...STANCE_IDS] as const).map((x) => btn(c, `${c.icon(STANCE_ICON[x])}<span>${esc(t('s_' + (x || 'normal')))}</span>`, { t: 'stance', ids, stance: x }, '', t('sd_' + (x || 'normal')), cur === x)).join('')}</div>${own ? `<p class="hint">${esc(t('ownst', { v: t('s_' + own) }))}</p>` : cur === undefined ? '' : `<p class="hint">${esc(t('sd_' + (cur || 'normal')))}</p>`}`;
   const state = land.length === 1 ? armyState(c, land[0], false) : land.filter((a) => a.cut).length ? [`<span class="bad">${esc(t('cutMany', { n: land.filter((a) => a.cut).length }))}</span>`] : [];
   const ops = enemiesOf(s, s.player).length ? cpLine(c) + `<div class="raise ops">${OP_IDS.filter((o) => !OPS[o].target).map((o) => opButton(c, o, ids)).join('')}</div>` : '';
-  return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<div class="armynow">${state.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}${ops}`;
+  return `${sea.length ? seaPanel(c, sea) : ''}${stance}${state.length ? `<div class="armynow">${state.map((x) => `<span>${x}</span>`).join('')}</div>` : ''}${land.some((a) => a.cut && !a.retreating) ? `<button class="wide" data-a="breakOut" title="${esc(t('brk_out_t'))}">${c.icon('Flag')}${esc(t('brk_out'))}</button>` : ''}${ops}`;
 }
 
 /** Auftrag der gewählten Flotten und was sie gerade bewirken. */
@@ -57,6 +57,7 @@ export function armyState(c: WinCtx, a: Army, stance = true): string[] {
   const { s, esc } = c, out: string[] = [];
   if (!s.cities || isFleet(a)) return out;
   if (byTrain(s, a)) out.push(`<span class="good">${esc(t('byTrain', { n: c.fmt(s.countries[a.owner].techs?.includes('rail') ? TRAIN_FAST : TRAIN_SPEED) }))}</span>`);
+  if (fullSteam(s, a)) out.push(`<span class="good">${esc(t('fullSteam', { n: c.fmt(LINER_SPEED) }))}</span>`);
   if (stance && a.stance) out.push(esc(t('s_' + a.stance)));
   if (digCover(a) >= 0.02) out.push(esc(t('dug', { n: pct(digCover(a)) })));
   if (a.cut) out.push(`<span class="${a.owner === s.player ? 'bad' : 'good'}">${esc(t('cut', { n: a.cut, max: POCKET_DAYS, sup: pct(a.sup ?? 1) }))}</span>`);

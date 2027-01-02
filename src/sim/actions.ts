@@ -55,7 +55,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { ChatAct, CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { meetCall, setMuster } from './muster';
@@ -67,23 +67,35 @@ import { subsidize } from './subsidy';
 import { resolveDilemma } from './dilemma';
 import { setEraFocus } from './era';
 import { exileAct } from './exile';
-import { answerDemand } from './faction';
+import { chatDemand, answerDemand } from './faction';
 import { dropRole, setRole } from './role';
+import { buildQuarter } from './quarter';
+import type { QuarterId } from './types';
 import { buildInCity, citiesOf, harborCell, supplyRatio } from './cities';
-import { defaultLoan, forgive, lend, loanWar, repay } from './loan';
-import { showdownAct, type ShowdownAct } from './showdown';
+import { hireCrew } from './crew';
+import { nameCity } from './christen';
+import { nightShift } from './nightshift';
+import { givePrize } from './prize';
+import { bidExpo, buildPavilion } from './expo';
+import { bulkSend } from './bulk';
+import { patentGift } from './patent';
+import { sisterJoin, sisterLeave } from './sister';
+import { advertise } from './tourism';
+import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
+import { showdownAct, showdownStare, type ShowdownAct } from './showdown';
 import { setOmen, setMotto } from './year';
 import { promote } from './career';
 import { answerLost, campaign } from './election';
 import { meetFirm } from './firm';
 import { countHit, meetSpace } from './space';
 import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
-import { setDeputy } from './deputy';
+import { guideDeputy, setDeputy } from './deputy';
 import { leaveBase, rentBase } from './base';
 import { pickFrost } from './frost';
 import { bridgeStep, polarAct } from './polar';
 import { ringAct, type RingAct } from './ring';
 import { charter, foundCity, moveSeat } from './found';
+import { book, cashKey, cashTag } from './cashbook';
 import { growMine } from './mine';
 import { moveBeach, steer, type BeachMove } from './beach';
 import { moveRoad, planRoad, type RoadMove } from './road';
@@ -105,7 +117,7 @@ import { answerMail } from './post';
 import { buyPass, meetFerry } from './ferry';
 import { setGolden } from './golden';
 import { doUpset } from './upset';
-import { meetCoup } from './coup';
+import { meetCoup, tuneCoup } from './coup';
 import { setJoint } from './joint';
 import { answerCourt } from './courted';
 import { meetPeril } from './peril';
@@ -154,7 +166,7 @@ import { meetBubble } from './bubble';
 import { meetCaptive, sneakMove } from './captive';
 import { meetWedge } from './wedge';
 import { answerSqueeze, squeezeAct, startSqueeze } from './tradewar';
-import type { NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
+import type { DeputyLean, GrandId, StoreAct, SpoilsAct, GivebackAct, RegainAct, AmassAct, TideAct, NapAct, PhoenixPlan, NextAct, HandsAct, LastAct, RefillMode, FiniJob, LeadLane, JoustAct, DragonAct, RoomId, AlienAct, BrokerAct, BaronAct, JudgeAct, TrickId, GearId, BazaarId, GrumNeed, OracleTip, IdeaId, StarId, GazetteAct, ThiefAct, VoyageAct, WorldgamesAct, LadderAct, LiegeAct, WarbondAct, JabTone, YokeAct, LuckId, CabalAct, FallAct, DryAct, GavelAct, GiantAct, CallAct, OmenId, MailAnswer, FerryAct, MoleClue, SneakAct, SlipAct, TripId, MateAct, MateDeal, StandingId, PolarAct, FrostPick, CityCharter, SiteKind, WallWork, DeputyArea, StraitId, StraitMode, PrepId, SpaceAct, FirmAct, CampaignAct, FactionId, LostAct, MediateMove, MediateTerms, FallenAct, LoreId, AfterId, CaptureId, DrillKind, FeudAct, ProxyAct, HeartsAct, CourtAct, LoomAct, PerilAct, PinchAct, WedgeAct, CaptiveAct, FibId, BubbleAct, ConvoyAct, ForgeKind, SqueezeAim, SqueezeAnswer, ColdAct, CrisisAct, NeedId, MottoId, SummitAsk, SummitTone, VassalRule, WarAimId, SpeechTone } from './types';
 import { bump, counter } from './counters';
 import { mods } from './mods';
 import { hasTech, setResearch } from './tech';
@@ -163,7 +175,13 @@ import { foundLeague, answerLeague, fundLeague, joinLeague, quitLeague, setFocus
 import { buyShield, endShield, isNeutral, setNeutral } from './shield';
 import { appoint, attackFactorBase, isFleet, UNITS } from './units';
 import { setCourse, setDraft, setTax } from './realm';
-import { cancelTrade, makeDeal, makePact } from './trade';
+import { storeAct } from './store';
+import { dropWork, planWork } from './worklist';
+import { setDuty, type Duty } from './duty';
+import { buildGrand } from './grand';
+import { sellPrint } from './blueprint';
+import { scholarJoin, scholarLeave } from './scholar';
+import { renew, tradeUp, cancelTrade, makeDeal, makePact } from './trade';
 import { buyWeapon, strike } from './strikes';
 import { startSpy } from './spy';
 import { lobby, propose, vote } from './council';
@@ -217,6 +235,13 @@ import { caveGo } from './cave';
 import { fairGo } from './fair';
 import { junctionGo } from './junction';
 import { congaGo } from './conga';
+import { mazeGo } from './maze';
+import { pongGo } from './pong';
+import { mosaicGo } from './mosaic';
+import { gridlockGo } from './gridlock';
+import { paddockGo } from './paddock';
+import { orchardGo } from './orchard';
+import { anagramGo } from './anagram';
 import { roofGo } from './roof';
 import { golfGo } from './golf';
 import { ropeGo } from './rope';
@@ -257,13 +282,14 @@ import { pancakeGo } from './pancake';
 import { heistGo } from './heist';
 import { penpalGo } from './penpal';
 import { fleeGo, type FleeAct } from './flee';
+import { radioGo } from './radio';
 import { cogPut } from './cogs';
 import { kickAt } from './kick';
 import { cipherSkip, cipherTry } from './cipher';
 import { moleAsk, moleBlame, moleSkip } from './mole';
-import { speechCalm, speechSay, speechSkip } from './speech';
-import { summitAsk, summitHello, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
-import { settleClash } from './clash';
+import { speechAide, speechCalm, speechPause, speechSay, speechSkip } from './speech';
+import { summitAsk, summitHello, summitDoor, summitGrip, summitTrip, summitInvite, summitLeave, summitSay, summitSlip } from './summit';
+import { scoutClash, settleClash } from './clash';
 import { setTurn, settleCaught, turnSafe } from './agent';
 import { fire, hire, settleAffair } from './cabinet';
 import { setStance, startOp } from './front';
@@ -284,6 +310,11 @@ import { lastAct } from './last';
 import { setHands } from './hands';
 import { setPhoenix } from './phoenix';
 import { napAct } from './nap';
+import { tideAct } from './tide';
+import { amassAct, startAmass } from './amass';
+import { regainAct } from './regain';
+import { givebackAct } from './giveback';
+import { noteDeal, spoilsAct } from './spoils';
 import { nextAct } from './nextdoor';
 import { setCapture } from './capture';
 import { dedicate, race, type OpeningId, type RaceAct } from './race';
@@ -321,6 +352,7 @@ export type Command =
   | { t: 'pact'; target: number }
   | { t: 'deal'; target: number; r: Res; sell: boolean }
   | { t: 'cancelTrade'; target: number; r: number }
+  | { t: 'renew'; target: number; r: number } // Rohstoffvertrag zum Tagespreis neu abschließen
   | { t: 'weapon'; kind: StrikeKind }
   | { t: 'strike'; kind: StrikeKind; cell: number }
   | { t: 'spy'; target: number; op: SpyOp }
@@ -336,6 +368,12 @@ export type Command =
   | { t: 'last'; act: LastAct }
   | { t: 'phoenix'; plan: PhoenixPlan }
   | { t: 'nap'; act: NapAct }
+  | { t: 'tide'; act: TideAct }
+  | { t: 'spoils'; act: SpoilsAct; target?: number; foe?: number }
+  | { t: 'giveback'; act: GivebackAct }
+  | { t: 'regain'; act: RegainAct }
+  | { t: 'amass'; foe: number }
+  | { t: 'amassAct'; act: AmassAct }
   | { t: 'nextdoor'; act: NextAct }
   | { t: 'hands'; act: HandsAct | 'later' | 'feast' }
   | { t: 'race'; act: RaceAct }
@@ -352,29 +390,34 @@ export type Command =
   | { t: 'leagueFund' | 'leagueQuit' }
   | { t: 'eraFocus'; id: TitleId }
   | { t: 'exile'; act: ExileAct | 'rise' | 'quit' }
-  | { t: 'demand'; yes: boolean }
+  | { t: 'demand'; yes: boolean; advance?: boolean }
+  | { t: 'chat'; act: ChatAct } // Plauderei vor einer Forderung
   | { t: 'role'; city: number; role: CityRole | '' }
   | { t: 'protect' | 'unprotect'; target: number }
   | { t: 'hire'; id: MinisterId | '' }
   | { t: 'fire'; post: PostId }
   | { t: 'affair'; act: AffairAct }
   | { t: 'clash'; act: ClashAct }
+  | { t: 'clash'; act: 'path'; n: number } // Schleichweg zur Flanke, -1 sucht nicht
   | { t: 'summit'; act: 'invite'; target: number }
   | { t: 'summit'; act: 'say'; id: SummitTone }
   | { t: 'summit'; act: 'ask'; id: SummitAsk }
   | { t: 'summit'; act: 'slip'; id: SlipAct }
   | { t: 'summit'; act: 'hello'; id: SlipAct }
+  | { t: 'summit'; act: 'door'; id: SlipAct } // zweiter Anlauf an der Tür
   | { t: 'summit'; act: 'grip'; v: number } // Händedruck, 0 sanft bis 1 fest, -1 nur nicken
   | { t: 'summit'; act: 'trip'; id: TripId | 'home' }
   | { t: 'summit'; act: 'leave' }
   | { t: 'speech'; act: 'say'; id: SpeechTone }
   | { t: 'speech'; act: 'calm'; id: SlipAct }
-  | { t: 'speech'; act: 'skip' }
+  | { t: 'speech'; act: 'pause'; v: number } // Pause im Beifall, 0 still bis 1 tosend, -1 redet weiter
+  | { t: 'speech'; act: 'skip' | 'aide' }
   | { t: 'guest'; pick: 0 | 1 | 2 }
   | { t: 'find' }
   | { t: 'tvduel'; pick: number } // Nummer der Antwort, -1 gehen
   | { t: 'lander'; at: number } // Zug 0 bis 8, -1 Bordcomputer
   | { t: 'cogs'; at: number } // Zahnrad 0 bis 5, -1 Werkstatt
+  | { t: 'radio'; picks: number[] | null } // Radio Heimat: das Haus jeder Sendung, null abgesagt
   | { t: 'flee'; act: FleeAct | -1 } // Schritt auf der Flucht, -1 gleich in den Heuwagen
   | { t: 'penpal'; pick: number } // Antwort auf den Brief von der Front
   | { t: 'heist'; at: number } // Versteck oder Person, -1 abgesagt
@@ -416,6 +459,13 @@ export type Command =
   | { t: 'rope'; falls: number | null } // Stürze ins Netz, null abgesagt
   | { t: 'golf'; hits: number | null } // Schläge, null abgesagt
   | { t: 'roof'; trips: number | null } // Stolperer, null abgesagt
+  | { t: 'anagram'; miss: number | null } // Fehlgriffe, null abgesagt
+  | { t: 'orchard'; left: number | null } // übrige Stücke, null abgesagt
+  | { t: 'paddock'; mine: number | null } // eigene Felder, null abgesagt
+  | { t: 'gridlock'; over: number | null; jam?: number } // Züge zu viel, null abgesagt; jam: so oft half der Schupo
+  | { t: 'mosaic'; oops: number | null } // Fehlgriffe, null abgesagt
+  | { t: 'pong'; a: number | null; b: number; slow?: boolean } // Endstand, null abgesagt
+  | { t: 'maze'; home: number | null } // Gäste am Teetisch, null abgesagt
   | { t: 'conga'; guests: number | null } // Leute in der Schlange, null abgesagt
   | { t: 'junction'; at: number | 'go' | 'no' } // Weiche umstellen, Abfahrt, abgesagt
   | { t: 'fair'; off: number | null } // Abstand vom besten Augenblick, null abgesagt
@@ -471,6 +521,7 @@ export type Command =
   | { t: 'ferry'; act: FerryAct }
   | { t: 'golden'; id: GoldenId | 'later' }
   | { t: 'coup'; act: CoupAct | CoupNight | 'later' }
+  | { t: 'coup'; act: 'tune'; n: number } // Sender in der Putschnacht, -1 sucht nicht
   | { t: 'upset'; act: UpsetAct; foe?: number }
   | { t: 'joint'; city: number }
   | { t: 'pass'; id: StraitId }
@@ -532,7 +583,7 @@ export type Command =
   | { t: 'forge'; kind: ForgeKind; pts: number[]; name: number }
   | { t: 'forgeTest'; act: 'take' | 'fix' | 'drop' | 'lap' }
   | { t: 'convoy'; act: ConvoyAct | 'none' }
-  | { t: 'captive'; act: CaptiveAct }
+  | { t: 'captive'; act: CaptiveAct; item?: FibId }
   | { t: 'sneak'; act: SneakAct }
   | { t: 'wedge'; act: WedgeAct | 'none' }
   | { t: 'squeeze'; target: number; aim: SqueezeAim }
@@ -578,8 +629,28 @@ export type Command =
   | { t: 'frost'; id: FrostPick }
   | { t: 'found'; kind: SiteKind }
   | { t: 'mine'; r: Res }
+  | { t: 'grand'; city: number; id: GrandId }
+  | { t: 'duty'; v: Duty }
+  | { t: 'tradeUp'; out: number; by: number }
+  | { t: 'crew' }
+  | { t: 'advert' }
+  | { t: 'patent'; id: string } // eigenes Patent der Welt schenken
+  | { t: 'sister'; mine: number; theirs: number } // theirs -1: beenden
+  | { t: 'plan'; city: number; b: BuildingId }
+  | { t: 'unplan'; at: number }
+  | { t: 'claim'; from: number; of: number }
+  | { t: 'expo'; act: 'bid'; tier: number } // Bewerbung um die Weltausstellung
+  | { t: 'expo'; act: 'pavilion' }
+  | { t: 'bulk'; gift: boolean } // Großauftrag ausliefern, für Gold oder als Geschenk
+  | { t: 'store'; act: StoreAct; r?: Res }
+  | { t: 'print'; target: number; id: string; sell: boolean } // Bauplan kaufen oder verkaufen
+  | { t: 'scholar'; target: number } // -1: austreten
   | { t: 'charter'; city: number; id: CityCharter }
+  | { t: 'quarter'; id: QuarterId }
   | { t: 'seat'; city: number }
+  | { t: 'prize' } // Forschungspreis für das laufende Fach
+  | { t: 'night'; city: number } // Nachtschicht: übrige Bauzeit halbieren
+  | { t: 'cityName'; city: number; name: string } // eigene Stadt umbenennen, leer: alter Name
   | { t: 'base'; city: number; on: boolean }
   | { t: 'strait'; id: StraitId; mode: StraitMode }
   | { t: 'bar'; id: StraitId; on: number; yes: boolean }
@@ -588,6 +659,7 @@ export type Command =
   | { t: 'mate'; act: MateAct }
   | { t: 'prep'; id: PrepId | 'drop'; who?: number }
   | { t: 'deputy'; area: DeputyArea; on: boolean }
+  | { t: 'guide'; keep: number; lean: DeputyLean } // Vorgabe für die Minister
   | { t: 'space'; act: SpaceAct }
   | { t: 'count'; v: number }
   | { t: 'steer'; lane: number }
@@ -601,6 +673,7 @@ export type Command =
   | { t: 'aftermath'; id: AfterId | 'none' }
   | { t: 'warAim'; foe: number; id: WarAimId | 'none' }
   | { t: 'showdown'; act: ShowdownAct }
+  | { t: 'showdown'; act: 'stare'; v: number } // Blickduell, 0 Augen offen bis 1 zu, -1 sieht weg
   | { t: 'borrow' | 'lend'; target: number; size: number }
   | { t: 'repay' | 'default' | 'forgive'; target: number }
   | { t: 'answerTribute'; target: number; pay: boolean }
@@ -617,7 +690,7 @@ export function getPathFinder(s: GameState): PathFinder {
 
 /** Führt einen Befehl im Namen von Land `who` aus. Gibt false zurück, wenn er nicht zulässig war. */
 export function applyCommand(s: GameState, who: number, cmd: Command): boolean {
-  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = run(s, who, cmd);
+  const deed = who >= 0 && who === s.player ? deedOf(s, cmd) : null, from = s.events.length, ok = who >= 0 && who === s.player ? book(s, cashKey(cmd.t), () => run(s, who, cmd), cashTag(s, cmd.t)) : run(s, who, cmd);
   if (ok && deed) noteDeed(s, deed);
   if (ok && who >= 0 && who === s.player) { noteCup(s, from); noteKeeps(s, from); noteAlbum(s, from); noteLuck(s, from); }
   return ok;
@@ -646,6 +719,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'tvduel': return who === s.player && duelSay(s, cmd.pick);
     case 'lander': return who === s.player && landGo(s, cmd.at);
     case 'cogs': return who === s.player && cogPut(s, cmd.at);
+    case 'radio': return who === s.player && radioGo(s, cmd.picks);
     case 'flee': return who === s.player && fleeGo(s, cmd.act);
     case 'penpal': return who === s.player && penpalGo(s, cmd.pick);
     case 'heist': return who === s.player && heistGo(s, cmd.at);
@@ -687,6 +761,13 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rope': return who === s.player && ropeGo(s, cmd.falls);
     case 'golf': return who === s.player && golfGo(s, cmd.hits);
     case 'roof': return who === s.player && roofGo(s, cmd.trips);
+    case 'anagram': return who === s.player && anagramGo(s, cmd.miss);
+    case 'orchard': return who === s.player && orchardGo(s, cmd.left);
+    case 'paddock': return who === s.player && paddockGo(s, cmd.mine);
+    case 'gridlock': return who === s.player && gridlockGo(s, cmd.over, cmd.jam);
+    case 'mosaic': return who === s.player && mosaicGo(s, cmd.oops);
+    case 'pong': return who === s.player && pongGo(s, cmd.a, cmd.b, cmd.slow);
+    case 'maze': return who === s.player && mazeGo(s, cmd.home);
     case 'conga': return who === s.player && congaGo(s, cmd.guests);
     case 'junction': return who === s.player && junctionGo(s, cmd.at);
     case 'fair': return who === s.player && fairGo(s, cmd.off);
@@ -734,8 +815,9 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && (cmd.act === 'ask' ? moleAsk(s, cmd.id) : cmd.act === 'blame' ? moleBlame(s, cmd.i) : moleSkip(s));
     case 'exile':
       return exileAct(s, who, cmd.act);
+    case 'chat': return chatDemand(s, who, cmd.act);
     case 'demand':
-      return answerDemand(s, who, cmd.yes);
+      return answerDemand(s, who, cmd.yes, !!cmd.advance);
     case 'role':
       return cmd.role ? setRole(s, who, cmd.city, cmd.role) : dropRole(s, who, cmd.city);
     case 'general': {
@@ -745,8 +827,12 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     }
     case 'pact':
       return !!s.countries[cmd.target] && makePact(s, who, cmd.target);
+    case 'tradeUp':
+      return !!s.countries[cmd.out] && !!s.countries[cmd.by] && tradeUp(s, who, cmd.out, cmd.by);
     case 'deal':
       return !!s.countries[cmd.target] && makeDeal(s, who, cmd.target, cmd.r, cmd.sell);
+    case 'renew':
+      return !!s.countries[cmd.target] && renew(s, who, cmd.target, cmd.r);
     case 'cancelTrade':
       return cancelTrade(s, who, cmd.target, cmd.r);
     case 'weapon':
@@ -764,10 +850,10 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'hire': return who === s.player && hire(s, cmd.id);
     case 'fire': return who === s.player && fire(s, cmd.post);
     case 'affair': return who === s.player && settleAffair(s, cmd.act);
-    case 'clash': return who === s.player && settleClash(s, cmd.act);
+    case 'clash': return who === s.player && (cmd.act === 'path' ? scoutClash(s, cmd.n) : settleClash(s, cmd.act));
     case 'guest': return who === s.player && guestSay(s, cmd.pick);
-    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : speechSkip(s));
-    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
+    case 'speech': return who === s.player && (cmd.act === 'say' ? speechSay(s, cmd.id) : cmd.act === 'calm' ? speechCalm(s, cmd.id) : cmd.act === 'pause' ? speechPause(s, cmd.v) : cmd.act === 'aide' ? speechAide(s) : speechSkip(s));
+    case 'summit': return who === s.player && (cmd.act === 'invite' ? summitInvite(s, cmd.target) : cmd.act === 'say' ? summitSay(s, cmd.id) : cmd.act === 'ask' ? summitAsk(s, cmd.id) : cmd.act === 'slip' ? summitSlip(s, cmd.id) : cmd.act === 'hello' ? summitHello(s, cmd.id) : cmd.act === 'door' ? summitDoor(s, cmd.id) : cmd.act === 'grip' ? summitGrip(s, cmd.v) : cmd.act === 'trip' ? summitTrip(s, cmd.id) : summitLeave(s));
     case 'brink': return who === s.player && meetCrisis(s, cmd.act);
     case 'cold': return who === s.player && actCold(s, cmd.act);
     case 'squeeze': return who === s.player && startSqueeze(s, cmd.target, cmd.aim);
@@ -788,8 +874,23 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'polar': return who === s.player && polarAct(s, cmd.act);
     case 'frost': return who === s.player && pickFrost(s, cmd.id);
     case 'mine': return who === s.player && growMine(s, who, cmd.r);
+    case 'print': return who === s.player && (cmd.sell ? sellPrint(s, who, cmd.target, cmd.id) : sellPrint(s, cmd.target, who, cmd.id));
+    case 'scholar': return who === s.player && (cmd.target < 0 ? scholarLeave(s) : scholarJoin(s, cmd.target));
+    case 'grand': return buildGrand(s, who, cmd.city, cmd.id);
+    case 'duty': {
+      const ok = setDuty(s, who, cmd.v);
+      if (ok) updateStats(s); // für die Anzeige sofort, sonst rechnet der nächste Tag damit
+      return ok;
+    }
+    case 'expo': return who === s.player && (cmd.act === 'bid' ? bidExpo(s, cmd.tier) : buildPavilion(s));
+    case 'bulk': return who === s.player && bulkSend(s, cmd.gift);
+    case 'store': return who === s.player && storeAct(s, cmd.act, cmd.r);
     case 'found': return who === s.player && foundCity(s, cmd.kind);
+    case 'quarter': return who === s.player && buildQuarter(s, cmd.id);
     case 'charter': return who === s.player && charter(s, cmd.city, cmd.id);
+    case 'prize': return who === s.player && givePrize(s, who);
+    case 'night': return who === s.player && nightShift(s, who, cmd.city);
+    case 'cityName': return who === s.player && nameCity(s, who, cmd.city, cmd.name);
     case 'seat': return who === s.player && moveSeat(s, cmd.city);
     case 'base': return who === s.player && (cmd.on ? rentBase(s, cmd.city) : leaveBase(s, cmd.city));
     case 'strait': return who === s.player && setStrait(s, cmd.id, cmd.mode);
@@ -797,6 +898,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'mate': return who === s.player && (cmd.act === 'ask' ? askMate(s, cmd.target, cmd.deal) : settleMate(s, cmd.act));
     case 'scheme': return who === s.player && startScheme(s, cmd.foe);
     case 'prep': return who === s.player && (cmd.id === 'drop' ? dropScheme(s) : prepGo(s, cmd.id, cmd.who));
+    case 'guide': return who === s.player && guideDeputy(s, cmd.keep, cmd.lean);
     case 'deputy': return who === s.player && setDeputy(s, cmd.area, cmd.on);
     case 'steer': return who === s.player && steer(s, cmd.lane);
     case 'count': return who === s.player && countHit(s, cmd.v);
@@ -807,7 +909,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'talks': return who === s.player && meetTalks(s, cmd.act, cmd.id);
     case 'lore': return who === s.player && giveLore(s, cmd.id, cmd.pick);
     case 'fallen': return who === s.player && meetFallen(s, cmd.act);
-    case 'captive': return who === s.player && meetCaptive(s, cmd.act);
+    case 'captive': return who === s.player && meetCaptive(s, cmd.act, cmd.item);
     case 'sneak': return who === s.player && sneakMove(s, cmd.act);
     case 'wedge': return who === s.player && meetWedge(s, cmd.act);
     case 'pinch': return who === s.player && meetPinch(s, cmd.act);
@@ -858,7 +960,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'peril': return who === s.player && meetPeril(s, cmd.act);
     case 'proxy': return who === s.player && meetProxy(s, cmd.act);
     case 'stray': return who === s.player && answerCourt(s, cmd.act);
-    case 'coup': return who === s.player && meetCoup(s, cmd.act);
+    case 'coup': return who === s.player && (cmd.act === 'tune' ? tuneCoup(s, cmd.n) : meetCoup(s, cmd.act));
     case 'upset': return who === s.player && doUpset(s, cmd.act, cmd.foe);
     case 'golden': return who === s.player && setGolden(s, cmd.id);
     case 'joint': return who === s.player && setJoint(s, cmd.city);
@@ -926,6 +1028,12 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && (cmd.act === 'hear' ? plotHear(s, cmd.c) : plotAct(s, cmd.act));
     case 'hands': return who === s.player && setHands(s, cmd.act);
     case 'nextdoor': return who === s.player && nextAct(s, cmd.act);
+    case 'spoils': return who === s.player && spoilsAct(s, cmd.act, cmd.target, cmd.foe);
+    case 'giveback': return who === s.player && givebackAct(s, cmd.act);
+    case 'regain': return who === s.player && regainAct(s, cmd.act);
+    case 'amass': return who === s.player && startAmass(s, cmd.foe);
+    case 'amassAct': return who === s.player && amassAct(s, cmd.act);
+    case 'tide': return who === s.player && tideAct(s, cmd.act);
     case 'nap': return who === s.player && napAct(s, cmd.act);
     case 'phoenix': return who === s.player && setPhoenix(s, cmd.plan);
     case 'last': return who === s.player && lastAct(s, cmd.act);
@@ -972,8 +1080,8 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       s.hush = Object.fromEntries([...Object.entries(s.hush ?? {}).filter(([, d]) => d > s.day).slice(1 - HUSH_MAX), [cmd.key, s.day + HUSH_DAYS]]);
       return true;
     case 'standing':
-      if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || (s.standing ?? 'guard') === cmd.mode) return false;
-      if (cmd.mode === 'guard') delete s.standing; else s.standing = cmd.mode;
+      if (who !== s.player || !['near', 'guard', 'attack'].includes(cmd.mode) || s.standing === cmd.mode) return false;
+      s.standing = cmd.mode;
       for (const a of s.armies) if (a.owner === who && a.led) { a.path = []; delete a.led; } // mit dem neuen Auftrag neu planen
       return true;
     case 'dilemma':
@@ -1039,7 +1147,9 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'answerYield':
       return who === s.player && answerYield(s, cmd.yes);
     case 'plea':
-      return plea(s, who, cmd.target, cmd.foe);
+      if (!(plea(s, who, cmd.target, cmd.foe))) return false;
+      if (who === s.player) noteDeal(s, cmd.target, cmd.foe, 'half');
+      return true;
     case 'promote':
       return who === s.player && promote(s, cmd.id, cmd.pick);
     case 'answer':
@@ -1053,11 +1163,19 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'omen':
       return who === s.player && setOmen(s, cmd.id);
     case 'showdown':
-      return who === s.player && showdownAct(s, cmd.act);
+      return who === s.player && (cmd.act === 'stare' ? showdownStare(s, cmd.v) : showdownAct(s, cmd.act));
     case 'borrow':
       return who === s.player && lend(s, cmd.target, who, cmd.size);
     case 'lend':
       return who === s.player && lend(s, who, cmd.target, cmd.size);
+    case 'crew': return hireCrew(s, who);
+    case 'patent': return who === s.player && patentGift(s, who, cmd.id);
+    case 'sister': return who === s.player && (cmd.theirs < 0 ? sisterLeave(s, cmd.mine) : sisterJoin(s, cmd.mine, cmd.theirs));
+    case 'advert': return advertise(s, who);
+    case 'plan': return who === s.player && planWork(s, cmd.city, cmd.b);
+    case 'unplan': return who === s.player && dropWork(s, cmd.at);
+    case 'claim':
+      return who === s.player && buyClaim(s, cmd.from, cmd.of);
     case 'repay':
       return repay(s, who, cmd.target);
     case 'default':
@@ -1087,9 +1205,10 @@ export { hasTruce };
 
 /** Vasallen erklären keine Kriege (außer der Unabhängigkeit); Verbündete und Lehnspartner sind tabu. */
 export const SPARE_DAYS = 3 * 365;
-/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt. */
+/** Schonzeit auf der Stufe „Einsteiger“: Drei Jahre lang greift niemand den Spieler an, solange er selbst keinen Krieg erklärt.
+ * In der Kampagne gilt das außer auf „Meister“ bis zum Ende der Geschichte, damit kein fremder Krieg die Geschichte abbricht. */
 export const spared = (s: GameState, c: number): boolean =>
-  c === s.player && s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge' && !counter(s, 'declared');
+  c === s.player && !counter(s, 'declared') && ((s.settings.aiSkill === 0 && s.day < SPARE_DAYS && s.settings.victory.type !== 'challenge') || (!!s.saga && !s.saga.end && s.settings.aiSkill !== 2));
 export function canDeclareWar(s: GameState, a: number, b: number): boolean {
   const ca = s.countries[a], cb = s.countries[b];
   return !!ca && !!cb && a !== b && ca.alive && cb.alive && ca.overlord < 0 && !isNeutral(s, a) && !atWar(s, a, b) &&
@@ -1447,7 +1566,45 @@ export function returnLand(s: GameState, payer: number, receiver: number, share 
 }
 
 export function makePeace(s: GameState, a: number, b: number): void {
+  // Schon eben mit dem Krieg des Lehnsherrn beendet: kein zweiter Waffenstillstand, keine zweite Meldung
+  if (s.cities && !findWar(s, a, b) && s.truces.some((t) => t.until === s.day + TRUCE_DAYS && ((t.a === a && t.b === b) || (t.a === b && t.b === a)))) return;
   noteEnd(s, a, b);
+  const more = s.cities && findWar(s, a, b) ? followers(s, a, b) : [];
+  endWar(s, a, b);
+  s.events.push({ type: 'peace', a, b });
+  // Wer dem Spieler folgt oder dem Gegner, mit dem er sich einigt, steht in einer Meldung zusammen
+  const mine = more.filter((w) => w.a === s.player || w.b === s.player).map((w) => (w.a === s.player ? w.b : w.a));
+  for (const w of more) {
+    endWar(s, w.a, w.b);
+    if (w.a !== s.player && w.b !== s.player) s.events.push({ type: 'peace', a: w.a, b: w.b });
+  }
+  if (mine.length) s.events.push({ type: 'follow', foes: mine });
+}
+
+/** Über Krieg und Frieden entscheidet der Lehnsherr: Schließen a und b Frieden, schweigen auch die Waffen ihrer Vasallen. */
+function followers(s: GameState, a: number, b: number): War[] {
+  const side = (x: number): Set<number> => new Set([x, ...vassalsOf(s, x)]), sa = side(a), sb = side(b);
+  return s.wars.filter((w) => !(w.a === a && w.b === b) && !(w.a === b && w.b === a) && ((sa.has(w.a) && sb.has(w.b)) || (sa.has(w.b) && sb.has(w.a))));
+}
+
+const ORPHAN_DAYS = 120;
+/** Monatlich: Vasallen kämpfen nicht allein weiter. Wer nur für seinen Herrn (oder nur für seinen Vasallen) kämpft, hört auf, sobald
+ * dessen Krieg vorbei ist. Hat ein Bot-Vasall einen alten Krieg mitgebracht, an dem kein Lehnsherr teilnimmt, handelt sein Herr nach einer Weile Frieden aus. */
+export function followStep(s: GameState): void {
+  if (!s.cities || s.day % 30 !== 11) return;
+  const lord = (x: number) => (s.countries[x].overlord >= 0 ? s.countries[x].overlord : x);
+  for (const w of [...s.wars]) {
+    if (!s.wars.includes(w)) continue;
+    const { a, b, help: h } = w, mine = a === s.player || b === s.player;
+    // Zieht der Spieler für seinen Vasallen in den Krieg, beendet er ihn auch selbst
+    const served = h !== undefined && (s.countries[a].overlord === h || (s.countries[h].overlord === a && a !== s.player)) && s.countries[h].alive && !findWar(s, h, b);
+    const la = lord(a), lb = lord(b);
+    const orphan = !mine && (la !== a || lb !== b) && s.day - w.start >= ORPHAN_DAYS && ![[la, b], [a, lb], [la, lb]].some(([x, y]) => (x !== a || y !== b) && findWar(s, x, y));
+    if (served || orphan) makePeace(s, a, b);
+  }
+}
+
+function endWar(s: GameState, a: number, b: number): void {
   s.wars = s.wars.filter((w) => !((w.a === a && w.b === b) || (w.a === b && w.b === a)));
   s.truces.push({ a, b, until: s.day + TRUCE_DAYS });
   rebuildWarMatrix(s);
@@ -1460,7 +1617,6 @@ export function makePeace(s: GameState, a: number, b: number): void {
     if (inside) teleportHome(s, army);
     else if (pathCrosses) stopArmy(army);
   }
-  s.events.push({ type: 'peace', a, b });
 }
 
 export function stopArmy(a: Army): void {

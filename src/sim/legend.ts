@@ -12,7 +12,7 @@ import type { Army, FallenAct, GameState, LoreId } from './types';
 import { isFleet } from './units';
 
 export const LORES: readonly LoreId[] = ['guard', 'storm', 'lion', 'scout', 'breach', 'chase'];
-export const LORE_WINS = 6, LORE_GREAT = 18, LORE_MAX = 3, LORE_GROW = 1.5, CADRE_XP = 0.12;
+export const LORE_WINS = 6, LORE_GREAT = 18, LORE_MAX = 3, LORE_GAP = 45, LORE_GROW = 1.5, CADRE_XP = 0.12;
 /** Grundwirkung je Eigenschaft, siehe die Stellen mit loreBonus. */
 export const LORE_FX: Record<LoreId, number> = { guard: 0.18, storm: 0.15, lion: 0.4, scout: 0.15, breach: 0.6, chase: 0.2 };
 export const FALLEN_DAYS = 40, FALLEN_STAB = -4, MOURN_STAB = 6, MOURN_WEARY = 0.08, OATH_DAYS = 240, OATH_WINS = 4, OATH_FX: Fx = { dmg: 0.1 }, OATH_KEPT = 8, OATH_BROKEN = -8, RAISE_COST = 2;
@@ -65,7 +65,7 @@ export function noteBreach(s: GameState, a: Army): void { if (s.cities && a.owne
 
 /** Armee, die sich einen Namen verdient hat. */
 export function loreDue(s: GameState): Army | undefined {
-  if (!s.cities || s.player < 0 || !s.countries[s.player]?.alive || s.exile) return undefined;
+  if (!s.cities || s.player < 0 || !s.countries[s.player]?.alive || s.exile || s.day < (s.legend?.next ?? 0)) return undefined;
   const a = s.armies.find((x) => x.owner === s.player && !x.lore && !x.battle && (x.hon?.n ?? 0) >= LORE_WINS);
   return a && legends(s).length < LORE_MAX ? a : undefined;
 }
@@ -82,7 +82,7 @@ export function giveLore(s: GameState, id: number, pick: LoreId | 'cadre'): bool
   const at = loreCity(s, a);
   if (pick === 'cadre') for (const x of s.armies) { if (x.owner === s.player && !isFleet(x)) x.xp = Math.min(1, (x.xp ?? 0) + CADRE_XP); }
   else { a.lore = { id: pick, city: at, n: a.hon!.n, since: s.day }; bump(s, 'legends'); }
-  delete a.hon;
+  delete a.hon; (s.legend ??= {}).next = s.day + LORE_GAP; // nicht jede Woche dieselbe Karte
   s.events.push({ type: 'lore', how: pick === 'cadre' ? 'cadre' : 'named', id: pick === 'cadre' ? 'guard' : pick, city: at });
   return true;
 }

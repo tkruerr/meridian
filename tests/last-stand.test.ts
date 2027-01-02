@@ -7,23 +7,31 @@ import { updateStats } from '../src/sim/state';
 import { SD_WAIT } from '../src/sim/deputy';
 import { SD_DAYS } from '../src/sim/showdown';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), scn = buildScenario(rd('modern'), rd('modern-extras'));
-function losing(part: number, army: boolean, max = 60) {
-  const s = createGame(scn, 4), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), foe = id('DEU');
+function losing(part: number, army: boolean, max = 60, seed = 4) {
+  const s = createGame(scn, seed), id = (t: string) => s.countries.findIndex((c) => c.tag === t), p = (s.player = id('POL')), foe = id('DEU');
   for (let i = 0; i < 10; i++) tick(s);
   if (army) applyCommand(s, p, { t: 'deputy', area: 'army', on: true });
   expect(applyCommand(s, foe, { t: 'declareWar', target: p })).toBe(true);
   const own = [...s.landCells].filter((i) => s.owner[i] === p && i !== s.countries[p].capital);
   for (const i of own.slice(0, Math.round(own.length * part))) s.owner[i] = foe;
-  s.ownerVersion++; updateStats(s);
+  s.ownerVersion++; updateStats(s); const from = s.stats[p].cells;
   let day = 0;
   while (day < max && enemiesOf(s, p).includes(foe)) { tick(s); day++; }
-  return { s, p, day };
+  return { s, p, day, from };
 }
-it('Bei großem Verlust endet der Krieg, bevor das Land untergeht', () => {
-  const { s, p, day } = losing(0.45, true);
-  expect(day).toBeLessThan(60);
+it('Bei großem Verlust ruft er das Land zu den Waffen, und der Krieg endet, bevor es untergeht', () => {
+  const { s, p, day, from } = losing(0.65, true, 365);
+  expect(day).toBeLessThan(365);
   expect(s.countries[p].alive).toBe(true);
-  expect(s.deputy!.log.some((x) => x.area === 'army' && (x.act === 'peace' || x.act === 'sue'))).toBe(true);
+  expect(s.needFx?.id).toBe('levy');
+  expect(s.stats[p].cells).toBeGreaterThan(from);
+});
+it('Bei knapp der Hälfte kämpft er gegen einen kaum stärkeren Gegner weiter und holt Land zurück', () => {
+  // Wann der Friede kommt, hängt davon ab, welche Trickkarten er zieht: Entscheidend ist, dass er nicht gleich aufgibt und das Land dabei wieder wächst
+  for (const seed of [2, 4, 5, 7]) { const early = losing(0.45, true, 60, seed); expect(early.day).toBeGreaterThanOrEqual(20); expect(early.s.stats[early.p].cells).toBeGreaterThan(early.from); }
+  const late = losing(0.45, true, 365);
+  expect(late.s.countries[late.p].alive).toBe(true);
+  expect(late.s.stats[late.p].cells).toBeGreaterThan(late.from * 1.4);
 });
 it('Ohne Heeresminister entscheidet weiter allein der Spieler, und kleine Verluste sind noch kein Notfall', () => {
   expect(losing(0.45, false).day).toBe(60);

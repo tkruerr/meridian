@@ -2,8 +2,8 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, deputyOn, loadGame, saveGame, tick, type GameState } from '../src/sim';
-import { AREAS, deputyStep } from '../src/sim/deputy';
+import { applyCommand, citiesOf, createGame, deputyOn, grandCounsel, loadGame, saveGame, scholarCounsel, scholarMate, TECHS, tick, type GameState } from '../src/sim';
+import { DEPUTY_LOG, AREAS, deputyStep } from '../src/sim/deputy';
 import { paceStep } from '../src/sim/pace';
 import { t } from '../src/ui/i18n';
 
@@ -68,7 +68,7 @@ it('Minister erledigen den Alltag ihres Bereichs, aber nur ihres, und behalten e
   expect([...sci.seen].some((x) => ['study', 'research', 'project', 'wonder'].includes(x))).toBe(true);
   expect(sci.seen.has('build')).toBe(false);
   expect(eco.s.countries[eco.p].treasury).toBeGreaterThan(0);
-  expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(8);
+  expect(eco.s.deputy!.log.length).toBeLessThanOrEqual(DEPUTY_LOG);
 }, 60000);
 it('Eine Frage, die ein Minister beantwortet, gilt für das Spieltempo nicht als gestellt', () => {
   const { s, p } = start();
@@ -91,5 +91,23 @@ it('Das Außenamt nimmt die Gebühr an der Meerenge und beantwortet liegen gebli
   expect(s.mail!.list[0].ans).toBeUndefined();
   s.day += 21; deputyStep(s);
   expect(s.mail!.list[0].ans).toBeDefined();
-  expect(s.deputy!.log.map((x) => x.topic)).toEqual(['mail', 'ferry']);
+  expect(s.deputy!.log.map((x) => x.topic).filter((x) => x !== 'work')).toEqual(['mail', 'ferry']); // ohne den Alltag, etwa eine Partnerstadt
+});
+it('Die Minister kennen Prachtbau und Forschungsbund', () => {
+  const { s, p } = start(), i = citiesOf(s, p)[0], f = s.countries.find((c) => c.alive && c.id !== p)!.id;
+  s.countries[p].treasury = 1e5;
+  s.countries[p].techs = TECHS.map((x) => x.id).slice(0, 4); s.countries[f].techs = TECHS.map((x) => x.id);
+  for (const c of citiesOf(s, p)) s.cities![c].b = {};
+  s.cities![i].b = { factory: 3, university: 3, barracks: 2 };
+  s.relations[p * s.countries.length + f] = s.relations[f * s.countries.length + p] = 60;
+  expect(grandCounsel(s)!.city).toBe(i);
+  expect(scholarCounsel(s)).toBe(f);
+  s.relations[p * s.countries.length + f] = s.relations[f * s.countries.length + p] = 0;
+  expect(scholarCounsel(s)).not.toBe(f);
+  s.relations[p * s.countries.length + f] = s.relations[f * s.countries.length + p] = 60;
+  for (const area of ['eco', 'science'] as const) applyCommand(s, p, { t: 'deputy', area, on: true });
+  s.countries[p].research = { id: 'moonbase', total: 1e6, left: 1e6 };
+  for (let d = 0; d < 400; d++) { s.day++; s.countries[p].treasury = 1e5; deputyStep(s); }
+  expect(s.cities![i].grand).toBeDefined();
+  expect(scholarMate(s)).toBe(f);
 });

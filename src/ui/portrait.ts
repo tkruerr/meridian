@@ -21,6 +21,8 @@ const seed = (name: string): number => { let h = 7; for (const ch of name) h = (
 export const drawBust = (c: Ctx, name: string, trait: string, level: number, live: Mimic): void => plain(c, () => draw(c, seed(name), trait, Math.min(5, level), live));
 /** Haut- und Haarfarbe zu einem Namen, damit dieselbe Person in jeder Szene gleich aussieht. */
 export const looksOf = (name: string): [string, string] => { const h = seed(name), pick = (n: number, k: number) => Math.floor((Math.abs(Math.sin(h * 0.137 + k * 12.9898) * 43758.5453) % 1) * n); return [SKIN[pick(SKIN.length, 1)][0], HAIR[pick(HAIR.length, 2)]]; };
+/** Farbe der Jacke, damit Arme und Hände in einer Szene zum Bildnis passen */
+export const coatOf = (name: string, trait: string): string => CIVIL[trait] ?? CLOTH[Math.floor((Math.abs(Math.sin(seed(name) * 0.137 + 3 * 12.9898) * 43758.5453) % 1) * CLOTH.length)];
 export function portraitHtml(name: string, trait: string, level: number): string {
   const h = seed(name);
   return `<img class="portrait" alt="" decoding="sync" src="${make(`general${h}${trait}${Math.min(5, level)}`, S, S, 2.5, (c) => draw(c, h, trait, Math.min(5, level)), true)}">`;

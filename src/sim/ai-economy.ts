@@ -1,11 +1,18 @@
 // Haushalt der KI: Sie vergleicht alle Ausbauten nach Ertrag je Goldstück und spart auf den besten,
 // statt zufällig zu bauen. Dazu Heeresgröße, Steuern, Staatskurs und Forschungsziele.
 
+import { botPrint } from './blueprint';
+import { botBorrow } from './loan';
+import { dutyCounsel, setDuty } from './duty';
 import { AI_MAX_ARMIES, ARMY_SIZE, INVEST_GAIN, MIN_RECRUIT, PROJECT_ACADEMY_TECH, PROJECT_TRADE_GAIN, UPKEEP_PER_1000_PER_DAY } from './balance';
 import { canInvest, canRally, canRecruitKind, capitalBesieged, disbandArmy, invest, investCost, mercCost, mercsAvailable, rally, rallyCost, recruit, recruitCost } from './actions';
 import { power } from './ai-diplomacy';
 import type { AiParams } from './ai-params';
-import { BUILD_SLOTS, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
+import { grandGoal, GROW_GRAND } from './advice';
+import { crewCounsel, hireCrew } from './crew';
+import { adCounsel, advertise } from './tourism';
+import { buildSlots, buildCost, buildInCity, citiesOf, FULL, harborCell, MAX_LEVEL } from './cities';
+import { buildGrand, cityLevels, GRAND_IDS, GRAND_LEVELS, GRANDS, grandBlock, grandCities, grandCost, grandSlots } from './grand';
 import { linked, relation } from './diplomacy';
 import { COURSE_IDS, COURSES, mods, WONDERS, type Fx } from './mods';
 import { PROJECTS, projectCost, startProject } from './projects';
@@ -19,7 +26,8 @@ import { REPAR_SHARE } from './treaty';
 import { UNITS } from './units';
 import { ruleOf, RULES } from './vassal';
 import { rivalDone, startWonder, WONDER_DAYS, wonderBlock, wonderCost, wonderSize } from './wonders';
-import type { BuildingId, CourseId, GameState, UnitKind } from './types';
+import { cellDistance } from './grid';
+import type { Army, BuildingId, CourseId, GameState, UnitKind } from './types';
 
 /** Wert eines Bündels von Boni, gemessen in Anteilen des eigenen Einkommens. `war` 0…1: wie kriegerisch das Land denkt. */
 export function fxValue(fx: Fx, p: AiParams, war: number): number {
@@ -36,7 +44,7 @@ const UNLOCKS: Record<string, number> = { mech: 1.6, mountain: 1, artillery: 0.7
 export function bestTech(s: GameState, id: number, p: AiParams, war: number, skip?: string): string | null {
   // Neue Truppen zählen nur, wo sie etwas nützen: Gebirgsjäger in den Bergen, Schiffe an der Küste
   let hills = 0, land = 0;
-  if (s.relief) for (const i of s.landCells) if (s.owner[i] === id) { land++; if (s.relief[i] === 1) hills++; }
+  if (s.relief && !hasTech(s, id, 'mountain')) for (const i of s.landCells) if (s.owner[i] === id) { land++; if (s.relief[i] === 1) hills++; }
   const use: Record<string, number> = { mountain: Math.min(1, (3 * hills) / Math.max(1, land)), navy: citiesOf(s, id).some((i) => harborCell(s, i) >= 0) ? 1 : 0 };
   let best: string | null = null, bs = 0;
   for (const t of TECHS) {
@@ -110,6 +118,24 @@ const HOARD_DAYS = 400;
 /** Womit das Land planen darf: das bleibende Einkommen oder, bei einem großen Schatz, was dieser auf Dauer hergibt. */
 const means = (s: GameState, id: number): number => Math.max(netIncome(s, id), s.countries[id].treasury / HOARD_DAYS);
 
+const RICH_INCOME = 10, RICH_STEP = 3, RICH_ARMIES = 25, REFIT_DAYS = 45;
+/** So viele Landarmeen führt ein Bot höchstens. Reiche Großmächte dürfen mehr, sonst liegen Geld und Rekruten brach. */
+export const armyCap = (s: GameState, id: number): number =>
+  AI_MAX_ARMIES + (s.cities ? Math.max(0, Math.min(RICH_ARMIES, Math.floor((netIncome(s, id) - RICH_INCOME) / RICH_STEP))) : 0);
+
+/** Reiche Länder rüsten im Frieden um: Eine alte Infanterie geht nach Hause, dafür kommen Panzer, Geschütze oder Gebirgsjäger. */
+function refit(s: GameState, id: number, spare: number, p: AiParams): void {
+  const c = s.countries[id], cap = c.capital, kind = pickKind(s, id, p);
+  if (kind === 'inf' || c.manpower < ARMY_SIZE || UNITS[kind].upkeep * armyUpkeep(s, id) > spare || c.treasury < recruitCost(s, id, ARMY_SIZE, kind) + REFIT_DAYS * means(s, id)) return;
+  let old: Army | undefined, bd = Infinity;
+  for (const a of s.armies) {
+    if (a.owner !== id || (a.kind ?? 'inf') !== 'inf' || a.battle || a.gen || a.lore || a.retreating || s.owner[a.cell] !== id) continue;
+    const d = cellDistance(a.cell, cap, s.W); // die nächste an der Hauptstadt, die Grenze bleibt besetzt
+    if (d < bd) { bd = d; old = a; }
+  }
+  if (old && disbandArmy(s, id, old.id)) recruit(s, id, false, kind);
+}
+
 /** Heer auf die Größe bringen, die sich das Land leisten will. `prep`: ein Krieg steht bevor. */
 export function raiseArmies(s: GameState, id: number, enemies: number[], prep: boolean, p: AiParams): void {
   const c = s.countries[id], st = s.stats[id], war = enemies.length > 0;
@@ -119,8 +145,10 @@ export function raiseArmies(s: GameState, id: number, enemies: number[], prep: b
   let up = armyUpkeep(s, id) * land;
   if (st.kinds) for (const k in st.kinds) if (k !== 'fleet') up += (UNITS[k as UnitKind].upkeep - 1) * st.kinds[k as UnitKind]! * armyUpkeep(s, id);
   const reserve = war ? 0 : inc * 15;
+  const most = armyCap(s, id);
+  if (s.cities && !war && !prep && land >= AI_MAX_ARMIES / 2 && (land >= most || up + armyUpkeep(s, id) > share * inc)) refit(s, id, share * inc * 1.3 - up, p);
   for (let k = 0, n = land; k < (war ? 3 : 1); k++) {
-    if (n >= AI_MAX_ARMIES || c.manpower < MIN_RECRUIT * (war ? 1 : 4) || (n > 0 && up + armyUpkeep(s, id) > share * inc)) break;
+    if (n >= most || c.manpower < MIN_RECRUIT * (war ? 1 : 4) || (n > 0 && up + armyUpkeep(s, id) > share * inc)) break;
     // Im Krieg lieber volle Verbände als viele Splitter, außer in der Not
     if (n > 1 && c.manpower < ARMY_SIZE * 0.5) break;
     const kind = pickKind(s, id, p);
@@ -162,10 +190,11 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
     const list = citiesOf(s, id), n = Math.max(1, list.length) * MAX_LEVEL;
     let jobs = 0;
     for (const i of list) if (s.cities[i].job) jobs++;
-    if (jobs < BUILD_SLOTS) {
+    if (jobs < buildSlots(s, id)) {
       const gains: [BuildingId, number][] = [
         ['factory', FULL.factory / n], ['port', FULL.port / n], ['university', (0.6 * p.wRes) / n], ['barracks', (FULL.barracks * p.wMan) / n],
       ];
+      const goal = grandGoal(s, id);
       for (const [b, g] of gains) {
         // Gleiche Stufe kostet überall gleich viel: niedrigste Stufe zuerst, dann die größte Stadt
         let pick = -1, bv = Infinity;
@@ -174,6 +203,8 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
           if (v < bv && lvl < MAX_LEVEL && !x.job && (b !== 'port' || harborCell(s, i) >= 0)) { bv = v; pick = i; }
         }
         if (pick >= 0) offer(g, buildCost(s, id, pick, b), () => buildInCity(s, id, pick, b));
+        // Eine Stadt wächst gezielt, bis ein Prachtbau hineinpasst
+        if (goal >= 0 && !s.cities[goal].job && (s.cities[goal].b[b] ?? 0) < MAX_LEVEL && (b !== 'port' || harborCell(s, goal) >= 0)) offer(g + GROW_GRAND, buildCost(s, id, goal, b), () => buildInCity(s, id, goal, b));
       }
       // Festung an der Hauptstadt und den größten Städten, wenn Gefahr droht; Flugplatz an einer davon
       const dng = war ? 1 : danger(s, id), air = hasTech(s, id, 'flight');
@@ -183,6 +214,13 @@ export function spend(s: GameState, id: number, war: boolean, p: AiParams): void
         if ((x.b.fort ?? 0) < MAX_LEVEL) offer((x.cell === c.capital ? 0.03 : 0.012) * p.wDef * 2 * (0.4 + dng) / (1 + (x.b.fort ?? 0)), buildCost(s, id, i, 'fort'), () => buildInCity(s, id, i, 'fort'));
         if (air && (x.b.airbase ?? 0) < MAX_LEVEL) offer(0.012 * p.wDmg * (0.5 + mind) / (1 + (x.b.airbase ?? 0)), buildCost(s, id, i, 'airbase'), () => buildInCity(s, id, i, 'airbase'));
       }
+    }
+    const own = grandCities(s, id);
+    if (own.length < grandSlots(s, id)) {
+      let at = -1;
+      for (const i of list) if (!s.cities[i].grand && cityLevels(s.cities[i]) >= GRAND_LEVELS && (at < 0 || s.cities[i].pop > s.cities[at].pop || (s.cities[i].cell === c.capital))) at = i;
+      const fav = GRAND_IDS[(id * 7 + own.length) % GRAND_IDS.length]; // jedes Land hat seinen Geschmack, sonst stünde überall eine Börse
+      if (at >= 0) for (const g of GRAND_IDS) { const b = grandBlock(s, id, at, g, own); if (b === '' || b === 'gold') offer(fxValue(GRANDS[g], p, mind) * (g === fav ? 6 : 1), grandCost(s, id), () => buildGrand(s, id, at, g)); }
     }
     if (!c.wonder && wonderSize(s, id)) for (const w of WONDERS) {
       if (!hasTech(s, id, w.tech)) continue;
@@ -199,6 +237,8 @@ export function govern(s: GameState, id: number, enemies: number[], p: AiParams)
   const inc = Math.max(0.05, st.income), days = c.treasury / inc, stab = c.stab ?? 60;
   if ((c.weary ?? 0) > 0.35 && canRally(s, id) && c.treasury > (war ? 1.5 : 3) * rallyCost(s, id)) rally(s, id);
   if (!s.cities) return;
+  botBorrow(s, id, war);
+  if (!war) { botPrint(s, id); if (Math.floor(s.day / 5) % 6 === id % 6 && crewCounsel(s, id) !== null) hireCrew(s, id); if (Math.floor(s.day / 5) % 12 === id % 12 && adCounsel(s, id)) advertise(s, id); }
   if ((c.nextPolicy ?? 0) <= s.day) {
     const now = c.tax ?? 0;
     const tax = stab < 30 ? -1 : now === 1 ? (stab < p.taxHigh - 17 ? 0 : 1) : stab > p.taxHigh ? 1 : 0;
@@ -207,6 +247,8 @@ export function govern(s: GameState, id: number, enemies: number[], p: AiParams)
     else if (draft !== (c.draft ?? 0)) setDraft(s, id, draft);
   }
   c.resBudget = war ? (days > p.res2 ? 1 : 0) : days > p.res2 ? 2 : days > p.res1 ? 1 : 0;
+  // Zölle: alle drei Monate nachrechnen, jedes Land an einem anderen Tag
+  if ((s.day + id * 7) % 90 < 10 && (c.nextDuty ?? 0) <= s.day) { const d = dutyCounsel(s, id); if (d !== null) setDuty(s, id, d); }
   if ((c.nextCourse ?? 0) <= s.day && rand(s) < 0.05) {
     // Kurs nach Lage und Wesen: Kriegerische schätzen Kampfkraft, Friedliche Handel und Forschung
     let best: CourseId = c.course ?? 'balance', bv = fxValue(COURSES[best], p, c.aggression + (war ? 0.4 : 0)) + 0.02;

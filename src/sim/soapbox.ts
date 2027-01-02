@@ -25,13 +25,14 @@ export const soapboxScore = (got: number, hits: number, stars: number, slow = fa
 export const soapboxOpen = (s: GameState): boolean => !!s.soapbox && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export const soapboxBegun = (s: GameState): boolean => !!s.soapbox && s.soapbox.row > 0;
 export function openSoapbox(s: GameState, seed = (s.day * 151 + (s.relSeed ?? 0)) % 1e6): void {
-  began(s, 'soapbox'); s.soapbox = { until: s.day + SOAPBOX_DAYS, seed, row: 0, lane: 1, got: 0, hits: 0 }; s.soapboxNext = s.day + SOAPBOX_GAP + jitter(s, 513, SOAPBOX_SPREAD); s.events.push({ type: 'soapbox', how: 'start' });
+  began(s, 'soapbox'); const kit = (s.soapboxKit = s.soapboxKit === 0 ? 1 : 0); // Rathausberg und Rodelberg wechseln sich ab
+  s.soapbox = { ...(kit ? { kit } : {}), until: s.day + SOAPBOX_DAYS, seed, row: 0, lane: 1, got: 0, hits: 0 }; s.soapboxNext = s.day + SOAPBOX_GAP + jitter(s, 513, SOAPBOX_SPREAD); s.events.push({ type: 'soapbox', how: 'start', kit });
 }
 /** lane: Spur an der nächsten Reihe, null vor dem Start abgesagt; slow gilt nur beim Start */
 export function soapboxGo(s: GameState, lane: number | null, slow?: boolean): boolean {
   if (!soapboxOpen(s)) return false; const x = s.soapbox!; if (lane === null) { if (soapboxBegun(s)) return false; delete s.soapbox; return true; } if (lane !== 0 && lane !== 1 && lane !== 2) return false;
   const m = soapboxHill(x.seed), v = m.rows[x.row][lane]; if (!x.row && slow) x.slow = true; x.lane = lane; if (v === 1) x.hits++; if (v === 2) x.got++; if (++x.row < SOAPBOX_ROWS) return true;
-  const n = (x.done = soapboxScore(x.got, x.hits, m.stars, x.slow)); delete s.soapbox; addStab(s, s.player, SOAPBOX_STAB[n]); s.events.push({ type: 'soapbox', how: 'done', n }); return true;
+  const n = (x.done = soapboxScore(x.got, x.hits, m.stars, x.slow)); delete s.soapbox; addStab(s, s.player, SOAPBOX_STAB[n]); s.events.push({ type: 'soapbox', how: 'done', n, kit: x.kit }); return true;
 }
 export function soapboxStep(s: GameState): void {
   const p = s.player;

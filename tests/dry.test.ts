@@ -2,8 +2,10 @@
 import fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, dryBlock, dryHome, dryLeft, dryOpen, dryTax, loadGame, saveGame, tick } from '../src/sim';
+import { applyCommand, createGame, dryBlock, dryHome, dryLeft, dryNet, dryOpen, dryTax, loadGame, saveGame, tick } from '../src/sim';
+import { updateStats } from '../src/sim/state';
 import { grim } from '../src/sim/pace';
+import { GRIM_KINDS } from '../src/sim/dilemma';
 const rd = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
 const scn = buildScenario(rd('modern'), rd('modern-extras'));
 function broke(extra = 14) {
@@ -64,5 +66,37 @@ it('Steht der Feind im Land, kommen keine Friedensgeschichten', () => {
     delete s.need; delete s.dilemma; s.nextDilemma = 0; s.asked = -99; tick(s);
     if (grim(s)) for (const e of s.events) if (e.type === 'dilemma') kinds.add(e.kind);
   }
-  for (const k of kinds) expect(['refugees', 'nightRiots', 'emptyVault', 'fieldPost']).toContain(k);
+  for (const k of kinds) expect(GRIM_KINDS).toContain(k);
+  expect(kinds.size).toBeGreaterThan(3);
+});
+it('Bleibt im Frieden wochenlang fast nichts übrig, hilft Emil auch ohne rote Zahlen', () => {
+  const s = createGame(scn, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'KOR')), k = s.countries[p];
+  for (let i = 0; i < 61; i++) { tick(s); delete s.speech; }
+  k.treasury = 5000; k.manpower = 1e6;
+  for (let i = 0; i < 40 && dryNet(s) > 0.1 * s.stats[p].income; i++) { applyCommand(s, p, { t: 'recruit' }); updateStats(s); }
+  delete s.dry; delete s.dryNext; k.treasury = 2; let day = 0;
+  for (let i = 0; i < 25 && !day; i++) { k.treasury = 2; tick(s); delete s.speech; if (dryOpen(s)) day = i; }
+  expect(day).toBeGreaterThan(5);
+  expect(applyCommand(s, p, { t: 'dry', act: dryBlock(s, 'rest') === '' ? 'rest' : 'home' })).toBe(true);
+  expect(dryNet(s)).toBeGreaterThan(0.12 * s.stats[p].income);
+});
+it('Drücken vor allem Schulden, bleibt mindestens die Hälfte des Heeres', () => {
+  const s = createGame(scn, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'KOR')), k = s.countries[p];
+  for (let i = 0; i < 61; i++) { tick(s); delete s.speech; }
+  k.treasury = 5000; k.manpower = 1e6;
+  applyCommand(s, p, { t: 'recruit' });
+  s.loans = [{ a: s.stats[p].neighbors[0] ?? 0, b: p, sum: 500, rate: 0.2, pay: s.stats[p].income * 0.9, left: 700 }] as never; updateStats(s);
+  const had = s.armies.filter((a) => a.owner === p && a.kind !== 'fleet').length, n = dryHome(s).length;
+  expect(n).toBeGreaterThan(0); expect(n).toBeLessThanOrEqual(had / 2);
+});
+it('Mit den Geldgebern reden: halbe Raten, dafür länger und teurer, und nur einmal je Kredit', () => {
+  const s = createGame(scn, 3), p = (s.player = s.countries.findIndex((c) => c.tag === 'KOR')), from = s.countries.findIndex((c) => c.tag === 'JPN');
+  for (let i = 0; i < 61; i++) { tick(s); delete s.speech; }
+  s.dry = s.day + 30; expect(dryBlock(s, 'stretch')).toBe('few');
+  s.loans = [{ a: from, b: p, sum: 100, rate: 0.2, pay: s.stats[p].income * 0.5, left: 400 }]; updateStats(s);
+  const net = dryNet(s), owed = s.loans[0].pay * 400;
+  expect(applyCommand(s, p, { t: 'dry', act: 'stretch' })).toBe(true);
+  expect(dryNet(s)).toBeCloseTo(net + s.stats[p].income * 0.25, 3);
+  expect(s.loans![0].pay * s.loans![0].left).toBeCloseTo(owed * 1.15, 0);
+  s.dry = s.day + 30; expect(dryBlock(s, 'stretch')).toBe('few');
 });

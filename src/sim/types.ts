@@ -56,6 +56,7 @@ export interface Country {
   capitalName: string | null;
   treasury: number; // Gold
   manpower: number; // verfügbare Soldaten
+  guests?: number; // Männer aus dem Ausland, die über die eigene Obergrenze hinaus in der Reserve stehen
   tech: number; // Kampfkraft-Faktor (≈0.5 … 1.1)
   dev: number; // Wohlstand pro Kopf (Tsd. USD) – bestimmt Einkommen der Kerngebiete
   costFactor: number; // Kostenfaktor für Armeen
@@ -82,12 +83,15 @@ export interface Country {
   heldForeign?: number; // gehaltenes fremdes Kerngebiet inkl. untergegangener Länder (für Bedrohungsabbau bei Verlusten)
   foreignCells: number; // gehaltenes fremdes Kerngebiet beim letzten Bedrohungs-Durchlauf (−1 = noch nicht gemessen)
   nextImprove: number; // frühester Spieltag für den nächsten Befehl „Beziehungen verbessern“
+  adUntil?: number; // Reisewerbung läuft bis zu diesem Tag (tourism.ts)
+  crews?: number; // angeworbene Bautrupps, je eine Baustelle mehr (crew.ts)
   invested?: number; // so oft wurde die Wirtschaft ausgebaut (fehlt in alten Spielständen = 0)
   nextInvest?: number; // frühester Spieltag für den nächsten Ausbau
   techs?: string[]; // erforschte Technologien
   labs?: string[]; // Durchbrüche danach (lab.ts)
-  research?: { id: string; left: number; total: number };
+  research?: { id: string; left: number; total: number; prize?: true };
   resQueue?: string[]; // vom Spieler vorgemerkte Technologien
+  prints?: string[]; // gekaufte Baupläne noch nicht erforschter Technologien (blueprint.ts)
   insights?: string[]; // Technologien mit Geistesblitz (insight.ts)
   resBudget?: number; // 0 normal, 1 erhöht, 2 maximal
   stab?: number; // Stabilität 0…100 (fehlt = 60)
@@ -95,6 +99,9 @@ export interface Country {
   draft?: number; // -1 Berufsheer, 0 Wehrpflicht, 1 Mobilmachung
   course?: CourseId; // Staatskurs
   nextCourse?: number;
+  duty?: -1 | 1; // Zollpolitik: -1 Freihandel, 1 Schutzzölle (duty.ts)
+  nextDuty?: number;
+  badDebt?: number; // hat einen Kredit platzen lassen: bis zu diesem Tag leiht ihm kein Computerland mehr
   wonders?: string[]; // fertige Weltwunder
   wonder?: { id: string; done: number; paid: number; race?: number[]; pact?: number[]; pushed?: boolean }; // race, pact, pushed: Wettlauf (race.ts)
   air?: number; // Luftgeschwader
@@ -113,6 +120,8 @@ export interface Country {
   nextOcc?: number;
   neutral?: number; // neutral seit diesem Tag (shield.ts)
   nextNeutral?: number;
+  quarter?: { id: QuarterId; grow: number }; // Viertel im Bau und seine Tage (quarter.ts)
+  quarters?: QuarterId[]; // fertige Viertel
   perks?: string[]; // dauerhafte Vorteile aus erreichten Reichszielen (ambition.ts)
   aid?: number; // Beitrag zum Klimafonds 0…2 (crisis.ts)
   nextUlt?: number; // frühester Tag für das nächste Ultimatum
@@ -144,34 +153,51 @@ export type RingWant = 'grudge' | 'gold' | 'sure';
 /** Gegenbündnis: due = aufgeflogen, bis dahin losschlagen; hit = Tag des Angriffs; cells = Größe des Ziels an diesem Tag. */
 export interface Ring { foe: number; since: number; members: number[]; no?: number[]; talk?: { with: number; until: number; pay: number }; due?: number; hit?: number; cells?: number }
 export type FrostPick = 'gear' | 'camp' | 'rush' | 'none';
-export type SiteKind = 'mine' | 'port' | 'heart';
+export type QuarterId = 'bank' | 'campus' | 'old';
+export type SiteKind = 'mine' | 'port' | 'heart' | 'near';
 export type CityCharter = 'trade' | 'science' | 'fortress';
 export interface City {
   de: string;
   en: string;
+  was?: { de: string; en: string }; // ursprünglicher Name einer umbenannten Stadt (christen.ts)
   cell: number;
   pop: number; // Tsd. Einwohner
+  from?: number; // Einwohner, bevor die Stadt zu wachsen begann (bloom.ts)
+  mark?: number; // höchste gefeierte runde Einwohnerzahl
   b: Partial<Record<BuildingId, number>>; // Stufen 1…3
-  job?: { b: BuildingId; done: number }; // laufender Ausbau
+  job?: { b: BuildingId; done: number; night?: true }; // laufender Ausbau; night: Nachtschicht bezahlt
   role?: CityRole; // Aufgabe der Stadt, siehe role.ts
   roleAt?: number; // Tag der Vergabe
   near?: number[]; // fremde Länder um eine Messestadt
+  expo?: number; // Tag, an dem hier eine Weltausstellung eröffnet wurde (expo.ts)
+  grand?: { id: GrandId; done: number }; // Prachtbau und Tag der Fertigstellung (grand.ts)
   grow?: number; // vom Spieler gegründet: Tage gewachsen (found.ts)
   site?: SiteKind;
   charter?: CityCharter;
   plan?: number[]; // vom Spieler gezeichneter Stadtkern (town.ts)
 }
 
+export type GrandId = 'opera' | 'bourse' | 'planet' | 'fair' | 'gate';
+/** Weltausstellung: Ausschreibung, Bau, Eröffnung. rivals: andere Bewerber; mine: Gebot des Spielers; guest: Der Spieler zeigt einen Pavillon. */
+export interface Expo { phase: 'bid' | 'build' | 'open'; until: number; rivals: number[]; mine?: { tier: number; gold: number }; host?: number; city?: number; guest?: true }
+/** Großauftrag: Besteller, Rohstoff, Menge, letzter Tag. */
+export interface Bulk { c: number; r: Res; n: number; until: number }
+export type StoreAct = 'build' | 'fill' | 'sell';
 export interface Trade {
   a: number; // Verkäufer (bei einem Handelsabkommen gleichgestellt)
   b: number; // Käufer
   r: Res | -1; // -1: Handelsabkommen
   since: number;
+  p?: number; // vereinbarter Preis am Tag, gilt ein Jahr (market.ts)
 }
 
 export interface General { name: string; trait: GeneralTrait; xp: number; extra?: GeneralTrait[]; picks?: number } // xp in Kampftagen; extra, picks: Laufbahn (career.ts)
 
 export interface Mission { id: string; goal: number; from: number; arg?: number }
+
+/** Patent: Technologie, Erfinderland, letzter Tag, bisher eingenommene Lizenzen, ihre Zahl und der höchste Ertrag. */
+export interface Patent { id: string; by: number; until: number; got: number; n: number; top: number }
+export interface Sister { mine: number; theirs: number; since: number } // Partnerstädte: Nummern beider Städte, Beginn
 
 export interface CountryStats {
   cityCount?: number;
@@ -179,6 +205,7 @@ export interface CountryStats {
   tradeIncome?: number; // davon Handel (netto nur Einnahmen)
   tradeCost?: number; // Ausgaben für Rohstoffeinfuhr
   resCost?: number; // Ausgaben für das Forschungsbudget
+  rel?: number[]; // was das Vorratslager heute zulegt (store.ts), nur Spieler
   sup?: number[]; // Rohstoffe: Angebot je Art (Förderung + Einfuhr − Ausfuhr)
   dem?: number[]; // Bedarf je Art
   kinds?: Partial<Record<UnitKind, number>>; // Armeen je Gattung
@@ -190,8 +217,11 @@ export interface CountryStats {
   upkeep: number; // Gold pro Tag (Armeen und Verwaltung)
   weary?: number; // davon Kriegsmüdigkeit, Gold pro Tag
   admin?: number; // davon Verwaltung großer Reiche, Gold pro Tag
+  gross?: number; // Einkommen aus Land und Städten vor allen Zuschlägen und Abzügen (für lawshift.ts)
+  pay?: number; // Unterhalt des Heeres vor allen Zuschlägen und Abzügen
   incOther?: number; // davon aus besetztem oder noch nicht eingegliedertem Gebiet
   asleep?: number; // Männer in der Kaserne, siehe rest.ts
+  visit?: number; // Einnahmen durch Besucher (tourism.ts), im Einkommen enthalten
   road?: number; // Einnahmen der großen Handelsroute (road.ts), im Einkommen enthalten
   toll?: number; // Zoll aus Meerengen (strait.ts), im Einkommen enthalten
   upMerc?: number; // davon Söldnerunterhalt
@@ -251,6 +281,7 @@ export type StraitMode = 'free' | 'toll' | 'high';
 export type PrepId = 'scout' | 'stock' | 'ruse' | 'cause' | 'isolate' | 'hide';
 export type MateDeal = 'gold' | 'promise';
 export type MateAct = 'pay' | 'lie';
+export type DeputyLean = 'even' | 'gold' | 'mind'; // was der Wirtschaftsminister zuerst baut
 export type DeputyArea = 'eco' | 'science' | 'home' | 'army' | 'abroad';
 export type SpaceAct = 'go' | 'rush' | 'no' | 'launch' | 'test' | 'steal' | 'joint' | 'mourn' | 'hush' | 'halt' | 'shut' | 'open';
 export type FirmKind = 'food' | 'arms' | 'motor' | 'chips' | 'ship' | 'energy';
@@ -284,13 +315,19 @@ export type ProxyAct = 'counter' | 'cut' | 'vow' | 'take' | 'arms' | 'proud';
 export type FeudAct = 'calm' | 'arm' | 'claim';
 export type LoomAct = 'buy' | 'call' | 'show' | 'none';
 export type NextAct = 'take' | 'wing' | 'home' | 'no';
+export type SpoilsDeal = 'half' | 'mine' | 'keep';
+export type SpoilsAct = SpoilsDeal | 'ask' | 'off' | 'take' | 'waive';
+export type GivebackAct = 'sell' | 'ally' | 'gift' | 'no';
+export type RegainAct = 'vow' | 'grow' | 'peace' | 'strike' | 'buy' | 'later';
+export type AmassAct = 'go' | 'wait' | 'off';
+export type TideAct = 'peace' | 'push' | 'no';
 export type NapAct = 'card' | 'gold' | 'raid' | 'no';
 export type PhoenixPlan = 'sleeves' | 'friends' | 'home';
 export type HandsAct = 'build' | 'gold' | 'men';
 export type HandsWish = 'peace' | 'feast' | 'build';
 export type LastAct = 'shield' | 'hills' | 'deal';
 export type RefillMode = 'all' | 'half' | 'none';
-export type DryAct = 'rest' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
+export type DryAct = 'rest' | 'stretch' | 'home' | 'bond' | 'loan' | 'tax' | 'wait';
 /** Zeitmaschine (clock.ts): Einträge im Notizbuch und Mitbringsel der Zeitreise */
 export interface ClockNote { day: number; k: 'war' | 'peace' | 'vassal' | 'fall' | 'city' | 'world'; a: number; b: number; city?: number; id?: WorldEventKind; cont?: Continent; me?: boolean; ok?: boolean }
 export type ClockGift = 'dino' | 'twin' | 'sock' | 'paper' | 'nap';
@@ -332,7 +369,7 @@ export type IdeaSuit = 'gold' | 'heart' | 'brain' | 'star';
 export type StarId = 'copy' | 'magnet' | 'alarm' | 'scare' | 'rainbow' | 'gnome' | 'jam' | 'twin';
 export type IdeaId = 'market' | 'boots' | 'pig' | 'sale' | 'ice' | 'party' | 'cake' | 'open' | 'night' | 'contest' | 'crane' | 'tidy' | StarId;
 /** Ottos Trickkarten im Krieg (tricks.ts) */
-export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves';
+export type TrickId = 'soup' | 'bus' | 'fog' | 'balloon' | 'cake' | 'alarm' | 'band' | 'moles' | 'doves' | 'skates' | 'soap' | 'socks' | 'tramp';
 /** Der Palastkurier (gazette.ts): eine Meldung mit bis zu zwei Ländern, x Forschung, Weltwunder, Stadt oder Nummer der bunten Meldung */
 export type GazetteTone = 'fact' | 'side' | 'loud';
 export type GazetteAct = 'pick' | 'back' | 'ok' | GazetteTone;
@@ -348,12 +385,12 @@ export interface VoyageStop { city: number; mode: VoyageMode; kind: 'fest' | 'ma
 export type FiniTrait = 'brave' | 'wit' | 'heart';
 export type FiniJob = FiniTrait | 'vice';
 /** Weltspiele (worldgames.ts) */
-export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle';
+export type WorldSport = 'tub' | 'pull' | 'cheese' | 'stairs' | 'boot' | 'cycle' | 'sack' | 'stilt' | 'chair' | 'waiter';
 export type WorldgamesAct = 'bid' | 'lavish' | 'back' | 'skip' | 'steady' | 'coach' | 'soup' | 'play' | 'safe' | 'bold' | 'done';
 /** Bestmarken und Wetten auf der Rangliste (ladder.ts) */
 export type LadderAct = 'feast' | 'fund' | 'brains' | 'near' | 'far' | 'no' | 'pay' | 'silly' | 'dodge';
 /** Forderungen des Lehnsherrn und Antworten darauf (liege.ts) */
-export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal';
+export type LiegeId = 'cook' | 'parade' | 'stamp' | 'birthday' | 'aunt' | 'flag' | 'portrait' | 'medal' | 'poem' | 'dog' | 'clock' | 'beach';
 export type LiegeAct = 'bow' | 'trick' | 'refuse' | 'friend' | 'own' | 'rise' | 'talk' | 'wait';
 /** Antworten, wenn die Kriegsanleihe fällig ist (warbond.ts) */
 export type WarbondAct = 'full' | 'half' | 'late' | 'none';
@@ -363,7 +400,7 @@ export type LuckId = 'purse' | 'men' | 'trust' | 'peers' | 'mind' | 'build' | 's
 /** Antworten auf einen Abrüstungsvertrag (yoke.ts) */
 export type YokeAct = 'keep' | 'buy' | 'hide' | 'tear' | 'lull' | 'low' | 'dare' | 'pay' | 'stand';
 /** Sticheleien des Widersachers (jab.ts) */
-export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake';
+export type JabId = 'cow' | 'team' | 'map' | 'song' | 'fish' | 'balloon' | 'statue' | 'cake' | 'gnome' | 'parrot' | 'stamp' | 'sign' | 'pink' | 'duck' | 'pizza' | 'hole';
 export type JabTone = 'joke' | 'firm' | 'cool';
 export type FallAct = 'help' | 'free' | 'grab' | 'pass';
 export type GiantAct = 'woo' | 'rumor' | 'awe' | 'wait' | 'stand' | 'yield';
@@ -378,15 +415,16 @@ export type ColdCase = 'plane' | 'missile' | 'shots' | 'defector' | 'games' | 'o
 export type DrillKind = 'quiet' | 'show' | 'joint';
 export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 /** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
-export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake' | 'bird' | 'wind' | 'button' | 'band';
-export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun';
+export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake' | 'bird' | 'wind' | 'button' | 'band' | 'ducks' | 'vacuum' | 'hiccup' | 'foam';
+export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun' | 'hare' | 'mail' | 'balloon' | 'corn' | 'bees' | 'wind';
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
-export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck';
-export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain';
+export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
+export type HeckleId = 'tomato' | 'sign' | 'pigeon' | 'baby' | 'band' | 'liar' | 'kid' | 'rain' | 'phone' | 'snore' | 'goose' | 'ice' | 'mic' | 'bride' | 'hat' | 'kite' | 'bees' | 'desk';
 export type SlipAct = 'laugh' | 'polite' | 'bold';
-export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir'; // Empfang beim Staatsbesuch
-export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train'; // Der gemeinsame Abend beim Gipfel
+export type DoorId = 'rain' | 'hat' | 'car' | 'lift' | 'spin';
+export type HelloId = 'dish' | 'dance' | 'hat' | 'goat' | 'choir' | 'gong' | 'guard' | 'tree' | 'robot' | 'statue' | 'camel' | 'carpet' | 'pillow' | 'snail'; // Empfang beim Staatsbesuch
+export type TripId = 'lake' | 'cook' | 'bowl' | 'opera' | 'stars' | 'train' | 'karaoke' | 'wheel' | 'clay' | 'sled' | 'sauna' | 'cinema' | 'camp' | 'maze'; // Der gemeinsame Abend beim Gipfel
 export type SummitTone = 'firm' | 'gift' | 'yield' | 'secret' | 'honour';
 export type GuestId = 'baker' | 'inventor' | 'child' | 'veteran' | 'farmer' | 'teacher' | 'youth' | 'doctor' | 'rich' | 'bridge' | 'front' | 'mayor' | 'strike' | 'fisher' | 'ruins' | 'club' | 'stars' | 'hacker' | 'granny' | 'zoo' | 'clown' | 'postman' | 'tram' | 'lotto' | 'bees' | 'ghost' | 'snail' | 'twins' | 'clock' | 'rooster' | 'river' | 'nurse' | 'cook' | 'reporter' | 'sister' | 'helmets' | 'runaway' | 'courier' | 'radio' | 'turncoat' | 'driver' | 'lessons';
 export type SpeechTone = 'fire' | 'truth' | 'hope' | 'unity';
@@ -395,20 +433,20 @@ export interface FeastWish { k: 'feud' | 'pal' | 'host'; a: number; b?: number }
 /** Landefähre: Höhe der Felsen je Spalte, Landeplatz, Ort und Schwung, Treibstoff, geflogener Weg. */
 export interface Lander { until: number; rock: number[]; pad: number; x: number; y: number; vx: number; vy: number; fuel: number; way: [number, number][] }
 /** Spürratte: Minen, aufgedeckte Felder, ausgelöste Minen, Züge, Tipp genommen. */
-export interface RatHunt { until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
+export interface RatHunt { /** 0 Wiese, 1 Strand, 2 Bolzplatz */ site?: number; until: number; mines: number[]; open: number[]; hit: number[]; n: number; tip?: boolean }
 /** Falsches Bild: Gemälde, gefälschte Felder, gefundene und vergeblich getippte, Irrtümer. */
 export interface Fake { until: number; pic: number; cells: number[]; found: number[]; tried: number[]; miss: number }
 /** Staatsorchester: Melodie, geschaffte Runden, Töne in dieser Runde, Patzer. */
-export interface Band { until: number; tune: number[]; round: number; pos: number; miss: number }
+export interface Band { /** 1: die Stadtmusikanten (Esel, Hund, Katze, Hahn) */ team?: number; until: number; tune: number[]; round: number; pos: number; miss: number }
 /** Waldbrand: Art und Zustand je Feld, Windrichtung je Runde, gespielte Runden. */
 export interface Blaze { until: number; kind: number[]; st: number[]; wind: number[]; round: number }
 /** Verteilerkasten: grid Anschlüsse je Kabelstück als Bits, par Drehungen reichen, n sind verbraucht. */
-export interface Outage { until: number; grid: number[]; par: number; n: number }
-export interface Feast { until: number; guests: number[]; wishes: FeastWish[] }
+export interface Outage { /** 1: Rohre statt Kabel */ kit?: number; until: number; grid: number[]; par: number; n: number }
+export interface Feast { /** 0 Ballsaal, 1 Schlossgarten, 2 Schiff */ site?: number; until: number; guests: number[]; wishes: FeastWish[] }
 /** Elfmeterschießen: mine und theirs sagen je Schuss, ob er drin war. */
-export interface KickMatch { foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
+export interface KickMatch { /** 1: Elefanten in der Savanne */ kit?: number; foe: number; until: number; seed: number; mine: boolean[]; theirs: boolean[] }
 export type MoleClue = 'hat' | 'glass' | 'brolly';
-export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat';
+export type MoleRole = 'car' | 'cook' | 'word' | 'garden' | 'files' | 'coat' | 'band' | 'pane' | 'mail' | 'comb';
 export type MailWhy = 'war' | 'win' | 'peace' | 'ally' | 'wonder' | 'weak' | 'rich' | 'rise' | 'hit' | 'chat';
 export type MailTone = 'friend' | 'even' | 'foe';
 export type MailAnswer = 'warm' | 'cool' | 'cheeky';
@@ -423,7 +461,7 @@ export type Stance = 'assault' | 'hold' | 'mobile';
 export type OpId = 'blitz' | 'barrage' | 'laststand' | 'regroup' | 'airlift' | 'partisans' | 'feint' | 'ambush';
 
 export type AfterId = 'parade' | 'memorial' | 'home' | 'lessons';
-export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number }
+export interface Aftermath { foe: number; day: number; days: number; size: number; cells: number; won: number; lost: number; mine: number; theirs: number; aims: number; fate?: number; now?: number; deal?: boolean }
 
 export type CoupAct = 'pay' | 'medal' | 'shuffle' | 'watch';
 export type CoupNight = 'radio' | 'guard' | 'deal';
@@ -483,6 +521,8 @@ export type ConvoyAct = 'direct' | 'detour' | 'escort' | 'decoy' | 'home' | 'lan
 export type BubbleAct = 'buy' | 'guard' | 'sell' | 'half' | 'wait';
 export type SneakId = 'dog' | 'snore' | 'lamp' | 'cards' | 'truck' | 'creak';
 export type SneakAct = 'soft' | 'lure' | 'dash';
+/** Was der gefangene General in den Taschen hat; jedes Ding widerlegt eine Behauptung (captive.ts) */
+export type FibId = 'map' | 'ship' | 'key' | 'whistle' | 'cake' | 'glass' | 'cards' | 'clock';
 export type CaptiveAct = 'pay' | 'raid' | 'sneak' | 'hero' | 'sell' | 'quiz' | 'free' | 'swap' | 'wait' | 'ask';
 /** Gefangener General: `land` hält ihn (eigener) oder ist seine Heimat (fremder); ask: Frist der offenen Karte. */
 export interface Captive { gen: General; land: number; ask?: number; sneak?: { ids: SneakId[]; at: number; sum: number; last?: number } } // sneak: der Trupp ist unterwegs
@@ -494,9 +534,9 @@ export type SqueezeAnswer = 'bear' | 'aid' | 'let' | 'buy' | 'warn';
 export interface Squeeze { foe: number; aim: SqueezeAim; since: number; p: number; helpers: number[]; grip: number; cost: number; hit?: boolean; hurt?: boolean; leak?: number; ask?: { kind: 'hit' | 'leak'; until: number } }
 export type ShowdownStake = 'border' | 'market' | 'sphere';
 /** Machtprobe mit `foe`; `nerve` ist seine verborgene Entschlossenheit. */
-export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean }
+export interface Showdown { foe: number; stake: ShowdownStake; third: number; round: number; nerve: number; since: number; until: number; scouted?: boolean; noDeal?: boolean; /** Blickduell: wie weit die Augen beim Tippen zu waren, -1 weggesehen */ stare?: number }
 /** Kredit von a an b: `pay` Gold am Tag, noch `left` Tage. */
-export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number }
+export interface Loan { a: number; b: number; sum: number; rate: number; pay: number; left: number; slow?: boolean /* schon einmal gestreckt */; seized?: boolean /* Zahlung eingestellt, der Geldgeber pfändet */ }
 export interface Truce {
   a: number;
   b: number;
@@ -506,9 +546,13 @@ export interface Truce {
 export type GameEvent =
   | { type: 'war'; a: number; b: number; rel?: number } // rel: Beziehung vor der Kriegserklärung
   | { type: 'peace'; a: number; b: number }
+  | { type: 'follow'; foes: number[] }
+  | { type: 'volunteers'; by: number; men: number; foe: number }
+  | { type: 'corps'; men: number; foe: number }
+  | { type: 'homeStay'; ally: number; foe: number; far: boolean } // ein Bündnis, dem der Spieler nicht folgt: zu fern oder aussichtslos
   | { type: 'peaceOffer'; from: number; to: number }
   | { type: 'peaceRejected'; from: number; to: number }
-  | { type: 'capital'; country: number; by: number }
+  | { type: 'capital'; country: number; by: number; /** wo sie lag: Beim Anzeigen ist sie schon verlegt */ cell?: number }
   | { type: 'eliminated'; country: number; by: number }
   | { type: 'armyDestroyed'; owner: number; armyId: number }
   | { type: 'battle'; winner: number; loser: number; cell: number; lost: number } // eine Armee flieht geschlagen
@@ -552,7 +596,7 @@ export type GameEvent =
   | { type: 'warAim'; how: 'set' | 'won' | 'lost'; foe: number; id: WarAimId }
   | { type: 'year'; from: number; to: number }
   | { type: 'showdown'; how: 'start' | 'raised' | 'noDeal' | 'won' | 'lost' | 'deal' | 'war' | 'off'; foe: number; third: number; stake: ShowdownStake }
-  | { type: 'loan'; how: 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
+  | { type: 'loan'; how: 'claim' | 'new' | 'done' | 'default' | 'forgive' | 'void'; a: number; b: number; gold: number }
   | { type: 'subsidy'; by: number; to: number; gold: number }
   | { type: 'worldEvent'; kind: WorldEventKind; continent?: Continent; on: boolean }
   | { type: 'tributeDemand'; from: number; to: number }
@@ -564,94 +608,103 @@ export type GameEvent =
   | { type: 'feast'; how: 'start' | 'done'; n?: number }
   | { type: 'tvduel'; how: 'start' | 'done'; n?: number }
   | { type: 'lander'; how: 'start' | 'done'; n?: number }
-  | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number }
+  | { type: 'cogs'; how: 'start' | 'done'; tech: string; n?: number; kit?: number }
   | { type: 'album'; gold: number }
   | { type: 'penpal'; how: 'start'; kind: PenpalKind }
   | { type: 'penpal'; how: 'done'; n: number }
   | { type: 'heist'; how: 'start'; step: number }
   | { type: 'heist'; how: 'done'; n: number }
-  | { type: 'pancake'; how: 'start' | 'done'; n?: number }
-  | { type: 'praline'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'dud'; how: 'start' | 'done'; n?: number }
-  | { type: 'seek'; how: 'start' | 'done'; n?: number }
-  | { type: 'morse'; how: 'start' | 'done'; n?: number }
-  | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'sheep'; how: 'start' | 'done'; n?: number }
-  | { type: 'circus'; how: 'start' | 'done'; n?: number }
-  | { type: 'loaf'; how: 'start' | 'done'; n?: number }
-  | { type: 'barter'; how: 'start' | 'done'; n?: number }
-  | { type: 'dark'; how: 'start' | 'done'; n?: number }
+  | { type: 'pancake'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'praline'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'snowball'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'dud'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'seek'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'morse'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'bike'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'sheep'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'circus'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'loaf'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'barter'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'dark'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'pet'; how: 'start' | 'home' | 'stroke'; kind?: PetKind; called?: number; tale?: PetTale }
-  | { type: 'prank'; how: 'start' | 'done'; n?: number }
+  | { type: 'prank'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'incog'; how: 'start' | 'done'; n?: number }
   | { type: 'movie'; how: 'start' | 'done'; n?: number }
   | { type: 'dive'; how: 'start' | 'done'; n?: number }
   | { type: 'capsule'; how: 'start' | 'sunk' | 'due' | 'done'; kept?: boolean }
-  | { type: 'magic'; how: 'start' | 'done'; n?: number }
-  | { type: 'cake'; how: 'start' | 'done'; n?: number }
-  | { type: 'zodiac'; how: 'start' | 'done'; n?: number }
-  | { type: 'shadow'; how: 'start' | 'done'; n?: number }
-  | { type: 'tower'; how: 'start' | 'done'; n?: number }
-  | { type: 'parcel'; how: 'start' | 'done'; n?: number }
-  | { type: 'tug'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'angling'; how: 'start' | 'done'; n?: number }
+  | { type: 'magic'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'cake'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'zodiac'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'shadow'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'tower'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'parcel'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'tug'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'angling'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'passes'; how: 'start' | 'done'; n?: number }
   | { type: 'atlas'; how: 'start' | 'done'; n?: number }
-  | { type: 'marbles'; how: 'start' | 'done'; n?: number }
-  | { type: 'suitcase'; how: 'start' | 'done'; n?: number }
-  | { type: 'fireworks'; how: 'start' | 'done'; n?: number }
-  | { type: 'soapbox'; how: 'start' | 'done'; n?: number }
-  | { type: 'geese'; how: 'start' | 'done'; n?: number }
-  | { type: 'canteen'; how: 'start' | 'done'; n?: number }
-  | { type: 'rope'; how: 'start' | 'done'; n?: number }
-  | { type: 'golf'; how: 'start' | 'done'; n?: number }
-  | { type: 'roof'; how: 'start' | 'done'; n?: number }
-  | { type: 'conga'; how: 'start' | 'done'; n?: number }
-  | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'marbles'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'suitcase'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'fireworks'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'soapbox'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'geese'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'canteen'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'rope'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'golf'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'roof'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'conga'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'maze'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'pong'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'mosaic'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'gridlock'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'paddock'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'orchard'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'anagram'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'junction'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'fair'; how: 'start' | 'done'; n?: number }
-  | { type: 'cave'; how: 'start' | 'done'; n?: number }
-  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'cave'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'cargo'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'soda'; how: 'start' | 'done'; n?: number }
   | { type: 'gourd'; how: 'start' | 'done'; n?: number }
   | { type: 'egg'; how: 'start' | 'done'; n?: number }
   | { type: 'curl'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'span'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'still'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'quiz'; how: 'start' | 'done'; n?: number }
+  | { type: 'floe'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'four'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'quiz'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'flee'; n: number }
+  | { type: 'exact'; act: ExileAct; n: number } // Aktion der Exilregierung, zum wievielten Mal
+  | { type: 'radio'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'raft'; how: 'start' | 'done'; n?: number }
-  | { type: 'glyph'; how: 'start' | 'done'; n?: number }
-  | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'coin'; how: 'start' | 'done'; n?: number }
-  | { type: 'sweep'; how: 'start' | 'done'; n?: number }
+  | { type: 'glyph'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'veil'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
+  | { type: 'coin'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'sweep'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'quest'; how: 'start' | 'done'; n?: number; gold?: number }
-  | { type: 'lamp'; how: 'start' | 'done'; n?: number }
-  | { type: 'sock'; how: 'start' | 'done'; n?: number }
-  | { type: 'dog'; how: 'start' | 'done'; n?: number }
-  | { type: 'boat'; how: 'start' | 'done'; n?: number }
+  | { type: 'lamp'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'sock'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'dog'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'boat'; how: 'start' | 'done'; n?: number; kit?: number }
   | { type: 'train'; how: 'start' | 'done'; c: number; n?: number }
   | { type: 'crane'; how: 'start' | 'done'; wonder: string; n?: number }
-  | { type: 'balloon'; how: 'start' | 'done'; foe: number; n?: number }
+  | { type: 'balloon'; how: 'start' | 'done'; foe: number; n?: number; kit?: number }
   | { type: 'photo'; how: 'start' | 'done'; foe: number; n?: number }
   | { type: 'crest'; how: 'start' | 'done'; foe: number; n?: number }
-  | { type: 'museum'; how: 'start' | 'done'; foe: number; city: number; n?: number }
+  | { type: 'museum'; kit?: number; how: 'start' | 'done'; foe: number; city: number; n?: number }
   | { type: 'town'; how: 'start' | 'done'; city: number; n?: number }
   | { type: 'salvo'; how: 'start' | 'done'; by: number; city: number; n?: number }
-  | { type: 'shred'; how: 'start' | 'done'; n?: number }
-  | { type: 'coon'; how: 'start' | 'done'; n?: number }
-  | { type: 'lion'; how: 'start' | 'done'; n?: number }
-  | { type: 'rat'; how: 'start' | 'done'; n?: number }
+  | { type: 'shred'; how: 'start' | 'done'; n?: number; kit?: number }
+  | { type: 'coon'; how: 'start' | 'done'; n?: number; who?: number }
+  | { type: 'lion'; how: 'start' | 'done'; n?: number; who?: number }
+  | { type: 'rat'; how: 'start' | 'done'; n?: number; site?: number }
   | { type: 'fake'; how: 'start' | 'done'; n?: number }
-  | { type: 'band'; how: 'start' | 'done'; n?: number }
+  | { type: 'band'; how: 'start' | 'done'; n?: number; team?: number }
   | { type: 'blaze'; how: 'start' | 'done' | 'paid'; n?: number }
-  | { type: 'outage'; how: 'start' | 'done' | 'paid'; n?: number }
-  | { type: 'kick'; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
+  | { type: 'outage'; how: 'start' | 'done' | 'paid'; n?: number; kit?: number }
+  | { type: 'kick'; kit?: number; how: 'start' | 'won' | 'lost' | 'draw'; foe: number; a?: number; b?: number }
   | { type: 'cipher'; how: 'start' | 'cracked' | 'lost'; foe: number }
   | { type: 'mole'; how: 'start' | 'caught' | 'wrong' | 'skip'; by: number }
-  | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused'; gold: number }
+  | { type: 'demand'; f: FactionId; id: string; how: 'new' | 'kept' | 'broken' | 'refused' | 'advance'; gold: number; paid?: number }
   | { type: 'era'; what: 'title' | 'legacy' | 'even' | 'miss'; id: TitleId; country: number; place: number }
   | { type: 'exile'; what: 'start' | 'back' | 'end'; by: number }
   | { type: 'roleTaken'; city: number; role: CityRole; from: number; by: number; gold: number }
@@ -681,6 +734,11 @@ export type GameEvent =
   | { type: 'bazaar'; how: 'open' | 'mine' | 'gone' | 'loot' | 'lost' | 'bye' | 'bid' | 'sold' | 'swap' | 'walk' | 'sneak' | 'caught'; id: BazaarId; c?: number; gold?: number }
   | { type: 'storm'; how: 'warn' | 'bags' | 'mills' | 'hit' | 'veer' | 'aid' | 'friend' | 'need'; c?: number; city?: number; gold?: number }
   | { type: 'nextdoor'; how: 'start' | NextAct | 'safe' | 'thanks' | 'fight'; v: number; foe: number; n: number }
+  | { type: 'amass'; how: 'start' | 'saw' | 'ready' | AmassAct; foe: number; n: number }
+  | { type: 'spoils'; how: 'cut' | 'take' | 'waive'; ally: number; foe: number; n: number }
+  | { type: 'giveback'; how: 'start' | GivebackAct; foe: number; n: number; gold: number }
+  | { type: 'regain'; how: 'start' | 'chance' | 'won' | 'lost' | RegainAct; foe: number; n: number }
+  | { type: 'tide'; how: 'start' | 'won' | TideAct; foe: number; n: number }
   | { type: 'nap'; how: 'start' | 'fail' | NapAct; foe: number; n: number }
   | { type: 'phoenix'; how: 'start' | 'go' | 'won' | 'late'; plan?: PhoenixPlan }
   | { type: 'hands'; how: 'open' | HandsAct | 'kept' | 'broke'; v: number; wish?: HandsWish }
@@ -708,7 +766,7 @@ export type GameEvent =
   | { type: 'giant'; how: 'start' | 'round' | 'last' | 'left' | 'join' | 'caught' | 'awe' | 'broke' | 'yield' | 'off' | 'war' | 'won' | 'over'; foe?: number; n?: number }
   | { type: 'gavel'; how: 'start' | 'won' | 'lost' | 'none'; lot: string; by?: number; gold?: number; share?: number }
   | { type: 'dry'; how: 'start' | DryAct; n?: number }
-  | { type: 'call'; how: 'start' | CallAct; n?: number }
+  | { type: 'call'; how: 'start' | CallAct; n?: number; push?: boolean }
   | { type: 'peril'; how: 'start' | PerilAct; city: number; foe: number }
   | { type: 'squeeze'; how: 'start' | 'join' | 'hit' | 'leak' | 'cowed' | 'defied' | 'won' | 'stop' | 'fail' | 'off'; foe: number; by?: number }
   | { type: 'bubble'; how: 'start' | 'sign' | 'crash' | 'crashSafe' | Exclude<BubbleAct, 'wait'>; idea: string; gold?: number; paid?: number }
@@ -717,6 +775,7 @@ export type GameEvent =
   | { type: 'polar'; how: 'offer' | 'go' | 'card' | 'good' | 'bad' | 'lost' | 'pole' | 'second' | 'fail' | 'done'; foe: number }
   | { type: 'ring'; how: 'plan' | 'join' | 'out' | 'strike' | 'drop' | 'off' | 'won' | 'over' | 'left'; foe: number; by?: number }
   | { type: 'frost'; how: 'ask' | 'pick' | 'start' | 'won' | 'over'; id?: FrostPick; own?: number; foe?: number }
+  | { type: 'quarter'; how: 'new' | 'grown' | 'done'; id: QuarterId }
   | { type: 'found'; how: 'new' | 'grown' | 'done' | 'charter' | 'seat'; city: number }
   | { type: 'wall'; how: 'start' | 'done' | 'drop' | 'broken'; foe: number; id?: WallWork }
   | { type: 'corridor'; host: number } // eingeschlossene Truppen des Spielers dürfen durchziehen (corridor.ts)
@@ -753,6 +812,17 @@ export type GameEvent =
   | { type: 'opening'; wonder: string; id: string }
   | { type: 'wonderLost'; country: number; wonder: string; by: number }
   | { type: 'mine'; r: Res }
+  | { type: 'market'; r: Res; up: boolean }
+  | { type: 'grand'; country: number; from: number; city: number; id: GrandId } // from -1: fertig gebaut, sonst erobert
+  | { type: 'bloom'; city: number; n: number } // eigene Stadt erreicht n Tsd. Einwohner (bloom.ts)
+  | { type: 'print'; from: number; to: number; tech: string; gold: number } // Bauplan verkauft (blueprint.ts)
+  | { type: 'patent'; how: 'mine' | 'paid' | 'end' | 'free'; tech: string; by: number; gold: number } // Patente (patent.ts), nur mit Beteiligung des Spielers
+  | { type: 'sister'; how: 'on' | 'off' | 'lost'; mine: number; theirs: number } // Partnerstädte (sister.ts), Nummern der Städte
+  | { type: 'scholar'; how: 'on' | 'off' | 'lost'; by: number; n: number } // n: gesparte Forschungstage
+  | { type: 'duty'; country: number; how: 'up' | 'down' }
+  | { type: 'expo'; how: 'call' | 'won' | 'lost' | 'host' | 'open' | 'close' | 'off'; c: number; city?: number } // Weltausstellung (expo.ts)
+  | { type: 'bulk'; how: 'ask' | 'sent' | 'gift' | 'gone'; c: number; r: Res; n: number; gold: number } // Großaufträge (bulk.ts)
+  | { type: 'store'; how: StoreAct | 'low' | 'empty'; r: Res; n: number }
   | { type: 'pactSwap'; by: number; out: number }
   | { type: 'trade'; a: number; b: number; r: number; on: boolean }
   | { type: 'tradeRejected'; from: number; to: number }
@@ -763,7 +833,7 @@ export type GameEvent =
   | { type: 'resolution'; kind: MotionKind; target: number; passed: boolean; yes: number }
   | { type: 'mission'; id: string; reward: string }
   | { type: 'insight'; tech: string }
-  | { type: 'op'; by: number; op: OpId; target: number; n: number }
+  | { type: 'op'; by: number; op: OpId; target: number; n: number; quiet?: true }
   | { type: 'contain'; by: number; of: number; against: number } // eine Großmacht schützt einen Nachbarn des Spielers vor ihm
   | { type: 'woo'; from: number; to: number; foe: number; phase: 'ask' | 'more' | 'gone' } // eine Großmacht wirbt um den Spieler, legt nach oder zieht ab
   | { type: 'leagueAsk'; from: number; to: number } // ein Staatenbund lädt den Spieler ein
@@ -776,7 +846,7 @@ export type GameEvent =
   | { type: 'pocket'; owner: number; cell: number; men: number; by: number } // by -1: eingeschlossen, sonst ergeben
   | { type: 'treaty'; by: number; on: number; list: string[] }
   | { type: 'nation'; id: string; crown: boolean }
-  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'clue' | 'end'; id: string; opt?: number }
+  | { type: 'saga'; how: 'chapter' | 'scene' | 'pick' | 'task' | 'won' | 'lost' | 'soon' | 'clue' | 'hint' | 'end' | 'mail'; id: string; opt?: number }
   | { type: 'ambition'; id: string; phase: 'offer' | 'start' | 'won' | 'lost' }
   | { type: 'crisis'; kind: CrisisKind; phase: 'start' | 'won' | 'lost'; arg: number }
   | { type: 'treatyEnd'; kind: string; by: number; on: number }
@@ -785,11 +855,14 @@ export type GameEvent =
   | { type: 'course'; country: number; course: CourseId };
 
 export type FactionId = 'army' | 'trade' | 'people' | 'science';
-export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean } }
+export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean; paid?: number; /** Plauderei davor: 1 richtig erkannt, 0 danebengegriffen */ chat?: number } }
+/** Tagesform eines Besuchs und was ihm dann guttut (faction.ts) */
+export type ChatForm = 'hum' | 'party' | 'rush' | 'bags' | 'cold' | 'tired';
+export type ChatAct = 'joke' | 'quick' | 'tea';
 export type TitleId = 'power' | 'growth' | 'lore' | 'fame' | 'works';
 export interface Era { n: number; from: number; base: number[]; focus?: TitleId; titles?: Partial<Record<TitleId, number>>; legacy?: TitleId[] }
 export type ExileAct = 'appeal' | 'cells' | 'arms' | 'sabotage';
-export interface Exile { from: number; base: number; support: number; arms: number; next: number }
+export interface Exile { from: number; base: number; support: number; arms: number; next: number; did?: Partial<Record<ExileAct, number>> }
 export type LeagueFocus = 'trade' | 'defence' | 'science';
 /** Staatenbund (league.ts); members[0] führt ihn. */
 export interface League { members: number[]; since: Record<number, number>; focus: LeagueFocus; coh: number; nextInvite?: number; nextFocus?: number; nextUnion?: number; nextFund?: Record<number, number> }
@@ -834,52 +907,54 @@ export type WallWork = 'bunker' | 'mines' | 'guns';
 export interface Wall { foe: number; cells: number[]; full: number; works: WallWork[]; doing?: { id: WallWork; until: number }; hurt: number }
 export type Suspect = 'mara' | 'emil' | 'otto';
 export type SagaTone = 'might' | 'voice' | 'shade';
-export type SagaEnd = 'peace' | 'iron' | 'master' | 'ash' | 'truth' | 'zero';
-/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn. */
+export type SagaEnd = 'peace' | 'seat' | 'iron' | 'law' | 'master' | 'ash' | 'truth' | 'drawer' | 'bird' | 'cat' | 'song' | 'goat' | 'tick' | 'call' | 'zero';
+/** Kampagne: `at` ist die laufende oder nächste Szene oder Aufgabe, `open` heißt, sie wartet auf eine Wahl; `clear`: entlastete Verdächtige; `land`: Felder zu Kriegsbeginn; `seven`: was aus Nummer Sieben wurde; `tail`: wen der Spieler beschatten ließ; `bird`: der Papagei des Vorgängers ist noch im Büro; `tape`: das Band aus dem Flugschreiber wird gereinigt; `code`: das Versteck aus dem Notizbuch ist gefunden; `bug`: der Zirkel wird über seine eigene Wanze gefoppt; `chess`: die Schachpartie mit dem Marschall läuft; `mask`: Maske für den Ball; `lie`: was der Doppelagent dem Zirkel weismacht; `mercy`: Milde vor Gericht; `pal`: mit wem er seinen freien Abend verbrachte, `bond`: wem er dabei half; `seat`: Hauptstadt des Gegenspielers zu Beginn des letzten Kriegs. */
 export interface Saga {
-  ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; tone: Record<SagaTone, number>;
-  log: { id: string; opt: number; day: number }[]; task?: { id: string; until: number; goal: number; base: number; held?: number };
+  ch: number; at: string; due?: number; open?: true; foe: number; marshal: string; mole: Suspect; clear: Suspect[]; /** Szene, die jemanden entlastet hat */ why?: Partial<Record<Suspect, string>>; tone: Record<SagaTone, number>;
+  /** richtig gelöste Rätsel, fürs Album */
+  wise?: string[];
+  log: { id: string; opt: number; day: number }[]; task?: { id: string; from?: number; until: number; goal: number; base: number; held?: number; down?: number; soon?: true };
   trusted?: Suspect; leak?: true; blamed?: Suspect; found?: true; turned?: boolean; land?: number;
-  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled'; voss?: 'joined' | 'named' | 'seized'; end?: SagaEnd;
+  fate?: 'peace' | 'tried' | 'talked' | 'serves' | 'fled' | 'sold'; seven?: 'safe' | 'spy' | 'used'; tail?: Suspect; pal?: Suspect; bond?: Suspect; seat?: number; voss?: 'joined' | 'named' | 'seized'; bird?: true; tape?: true; folk?: true; /** Szene, die nach einem späten Zwischenspiel folgt */ after?: string; /** ab einem Kapitel neu erzählt: Kennung der Partie, aus der der Stand stammt */ root?: string; code?: true; bug?: true; chess?: true; mask?: 'lion' | 'owl' | 'fox'; lie?: 'place' | 'date' | 'weak'; mercy?: true; end?: SagaEnd; mail?: { id: string; day: number }[]; mailNext?: number; known?: string[]; // known: Zwischenspiele aus früheren Partien, die neuen kommen zuerst. Post nach dem Ende: angekommen, Tag der nächsten
 }
 /** Erfinderwerkstatt: fertige Forschung, gesetzte Räder, Fehlgriffe und was an dieser Achse schon nicht passte (cogs.ts) */
-export interface CogJob { until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
+export interface CogJob { /** 1: Laternendrache */ kit?: number; until: number; tech: string; seed: number; step: number; miss: number; bad: number[] }
 /** Briefe von der Front: wovon ein Brief handelt, der offene Brief, Antworten bisher, zuletzt Geschehenes (penpal.ts) */
 export type PenpalKind = 'first' | 'calm' | 'lost' | 'won' | 'cold' | 'long' | 'home';
-export interface PenpalJob { name: string; since: number; open?: PenpalKind; until: number; next: number; gave: { kind: PenpalKind; pick: number }[]; mood?: 'lost' | 'won'; hot?: number; quick?: boolean }
+export interface PenpalJob { name: string; since: number; open?: PenpalKind; until: number; next: number; gave: { kind: PenpalKind; pick: number }[]; mood?: 'lost' | 'won'; hot?: number; quick?: boolean; again?: boolean }
 /** Die gestohlene Krone: Kapitel, Tag des nächsten (0: wartet auf den Spieler), Durchsuchtes, Spuren (heist.ts) */
 export interface HeistJob { until: number; seed: number; step: number; next: number; tried: number[]; clue: boolean[]; quick?: boolean }
 /** Pfannkuchen-Frühstück: Runde, Wendungen, Stapel von oben nach unten (pancake.ts) */
-export interface PancakeJob { until: number; seed: number; round: number; n: number; l: number[] }
+export interface PancakeJob { /** 1: Matratzen für die Prinzessin */ kit?: number; until: number; seed: number; round: number; n: number; l: number[] }
 /** Das letzte Praliné: Gast, Runde, gewonnene Runden, übrige Pralinen (praline.ts) */
-export interface PralineJob { until: number; foe: number; seed: number; round: number; won: number; left: number }
+export interface PralineJob { /** 1: Geisterstunde */ kit?: number; until: number; foe: number; seed: number; round: number; won: number; left: number }
 /** Schneeballschlacht: Gast, Wurf, Treffer (snowball.ts) */
-export interface SnowballJob { until: number; foe: number; seed: number; round: number; hits: number }
+export interface SnowballJob { /** 1: Wasserbomben am Strand */ kit?: number; until: number; foe: number; seed: number; round: number; hits: number }
 /** Blindgänger: Zünder, richtige Schnitte (dud.ts) */
-export interface DudJob { until: number; seed: number; round: number; ok: number }
+export interface DudJob { /** 1: Dracheneier */ kit?: number; until: number; seed: number; round: number; ok: number }
 /** Wo ist Oma?: Kind, gefundene Leute, gestellte Fragen (seek.ts) */
-export interface SeekJob { until: number; seed: number; round: number; ok: number; asked: number[] }
+export interface SeekJob { /** 1: Tierheim */ kit?: number; until: number; seed: number; round: number; ok: number; asked: number[] }
 /** Blinkzeichen: Wort, Buchstabe, Irrtümer (morse.ts) */
-export interface MorseJob { until: number; seed: number; round: number; pos: number; miss: number; oops: number }
+export interface MorseJob { /** 1: der Wal im Hafen */ kit?: number; until: number; seed: number; round: number; pos: number; miss: number; oops: number }
 /** Das große Radrennen: Nachbar, Tempo je Abschnitt (bike.ts) */
-export interface BikeJob { until: number; foe: number; seed: number; paces: number[] }
+export interface BikeJob { /** 1: Straußenrennen */ kit?: number; until: number; foe: number; seed: number; paces: number[] }
 /** Schafe auf der Landebahn: Wiese, Beller darauf, geschaffte Wiesen und Umwege (sheep.ts) */
-export interface SheepJob { until: number; seed: number; round: number; barks: number[]; home: number; extra: number }
+export interface SheepJob { /** 1: Pinguine auf der Eisbahn */ kit?: number; until: number; seed: number; round: number; barks: number[]; home: number; extra: number }
 /** Der Tierturm: welcher Turm, Tiere darin von unten nach oben, Stürze (circus.ts) */
-export interface CircusJob { until: number; seed: number; round: number; order: number[]; falls: number }
+export interface CircusJob { /** 1: Monster in der Küche */ kit?: number; until: number; seed: number; round: number; order: number[]; falls: number }
 /** Brot für alle: welches Dorf, Weg des Lieferwagens, wie oft umgekehrt (loaf.ts) */
-export interface LoafJob { until: number; seed: number; round: number; path: number[]; backs: number }
+export interface LoafJob { /** 1: der Schulhof wird bunt */ kit?: number; until: number; seed: number; round: number; path: number[]; backs: number }
 /** Das Palasttier: Art, Name (Nummer), Zuneigung, offenes Erlebnis und was schon war (pet.ts) */
-export type PetKind = 'cat' | 'dog' | 'goose';
+export type PetKind = 'cat' | 'dog' | 'goose' | 'penguin' | 'hedgehog';
 export type PetTale = 'nap' | 'sausage' | 'paws' | 'anthem' | 'vase' | 'car' | 'lost' | 'photo' | 'sneeze' | 'mud' | 'spy' | 'smoke' | 'dig';
 export interface PetLife { kind?: PetKind; called?: number; love: number; next: number; since?: number; until?: number; tale?: PetTale; seen?: PetTale[]; count?: number; last?: 'hero' | 'day'; stroke?: number }
 /** Der Tauschmarkt: welcher Markt, besuchte Stände, Fehlversuche (barter.ts) */
-export interface BarterJob { until: number; seed: number; round: number; way: number[]; fails: number }
+export interface BarterJob { /** 1: im Zauberturm */ kit?: number; until: number; seed: number; round: number; way: number[]; fails: number }
 /** Licht aus!: welches Dorf, Klopfer bisher, wie oft das Flugzeug schneller war (dark.ts) */
-export interface DarkJob { until: number; seed: number; round: number; taps: number[]; fails: number }
+export interface DarkJob { /** 1: Froschkonzert */ kit?: number; until: number; seed: number; round: number; taps: number[]; fails: number }
 /** Wer ist da?: ein Anruf, says/truth je Frage eine Landesnummer (Hauptstadt von, Nachbar, Kontinent von), checked: im Lexikon nachgeschlagen (prank.ts) */
 export interface PrankCall { c: number; real: boolean; says: [number, number, number]; truth: [number, number, number]; asked: number[]; checked?: number }
-export interface PrankJob { until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
+export interface PrankJob { /** 1: Maskenball */ kit?: number; until: number; calls: PrankCall[]; round: number; good: number; book?: boolean }
 /** Inkognito: Verkleidung (-1 noch keine), Begegnung, Herzen, Verdacht; done nur im Film nach dem Ende (incog.ts) */
 export interface IncogJob { until: number; seed: number; look: number; at: number; hearts: number; sus: number; done?: number }
 /** Film ab!: Art jeder gedrehten Szene, 0 lustig, 1 spannend, 2 fürs Herz; done nur im Film nach dem Ende (movie.ts) */
@@ -890,53 +965,69 @@ export interface DiveJob { until: number; seed: number; deep: number; seen: bool
 export interface CapsuleThen { day: number; area: number; income: number; stab: number; friends: number }
 export interface Capsule { next: number; count: number; until?: number; vow?: number; thing?: number; years?: number; then?: CapsuleThen }
 /** Zaubershow: Trick und Treffer; done nur im Film nach dem Ende (magic.ts) */
-export interface MagicJob { until: number; seed: number; round: number; hits: number; done?: number }
+export interface MagicJob { /** 1: Zaubershow im Riff */ kit?: number; until: number; seed: number; round: number; hits: number; done?: number }
 /** Tortenkrimi: Fall, Punkte, schon falsch beschuldigter Platz; done nur im Film nach dem Ende (cake.ts) */
-export interface CakeJob { until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
+export interface CakeJob { /** 1: Kritzelkrimi im Museum */ kit?: number; until: number; seed: number; round: number; pts: number; tried?: number; done?: number }
 /** Sternwarte: Bild, Punkte, verbundene Sterne, Fehler im Bild; done nur im Film nach dem Ende (zodiac.ts) */
-export interface ZodiacJob { until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
+export interface ZodiacJob { /** 1: Bienentanz */ kit?: number; until: number; seed: number; round: number; pts: number; pos: number; slips: number; done?: number }
 /** Schattentheater: Rätsel und Treffer; done nur im Film nach dem Ende (shadow.ts) */
-export interface ShadowJob { until: number; seed: number; round: number; hits: number; done?: number }
+export interface ShadowJob { /** 1: Krokodil beim Röntgen */ kit?: number; until: number; seed: number; round: number; hits: number; done?: number }
 /** Fluglotse: Anflug, gerufene Maschinen und Landungen; done nur im Film nach dem Ende (tower.ts) */
-export interface TowerJob { until: number; seed: number; round: number; order: number[]; hits: number; done?: number }
+export interface TowerJob { /** 1: ein Klohäuschen für alle */ kit?: number; until: number; seed: number; round: number; order: number[]; hits: number; done?: number }
 /** Hilfe aus der Luft: Punkte je Abwurf; done nur im Film nach dem Ende (parcel.ts) */
-export interface ParcelJob { until: number; seed: number; got: number[]; done?: number }
+export interface ParcelJob { /** 1: Forschungsinsel statt Bergdorf */ kit?: number; until: number; seed: number; got: number[]; done?: number }
 /** Tauziehen: Gäste und Güte jedes Zugs; done nur im Film nach dem Ende (tug.ts) */
-export interface TugJob { until: number; foe: number; seed: number; hits: number[]; done?: number }
+export interface TugJob { /** 1: Spaghetti-Ziehen */ kit?: number; until: number; foe: number; seed: number; hits: number[]; done?: number }
 /** Wettangeln: Güte jedes Wurfs; done nur im Film nach dem Ende (angling.ts) */
-export interface AnglingJob { until: number; seed: number; got: number[]; done?: number }
+export interface AnglingJob { /** 1: Eisangeln an der Polarstation */ kit?: number; until: number; seed: number; got: number[]; done?: number }
 /** Passkontrolle: richtige Entscheidungen; done nur im Film nach dem Ende (passes.ts) */
 export interface PassesJob { until: number; seed: number; got: boolean[]; done?: number }
 /** Die neue Landkarte: Farbe je Land, fixes so oft übermalt; done nur im Film nach dem Ende (atlas.ts) */
 export interface AtlasJob { until: number; seed: number; round: number; ink: number[]; fixes: number; done?: number }
 /** Murmelbahn: getroffene Bretter; done nur im Film nach dem Ende (marbles.ts) */
-export interface MarblesJob { until: number; seed: number; got: boolean[]; done?: number }
+export interface MarblesJob { /** 1: Hamster in Röhren */ kit?: number; until: number; seed: number; got: boolean[]; done?: number }
 /** Kofferpacken: Feld je Teil, outs so oft wieder herausgenommen; done nur im Film nach dem Ende (suitcase.ts) */
-export interface SuitcaseJob { until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
+export interface SuitcaseJob { /** 1: Katzen im Korb */ kit?: number; until: number; seed: number; round: number; spots: number[]; outs: number; done?: number }
 /** Kettenfeuerwerk: lit Anfänge in dieser Runde, got leuchtende Laternen je Runde; done nur im Film nach dem Ende (fireworks.ts) */
-export interface FireworksJob { until: number; seed: number; lit: number[]; got: number[]; done?: number }
+export interface FireworksJob { /** 1: ansteckendes Lachen */ kit?: number; until: number; seed: number; lit: number[]; got: number[]; done?: number }
 /** Seifenkistenrennen: nächste Reihe, Spur, Sterne und Ballen bisher; done nur im Film nach dem Ende (soapbox.ts) */
-export interface SoapboxJob { until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
+export interface SoapboxJob { /** 1: Schlittenfahrt */ kit?: number; until: number; seed: number; row: number; lane: number; got: number; hits: number; slow?: boolean; done?: number }
 /** Gänsealarm im Palastgarten; done nur im Film nach dem Ende (geese.ts) */
-export interface GeeseJob { until: number; seed: number; done?: number }
+export interface GeeseJob { /** 1: Möwen auf dem Fischmarkt */ kit?: number; until: number; seed: number; done?: number }
+/** Radio Heimat; done nur im Film nach dem Ende (radio.ts) */
+export interface RadioJob { /** 1: Kuchen am Fallschirm */ kit?: number; until: number; seed: number; nth: number; done?: number }
 /** Die Feldküche; done nur im Film nach dem Ende (canteen.ts) */
-export interface CanteenJob { until: number; seed: number; done?: number }
+export interface CanteenJob { /** 1: Mitternachtsimbiss für Gespenster */ kit?: number; until: number; seed: number; done?: number }
 /** Der Drahtseilakt; done nur im Film nach dem Ende (rope.ts) */
-export interface RopeJob { until: number; seed: number; done?: number }
+export interface RopeJob { /** 1: zwischen zwei Schiffsmasten */ kit?: number; until: number; seed: number; done?: number }
 /** Minigolf; done nur im Film nach dem Ende (golf.ts) */
-export interface GolfJob { until: number; seed: number; done?: number }
+export interface GolfJob { /** 1: Mondbahn im Planetarium */ kit?: number; until: number; seed: number; done?: number }
 /** Jagd über die Dächer; done nur im Film nach dem Ende (roof.ts) */
-export interface RoofJob { until: number; seed: number; done?: number }
+export interface RoofJob { /** 1: Ziegenjagd am Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Verwehte Buchstaben ordnen; done nur im Film nach dem Ende (anagram.ts) */
+export interface AnagramJob { /** 1: Buchstabensuppe */ kit?: number; until: number; seed: number; done?: number }
+/** Obst in Gruppen abräumen; done nur im Film nach dem Ende (orchard.ts) */
+export interface OrchardJob { /** 1: Luftballons */ kit?: number; until: number; seed: number; done?: number }
+/** Käsekästchen um eine Weide; done nur im Film nach dem Ende (paddock.ts) */
+export interface PaddockJob { /** 1: Strand */ kit?: number; until: number; seed: number; done?: number }
+/** Schiebespiel im Stau; done nur im Film nach dem Ende (gridlock.ts) */
+export interface GridlockJob { /** 1: Hafen */ kit?: number; until: number; seed: number; done?: number }
+/** Zahlenbild im Palastkeller; done nur im Film nach dem Ende (mosaic.ts) */
+export interface MosaicJob { /** 1: Leuchtbild am Hochhaus */ kit?: number; until: number; seed: number; done?: number }
+/** Tischtennis gegen den Staatsgast; done nur im Film nach dem Ende (pong.ts) */
+export interface PongJob { /** 1: Oma Hilde im Seniorenheim */ kit?: number; until: number; seed: number; done?: number }
+/** Heckenlabyrinth nach dem Gipfel; done nur im Film nach dem Ende (maze.ts) */
+export interface MazeJob { /** 1: Schulklasse im Maisfeld */ kit?: number; until: number; seed: number; done?: number }
 /** Polonaise auf dem Staatsball; done nur im Film nach dem Ende (conga.ts) */
-export interface CongaJob { until: number; seed: number; done?: number }
+export interface CongaJob { /** 1: Entenküken im Stadtpark */ kit?: number; until: number; seed: number; done?: number }
 /** Stellwerk: Gegner, Runde, Fehlfahrten, Weichen, Ziel je Zug (junction.ts) */
-export interface JunctionJob { until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
+export interface JunctionJob { /** 1: Rohrpost mit Liebesbriefen */ kit?: number; until: number; foe: number; seed: number; round: number; miss: number; sw: number[]; to: number[] }
 /** Jahrmarkt: Punkte je Bude (fair.ts) */
-export interface FairJob { until: number; got: number[] }
+export interface FairJob { until: number; got: number[]; seed?: number }
 /** Kristallhöhle: Runde, geöffnete Gänge, gesicherte Steine je Höhle (cave.ts) */
-export interface CaveJob { until: number; seed: number; round: number; deep: number; got: number[] }
+export interface CaveJob { /** 1: Naschen in der Nacht */ kit?: number; until: number; seed: number; round: number; deep: number; got: number[] }
 /** Frachtflug: Gegner, Runde, Gewichte vom Heck zur Nase, Tausche (cargo.ts) */
-export interface CargoJob { until: number; foe: number; seed: number; round: number; l: number[]; n: number }
+export interface CargoJob { /** 1: der Zoo zieht mit dem Schiff um */ kit?: number; until: number; foe: number; seed: number; round: number; l: number[]; n: number }
 /** Limonadenstand: Umgießen von Glas zu Glas (soda.ts) */
 export interface SodaJob { until: number; seed: number; log: [number, number][]; again?: boolean }
 /** Kürbisfest: gewogene Paare (gourd.ts) */
@@ -946,65 +1037,75 @@ export interface EggJob { until: number; seed: number; tried: number[] }
 /** Eisstockschießen: Ziele aller Würfe je Runde (curl.ts) */
 export interface CurlJob { until: number; foe: number; seed: number; rounds: number[][] }
 /** Brückenbau: Fluss, gelegte Teile, Missgeschicke (span.ts) */
-export interface SpanJob { until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
+export interface SpanJob { /** 1: Dackelbrücke */ kit?: number; until: number; foe: number; seed: number; round: number; laid: number[]; oops: number }
 /** Stille Nacht: Gegner im Krieg und verschenkte Dinge (still.ts) */
 export interface StillJob { until: number; foe: number; seed: number; picks: number[] }
 /** Durchs Packeis: Feld, Gerettete als Bits, Fahrten (floe.ts) */
-export interface FloeJob { until: number; foe: number; seed: number; at: number; got: number; moves: number }
+export interface FloeJob { /** 1: Weltraumtaxi */ kit?: number; until: number; foe: number; seed: number; at: number; got: number; moves: number }
 /** Spieleabend: Gast und Zugfolge, Spalten 0 bis 6, der Spieler fängt an (four.ts) */
-export interface FourJob { until: number; foe: number; seed: number; moves: number[]; deep?: number }
+export interface FourJob { /** 1: Eisdiele */ kit?: number; until: number; foe: number; seed: number; moves: number[]; deep?: number }
 /** Eine Frage der Schulklasse: Es geht um Land c, picks sind die drei Antworten, ok die Stelle der richtigen (quiz.ts) */
-export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich'; c: number; picks: number[]; ok: number }
-export interface QuizJob { until: number; asks: QuizAsk[]; picks: number[] }
+/** Berühmte Orte, die die Klasse an die Tafel malt */
+export type SightId = 'tower' | 'pyramid' | 'bell' | 'arena' | 'wall' | 'torch' | 'mill' | 'roo' | 'taj' | 'peak' | 'arms' | 'llama' | 'onion' | 'spires';
+export interface QuizAsk { kind: 'flag' | 'shape' | 'city' | 'near' | 'size' | 'rich' | 'north' | 'sight'; sight?: SightId; c: number; picks: number[]; ok: number }
+export interface QuizJob { /** 1: Fernsehquiz */ kit?: number; until: number; asks: QuizAsk[]; picks: number[] }
 /** Flucht bei Nacht: Etappe, Feld, Züge in der Etappe und insgesamt, wie oft erwischt (flee.ts) */
 export interface FleeJob { until: number; seed: number; stage: number; at: number; step: number; moves: number; caught: number }
 /** Der Zoo zieht um: Besetzung, Ufer von Räuber, Pflanzenfresser, Futter und Boot, Fahrten, Missgeschicke (raft.ts) */
 export interface RaftJob { until: number; cast: number; side: number[]; trips: number; oops: number }
 /** Die alte Inschrift: Antworten der Reihe nach (glyph.ts) */
-export interface GlyphJob { until: number; seed: number; picks: number[] }
+export interface GlyphJob { /** 1: Besuch aus dem All */ kit?: number; until: number; seed: number; picks: number[] }
 /** Tarnnetze: gewählte Netze der Reihe nach (veil.ts) */
-export interface VeilJob { until: number; seed: number; foe: number; picks: number[] }
+export interface VeilJob { /** 1: Chamäleons */ kit?: number; until: number; seed: number; foe: number; picks: number[] }
 /** Falschgeld: Beutel, richtig erkannte, Wägungen dieses Beutels (coin.ts) */
-export interface CoinJob { until: number; seed: number; round: number; right: number; log: { l: number[]; r: number[]; tilt: -1 | 0 | 1 }[] }
+export interface CoinJob { /** 1: leere Eier im Hühnerstall */ kit?: number; until: number; seed: number; round: number; right: number; log: { l: number[]; r: number[]; tilt: -1 | 0 | 1 }[] }
 /** Konfetti-Alarm: Häuser, geputzte Felder der Reihe nach (letztes: Kehrmaschine), Versuche dieser Runde, Neustarts (sweep.ts) */
-export interface SweepJob { until: number; seed: number; round: number; house: number[]; done: number[]; tries: number; resets: number }
+export interface SweepJob { /** 1: Seifenschaum statt Konfetti */ kit?: number; until: number; seed: number; round: number; house: number[]; done: number[]; tries: number; resets: number }
 /** Alte Schatzkarte: gesuchte Länder mit Antworten, Zettel, Hinweise, Fehler und falsche Antworten dieses Zettels (quest.ts) */
 export interface QuestJob { until: number; stops: { c: number; opts: number[] }[]; at: number; hint: number; faults: number; bad: number[] }
 /** Leuchtturm: Meer dieser Runde, Zeile der Lampe, wenigste Drehungen, bisherige und überzählige (lamp.ts) */
-export interface LampJob { until: number; seed: number; round: number; sea: number[]; row: number; best: number; turns: number; over: number }
+export interface LampJob { /** 1: Scheinwerfer auf der Theaterbühne */ kit?: number; until: number; seed: number; round: number; sea: number[]; row: number; best: number; turns: number; over: number }
 /** Sockensalat: Muster hinter den Türen, gefundene Paare, offene Tür (sock.ts) */
-export interface SockJob { until: number; lay: number[]; won: number[]; open: number; tries: number }
+export interface SockJob { /** 1: Handschuhe für die Eishockeymannschaft */ kit?: number; until: number; lay: number[]; won: number[]; open: number; tries: number }
 /** Spürhund Bello: Feld der Kinder und abgesuchte Felder (dog.ts) */
-export interface DogJob { until: number; at: number; seen: number[] }
+export interface DogJob { /** 1: Schneesturm in den Bergen */ kit?: number; until: number; at: number; seen: number[] }
 /** Hochwasser: Plätze von Startpunkt und Häusern, Minuten je Dach, Uhr, Boot, geholte und verpasste Häuser (boat.ts) */
-export interface BoatJob { until: number; start: number; at: number[]; left: number[]; clock: number; pos: number; got: number[]; gone: number[] }
+export interface BoatJob { /** 1: Eiswagen in der Hitzewelle */ kit?: number; until: number; start: number; at: number[]; left: number[]; clock: number; pos: number; got: number[]; gone: number[] }
 /** Jungfernfahrt: Wagen je Gleis von links nach rechts, Züge bisher und nötige Züge (train.ts) */
 export interface TrainJob { until: number; c: number; yard: number[][]; n: number; par: number }
 /** Schlussstein am Weltwunder: Steine mit Lage und Breite, danebengegangene (crane.ts) */
 export interface CraneJob { until: number; id: string; rows: [number, number][]; miss: number }
 /** Ballonrennen: Windstärke je Höhe und Spalte, Lage beider Ballons, Runden (balloon.ts) */
-export interface BalloonRace { foe: number; until: number; wind: number[][]; par: number; me: [number, number]; them: [number, number]; n: number }
+export interface BalloonRace { /** 1: Schildkrötenrennen */ kit?: number; foe: number; until: number; wind: number[][]; par: number; me: [number, number]; them: [number, number]; n: number }
 /** Friedensfoto auf der Grenzbrücke: Zeitpunkte der gemachten Bilder in Zehntelsekunden (photo.ts) */
-export interface PhotoJob { foe: number; until: number; seed: number; at: number[] }
+export interface PhotoJob { site?: number; foe: number; until: number; seed: number; at: number[] }
 /** Entwurf der Bündnisflagge: Muster, Zeichen, Wahlspruch, soweit gewählt (crest.ts) */
 export interface CrestJob { foe: number; until: number; seed: number; pick: number[] }
 /** Kunstschätze in einer eroberten Hauptstadt; until erst, wenn gefragt wurde (museum.ts) */
-export interface MuseumJob { city: number; foe: number; from: number; until?: number; seed: number }
+export interface MuseumJob { /** 1: Arche für den Zoo */ kit?: number; city: number; foe: number; from: number; until?: number; seed: number }
 /** Stadtplanung nach der Gründung: Felder mit Bauten, 8 Teich, -1 frei (town.ts) */
 export interface TownJob { city: number; until: number; seed: number; cells: number[] }
 /** Raketenabwehr: Rakete von `by` auf cell, shots: gewählte Viertel (salvo.ts) */
 export interface SalvoJob { by: number; city: number; cell: number; until: number; seed: number; shots: number[] }
 /** Zerschnittener Bauplan: Streifen je Platz, Tausche bisher und mindestens (shred.ts) */
-export interface ShredJob { until: number; plan: number; order: number[]; n: number; par: number }
+export interface ShredJob { /** 1: Kinderbild vom Malwettbewerb */ kit?: number; until: number; plan: number; order: number[]; n: number; par: number }
 /** Wer war am Schreibtisch: angetippte Plätze je Nacht (coon.ts) */
-export interface CoonJob { until: number; seed: number; picks: number[] }
+export interface CoonJob { /** 0 Waschbär, 1 Elster, 2 Äffchen */ who?: number; until: number; seed: number; picks: number[] }
 /** Löwe Leo im Stadtpark: Feld, Bäume, Gitter, Gitterzahl des Musterspielers (lion.ts) */
-export interface LionHunt { until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
+export interface LionHunt { /** 0 Löwe, 1 Pinguin, 2 Elefantin */ who?: number; until: number; at: number; trees: number[]; bars: number[]; par: number; tip?: boolean }
 /** TV-Duell: Nummern der Sticheleien, laufende Runde, was saß (tvduel.ts) */
 export interface TvDuel { seed: number; jabs: number[]; at: number; good: boolean[] }
+/** Gründe für ein verändertes Einkommen, siehe shift.ts. */
+export type ShiftBonus = 'gears' | 'grum' | 'answer' | 'faction' | 'role' | 'cabinet' | 'golden' | 'mandate' | 'firm' | 'idea';
+export type ShiftFx = 'law' | 'tech' | 'calm' | 'crash' | 'bonus' | 'stop' | ShiftBonus;
+export type ShiftAdd = 'trade' | 'visit' | 'route' | 'credit' | 'other';
+export type ShiftKey = 'land' | 'world' | 'city' | ShiftFx | ShiftAdd;
+export interface IncomeSnap { day: number; income: number; land: number; world: number; city: number; fx: Record<ShiftFx, number>; add: Record<ShiftAdd, number> }
 export interface GameState {
   version: number;
   scenarioId: string;
+  allyAsk?: { by: number; foe: number; at: number }; // letztes Bündnisangebot an den Spieler: von wem, gegen wen, wann
+  game?: string; // Kennung der Partie, vergibt die Speicherschicht (das Spiel selbst liest sie nie)
   startDate: string;
   W: number;
   H: number;
@@ -1103,7 +1204,7 @@ export interface GameState {
   /** Tipprunde (oracle.ts): n Fragen überhaupt, asked in dieser Runde, pts Punkte von Spieler, Mara, Emil, Otto, joker schon gesetzt, end Frist der Siegerehrung, cups gewonnene Pokale. */
   oracle?: { n: number; next: number; season: number; asked: number; q: OracleQ[]; pts: number[]; joker?: true; end?: number; cups?: number };
   /** Weltmaschine (gears.ts): n Durchgänge, next ab wann die nächste Frage kommt, ask offene Wahl (der erste Hebel fällt von selbst), cur gewählte Regel mit Laufzeit, past die letzten Regeln. */
-  gears?: { n: number; next: number; past?: GearId[]; ask?: { by: number; ids: GearId[]; until: number }; cur?: { id: GearId; by: number; from: number; until: number } };
+  gears?: { n: number; next: number; past?: GearId[]; ask?: { by: number; ids: GearId[]; until: number }; cur?: { id: GearId; by: number; from: number; until: number; top?: number[] } }; // top: die Großen beim Umlegen
   /** Ideenkarten (ideas.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, at letzte neue Karte, suit und run die laufende Serie, best die längste, fx laufende Wirkungen mit Stärke m, pig Sparschwein, base letzte gewöhnliche Karte, stars eigene Sternkarten, gifts wie oft es welche zur Auswahl gab, offer die drei zur Wahl bis until, wild volle Serie für die nächste Karte, twin doppelte Wirkung, free Karten ohne Pause, found entdeckte Kombis, mix eben entdeckte Kombi mit Lohn v bis until. */
   ideas?: { hand: IdeaId[]; n: number; next: number; at: number; last?: IdeaId; suit?: IdeaSuit; run?: number; best?: number; played?: number; sites?: number; fx?: { id: IdeaId; until: number; m: number }[]; pig?: { due: number; v: number }; base?: IdeaId; stars?: StarId[]; gifts?: number; offer?: { ids: StarId[]; until: number }; wild?: true; twin?: true; free?: number; found?: number[]; mix?: { i: number; v: number; until: number } };
   /** Trickkarten (tricks.ts): hand, n gezogene Karten, next ab wann die nächste gespielt werden darf, war Kriegsbeginn, at letzte neue Karte, wins gewonnene Schlachten, fx laufende Wirkungen. */
@@ -1143,14 +1244,14 @@ export interface GameState {
   schemeNext?: number;
   upset?: { foe: number; since: number; v: number; sus: number; guards: number; doing?: { id: UpsetStep; until: number; v: number; sus: number }; ask?: number; out?: number; won?: number }; // Umsturz (upset.ts)
   upsetNext?: number;
-  coup?: { until: number; v: number; done: CoupAct[]; seen?: boolean; night?: boolean }; // Putsch (coup.ts)
+  coup?: { until: number; v: number; done: CoupAct[]; seen?: boolean; night?: boolean; /** Radiokeller: 1 freien Sender gefunden, 0 gestört, -1 nicht gesucht */ tune?: number }; // Putsch (coup.ts)
   coupNext?: number;
   grudge?: number; // Tage, die das Militär schon murrt
   junta?: number; // bis zu diesem Tag regiert ein Militärrat mit
   pals?: number[]; // Länder, in denen der Spieler eine befreundete Regierung eingesetzt hat
   mate?: { c: number; foe: number; deal: MateDeal; gold: number; on?: number; size?: number; left?: number; due?: { gold: number; until: number } }; // Mitstreiter im Kriegsplan (mate.ts)
   mateLied?: number; // Tag, an dem der Spieler einen Mitstreiter um seinen Anteil gebracht hat
-  deputy?: { on: DeputyArea[]; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
+  deputy?: { on: DeputyArea[]; keep?: number; lean?: DeputyLean; log: { day: number; area: DeputyArea; topic: string; act: string; what?: string; c?: number }[] }; // abgegebene Aufgaben (deputy.ts)
   firms?: Firm[];
   firmAsk?: { how: 'found' | 'grow' | 'bid' | 'slump'; i: number; until: number; opts?: { kind: FirmKind; name: string; city: number }[]; by?: number };
   firmNext?: number;
@@ -1159,9 +1260,14 @@ export interface GameState {
   mandate?: { kind: 'strong' | 'narrow' | 'coal'; until: number; v: number; f?: FactionId; name?: string };
   talks?: { a: number; b: number; terms: MediateTerms; until: number; moves: number; plusA: number; plusB: number; paidA?: number; paidB?: number; troops?: true }; // Vermittlung in einem fremden Krieg (mediate.ts)
   talksNext?: number;
-  legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number } }; // untergegangene Tradition und Schwur (legend.ts)
+  legend?: { lost?: Lore & { by: number; until: number }; oath?: { foe: number; id: LoreId; city: number; until: number; n: number }; next?: number }; // untergegangene Tradition und Schwur (legend.ts)
   need?: { foe: number; until: number }; // Stunde der Not (need.ts)
   needNext?: number;
+  spoils?: { deals: { ally: number; foe: number; deal: SpoilsDeal; had: number[]; mine: number }[]; ask?: { ally: number; foe: number }; cut?: { ally: number; foe: number; cells: number[]; all: number; until: number } }; // Wer bekommt die Beute? (spoils.ts)
+  giveback?: { at: Record<number, number>; foe?: number; until?: number; next?: number }; // Der Besiegte klopft an (giveback.ts); at: ab wann wer wieder fragt
+  regain?: { foe: number; from: number; ask?: number; grown?: number; goal?: number; land?: number[]; until?: number; chance?: number; busy?: boolean; next?: number }; // Verlorenes Land zurückholen (regain.ts)
+  amass?: { foe: number; day: number; ids: number[]; auto?: number[]; seen?: boolean; until?: number; again?: number }; // Erst aufmarschieren (amass.ts)
+  tide?: { next: number; foe?: number; until?: number; fx?: number; hope?: number }; // Der Krieg kippt (tide.ts)
   nap?: { next: number; foe?: number; until?: number; had?: number; day?: number; raid?: number; on?: number }; // Der vergessene Krieg (nap.ts)
   phoenix?: { next: number; high?: number; calm?: number; until?: number; plan?: PhoenixPlan; base?: number; goal?: number; due?: number; heirs?: PhoenixPlan[] }; // Neuanfang nach schwerer Niederlage (phoenix.ts)
   nextdoor?: { next: number; until?: number; v?: number; foe?: number; had?: number; day?: number }; // Krieg nebenan (nextdoor.ts): Nachbar v gegen foe, had zuletzt gefragter Nachbar
@@ -1177,15 +1283,19 @@ export interface GameState {
   orders?: FinalePath[]; // vollendete Wege
   pax?: number; // bis dahin keine Koalitionen
   guardUntil?: number; // Befestigungen gegen die Koalition halten bis dahin
-  clash?: { cell: number; foe: number; until: number; field?: FieldId; lead?: Lead }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
+  clash?: { cell: number; foe: number; until: number; field?: FieldId; lead?: Lead; /** Schleichweg zur Flanke: 1 frei, 0 bewacht, -1 nicht gesucht */ path?: number }; // große Schlacht, die auf einen Befehl wartet (clash.ts)
   clashNext?: number;
   askedWas?: number; // die Frage davor, falls ein Minister die heutige beantwortet
   adventure?: number; tales?: string[]; // Tag des letzten kleinen Abenteuers, schon erlebte (pace.ts)
+  given?: string[]; // Erfolge, die das Land schon beim Start erfüllte: Dafür gibt es keinen Orden (achievements.ts)
   asked?: number; // Tag der letzten Frage an den Spieler (pace.ts)
-  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct }; // Gipfeltreffen (summit.ts)
+  bigAsk?: number; // Tag der letzten großen Entscheidung (pace.ts)
+  summit?: { with: number; mood: number; said: SummitTone[]; wishes: SummitTone[]; until: number; last?: number; slip?: SlipId; calm?: SlipAct; grip?: number; trip?: TripId | 'home'; away?: true; hello?: HelloId; hi?: SlipAct; /** abgelehnte Bitte, um die es an der Tür noch einmal geht */ door?: SummitAsk }; // Gipfeltreffen (summit.ts)
+  doorNth?: number; // wie viele Gäste schon an der Tür standen: jedes Mal eine andere Lage
   summitNext?: number;
   summitSeen?: number; // Tag des letzten Gipfels oder der letzten Einladung dazu (chance.ts)
-  speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct }; // Rede an die Nation (speech.ts)
+  speech?: { why: SpeechWhy; foe: number; crowd: number; said: SpeechTone[]; wishes: SpeechTone[]; until: number; last?: number; heckle?: HeckleId; calm?: SlipAct; /** wie laut der Beifall bei der Pause war, -1 ohne Pause weitergeredet */ pause?: number }; // Rede an die Nation (speech.ts)
+  heckles?: number; // so viele Zwischenfälle gab es schon bei Reden
   speechNext?: number;
   guest?: { id: GuestId; name: string; back?: 0 | 1 | 2; until: number }; // Besuch in der Sprechstunde, back: Wiedersehen nach dieser Antwort (audience.ts)
   mole?: { by: number; who: number; looks: number[]; roles: MoleRole[]; asked: MoleClue[]; until: number }; moleNext?: number; // Der Maulwurf (mole.ts)
@@ -1222,96 +1332,104 @@ export interface GameState {
   /** Geleitzug (convoy.ts): lane ist der verborgene Seeweg, storm, radio und boat sind die Meldungen dazu. */
   convoy?: { side: 'own' | 'foe'; foe: number; gold: number; until: number; act?: ConvoyAct; risk?: number; lane?: number; storm?: number; radio?: number; boat?: number; shots?: number[] }; // shots: Felder, auf die der Spieler selbst geschossen hat
   convoyNext?: number;
-  feast?: Feast; feastNext?: number; // Staatsbankett (feast.ts)
-  boat?: BoatJob; boatNext?: number; // Hochwasser (boat.ts)
-  cogs?: CogJob; cogsNext?: number; // Erfinderwerkstatt (cogs.ts)
+  feast?: Feast; feastNext?: number; feastSite?: number; // Staatsbankett (feast.ts)
+  boat?: BoatJob; boatNext?: number; boatKit?: number; // Hochwasser (boat.ts)
+  cogs?: CogJob; cogsNext?: number; cogsKit?: number; // Erfinderwerkstatt (cogs.ts)
   album?: { got: Partial<Record<'curl' | 'egg' | 'soda' | 'gourd', number>>; full?: number }; // Jahreszeiten-Album: Tag je Bild, Tag des letzten vollen Albums (album.ts)
-  penpal?: PenpalJob; penpalNext?: number; // Briefe von der Front (penpal.ts)
+  penpal?: PenpalJob; penpalNext?: number; penpalPast?: { name: string; n: number }; // Briefe von der Front (penpal.ts)
   heist?: HeistJob; heistNext?: number; // Die gestohlene Krone (heist.ts)
-  pancake?: PancakeJob; pancakeNext?: number; // Pfannkuchen-Frühstück (pancake.ts)
-  praline?: PralineJob; pralineNext?: number; // Das letzte Praliné (praline.ts)
+  pancake?: PancakeJob; pancakeNext?: number; pancakeKit?: number; // Pfannkuchen-Frühstück (pancake.ts)
+  praline?: PralineJob; pralineNext?: number; pralineKit?: number; // Das letzte Praliné (praline.ts)
   snowball?: SnowballJob; snowballNext?: number; // Schneeballschlacht (snowball.ts)
-  dud?: DudJob; dudNext?: number; // Der Blindgänger (dud.ts)
-  seek?: SeekJob; seekNext?: number; // Wo ist Oma? (seek.ts)
-  morse?: MorseJob; morseNext?: number; // Blinkzeichen (morse.ts)
-  bike?: BikeJob; bikeNext?: number; // Das große Radrennen (bike.ts)
-  sheep?: SheepJob; sheepNext?: number; // Schafe auf der Landebahn (sheep.ts)
-  circus?: CircusJob; circusNext?: number; // Der Tierturm (circus.ts)
-  loaf?: LoafJob; loafNext?: number; // Brot für alle (loaf.ts)
-  barter?: BarterJob; barterNext?: number; // Der Tauschmarkt (barter.ts)
-  dark?: DarkJob; darkNext?: number; // Licht aus! (dark.ts)
+  dud?: DudJob; dudNext?: number; dudKit?: number; // Der Blindgänger (dud.ts)
+  seek?: SeekJob; seekNext?: number; seekKit?: number; // Wo ist Oma? (seek.ts)
+  morse?: MorseJob; morseNext?: number; morseKit?: number; // Blinkzeichen (morse.ts)
+  bike?: BikeJob; bikeNext?: number; bikeKit?: number; // Das große Radrennen (bike.ts)
+  sheep?: SheepJob; sheepNext?: number; sheepKit?: number; // Schafe auf der Landebahn (sheep.ts)
+  circus?: CircusJob; circusNext?: number; circusKit?: number; // Der Tierturm (circus.ts)
+  loaf?: LoafJob; loafNext?: number; loafKit?: number; // Brot für alle (loaf.ts)
+  barter?: BarterJob; barterNext?: number; barterKit?: number; // Der Tauschmarkt (barter.ts)
+  dark?: DarkJob; darkNext?: number; darkKit?: number; // Licht aus! (dark.ts)
   pet?: PetLife; // Palasttier (pet.ts)
-  prank?: PrankJob; prankNext?: number; // Wer ist da? (prank.ts)
+  prank?: PrankJob; prankNext?: number; prankKit?: number; // Wer ist da? (prank.ts)
   incog?: IncogJob; incogNext?: number; // Inkognito (incog.ts)
   movie?: MovieJob; movieNext?: number; // Film ab! (movie.ts)
   dive?: DiveJob; diveNext?: number; // Schatztauchen (dive.ts)
   capsule?: Capsule; // Zeitkapsel (capsule.ts)
-  magic?: MagicJob; magicNext?: number; // Zaubershow (magic.ts)
-  cake?: CakeJob; cakeNext?: number; // Tortenkrimi (cake.ts)
-  zodiac?: ZodiacJob; zodiacNext?: number; // Sternwarte (zodiac.ts)
-  shadow?: ShadowJob; shadowNext?: number; // Schattentheater (shadow.ts)
-  tower?: TowerJob; towerNext?: number; // Fluglotse (tower.ts)
-  parcel?: ParcelJob; parcelNext?: number; // Hilfe aus der Luft (parcel.ts)
-  tug?: TugJob; tugNext?: number; // Tauziehen (tug.ts)
-  angling?: AnglingJob; anglingNext?: number; // Wettangeln (angling.ts)
+  magic?: MagicJob; magicNext?: number; magicKit?: number; // Zaubershow (magic.ts)
+  cake?: CakeJob; cakeNext?: number; cakeKit?: number; // Tortenkrimi (cake.ts)
+  zodiac?: ZodiacJob; zodiacNext?: number; zodiacKit?: number; // Sternwarte (zodiac.ts)
+  shadow?: ShadowJob; shadowNext?: number; shadowKit?: number; // Schattentheater (shadow.ts)
+  tower?: TowerJob; towerNext?: number; towerKit?: number; // Fluglotse (tower.ts)
+  parcel?: ParcelJob; parcelNext?: number; parcelKit?: number; // Hilfe aus der Luft (parcel.ts)
+  tug?: TugJob; tugNext?: number; tugKit?: number; // Tauziehen (tug.ts)
+  angling?: AnglingJob; anglingNext?: number; anglingKit?: number; // Wettangeln (angling.ts)
   passes?: PassesJob; passesNext?: number; // Passkontrolle (passes.ts)
   atlas?: AtlasJob; atlasNext?: number; // Die neue Landkarte (atlas.ts)
-  marbles?: MarblesJob; marblesNext?: number; // Murmelbahn (marbles.ts)
-  suitcase?: SuitcaseJob; suitcaseNext?: number; // Kofferpacken (suitcase.ts)
-  fireworks?: FireworksJob; fireworksNext?: number; // Kettenfeuerwerk (fireworks.ts)
-  soapbox?: SoapboxJob; soapboxNext?: number; // Seifenkistenrennen (soapbox.ts)
-  geese?: GeeseJob; geeseNext?: number; // Gänsealarm (geese.ts)
-  canteen?: CanteenJob; canteenNext?: number; // Feldküche (canteen.ts)
-  rope?: RopeJob; ropeNext?: number; // Drahtseilakt (rope.ts)
-  golf?: GolfJob; golfNext?: number; // Minigolf (golf.ts)
-  roof?: RoofJob; roofNext?: number; // Jagd über die Dächer (roof.ts)
-  conga?: CongaJob; congaNext?: number; // Polonaise (conga.ts)
-  junction?: JunctionJob; junctionNext?: number; // Stellwerk im Krieg (junction.ts)
+  marbles?: MarblesJob; marblesNext?: number; marblesKit?: number; // Murmelbahn (marbles.ts)
+  suitcase?: SuitcaseJob; suitcaseNext?: number; suitcaseKit?: number; // Kofferpacken (suitcase.ts)
+  fireworks?: FireworksJob; fireworksNext?: number; fireworksKit?: number; // Kettenfeuerwerk (fireworks.ts)
+  soapbox?: SoapboxJob; soapboxNext?: number; soapboxKit?: number; // Seifenkistenrennen (soapbox.ts)
+  geese?: GeeseJob; geeseNext?: number; geeseKit?: number; // Gänsealarm (geese.ts)
+  canteen?: CanteenJob; canteenNext?: number; canteenKit?: number; // Feldküche (canteen.ts)
+  rope?: RopeJob; ropeNext?: number; ropeKit?: number; // Drahtseilakt (rope.ts)
+  golf?: GolfJob; golfNext?: number; golfKit?: number; // Minigolf (golf.ts)
+  roof?: RoofJob; roofNext?: number; roofKit?: number; // Jagd über die Dächer (roof.ts)
+  anagram?: AnagramJob; anagramNext?: number; anagramKit?: number; // Der Buchstabensturm (anagram.ts)
+  orchard?: OrchardJob; orchardNext?: number; orchardKit?: number; // Die Obstwand (orchard.ts)
+  paddock?: PaddockJob; paddockNext?: number; paddockKit?: number; // Der Zaunkönig (paddock.ts)
+  gridlock?: GridlockJob; gridlockNext?: number; gridlockKit?: number; // Stau an der Grenze (gridlock.ts)
+  mosaic?: MosaicJob; mosaicNext?: number; mosaicKit?: number; // Das alte Mosaik (mosaic.ts)
+  pong?: PongJob; pongNext?: number; pongKit?: number; // Tischtennis (pong.ts)
+  maze?: MazeJob; mazeNext?: number; mazeKit?: number; // Heckenlabyrinth (maze.ts)
+  conga?: CongaJob; congaNext?: number; congaKit?: number; // Polonaise (conga.ts)
+  junction?: JunctionJob; junctionNext?: number; junctionKit?: number; // Stellwerk im Krieg (junction.ts)
   fair?: FairJob; fairNext?: number; // Jahrmarkt (fair.ts)
-  cave?: CaveJob; caveNext?: number; // Kristallhöhle (cave.ts)
-  cargo?: CargoJob; cargoNext?: number; // Frachtflug im Krieg (cargo.ts)
+  cave?: CaveJob; caveNext?: number; caveKit?: number; // Kristallhöhle (cave.ts)
+  cargo?: CargoJob; cargoNext?: number; cargoKit?: number; // Frachtflug im Krieg (cargo.ts)
   soda?: SodaJob; sodaNext?: number; // Limonadenstand (soda.ts)
   gourd?: GourdJob; gourdNext?: number; // Kürbisfest (gourd.ts)
   egg?: EggJob; eggNext?: number; // Ostereier suchen (egg.ts)
   curl?: CurlJob; curlNext?: number; // Eisstockschießen im Winter (curl.ts)
-  span?: SpanJob; spanNext?: number; // Brückenbau im Krieg (span.ts)
+  span?: SpanJob; spanNext?: number; spanKit?: number; // Brückenbau im Krieg (span.ts)
   still?: StillJob; stillNext?: number; // Stille Nacht an der Front (still.ts)
-  floe?: FloeJob; floeNext?: number; // Durchs Packeis (floe.ts)
-  four?: FourJob; fourNext?: number; fourWon?: boolean; // Spieleabend (four.ts)
-  quiz?: QuizJob; quizNext?: number; // Die Schulklasse (quiz.ts)
+  floe?: FloeJob; floeNext?: number; floeKit?: number; // Durchs Packeis (floe.ts)
+  four?: FourJob; fourNext?: number; fourKit?: number; fourWon?: boolean; // Spieleabend (four.ts)
+  quiz?: QuizJob; quizNext?: number; quizKit?: number; // Die Schulklasse (quiz.ts)
   flee?: FleeJob; // Flucht bei Nacht (flee.ts)
-  raft?: RaftJob; raftNext?: number; // Der Zoo zieht um (raft.ts)
-  glyph?: GlyphJob; glyphNext?: number; // Die alte Inschrift (glyph.ts)
-  veil?: VeilJob; veilNext?: number; // Tarnnetze (veil.ts)
-  coin?: CoinJob; coinNext?: number; // Falschgeld (coin.ts)
-  sweep?: SweepJob; sweepNext?: number; // Konfetti-Alarm (sweep.ts)
+  radio?: RadioJob; radioNext?: number; radioKit?: number; radioCount?: number; // Radio Heimat im Exil (radio.ts)
+  raft?: RaftJob; raftNext?: number; raftCast?: number; // Der Zoo zieht um (raft.ts)
+  glyph?: GlyphJob; glyphNext?: number; glyphKit?: number; // Die alte Inschrift (glyph.ts)
+  veil?: VeilJob; veilNext?: number; veilKit?: number; // Tarnnetze (veil.ts)
+  coin?: CoinJob; coinNext?: number; coinKit?: number; // Falschgeld (coin.ts)
+  sweep?: SweepJob; sweepNext?: number; sweepKit?: number; // Konfetti-Alarm (sweep.ts)
   quest?: QuestJob; questNext?: number; // Alte Schatzkarte (quest.ts)
-  lamp?: LampJob; lampNext?: number; // Leuchtturm im Sturm (lamp.ts)
-  sock?: SockJob; sockNext?: number; // Sockensalat (sock.ts)
-  dog?: DogJob; dogNext?: number; // Spürhund Bello (dog.ts)
+  lamp?: LampJob; lampNext?: number; lampKit?: number; // Leuchtturm im Sturm (lamp.ts)
+  sock?: SockJob; sockNext?: number; sockKit?: number; // Sockensalat (sock.ts)
+  dog?: DogJob; dogNext?: number; dogKit?: number; // Spürhund Bello (dog.ts)
   train?: TrainJob; // erster Zug auf der Handelsroute (train.ts)
   crane?: CraneJob; // Schlussstein am Weltwunder (crane.ts)
-  balloon?: BalloonRace; balloonNext?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
-  photo?: PhotoJob; photoNext?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
+  balloon?: BalloonRace; balloonNext?: number; balloonKit?: number; // Ballonrennen gegen ein Nachbarland (balloon.ts)
+  photo?: PhotoJob; photoNext?: number; photoSite?: number; // Friedensfoto nach einem Friedensschluss (photo.ts)
   crest?: CrestJob; crestNext?: number; crests?: Record<number, number[]>; // Bündnisflaggen je Land (crest.ts)
-  museum?: MuseumJob; museumNext?: number; // Kunstschätze retten (museum.ts)
+  museum?: MuseumJob; museumNext?: number; museumKit?: number; // Kunstschätze retten (museum.ts)
   salvo?: SalvoJob; salvoNext?: number; // Raketenabwehr (salvo.ts)
-  shred?: ShredJob; shredNext?: number; // zerschnittener Bauplan (shred.ts)
-  coon?: CoonJob; coonNext?: number; // Dieb am Schreibtisch (coon.ts)
+  shred?: ShredJob; shredNext?: number; shredKit?: number; // zerschnittener Bauplan (shred.ts)
+  coon?: CoonJob; coonNext?: number; coonWho?: number; // Dieb am Schreibtisch (coon.ts)
   hellos?: HelloId[]; // Empfänge, die schon dran waren
   trips?: TripId[]; // Lieblingsabende, die schon dran waren (summit.ts)
   slips?: SlipId[]; // Pannen beim Gipfel, die schon dran waren (summit.ts)
   cups?: Record<number, { w: number; l: number }>; cupsWon?: number; cupNext?: number; cupOff?: boolean; cupLast?: { id: CupId; foe: number; w: number; l: number; how: 'won' | 'lost' | 'draw'; end?: 'won' | 'lost' }; // Nachbarschaftspokal: Stand je Land, zuletzt gespielt, aus beim Üben (cup.ts)
   keeps?: Partial<Record<KeepId, number>>; // Erinnerungsstücke in der Vitrine und seit wann (vitrine.ts)
   town?: TownJob; // Stadtplanung (town.ts)
-  lion?: LionHunt; lionNext?: number; // ausgebüxter Löwe (lion.ts)
+  lion?: LionHunt; lionNext?: number; lionWho?: number; // ausgebüxter Löwe (lion.ts)
   lander?: Lander; // Mondlandung (lander.ts)
-  rat?: RatHunt; ratNext?: number; // Spürratte (rat.ts)
+  rat?: RatHunt; ratNext?: number; ratSite?: number; // Spürratte (rat.ts)
   fake?: Fake; fakeNext?: number; // Falsches Bild im Museum (fake.ts)
-  band?: Band; bandNext?: number; // Staatsorchester (band.ts)
+  band?: Band; bandNext?: number; bandTeam?: number; // Staatsorchester (band.ts)
   blaze?: Blaze; blazeNext?: number; // Waldbrand (blaze.ts)
-  outage?: Outage; outageNext?: number; // Stromausfall (outage.ts)
-  kick?: KickMatch; kickNext?: number; // Länderspiel (kick.ts)
+  outage?: Outage; outageNext?: number; outageKit?: number; // Stromausfall (outage.ts)
+  kick?: KickMatch; kickNext?: number; kickKit?: number; // Länderspiel (kick.ts)
   cipher?: { foe: number; until: number; code: number[]; tries: number[][] }; cipherNext?: number; cipherFx?: { foe: number; until: number }; // Geheimcode (cipher.ts)
   /** Konstruktionsbüro (forge.ts): laufender Entwurf; test ist das Ergebnis des Probelaufs ({} heißt: alles in Ordnung). */
   forge?: { kind: ForgeKind; pts: number[]; name: number; until: number; test?: { at: number; v: number } | Record<string, never>; fixed?: true; laps?: number; broke?: true }; // laps: gelungene Extrarunden, broke: dabei liegen geblieben
@@ -1326,6 +1444,8 @@ export interface GameState {
   nextDilemma?: number;
   lastDilemma?: string; // nur in alten Spielständen
   seen?: string[]; // zuletzt gestellte Entscheidungen, damit sich nichts bald wiederholt
+  cash?: { sum: number; m: { at: number; v: Partial<Record<string, [number, number]>>; by?: Partial<Record<string, [number, number]>> }[]; last: [number, string, number, string?][] }; // Kassenbuch des Spielers (cashbook.ts)
+  works?: { city: number; b: BuildingId }[]; // Bauliste des Spielers (worklist.ts)
   story?: { kind: string; other: number; day: number }; // vorgemerkte Fortsetzung (story.ts)
   told?: string[]; // schon erzählte Geschichten
   relSeed?: number; // legt die Grundhaltungen der Länder zueinander fest
@@ -1334,6 +1454,16 @@ export interface GameState {
   cities?: City[];
   deposits?: [number, number][];
   trades?: Trade[];
+  market?: { p: number[]; h: number[][]; told: number[] }; // Weltmarkt je Rohstoff: Preis als Vielfaches, Verlauf in Monaten, nächste Meldung (market.ts)
+  printNext?: number; // frühester nächster Verkauf eines Bauplans durch den Spieler (blueprint.ts)
+  patents?: Patent[]; // laufende Patente aller Länder (patent.ts)
+  sisters?: Sister[]; // Partnerstädte des Spielers (sister.ts)
+  scholar?: { by: number; since: number; got: number; next: number }; // Forschungsbund des Spielers: Partner oder -1, Beginn, gesparte Tage, frühester nächster (scholar.ts)
+  expo?: Expo; // laufende Weltausstellung (expo.ts)
+  expoNext?: number; // Tag der nächsten Ausschreibung
+  bulk?: Bulk; // offener Großauftrag an den Spieler (bulk.ts)
+  bulkNext?: number; // Tag des nächsten Großauftrags
+  store?: { lv: number; v: number[]; next: number[] }; // Vorratslager des Spielers: Stufe, Bestand und nächster Verkauf je Rohstoff (store.ts)
   loans?: Loan[]; // Kredite des Spielers, genommen und vergeben
   loanBan?: number; // bis zu diesem Tag leiht dem Spieler niemand Gold
   council?: { kind: MotionKind; target: number; until: number; vote?: number; lobby?: number };
@@ -1368,16 +1498,18 @@ export interface GameState {
   crisis?: { kind: CrisisKind; since: number; until: number; arg?: number; fund?: number; goal?: number }; // laufende Krise
   nextCrisis?: number;
   lastCrisis?: CrisisKind;
+  squads?: number[][]; // gemerkte Gruppen eigener Armeen, nur für die Auswahl (ui/squads.ts)
   hush?: Record<string, number>; // Vorschläge unter „Lage“, die der Spieler bis zu diesem Tag nicht sehen will
   /** Versteigerung (gavel.ts): price ist das höchste Gebot, lead wer es hält (−1: noch niemand); lots gehören dem Spieler, lotsGone anderen. */
   gavel?: { lot: string; price: number; lead: number; bids: GavelBid[]; turn: number; until: number }; gavelNext?: number; lots?: string[]; lotsGone?: string[];
   refill?: RefillMode; fillPay?: number; // Auffüllen der Armeen: Vorgabe des Spielers (fehlt: 'half') und das Gold, das gestern dafür weg war (fill.ts)
-  dry?: number; dryNext?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
-  call?: number; callNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens (muster.ts)
+  dry?: number; dryNext?: number; tightAt?: number; // Karte „Die Kasse ist leer“: offen bis, nächste frühestens (dry.ts)
+  call?: number; callNext?: number; callPush?: boolean; pushNext?: number; // Karte „Zu wenige Soldaten“: offen bis, nächste frühestens; push: Frage nach Nachschub beim eigenen Angriff (muster.ts)
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
   year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean } }; // Jahresbilanz und Losung
+  wild?: [number, number][]; // fast menschenleere Länder und was ein Feld davon für Eroberer zählt (wild.ts)
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg
   showdown?: Showdown; // laufende Machtprobe des Spielers
@@ -1386,6 +1518,7 @@ export interface GameState {
   claims?: { a: number; b: number; until: number; vow?: boolean }[]; // Kriegsgrund von a gegen b; vow: gedroht (abgelehntes Ultimatum), wer dann nicht handelt, verliert Ansehen
   replay?: string[]; // Kartenwiedergabe, siehe replay.ts
   history?: number[]; // Verlauf des Spielerlandes alle 30 Tage: [Tag, Zellen, Einkommen×100, Soldaten/1000] hintereinander
+  snaps?: IncomeSnap[]; // woraus das Einkommen des Spielers zuletzt bestand, siehe shift.ts
   player: number; // -1 = Zuschauer
   settings: Settings;
   events: GameEvent[]; // für die Oberfläche; wird nicht gespeichert

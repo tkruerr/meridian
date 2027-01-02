@@ -12,11 +12,15 @@ export const SPEECH_PARTS = 3, SPEECH_DAYS = 20, SPEECH_GAP = 300, SPEECH_WAR_GA
 export const SPEECH_TONES: readonly SpeechTone[] = ['fire', 'truth', 'hope', 'unity'];
 export const FIRE_MEN = 0.04, FIRE_THREAT = 2, TRUTH_CALM = 0.06, TRUTH_STAB = 1, HOPE_STAB = 2, UNITY_DAYS = 3, UNITY_MOOD = 5;
 export const CROWD_START = 40, CROWD_HIT = 20, CROWD_OK = 5, CROWD_MISS = -14, CROWD_GREAT = 80, CROWD_GOOD = 55;
+export const AIDE_WAIT = 12, AIDE_STAB = 2;
 export const GREAT_STAB = 6, GOOD_STAB = 3, FLAT_STAB = 3;
 /** Zwischenfälle auf dem Platz nach dem ersten Teil: was Lachen, Höflichkeit und Trotz beim Publikum bewirken. */
 export const HECKLES: Record<HeckleId, Record<SlipAct, number>> = {
   tomato: { laugh: 10, polite: 4, bold: -6 }, sign: { laugh: -5, polite: 9, bold: 4 }, pigeon: { laugh: 10, polite: 3, bold: -5 }, baby: { laugh: 4, polite: 10, bold: -8 },
   band: { laugh: 4, polite: -4, bold: 10 }, liar: { laugh: -6, polite: 4, bold: 10 }, kid: { laugh: 10, polite: 5, bold: -6 }, rain: { laugh: -4, polite: 9, bold: 6 },
+  phone: { laugh: 4, polite: -4, bold: 10 }, snore: { laugh: 4, polite: 10, bold: -6 }, goose: { laugh: 5, polite: -4, bold: 10 },
+  ice: { laugh: 10, polite: 4, bold: -5 }, mic: { laugh: -4, polite: 4, bold: 10 }, bride: { laugh: 5, polite: 10, bold: -6 },
+  hat: { laugh: 10, polite: 5, bold: -5 }, kite: { laugh: 10, polite: 4, bold: -8 }, bees: { laugh: 4, polite: 10, bold: -5 }, desk: { laugh: 5, polite: -4, bold: 10 },
 };
 export const HECKLE_IDS = Object.keys(HECKLES) as HeckleId[], HECKLE_BEST = 9;
 /** Was die Menge zu welchem Anlass hören will, und was dort nie gut ankommt. */
@@ -61,13 +65,18 @@ export function speechSay(s: GameState, x: SpeechTone): boolean {
   else { k.treasury -= unityCost(s); const f = s.factions?.mood; if (f) for (const id of ['people', 'trade'] as const) f[id] = clamp(f[id] + UNITY_MOOD, 0, 100); }
   m.crowd = clamp(m.crowd + m.last, 0, 100);
   m.said.push(x);
-  if (m.said.length === 1) m.heckle = HECKLE_IDS[hash(m.until + 7, s.relSeed ?? 0) % HECKLE_IDS.length];
+  if (m.said.length === 1) { m.heckle = nextHeckle(s); s.heckles = (s.heckles ?? 0) + 1; }
   if (m.said.length < SPEECH_PARTS) return true;
   const how = m.crowd >= CROWD_GREAT ? 'great' : m.crowd >= CROWD_GOOD ? 'good' : 'flat';
   addStab(s, p, how === 'great' ? GREAT_STAB : how === 'good' ? GOOD_STAB : -FLAT_STAB);
   s.events.push({ type: 'speech', how, why: m.why, foe: m.foe });
   delete s.speech;
   return true;
+}
+/** Jeder Zwischenfall kommt einmal dran, bevor sich einer wiederholt */
+function nextHeckle(s: GameState): HeckleId {
+  const n = s.heckles ?? 0, size = HECKLE_IDS.length, round = Math.floor(n / size);
+  return HECKLE_IDS.map((id, i) => ({ id, v: hash(round * 100 + i + 7, s.relSeed ?? 0) })).sort((a, b) => a.v - b.v)[n % size].id;
 }
 export const heckleOpen = (s: GameState): boolean => !!s.speech?.heckle && s.speech.calm === undefined && s.speech.said.length === 1;
 export function speechCalm(s: GameState, x: SlipAct): boolean {
@@ -77,9 +86,26 @@ export function speechCalm(s: GameState, x: SlipAct): boolean {
   m.calm = x;
   return true;
 }
+// ---------- Die Pause im Beifall, vor dem letzten Teil ----------
+export const CLAP_GAIN = [-4, 3, 8] as const, CLAP_BEST = 0.82, CLAP_OK = 0.45;
+export const clapHit = (v: number): 0 | 1 | 2 => (v >= CLAP_BEST ? 2 : v >= CLAP_OK ? 1 : 0);
+/** Nur in der Szene, und nur einmal je Rede; wer die Karte benutzt, redet einfach weiter */
+export const pauseOpen = (s: GameState): boolean => !!s.speech && s.speech.said.length === SPEECH_PARTS - 1 && s.speech.pause === undefined;
+export function speechPause(s: GameState, v: number): boolean {
+  if (!speechOpen(s) || !pauseOpen(s) || !(v === -1 || (v >= 0 && v <= 1))) return false;
+  const m = s.speech!; m.pause = v; if (v >= 0) m.crowd = clamp(m.crowd + CLAP_GAIN[clapHit(v)], 0, 100); return true;
+}
 export function speechSkip(s: GameState): boolean {
   if (!s.speech) return false;
   s.events.push({ type: 'speech', how: 'skip', why: s.speech.why, foe: s.speech.foe });
+  delete s.speech;
+  return true;
+}
+/** Der Innenminister springt ein, wenn die Rede fast zwei Wochen liegen bleibt: kein Jubel, aber ein ordentlicher Auftritt. */
+export const aideOpen = (s: GameState): boolean => speechOpen(s) && !s.speech!.said.length && s.day >= s.speech!.until - SPEECH_DAYS + AIDE_WAIT;
+export function speechAide(s: GameState): boolean {
+  if (!aideOpen(s)) return false;
+  addStab(s, s.player, AIDE_STAB);
   delete s.speech;
   return true;
 }

@@ -5,6 +5,7 @@ import { buildScenario } from '../src/data/scenario';
 import { applyCommand, createGame, loadGame, mineBlock, mineCost, mineRemedy, saveGame, shortages, surplus, tick, type GameState } from '../src/sim';
 import { MINE_EVERY, MINE_MAX, mineStep } from '../src/sim/mine';
 import { deputyStep } from '../src/sim/deputy';
+import { aiExtra } from '../src/sim/ai-world';
 import { updateStats } from '../src/sim/state';
 
 const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8'));
@@ -75,4 +76,17 @@ it('Wird Eisen weltweit knapp, erschließen andere Länder mehr, aber nie beim S
   for (const [r, c] of s.deposits!) if (r === 2) per.set(c, (per.get(c) ?? 0) + 1);
   expect(Math.max(...per.values())).toBe(MINE_MAX);
   expect(s.deposits!.filter(([, c]) => s.owner[c] === p).length).toBe(mine);
+});
+it('Auch Bots mit voller Kasse helfen sich bei einem Mangel, ohne dem Spieler davon zu melden', () => {
+  const run = (days: number) => {
+    const { s, p } = start(9);
+    s.player = -1; // jetzt führt die KI das Land
+    for (const t of s.countries) if (t.id !== p) s.relations[p * s.countries.length + t.id] = s.relations[t.id * s.countries.length + p] = -50; // niemand verkauft
+    const before = s.deposits!.filter(([r, c]) => r === 2 && s.owner[c] === p).length;
+    s.events = [];
+    for (let i = 0; i < 40; i++) { s.countries[p].treasury = days * s.stats[p].income; aiExtra(s, p, []); }
+    return { more: s.deposits!.filter(([r, c]) => r === 2 && s.owner[c] === p).length - before, said: s.events.some((e) => e.type === 'mine') };
+  };
+  expect(run(200)).toEqual({ more: 2, said: false });
+  expect(run(30).more).toBe(0);
 });

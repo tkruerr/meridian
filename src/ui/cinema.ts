@@ -6,7 +6,9 @@ import { audio, type Sfx } from './audio';
 import { chapShort } from './chap';
 import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
+import { filmCue } from './cues';
 import { t } from './i18n';
+import { type Mood, sceneMood } from './score';
 import { snap, snapParty } from './snaps';
 
 export interface Pick { icon: string; /** Taste, die diese Antwort sofort wählt */ key?: string; svg?: string; label: string; sub?: string; cls?: string; off?: boolean; /** Fläche im Bild (x, y, Breite, Höhe der 1000 breiten Kulisse), die diese Antwort beim Antippen auslöst */ spot?: readonly [number, number, number, number]; /** nur im Bild, kein Knopf darunter */ bare?: boolean; go: () => void }
@@ -25,6 +27,7 @@ export interface Beat {
   ms?: number; // läuft von selbst weiter
   hold?: boolean; // mit ms: Tippen überspringt nichts, hier heißt es zuschauen
   sound?: Sfx;
+  score?: Mood; // Musik ab hier, sonst entscheidet die Kulisse
 }
 export interface Film { next: () => Beat | null; playable?: boolean }
 
@@ -64,6 +67,14 @@ export function mountCinema(h: typeof hooks): void {
   }, true);
 }
 export const filmOpen = (): boolean => !!film;
+/** Was im Film gerade zu sehen ist: Kulisse oder Art der Einstellung. */
+/** Name der Kulisse für Klang und Musik, wenn es mehrere Bilder gibt mit deren Kennung: 'midnight:3'. */
+export function shotKey(x: Shot): string {
+  if (x.k === 'scene') return x.kind;
+  const o = x as unknown as Record<string, unknown>, id = ['id', 'op', 'act', 'what', 'how', 'n', 'page'].map((f) => o[f]).find((v) => typeof v === 'string' || typeof v === 'number');
+  return id === undefined ? x.k : `${x.k}:${id}`;
+}
+export const filmKind = (): string => (beat ? shotKey(beat.shot) : '');
 /** Millisekunden seit dem letzten Film; hält kurze Filme auf Abstand. */
 export const sinceFilm = (): number => (film ? 0 : performance.now() - lastEnd);
 export function playFilm(f: Film, first = false): void {
@@ -82,14 +93,15 @@ function show(b: Beat | null): void {
   const now = performance.now();
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
-  if (b.sound) audio.play(b.sound);
+  audio.setFilm(true, b.score ?? sceneMood(shotKey(b.shot)), b.shot.k === 'band');
+  if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
   const chap = q('.chap'); chap.textContent = b.chap ?? ''; if (chap.scrollWidth > chap.clientWidth) chap.textContent = chapShort(b.chap ?? ''); // am Handy zählt der Spielstand mehr als das Datum
   q('h2').textContent = b.title ?? '';
   q('[data-f="later"]').hidden = !film!.playable || (picked && !b.picks); q('[data-f="skip"]').hidden = !!b.picks;
   if (b.picks) grip = !!b.grip || b.picks.some((p) => p.bare || p.cls === 'say' || (p.spot && p.cls?.startsWith('num'))); else if (b.grip) grip = true; // beim Tippen ins Bild springt der Ausschnitt am Handy nicht zwischen Zug und Antwort
-  el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('left', grip && !b.picks && !b.title); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
+  el.classList.toggle('steady', grip && !b.picks); el.classList.toggle('board', grip && (b.picks?.filter((p) => p.sub).length ?? 0) < 5); el.classList.toggle('left', grip && !b.picks && !b.title); el.classList.toggle('asking', !!b.picks); el.classList.toggle('silent', !b.text && !b.picks);
   q('.fbox').innerHTML = `${b.who ? `<div class="who">${b.who.face ?? ''}${b.who.flag ?? ''}<b>${esc(b.who.name)}</b>${b.who.sub ? `<small>${esc(b.who.sub)}</small>` : ''}</div>` : ''}
     <p class="line" aria-live="polite" aria-label="${esc(b.text)}"><span aria-hidden="true"></span><span class="rest" aria-hidden="true"></span></p>
     ${m ? `<div class="mood film-mood"><span>${esc(m.label)}</span><i style="--x:${Math.max(0, Math.min(100, m.v))}%"></i><b class="${m.delta ? (m.delta > 0 ? 'good' : 'bad') : ''}">${esc(m.text)}</b></div>` : ''}
@@ -107,7 +119,7 @@ function type(): void {
 /** Weiter: erst den Text zu Ende zeigen, dann die nächste Einstellung. */
 function advance(): void {
   if (!film || !beat) return;
-  if (beat.tap && beat.picks) { if (performance.now() - beatAt > 350) choose(0); return; }
+  if (beat.tap && beat.picks) { if (performance.now() - beatAt > 600) choose(0); return; }
   if (beat.hold && beat.ms) return;
   if (shown < beat.text.length) { shown = beat.text.length; type(); return; }
   if (!beat.picks) show(film.next());
@@ -123,7 +135,7 @@ function skip(): void {
   close();
 }
 function close(): void {
-  film = beat = null; set.clear(); lastEnd = performance.now(); const n = queue.shift();
+  film = beat = null; audio.setFilm(false); set.clear(); lastEnd = performance.now(); const n = queue.shift();
   if (n) { playFilm(n); return; }
   cancelAnimationFrame(raf); raf = 0; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('filming');
   if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
@@ -138,7 +150,7 @@ function loop(now: number): void {
   if (!beat || now - last < 30) return;
   filmGap(now - last); const dt = Math.min(0.1, (now - last) / 1000); last = now;
   const cv = el.querySelector('canvas')!, w = cv.clientWidth, h = cv.clientHeight, k = Math.min(FILM_K[filmLevel()], window.devicePixelRatio || 1); if (!w || !h) return;
-  if (size !== `${w}x${h}x${k}`) { size = `${w}x${h}x${k}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); spots = ''; const l = el.querySelector<HTMLElement>('.spots')!; l.style.top = `${cv.offsetTop}px`; l.style.height = `${h}px`; }
+  if (size !== `${w}x${h}x${k}`) { size = `${w}x${h}x${k}`; cv.width = Math.round(w * k); cv.height = Math.round(h * k); set.clear(); spots = ''; const l = el.querySelector<HTMLElement>('.spots')!; l.style.top = `${cv.offsetTop}px`; l.style.left = `${cv.offsetLeft}px`; l.style.width = `${w}px`; l.style.height = `${h}px`; }
   if (shown < beat.text.length && now - beatAt > 250) { const was = shown | 0; shown = Math.min(beat.text.length, shown + dt * CPS); if ((shown | 0) !== was) { shown |= 0; if (shown <= was) shown = was + 1; type(); if (beat.talk && shown % 3 === 0) audio.play('voice'); } }
   if (beat.picks?.some((p) => p.spot)) { const [z, x, y] = view(w, h, still.matches ? 6 : Math.max(0, now - shotAt) / 1000), m = `matrix(${z.toFixed(3)},0,0,${z.toFixed(3)},${x.toFixed(1)},${y.toFixed(1)})`; if (m !== spots) el.querySelector<HTMLElement>('.spots>div')!.style.transform = spots = m; }
   const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: Math.max(0, now - shotAt) / 1000, b: Math.max(0, now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });

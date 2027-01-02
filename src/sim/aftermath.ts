@@ -5,6 +5,7 @@ import { makePeace } from './actions';
 import { ARMY_SIZE } from './balance';
 import { addRelation, addThreat } from './diplomacy';
 import { addStab } from './realm';
+import { noteDefeat } from './regain';
 import { findWar, updateStats, lacks } from './state';
 import type { AfterId, Aftermath, GameState, War } from './types';
 
@@ -44,6 +45,7 @@ export const DOZE_DAYS = 540;
 export function dozeStep(s: GameState): void {
   if (!s.cities || s.player < 0 || s.day % 30 !== 7 || !s.countries[s.player]?.alive) return;
   for (const w of s.wars.filter((x) => (x.a === s.player || x.b === s.player) && s.day - (x.hot ?? x.start) > DOZE_DAYS)) {
+    if (!s.wars.includes(w)) continue; // endete eben mit dem Krieg des Lehnsherrn
     makePeace(s, w.a, w.b);
     s.events.push({ type: 'doze', foe: w.a === s.player ? w.b : w.a });
   }
@@ -51,7 +53,7 @@ export function dozeStep(s: GameState): void {
 export function afterStep(s: GameState): void {
   const x = s.aftermath;
   if (!x) return;
-  if (s.player < 0 || !s.countries[s.player].alive || s.day > x.day + AFTER_DAYS) { delete s.aftermath; return; }
+  if (s.player < 0 || !s.countries[s.player].alive || s.day > x.day + AFTER_DAYS) { if (afterOutcome(x) === 'lost') noteDefeat(s, x.foe); delete s.aftermath; return; }
   if (s.day > x.day + 1) return; // Unterwerfung folgt erst nach dem Frieden
   x.now = s.stats[s.player].cells;
   if (s.countries[x.foe].overlord === s.player || !s.countries[x.foe].alive) x.fate = 1;
@@ -64,7 +66,7 @@ export function afterOutcome(x: Aftermath): 'won' | 'draw' | 'lost' {
   const v = x.cells / Math.max(50, x.size);
   // Wer nebenbei in anderen Kriegen das halbe Land verloren hat, feiert nicht; wer trotz ein paar Feldern weniger größer dasteht, trauert nicht
   if (v < -CLEAR) return x.now !== undefined && x.now >= x.size && x.won > x.lost ? 'draw' : 'lost';
-  return v > CLEAR || x.aims > 0 ? (afterShrunk(x) ? 'draw' : 'won') : 'draw';
+  return v > CLEAR || x.aims > 0 || (x.deal && x.won >= x.lost) ? (afterShrunk(x) ? 'draw' : 'won') : 'draw';
 }
 /** Bericht erst am Tag nach dem Frieden, wenn auch eine Unterwerfung feststeht. */
 export const afterOpen = (s: GameState): boolean => !!s.aftermath && s.day > s.aftermath.day && !s.exile;
@@ -91,6 +93,7 @@ export function setAftermath(s: GameState, id: AfterId | 'none'): boolean {
     s.events.push({ type: 'aftermath', how: id, foe });
     updateStats(s);
   }
+  if (afterOutcome(s.aftermath!) === 'lost') noteDefeat(s, foe);
   delete s.aftermath;
   return true;
 }

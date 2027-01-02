@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { buildScenario } from '../src/data/scenario';
-import { applyCommand, createGame, DEMANDS, FACTIONS, factionTarget, KEEP, loadGame, mods, saveGame, tick, type GameState } from '../src/sim';
+import { applyCommand, CHAT_ACTS, CHAT_FORMS, CHAT_GOLD, CHAT_MOOD, chatForm, chatOpen, chatWish, demandGold, createGame, DEMANDS, FACTIONS, factionTarget, KEEP, loadGame, mods, saveGame, tick, type GameState } from '../src/sim';
 import { DEMAND_FIRST, factionStep } from '../src/sim/faction';
 import { ASK_GAPS } from '../src/sim/pace';
 import { refreshMods } from '../src/sim/mods';
@@ -79,10 +79,12 @@ it('Jede Forderung läuft als Szene; dieselbe Person kommt nach Wort oder Wortbr
   const play = (f: ReturnType<typeof demandFilm>, pick: number) => { let n = 0; for (let b = f.next(); b; b = f.next()) { n++; for (const x of [b.text, b.title, b.who?.name, b.who?.sub, b.hint?.text, ...(b.picks ?? []).flatMap((q) => [q.label, q.sub])]) if (x) expect(x).not.toMatch(/d[qdm]_|\{\{|NaN|undefined/); b.picks?.[pick].go(); } return n; };
   for (const d of DEMANDS) {
     expect(topicArt(DEMAND_PIC[d.id])).toBeTruthy();
-    demand(s, d.id); expect(play(demandFilm(o, true), 0)).toBe(4); expect(s.factions!.demand!.yes).toBe(true);
+    demand(s, d.id); expect(play(demandFilm(o, true), 0)).toBe(5); expect(s.factions!.demand!.yes).toBe(true);
     expect(demandFilm(o, true).next()).toBeNull(); // schon zugesagt
-    demand(s, d.id); expect(play(demandFilm(o, true), 1)).toBe(4); expect(s.factions!.demand).toBeUndefined();
+    demand(s, d.id); expect(play(demandFilm(o, true), 1)).toBe(5); expect(s.factions!.demand!.paid).toBeGreaterThan(0); // Vorschuss
+    demand(s, d.id); expect(play(demandFilm(o, true), 2)).toBe(5); expect(s.factions!.demand).toBeUndefined();
     for (const how of ['kept', 'broken'] as const) expect(play(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how, gold: 9 })!, 0)).toBe(2);
+    for (const how of ['kept', 'broken'] as const) expect(play(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how, gold: how === 'kept' ? 0 : -9, paid: 6 })!, 0)).toBe(2);
     expect(shortFilm(o, { type: 'demand', f: d.f, id: d.id, how: 'refused', gold: 0 })).toBeNull();
   }
 });
@@ -114,4 +116,31 @@ it('Neue Forderungen: Festung, Siege, Reserve, Bündnis; dieselbe Bitte kommt ni
   for (let n = 0; n < 4000 && seen.length < 15; n++) { s.day++; delete s.asked; x.next = s.day; factionStep(s); if (x.demand) { seen.push(x.demand.id); applyCommand(s, p, { t: 'demand', yes: false }); } }
   expect(seen.length).toBe(15);
   for (let i = 0; i + 5 <= 15; i++) expect(new Set(seen.slice(i, i + 5)).size).toBe(5);
+});
+it('Vorschuss: sofort weniger Gold, am Ende keins mehr, und wer sein Wort bricht, zahlt drauf', () => {
+  const run = (keep: boolean) => {
+    const { s, p } = setup(), k = s.countries[p]; demand(s, 'general'); k.treasury = 500;
+    expect(applyCommand(s, p, { t: 'demand', yes: true, advance: true })).toBe(true);
+    const paid = s.factions!.demand!.paid!;
+    expect(k.treasury).toBeCloseTo(500 + paid); expect(paid).toBeGreaterThan(0);
+    expect(s.events.some((e) => e.type === 'demand' && e.how === 'advance')).toBe(true);
+    expect(applyCommand(s, p, { t: 'demand', yes: true, advance: true })).toBe(false); // nur einmal
+    if (keep) s.factions!.demand!.goal = 0; else s.day = s.factions!.demand!.until;
+    s.events.length = 0; factionStep(s);
+    expect(s.factions!.demand).toBeUndefined();
+    return { gold: k.treasury - 500, paid };
+  };
+  const a = run(true), b = run(false);
+  expect(a.gold).toBeCloseTo(a.paid);
+  expect(b.gold).toBeCloseTo(-b.paid / 2);
+});
+
+it('Plauderei: Wer die Tagesform erkennt, bekommt mehr Gold, und gefragt wird nur einmal vor der Antwort', () => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const { s, p } = setup(); demand(s, 'factory'); s.factions!.demand!.until += i; const f = s.factions!.demand!.f, wish = chatWish(chatForm(s)), gold = demandGold(s), mood = s.factions!.mood[f]; seen.add(chatForm(s));
+    const act = i % 2 ? wish : CHAT_ACTS.find((x) => x !== wish)!; expect(applyCommand(s, p, { t: 'chat', act: 'x' as never })).toBe(false); expect(applyCommand(s, p, { t: 'chat', act })).toBe(true); expect(applyCommand(s, p, { t: 'chat', act: wish })).toBe(false);
+    expect(demandGold(s)).toBeCloseTo(gold * (i % 2 ? 1 + CHAT_GOLD : 1)); expect(s.factions!.mood[f]).toBe(mood + CHAT_MOOD[i % 2]);
+  }
+  expect(seen.size).toBe(CHAT_FORMS.length); const { s, p } = setup(); demand(s, 'factory'); applyCommand(s, p, { t: 'demand', yes: true }); expect(chatOpen(s)).toBe(false);
 });

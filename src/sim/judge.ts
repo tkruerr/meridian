@@ -4,12 +4,12 @@
 
 import { addRelation, linked, relation } from './diplomacy';
 import type { Fx } from './mods';
-import { quiet } from './pace';
+import { debut, quiet } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf } from './state';
 import type { GameState, JudgeAct, JudgeVoice } from './types';
 
-export const JDG_FIRST = 330, JDG_EVERY = 640, JDG_PATIENCE = 60, JDG_OPEN = 25, JDG_WAIT = 12, JDG_HEAR = 2, JDG_CASES = 9;
+export const JDG_FIRST = 330, JDG_EVERY = 640, JDG_PATIENCE = 60, JDG_OPEN = 25, JDG_WAIT = 12, JDG_HEAR = 2, JDG_CASES = 16;
 /** Wie oft ein Zeuge recht hat. Verwandte geben immer ihrer Seite recht. */
 export const JDG_VOICES: Record<JudgeVoice, number> = { prof: 0.9, child: 0.88, nun: 0.86, post: 0.68, cook: 0.66, sailor: 0.62, kinA: -1, kinB: -2 };
 const SURE: readonly JudgeVoice[] = ['prof', 'child', 'nun'], SOSO: readonly JudgeVoice[] = ['post', 'cook', 'sailor'];
@@ -51,7 +51,7 @@ function open(s: GameState): boolean {
   const pick = (l: readonly JudgeVoice[], key: number): JudgeVoice => l[Math.floor(odd(s, key) * l.length)], one = pick(SOSO, 4);
   const list: JudgeVoice[] = [pick(SURE, 3), one, odd(s, 5) < 0.5 ? 'kinA' : 'kinB', odd(s, 6) < 0.5 ? pick(SOSO.filter((x) => x !== one), 7) : 'kinA'];
   if (list[2] === list[3]) list[3] = 'kinB';
-  j.a = two[0]; j.b = two[1]; j.truth = odd(s, 1) < 0.5 ? 0 : 1; j.voices = list.map((v, i) => [odd(s, 20 + i), v] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]); j.heard = []; j.topic = (j.n * 4 + Math.floor((s.relSeed ?? 0) % JDG_CASES)) % JDG_CASES;
+  j.a = two[0]; j.b = two[1]; j.truth = odd(s, 1) < 0.5 ? 0 : 1; j.voices = list.map((v, i) => [odd(s, 20 + i), v] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1]); j.heard = []; j.topic = (j.n * 7 + Math.floor((s.relSeed ?? 0) % JDG_CASES)) % JDG_CASES;
   if (odd(s, 8) < 0.45) j.bribe = odd(s, 9) < 0.5 ? 0 : 1;
   j.card = 'case'; j.until = s.day + JDG_OPEN;
   s.events.push({ type: 'judge', how: 'case', c: j.a, on: j.b });
@@ -93,7 +93,7 @@ function reveal(s: GameState): void {
 }
 export function judgeStep(s: GameState): void {
   if (!here(s)) { delete s.judge; return; }
-  if (!s.judge) { if (s.day < 5) return; s.judge = { n: 0, next: Math.max(s.day + 20, JDG_FIRST), wise: 0 }; }
+  if (!s.judge) { if (s.day < 5) return; s.judge = { n: 0, next: debut(s, 'judge', Math.max(s.day + 20, JDG_FIRST)), wise: 0 }; }
   const j = s.judge;
   if (j.a !== undefined && (!both(s) || atWar(s, j.a, j.b!))) { s.judge = { n: j.n + 1, next: s.day + JDG_EVERY / 2, wise: j.wise }; return; } // eins der Länder ist untergegangen, oder sie schießen schon
   if (j.card) { if (s.day >= j.until!) meetJudge(s, j.card === 'end' ? 'ok' : 'split'); return; }

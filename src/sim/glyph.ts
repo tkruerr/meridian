@@ -24,7 +24,8 @@ export function glyphRound(seed: number, round: number): GlyphRound {
 export const glyphText = (r: GlyphRound, w: GlyphWord): number[] => r.order.map((a) => (a === 0 ? r.signs[0][w[0] - 1] : r.signs[a][w[a]]));
 export const glyphOpen = (s: GameState): boolean => !!s.glyph && s.player >= 0 && !!s.countries[s.player]?.alive && !s.exile;
 export function openGlyph(s: GameState, seed = s.day * 97 + (s.relSeed ?? 0)): void {
-  began(s, 'glyph'); s.glyph = { until: s.day + GLYPH_DAYS, seed, picks: [] }; s.glyphNext = s.day + GLYPH_GAP + jitter(s, 281, GLYPH_SPREAD); s.events.push({ type: 'glyph', how: 'start' });
+  began(s, 'glyph'); const kit = (s.glyphKit = s.glyphKit === 0 ? 1 : 0); // Tempel und Raumschiff wechseln sich ab
+  s.glyph = { ...(kit ? { kit } : {}), until: s.day + GLYPH_DAYS, seed, picks: [] }; s.glyphNext = s.day + GLYPH_GAP + jitter(s, 281, GLYPH_SPREAD); s.events.push({ type: 'glyph', how: 'start', kit });
 }
 /** pick: gewählte Antwort; -1: den Fachleuten überlassen */
 export function glyphGo(s: GameState, pick: number): boolean {
@@ -33,7 +34,7 @@ export function glyphGo(s: GameState, pick: number): boolean {
   if (!Number.isInteger(pick) || pick < 0 || pick >= GLYPH_PICKS) return false;
   x.picks.push(pick); if (x.picks.length < GLYPH_ROUNDS) return true;
   const n = x.picks.filter((v, i) => v === glyphRound(x.seed, i).ok).length; delete s.glyph; addStab(s, s.player, GLYPH_STAB[n]); if (n === 3 && s.factions?.mood) s.factions.mood.people = Math.min(100, s.factions.mood.people + GLYPH_MOOD);
-  s.events.push({ type: 'glyph', how: 'done', n: Math.max(1, n) });
+  s.events.push({ type: 'glyph', how: 'done', n: Math.max(1, n), kit: x.kit });
   return true;
 }
 export function glyphStep(s: GameState): void {

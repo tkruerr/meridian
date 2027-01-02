@@ -9,7 +9,7 @@ import { power } from './ai-diplomacy';
 import { styleOf } from './ai-style';
 import { bump } from './counters';
 import { addRelation, addThreat, linked, relation } from './diplomacy';
-import { quiet } from './pace';
+import { weighty } from './pace';
 import { addStab } from './realm';
 import { atWar, enemiesOf, hasTruce, nearness } from './state';
 import type { GameState, Showdown, ShowdownStake, TellId } from './types';
@@ -104,6 +104,16 @@ export function showdownAct(s: GameState, act: ShowdownAct): boolean {
   else end(s, d, 'won');
   return true;
 }
+// ---------- Blickduell: Wer zuerst blinzelt ----------
+export const STARE_SHUT = 0.8, STARE_NEAR = 0.45, STARE_NERVE = [4, -5, -14] as const;
+export const stareHit = (v: number): 0 | 1 | 2 => (v >= STARE_SHUT ? 2 : v >= STARE_NEAR ? 1 : 0);
+/** Nur in der Szene, ab der zweiten Runde und nur einmal je Machtprobe */
+export const stareOpen = (s: GameState): boolean => !!s.showdown && s.showdown.round > 0 && s.showdown.stare === undefined;
+export function showdownStare(s: GameState, v: number): boolean {
+  if (!stareOpen(s) || !(v === -1 || (v >= 0 && v <= 1))) return false;
+  const d = s.showdown!; d.stare = v; if (v >= 0) d.nerve += STARE_NERVE[stareHit(v)]; return true;
+}
+const RIVAL_NEAR = 0.03; // Chile ringt nicht mit Tschechien
 const THIRD_NEAR = 0.15; // um Ruanda streitet Schweden nicht
 /** Rivale für die nächste Machtprobe: Nachbar oder Land vergleichbarer Stärke, kein Freund. */
 function rival(s: GameState): number {
@@ -114,6 +124,7 @@ function rival(s: GameState): number {
     const r = power(s, c.id) / Math.max(1, me), rel = relation(s, p, c.id);
     if (s.stats[c.id].pop < 0.05 * s.stats[p].pop) continue; // kein Kräftemessen mit Zwergstaaten
     if (r < 0.4 || r > 2.5 || rel > 35 || (!near.has(c.id) && r < 0.8)) continue;
+    if (!near.has(c.id) && nearness(s, p, c.id) < RIVAL_NEAR) continue;
     list.push({ c: c.id, w: (near.has(c.id) ? 3 : nearness(s, p, c.id)) * (1 + Math.max(0, 20 - rel) / 40) });
   }
   let x = mix(s.day, p + 31 + (s.relSeed ?? 0)) * list.reduce((n, e) => n + e.w, 0);
@@ -125,7 +136,7 @@ function start(s: GameState): void {
   if (foe < 0) { s.nextShowdown = s.day + 60; return; }
   const near = s.stats[p].neighbors.includes(foe) && borderLand(s, p, foe).length > 0;
   // Drittes Land: klein, frei, Nachbar von einem der beiden
-  const thirds = [...new Set([...s.stats[p].neighbors, ...s.stats[foe].neighbors])].filter((c) => c !== p && c !== foe && s.countries[c].alive && s.countries[c].overlord < 0 && power(s, c) < power(s, p) && nearness(s, p, c) >= THIRD_NEAR);
+  const thirds = [...new Set([...s.stats[p].neighbors, ...s.stats[foe].neighbors])].filter((c) => c !== p && c !== foe && s.countries[c].alive && s.countries[c].overlord < 0 && power(s, c) < power(s, p) && nearness(s, p, c) >= THIRD_NEAR && nearness(s, foe, c) >= THIRD_NEAR);
   const pool: ShowdownStake[] = [...(near ? (['border'] as const) : []), 'market', ...(thirds.length ? (['sphere'] as const) : [])];
   const stake = pool[Math.floor(mix(s.day + 3, foe) * pool.length)];
   const nerve = Math.round((mix(s.day + 11, foe * 3 + (s.relSeed ?? 0)) - 0.5) * 36) + STYLE_NERVE[styleOf(s, foe)];
@@ -142,6 +153,6 @@ export function showdownStep(s: GameState): void {
     return;
   }
   s.nextShowdown ??= s.day + SD_FIRST + Math.floor(mix(s.day + 1, p + (s.relSeed ?? 0)) * SD_SPREAD);
-  if (s.day < s.nextShowdown || !quiet(s) || s.exile || s.dilemma || s.countries[p].overlord >= 0 || s.countries[p].neutral !== undefined || enemiesOf(s, p).length || s.ultimata?.some((u) => u.to === p)) return;
+  if (s.day < s.nextShowdown || !weighty(s) || s.exile || s.dilemma || s.countries[p].overlord >= 0 || s.countries[p].neutral !== undefined || enemiesOf(s, p).length || s.ultimata?.some((u) => u.to === p)) return;
   start(s);
 }

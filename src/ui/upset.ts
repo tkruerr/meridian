@@ -1,6 +1,6 @@
 // Umsturz: Abschnitt im Geheimdienstfenster, Karten bei Entdeckung und Sieg, Zeile unter „Lage“.
 
-import { relation, UPSET_EDGE, UPSET_FAIL, UPSET_LORD, UPSET_OPEN, UPSET_PAY, UPSET_PICK, UPSET_READY, UPSET_STEPS, UPSET_WEAK, UPSET_WIN, UPSETS, upsetBlock, upsetCost, upsetGain, upsetLord, upsetOdds, upsetPrice, upsetReady, upsetStepBlock, type UpsetAct, type UpsetStep } from '../sim';
+import { relation, UPSET_EDGE, UPSET_FAIL, UPSET_FROM, UPSET_LORD, UPSET_OPEN, UPSET_PAY, UPSET_PICK, UPSET_READY, UPSET_STEPS, UPSET_WEAK, UPSET_WIN, UPSETS, upsetBlock, upsetCost, upsetGain, upsetLord, upsetOdds, upsetPrice, upsetReady, upsetStepBlock, type UpsetAct, type UpsetStep } from '../sim';
 import { topicHtml } from './art';
 import { DEAL_FILM } from './dealart';
 import { t } from './i18n';
@@ -18,9 +18,9 @@ export function upsetHtml(c: WinCtx): string {
   if (!s.cities) return '';
   if (!x) {
     const why = upsetBlock(s, c.sel);
-    if (c.sel < 0 || c.sel === s.player || why === 'none') return `<section class="cold waraim">${topicHtml('upset')}<h3>${esc(t('um'))}</h3><p>${esc(t('um_intro'))}</p></section>`;
+    if (c.sel < 0 || c.sel === s.player || why === 'none') return `<section class="cold waraim">${topicHtml('upset')}<h3>${esc(t('um'))}</h3><p>${esc(t('um_intro'))}</p>${s.day < UPSET_FROM ? `<p class="hint">${esc(t('um_no_early', { date: c.fdate(UPSET_FROM) }))}</p>` : ''}</section>`;
     const n = { c: c.name(c.sel), v: Math.round(s.countries[c.sel].stab ?? 60) }, gold = c.fmt(UPSET_PAY * upsetPrice(s, c.sel));
-    if (why && why !== 'gold') return `<section class="cold waraim"><h3>${esc(t('um_in', n))}</h3><p class="hint">${esc(t('um_no_' + why, { ...n, date: c.fdate(s.upsetNext ?? 150) }))}</p></section>`;
+    if (why && why !== 'gold') return `<section class="cold waraim"><h3>${esc(t('um_in', n))}</h3><p class="hint">${esc(t('um_no_' + why, { ...n, date: c.fdate(s.upsetNext ?? UPSET_FROM) }))}</p></section>`;
     return `<section class="cold waraim">${topicHtml('upset')}<h3>${esc(t('um_in', n))}</h3><p>${esc(t('um_t', n))}</p><p class="hint">${esc(t((s.countries[c.sel].stab ?? 60) < 58 ? 'um_soft' : 'um_hard', n))}</p><div class="aims"><button data-cmd="${esc(JSON.stringify({ t: 'upset', act: 'start', foe: c.sel }))}" ${why ? 'disabled' : ''}>${c.icon('Megaphone')}<span>${esc(t('um_start'))}<small>${esc(t('um_start_s', { v: gold }))}</small></span></button></div></section>`;
   }
   const n = { c: c.name(x.foe) }, v = Math.floor(x.v), sus = Math.round(x.sus), head = `${topicHtml('upset')}<h3>${esc(t('um_in', n))}</h3>`;

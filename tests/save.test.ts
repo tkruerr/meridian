@@ -6,15 +6,21 @@ import { createGame, saveGame, saveGameParts, tick } from '../src/sim';
 import { SAVE_VERSION } from '../src/sim/state';
 import {
   IdbSaveStore,
+  KEPT_GAMES,
   SaveError,
   autosave,
+  chapterOf,
   decodeSave,
   encodeSave,
   fileNameFor,
   importFile,
+  lastChapter,
+  loadChapter,
   loadFromSlot,
+  loadNewest,
   migrate,
   readHeader,
+  saveChapter,
   saveToSlot,
 } from '../src/save';
 
@@ -129,6 +135,50 @@ describe('IndexedDB-Slots', () => {
     expect((await store.list()).length).toBe(3);
   });
 
+  it('ein neues Spiel verdrängt nie das alte: von jeder anderen Partie bleibt der letzte Stand', async () => {
+    const store = freshStore(), wait = () => new Promise((r) => setTimeout(r, 2));
+    const save = async (s: ReturnType<typeof game>, n: number) => { for (let i = 0; i < n; i++) { tick(s); await autosave(store, s); await wait(); } };
+    const a = game(3, 1), b = game(4, 1);
+    await save(a, 4); const last = saveGame(a);
+    await save(b, 5);
+    const list = await store.list(), kept = list.filter((e) => e.game === a.game);
+    expect([list.length, kept.length]).toEqual([4, 1]);
+    const back = (await loadFromSlot(store, kept[0].id)).state;
+    expect(saveGame(back)).toBe(last);
+    await save(back, 3); // weitergespielt: gleiche Partie, eigene Plätze
+    expect((await store.list()).map((e) => e.game).sort()).toEqual([a.game, a.game, a.game, b.game].sort());
+    for (let i = 0; i < KEPT_GAMES + 2; i++) await save(game(5, 0), 1);
+    expect(new Set((await store.list()).map((e) => e.game)).size).toBe(KEPT_GAMES + 1);
+  });
+
+  it('alte Stände ohne Kennung bleiben erhalten, und bei vollem Speicher weicht ein eigener älterer Stand', async () => {
+    const store = freshStore(), old = game(3, 1), s = game(4, 1);
+    s.player = s.countries.findIndex((c) => c.tag === 'TUR');
+    const { header, bytes } = await encodeSave(old, 'Autosave 2');
+    await store.put({ ...header, id: 'auto-2', kind: 'auto', size: bytes.length }, bytes);
+    await autosave(store, s);
+    const put = store.put.bind(store);
+    store.put = async (e, x) => { if (!(await store.get(e.id))) throw new DOMException('voll', 'QuotaExceededError'); return put(e, x); };
+    tick(s); await autosave(store, s);
+    expect((await store.list()).map((e) => [e.id, e.player]).sort()).toEqual([['auto-1', 'TUR'], ['auto-2', 'DEU']]);
+    await expect(autosave(store, game(5, 1))).rejects.toThrow('voll');
+  });
+
+  it('ist der neueste Stand beschädigt, geht es mit dem nächstälteren derselben Partie weiter', async () => {
+    const store = freshStore(), s = game(3, 1), other = game(4, 1), wait = () => new Promise((r) => setTimeout(r, 2));
+    const hurt = async (id: string) => { const x = (await store.load(id))!; x[x.length - 50] ^= 255; await store.put((await store.get(id))!, x); };
+    await autosave(store, s); await wait(); const day = (tick(s), s.day);
+    await autosave(store, s); await wait(); tick(s);
+    const last = await autosave(store, s); await wait();
+    await saveToSlot(store, 'slot-x', other, 'andere Partie'); // die darf nie einspringen
+    expect((await loadNewest(store, last.id)).older).toBe(false);
+    await hurt(last.id);
+    const r = await loadNewest(store, last.id);
+    expect([r.older, r.state.day, r.state.game]).toEqual([true, day, s.game]);
+    for (const e of await store.list()) if (e.game === s.game && e.id !== last.id) await hurt(e.id);
+    expect(await code(loadNewest(store, last.id))).toBe('corrupt');
+  });
+
   it('importiert eine Datei als neuen Slot', async () => {
     const store = freshStore();
     const { bytes } = await encodeSave(game(), 'Geteilt');
@@ -141,4 +191,16 @@ describe('IndexedDB-Slots', () => {
   it('Dateinamen sind sauber', () => {
     expect(fileNameFor({ name: 'Mein Reich / Test!', gameDate: '2030-02-01' })).toBe('Mein-Reich-Test-2030-02-01.meridian');
   });
+});
+
+it('Kapitelanfänge der Kampagne: je Kapitel ein Stand, der keine Autosaves verdrängt und als eigene Partie weitergeht', async () => {
+  const store = freshStore(), s = game(3, 2), auto = await autosave(store, s);
+  await saveChapter(store, s, 2); tick(s); await saveChapter(store, s, 2); await saveChapter(store, s, 3);
+  const all = await store.list(), day = s.day;
+  expect(all.filter((e) => chapterOf(e.id)).map((e) => chapterOf(e.id)).sort()).toEqual([2, 3]);
+  expect(['auto-1', 'saga-3@v4', 'saga-x', 'slot-saga-3'].map(chapterOf)).toEqual([0, 0, 0, 0]);
+  const { state } = await loadChapter(store, 'saga-2'); expect(state.day).toBe(day); expect(state.game).toBeUndefined();
+  await autosave(store, state); expect(state.game).not.toBe(s.game); expect(await store.get(auto.id)).toBeTruthy(); expect(await store.get('saga-3')).toBeTruthy();
+  const tale = (game: string, ch: number, root?: string) => ({ game, saga: { ch, root } }) as never;
+  expect([tale(s.game!, 3), tale(s.game!, 2), tale(s.game!, 1), tale('andere', 3), tale('andere', 3, s.game)].map((x) => lastChapter(all, x)?.id)).toEqual(['saga-3', 'saga-2', undefined, undefined, 'saga-3']);
 });

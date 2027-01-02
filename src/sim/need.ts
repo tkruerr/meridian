@@ -20,6 +20,7 @@ export const LEVY_MEN = 0.6, LEVY_STAB = -8, LEVY_GOLD = 30, WORLD_GOLD = 45, WO
 
 /** Für heute schon gezählt? Im Krieg fragt jedes Abenteuer danach, und jede Zählung läuft über die ganze Welt. */
 const counted = new WeakMap<GameState, { key: string; share: number }>();
+const home = new WeakMap<GameState['core'], { p: number; cells: GameState['landCells'] }>();
 /** Anteil des Kernlands, das der Spieler noch hält. */
 export function homeShare(s: GameState): number {
   const key = `${s.ownerVersion}.${s.day}.${s.player}`, hit = counted.get(s);
@@ -30,9 +31,12 @@ export function homeShare(s: GameState): number {
 }
 function countHome(s: GameState): number {
   const p = s.player;
-  let all = 0, mine = 0;
-  for (const i of s.landCells) if (s.core[i] === p) { all++; if (s.owner[i] === p) mine++; }
-  return all ? mine / all : 1;
+  let mine = 0;
+  let own = home.get(s.core);
+  // Das Kernland steht vom ersten Tag an fest: Die eigenen Zellen einmal suchen, danach nur noch diese zählen
+  if (own?.p !== p) home.set(s.core, (own = { p, cells: s.landCells.filter((i) => s.core[i] === p) }));
+  for (const i of own.cells) if (s.owner[i] === p) mine++;
+  return own.cells.length ? mine / own.cells.length : 1;
 }
 /** Stärkster Kriegsgegner, der Kernland hält. */
 function invader(s: GameState): number {

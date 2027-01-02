@@ -2,15 +2,19 @@
 // Gastes). 1000 breit, das Handy zeigt beim Fragen etwa 205 bis 795, sonst 290 bis 710; unter y 380 liegt am Rechner der Text.
 
 import { gripAim } from '../sim/summit';
-import type { HelloId, TripId } from '../sim/types';
+import type { DoorId, HelloId, TripId } from '../sim/types';
+import { drawDoorstep } from './doorstep';
 import type { Face } from './filmset';
+import { greetProp } from './greetings';
+import { OUT_BACK, OUT_FRONT } from './outings';
+import { coatOf, looksOf } from './portrait';
 import { child } from './quiz';
 import { box, ease, glow, line, oval } from './slips';
 
 type Ctx = CanvasRenderingContext2D;
 type BustFn = (f: Face, x: number, y: number, k: number, mood: number, shut?: boolean) => void;
 /** what: Nadel läuft, Händedruck sitzt (hit 0 bis 2), Postkarten, der Abend selbst */
-export interface EveningShot { what: 'grip' | 'shake' | 'cards' | 'trip' | 'hello'; hello?: HelloId; own: Face; guest: Face; tints: readonly [string, string]; style?: string; clock?: { v: number }; hit?: number; ids?: readonly TripId[]; id?: TripId; good?: boolean }
+export interface EveningShot { what: 'grip' | 'shake' | 'cards' | 'trip' | 'hello' | 'door'; hello?: HelloId; door?: DoorId; own: Face; guest: Face; tints: readonly [string, string]; style?: string; way?: number; clock?: { v: number }; hit?: number; ids?: readonly TripId[]; id?: TripId; good?: boolean }
 const CARD_W = 178, CARD_H = 124, cardX = (i: number): number => 217 + i * 194;
 export const tripSpot = (i: number): [number, number, number, number] => [cardX(i), 196, CARD_W, CARD_H];
 const fill = (c: Ctx, stops: string[], y0: number, y1: number): void => { const g = c.createLinearGradient(0, y0, 0, y1); stops.forEach((q, i) => g.addColorStop(i / (stops.length - 1), q)); c.fillStyle = g; c.fillRect(-60, y0, 1120, y1 - y0); };
@@ -18,6 +22,7 @@ const shape = (c: Ctx, col: string, p: readonly number[]): void => { c.fillStyle
 const flat = (c: Ctx, col: string, y0: number, y1: number): void => { c.fillStyle = col; c.fillRect(-60, y0, 1120, y1 - y0); };
 /** Alles hinter den beiden */
 const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
+  ...OUT_BACK,
   lake: (c, t) => {
     fill(c, ['#f6a86a', '#ffd79a', '#ffeec8'], -60, 250); oval(c, '#fff3c4', 500, 176, 54); glow(c, 'rgba(255,240,190,.7)', 500, 176, 210); for (const [x, w, h] of [[80, 340, 110], [420, 380, 74], [860, 420, 128]] as const) { c.fillStyle = '#7a7a9a'; c.beginPath(); c.moveTo(x - w / 2, 250); c.quadraticCurveTo(x, 250 - h * 2, x + w / 2, 250); c.fill(); }
     for (let i = 0; i < 26; i++) { const x = -50 + i * 44, h = 26 + ((i * 37) % 30); shape(c, '#3f5a58', [x - 15, 252, x, 252 - h, x + 15, 252]); } fill(c, ['#e8a874', '#5a86a0', '#2a5270'], 250, 700); for (let i = 0; i < 26; i++) { const x = ((i * 173) % 1040) - 20 + 10 * Math.sin(t + i), y = 262 + ((i * 53) % 150); line(c, 'rgba(255,240,200,.45)', 3, x, y, x + 30 + (i % 4) * 12, y); }
@@ -46,6 +51,7 @@ const BACK: Record<TripId, (c: Ctx, t: number) => void> = {
 };
 /** Alles vor den beiden, ab etwa y 285 */
 const FRONT: Record<TripId, (c: Ctx, t: number, good: boolean) => void> = {
+  ...OUT_FRONT,
   lake: (c, t, good) => {
     const y = 4 * Math.sin(t * 1.6); c.save(); c.translate(0, y); for (const [x, d] of [[300, -1], [700, 1]] as const) { line(c, '#5a3a24', 6, x, 300, x + d * 96, 176); line(c, 'rgba(255,255,255,.8)', 1.6, x + d * 96, 176, x + d * 100, 330 + 5 * Math.sin(t * 3)); } c.fillStyle = '#8a4a2a'; c.beginPath(); c.moveTo(214, 288); c.lineTo(786, 288); c.quadraticCurveTo(760, 392, 660, 396); c.lineTo(340, 396); c.quadraticCurveTo(240, 392, 214, 288); c.fill(); box(c, '#c87a44', 206, 280, 588, 15, 7); line(c, '#6f3a20', 4, 240, 328, 760, 328); line(c, '#6f3a20', 4, 262, 360, 738, 360); c.restore();
     for (let i = 0; i < 9; i++) { c.fillStyle = 'rgba(90,134,160,.85)'; c.beginPath(); c.ellipse(-20 + i * 130, 398 + 4 * Math.sin(t * 2 + i), 84, 13, 0, 0, 7); c.fill(); } flat(c, '#33607c', 398, 700); const x = 800, q = (t * 0.6) % 1, h = 330 - 70 * Math.sin(q * Math.PI);
@@ -74,9 +80,9 @@ const FRONT: Record<TripId, (c: Ctx, t: number, good: boolean) => void> = {
 };
 const INKY = '#17202e';
 const CREAM = '#fff6e2';
-function hands(c: Ctx, x: number, y: number, tints: readonly [string, string], press: number): void {
-  const q = 1 - 0.16 * press; c.save(); c.translate(x, y); line(c, 'rgba(0,0,0,.25)', 40, -190, 66, -44, 14); line(c, 'rgba(0,0,0,.25)', 40, 190, 66, 44, 14); for (const d of [-1, 1]) { line(c, tints[d < 0 ? 0 : 1], 46, 210 * d, 62, 84 * d, 18); line(c, CREAM, 36, 86 * d, 18, 72 * d, 14); }
-  oval(c, '#b9855d', 34, 4, 44, 26 * q, 0.24); oval(c, '#e0b08a', -30, 4, 46, 27 * q, -0.24); for (let i = 0; i < 4; i++) line(c, i % 2 ? '#d9a57e' : '#e6b892', 13 * q, 8 + i * 2, -12 + i * 11 * q, 34 - i * 3, -9 + i * 11 * q); line(c, '#b9855d', 14 * q, 26, -14, -6, -23 * q); line(c, '#e0b08a', 14 * q, -26, -15, 8, -25 * q); c.restore();
+function hands(c: Ctx, x: number, y: number, s: EveningShot, press: number): void {
+  const q = 1 - 0.16 * press, [mine] = looksOf(s.own.name), [yours] = looksOf(s.guest.name), coat = [coatOf(s.own.name, s.own.trait), coatOf(s.guest.name, s.guest.trait)]; c.save(); c.translate(x, y); line(c, 'rgba(0,0,0,.25)', 40, -190, 66, -44, 14); line(c, 'rgba(0,0,0,.25)', 40, 190, 66, 44, 14); for (const d of [-1, 1]) { for (const col of [coat[d < 0 ? 0 : 1], 'rgba(90,130,230,.16)']) line(c, col, 46, 210 * d, 62, 84 * d, 18); line(c, CREAM, 36, 86 * d, 18, 72 * d, 14); }
+  oval(c, yours, 34, 4, 44, 26 * q, 0.24); oval(c, mine, -30, 4, 46, 27 * q, -0.24); for (let i = 0; i < 4; i++) for (const [col, e] of [['rgba(0,0,0,.2)', 2], [mine, 0]] as const) line(c, col, 12 * q, 8 + i * 2, e - 12 + i * 11 * q, 34 - i * 3, e - 9 + i * 11 * q); line(c, yours, 14 * q, 26, -14, -6, -23 * q); line(c, 'rgba(0,0,0,.2)', 14 * q, -26, -12, 8, -22 * q); line(c, mine, 14 * q, -26, -15, 8, -25 * q); c.restore();
 }
 function press(c: Ctx, t: number): void { // Rollfeld am Abend mit Fotografen
   fill(c, ['#24406e', '#7a86b0', '#f0b48a'], -60, 270); for (let i = 0; i < 7; i++) { c.save(); c.translate(60 + i * 150, 60 + ((i * 47) % 70)); oval(c, 'rgba(255,240,230,.35)', 0, 0, 74, 13); c.restore(); } flat(c, '#4a5266', 262, 700); c.save(); c.translate(500, 210); oval(c, '#e6ebf2', 0, 6, 330, 44); box(c, '#cdd5e0', -330, 4, 660, 6, 2); for (let i = 0; i < 15; i++) box(c, '#3a4a66', -270 + i * 38, -14, 17, 15, 5); c.restore();
@@ -107,19 +113,45 @@ function hello(c: Ctx, s: EveningShot, t: number, bust: BustFn): void {
   else if (id === 'goat') { const nod = 5 * Math.sin(t * 2.6); c.save(); c.translate(508, 322); c.scale(0.92, 0.92); oval(c, '#f4f0e6', 14, -26, 66, 38); for (const d of [-26, -8, 38, 56]) line(c, '#e2dccc', 11, d, -6, d, 34); line(c, '#f4f0e6', 15, 74, -42, 86, -60 + nod); oval(c, '#f4f0e6', -52, -66 + nod, 25, 29, 0.3); for (const d of [-1, 1]) { c.strokeStyle = '#8a7a64'; c.lineWidth = 8; c.beginPath(); c.arc(-50 + d * 24, -98 + nod, 19, d < 0 ? 0.2 : 1.6, d < 0 ? 1.6 + 1.8 : 3.0, false); c.stroke(); oval(c, '#e2dccc', -52 + d * 30, -74 + nod, 13, 6, d * 0.4); } for (const d of [-9, 9]) { oval(c, '#ffd36b', -55 + d, -72 + nod, 6, 5); box(c, INKY, -59 + d, -73.5 + nod, 8, 3, 1); } oval(c, '#e8b8a8', -58, -52 + nod, 12, 8); shape(c, '#d8d0be', [-66, -44 + nod, -48, -44 + nod, -58, -18 + nod]); box(c, CREAM, -98, -58 + nod, 38, 27, 2); for (let i = 0; i < 3; i++) line(c, '#8a90a6', 2, -93, -51 + i * 7 + nod, -68, -51 + i * 7 + nod); shape(c, col, [-34, -44, -6, -58, -6, -30]); shape(c, col, [22, -44, -6, -58, -6, -30]); oval(c, '#ffd36b', -6, -44, 7); c.restore(); }
   else if (id === 'choir') { for (let i = 0; i < 5; i++) child(c, 340 + i * 80, 346 + (i % 2) * 6, 1.1, i + 1, t + i, 'oh'); for (let i = 0; i < 8; i++) { const u = (t * 0.32 + i / 8) % 1, x = 320 + ((i * 131) % 370) + 16 * Math.sin(t * 3 + i), y = 240 - 200 * u; c.globalAlpha = Math.sin(u * Math.PI); c.save(); c.translate(x, y); c.rotate(0.5 * Math.sin(t * 4 + i)); const f = ['#23303c', col, '#c8301f'][i % 3]; oval(c, f, 0, 0, 10, 7, -0.4); line(c, f, 4, 8, -3, 8, -34); line(c, f, 5, 8, -34, 20, -24); c.restore(); } c.globalAlpha = 1; }
   else if (id === 'dance') for (let i = 0; i < 3; i++) { const x = 266 + i * 234 + 14 * Math.sin(t * 2.5 + i), y = 326 - 16 * Math.abs(Math.sin(t * 5 + i)); child(c, x, y, 1.15, i + 2, t + i, 'glad'); line(c, col, 5, x + 24, y - 78, x + 50 + 8 * Math.sin(t * 7 + i), y - 104); shape(c, '#ffd36b', [x + 24, y - 80, x + 56, y - 120 + 6 * Math.sin(t * 7 + i), x + 62, y - 88]); }
+  else greetProp(c, id, t, col, good);
   if (good) for (let i = 0; i < 26; i++) { const u = (t * 0.3 + i * 0.137) % 1; box(c, [col, '#f0c04a', '#fff6e2', '#2f9a8a'][i % 4], 210 + ((i * 97) % 580), -10 + 330 * u, 8, 11, 2); }
+}
+const BODY = (x: number): number[] => [x - 78, 262, x + 78, 262, x + 66, 440, x - 66, 440];
+/** Verbeugung: Je weiter der Zeiger, desto tiefer. Zu tief knackt es im Kreuz, zu flach sieht es niemand */
+function bow(c: Ctx, s: EveningShot, t: number, v: number, done: boolean, hit: number, soft: boolean, hard: boolean, bust: BustFn): void {
+  const lean = 0.06 + 0.86 * v, back = done && hit > 1 ? 0.14 + 0.5 * Math.abs(Math.sin(t * 1.4)) : 0.08; c.save(); c.translate(320, 330); c.rotate(lean + (hard ? 0.02 * Math.sin(t * 26) : 0)); c.translate(-320, -330); shape(c, coatOf(s.own.name, s.own.trait), BODY(320)); bust(s.own, 320, 104, 2.05, hard ? -0.6 : done && hit > 1 ? 0.9 : 0.35); c.restore();
+  c.save(); c.translate(690, 330); c.rotate(-back); c.translate(-690, -330); shape(c, coatOf(s.guest.name, s.guest.trait), BODY(690)); bust(s.guest, 690, 104, 2.05, !done ? 0.2 : hit > 1 ? 0.95 : hit ? 0.4 : -0.6); c.restore();
+  fill(c, ['#8a1428', '#3a0a14'], 306, 700); box(c, '#d9a83a', -60, 302, 1120, 7, 0);
+  if (!done) { c.save(); c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 5; c.setLineDash([10, 9]); c.beginPath(); c.arc(320, 330, 262, -1.5, -0.62); c.stroke(); c.restore(); }
+  if (hard) for (let i = 0; i < 6; i++) { const a = 2.5 + i * 0.36, r = 46 + 6 * Math.sin(t * 16), x = 330, y = 250; line(c, '#ffe07a', 6, x + r * Math.cos(a), y + r * Math.sin(a), x + (r + 20) * Math.cos(a), y + (r + 20) * Math.sin(a)); }
+  if (soft) for (let i = 0; i < 3; i++) oval(c, `rgba(255,255,255,${0.5 + 0.5 * Math.sin(t * 4 - i)})`, 648 + i * 24, 76, 7);
+}
+/** Anstoßen mit Apfelsaft: Je weiter der Zeiger, desto mehr Schwung */
+function toast(c: Ctx, s: EveningShot, t: number, b: number, v: number, done: boolean, hit: number, soft: boolean, hard: boolean, bust: BustFn): void {
+  bust(s.own, 322, 92, 2.2, hard ? -0.4 : done && hit > 1 ? 0.9 : 0.4); bust(s.guest, 678, 92, 2.2, !done ? 0.2 : hit > 1 ? 0.95 : hit ? 0.4 : -0.6); fill(c, ['#8a1428', '#3a0a14'], 306, 700); box(c, '#d9a83a', -60, 302, 1120, 7, 0);
+  const hitAt = Math.min(1, b / 0.25), gap = done ? (1 - hitAt) * (14 + 46 * v) + (soft ? 9 : 0) : 14 + 46 * v, tilt = done ? 0.1 : 0.1 - 0.5 * v;
+  for (const d of [-1, 1]) {
+    const q = d < 0 ? s.own : s.guest, skin = looksOf(q.name)[0], x = 500 + d * (31 + gap), broken = hard && b > 0.25; line(c, 'rgba(0,0,0,.25)', 40, 500 + d * 230, 330, x + d * 26, 268); line(c, coatOf(q.name, q.trait), 44, 500 + d * 230, 324, x + d * 56, 268); line(c, 'rgba(90,130,230,.16)', 44, 500 + d * 230, 324, x + d * 56, 268); line(c, CREAM, 34, x + d * 54, 267, x + d * 42, 263);
+    c.save(); c.translate(x, 254); c.rotate(-d * tilt); const top = broken ? -18 : -74;
+    shape(c, 'rgba(240,180,60,.95)', [-24, broken ? -8 : -44 + 5 * Math.sin(t * 5 + d), 24, broken ? -8 : -44 - 5 * Math.sin(t * 5 + d), 20, 30, -20, 30]); shape(c, 'rgba(255,255,255,.34)', broken ? [-29, -10, -18, -30, -8, -8, 4, -34, 14, -12, 28, -26, 21, 36, -21, 36] : [-30, top, 30, top, 22, 36, -22, 36]); if (!broken) { line(c, 'rgba(255,255,255,.9)', 3, -30, top, 30, top); line(c, 'rgba(255,255,255,.7)', 5, -19, -56, -14, 20); }
+    oval(c, skin, d * 14, 8, 30, 21, d * 0.2); for (let i = 0; i < 4; i++) { line(c, 'rgba(0,0,0,.18)', 11, d * 6, -3 + i * 9, -d * 17, -4 + i * 9); line(c, skin, 10, d * 6, -5 + i * 9, -d * 17, -6 + i * 9); } c.restore();
+  }
+  if (!done || b < 0.25) return;
+  if (hard) for (let i = 0; i < 16; i++) { const u = Math.min(1.2, (b - 0.25) * 0.9), a = -0.3 - i * 0.17, r = 60 + 190 * u * (0.6 + (i % 4) * 0.16), x = 500 + r * Math.cos(a), y = 212 + r * Math.sin(a) + 150 * u * u; if (y > 316) { oval(c, 'rgba(240,180,60,.8)', x, 318, 13, 4); continue; } if (i % 2) oval(c, '#f0b43c', x, y, 7, 10); else { c.save(); c.translate(x, y); c.rotate(t * 5 + i); shape(c, 'rgba(255,255,255,.85)', [-9, 6, 0, -11, 9, 6]); c.restore(); } }
+  else { const n = soft ? 3 : 8; for (let i = 0; i < n; i++) { const a = -0.35 - i * (2.44 / Math.max(1, n - 1)), r = 34 + 7 * Math.sin(t * 6 + i), q = soft ? 8 : 24; line(c, soft ? 'rgba(255,255,255,.6)' : '#ffe07a', soft ? 3 : 6, 500 + r * Math.cos(a), 176 + r * Math.sin(a), 500 + (r + q) * Math.cos(a), 176 + (r + q) * Math.sin(a)); } }
 }
 export function drawEvening(c: Ctx, s: EveningShot, t: number, b: number, bust: BustFn): void {
   c.save(); c.lineCap = c.lineJoin = 'round';
-  if (s.what === 'hello') hello(c, s, t, bust);
+  if (s.what === 'door') drawDoorstep(c, s, t, b, bust);
+  else if (s.what === 'hello') hello(c, s, t, bust);
   else if (s.what === 'trip') trip(c, s.id!, s, t, bust);
   else if (s.what === 'cards') {
     fill(c, ['#2a1c38', '#5a3a4c', '#8a5a4a'], -60, 700); for (let i = 0; i < 24; i++) oval(c, `rgba(255,220,150,${0.10 + 0.08 * Math.sin(t + i)})`, (i * 211) % 1000, (i * 97) % 400, 14 + (i % 4) * 8); bust(s.guest, 500, 60, 1.75, 0.3); fill(c, ['#6b3d28', '#2f1812'], 184, 700); box(c, 'rgba(255,214,150,.45)', -60, 183, 1120, 3, 0);
     (s.ids ?? []).forEach((id, i) => { const x = cardX(i), q = ease(b, 0.1 + i * 0.18, 0.6 + i * 0.18), y = 196 + 200 * (1 - q); c.save(); c.translate(x + CARD_W / 2, y + CARD_H / 2 + 2.5 * Math.sin(t * 2 + i)); c.rotate((i - 1) * 0.025); box(c, 'rgba(0,0,0,.35)', -CARD_W / 2 - 2, -CARD_H / 2 + 6, CARD_W + 8, CARD_H, 8); box(c, CREAM, -CARD_W / 2, -CARD_H / 2, CARD_W, CARD_H, 7); c.beginPath(); c.roundRect(-CARD_W / 2 + 7, -CARD_H / 2 + 7, CARD_W - 14, CARD_H - 14, 4); c.clip(); c.scale(0.29, 0.29); c.translate(-500, -210); BACK[id](c, t); FRONT[id](c, t, true); c.restore(); });
   } else {
     const done = s.what === 'shake', v = done ? s.clock?.v ?? 0.5 : 0.5 - 0.5 * Math.cos(b * 1.9); if (!done && s.clock) s.clock.v = v; const hit = s.hit ?? 0, soft = done && !hit && s.style && v < gripAim(s.style), hard = done && !hit && !soft, sh = done ? Math.sin(Math.min(b, 1.8) * 13) * 7 * Math.max(0, 1 - b / 1.8) : 0;
-    press(c, t); bust(s.own, 372, 92, 2.25, done && hit > 1 ? 0.9 : 0.4); bust(s.guest, 628, 92 + (hard ? 3 * Math.sin(t * 30) : 0), 2.25, !done ? 0.2 : hit > 1 ? 0.95 : hit ? 0.4 : -0.6); fill(c, ['#8a1428', '#3a0a14'], 306, 700); box(c, '#d9a83a', -60, 302, 1120, 7, 0); hands(c, 500, 262 + sh, s.tints, v); gauge(c, v, t, done ? hit : undefined, s.style);
-    if (hard) for (let i = 0; i < 6; i++) { const a = -0.4 - i * 0.46, r = 62 + 6 * Math.sin(t * 16); line(c, '#ffe07a', 6, 500 + r * Math.cos(a), 250 + r * Math.sin(a), 500 + (r + 20) * Math.cos(a), 250 + (r + 20) * Math.sin(a)); } if (soft) for (let i = 0; i < 4; i++) { const u = (t * 0.6 + i / 4) % 1; oval(c, `rgba(138,208,255,${1 - u})`, 462 + i * 26, 288 + 34 * u, 5, 8); } if (done && hit > 1) for (let i = 0; i < 26; i++) { const u = (t * 0.32 + i * 0.137) % 1; box(c, ['#f0c04a', '#e0483a', '#2f9a8a', '#f6ecd0', '#8ac8ff'][i % 5], 230 + ((i * 97) % 540), -10 + 330 * u, 7, 11, 2); }
+    press(c, t); if (s.way === 1) bow(c, s, t, v, done, hit, !!soft, !!hard, bust); else if (s.way === 2) toast(c, s, t, b, v, done, hit, !!soft, !!hard, bust); else { bust(s.own, 372, 92, 2.25, done && hit > 1 ? 0.9 : 0.4); bust(s.guest, 628, 92 + (hard ? 3 * Math.sin(t * 30) : 0), 2.25, !done ? 0.2 : hit > 1 ? 0.95 : hit ? 0.4 : -0.6); fill(c, ['#8a1428', '#3a0a14'], 306, 700); box(c, '#d9a83a', -60, 302, 1120, 7, 0); hands(c, 500, 262 + sh, s, v); } gauge(c, v, t, done ? hit : undefined, s.style);
+    if (hard && !s.way) for (let i = 0; i < 6; i++) { const a = -0.4 - i * 0.46, r = 62 + 6 * Math.sin(t * 16); line(c, '#ffe07a', 6, 500 + r * Math.cos(a), 250 + r * Math.sin(a), 500 + (r + 20) * Math.cos(a), 250 + (r + 20) * Math.sin(a)); } if (soft && !s.way) for (let i = 0; i < 4; i++) { const u = (t * 0.6 + i / 4) % 1; oval(c, `rgba(138,208,255,${1 - u})`, 462 + i * 26, 288 + 34 * u, 5, 8); } if (done && hit > 1) for (let i = 0; i < 26; i++) { const u = (t * 0.32 + i * 0.137) % 1; box(c, ['#f0c04a', '#e0483a', '#2f9a8a', '#f6ecd0', '#8ac8ff'][i % 5], 230 + ((i * 97) % 540), -10 + 330 * u, 7, 11, 2); }
   }
   c.restore();
 }

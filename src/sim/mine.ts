@@ -1,4 +1,4 @@
-// Eigene Vorkommen ausbauen (nur Spieler): der sichere Ausweg aus einem Rohstoffmangel, wenn kein Land verkauft.
+// Eigene Vorkommen ausbauen: der sichere Ausweg aus einem Rohstoffmangel, wenn kein Land verkauft.
 // Jeder Ausbau legt das Vorkommen in `deposits` ein weiteres Mal an, wie die Bergbaustadt in found.ts.
 
 import { supplyRatio } from './cities';
@@ -32,7 +32,7 @@ export function growMine(s: GameState, p: number, r: Res): boolean {
   if (![0, 1, 2].includes(r) || mineBlock(s, p, r) !== '') return false;
   s.countries[p].treasury -= mineCost(s, p);
   s.deposits!.push([r, mineCell(s, p, r)]);
-  s.events.push({ type: 'mine', r });
+  if (p === s.player) s.events.push({ type: 'mine', r });
   updateStats(s);
   return true;
 }

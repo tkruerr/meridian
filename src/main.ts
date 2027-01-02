@@ -2,7 +2,9 @@ import 'pixi.js/unsafe-eval'; // Shader ohne eval: läuft auch auf Seiten mit st
 import { NEWS, newsList } from './ui/whatsnew';
 import { DayLoop, MAX_BEHIND } from './ui/dayloop';
 import { mount, patch, touched } from './ui/mount';
-import { watchHtml } from './ui/watch';
+import { holdClicks, painted } from './ui/early';
+import { rankPoints, watchHtml } from './ui/watch';
+import { Reporter, WEIGHT, type Scene } from './ui/reporter';
 import '@fontsource/barlow-semi-condensed/latin-400.css';
 import '@fontsource/barlow-semi-condensed/latin-500.css';
 import '@fontsource/barlow-semi-condensed/latin-600.css';
@@ -11,8 +13,8 @@ import '@fontsource/barlow-semi-condensed/latin-ext-400.css';
 import '@fontsource/barlow-semi-condensed/latin-ext-600.css';
 import './ui/marcellus.css';
 import type { AllianceAnswer } from './sim';
-import { occupier, exileHost, offeredDeal, stabTarget } from './sim';
-import { cellDistance } from './sim/grid';
+import { marchDays, fightInfo, type FightInfo, siegeInfo, type SiegeInfo, EXILE_RISE, borderCells, occupier, exileHost, offeredDeal, stabTarget } from './sim';
+import { cellDistance, kmBetween } from './sim/grid';
 import { borderLand } from './sim/treaty';
 import { yearCard } from './ui/year';
 import { mountFinds } from './ui/finds';
@@ -38,6 +40,7 @@ import { gavelCard } from './ui/gavel';
 import { cabalCard, cabalSituation } from './ui/cabal';
 import { DEAL_FILM } from './ui/dealart';
 import { cardPic, filmPic, playPic } from './ui/cardpic';
+import { albumHtml, keepPicks, knownSides } from './ui/sagaalbum';
 import { fallCard } from './ui/fall';
 import { jabCard } from './ui/jab';
 import { yokeCard } from './ui/yoke';
@@ -55,6 +58,11 @@ import { stormCard, stormHelpCard, stormSituation } from './ui/storm';
 import { kesselCard } from './ui/kessel';
 import { lastMoveCard } from './ui/last';
 import { napCard } from './ui/nap';
+import { tideCard } from './ui/tide';
+import { amassCard } from './ui/amass';
+import { givebackCard } from './ui/giveback';
+import { spoilsAskCard, spoilsCutCard } from './ui/spoils';
+import { regainCard, ripeCard, regainSituation } from './ui/regain';
 import { phoenixCard, phoenixSituation } from './ui/phoenix';
 import { nextCard } from './ui/nextdoor';
 import { handsCard, handsSituation } from './ui/hands';
@@ -85,23 +93,27 @@ import { upsetOutCard, upsetSituation, upsetTip, upsetWonCard } from './ui/upset
 import { bubbleCard, bubbleSituation } from './ui/bubble';
 import { captiveCard } from './ui/captive';
 import { straitSituation, straitTip } from './ui/strait';
+import { CITY_ORDERS, type CityOrder } from './ui/cityorder';
+import { pactEarn, incomeDrop, quarterCounsel, draftCounsel, repayCounsel, roleCounsel, roleFx, taxCounsel, courseCounsel, foundCounsel, renewCounsel, prizeCounsel, expoCounsel, pavilionBlock, pavilionCost, roadCounsel, roadPay } from './sim';
 import { roadCard, roadSituation } from './ui/road';
 import { foundSituation } from './ui/found';
 import { ASK_GAPS } from './sim/pace';
+import { answerable, CALM_MS, INVITE_MS, INVITES, keepOpen, limitOf, RUNNING } from './ui/asks';
 import { ringSituation } from './ui/ring';
 import { polarCard, polarCardOpen, polarSituation } from './ui/polar';
-import { bestGrowth, bestPact, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
+import { bestGrowth, bestPact, grandCounsel, printBuyers, scholarCost, scholarCounsel, scholarGives, scholarTop, bestTarget, goAhead, shielded, friendSteps, mateDue, neighborRisk } from './sim';
 import { canAskMore, ripePeace } from './ui/harvest';
 import { bestGuard, bestStrike, siegeLeft, type Move } from './ui/tactics';
 import { campAtStart } from './sim';
-import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, shortages, supplyRatio } from './sim';
+import { bestSpend, buyRemedy, calmRemedy, mineBlock, mineCost, mineRemedy, purseRemedy, sellRemedy, shortages, supplyRatio, surplus } from './sim';
 import { ERA_TOP, eraCounsel, lobbyCounsel, tally, techCounsel, voteCounsel } from './sim';
 import { ambitionStride, armCounsel, shutOff, calmCells, takeable, threatAfter, nationCounsel, nationStepDef } from './sim';
 import { strideText } from './ui/stride';
 import { nationGain } from './ui/nation';
 import { SAGA_TAGS, sagaCountry, startSaga, type SagaEnd } from './sim';
-import { CHAPTER_SCENE, END_SCENE, keepEnd, sagaCard, sagaCardOpen, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
-import { lineKey, pickLines, unhushed, tidyPast, foldPast, richFirst } from './ui/lines';
+import { CHAPTER_SCENE, END_SCENE, keepEnd, seenEnds, mailText, sagaCard, sagaCardOpen, sagaChapters, sagaEpilogue, sagaPick, sagaSituation, sagaStart, sagaSub, suspectName } from './ui/saga';
+import { answerText, DONE_MS, doneText, type AskAct } from './ui/done';
+import { lineKey, groupLines, pickLines, unhushed, tidyPast, foldPast, richFirst, warFirst } from './ui/lines';
 import { frostCard, frostSituation } from './ui/frost';
 import { beachName, beachSituation } from './ui/beach';
 import { councilCard } from './ui/outlook';
@@ -114,6 +126,7 @@ import { campaignCard, electionSituation, lostCard } from './ui/election';
 import { mediateButtons, mediateCard, mediateSituation } from './ui/mediate';
 import { fallenCard, loreCard, loreLine, loreName, loreSituation } from './ui/legend';
 import { forgeAct, forgeCard, forgeName } from './ui/forge';
+import { ROMAN, dropSquad, keepSquad, squadBar, squadIds, squadOn, SQUAD_KEY } from './ui/squads';
 import { restButton, restSituation } from './ui/rest';
 import { convoyCard, convoySituation } from './ui/convoy';
 import { wedgeCard, wedgeSituation } from './ui/wedge';
@@ -132,48 +145,52 @@ import { summitButton, summitCard } from './ui/summit';
 import { battlePlace, clashCard } from './ui/clash';
 import { agentCard, caughtCard } from './ui/agent';
 import { affairCard, cabinetCard } from './ui/cabinet';
-import { careerCard, talents } from './ui/career';
+import { careerCard, gifts, talents } from './ui/career';
 import { answerCard } from './ui/answer';
 import { aftermathCard } from './ui/aftermath';
 import { warAimCard, warAimPanel, warAimSituation } from './ui/waraim';
 import { showdownCard } from './ui/showdown';
-import { FEATURES, FEATURE_GAP, featureTip } from './ui/tips';
+import { FEATURES, FEATURE_GAP, featureTip, tipStands } from './ui/tips';
 import { isPage, PAGE_WIN, type PageId } from './ui/pages';
 import { coachDrift, coachHtml, coachNext, coachSkip, COACH_ROOM, COACH_STEPS } from './ui/coach';
-import { HELP, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
-import { bestStars, challengeList, challengeName, challengeText, daySub, keepStars, starsHtml } from './ui/challenge';
-import { Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Image as Picture, Share2, House } from 'lucide';
+import { HELP, findHelp, helpHtml, helpIndex, helpList, hideWinInfo, linkTerms, WIN_TOPIC, type HelpCtx, cardTopic } from './ui/help';
+import { lessonHtml } from './ui/lesson';
+import { goalText } from './ui/goal';
+import { bestStars, challengeList, challengeName, daySub, keepStars, starsHtml } from './ui/challenge';
+import { FerrisWheel, Palette, Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Hourglass, Snowflake, Flame, createElement, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Image as Picture, Share2, House } from 'lucide';
 import { loadScenario } from './data/scenario';
 import { mapThumb } from './ui/mapthumb';
 import { dimmed, GOLD_LAND, paintWorld, smooth2x } from './ui/worldpaint';
 import { drawPoster, moments } from './ui/poster';
 import { canSharePicture, savePicture, sharePicture } from './save/file';
 import { BURN_DAYS } from './render/ruins';
-import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
-import { DEAL_MANY, groupDeals } from './ui/deals';
-import { clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, ultimatumCard } from './ui/peace';
+import { MapView, MAP_MODES, setMapUi, modeLook, armySpot, armyRadius, CELL, DIPLO, HEAT, heatOf, mightTint, blocOf, leagueColors, RELIEF_COLORS, RES_COLORS, setDiploPalette, type MapMode } from './render/map';
+import { DEAL_MANY, freeFirst, groupDeals } from './ui/deals';
+import { allyFear, clauseText, fillBest, offerMap, offerStand, offerTerms, peacePanel, toggleClause, toggleTreaty, treatyFirst, treatyLog, treatyRows, treatySituation, treatyButton, moreToGet, ultimatumCard } from './ui/peace';
 import { goalSituation } from './ui/goals';
 import { odds } from './ui/staff';
 import { armyState, frontAgainst, frontPanel, frontSituation } from './ui/front';
-import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
+import { W_ART, A_ICON, capitalPic, STRIKES, fxText, WINDOWS, W_ICON, openAch, cityName, countryRows, effectText, foreignButtons, generalPicker, motionName, unitWhy, windowAlert, windowHtml, type WinCtx, type WindowId } from './ui/windows';
 import {
-  CONTINENTS, foeMen, inTrouble, musterRoom, shortArmies, warMotive, warJoiners, aiAcceptsPeace, siegeDays, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
-  goalContinent, goalProgress, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, UPKEEP_PER_1000_PER_DAY, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
+  CONTINENTS, foeMen, inTrouble, bareLand, crewCounsel, nightCounsel, sisterCounsel, sisterCost, cityOwner, adCounsel, AD_DAYS, storeCounsel, bulkBlock, bulkPay, MIN_RECRUIT, MAX_GUARANTEES, REL_IMPROVE, INVEST_GAIN, shortArmies, warMotive, warGivers, warJoiners, aiAcceptsPeace, allied, alliesOf, annexCost, annexDay, canAnnex, enemiesOf, applyCommand as simCommand, atWar, isCore, canAlly, canInvest, canRally, rallyCost, PROJECTS, canBuild, hasProject, projectCost, canDemandTribute, tributeAmount, tributeAnswer, vassalLoyalty, heldCoreCells, canIncite, inciteCost, restlessLands, canSubsidize, subsidyCost, worldIncomeFactor, capitalBesieged, recruitCell, investCost, allianceAnswer, canGuarantee, guarantees, guarantorsOf, guaranteedBy, heldCoreOf, reparations, mercCost, mercsAvailable, nextMercDay, canDeclareWar, canImproveRelations, hasAccess, canVassalize, createGame, dateOf,
+  goalContinent, goalYears, rankClimb, resign, hasTruce, isNeutral, linked, ARMY_SIZE, BASE_INCOME, MERC_POOL, unitPay, VASSAL_DEMAND_SCORE, findWar, warScore, THREAT_COALITION, INTEGRATE_DAYS, relBaseline, ASK_REFUSED, ASK_THANKS, canHaggle, WOO_REL, WOO_SWITCH, PLEA_COST, pleaBlock, yieldBlock, coverBlock, COVER_COST, styleOf, canChoose, dilemmaCost, dilemmaGain, UNREST_GARRISON, garrison, improveCost, ranking, recruitCost, relation, tick, vassalsOf,
   decodeReplayFrame, replayFrameAt, NONE,
-  ACHIEVEMENTS, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, siegeNeed, strikeBlock,
+  ACHIEVEMENTS, markGiven, mightOf, mightRatio, AIR_RANGE, AIR_RANGE_CAPITAL, BUILDINGS, MISSILE_RANGE, START_MODES, UNIT_KINDS, attachWorld, citiesOf, cityAt, dilemmaEffects, hasSequel, storyDef, leagueOf, earned, generalLevel, missionGold, strikeBlock,
   type Command, type Scenario, type StartMode, type StrikeKind, type UnitKind, type GameEvent, type GameState, type ReplayFrame, type VictoryGoal, type VictoryGoalType,
   harborCell,
-  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, napOpen, phoenixOpen, PHOENIX_HEIR, nextOpen, dayNet, handsOpen, lastOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayDef, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
+  cabalOpen, jabOpen, fallOpen, yokeOpen, warbondOpen, liegeOpen, ladderOpen, finiOpen, voyageOpen, thiefOpen, gazetteOpen, judgeOpen, baronOpen, clockOpen, brokerOpen, alienOpen, houseOpen, dragonOpen, dragonReady, joustOpen, starsOpen, mixOpen, gearsOpen, gearPeace, oracleDone, oracleOpen, kesselOpen, tideOpen, amassOpen, regainOpen, ripeOpen, givebackOpen, spoilsAny, spoilsAsk, spoilsCut, napOpen, phoenixOpen, PHOENIX_HEIR, nextOpen, dayNet, handsOpen, lastOpen, meteorFell, meteorMeet, meteorWon, stormWarn, stormHelp, pirateOpen, pirateWon, grumOpen, bazaarOpen, bidOpen, tinkerHas, tinkerOpen, worldgamesOpen, luckOpen, callOpen, dryOpen, gavelOpen, giantOpen, goldenOpen, coupAsk, coupNight, upsetAsk, upsetBlock, dayId, daySeed, isDay, chanceOpen, CASES, WEST, crisisOpen, loomFoe, feudOpen, heartsOpen, courtOpen, proxyOpen, labOpen, speechOpen, frostOpen, perilOpen, ferryOpen, forgeOpen, convoyOpen, wedgeOpen, captiveOpen, schemeBlock, beachBlock, planBlock, roadAsk, baseBlock, wallBlock, campaignOn, STAGES, firmOpen, lostOpen, talksOpen, fallenOpen, loreDue, bubbleOpen, squeezeAsk, pinchOpen, squeezeBlock, drillBlock, summitOpen, clashOpen, turnOpen, caughtOpen, affairOpen, openPost, creditsOf, debtsOf, mottoOpen, aimAsk, afterOpen, answerOpen, promotion, openingDue, raceRival, captureOpen, needOpen, plotCard, CHALLENGES, challengeDef, challengeStars, startChallenge, guestOpen,
 } from './sim';
 import { touchUI } from './ui/touchwords';
 import { bindWhy } from './ui/why';
-import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, exportSlot, importFile, loadFromSlot, requestPersistence, saveToSlot, type SaveEntry } from './save';
-import { initI18n, lang, setLang, t, percent, span } from './ui/i18n';
+import { BUILD_ID, BUILD_TIME, GAME_VERSION, IdbSaveStore, SaveError, autosave, chapterOf, exportSlot, importFile, lastChapter, loadChapter, loadFromSlot, loadNewest, requestPersistence, saveChapter, saveToSlot, type SaveEntry } from './save';
+import { askCityName } from './ui/christen';
+import { initI18n, lang, setLang, t, nth, percent, span } from './ui/i18n';
 import { registerOffline } from './ui/offline';
 import { goToUpdate, watchForUpdates, type BuildInfo } from './ui/update';
-import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz } from './ui/cues';
+import { buzz, buzzes, canBuzz, cueFor, marchCue, setBuzz, topicCue } from './ui/cues';
 import { audio, type Sfx } from './ui/audio';
-import { mix, SILENCE } from './ui/ambience';
+import { moodFor, PIECES } from './ui/score';
+import { airOf, mix } from './ui/ambience';
 import { countryName } from './ui/names';
 import { flagHtml } from './ui/flags';
 import { Stage, type SceneKind } from './render/scenes';
@@ -187,13 +204,17 @@ import { landTrend } from './ui/trend';
 import { drawFresh, headArt, artHtml, planHtml, sceneHtml, topicHtml, warmArt } from './ui/art';
 import { GFX_MODES, gfxFrame, gfxLevel, gfxMode, onGfx, setGfx, type GfxMode } from './render/quality';
 import { cardTitle, Deck, lookedAway, SLOW_PACE, type Card } from './ui/deck';
+import { UPSHOT_ICON, upshotSet } from './ui/upshot';
 import { takeOver, watchOnly } from './ui/watching';
 import { backCard, worthBack } from './ui/comeback';
+import { safeCell } from './ui/breakout';
 import { addNote, pinned, putAway, settled, subject, tickOff, ownDoing, weighty, type Note } from './ui/notices';
 import { MapKeys, mapKey } from './ui/mapkeys';
-import { filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
+import { lookup } from './ui/lookup';
+import { warWhyKeys } from './ui/warwhy';
+import { filmKind, filmOpen, mountCinema, playFilm, sinceFilm, stopFilms } from './ui/cinema';
 import type { Shot } from './ui/filmset';
-import { petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
+import { sagaIntro, petFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, startupFilm, ideaFilm, offerFilm, hireFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, dragonFilm, joustFilm, tickFilm, salonFilm, visitorFilm, giantFilm, goldenFilm, mateFilm, ladderFilm, luckFilm, overlordFilm, cheekFilm, newsroomFilm, internFilm, bluffFilm, haggleFilm, tripFilm, scentFilm, courtFilm, congaFilm, mazeFilm, pongFilm, mosaicFilm, gridlockFilm, paddockFilm, orchardFilm, anagramFilm, roofFilm, saleFilm, gamesFilm, golfFilm, ropeFilm, canteenFilm, geeseFilm, soapboxFilm, fireworksFilm, suitcaseFilm, marblesFilm, atlasFilm, passesFilm, anglingFilm, tugFilm, parcelFilm, towerFilm, shadowFilm, zodiacFilm, cakeFilm, magicFilm, capsuleFilm, diveFilm, movieFilm, incogFilm, prankFilm, afterEnd, afterWall, chanceEnd, demandFilm, guestFilm, callFilm, type CallTone, sagaFilm, yearFilm, battleFilm, cabinetFilm, cardFilm, captiveFilm, needFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, radioFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, noteOutcome, openingFilm, phoneFilm, plotFilm, shortFilm, speechFilm, summitFilm, type Studio } from './ui/films';
 import { speechCard } from './ui/speech';
 import { GUEST_FILM, guestCard } from './ui/guest';
 import { LANE_FILM } from './ui/lanes';
@@ -203,7 +224,7 @@ import { POLAR_FILM } from './ui/bridge';
 import { HUNT_FILM } from './ui/hunt';
 import { CIPHER_FILM, cipherCard, cipherSituation } from './ui/cipher';
 import { cipherOpen } from './sim/cipher';
-import { DRILL_IDS, drillShot, pickShelf, practiceFilm, tourFilm, tourToday } from './ui/practice';
+import { DRILL_IDS, arcadeHtml, drillShot, pickShelf, openBook, findDrill, bookHtml, matchFilm, practiceFilm, tourFilm, tourToday } from './ui/practice';
 import { KICK_FILM, kickCard } from './ui/kick';
 import { kickOpen } from './sim/kick';
 import { FEAST_FILM, feastCard } from './ui/feast';
@@ -218,7 +239,7 @@ import { FAKE_FILM, fakeCard } from './ui/fake';
 import { fakeOpen } from './sim/fake';
 import { RAT_FILM, ratCard } from './ui/rat';
 import { ratOpen } from './sim/rat';
-import { LION_FILM, lionCard } from './ui/lion';
+import { leoKey, LION_FILM, lionCard } from './ui/lion';
 import { lionOpen } from './sim/lion';
 import { TOWN_FILM, townCard } from './ui/town';
 import { townOpen } from './sim/town';
@@ -273,7 +294,21 @@ import { fairOpen } from './sim/fair';
 import { JUNCTION_FILM, junctionCard } from './ui/junction';
 import { junctionOpen } from './sim/junction';
 import { CONGA_FILM, congaCard } from './ui/conga';
+import { MAZE_FILM, mazeCard } from './ui/maze';
+import { PONG_FILM, pongCard } from './ui/pong';
+import { MOSAIC_FILM, mosaicCard } from './ui/mosaic';
+import { GRIDLOCK_FILM, gridlockCard } from './ui/gridlock';
+import { PADDOCK_FILM, paddockCard } from './ui/paddock';
+import { ORCHARD_FILM, orchardCard } from './ui/orchard';
+import { ANAGRAM_FILM, anagramCard } from './ui/anagram';
 import { congaOpen } from './sim/conga';
+import { mazeOpen } from './sim/maze';
+import { pongOpen } from './sim/pong';
+import { mosaicOpen } from './sim/mosaic';
+import { gridOpen } from './sim/gridlock';
+import { fenceOn } from './sim/paddock';
+import { fruitOn } from './sim/orchard';
+import { signOn } from './sim/anagram';
 import { ROOF_FILM, roofCard } from './ui/roof';
 import { roofOpen } from './sim/roof';
 import { GOLF_FILM, golfCard } from './ui/golf';
@@ -353,6 +388,8 @@ import { heistOpen } from './sim/heist';
 import { PENPAL_FILM, penpalCard } from './ui/penpal';
 import { penpalOpen } from './sim/penpal';
 import { FLEE_FILM } from './ui/flee';
+import { RADIO_FILM, radioCard } from './ui/radio';
+import { radioOpen } from './sim/radio';
 import { PALACE_FILM } from './ui/palace';
 import { KEEP_STAB } from './sim/vitrine';
 import { COON_FILM, coonCard } from './ui/coon';
@@ -367,6 +404,7 @@ import { CREST_FILM, crestCard, crestHtml } from './ui/crest';
 import { crestOpen } from './sim/crest';
 import { PHOTO_FILM, photoCard } from './ui/photo';
 import { bareOn, setBare } from './ui/bare';
+import { miniOn, mountMini, setMini } from './ui/minimap';
 import { photoOpen } from './sim/photo';
 import { AIR_FILM, balloonCard } from './ui/balloon';
 import { airOpen } from './sim/balloon';
@@ -378,12 +416,12 @@ import { DUEL_FILM, duelCard } from './ui/tvduel';
 import { DUEL_GAIN, duelOpen } from './sim/tvduel';
 import { MOLE_FILM, moleCard } from './ui/mole';
 import { moleOpen } from './sim/mole';
-import { bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin } from './ui/bulletin';
+import { bulletinAwards, bulletinHold, clearBulletins, dropBulletin, mountBulletin, showBulletin, type Bulletin } from './ui/bulletin';
 import { isDesktopApp, toggleFullscreen } from './ui/platform';
 
 const SPEEDS = [0, 2, 4, 10, 20]; // Spieltage pro Sekunde: Pause, 1×, 2×, 5×, 10× (1× = 2 Tage/s)
 const SPEED_LABELS = ['', '1×', '2×', '5×', '10×'];
-const ICONS = { Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Snowflake, Hourglass, Flame, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Picture, Share2, House };
+const ICONS = { FerrisWheel, Palette, Wind, Hammer, Brush, Cake, Music, Sun, Moon, Fish, CookingPot, Drama, PawPrint, Cog, TrainFront, LifeBuoy, Bell, Gift, PiggyBank, MapPin, Snowflake, Hourglass, Flame, ArrowLeft, ArrowUp, ArrowDown, Settings, Search, Coins, Users, Swords, Handshake, Pause, Play, FastForward, Plus, Languages, Shield, Calendar, Save, FolderOpen, Download, Upload, Trash2, X, Volume2, VolumeX, Trophy, Target, Crown, HeartHandshake, RefreshCw, Earth, Lightbulb, Flag, Footprints, Landmark, FlaskConical, Building2, ArrowLeftRight, Scale, Eye, Vote, Star, ListChecks, Factory, Tent, Castle, GraduationCap, Anchor, Plane, Mountain, Crosshair, Truck, Ship, Rocket, Radiation, Medal, Heart, Layers, Combine, Split, UserX, Hand, Megaphone, BookOpen, Lock, ArrowRight, Check, Feather, Laugh, CircleQuestionMark, Picture, Share2, House };
 const iconCache = new Map<string, string>(); // die Fenster zeigen viele Symbole, jedes nur einmal bauen
 const GOALS: VictoryGoalType[] = ['endless', 'domination', 'continent', 'prosperity', 'survival', 'timeLimit', 'space', 'wonders'];
 const GOAL_YEARS = [10, 25, 50, 100];
@@ -410,7 +448,7 @@ const fmt = (v: number): string => {
   return digits(v, a < 1 ? 2 : a < 10 ? 1 : 0);
 };
 /** Spieldatum in der Landessprache: 11.03.2026 bzw. Mar 11, 2026. */
-const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' }) };
+const DATES = { de: new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' }), en: new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeZone: 'UTC' }) };
 const fdateIso = (iso: string) => DATES[lang()].format(new Date(iso + 'T00:00:00Z'));
 const fdate = (day?: number) => fdateIso(dateOf(s, day));
 const rgb = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -421,16 +459,22 @@ let scn: Scenario;
 // Fenster der Erweiterung (Leiste links), siehe ui/windows.ts
 let win: WindowId | '' = '';
 let openCity = -1;
-let allCities = false;
+let allCities = false, cityOrder: CityOrder = 'pop';
 let startMode: StartMode = 'modern';
 let modeMenu = false; // Auswahl der Kartenansicht offen
+let lookQ = ''; // Suchtext darin
 let aim: StrikeKind | '' = ''; // Fernschlag: der nächste Klick auf die Karte ist das Ziel
 const achieved: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.ach') || '[]')); } catch { return new Set(); } })();
-const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
+const winCtx = (): WinCtx => ({ s, sel: view.selectedCountry, armies: selected, city: openCity, allCities, cityOrder, achieved, icon: (n) => icon(n as keyof typeof ICONS), esc, fmt, fdate, name, lang: lang() });
 const view = new MapView();
+view.onBlast = (kind, flight, shot) => audio.strike(kind, flight / 1000, shot);
 view.onThunder = () => { if (started) audio.thunder(); };
 // Umgebungsklang nach dem, was auf der Karte zu sehen ist; ein Hintergrundtab ist ohnehin still
-window.setInterval(() => { if (!document.hidden) audio.setScene(started ? mix(view.sight(s)) : SILENCE); }, 700);
+window.setInterval(() => {
+  if (document.hidden) return;
+  const q = started && !filmOpen() ? view.sight(s) : null;
+  audio.setScene(q ? mix(q) : airOf(filmOpen() ? filmKind() : stage.kind), q?.herd);
+}, 700);
 const day = new DayLoop(); // rechnet Spieltage in kleinen Teilen
 let inLoop = false, fullDue = false; // Meldungen aus der Spielschleife zeichnen die Oberfläche höchstens einmal je Bild
 let lastFull = 0, lastPanel = 0;
@@ -452,14 +496,14 @@ const selected = new Set<number>();
 let filmMode: 0 | 1 | 2 = (() => { try { const v = localStorage.getItem('meridian.films'); return v === '0' ? 0 : v === '1' ? 1 : 2; } catch { return 2; } })();
 const FILM_GAP_MS = 60_000, ASK_GAP_MS = 30_000, BIG_GAP_MS = 15_000; // Szenen zum Mitspielen dürfen dichter kommen als solche zum Zuschauen
 const studio: Studio = { press: (a, v) => act(a, v), win: () => winCtx(), past: (from) => tidyPast(s.chronicle ?? []).filter((x) => x.day > from && x.cls).slice(-3).map((x) => logText(x)), heard: (c) => { const was = log.slice(); runCommand(c); const n = log.find((x) => !was.includes(x) && !x.world); return n ? logText(n) : ''; }, s: () => s, name: (c) => name(c), run: (c) => runCommand(c), fmt: (v) => fmt(v), date: () => fdate(), warScene: (by, on) => warScene(by, on) };
-const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, petFilm, prankFilm, incogFilm, movieFilm, diveFilm, capsuleFilm, magicFilm, cakeFilm, zodiacFilm, shadowFilm, towerFilm, parcelFilm, tugFilm, anglingFilm, passesFilm, atlasFilm, marblesFilm, suitcaseFilm, fireworksFilm, soapboxFilm, geeseFilm, canteenFilm, ropeFilm, golfFilm, gamesFilm, saleFilm, roofFilm, congaFilm, courtFilm, scentFilm, tripFilm, haggleFilm, bluffFilm, internFilm, newsroomFilm, cheekFilm, overlordFilm, ladderFilm, luckFilm, giantFilm, goldenFilm, mateFilm, visitorFilm, tickFilm, salonFilm, dragonFilm, joustFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm];
+const FILMS = [summitFilm, phoneFilm, speechFilm, battleFilm, plotFilm, needFilm, captiveFilm, cabinetFilm, yearFilm, sagaFilm, guestFilm, demandFilm, moleFilm, countFilm, laneFilm, agentFilm, forgeFilm, bridgeFilm, huntFilm, cipherFilm, kickFilm, feastFilm, outageFilm, blazeFilm, bandFilm, fakeFilm, ratFilm, landFilm, duelFilm, lionFilm, craneFilm, balloonFilm, photoFilm, crestFilm, museumFilm, townFilm, salvoFilm, shredFilm, coonFilm, trainFilm, boatFilm, cogsFilm, dogFilm, sockFilm, lampFilm, questFilm, sweepFilm, coinFilm, veilFilm, coupFilm, glyphFilm, raftFilm, fleeFilm, quizFilm, fourFilm, floeFilm, stillFilm, spanFilm, curlFilm, eggFilm, gourdFilm, sodaFilm, cargoFilm, caveFilm, fairFilm, junctionFilm, pancakeFilm, heistFilm, penpalFilm, pralineFilm, snowballFilm, dudFilm, seekFilm, morseFilm, bikeFilm, sheepFilm, circusFilm, loafFilm, barterFilm, darkFilm, petFilm, prankFilm, incogFilm, movieFilm, diveFilm, capsuleFilm, magicFilm, cakeFilm, zodiacFilm, shadowFilm, towerFilm, parcelFilm, tugFilm, anglingFilm, passesFilm, atlasFilm, marblesFilm, suitcaseFilm, fireworksFilm, soapboxFilm, geeseFilm, canteenFilm, ropeFilm, golfFilm, gamesFilm, saleFilm, roofFilm, congaFilm, courtFilm, scentFilm, tripFilm, haggleFilm, bluffFilm, internFilm, newsroomFilm, cheekFilm, overlordFilm, ladderFilm, luckFilm, giantFilm, goldenFilm, mateFilm, visitorFilm, tickFilm, salonFilm, dragonFilm, joustFilm, ferryFilm, warbondFilm, fallFilm, yokeFilm, cabalFilm, perilFilm, dryFilm, musterFilm, wedgeFilm, feudFilm, strayFilm, proxyFilm, frostFilm, wonderRaceFilm, heartsFilm, bubbleFilm, captureFilm, grumbleFilm, answerFilm, loomFilm, tollFilm, brinkFilm, affairFilm, overthrowFilm, ribbonFilm, caughtFilm, pinchFilm, squeezeFilm, votedOutFilm, fallenFilm, offerFilm, hireFilm, startupFilm, ideaFilm, aimFilm, honourFilm, promoteFilm, orderFilm, campaignFilm, spaceFilm, polarFilm, radioFilm, mazeFilm, pongFilm, mosaicFilm, gridlockFilm, paddockFilm, orchardFilm, anagramFilm];
 /** Wie lange der letzte Film her sein muss: Anfang und Ende eines Krieges sollen nicht ausfallen, nur weil gerade etwas Kleines lief. */
 const BIG: readonly GameEvent['type'][] = ['war', 'peace', 'capital', 'eliminated', 'vassalized', 'annexed'];
-const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
+const filmGap = (e: GameEvent): number => (e.type === 'keep' || e.type === 'finale' || e.type === 'victory' || e.type === 'exile' || e.type === 'exact' || (e.type === 'course' && e.country === s.player) || (e.type === 'saga' && e.how === 'end') ? 0 : BIG.includes(e.type) || (e.type === 'strike' && e.kind === 'nuke') ? BIG_GAP_MS : FILM_GAP_MS);
 /** Karten mit eigenen Bildern haben ihre eigene Szene. */
 const drawnFilm = (id: string) => (id in DEAL_FILM ? FILMS[DEAL_FILM[id as keyof typeof DEAL_FILM]](studio, true) : null);
 /** Kleine Abenteuer, die mit einem spielbaren Film beginnen, wenn nicht gerade einer lief. */
-const PLAY: Partial<Record<GameEvent['type'], number>> = { conga: CONGA_FILM, roof: ROOF_FILM, golf: GOLF_FILM, rope: ROPE_FILM, canteen: CANTEEN_FILM, geese: GEESE_FILM, soapbox: SOAPBOX_FILM, fireworks: FIREWORKS_FILM, suitcase: SUITCASE_FILM, marbles: MARBLES_FILM, atlas: ATLAS_FILM, passes: PASSES_FILM, angling: ANGLING_FILM, tug: TUG_FILM, parcel: PARCEL_FILM, tower: TOWER_FILM, shadow: SHADOW_FILM, zodiac: ZODIAC_FILM, cake: CAKE_FILM, magic: MAGIC_FILM, capsule: CAPSULE_FILM, dive: DIVE_FILM, movie: MOVIE_FILM, incog: INCOG_FILM, prank: PRANK_FILM, pet: PET_FILM, dark: DARK_FILM, barter: BARTER_FILM, loaf: LOAF_FILM, circus: CIRCUS_FILM, sheep: SHEEP_FILM, bike: BIKE_FILM, morse: MORSE_FILM, seek: SEEK_FILM, dud: DUD_FILM, snowball: SNOWBALL_FILM, praline: PRALINE_FILM, penpal: PENPAL_FILM, heist: HEIST_FILM, pancake: PANCAKE_FILM, junction: JUNCTION_FILM, fair: FAIR_FILM, cave: CAVE_FILM, cargo: CARGO_FILM, soda: SODA_FILM, gourd: GOURD_FILM, egg: EGG_FILM, curl: CURL_FILM, span: SPAN_FILM, still: STILL_FILM, floe: FLOE_FILM, four: FOUR_FILM, quiz: QUIZ_FILM, raft: RAFT_FILM, glyph: GLYPH_FILM, veil: VEIL_FILM, coin: COIN_FILM, sweep: SWEEP_FILM, quest: QUEST_FILM, lamp: LAMP_FILM, sock: SOCK_FILM, dog: DOG_FILM, cogs: COG_FILM, boat: BOAT_FILM, coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
+const PLAY: Partial<Record<GameEvent['type'], number>> = { radio: RADIO_FILM, conga: CONGA_FILM, maze: MAZE_FILM, pong: PONG_FILM, mosaic: MOSAIC_FILM, gridlock: GRIDLOCK_FILM, paddock: PADDOCK_FILM, orchard: ORCHARD_FILM, anagram: ANAGRAM_FILM, roof: ROOF_FILM, golf: GOLF_FILM, rope: ROPE_FILM, canteen: CANTEEN_FILM, geese: GEESE_FILM, soapbox: SOAPBOX_FILM, fireworks: FIREWORKS_FILM, suitcase: SUITCASE_FILM, marbles: MARBLES_FILM, atlas: ATLAS_FILM, passes: PASSES_FILM, angling: ANGLING_FILM, tug: TUG_FILM, parcel: PARCEL_FILM, tower: TOWER_FILM, shadow: SHADOW_FILM, zodiac: ZODIAC_FILM, cake: CAKE_FILM, magic: MAGIC_FILM, capsule: CAPSULE_FILM, dive: DIVE_FILM, movie: MOVIE_FILM, incog: INCOG_FILM, prank: PRANK_FILM, pet: PET_FILM, dark: DARK_FILM, barter: BARTER_FILM, loaf: LOAF_FILM, circus: CIRCUS_FILM, sheep: SHEEP_FILM, bike: BIKE_FILM, morse: MORSE_FILM, seek: SEEK_FILM, dud: DUD_FILM, snowball: SNOWBALL_FILM, praline: PRALINE_FILM, penpal: PENPAL_FILM, heist: HEIST_FILM, pancake: PANCAKE_FILM, junction: JUNCTION_FILM, fair: FAIR_FILM, cave: CAVE_FILM, cargo: CARGO_FILM, soda: SODA_FILM, gourd: GOURD_FILM, egg: EGG_FILM, curl: CURL_FILM, span: SPAN_FILM, still: STILL_FILM, floe: FLOE_FILM, four: FOUR_FILM, quiz: QUIZ_FILM, raft: RAFT_FILM, glyph: GLYPH_FILM, veil: VEIL_FILM, coin: COIN_FILM, sweep: SWEEP_FILM, quest: QUEST_FILM, lamp: LAMP_FILM, sock: SOCK_FILM, dog: DOG_FILM, cogs: COG_FILM, boat: BOAT_FILM, coon: COON_FILM, shred: SHRED_FILM, museum: MUSEUM_FILM, balloon: AIR_FILM, lion: LION_FILM, tvduel: DUEL_FILM, guest: GUEST_FILM, rat: RAT_FILM, fake: FAKE_FILM, band: BAND_FILM, blaze: BLAZE_FILM, outage: OUT_FILM, feast: FEAST_FILM, kick: KICK_FILM, cipher: CIPHER_FILM, mole: MOLE_FILM };
 const filmFor = (e: GameEvent): number => (e.type === 'saga' ? (e.how === 'scene' ? 9 : -1) : e.type === 'exile' ? (e.what === 'start' && s.flee && !filmOpen() ? FLEE_FILM : -1) : e.type === 'coup' ? (e.how === 'night' ? PALACE_FILM : -1) : e.type === 'lander' ? (e.how === 'start' ? LAND_FILM : -1) : e.type === 'train' ? (e.how === 'start' ? TRAIN_FILM : -1) : e.type === 'crane' ? (e.how === 'start' ? CRANE_FILM : -1) : e.type === 'photo' ? (e.how === 'start' ? PHOTO_FILM : -1) : e.type === 'town' ? (e.how === 'start' ? TOWN_FILM : -1) : e.type === 'salvo' ? (e.how === 'start' ? SALVO_FILM : -1) : e.type === 'crest' ? (e.how === 'start' ? CREST_FILM : -1) : e.type in PLAY && 'how' in e ? (e.how === 'start' && sinceFilm() >= ASK_GAP_MS ? PLAY[e.type]! : -1) : e.type === 'plot' ? (e.what === 'start' ? 4 : -1) : e.type === 'demand' ? (e.how === 'new' && sinceFilm() >= ASK_GAP_MS ? DEMAND_FILM : -1) : e.type === 'beach' ? (e.how === 'sail' || e.how === 'fooled' || e.how === 'leak' ? LANE_FILM : -1) : e.type === 'agent' ? (e.how === 'ask' && sinceFilm() >= ASK_GAP_MS ? SAFE_FILM : -1) : e.type === 'forge' ? (e.how === 'test' && sinceFilm() >= ASK_GAP_MS ? FORGE_FILM : -1) : e.type === 'polar' ? (e.how === 'card' && s.polar?.card === 'gap' && sinceFilm() >= ASK_GAP_MS ? POLAR_FILM : -1) : e.type === 'convoy' ? (e.how === 'spotted' && sinceFilm() >= ASK_GAP_MS ? HUNT_FILM : -1) : e.type === 'dilemma' || e.type === 'year' ? (sinceFilm() >= (e.type === 'year' ? FILM_GAP_MS : ASK_GAP_MS) ? (e.type === 'year' ? 8 : 7) : -1) : e.type === 'captive' ? (e.how === 'lost' || (e.how === 'caught' && sinceFilm() >= ASK_GAP_MS) ? 6 : -1) : 'how' in e && e.how === 'start' ? ['summit', 'showdown', 'speech', 'clash', '', 'need'].indexOf(e.type) : -1);
 /** Karten, die als Szene erzählt werden: Kennung der Karte und wer berichtet. */
 function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
@@ -482,6 +526,11 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
     case 'baron': return ['baron', 'otto'];
     case 'bazaar': return e.how === 'open' ? ['bazaar', 'emil'] : e.how === 'bid' ? ['bazaarBid', 'emil'] : null;
     case 'storm': return e.how === 'warn' ? ['storm', 'emil'] : e.how === 'need' ? ['stormHelp', 'mara'] : null;
+    case 'amass': return e.how === 'ready' ? ['amass', 'otto'] : null;
+    case 'spoils': return e.how === 'cut' ? ['spoils', 'mara'] : null;
+    case 'giveback': return e.how === 'start' ? ['giveback', 'mara'] : null;
+    case 'regain': return e.how === 'start' ? ['regain', 'otto'] : e.how === 'chance' ? ['rgnchance', 'otto'] : null;
+    case 'tide': return e.how === 'start' ? ['tide', 'otto'] : null;
     case 'nap': return e.how === 'start' ? ['nap', 'otto'] : null;
     case 'phoenix': return e.how === 'start' ? ['phoenix', 'mara'] : null;
     case 'nextdoor': return e.how === 'start' ? ['nextdoor', 'otto'] : null;
@@ -513,7 +562,7 @@ function cardScene(e: GameEvent): [string, 'emil' | 'otto' | 'mara'] | null {
   }
 }
 /** Läuft vor dem ersten Tag: wer du bist und wer dir im Nacken sitzt. */
-function playOpening(): void { if (filmMode === 2) playFilm(openingFilm(studio)); }
+function playOpening(): void { if (filmMode === 2) playFilm(s.saga ? sagaIntro(studio) : openingFilm(studio)); }
 // ids: Länder-IDs, deren Namen eingesetzt werden; keys: Textschlüssel, die übersetzt eingesetzt werden
 const log: Note[] = [];
 const note = (n: Note) => addNote(log, n, performance.now());
@@ -524,9 +573,26 @@ let pauseNote = ''; // warum das Spiel von selbst angehalten hat
 // Entscheidungen: eine offen, die übrigen warten als Zeilen darunter
 const deck = new Deck();
 let slowOn = (() => { try { return localStorage.getItem('meridian.slow') !== '0'; } catch { return true; } })(); // Zeitlupe, solange eine Entscheidung offen liegt
-const pace = () => (slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
+let askHolds = false; // die offene Karte wartet auf eine Antwort: Die Zeit steht
+const holding = (): boolean => slowOn && askHolds && deck.asking();
+/** In den Einstellungen und Spielständen steht die Zeit wie in der Spielhilfe: Auf dem Handy verdecken sie die ganze Karte. */
+const inMenus = (): boolean => started && (soundOpen || savesOpen);
+/** Der Schluss einer Partie liegt über der Karte: Bis „Weiterspielen“ steht die Zeit, sonst liefen dahinter Jahre vorbei und neue Szenen legten sich darüber. */
+const atResult = (): boolean => resultOpen && !!s.result && !gameOver;
+const pace = () => (holding() || inMenus() || atResult() ? 0 : slowOn && deck.slow(performance.now()) ? Math.min(SLOW_PACE, SPEEDS[speed]) : SPEEDS[speed]);
 let gameOver = false, overExile = false; // overExile: Die Partie endete im Exil, nicht mit dem Fall des Landes
-let sagaPickOpen = false, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let sagaPickOpen = false, sagaAlbum = 0, sagaPage = 0, sagaTag: string = SAGA_TAGS[0]; // Kampagne im Startbildschirm
+let arcadeOpen = false; // Abenteuer im Startbildschirm, ohne Partie
+/** Land, das in den Abenteuern vom Startbildschirm aus dabei ist: das der letzten Partie, sonst eines zur Sprache */
+function arcadeLand(): number {
+  const last = saves.filter((e) => e.player).sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0]?.player, at = (tag?: string | null) => s.countries.findIndex((c) => c.tag === tag && c.alive);
+  return [last, lang() === 'de' ? 'DEU' : 'GB1'].map(at).find((i) => i >= 0) ?? Math.max(0, s.countries.findIndex((c) => c.alive));
+}
+/** Welt für diese Abenteuer: dieselbe wie im Hintergrund, nur mit einem Land für den Spieler. Gespielt wird ohnehin in einer Kopie. */
+const arcadeWorld = (): GameState => ({ ...s, player: arcadeLand() });
+const arcadeCtx = (): WinCtx => ({ ...winCtx(), s: arcadeWorld() });
+/** Wo ein Abenteuer spielt: in der laufenden Partie oder vom Startbildschirm aus */
+const stagehand = (): Studio => (started ? studio : { ...studio, s: arcadeWorld });
 let chalOpen = false; // Auswahl der Herausforderungen im Startbildschirm
 let newBest = false;
 // Solange eine Maustaste auf der Oberfläche gedrückt ist, wird sie nicht neu aufgebaut,
@@ -565,14 +631,17 @@ let tipOpen: TipKey | null = null;
 const tipsSeen: Set<string> = (() => { try { return new Set(JSON.parse(localStorage.getItem('meridian.tips') || '[]')); } catch { return new Set(); } })();
 let tipWin: WindowId | null = null, tipPage: PageId | undefined; // Fenster und Seite, die der Tipp öffnen kann
 const pageOf: Partial<Record<WindowId, PageId>> = {}; // zuletzt aufgeschlagene Seite je Fenster
+let tipShown = false; // stand der offene Tipp schon da? Fragen und Landestafeln gehen vor
 let tipDay = 0; // Tag des letzten Tipps zu einer Möglichkeit
 function showTip(k: TipKey, w: WindowId | null = null, pg?: PageId) {
   if (s.exile || tipOpen || introOpen || tipsSeen.has(k)) return;
-  tipOpen = k; tipWin = w; tipPage = pg;
-  tipsSeen.add(k);
-  try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ }
+  tipOpen = k; tipWin = w; tipPage = pg; tipShown = false;
+  tipsSeen.add(k); keepTips();
   render();
 }
+const keepTips = (): void => { try { localStorage.setItem('meridian.tips', JSON.stringify([...tipsSeen])); } catch { /* egal */ } };
+/** Was der Tipp erklärt, ist vorbei: weg damit. Kam er gar nicht erst zu Wort, gibt es ihn beim nächsten Mal. */
+function dropTip(): void { if (!tipOpen) return; if (!tipShown && tipsSeen.delete(tipOpen)) keepTips(); tipOpen = null; }
 /** Beim Zuschauen am Handy fehlt das Fenster „Die Welt im Blick“, das sonst sagt, wie man ein Land übernimmt. */
 function watchTip(): void { tipOpen = matchMedia('(max-width:640px)').matches ? 'watch' : null; tipWin = null; }
 // Größe der Bedienelemente (Barrierefreiheit, kleine oder sehr große Bildschirme), gespeichert im Browser
@@ -584,7 +653,7 @@ let colorblind = (() => { try { return localStorage.getItem('meridian.cb') === '
 function showPalette(): void { setDiploPalette(colorblind); document.documentElement.classList.toggle('noredgreen', colorblind); }
 const UI_SCALES = [0.9, 1, 1.15, 1.3, 1.5, 1.75];
 /** Wie oft die Partie etwas fragt: 0 selten, 1 normal, 2 oft. */
-let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 1); return v === 0 || v === 2 ? v : 1; } catch { return 1; } })();
+let askRate: 0 | 1 | 2 = (() => { try { const v = Number(localStorage.getItem('meridian.asks') ?? 0); return v === 1 || v === 2 ? v : 0; } catch { return 0; } })();
 let uiScale = (() => { try { const v = Number(localStorage.getItem('meridian.uiScale')); return UI_SCALES.includes(v) ? v : 0; } catch { return 0; } })(); // 0: noch nichts gewählt
 /** Größer geht es auf diesem Bildschirm nicht: Sonst passen Karten und ihre Antworten nicht mehr aufs Handy. */
 const uiCap = () => Math.max(1, UI_SCALES.filter((v) => v <= Math.min(innerWidth / (innerWidth <= 640 ? 335 : 900), innerHeight / 340)).pop() ?? 1);
@@ -606,22 +675,30 @@ function fitTop() {
   c.toggle('mid', wide && innerHeight / uiz <= 900);
   c.toggle('snug', wide && innerHeight / uiz <= 780);
   c.toggle('low', wide && innerHeight / uiz <= 700);
-  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= 350); // schmales Handy oder große Schrift am Handy
+  c.toggle('thin', innerWidth <= 640 && innerWidth / uiz <= (uiz > 1 ? 380 : 350)); // schmales Handy oder große Schrift am Handy
 }
 addEventListener('resize', fitTop);
 let introOpen = false; // die Einführung zum Mitmachen läuft (ui/coach.ts)
 let coachFrom = 0; // Spieltag, an dem der laufende Schritt begann
 let coachAt = 0, coachSeen = -1, coachWon = false; // laufender Schritt und der zuletzt gezeichnete
 let coachLost = false; // der letzte Marschbefehl führte nirgendwohin
+let coachShown = false; // „Zeig es mir“ schon gedrückt: Danach macht der Berater es auf Wunsch vor
+let storyWaits = false; // eine Szene der Kampagne hat sich während der Einführung geöffnet und kommt danach
 const coachDid = new Set<string>(); // Befehle, die seit dem letzten Schritt gelungen sind
 function startCoach() {
-  introOpen = true; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
+  introOpen = true; storyWaits = coachShown = false; coachAt = 0; coachFrom = s.day; coachDid.clear(); speed = 0;
   selected.clear(); win = ''; savesOpen = rankOpen = sideMin.sit = sideMin.army = false; tipOpen = null; view.selectedCountry = -1; view.invalidate();
+}
+/** Nach der Einführung: Die Szene, die solange gewartet hat, wird jetzt erzählt. */
+function tellStory(): void {
+  if (!storyWaits) return;
+  storyWaits = false;
+  if (s.saga?.open && filmMode && !gameOver) queueMicrotask(() => { if (!filmOpen()) playFilm(sagaFilm(studio, true)); });
 }
 /** Der Berater tritt zurück, damit Karten und Lage wieder zu sehen sind. Er bleibt in der Spielhilfe. */
 function leaveCoach() {
   introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
-  note({ day: s.day, key: 'ev_coachLeft', ids: {}, cls: 'good' });
+  note({ day: s.day, key: 'ev_coachLeft', ids: {}, cls: 'good' }); tellStory();
   if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(s.player);
 }
 /** Hat der Spieler den Handgriff ausgeführt? Dann der nächste, mit freier Karte. */
@@ -632,7 +709,7 @@ function stepCoach() {
   if (on < 0) leaveCoach(); else if (on !== coachAt) goCoach(on);
 }
 function goCoach(at: number) {
-  coachAt = at; coachFrom = s.day; coachWon = coachLost = false; coachDid.clear();
+  coachAt = at; coachFrom = s.day; coachWon = coachLost = coachShown = false; coachDid.clear();
   const id = COACH_STEPS[at];
   if (id === 'play' || id === 'research') selected.clear();
   if (id === 'land' || id === 'end') win = '';
@@ -644,7 +721,7 @@ let helpOpen = false, helpTopic = -1, helpQuery = '', helpHeld = false;
 const helpCtx = (): HelpCtx => ({ esc, icon: (n) => icon(n as keyof typeof ICONS), touch: touchUI(), playing: started && s.player >= 0 && !gameOver && !s.exile, paused: helpHeld, topic: helpTopic, q: helpQuery });
 function openHelp(i: number) {
   if (!helpOpen) { helpQuery = ''; helpHeld = started && speed > 0; if (helpHeld) speed = 0; }
-  helpOpen = true; helpTopic = HELP[i] ? i : -1; newsOpen = savesOpen = rankOpen = false;
+  helpOpen = true; modeMenu = false; helpTopic = HELP[i] ? i : -1; newsOpen = savesOpen = rankOpen = false;
 }
 function closeHelp() {
   if (!helpOpen) return;
@@ -688,11 +765,18 @@ let soundOpen = false;
 const soundPanel = Object.assign(document.createElement('div'), { className: 'sound', hidden: true });
 soundPanel.setAttribute('role', 'dialog');
 let battling = new Set<number>();
+/** Was zuletzt für und gegen jede kämpfende eigene Armee sprach. Beim Rückzug ist es zu spät, danach zu fragen. */
+const fightWhy = new Map<number, { cell: number; day: number; plus?: string; minus?: string; word?: Course }>();
+type Course = 'good' | 'bad' | 'even';
+/** Wer weicht wohl zuerst? good: der Gegner. */
+const courseOf = (x: FightInfo): Course => { const q = x.own / Math.max(0.1, x.foe); return q > 1.25 ? 'good' : q < 0.8 ? 'bad' : 'even'; };
 
 const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true });
 const boxEl = Object.assign(document.createElement('div'), { className: 'box', hidden: true });
 const fileInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.meridian', hidden: true });
 
+/** Geht es ohne Hauptmenü gleich in eine Partie (Launcher, Herausforderung noch einmal)? */
+const bootsInto = (): boolean => { try { return !!(localStorage.getItem('meridian.resume') || sessionStorage.getItem('meridian.challenge')); } catch { return false; } };
 async function boot() {
   initI18n();
   document.getElementById('map')!.after(stage.canvas);
@@ -703,11 +787,20 @@ async function boot() {
   // Pixi zeichnet Schrift nur einmal: die Schriften müssen vorher geladen sein
   await Promise.allSettled(['16px Marcellus', '600 16px "Barlow Semi Condensed"', '700 16px "Barlow Semi Condensed"'].map((x) => document.fonts.load(x)));
   scn = await loadScenario('modern');
+  // Welt und Karte brauchen auf einem Handy über eine Sekunde: Das Menü erscheint vorher. Klicks darauf warten so lange
+  let ready = () => {};
+  if (titleOpen && !bootsInto()) {
+    applyUiScale();
+    try { saves = await store.list(); } catch { /* meldet sich gleich noch einmal */ }
+    mount(ui, [titleScreen()]);
+    ready = holdClicks(ui);
+    await painted();
+  }
   s = createGame(scn, (Date.now() % 1e9) | 0);
   await view.init(document.getElementById('map')!, s);
   bindInput();
   // Für automatische Browser-Tests (nur im Entwicklungsmodus)
-  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents } });
+  if (import.meta.env.DEV) Object.assign(window, { __meridian: { get s() { return s; }, set s(v: GameState) { s = v; }, view, selected, tick, applyCommand, handleEvents, openCards, deck, dayDone, askPace } });
   applyUiScale();
   view.night = nightOn;
   showPalette();
@@ -733,6 +826,11 @@ async function boot() {
     take: () => { settle(); const ok = applyCommand(s, s.player, { t: 'find' }); if (ok) { audio.play('cheer'); render(); } return ok; },
   }, ui);
   const drawSign = mountGearSign({ s: () => s, date: fdate, at: onMap, open: () => { win = 'council'; pageOf.council = 'hall'; savesOpen = rankOpen = false; render(); } }, ui);
+  const drawMini = mountMini({
+    s: () => s, live: () => started && !titleOpen && !filmOpen() && innerHeight >= 700 * uiz /* sonst läge sie unter der Leiste links */, look: () => (s.player >= 0 ? modeLook(s, 'diplomacy') : null) ?? s.countries.map((c) => c.color),
+    sight: () => { const v = view.viewport; return { left: v.left, top: v.top, w: v.worldScreenWidth, h: v.worldScreenHeight, W: v.worldWidth, H: v.worldHeight }; },
+    go: (x, y) => { const v = view.viewport; v.plugins.remove('animate'); v.moveCenter(x * v.worldWidth, y * v.worldHeight); },
+  }, ui);
   view.app.ticker.add(() => {
     const now = performance.now(), frame = Math.min(250, now - last);
     let built = false; // Oberfläche in diesem Bild neu aufgebaut: die Karte wartet mit großen Änderungen bis zum nächsten
@@ -743,7 +841,7 @@ async function boot() {
       const until = now + day.budget(pace() || SPEEDS[1], frame);
       // Höchstens ein Tag wird je Bild fertig; so kommen Oberfläche und Karte zwischen den Tagen immer an die Reihe.
       if (day.busy || (acc >= 1 && speed > 0)) {
-        if (!day.busy) { acc -= 1; if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; } // Partie des Tages: für alle gleich
+        if (!day.busy) { acc -= 1; if (!isDay(s.settings.victory.id)) s.settings.asks = askRate; askPace(); } // Partie des Tages: für alle gleich
         if (day.run(s, until)) dayDone();
       }
       if (!day.busy) {
@@ -753,16 +851,29 @@ async function boot() {
       }
     } else if (fullDue) render();
     if (hoverDue && !day.busy) hover(...hoverDue);
+    if (s.player < 0 && started && speed > 0 && !day.busy) report(now);
     driveMap(frame);
     view.update(s, selected, day.busy, built);
     drawFinds();
     drawSign();
+    drawMini();
     busyMs = performance.now() - now;
   });
   // Hinter dem Startbildschirm steht die Uhr der Karte. Das erste, teure Bild entsteht trotzdem gleich nach dem Menü, sonst hinge der Klick auf „Neues Spiel“
   if (titleOpen) setTimeout(() => { if (titleOpen && !started && !filmOpen()) view.app.ticker.update(); }, 60); // das Menü ist dann schon zu sehen
+  ready();
 }
 
+/** Vor jedem Tag: Keine Frage läuft ab, bevor sie zu sehen war. Und solange eine wartet oder gerade eine beantwortet ist, kommt keine neue dazu. */
+function askPace(): void {
+  if (s.player < 0 || gameOver) return;
+  const cards = openCards();
+  for (const c of cards) if (!deck.served(c.id, INVITE_MS)) keepOpen(s, c.id);
+  if (isDay(s.settings.victory.id)) return; // Partie des Tages: für alle derselbe Takt
+  deck.rest = CALM_MS[askRate];
+  if (deck.calm(performance.now()) || cards.some((c) => !c.invite && !RUNNING.test(c.id) && deck.due(c.id))) s.asked = s.day;
+  if (cards.some((c) => c.invite && deck.due(c.id))) s.adventure = s.day;
+}
 /** Ein Spieltag ist fertig gerechnet: Ereignisse melden, Tipps und Erfolge prüfen. */
 function dayDone(): void {
   inLoop = true;
@@ -787,20 +898,32 @@ function battleSounds() {
   const now = new Set<number>();
   if (p >= 0) for (const a of s.armies) if (a.owner === p && a.battle) now.add(a.id);
   for (const id of now) if (!battling.has(id)) { audio.play('battle'); break; }
+  for (const id of now) {
+    if (s.day - (fightWhy.get(id)?.day ?? -9) < 3) continue; // alle paar Tage genügt
+    const a = s.armies.find((x) => x.id === id)!, info = a.retreating ? null : fightInfo(s, new Set([id])), why = info?.why ?? [];
+    fightWhy.set(id, { cell: a.cell, day: s.day, plus: why.find((x) => x.v > 1)?.k, minus: a.retreating ? 'run' : why.find((x) => x.v < 1)?.k, word: info ? courseOf(info) : undefined });
+  }
+  if (p >= 0) for (const a of s.armies) if (a.owner === p && a.cut && (a.sup ?? 1) < 0.3) fightWhy.set(a.id, { cell: a.cell, day: s.day, minus: 'cut' }); // eingekesselt: verloren auch ohne Gefecht
+  view.courses = new Map([...now].flatMap((id) => { const w = fightWhy.get(id)?.word; return w === 'good' || w === 'bad' ? [[id, w] as const] : []; }));
+  for (const [id, x] of fightWhy) if (s.day - x.day > 9 || s.day < x.day) fightWhy.delete(id);
   battling = now;
-  audio.setMood(p >= 0 && s.wars.some((w) => w.a === p || w.b === p) ? 'war' : 'peace');
+  audio.setHeat(now.size);
+  audio.setMood(moodFor(s));
 }
 
+/** Eilmeldung zu neuen Orden: einer mit Beschreibung, mehrere als Liste. */
+function awardNews(ids: string[]): Bulletin {
+  const one = ids.length === 1, medals = ids.slice(0, 3).map((id) => { const a = ACHIEVEMENTS.find((x) => x.id === id)!; return medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true); }).join('');
+  return { scene: 'dawn', title: one ? t('bl_achT', { x: t('a_' + ids[0]) }) : t('bl_achsT', { n: ids.length }), text: one ? t('bl_ach', { x: t('ad_' + ids[0]) }) : ids.map((id) => t('a_' + id)).join(', '), flags: medals, bad: false, late: true, awards: ids };
+}
+bulletinAwards(awardNews);
 /** Erfolge gelten über alle Spiele hinweg und liegen im Browser, nicht im Spielstand. */
 function checkAchievements() {
   if (s.player < 0 || !s.cities || achieved.size >= ACHIEVEMENTS.length) return;
   const fresh = earned(s).filter((id) => !achieved.has(id));
   if (!fresh.length) return;
-  for (const id of fresh) {
-    achieved.add(id);
-    const a = ACHIEVEMENTS.find((x) => x.id === id)!;
-    showBulletin({ scene: 'dawn', title: t('bl_achT', { x: t('a_' + id) }), text: t('bl_ach', { x: t('ad_' + id) }), flags: medalHtml(id, a.icon, icon(A_ICON[a.icon] as keyof typeof ICONS), true), bad: false });
-  }
+  for (const id of fresh) achieved.add(id);
+  showBulletin(awardNews(fresh));
   const some = fresh.length > 1; // mehrere auf einmal: eine Zeile, ein Haken
   note({ day: s.day, key: some ? 'ev_achs' : 'ev_ach', ids: {}, keys: { a: some ? 'ach:' + fresh.join('|') : 'a_' + fresh[0] }, cls: 'good', pin: true });
   try { localStorage.setItem('meridian.ach', JSON.stringify([...achieved])); } catch { /* egal */ }
@@ -808,7 +931,7 @@ function checkAchievements() {
   render();
 }
 
-/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“. */
+/** Name der nächsten Stadt. Mit `sides` lieber eine Stadt dieser Länder, solange sie nicht viel weiter weg liegt: Eine Schlacht um Polen liegt nicht „bei Bratislava“, eine in Tirol nicht „bei Ljubljana“. */
 function nearestCity(cell: number, ...sides: number[]): string {
   let b = 0, d = Infinity, near = -1, nd = Infinity;
   s.cities!.forEach((x, i) => {
@@ -816,12 +939,16 @@ function nearestCity(cell: number, ...sides: number[]): string {
     if (n < d) { d = n; b = i; }
     if (n < nd && (sides.includes(s.core[x.cell]) || sides.includes(s.owner[x.cell]))) { nd = n; near = i; }
   });
-  return s.cities![near >= 0 && nd <= d * 2 + 3 ? near : b][lang()];
+  return s.cities![near >= 0 && nd <= Math.max(d * 2 + 3, Math.min(d * 3 + 9, 15)) ? near : b][lang()];
 }
 function name(id: number) { const c = s.countries[id]; return c ? countryName(c, lang()) : '?'; }
 
 const COALITION_PAUSE_GAP = 90; // Tage
 let lastCoalitionPause = -Infinity;
+/** Gründe zum Anhalten, zu denen eine Karte gehört, die ihrerseits die Zeit anhält. */
+const HELD_BY_CARD: ReadonlySet<string> = new Set(['proxy', 'feud', 'giant', 'court', 'hearts', 'offer', 'dilemma'].map((x) => 'ev_autoPause_' + x));
+/** Krieg am kleinen Schirm: Dann schlägt sich nur Dringendes von selbst auf. */
+const smallWar = (): boolean => matchMedia('(max-width:640px),(max-height:500px)').matches && s.player >= 0 && enemiesOf(s, s.player).length > 0;
 let dilemmaPaused = false; // nach der Wahl geht es im alten Tempo weiter
 /** Bild zum Kriegsschauplatz: Landung ohne gemeinsame Grenze, Schnee im Winter der höheren Breiten, Dünen in den Wüstenländern, sonst Panzer. */
 function warScene(by: number, on: number): SceneKind {
@@ -831,19 +958,27 @@ function warScene(by: number, on: number): SceneKind {
 }
 /** Eilmeldungen: nur Ereignisse, die dich betreffen, und Atomschläge irgendwo auf der Welt. Meldet, ob es eine gab. */
 function bulletin(e: GameEvent, p: number): boolean {
+  const toCell = (cell?: number) => (cell === undefined ? undefined : () => showCell(cell));
   if (p < 0) return false;
   if (e.type === 'keep' && e.mark && filmMode === 2 && filmOpen()) { const g = s, wait = (): void => { if (s === g) { if (filmOpen()) setTimeout(wait, 400); else bulletin(e, p); } }; setTimeout(wait, 400); return false; } // Besuchertag erst nach dem laufenden Abenteuer
   if (filmMode === 2 && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= filmGap(e)) { const f = stale(s, e) ? null : shortFilm(studio, e); if (f) { if (e.type === 'exile') clearBulletins(); else dropBulletin(subject(e, p)); playFilm(keepReel(s, e, f)); return true; } }
   let shown = false;
-  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean) => { shown = true; showBulletin({ scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
-  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true); }
-  else if (e.type === 'capital' && e.by === p) show('parade', t('bl_capital', { city: capitalName(e.country) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false);
-  else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true);
-  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false); }
+  const show = (scene: SceneKind, title: string, text: string, ids: number[], bad: boolean, go?: () => void, goText?: string) => { shown = true; const g = s; showBulletin({ date: fdate(), goText, go: go && (() => { if (s === g) { clearView(); go(); render(); } }), scene, title, text, flags: ids.map((c) => flagHtml(s.countries[c], 'big')).join(''), bad, sub: subject(e, p) }); };
+  if (e.type === 'war' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show(e.a === p ? warScene(e.a, e.b) : borderLand(s, e.a, e.b).length ? 'air' : 'deep', t('bl_war', { c: name(c) }), t(e.a === p ? 'bl_warByUs' : 'bl_warOnUs', { c: name(c) }), [e.a, e.b], true, frontLine(c) ? () => focusFront(c) : undefined); }
+  else if (e.type === 'capital' && e.by === p) { dropBulletin(`war:${e.country}`); show('parade', t('bl_capital', { city: capitalName(e.country, e.cell) }), t('bl_capitalText', { c: name(e.country) }), [p, e.country], false, toCell(e.cell)); } // die Kriegserklärung ist damit überholt
+  else if (e.type === 'capital' && e.country === p) show('defeat', t('bl_capital', { city: capitalName(p, e.cell) }), t('bl_lostText', { c: name(e.by) }), [e.by, p], true, toCell(e.cell));
+  else if (e.type === 'peace' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; dropBulletin(`capital:${c}`, true);
+    // Unterwerfung: Frieden und Lehnseid kommen im selben Augenblick, die Meldung nennt das Wichtigere
+    if (s.countries[p].overlord === c) show('defeat', t('bl_yield', { c: name(c) }), t('bl_yieldText'), [p, c], true);
+    else if (s.countries[c].overlord === p) show('parade', t('bl_lord', { c: name(c) }), t('bl_lordText'), [p, c], false);
+    else show('dawn', t('bl_peace', { c: name(c) }), t('bl_peaceText'), [p, c], false);
+  }
   else if (e.type === 'allianceFormed' && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('parade', t('bl_ally', { c: name(c) }), t('bl_allyText'), [p, c], false); }
   else if (e.type === 'allianceBroken' && e.by !== p && (e.a === p || e.b === p)) { const c = e.a === p ? e.b : e.a; show('winter', t('bl_allyEnd', { c: name(c) }), t('bl_allyEndText'), [c, p], true); }
   else if (e.type === 'crisis') show(e.phase === 'won' ? 'dawn' : e.kind === 'climate' ? 'flood' : e.kind === 'hegemon' ? 'air' : 'revolt', `${t('crisis')}: ${t('cr_' + e.kind)}`, s.exile && e.phase === 'start' ? '' : t(e.phase === 'start' ? 'bl_crisis' : e.phase === 'won' ? 'bl_crisisWon' : 'bl_crisisLost'), e.arg >= 0 ? [e.arg] : [], e.phase !== 'won');
   else if (e.type === 'saga' && e.how === 'chapter' && !filmMode) show(CHAPTER_SCENE[Number(e.id)], `${t('sg_chapter', { n: e.id })}: ${t('sg_ch' + e.id)}`, t(`sg_ch${e.id}_t`, { foe: name(s.saga!.foe) }), [], false);
+  else if (e.type === 'saga' && e.how === 'mail') show('sea', t('sg_mailNew'), mailText(winCtx(), s.saga!, e.id), [], false, () => { win = 'missions'; pageOf[win] = 'saga'; savesOpen = rankOpen = false; }, t('sg_mailRead'));
+  else if (e.type === 'saga' && e.how === 'soon') show('dawn', t('sg_soon'), sagaSituation(winCtx())[0]?.text ?? '', [], true, () => { win = 'missions'; pageOf[win] = 'saga'; savesOpen = rankOpen = false; }, t('sg_now'));
   else if (e.type === 'finale' && e.how === 'strike') show('air', t('bl_fz_strike'), t('bl_fz_strike_s'), (s.finale?.foes ?? []).filter((c) => atWar(s, c, p)).slice(0, 5), true);
   else if (e.type === 'finale' && e.how === 'lost') show('defeat', t('bl_fz_lost'), t('bl_fz_lost_s'), [p], true);
   else if (e.type === 'coal' && e.how === 'broken') show('parade', t('bl_coal'), t('bl_coal_s'), [p], false);
@@ -876,8 +1011,8 @@ function bulletin(e: GameEvent, p: number): boolean {
   else if (e.type === 'strike' && e.kind === 'nuke' && (e.by === p || e.on === p)) show('shield', t('bl_nukeShot', { c: name(e.on) }), t(e.on === p ? 'bl_nukeShotUs' : 'bl_nukeShotThem', { c: name(e.by) }), [e.by, e.on], e.by === p);
   return shown;
 }
-function capitalName(c: number): string {
-  const i = s.cities ? cityAt(s, s.countries[c].capital) : -1;
+function capitalName(c: number, cell = s.countries[c].capital): string {
+  const i = s.cities ? cityAt(s, cell) : -1;
   return i >= 0 ? cityName(s, i, lang()) : name(c);
 }
 
@@ -896,7 +1031,7 @@ function markJump(follow = true): void {
 ui.addEventListener('scroll', (e) => { if ((e.target as Element).classList?.contains('winbody')) markJump(); }, true);
 
 function handleEvents(evs: GameEvent[]) {
-  const p = s.player;
+  const p = s.player < 0 ? -9 : s.player; // Zuschauer: In Ereignissen heißt -1 „niemand“, das ist nicht er
   // Kriegseintritte von Verbündeten erscheinen als eigene Zeile; die zugehörige Kriegserklärung nicht doppelt melden
   const joins = new Set(evs.flatMap((e) => (e.type === 'callToArms' || e.type === 'coalition' ? [`${e.type === 'callToArms' ? e.ally : e.country}>${e.against}`] : [])));
   // Wird dir der Krieg erklärt, hält das Spiel an, damit du reagieren kannst (Leertaste spielt weiter).
@@ -919,14 +1054,18 @@ function handleEvents(evs: GameEvent[]) {
     pauseOn.offer && evs.some((e) => (e.type === 'peaceOffer' || e.type === 'vassalDemand' || e.type === 'allianceOffer' || e.type === 'tributeDemand' || e.type === 'pleaAsk' || e.type === 'yieldAsk' || e.type === 'leagueAsk' || (e.type === 'woo' && e.phase !== 'gone') || (e.type === 'ultimatum' && e.phase === 'sent')) && e.to === p) ? 'ev_autoPause_offer' :
     pauseOn.army && evs.some((e) => e.type === 'armyDestroyed' && e.owner === p) ? 'ev_autoPause_army' :
     evs.some((e) => e.type === 'dilemma' || (e.type === 'finale' && (e.how === 'open' || e.how === 'twist')) || (e.type === 'saga' && e.how === 'scene') || ((e.type === 'showdown' || e.type === 'speech') && e.how === 'start') || ((e.type === 'need' || e.type === 'last') && e.how === 'start') || (e.type === 'clash' && e.how === 'start') || (e.type === 'coup' && e.how === 'night')) ? 'ev_autoPause_dilemma' : '';
-  const autoPause = !!pauseWhy;
+  // Hält ohnehin die Karte die Zeit an, muss das Spiel nicht auch noch auf Pause: Nach der Antwort geht es von selbst weiter
+  const held = !!pauseWhy && slowOn && !introOpen && !selected.size && view.selectedCountry < 0 && !smallWar() && HELD_BY_CARD.has(pauseWhy);
+  const autoPause = !!pauseWhy && !held;
   let tipLater: TipKey | null = null;
   if (autoPause) speed = 0;
   // In der Einführung sind die Karten verdeckt: Wer vorher schon die Zeit laufen ließ, macht bei der Forschung weiter. Später tritt der Berater zurück, sonst stünde das Spiel ohne sichtbaren Grund.
+  if (introOpen && evs.some((e) => e.type === 'saga' && e.how === 'scene')) storyWaits = true;
   if (autoPause && introOpen) { if (coachAt < COACH_STEPS.indexOf('research')) goCoach(COACH_STEPS.indexOf('research')); else leaveCoach(); }
-  if (pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
+  if (held) lastFull = 0; // die Karte gleich zeigen, nicht erst nach ein paar Tagen
+  if (autoPause && pauseWhy === 'ev_autoPause_dilemma') dilemmaPaused = true;
   // Hält das Spiel wegen einer Karte an, liegt sie oben; die bisherige wartet darunter
-  if (autoPause) for (const e of evs) {
+  if (pauseWhy) for (const e of evs) {
     const id = e.type === 'coup' && e.how === 'night' ? 'coupNight' : e.type === 'giant' && (e.how === 'start' || e.how === 'last') ? 'giant' : e.type === 'dilemma' ? `dilemma:${e.kind}` : e.type === 'saga' && e.how === 'scene' ? 'saga' : (e.type === 'showdown' || e.type === 'feud' || e.type === 'need' || e.type === 'clash' || e.type === 'speech') && e.how === 'start' ? e.type : e.type === 'plot' && e.what === 'start' ? 'plot' : e.type === 'finale' && (e.how === 'open' || e.how === 'twist') ? 'finale' : '';
     if (id) deck.show(id, performance.now());
   }
@@ -940,8 +1079,8 @@ function handleEvents(evs: GameEvent[]) {
     noteOutcome(e);
     const home = e.type === 'war' && evs.some((x) => x.type === 'exile' && x.what === 'back'); // die Heimkehr aus dem Exil hat ihren eigenen Film, nicht den der Kriegserklärung
     const big = !home && !(e.type === 'cityTaken' && evs.some((c) => c.type === 'capital' && c.country === e.from && c.by === e.by)) && bulletin(e, p); // die Hauptstadt hat ihre eigene Szene
-    if (filmMode && !introOpen && !gameOver && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
-    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
+    if (filmMode && !introOpen && !gameOver && !INVITES.has(e.type) && filmFor(e) >= 0) playFilm(FILMS[filmFor(e)](studio, true));
+    const cs = filmMode && !introOpen && !gameOver && !filmOpen() && sinceFilm() >= ASK_GAP_MS ? cardScene(e) : null, cc = cs && !INVITES.has(cs[0]) && openCards().find((x) => x.id.split(':')[0] === cs[0]), cf = cc && (drawnFilm(cs[0]) ?? cardFilm(studio, cc.html(), cs[1], undefined, (c) => chanceEnd(studio, c)));
     if (cf) playFilm(cf);
     let key = '', cls = '';
     let ids: Record<string, number> = {};
@@ -951,9 +1090,13 @@ function handleEvents(evs: GameEvent[]) {
     switch (e.type) {
       case 'war': key = e.b === p && e.a !== p ? warReasonKey(e.a, e.rel, evs) : 'ev_war'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'bad' : ''; break;
       case 'peace': key = 'ev_peace'; ids = { a: e.a, b: e.b }; cls = e.a === p || e.b === p ? 'good' : ''; dropOffers(e.a === p ? e.b : e.a, ['peace', 'vassal']); break;
+      case 'volunteers': key = 'ev_volunteers'; ids = { by: e.by, c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
+      case 'homeStay': key = e.far ? 'ev_homeStay_far' : 'ev_homeStay_weak'; ids = { c: e.ally, foe: e.foe }; break;
+      case 'corps': key = 'ev_corps'; ids = { c: e.foe }; raw = { n: fmt(e.men) }; cls = 'good'; break;
+      case 'follow': key = 'ev_follow' + (e.foes.length > 1 ? 's' : ''); ids = { c: e.foes[0] }; raw = { l: names(e.foes) }; cls = 'good'; for (const c of e.foes) dropOffers(c, ['peace', 'vassal']); break;
       case 'capital': key = 'ev_capital'; ids = { by: e.by, c: e.country }; cls = e.country === p ? 'bad' : e.by === p ? 'good' : ''; break;
       case 'eliminated':
-        key = 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
+        key = e.country === p && s.exile ? 'ev_occupied' : 'ev_eliminated'; ids = { c: e.country }; cls = e.country === p ? 'bad' : '';
         dropOffers(e.country);
         if (p >= 0 && e.country === p) { gameOver = !s.exile; overExile = false; speed = 0; selected.clear(); view.selectedCountry = -1; }
         break;
@@ -963,10 +1106,12 @@ function handleEvents(evs: GameEvent[]) {
       case 'tributeDemand': if (e.to === p) addOffer(e.from, 'tribute'); break;
       case 'treaty': { const give = e.list.every((x) => x === 'pay' || x === 'land'); key = give ? 'ev_treatyGive' : 'ev_treaty'; ids = { by: e.by, on: e.on }; keys = { list: `treaty:${e.by}:${e.on}:${e.list.join('|')}` }; cls = e.by === p ? (give ? '' : 'good') : e.on === p ? (give ? 'good' : 'bad') : ''; break; }
       case 'saga':
+        if (e.how === 'chapter' && Number(e.id) > 1) keepChapter(Number(e.id));
         if (e.how === 'scene') break;
-        key = 'ev_sg_' + e.how; cls = e.how === 'lost' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
-        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'clue' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
+        key = 'ev_sg_' + e.how; cls = e.how === 'lost' || e.how === 'soon' || (e.how === 'end' && e.id === 'zero') ? 'bad' : 'good';
+        raw = e.how === 'chapter' ? { n: e.id, x: 'sg_ch' + e.id } : e.how === 'end' ? { x: 'sg_e_' + e.id } : e.how === 'mail' ? {} : e.how === 'clue' || e.how === 'hint' ? { who: suspectName(e.id) } : { x: 'sg_' + e.id, ...(e.how === 'pick' ? { o: `saga:${e.id}:${e.opt}` } : {}) };
         if (e.how === 'end') keepEnd(e.id as SagaEnd);
+        if (s.saga) keepPicks(s.saga);
         break;
       case 'nation': key = e.crown ? 'ev_nationCrown' : 'ev_nation'; raw = { x: t('nw_' + e.id), fx: nationGain(winCtx(), nationStepDef(e.id)!) }; cls = 'good'; break;
       case 'ambition': key = 'ev_ambition_' + e.phase; if (e.id) keys = { a: 'an_' + e.id }; cls = e.phase === 'lost' ? 'bad' : 'good'; break;
@@ -990,6 +1135,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'polar': key = 'ev_pl_' + e.how; ids = { c: e.foe }; cls = ['good', 'pole', 'second'].includes(e.how) ? 'good' : ['bad', 'lost', 'fail'].includes(e.how) ? 'bad' : ''; break;
       case 'ring': key = 'ev_rg_' + e.how; ids = { c: e.foe, ...(e.by === undefined ? {} : { m: e.by }) }; cls = e.how === 'out' || e.how === 'left' ? 'bad' : e.how === 'join' || e.how === 'won' ? 'good' : ''; break;
       case 'frost': key = 'ev_fr_' + e.how; raw = { own: fmt(e.own ?? 0), foe: fmt(e.foe ?? 0) }; if (e.id) keys = { what: 'fr_' + e.id }; cls = e.how === 'won' ? 'good' : e.how === 'start' || e.how === 'over' ? 'bad' : ''; break;
+      case 'quarter': key = 'ev_qu_' + e.how; keys = { q: 'qu_' + e.id }; cls = 'good'; break;
       case 'found': key = 'ev_nc_' + e.how; raw = { city: cityName(s, e.city, lang()) }; cls = 'good'; break;
       case 'corridor': key = 'ev_corridor'; ids = { c: e.host }; cls = 'good'; break;
       case 'base': key = 'ev_bz_' + e.how; ids = { c: e.host }; raw = { what: cityName(s, e.city, lang()) }; cls = e.how === 'ready' ? 'good' : e.how === 'out' || e.how === 'lost' ? 'bad' : ''; break;
@@ -1050,7 +1196,7 @@ function handleEvents(evs: GameEvent[]) {
       case 'giant': key = 'ev_gi_' + e.how; if (e.foe !== undefined) ids = { c: e.foe }; raw = { n: String(e.n ?? 0) }; cls = e.how === 'broke' || e.how === 'won' || e.how === 'left' ? 'good' : e.how === 'awe' || e.how === 'yield' || e.how === 'off' || e.how === 'over' ? '' : 'bad'; break;
       case 'gavel': key = 'ev_gvl_' + e.how; keys = { lot: 'lot_' + e.lot }; if (e.by !== undefined) ids = { c: e.by }; raw = { gold: fmt(e.gold ?? 0), v: fmt(e.share ?? 0) }; cls = e.how === 'won' ? 'good' : ''; break;
       case 'dry': key = 'ev_dry_' + (e.how === 'home' && e.n === 1 ? 'home1' : e.how === 'rest' && e.n === 1 ? 'rest1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
-      case 'call': key = 'ev_call_' + (e.how === 'now' && e.n === 1 ? 'now1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : ''; break;
+      case 'call': key = 'ev_call_' + (e.push ? 'push' : e.how === 'now' && e.n === 1 ? 'now1' : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' && !e.push ? 'bad' : ''; break;
       case 'peril': key = 'ev_pe_' + e.how; ids = { c: e.foe }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' ? 'bad' : ''; break;
       case 'proxy': key = 'ev_px_' + e.how + (e.how === 'pay' && e.us ? '_us' : ''); ids = { c: e.foe, b: e.by }; if (e.gold !== undefined) gold = e.gold; cls = e.how === 'foe' || e.how === 'broken' || (e.how === 'pay' && !e.us) ? 'bad' : 'good'; break;
       case 'stray': key = 'ev_cw_' + e.how; ids = { c: e.by }; raw = { city: `city:${e.city}` }; cls = e.how === 'start' || e.how === 'again' || e.how === 'gone' ? 'bad' : 'good'; break;
@@ -1064,6 +1210,11 @@ function handleEvents(evs: GameEvent[]) {
       case 'clash': key = 'ev_cl_' + e.how; ids = { c: e.foe }; raw = { city: battlePlace(winCtx(), e.cell) }; cls = e.how === 'flankWin' || e.how === 'leadWin' ? 'good' : e.how === 'flankLose' || e.how === 'leadLose' ? 'bad' : e.how === 'start' ? 'bad' : ''; break;
       case 'agent': key = 'ev_ag_' + e.how; raw = { name: e.name }; ids = { c: e.by }; cls = e.how === 'caught' || e.how === 'failed' ? 'bad' : e.how === 'freed' || e.how === 'ransom' ? 'good' : ''; break;
       case 'cabinet': key = 'ev_cab_' + e.how; raw = { name: e.name }; keys = { post: 'cabp_' + e.post }; cls = e.how === 'affair' || e.how === 'leak' ? 'bad' : e.how === 'veteran' || e.how === 'hush' ? 'good' : ''; break;
+      case 'spoils': if (e.how === 'cut') continue; key = 'ev_spl_' + e.how; ids = { a: e.ally, c: e.foe }; raw = { n: String(e.n) }; cls = 'good'; break;
+      case 'giveback': if (e.how === 'start') continue; key = 'ev_gvb_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n), g: fmt(e.gold) }; cls = e.how === 'no' ? '' : 'good'; break;
+      case 'regain': if (e.how === 'start' || e.how === 'chance' || e.how === 'strike') continue; key = 'ev_rgn_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; cls = e.how === 'won' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
+      case 'amass': if (e.how === 'ready' || e.how === 'go') continue; key = 'ev_ams_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; cls = e.how === 'saw' ? 'bad' : ''; break;
+      case 'tide': if (e.how === 'start') continue; key = 'ev_tde_' + e.how; ids = { c: e.foe }; raw = { n: String(e.n) }; cls = e.how === 'peace' || e.how === 'won' ? 'good' : ''; break;
       case 'nap': if (e.how === 'start') continue; key = 'ev_nap_' + e.how; ids = { c: e.foe }; raw = { n: fmt(e.n) }; cls = e.how === 'card' || e.how === 'gold' ? 'good' : e.how === 'fail' ? 'bad' : ''; break;
       case 'phoenix': if (e.how === 'start') continue; key = 'ev_phx_' + e.how; keys = { p: 'phx_' + e.plan }; if (e.how === 'won') raw = { fx: fxText(PHOENIX_HEIR[e.plan!]) }; cls = e.how === 'late' ? '' : 'good'; break;
       case 'nextdoor': if (e.how === 'start' || e.how === 'no') continue; key = 'ev_nbw_' + e.how; ids = { v: e.v, c: e.foe }; raw = { n: fmt(e.n) }; cls = e.how === 'fight' ? 'bad' : 'good'; break;
@@ -1088,100 +1239,108 @@ function handleEvents(evs: GameEvent[]) {
       case 'tvduel': key = 'ev_tvd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); raw = { n: String(e.n ?? 0), v: (DUEL_GAIN[e.n ?? 0] > 0 ? '+' : '−') + Math.abs(DUEL_GAIN[e.n ?? 0]) }; cls = e.how === 'start' ? '' : (e.n ?? 0) > 2 ? 'good' : (e.n ?? 0) < 2 ? 'bad' : ''; break;
       case 'lander': key = 'ev_lnd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'crane': key = 'ev_crn_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); keys = { w: 'wo_' + e.wonder }; cls = e.n ? 'good' : ''; break;
-      case 'balloon': key = 'ev_air_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
+      case 'balloon': key = 'ev_air_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'photo': key = 'ev_pho_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'crest': key = 'ev_cst_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'museum': key = 'ev_mus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
+      case 'museum': key = 'ev_mus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); raw = { city: `city:${e.city}` }; cls = (e.n ?? 0) > 1 ? 'good' : ''; break;
       case 'salvo': key = 'ev_slv_' + (e.how === 'start' ? 'start' : e.n); raw = { city: `city:${e.city}` }; ids = { c: e.by }; cls = e.how === 'start' || !e.n ? 'bad' : 'good'; break;
-      case 'shred': key = 'ev_shr_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'shred': key = 'ev_shr_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'coon': key = 'ev_coo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.how === 'done' && e.who ? '_' + e.who : ''); cls = e.how === 'done' && e.n ? 'good' : ''; break;
       case 'cup': key = 'ev_cup_' + e.how; keys = { c: name(e.foe) }; cls = 'good'; break;
       case 'keep': key = e.mark ? 'ev_keep_mark' : 'ev_keep'; keys = { x: 'kp_' + e.id }; raw = { n: String(e.n), a: String(KEEP_STAB) }; gold = e.gold; cls = 'good'; break;
       case 'train': key = 'ev_trn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); ids = { c: e.c }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' && e.n ? 'good' : ''; break;
-      case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'boat': key = 'ev_bot_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' && e.n ? 'good' : ''; break;
+      case 'cogs': key = 'ev_cog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { x: 'tech_' + e.tech }; cls = e.how === 'done' ? 'good' : ''; break;
       case 'flee': key = 'ev_flee_' + (e.n ? 'ok' : 'cart'); cls = 'good'; break;
       case 'album': key = 'ev_album'; gold = e.gold; cls = 'good'; break;
-      case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'sheep': key = 'ev_sheep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'loaf': key = 'ev_loaf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'barter': key = 'ev_barter_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'dark': key = 'ev_dark_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'praline': key = 'ev_praline_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'snowball': key = 'ev_snowball_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dud': key = 'ev_dud_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'seek': key = 'ev_seek_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'morse': key = 'ev_morse_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'bike': key = 'ev_bike_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'sheep': key = 'ev_sheep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'circus': key = 'ev_circus_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'loaf': key = 'ev_loaf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'barter': key = 'ev_barter_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dark': key = 'ev_dark_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'pet': key = e.how === 'start' ? (e.kind ? 'ev_pet_tale' : 'ev_pet_box') : 'ev_pet_' + e.how; keys = e.kind && e.called !== undefined ? { n: `ptn_${e.kind}${e.called}` } : undefined; cls = e.how === 'start' ? '' : 'good'; break;
-      case 'prank': key = 'ev_prank_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'prank': key = 'ev_prank_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'incog': key = 'ev_incog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'movie': key = 'ev_movie_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'dive': key = 'ev_dive_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'capsule': key = e.how === 'done' ? (e.kept ? 'ev_capsule_kept' : 'ev_capsule_broke') : 'ev_capsule_' + e.how; cls = e.how === 'sunk' || e.how === 'done' ? 'good' : ''; break;
-      case 'magic': key = 'ev_magic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'magic': key = 'ev_magic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cake': key = 'ev_cake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'zodiac': key = 'ev_zodiac_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'shadow': key = 'ev_shadow_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'tower': key = 'ev_tower_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'parcel': key = 'ev_parcel_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'tug': key = 'ev_tug_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); keys = { c: name(e.foe) }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'angling': key = 'ev_angling_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'passes': key = 'ev_passes_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'atlas': key = 'ev_atlas_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'conga': key = 'ev_conga_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'marbles': key = 'ev_marbles_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'suitcase': key = 'ev_suitcase_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'fireworks': key = 'ev_fireworks_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'soapbox': key = 'ev_soapbox_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'geese': key = 'ev_geese_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'radio': key = 'ev_radio_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'canteen': key = 'ev_canteen_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'rope': key = 'ev_rope_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'golf': key = 'ev_golf_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'roof': key = 'ev_roof_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'anagram': key = 'ev_anagram_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'orchard': key = 'ev_orchard_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'paddock': key = 'ev_paddock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'gridlock': key = 'ev_gridlock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'mosaic': key = 'ev_mosaic_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'pong': key = 'ev_pong_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'maze': key = 'ev_maze_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'conga': key = 'ev_conga_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'penpal': key = e.how === 'done' ? 'ev_penpal_done' : e.kind === 'home' ? 'ev_penpal_home' : 'ev_penpal_start'; cls = e.how === 'done' ? 'good' : ''; break;
       case 'heist': key = e.how === 'start' ? 'ev_heist_start' + e.step : 'ev_heist_done' + e.n; cls = e.how === 'done' && e.n ? 'good' : ''; break;
-      case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'junction': case 'conga': case 'roof': case 'golf': case 'rope': case 'canteen': case 'geese': case 'soapbox': case 'fireworks': case 'suitcase': case 'marbles': case 'atlas': case 'passes': case 'angling': case 'tug': case 'parcel': case 'tower': case 'shadow': case 'zodiac': case 'cake': case 'magic': case 'dive': case 'movie': case 'incog': case 'prank': case 'dark': case 'barter': case 'loaf': case 'circus': case 'sheep': case 'bike': case 'morse': case 'seek': case 'dud': case 'snowball': case 'praline': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'pancake': key = 'ev_pancake_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'junction': key = 'ev_junction_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'fair': key = 'ev_fair_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'cargo': key = 'ev_cargo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cave': key = 'ev_cave_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'cargo': key = 'ev_cargo_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'soda': key = 'ev_soda_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'gourd': key = 'ev_gourd_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'egg': key = 'ev_egg_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
       case 'curl': key = 'ev_curl_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'span': key = 'ev_span_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'span': key = 'ev_span_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'still': key = 'ev_still_' + e.how; ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'floe': key = 'ev_floe_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'four': key = 'ev_four_' + (e.how === 'start' ? 'start' : e.n); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'floe': key = 'ev_floe_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'four': key = 'ev_four_' + (e.how === 'start' ? 'start' : e.n) + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? 'good' : ''; break;
+      case 'quiz': key = 'ev_quiz_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 3 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'raft': key = 'ev_raft_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 2 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen'); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
-      case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'glyph': key = 'ev_glyph_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'veil': key = 'ev_veil_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : (e.n ?? 0) ? 'done' : 'seen') + (e.kit ? '_1' : ''); ids = { c: e.foe }; cls = e.how === 'done' ? (e.n ? 'good' : 'bad') : ''; break;
+      case 'coin': key = 'ev_coin_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'sweep': key = 'ev_sweep_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'quest': key = 'ev_quest_' + e.how; gold = e.gold; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'lamp': key = 'ev_lamp_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'sock': key = 'ev_sock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
-      case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'lamp': key = 'ev_lamp_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'sock': key = 'ev_sock_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
+      case 'dog': key = 'ev_dog_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done') + (e.kit ? '_1' : ''); cls = e.how === 'done' ? 'good' : ''; break;
       case 'town': key = 'ev_twn_' + (e.how === 'start' ? 'start' : (e.n ?? 0) > 1 ? 'best' : 'done'); raw = { city: `city:${e.city}` }; cls = e.how === 'done' ? 'good' : ''; break;
-      case 'lion': key = 'ev_leo_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
-      case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
+      case 'lion': key = 'ev_' + leoKey('', e) + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done'); cls = e.n ? 'good' : ''; break;
+      case 'rat': key = 'ev_rat_' + (e.how === 'start' ? 'start' : e.n ? 'best' : 'done') + (e.site || ''); cls = e.n ? 'good' : ''; break;
       case 'fake': key = 'ev_fak_' + (e.how === 'start' ? 'start' : e.n === 5 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 5 ? 'good' : ''; break;
-      case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
+      case 'band': key = 'ev_bnd_' + (e.how === 'start' ? 'start' : e.n === 3 ? 'best' : 'done') + (e.team ? '_1' : ''); raw = { n: String(e.n ?? 0) }; cls = e.n === 3 ? 'good' : ''; break;
       case 'blaze': key = 'ev_blz_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
-      case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
+      case 'outage': key = 'ev_otg_' + (e.how === 'done' ? (e.n === 3 ? 'best' : 'done') : e.how) + (e.kit ? '_1' : ''); raw = { n: String(e.n ?? 0) }; cls = e.how === 'start' ? 'bad' : e.n === 3 ? 'good' : ''; break;
       case 'feast': key = 'ev_fst_' + (e.how === 'start' ? 'start' : e.n === 4 ? 'best' : 'done'); raw = { n: String(e.n ?? 0) }; cls = e.n === 4 ? 'good' : ''; break;
-      case 'kick': key = 'ev_kck_' + e.how; ids = { c: e.foe }; raw = { a: String(e.a ?? 0), b: String(e.b ?? 0) }; cls = e.how === 'won' ? 'good' : ''; break;
+      case 'kick': key = 'ev_kck_' + e.how + (e.kit ? '_1' : ''); ids = { c: e.foe }; raw = { a: String(e.a ?? 0), b: String(e.b ?? 0) }; cls = e.how === 'won' ? 'good' : ''; break;
       case 'cipher': key = 'ev_cph_' + e.how; ids = { c: e.foe }; cls = e.how === 'cracked' ? 'good' : ''; break;
       case 'mole': key = 'ev_mol_' + e.how; ids = { c: e.by }; cls = e.how === 'caught' ? 'good' : e.how === 'start' ? '' : 'bad'; break;
       case 'speech': key = 'ev_sp_' + e.how; cls = e.how === 'great' || e.how === 'good' ? 'good' : e.how === 'flat' ? 'bad' : ''; break;
       case 'showdown': key = 'ev_sd_' + e.how; ids = { c: e.foe }; cls = e.how === 'won' || e.how === 'deal' ? 'good' : e.how === 'lost' || e.how === 'war' ? 'bad' : ''; break;
       case 'loan': {
         const mine = e.b === p; // der Spieler ist Schuldner
-        if (!mine && e.a !== p) break;
+        if (!mine && e.a !== p) { if (e.how === 'new' && p >= 0 && atWar(s, p, e.b)) { key = 'ev_loan_enemy'; ids = { by: e.a, to: e.b }; gold = e.gold; cls = 'bad'; } break; }
         ids = { c: mine ? e.a : e.b };
-        key = 'ev_loan_' + (e.how === 'new' ? (mine ? 'in' : 'out') : e.how === 'done' ? (mine ? 'paid' : 'back') : e.how === 'default' ? (mine ? 'stop' : 'lost') : e.how === 'forgive' ? 'forgive' : mine ? 'voidb' : 'voida');
+        key = 'ev_loan_' + (e.how === 'new' ? (mine ? 'in' : 'out') : e.how === 'done' ? (mine ? 'paid' : 'back') : e.how === 'default' ? (mine ? 'stop' : 'lost') : e.how === 'claim' ? 'claim' : e.how === 'forgive' ? 'forgive' : mine ? 'voidb' : 'voida');
         cls = e.how === 'default' || (e.how === 'void' && !mine) ? 'bad' : 'good';
         break;
       }
@@ -1210,8 +1369,10 @@ function handleEvents(evs: GameEvent[]) {
         dropOffers(e.from, ['tribute']);
       } break;
       case 'peaceRejected': if (e.from === p || e.to === p) { key = e.from === p ? 'ev_peaceRejectedUs' : 'ev_peaceRejected'; ids = { from: e.from, to: e.to }; cls = e.from === p ? 'bad' : ''; } break;
-      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; } } break;
-      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
+      case 'battle': if (e.winner === p || e.loser === p) { const won = e.winner === p; key = won ? 'ev_battleWon' : 'ev_battleLost'; ids = { c: won ? e.loser : e.winner, at: s.core[e.cell] !== NONE ? s.core[e.cell] : s.owner[e.cell] }; gold = e.lost; cls = won ? 'good' : 'bad'; if (s.cities) { key = ids.at === NONE ? (won ? 'ev_navalWon' : 'ev_navalLost') : key + 'Near'; raw = { x: nearestCity(e.cell, e.winner, e.loser) }; }
+        const f = [...fightWhy.values()].find((x) => gap(x.cell, e.cell) < 2), why = won ? f?.plus : f?.minus;
+        if (why) keys = { why: (won ? 'fgt_' : 'bwl_') + why }; } break;
+      case 'armyDestroyed': if (e.owner === p) { key = 'ev_armyDestroyed'; const f = fightWhy.get(e.armyId); if (f?.minus) keys = { why: 'bwl_' + f.minus }; if (f && s.cities) { key += 'Near'; raw = { x: nearestCity(f.cell, p, p) }; } cls = 'bad'; selected.delete(e.armyId); tipLater = 'armyLost'; } break;
       case 'recruitFailed': key = 'ev_recruitFailed_' + e.reason; cls = 'bad'; break;
       case 'regroup': if (e.owner === p) key = 'ev_regroup'; break;
       case 'noPath': if (e.owner === p) { key = e.long ? 'ev_longWay' : e.gate ? 'ev_noGate' : 'ev_noPath'; cls = 'bad'; if (e.gate) { ids = { c: e.by! }; keys = { what: 'sz_' + e.gate }; } } break;
@@ -1240,6 +1401,17 @@ function handleEvents(evs: GameEvent[]) {
       case 'wonder': key = e.done ? 'ev_wonderDone' : 'ev_wonderStart'; ids = { c: e.country }; keys = { w: 'wo_' + e.wonder }; cls = e.country === p ? 'good' : ''; break;
       case 'wonderLost': if (e.country === p) { key = 'ev_wonderLost'; ids = { by: e.by }; keys = { w: 'wo_' + e.wonder }; cls = 'bad'; } break;
       case 'mine': key = 'ev_mine'; keys = { what: 'res_' + e.r }; cls = 'good'; break;
+      case 'grand': if (e.country === p || e.from === p) { key = e.from < 0 ? 'ev_grandDone' : e.country === p ? 'ev_grandWon' : 'ev_grandLost'; keys = { g: 'gr_' + e.id }; ids = { by: e.country }; raw = { city: `city:${e.city}` }; cls = e.country === p ? 'good' : 'bad'; } break;
+      case 'bloom': key = 'ev_bloom'; raw = { city: `city:${e.city}`, n: fmt(e.n * 1000) }; cls = 'good'; break;
+      case 'print': key = e.to === p ? 'ev_print_buy' : 'ev_print_sell'; ids = { c: e.to === p ? e.from : e.to }; keys = { x: 'tech_' + e.tech }; raw = { v: fmt(e.gold) }; cls = 'good'; break;
+      case 'patent': key = 'ev_patent_' + e.how; ids = { c: e.by }; keys = { x: 'tech_' + e.tech }; raw = { g: fmt(e.gold) }; cls = e.how === 'mine' || e.how === 'free' ? 'good' : ''; break;
+      case 'sister': key = 'ev_sister_' + e.how; raw = { a: `city:${e.mine}`, b: `city:${e.theirs}` }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
+      case 'scholar': key = 'ev_scholar_' + e.how; ids = { c: e.by }; raw = { n: String(e.n) }; cls = e.how === 'on' ? 'good' : e.how === 'lost' ? 'bad' : ''; break;
+      case 'duty': key = 'ev_duty_' + e.how; ids = { c: e.country }; cls = e.how === 'down' ? 'good' : ''; break;
+      case 'expo': key = 'ev_expo_' + e.how; ids = { c: e.c }; raw = { city: e.city === undefined ? '' : s.cities![e.city][lang()] }; cls = e.how === 'won' || (e.c === s.player && e.how === 'open') ? 'good' : e.how === 'off' && e.c === s.player ? 'bad' : ''; break;
+      case 'bulk': key = 'ev_bulk_' + e.how; ids = { c: e.c }; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.gold) }; cls = e.how === 'gone' ? '' : 'good'; break;
+      case 'store': key = 'ev_store_' + e.how; keys = { what: 'res_' + e.r }; raw = { n: String(e.n), v: fmt(e.n) }; cls = e.how === 'low' || e.how === 'empty' ? 'bad' : 'good'; break;
+      case 'market': { const d = surplus(s, p, e.r); if (d === 0 && e.r !== 3) break; key = e.up ? 'ev_marketUp' : 'ev_marketDown'; keys = { what: 'res_' + e.r }; cls = d === 0 || e.r === 3 ? (e.up ? '' : 'good') : (d > 0) === e.up ? 'good' : ''; break; }
       case 'pactSwap': key = 'ev_pactSwap'; ids = { c: e.by, h: e.out }; cls = ''; break;
       case 'trade': if (e.a === p || e.b === p) { key = e.on ? 'ev_tradeOn' : 'ev_tradeOff'; ids = { c: e.a === p ? e.b : e.a }; keys = { what: e.r < 0 ? 'ev_pact' : 'res_' + e.r }; cls = e.on ? 'good' : 'bad'; } break;
       case 'tradeRejected': if (e.from === p) { key = 'ev_tradeRejected'; ids = { c: e.to }; cls = 'bad'; } break;
@@ -1279,11 +1451,12 @@ function handleEvents(evs: GameEvent[]) {
         if (e.what === 'title') { key = 'ev_era_title'; keys = { id: 'er_' + e.id }; ids = { c: e.country }; cls = e.country === p ? 'good' : ''; }
         else { key = 'ev_era_' + e.what; keys = { id: 'er_' + e.id }; raw = { n: String(e.place) }; cls = e.what === 'legacy' ? 'good' : e.what === 'miss' ? 'bad' : ''; }
         break;
+      case 'exact': key = 'ev_exact_' + e.act; cls = 'good'; break;
       case 'exile':
         key = 'ev_exile_' + e.what; if (e.by >= 0) ids = { c: e.by }; cls = e.what === 'back' ? 'good' : 'bad'; speed = 0;
         if (e.what === 'end') { gameOver = overExile = true; clearBulletins(); } // die alte Eilmeldung läge sonst über dem Ende
         break;
-      case 'demand': key = 'ev_dm_' + e.how; keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(e.gold) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
+      case 'demand': key = 'ev_dm_' + e.how + (e.paid ? '_adv' : ''); keys = { f: 'fa_' + e.f }; raw = { d: demandText(e.id, s.factions?.demand?.goal ?? 0) , v: fmt(Math.abs(e.gold)) }; cls = e.how === 'kept' ? 'good' : e.how === 'broken' ? 'bad' : ''; break;
       case 'mission': key = 'ev_mission'; keys = { m: 'rw_' + e.reward }; gold = e.reward === 'gold' ? missionGold(s) : undefined; cls = 'good'; break;
       case 'course': if (e.country === p) { key = 'ev_course'; keys = { course: 'c_' + e.course }; cls = 'good'; } break;
       case 'relationsImproved': if (e.a === p) { key = 'ev_relationsImproved'; ids = { b: e.b }; cls = 'good'; } break;
@@ -1306,14 +1479,54 @@ function handleEvents(evs: GameEvent[]) {
       continue;
     }
     if (raw) keys = { ...keys, ...raw };
+    if (p < 0 && WEIGHT[e.type]) { const l: Note = { day: s.day, key, ids, keys, gold, cls }, spot = placeOf(e); if (spot) reporter.offer({ text: logText(l), day: s.day, weight: WEIGHT[e.type], ...spot }); }
     note({ day: s.day, key, ids, keys, gold, cls, world: !cls || p < 0, pin: p >= 0 && !ownDoing(e, p) && (big || weighty(e.type, cls)), sub: subject(e, p) });
     if (p >= 0 && involves(e, p)) addChronicle({ day: s.day, key, ids, keys, gold, cls });
   }
-  if (evs.length) putAway(log, (x) => settled(x, s));
-  if (autoPause) { pauseNote = pauseWhy; setBare(false, ui); }
+  if (evs.length) putAway(log, (x) => settled(x, s, performance.now()));
+  if (autoPause) { pauseNote = storyWaits && introOpen ? 'ev_autoPause_story' : pauseWhy; setBare(false, ui); }
   if (tipLater) showTip(tipLater);
   if (evs.length) render();
 }
+
+const reporter = new Reporter();
+try { reporter.on = localStorage.getItem('meridian.reporter') !== '0'; } catch { /* dann eben an */ }
+/** Wo ein Ereignis zu sehen ist: die Stadt oder die Hauptstadt, bei zwei Ländern beide. */
+function placeOf(e: GameEvent): { cell: number; other?: number } | null {
+  const cap = (c: number) => s.countries[c].capital;
+  switch (e.type) {
+    case 'war': case 'peace': return { cell: cap(e.b), other: cap(e.a) };
+    case 'capital': return { cell: e.cell ?? cap(e.country) };
+    case 'eliminated': return { cell: cap(e.country) };
+    case 'annexed': return { cell: cap(e.vassal) };
+    case 'strike': return { cell: e.cell };
+    case 'revolt': case 'wonder': return { cell: cap(e.country) };
+    default: return null;
+  }
+}
+/** Zuschauen: Die Kamera fliegt zum nächsten Schauplatz. Nicht, solange jemand etwas ausgewählt oder offen hat. */
+function report(now: number): void {
+  if (gameOver || filmOpen() || selected.size || view.selectedCountry >= 0 || savesOpen || helpOpen || rankOpen || soundOpen) return;
+  const x = reporter.next(now, s.day, (): Scene | null => {
+    const a = s.armies.reduce<GameState['armies'][number] | null>((m, b) => (b.battle && (!m || b.strength > m.strength) ? b : m), null);
+    return a && s.owner[a.cell] !== NONE ? { text: t('rep_fight', { c: name(s.owner[a.cell]) }), day: s.day, weight: 0, cell: a.cell } : null;
+  });
+  if (!x) return;
+  if (x === 'world') { view.viewport.plugins.remove('animate'); view.showWorld(); render(); return; }
+  const vp = view.viewport, W = s.W, sw = vp.screenWidth, sh = vp.screenHeight, x0 = x.cell % W, y0 = Math.floor(x.cell / W);
+  let dx = 0, dy = 0, scale = sw <= 640 ? 0.8 : 1;
+  if (x.other !== undefined) { // beide Länder ins Bild, außer sie liegen auf verschiedenen Seiten der Welt
+    const ox = x.other % W - x0, oy = Math.floor(x.other / W) - y0;
+    if (Math.abs(ox) < W * 0.2) { dx = ox / 2; dy = oy / 2; scale = Math.min(scale, (sw * 0.45) / (Math.abs(ox) * CELL + 1), (sh * 0.45) / (Math.abs(oy) * CELL + 1)); }
+  }
+  scale = Math.max(scale, 1.3 * Math.max(sw / vp.worldWidth, sh / vp.worldHeight));
+  // Der Schauplatz steht in der Mitte der freien Fläche: Rechts, am Handy unten, liegt die Tafel
+  const box = ui.querySelector('.right .side')?.getBoundingClientRect(), low = sw <= 640, side = box && !low ? (sw - box.left) / 2 : 0;
+  const down = low ? (sh - (box && box.top > sh * 0.3 ? box.top : sh) - (ui.querySelector('.reporter')?.getBoundingClientRect().bottom ?? 0)) / 2 : 0;
+  vp.animate({ position: { x: (x0 + dx + 0.5) * CELL + side / scale, y: (y0 + dy + 0.5) * CELL + down / scale }, scale, time: 1600, ease: 'easeInOutSine', removeOnInterrupt: true });
+  render();
+}
+const reporterHtml = (): string => `<div class="reporter" role="status"><p>${reporter.now && reporter.on ? `<b>${esc(reporter.now.text)}</b> <small>${esc(fdate(reporter.now.day))}</small>` : esc(t(reporter.on ? 'rep_wait' : 'rep_off'))}</p><button data-a="reporter">${esc(t(reporter.on ? 'rep_stop' : 'rep_go'))}</button></div>`;
 
 /** Warum erklärt uns ein KI-Land den Krieg? Erklärt die Entscheidung im Protokoll, statt sie willkürlich wirken zu lassen. */
 function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): string {
@@ -1327,6 +1540,9 @@ function warReasonKey(a: number, rel: number | undefined, evs: GameEvent[]): str
 }
 
 function eventSound(e: GameEvent, p: number): Sfx | null {
+  return topicCue(e, rawSound(e, p), p);
+}
+function rawSound(e: GameEvent, p: number): Sfx | null {
   if (p < 0) return null; // Zuschauer: nur Musik
   switch (e.type) {
     case 'war': return e.a === p || e.b === p ? 'war' : null;
@@ -1368,6 +1584,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'polar': return e.how === 'pole' ? 'triumph' : e.how === 'fail' || e.how === 'bad' ? 'alarm' : 'notify';
     case 'ring': return e.how === 'won' || e.how === 'strike' ? 'triumph' : e.how === 'out' ? 'alarm' : 'notify';
     case 'frost': return e.how === 'won' ? 'triumph' : e.how === 'start' ? 'alarm' : 'notify';
+    case 'quarter': return e.how === 'done' ? 'triumph' : 'notify';
     case 'found': return e.how === 'done' || e.how === 'seat' ? 'triumph' : 'notify';
     case 'corridor': return 'notify';
     case 'base': return e.how === 'out' || e.how === 'lost' ? 'alarm' : 'notify';
@@ -1424,7 +1641,12 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'cabal': return e.how === 'leak' || e.how === 'strike' ? 'alarm' : 'notify';
     case 'giant': return e.how === 'broke' || e.how === 'won' ? 'triumph' : e.how === 'start' || e.how === 'last' || e.how === 'caught' ? 'alarm' : e.how === 'war' ? null : 'notify';
     case 'gavel': return e.how === 'won' ? 'triumph' : 'notify';
-    case 'call': case 'dry': case 'peril': return e.how === 'start' ? 'alarm' : 'notify';
+    case 'call': case 'dry': case 'peril': return e.how === 'start' && !('push' in e) ? 'alarm' : 'notify';
+    case 'amass': return e.how === 'ready' ? 'alarm' : 'notify';
+    case 'spoils': return e.how === 'cut' ? 'notify' : 'peace';
+    case 'giveback': return e.how === 'start' || e.how === 'no' ? 'notify' : 'peace';
+    case 'regain': return e.how === 'won' ? 'triumph' : 'notify';
+    case 'tide': return e.how === 'start' ? 'alarm' : e.how === 'won' ? 'triumph' : e.how === 'peace' ? 'peace' : 'notify';
     case 'nap': return e.how === 'card' ? 'peace' : 'notify';
     case 'phoenix': return e.how === 'won' ? 'triumph' : 'notify';
     case 'nextdoor': return e.how === 'safe' || e.how === 'thanks' ? 'triumph' : e.how === 'fight' ? 'alarm' : 'notify';
@@ -1452,7 +1674,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'shred': return e.how === 'start' ? 'notify' : 'triumph';
     case 'coon': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'train': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
-    case 'boat': return e.how === 'start' ? 'alarm' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'boat': return e.how === 'start' ? (e.kit ? 'notify' : 'alarm') : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'cogs': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'flee': return e.n > 1 ? 'triumph' : null;
     case 'album': return 'triumph';
@@ -1488,10 +1710,18 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'fireworks': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'soapbox': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'geese': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'radio': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'canteen': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'rope': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'golf': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'roof': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'anagram': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'orchard': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'paddock': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'gridlock': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'mosaic': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'pong': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
+    case 'maze': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'conga': return e.how === 'start' ? 'notify' : (e.n ?? 0) > 1 ? 'triumph' : null;
     case 'penpal': return e.how === 'start' ? 'notify' : 'triumph';
     case 'heist': return e.how === 'start' ? 'notify' : e.n > 1 ? 'triumph' : null;
@@ -1542,12 +1772,22 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'wonder': return e.country === p && e.done ? 'triumph' : null;
     case 'wonderLost': return e.country === p ? 'loss' : null;
     case 'mine': return 'notify';
+    case 'grand': return e.country === p ? 'triumph' : e.from === p ? 'loss' : null;
+    case 'bloom': return 'notify';
+    case 'print': return 'notify';
+    case 'patent': return e.how === 'paid' ? null : 'notify';
+    case 'sister': return e.how === 'on' ? 'peace' : 'notify';
+    case 'scholar': return e.how === 'on' ? 'peace' : e.how === 'lost' ? 'loss' : 'notify';
+    case 'duty': return 'notify';
+    case 'expo': return e.how === 'won' || e.how === 'open' ? 'triumph' : e.how === 'off' && e.c === s.player ? 'alarm' : 'notify';
+    case 'bulk': return e.how === 'gone' ? null : 'notify';
+    case 'store': return e.how === 'low' || e.how === 'empty' ? 'alarm' : 'notify';
     case 'trade': return (e.a === p || e.b === p) && e.on ? 'peace' : null;
     case 'tradeRejected': return e.from === p ? 'deny' : null;
-    case 'strike': return e.by === p ? 'battle' : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
+    case 'strike': return e.by === p ? null /* Flug und Einschlag: view.onBlast */ : e.on === p || e.kind === 'nuke' ? 'alarm' : null;
     case 'spy': return e.by === p ? (e.ok ? 'triumph' : 'deny') : e.target === p ? 'alarm' : null;
     case 'ambush': return e.by === p ? 'triumph' : 'alarm';
-    case 'op': return e.by === p ? 'battle' : e.target === p ? 'alarm' : null;
+    case 'op': return e.by === p ? (e.quiet ? null : 'battle') : e.target === p ? 'alarm' : null;
     case 'treaty': return e.by === p ? 'triumph' : null;
     case 'nation': return e.crown ? 'triumph' : 'notify';
     case 'saga': return e.how === 'won' || (e.how === 'end' && e.id !== 'zero') ? 'triumph' : e.how === 'lost' || e.how === 'end' ? 'loss' : e.how === 'pick' ? null : 'notify';
@@ -1557,6 +1797,7 @@ function eventSound(e: GameEvent, p: number): Sfx | null {
     case 'pocket': return e.by === p ? 'triumph' : e.owner === p ? 'alarm' : null;
     case 'strikeHome': return e.country === p ? 'alarm' : null;
     case 'motion': return 'notify';
+    case 'exact': return 'notify';
     case 'exile': return e.what === 'back' ? 'triumph' : 'alarm';
     case 'era': return e.country === p && (e.what === 'title' || e.what === 'legacy') ? 'triumph' : null;
     case 'demand': return e.how === 'new' ? 'notify' : e.how === 'kept' ? 'triumph' : null;
@@ -1574,9 +1815,9 @@ const goHint = (): string => `<p class="hint gohint"><span>${esc(t('ordersHeld')
 const ordered = () => { if (!speed) heldDay = s.day; };
 
 /** Befehl eines Knopfs aus den Fenstern ausführen. */
-function runCommand(cmd: Command) {
+function runCommand(cmd: Command): boolean {
   hoverKey = '';
-  if (s.player < 0 || gameOver) return;
+  if (s.player < 0 || gameOver) return false;
   sitSeen = null;
   const gold = s.countries[s.player].treasury, ok = applyCommand(s, s.player, cmd);
   if (ok) coachDid.add(cmd.t);
@@ -1593,6 +1834,7 @@ function runCommand(cmd: Command) {
   if (ok && cmd.t === 'lead' && cmd.act === 'start' && speed) { setSpeed(0); dilemmaPaused = true; }
   if (cmd.t === 'showdown' && !s.showdown && dilemmaPaused) { if (speed === 0 && !enemiesOf(s, s.player).length) setSpeed(lastSpeed); dilemmaPaused = false; }
   render();
+  return ok;
 }
 
 /** Zielwahl für einen Fernschlag ein- oder ausschalten; zeigt die Reichweite auf der Karte. */
@@ -1634,7 +1876,7 @@ function fireAt(cell: number) {
 
 /** Nächste Kartenansicht (Taste L); ohne eigenes Land gibt es keine diplomatische. */
 function nextMode(): MapMode {
-  const list = MAP_MODES.filter((m) => (m !== 'diplomacy' || s.player >= 0) && (s.cities || m === 'political' || m === 'diplomacy'));
+  const list = MAP_MODES.filter((m) => ((m !== 'diplomacy' && m !== 'might') || s.player >= 0) && (s.cities || m === 'political' || m === 'diplomacy'));
   return list[(list.indexOf(view.mode) + 1) % list.length];
 }
 
@@ -1649,8 +1891,9 @@ function bindInput() {
   const unlock = () => audio.unlock();
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
-  let downAt: { x: number; y: number; button: number } | null = null;
+  let downAt: { x: number; y: number; button: number; t: number } | null = null;
   const el = view.app.canvas;
+  el.addEventListener('wheel', () => { if (s.player < 0) reporter.touch(performance.now()); }, { passive: true });
   // Rahmenauswahl: Umschalt + Ziehen wählt alle eigenen Armeen im Rahmen.
   let box: { x: number; y: number } | null = null;
   const local = (e: PointerEvent) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -1659,7 +1902,8 @@ function bindInput() {
   el.addEventListener('pointerdown', (e) => {
     if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) document.activeElement.blur();
     window.focus();
-    downAt = { x: e.clientX, y: e.clientY, button: e.button };
+    if (s.player < 0) reporter.touch(performance.now());
+    downAt = { x: e.clientX, y: e.clientY, button: e.button, t: performance.now() };
     if (e.shiftKey && e.button === 0 && e.pointerType === 'mouse' && started && s.player >= 0 && !gameOver) {
       box = local(e);
       view.viewport.plugins.pause('drag');
@@ -1688,13 +1932,13 @@ function bindInput() {
     if (!downAt || Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 6) return;
     // Maus: links wählt aus, rechts schickt Armeen los. Touch: Tippen schickt ausgewählte Armeen los.
     const mode = downAt.button === 2 ? 'move' : e.pointerType === 'mouse' ? 'select' : 'tap';
-    onTap(q.x, q.y, e.shiftKey, mode);
+    onTap(q.x, q.y, e.shiftKey || (mode === 'tap' && selected.size > 0 && performance.now() - downAt.t > HOLD_MS), mode); // langer Druck: dazu wählen
   });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
   window.addEventListener('keyup', (e) => { const k = mapKey(e.key, e.code); if (k) keysHeld.lift(k); });
   window.addEventListener('blur', () => keysHeld.drop());
   window.addEventListener('keydown', (e) => {
-    if ((e.target instanceof HTMLInputElement && !(e.key === 'Escape' && soundPanel.contains(e.target))) || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((e.target instanceof HTMLInputElement && !(e.key === 'Escape' && (soundPanel.contains(e.target) || (e.target.type === 'search' && !e.target.value)))) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === 'F11' && isDesktopApp()) { e.preventDefault(); void toggleFullscreen(); return; }
     // Nach der physischen Taste, damit Ziffernblock, Feststelltaste und andere Tastaturlayouts gleich wirken
     const code = e.code;
@@ -1711,14 +1955,14 @@ function bindInput() {
     }
     if (e.repeat && code !== 'KeyR') return;
     if (bareOn() && code !== 'Space' && !digit && !'lmf'.includes(k)) { setBare(false, ui); if (k === 'k' || e.key === 'Escape') return; }
-    if (code === 'Space' || e.key === ' ') { e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started) setSpeed(speed ? 0 : lastSpeed); }
+    if (code === 'Space' || e.key === ' ') { if (!started && e.target instanceof HTMLButtonElement) return; /* im Hauptmenü drückt sie den Knopf */ e.preventDefault(); if (helpOpen) { act('helpOff', 0); return; } if (!gameOver && started && !atResult()) { /* wer einen Film mit der Leertaste überspringt, soll den Schluss nicht verpassen */ if (speed && holding()) deck.release(); else setSpeed(speed ? 0 : lastSpeed); render(); } }
     else if (digit) { e.preventDefault(); if (!gameOver && started) act('speed', Number(digit)); }
     else if (e.key === 'Escape') {
       // Erst Fenster und Armeen abwählen, beim nächsten Esc auch das Land (zurück zur Übersicht)
       if (poster) { closePoster(); render(); return; }
       if (aim) { setAim(''); render(); return; }
       if (helpOpen) { closeHelp(); render(); return; }
-      if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
+      if (!started) { if (soundOpen || savesOpen || newsOpen || chalOpen || arcadeOpen || sagaPickOpen) { soundOpen = savesOpen = newsOpen = chalOpen = arcadeOpen = sagaPickOpen = false; renderSound(); } else if (view.selectedCountry >= 0) { view.selectedCountry = -1; view.invalidate(); } else if (!titleOpen) titleOpen = true; render(); return; }
       if (win || modeMenu) { win = ''; modeMenu = false; render(); return; }
       // Ist nichts mehr offen, öffnet Esc das Menü mit Einstellungen und dem Weg zum Startbildschirm
       const idle = !selected.size && !soundOpen && !savesOpen && !rankOpen && !resultOpen && !gameOver && !introOpen && view.selectedCountry < 0;
@@ -1730,9 +1974,11 @@ function bindInput() {
     else if (k === 'a' && playing) { audio.play('select'); act('all', 0); }
     else if (k === 'h' && started && s.player >= 0) centerOn(s.countries[s.player].capital);
     else if (k === 'n' && playing) nextIdleArmy();
+    else if (/^(Digit|Numpad)[5-9]$/.test(code) && playing) { e.preventDefault(); const i = Number(code.slice(-1)) - SQUAD_KEY; if (!e.shiftKey) act('squad', i); else if (keepSquad(s, selected, i) >= 0) { audio.play('select'); render(); } }
     else if (k === 'v' && playing && selected.size) act('auto', 0);
     else if (k === 'd' && started && s.player >= 0) act('diplo', 0);
     else if (k === 'k' && started) { showBare(); render(); }
+    else if ((k === 'g' || e.key === '/') && started) { e.preventDefault(); openLookup(); }
     else if (k === 'l' && started) { view.mode = nextMode(); render(); }
     else if (/^F[1-9]$/.test(e.key) && playing && s.cities) { e.preventDefault(); audio.play('click'); act('win', Number(e.key.slice(1)) - 1); }
     else if (e.key === '?') { act(helpOpen ? 'helpOff' : 'help', win ? helpIndex(WIN_TOPIC[win]) : -1); }
@@ -1751,14 +1997,22 @@ function bindInput() {
   };
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
-  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
+  ui.addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.matches('[data-drill]')) { findDrill(el.value); const box = ui.querySelector('.drillbook')!; box.innerHTML = bookHtml(started ? winCtx() : arcadeCtx()); touched(ui, box); return; } if (el.matches('[data-find]')) findLand(el); else if (el.matches('[data-look]')) { lookQ = el.value; const box = ui.querySelector('.maphits')!; box.innerHTML = lookList(); touched(ui, box); } else if (el.matches('[data-help]')) { helpQuery = el.value; const box = ui.querySelector('.helplist')!; box.innerHTML = helpList(helpCtx()); touched(ui, box); } });
   ui.addEventListener('keydown', (e) => {
     const el = e.target as HTMLInputElement;
     if ((e.key === 'Enter' || e.key === ' ') && el.matches('.seachart .mark')) { e.preventDefault(); el.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
     if (e.key === 'Enter' && el.matches('[data-help]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.helplist button')?.click();
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && el.closest('.modes')) { // mit den Pfeilen durch Treffer und Kartenansichten
+      const list = [...ui.querySelectorAll<HTMLElement>('.modes input, .modes button')].filter((b) => b.offsetParent), n = list.indexOf(el);
+      list[(n + (e.key === 'ArrowDown' ? 1 : list.length - 1)) % list.length]?.focus(); e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.key === 'Enter' && el.matches('[data-look]')) ui.querySelector<HTMLButtonElement>('.maphits button')?.click();
+    if (e.key === 'Escape' && el.matches('[data-look]')) { e.stopPropagation(); modeMenu = false; render(); }
     if (e.key === 'Enter' && el.matches('[data-find]') && el.value.trim()) ui.querySelector<HTMLButtonElement>('.picks button')?.click();
   });
   ui.addEventListener('click', (e) => {
+    const src = (e.target as HTMLElement).closest<HTMLElement>('[data-a]'), nth = src && !focusBox ? openers(src.dataset.a!).indexOf(src) : -1;
+    if (nth >= 0) opener = [src!.dataset.a!, nth];
     const wait = (e.target as HTMLElement).closest<HTMLElement>('button[data-card]');
     if (wait) { // wartende Entscheidung aufschlagen: Die Auswahl macht ihr Platz
       audio.play('click');
@@ -1780,7 +2034,7 @@ function bindInput() {
       audio.play('click'); again(); window.setTimeout(again, SURE_MS + 50);
       return;
     }
-    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[]; for (const x of Array.isArray(c) ? c : [c]) runCommand(x); if (b.dataset.look) centerOn(Number(b.dataset.look)); if (b.dataset.sure) ui.querySelector('.side')?.scrollTo(0, 0); return; }
+    if (b.dataset.cmd) { const c = JSON.parse(b.dataset.cmd) as Command | Command[], list = Array.isArray(c) ? c : [c], sit = !!b.closest('.sit'); let ok = 0; for (const x of list) if (runCommand(x)) ok++; if (sit) quit(doneText(s, list, ok, name)); if (b.dataset.look) centerOn(Number(b.dataset.look)); if (b.dataset.sure) ui.querySelector('.side')?.scrollTo(0, 0); return; }
     const a = b.dataset.a!, v = Number(b.dataset.v);
     if (!OWN_SOUND.has(a)) audio.play('click');
     // Knöpfe mit Seite schlagen das Fenster genau dort auf, statt es beim zweiten Druck zu schließen
@@ -1788,7 +2042,7 @@ function bindInput() {
     if (pg !== undefined) { if (isPage(pg)) pageOf[PAGE_WIN[pg]] = pg; else delete pageOf[WINDOWS[v]]; if (a === 'win') win = ''; }
     if (b.dataset.sel) { view.selectedCountry = Number(b.dataset.sel); view.invalidate(); } // das Fenster zeigt gleich das genannte Land
     if (a === 'pick' && innerWidth <= 1000 && b.closest('.win')) win = ''; // auf kleinen Schirmen läge das Land sonst hinter dem Fenster
-    if (b.dataset.id !== undefined) void actSave(a, b.dataset.id);
+    if (b.dataset.id !== undefined) void (a === 'sagaEasy' ? actSave('load', b.dataset.id, 1) : actSave(a, b.dataset.id));
     else {
       const was = s, gold = s.countries[s.player]?.treasury ?? 0;
       act(a, a === 'recruit' ? (e.shiftKey ? 5 : 1) : v);
@@ -1797,14 +2051,16 @@ function bindInput() {
     }
   });
   document.body.append(fileInput, soundPanel, tip, boxEl);
-  mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }));
+  mountBulletin(() => t('close'), icon('X'), (n) => t('bl_more', { n }), () => t('nc_look'), icon('MapPin'));
   bulletinHold(() => speed === 0 || bareOn());
   mountCinema({ open: () => view.app.ticker.stop(), close: () => { syncTitle(); render(); }, icon: (n) => icon(n as keyof typeof ICONS) });
   onGfx(() => { view.applyQuality(); renderSound(); });
   soundPanel.addEventListener('input', (e) => {
     const el = e.target as HTMLInputElement;
     if (el.name.startsWith('pause_')) { pauseOn[el.name.slice(6) as PauseKey] = el.checked; savePause(); return; }
+    if (el.name === 'hear') { audio.hear(el.value); return; }
     if (el.name === 'slow') { slowOn = el.checked; try { localStorage.setItem('meridian.slow', slowOn ? '1' : '0'); } catch { /* egal */ } render(); return; }
+    if (el.name === 'mini') { setMini(el.checked); return; }
     if (el.name === 'near') { logNear = el.checked; try { localStorage.setItem('meridian.near', logNear ? '1' : '0'); } catch { /* egal */ } return; }
     if (el.name === 'night') {
       nightOn = view.night = el.checked;
@@ -1923,6 +2179,16 @@ async function goTitle(pick = false): Promise<void> {
 }
 const menuButton = (): string => `<button data-a="menu" ${leaving ? 'disabled' : ''} title="${esc(t('toMenuHint'))}">${icon('House')}${esc(t(leaving ? 'savingNow' : 'toMenu'))}</button>`;
 
+/** Kapitelanfang der Kampagne sichern, gleich nachdem der Tag verarbeitet ist. Klappt es nicht, geht das Spiel ohne diesen Stand weiter. */
+function keepChapter(ch: number): void {
+  setTimeout(() => { if (s.saga?.ch !== ch || !s.saga.open) return; settle(); void saveChapter(store, s, ch).then(afterSave).catch(console.error); });
+}
+const chapterRow = (): string => sagaChapters(saves.filter((e) => chapterOf(e.id)).map((e) => ({ id: e.id, ch: chapterOf(e.id), land: tagName(e.player ?? ''), flag: tagFlag(e.player ?? ''), date: fdateIso(e.gameDate) })), esc);
+/** Nach dem Ende der Kampagne: zurück zum Anfang des letzten Kapitels statt ganz von vorn. */
+function chapterAgain(lost: boolean): string {
+  const e = s.saga && lastChapter(saves, s);
+  return e ? `<button data-a="load" data-id="${esc(e.id)}"${lost ? ' aria-pressed="true"' : ''}>${icon('BookOpen')}${esc(t('sg_redo', { n: chapterOf(e.id) }))}</button>${lost && (s.settings.aiSkill ?? 1) > 0 ? `<button data-a="sagaEasy" data-id="${esc(e.id)}" title="${esc(t('skillPick'))}: ${esc(t('skill_' + ((s.settings.aiSkill ?? 1) - 1)))}">${icon('ArrowDown')}${esc(t('sg_redoEasy', { n: chapterOf(e.id) }))}</button>` : ''}` : '';
+}
 async function saveNow() {
   settle();
   const who = s.player >= 0 ? name(s.player) : t('watch');
@@ -1945,7 +2211,8 @@ function adopt(n: GameState): void {
   s = n; day.drop();
   attachWorld(s, scn);
   openCity = -1; setAim('');
-  gameOver = false; stopFilms();
+  // Gespeichert, als das Land schon untergegangen war: Dann geht es am Ende weiter (zuschauen, neu anfangen), nicht mit Ratschlägen
+  gameOver = s.player >= 0 && !s.exile && !s.countries[s.player].alive; overExile = false; stopFilms();
   clearBulletins();
   speed = 0;
   selected.clear();
@@ -1967,20 +2234,22 @@ async function leap(to: number): Promise<void> {
   settle(); leaping = true; if (speed) setSpeed(0); render();
   try {
     const n = await clockLeap(s, to);
-    if (n) { const evs = n.events.splice(0); adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
+    if (n) { const evs = n.events.splice(0); if (s.game) n.game = s.game; adopt(n); win = ''; handleEvents(evs); audio.play('cheer'); }
   } catch { /* der Stand passt nicht mehr: Dann bleibt alles, wie es ist */ } finally { leaping = false; }
   render();
 }
 
 let backOpen = false, backFresh = false; // Rückblick nach dem Laden, bis die Partie weitergeht
-async function actSave(a: string, id: string) {
+async function actSave(a: string, id: string, ease = 0) {
   if (a !== 'del') pendingDelete = '';
   try {
     if (a === 'load') {
-      const r = await loadFromSlot(store, id);
+      const r = chapterOf(id) ? { ...await loadChapter(store, id), older: false } : savesOpen ? { ...await loadFromSlot(store, id), older: false } : await loadNewest(store, id); // aus der Liste genau dieser Stand, bei „Fortsetzen“ notfalls ein älterer
+      if (chapterOf(id) && s.saga && (atResult() || gameOver)) r.state.settings.aiSkill = Math.max(0, Math.min(s.settings.aiSkill ?? 1, r.state.settings.aiSkill ?? 1) - ease); // wer es sich leichter gemacht hat, behält das beim nächsten Versuch
       adopt(r.state);
+      if (r.older) pauseNote = 'sav_older';
       started = true;
-      savesOpen = false;
+      savesOpen = sagaPickOpen = false;
       saveMsg = r.migrated ? t('migrated') : '';
       backOpen = worthBack(s) && !s.result; backFresh = false; introOpen = false;
       if (s.player >= 0 && s.countries[s.player].alive) focusCountry(s.player);
@@ -1988,11 +2257,11 @@ async function actSave(a: string, id: string) {
     else if (a === 'del') {
       if (pendingDelete === id) { await store.delete(id); pendingDelete = ''; } else pendingDelete = id;
     }
-  } catch (e) { saveMsg = saveError(e); }
+  } catch (e) { saveMsg = saveError(e); savesOpen = true; } // sonst passiert am Startbildschirm scheinbar nichts
   await refreshSaves();
 }
 
-const FINGER_RADIUS = 22;
+const FINGER_RADIUS = 22, HOLD_MS = 450;
 /** Eigene (oder beliebige) Armee unter einer Bildschirmposition, gemessen am gezeichneten Kreis. */
 function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): number {
   // Mit dem Finger mindestens 44 px Trefferfläche (22 px Radius), auch wenn der Kreis kleiner gezeichnet ist
@@ -2011,6 +2280,7 @@ function armyAt(sx: number, sy: number, ownOnly: boolean, finger = false): numbe
   return hit;
 }
 
+let addArmies = false; // „Weitere Armee“ gedrückt: Tippen auf eigene Armeen nimmt sie zur Auswahl dazu
 function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' | 'tap') {
   if (bareOn()) return; // hier wird nur geschaut
   if (soundOpen) { soundOpen = false; renderSound(); } // wer auf die Karte tippt, ist mit den Einstellungen fertig
@@ -2026,12 +2296,15 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
     return;
   }
   // Großzügige Fingerfläche nur, solange nichts gewählt ist: sonst würde ein Tipp neben die Armee als Marschziel sie neu wählen
-  const hit = armyAt(sx, sy, true, mode === 'tap' && !canMove);
+  const more = addArmies && canMove, hit = armyAt(sx, sy, true, mode === 'tap' && (!canMove || more || shift));
+  if (hit < 0) addArmies = false;
   if (hit >= 0) {
     // Übereinanderliegende Armeen (gleiche Zelle, gleiches Ziel) werden zusammen gewählt
-    const h = s.armies.find((a) => a.id === hit)!;
+    const own = s.armies.find((a) => a.id === hit)!;
+    // Einführung: Liegt die Flotte im Hafen neben der Armee, zählt ein Tipp auf sie für die Armee. Otto will sie gleich über Land schicken.
+    const h = introOpen && COACH_STEPS[coachAt] === 'army' && own.owner === s.player && own.kind === 'fleet' ? coachArmy() ?? own : own;
     const stack = s.armies.filter((a) => a.owner === h.owner && a.cell === h.cell && a.next === h.next).map((a) => a.id);
-    if (!shift) selected.clear();
+    if (!shift && !more) selected.clear();
     if (stack.every((id) => selected.has(id))) for (const id of stack) selected.delete(id);
     else { for (const id of stack) selected.add(id); audio.play('select'); }
     render();
@@ -2042,7 +2315,8 @@ function onTap(sx: number, sy: number, shift: boolean, mode: 'select' | 'move' |
   const o = s.owner[cell];
   // Einführung: Wer knapp daneben klickt, bekommt trotzdem die nächste Armee
   if (introOpen && COACH_STEPS[coachAt] === 'army' && o === s.player) {
-    const near = s.armies.filter((a) => a.owner === o).sort((a, b) => cellDistance(a.cell, cell, s.W) - cellDistance(b.cell, cell, s.W))[0];
+    const mine = s.armies.filter((a) => a.owner === o), foot = mine.filter((a) => a.kind !== 'fleet');
+    const near = (foot.length ? foot : mine).sort((a, b) => cellDistance(a.cell, cell, s.W) - cellDistance(b.cell, cell, s.W))[0];
     if (near) { for (const a of s.armies) if (a.owner === o && a.cell === near.cell) selected.add(a.id); audio.play('select'); render(); return; }
   }
   const neutral = o !== 0xffff && o !== s.player && !atWar(s, s.player, o) && !hasAccess(s, s.player, o);
@@ -2094,7 +2368,8 @@ function boxSelect(x0: number, y0: number, x1: number, y1: number) {
   render();
 }
 
-/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
+/** Abstand zweier Zellen in Feldern, auch über den Kartenrand hinweg. */
+const gap = (cell: number, from: number) => { const x = Math.abs((cell % s.W) - (from % s.W)); return Math.hypot(Math.min(x, s.W - x), Math.floor(cell / s.W) - Math.floor(from / s.W)); };
 /** Die Armee, auf die der Berater zeigt: die in der Hauptstadt, sonst irgendeine an Land. */
 const coachArmy = () => { const p = s.player, mine = s.armies.filter((a) => a.owner === p); return mine.find((x) => x.cell === s.countries[p].capital && x.kind !== 'fleet') ?? mine.find((x) => x.kind !== 'fleet') ?? mine[0]; };
 /** Wohin der Spieler in der Einführung tippen soll: auf seine Armee, dann auf eine Stadt als Ziel, später auf ein Nachbarland. */
@@ -2104,23 +2379,53 @@ function coachSpots(): { cell: number; army?: number }[] {
   if (COACH_STEPS[coachAt] === 'move') {
     const from = s.armies.find((a) => selected.has(a.id) && a.kind !== 'fleet')?.cell;
     if (from === undefined) return [];
-    const far = (cell: number) => Math.hypot((cell % s.W) - (from % s.W), Math.floor(cell / s.W) - Math.floor(from / s.W));
+    const far = (cell: number) => gap(cell, from);
     const goal = citiesOf(s, s.player).map((i) => s.cities![i].cell).filter((c) => far(c) >= 4).sort((x, y) => far(x) - far(y))[0];
     return goal === undefined ? [] : [{ cell: goal }];
   }
-  return COACH_STEPS[coachAt] === 'land' ? s.stats[s.player].neighbors.filter((n) => s.countries[n].alive).sort((a, b) => s.stats[b].cells - s.stats[a].cells).slice(0, 2).map((n) => ({ cell: s.countries[n].capital })) : [];
+  if (COACH_STEPS[coachAt] !== 'land') return [];
+  // Unter den sechs größten Nachbarn die zwei nächsten: groß genug zum Antippen, und ihre Ringe liegen nicht hinter der Tafel des Beraters.
+  const home = s.countries[s.player].capital, cap = (n: number) => s.countries[n].capital;
+  return s.stats[s.player].neighbors.filter((n) => s.countries[n].alive).sort((a, b) => s.stats[b].cells - s.stats[a].cells).slice(0, 6).sort((a, b) => gap(cap(a), home) - gap(cap(b), home)).slice(0, 2).map((n) => ({ cell: cap(n) }));
 }
+/** Handy, Einführung: Am oberen Kartenrand lässt sich nichts nach unten rücken, der Norden bliebe hinter dem Berater. So nah heran liegt die Zelle darunter frei. */
 const coachZoom = (cell: number) => (introOpen && view.viewport.screenHeight > view.viewport.screenWidth ? Math.min(3, (0.46 * view.viewport.screenHeight) / ((Math.floor(cell / s.W) + 0.5) * CELL)) : 0);
 
-function centerOn(cell: number) {
-  const vp = view.viewport, near = coachZoom(cell);
-  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL, y: (Math.floor(cell / s.W) + 0.5) * CELL }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
+/** Am Handy den Blick auf die Weltkarte freimachen: Fenster zu, offene Karten auf „Wartet auf deine Antwort“. */
+function clearView() {
+  if (innerWidth <= 1000) win = ''; // auf kleinen Schirmen verdeckt das Fenster die Karte
+  if (matchMedia('(max-width:640px)').matches) deck.postponeAll(openCards().map((c) => c.id));
+}
+/** Am Computer liegt die freie Karte zwischen Menüleiste oder Fenster links und den Tafeln rechts: So weit rückt die Mitte. */
+function freeShift(): number {
+  const edge = (q: string) => ui.querySelector(q)?.getBoundingClientRect(), left = ((win && edge('.win')) || edge('.dock'))?.right ?? 0, right = edge('.right')?.left ?? innerWidth;
+  return right - left > 240 ? (innerWidth - right - left) / 2 : 0;
+}
+/** „Auf der Karte zeigen“: heranholen, Platz schaffen und den Ort einige Sekunden lang einkreisen. */
+function showCell(cell: number, zoom = 1.4) {
+  if (innerWidth < 1800) win = ''; // daneben bliebe kaum Karte frei
+  clearView(); centerOn(cell, zoom); view.pointAt(cell);
+}
+/** zoom: mindestens so nah heran */
+function centerOn(cell: number, zoom = 0) {
+  const vp = view.viewport, near = Math.max(zoom, coachZoom(cell));
+  // Der Ort steht in der Mitte der freien Fläche: hochkant liegen die Tafeln unten, in der Einführung oben der Berater, quer am Handy rechts.
+  const z = Math.max(near, vp.scale.x), up = matchMedia('(max-width:640px)').matches;
+  const down = up ? (vp.screenHeight * (introOpen ? -0.06 : 0.14)) / z : 0, side = up ? 0 : innerWidth <= 1000 ? (innerHeight <= 500 ? (vp.screenWidth * 0.14) / z : 0) : freeShift() / z;
+  vp.animate({ position: { x: (cell % s.W + 0.5) * CELL + side, y: (Math.floor(cell / s.W) + 0.5) * CELL + down }, ...(near > vp.scale.x ? { scale: near } : {}), time: 450, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
+/** Der Name steht auf der größten Landfläche. Bei Dänemark ist das Grönland, weit weg von Kopenhagen: Dann zählt die Hauptstadt. */
+function farName(c: number): boolean {
+  const st = s.stats[c], cap = s.countries[c].capital;
+  if (s.owner[cap] !== c) return false;
+  const far = cellDistance(Math.floor(st.labelY) * s.W + Math.floor(st.labelX), cap, s.W);
+  return far > 60 && far > st.labelW * 0.6;
+}
 /** Zum Spielstart auf das eigene Land zoomen, damit es nicht winzig in der Weltkarte liegt. */
 function focusCountry(c: number) {
-  const st = s.stats[c];
-  const w = Math.max(14, st.labelW) * CELL;
+  const st = s.stats[c], split = farName(c);
+  const w = Math.max(14, split ? 24 : st.labelW) * CELL;
   const vp = view.viewport;
   // Hochkant (Handy): Karte höher als der Bildschirm zoomen, sonst klemmt sie mittig und lässt sich nicht nach oben/unten schieben
   const tall = vp.screenHeight > vp.screenWidth ? (1.4 * vp.screenHeight) / vp.worldHeight : 0;
@@ -2129,28 +2434,72 @@ function focusCountry(c: number) {
   const fit = (vp.screenWidth * (tall ? 0.5 : 0.3)) / w, scale = Math.max(coachZoom(cap), Math.min(st.cells <= 12 ? 2.42 : 2.05, Math.max(vp.scale.x, fit > 1.35 ? Math.max(1.75, fit) : fit, tall, 0.75 * near))); // passt das Land ins Bild, so nah, dass Städte und Wahrzeichen stehen; mindestens so nah, dass Armeen und Städte eines Riesenlands zu erkennen sind
   const phone = innerWidth <= 640, dy = tall && phone ? (vp.screenHeight * (introOpen ? -0.06 : 0.18)) / scale : 0; // Handy: unten liegt der Steckbrief, in der Einführung oben der Berater
   // Rechner: Bei großen Ländern rückt die Mitte ein Stück zum Land hin, die Hauptstadt bleibt dabei gut im Bild
-  let off = st.labelX - (cap % s.W + 0.5);
+  let off = split ? 0 : st.labelX - (cap % s.W + 0.5);
   if (off > s.W / 2) off -= s.W; else if (off < -s.W / 2) off += s.W;
   const reach = (vp.screenWidth * 0.16) / scale / CELL, dx = tall ? 0 : Math.max(-reach, Math.min(reach, off * 0.5));
   const side = phone ? 0 : (innerHeight <= 500 ? vp.screenWidth * 0.15 : 120 * uiz) / scale; // rechts liegt die breite Seitenleiste, links nur die schmale Leiste: Mitte des freien Teils
   view.viewport.animate({ position: { x: (cap % s.W + 0.5 + dx) * CELL + side, y: (Math.floor(cap / s.W) + 0.5) * CELL + dy }, scale, time: 700, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
+/** Nach der eigenen Kriegserklärung zur Front fahren: Bei Riesen wie Russland zeigt die Karte sonst die halbe Welt. Liegt sie schon nah und im Bild, bleibt der Blick, wo er ist. */
+function focusFront(foe: number) {
+  const cap = s.countries[s.player].capital, W = s.W, line = frontLine(foe), vp = view.viewport;
+  if (!line) return;
+  const at = nearest(line, cap), near = line.filter((i) => line.length === 2 || gap(i, at) <= FRONT_REACH), x0 = at % W;
+  let x = 0, y = 0, wide = 0;
+  for (const i of near) { const d = ((i % W) - x0 + W * 1.5) % W - W / 2; x += d; y += Math.floor(i / W); wide = Math.max(wide, Math.abs(d)); }
+  const cx = x0 + x / near.length + 0.5, cy = y / near.length + 0.5, sw = vp.screenWidth, sh = vp.screenHeight, phone = sh > sw && sw <= 640;
+  const q = vp.toScreen(cx * CELL, cy * CELL), seen = q.x > sw * (phone ? 0.2 : 0.3) && q.x < sw * (phone ? 0.8 : 0.7) && q.y > sh * 0.28 && q.y < sh * (phone ? 0.5 : 0.7); // unten links liegen die Meldungen, oben die Eilmeldung
+  const scale = Math.max(vp.scale.x, phone ? (1.4 * sh) / vp.worldHeight : 0, Math.min(1.75, Math.max(0.9, (sw * 0.25) / ((wide * 2 + 8) * CELL))));
+  if (seen && scale === vp.scale.x) return;
+  const side = phone ? 0 : 120 * uiz; // rechts steht das Länderfeld, am Handy unten
+  vp.animate({ position: { x: cx * CELL + side / scale, y: cy * CELL + (phone ? sh * 0.16 : -sh * 0.06) / scale }, scale, time: 900, ease: 'easeInOutSine', removeOnInterrupt: true });
+}
+const FRONT_REACH = 22;
+const nearest = (l: readonly number[], to: number): number => l.reduce((b, i) => (gap(i, to) < gap(b, to) ? i : b));
+/** Eigene Felder an der Grenze; liegt ein Meer dazwischen, die beiden nächsten Küsten. Ist es ein ganzer Ozean, gibt es keine Front zu zeigen. */
+function frontLine(foe: number): number[] | null {
+  const line = borderCells(s, foe);
+  if (line.length) return line;
+  const of = (c: number) => [...s.landCells].filter((i) => s.owner[i] === c), theirs = of(foe), ours = of(s.player);
+  if (!theirs.length || !ours.length) return null;
+  const there = nearest(theirs, s.countries[s.player].capital), here = nearest(ours, there);
+  return gap(here, there) > FRONT_REACH * 2 ? null : [here, there];
+}
+
 /** Länderwahl: auf das Land fliegen und es neben (Handy: über) den Steckbrief rücken. */
 function showPick(c: number) {
+  if (farName(c)) { focusCountry(c); return; }
   const st = s.stats[c], vp = view.viewport, sw = vp.screenWidth, sh = vp.screenHeight;
-  const phone = sh > sw, w = Math.max(24, st.labelW) * CELL;
+  const phone = sh > sw, dwarf = st.cells <= 60, w = Math.max(dwarf ? 12 : 24, st.labelW) * CELL; // Zwerge wie Luxemburg sieht man erst aus der Nähe
   const world = Math.max(sw / vp.worldWidth, phone ? sh / vp.worldHeight : 0);
-  const fit = Math.min(0.9, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  const low = phone && sw <= 640 ? 0.24 : 0; // am Handy liegt unten der Steckbrief: Das Land soll darüber in der Mitte stehen
+  // Hohe, schmale Länder wie Norwegen oder Italien: Auch oben und unten soll nichts abgeschnitten sein
+  const rows = st.samples.filter((i) => Math.abs((((i % s.W) - st.labelX + s.W * 1.5) % s.W) - s.W / 2) <= st.labelW * 2 + 6).map((i) => Math.floor(i / s.W)).sort((a, b) => a - b), at = (q: number) => rows[Math.floor((rows.length - 1) * q)] ?? st.labelY;
+  const h = (at(0.95) - at(0.05) + 4) * CELL, room = (sh * (phone && sw <= 640 ? 0.27 : 0.62)) / h, tall = !dwarf && h > w * 1.2, y = tall ? (at(0.95) + at(0.05) + 1) / 2 : st.labelY;
+  const cap = dwarf ? 1.7 : tall ? Math.min(0.9, Math.max(world * 1.25, room)) : 0.9;
+  let fit = Math.min(cap, Math.max(world * 1.25, (sw * (phone ? 0.4 : 0.2)) / w));
+  // Länder im Süden: Weit weg schlägt die Karte am unteren Rand an, und das Land bleibt halb verdeckt. Näher heran geht es, solange es ins Bild passt
+  if (low) fit = Math.max(fit, Math.min(dwarf ? 1.7 : 0.9, (sh * (0.5 + low)) / Math.max(1, vp.worldHeight - y * CELL), (sw * 0.95) / w));
   // Im Spiel nicht unnötig herauszoomen: Passt das Land beim jetzigen Abstand ins Bild, bleibt er
-  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 ? vp.scale.x : fit;
+  const scale = started && vp.scale.x > fit && w * vp.scale.x <= sw * 0.6 && (!tall || vp.scale.x <= room) ? vp.scale.x : fit;
   // Beim Start liegt der Steckbrief links, im Spiel rechts, nur am Handy unten
-  const [dx, dy] = phone && sw <= 640 ? [0, sh * 0.22] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
-  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: st.labelY * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
+  const [dx, dy] = phone && sw <= 640 ? [0, sh * low] : [started ? -Math.min(160, sw * 0.14) : Math.min(200, sw * 0.24), 0];
+  vp.animate({ position: { x: st.labelX * CELL - dx / scale, y: y * CELL + dy / scale }, scale, time: 800, ease: 'easeInOutSine', removeOnInterrupt: true });
 }
 
 let idleIdx = 0;
 /** Nächste untätige eigene Armee auswählen und hinspringen (Taste N). */
+/** Gruppe auswählen; ist sie schon gewählt, springt die Karte zu ihrer stärksten Armee. */
+function pickSquad(i: number): void {
+  const ids = squadIds(s, i);
+  if (!ids.length) return;
+  audio.play('select');
+  if (squadOn(s, selected) === i) { centerOn(s.armies.filter((a) => ids.includes(a.id)).reduce((b, a) => (a.strength > b.strength ? a : b)).cell); clearView(); return; }
+  selected.clear(); for (const id of ids) selected.add(id);
+  view.selectedCountry = -1; view.invalidate();
+}
+const squads = (): string => squadBar(s, selected, { adding: addArmies && selected.size > 0, esc, icon: (n) => icon(n as keyof typeof ICONS), fmt, touch: touchUI() });
 function nextIdleArmy() {
   const idle = s.armies.filter((a) => a.owner === s.player && a.next < 0 && !a.battle && !a.retreating);
   const list = idle.length ? idle : s.armies.filter((a) => a.owner === s.player);
@@ -2215,14 +2564,14 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
       const morale = stack.reduce((v, x) => v + x.morale * x.strength, 0) / Math.max(1, men);
       lines.push(`<b>${esc(stack.length > 1 ? t(allFleet(stack) ? 'tipFleets' : 'tipArmies', { n: stack.length, name: name(a.owner) }) : t(allFleet(stack) ? 'tipFleet' : 'tipArmy', { name: name(a.owner) }))}</b>`, esc(t(allFleet(stack) ? 'tipFleetInfo' : 'tipArmyInfo', { men: fmt(men), morale: Math.round(morale * 100) })));
       if (a.retreating) lines.push(esc(t('tipRetreat')));
-      else if (a.battle) lines.push(`<span class="bad">${esc(t('tipBattle'))}</span>`);
+      else if (a.battle) { const w = a.owner === s.player ? fightWhy.get(a.id)?.word : undefined; lines.push(`<span class="${w === 'good' ? 'good' : 'bad'}">${esc(t('tipBattle'))}${w ? `. ${esc(t('fgt_' + w))}` : ''}</span>`); }
       else if (a.siege) {
         lines.push(esc(siegeText(a)));
       } else if (a.owner === p && men < ARMY_SIZE * stack.length && isCore(s, a.cell, p)) lines.push(esc(t('tipReinforce')));
       if (s.cities) {
         const kinds = UNIT_KINDS.map((u) => [u, stack.filter((x) => (x.kind ?? 'inf') === u).length] as const).filter((x) => x[1]);
         const xp = stack.reduce((v, x) => v + (x.xp ?? 0), 0) / stack.length;
-        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? ` · ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
+        lines.push(esc(kinds.map(([u, n]) => (n > 1 ? `${n} × ` : '') + t('u_' + u)).join(', ') + (xp >= 0.05 ? `, ${t('xp')} ${Math.round(xp * 100)}${percent()}` : '')));
         for (const x of stack) if (x.lore) lines.push(`<b>${esc(loreName(s, x.lore))}</b>`);
         for (const x of stack) if (x.gen) lines.push(`★ ${esc(x.gen.name)}, ${esc([x.gen.trait, ...(x.gen.extra ?? [])].map((g) => t('gt_' + g)).join(', '))} (${esc(t('genLevel', { n: generalLevel(x.gen.xp) }))})`);
       }
@@ -2255,24 +2604,32 @@ function hover(sx: number, sy: number, cx: number, cy: number) {
     if (herd) lines.push(`<b>${esc(t('zoo_' + herd))}</b>`, `<span class="hint">${esc(t(`zoo_${herd}_s`))}</span>`);
     if (army < 0 && o !== 0xffff && view.mode === 'stability') lines.push(`${esc(t('stab'))}: ${Math.round(s.countries[o].stab ?? 60)}`);
     if (army < 0 && o !== 0xffff && view.mode === 'tech') lines.push(`${esc(t('techCount'))}: ${s.countries[o].techs?.length ?? 0}`);
+    if (army < 0 && o !== 0xffff && view.mode === 'might' && p >= 0 && o !== p) { const g = mightOf(s, o); if (g >= 0) lines.push(esc(t('mgt_tip', { v: fmt(mightRatio(s, o)) }))); }
     tip.innerHTML = lines.map((l) => `<div>${l}</div>`).join('');
   }
   placeTip(cx, cy);
 }
 
+/** Name der Stadt oder des Landes, dessen Sitz diese Zelle ist. */
+const placeName = (cell: number): string => { const c = cityAt(s, cell); return c >= 0 ? cityName(s, c, lang()) : name(s.owner[cell]); };
 /** Welche Stadt oder Hauptstadt eine Armee gerade belagert und wie lange es noch dauert. */
 function siegeText(a: GameState['armies'][number]): string {
-  const ax = a.cell % s.W, ay = Math.floor(a.cell / s.W);
-  let label = '', cell = -1;
-  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-    const y = ay + dy, i = y * s.W + ((ax + dx + s.W) % s.W);
-    if (y < 0 || y >= s.H || s.owner[i] === 0xffff || !atWar(s, a.owner, s.owner[i])) continue;
-    const c = cityAt(s, i), cap = s.countries[s.owner[i]].capital === i;
-    if (s.cities && siegeNeed(s, i) <= 0) continue; // unbefestigte Städte fallen sofort
-    if (cap || (c >= 0 && cell < 0)) { cell = i; label = c >= 0 ? cityName(s, c, lang()) : name(s.owner[i]); if (cap) break; }
+  const x = siegeInfo(s, a);
+  return x ? t('sge_on', { c: placeName(x.cell), n: x.left }) : t('as_siege');
+}
+/** Belagerung im Armeepanel: Fortschritt, oder was sie noch verhindert. */
+function siegeLine(list: GameState['armies']): string {
+  if (list[0].owner !== s.player) return '';
+  const seen = new Map<number, SiegeInfo>();
+  for (const a of list.slice(0, 40)) {
+    const x = siegeInfo(s, a), y = x && seen.get(x.cell);
+    if (x && x.block !== 'march' && (!y || (y.block && !x.block) || (y.block === x.block && x.left < y.left))) seen.set(x.cell, x);
   }
-  if (cell < 0) return t('tipSiege', { d: a.siege, n: '?' });
-  return s.cities ? t('siege2', { c: label, d: a.siege, n: siegeNeed(s, cell) }) : t('tipSiege', { d: a.siege, n: siegeDays(s, s.owner[cell]) });
+  return [...seen.values()].slice(0, 2).map((x) => {
+    const c = placeName(x.cell);
+    if (x.block) return `<div class="course bad"><b>${esc(t('sge_wait', { c }))}</b><small>${esc(t('sge_guard'))}</small></div>`;
+    return `<div class="course good"><b>${esc(t('sge_on', { c, n: x.left }))}</b><small>${esc(t('sge_stay', { date: fdate(s.day + x.left) }))}</small><span class="bar ok"><i style="width:${Math.round(Math.max(0, 1 - x.left / x.total) * 100)}%"></i></span></div>`;
+  }).join('');
 }
 
 /** Zeigt das Ziel eines Vorrückbefehls auf der Karte an (Hauptstadt des Feindes). */
@@ -2292,17 +2649,21 @@ function act(a: string, v: number) {
   if (helpOpen && ['win', 'saves', 'rank', 'title', 'budget', 'speed', 'pick', 'chal', 'saga', 'news'].includes(a)) closeHelp();
   hoverKey = ''; // Tooltip nach einer Aktion beim nächsten Mausschritt neu aufbauen
   switch (a) {
-    case 'speed': if (gameOver) return; if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
+    case 'speed': if (gameOver) return; if (v && atResult()) { resultOpen = false; finaleEnd = ''; } if (v && inMenus()) { soundOpen = savesOpen = false; renderSound(); } if (v) deck.release(); setSpeed(v); return; // selbst gewähltes Tempo beendet die Zeitlupe
     case 'resume': if (!gameOver) setSpeed(lastSpeed); return;
-    case 'spectate': gameOver = false; win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
+    case 'spectate': gameOver = false; if (!log.some((x) => x.world)) logOpen = false; /* sonst läge ein leeres Meldungsfenster auf der Karte */ win = ''; setAim(''); watchOnly(s); watchTip(); tickOff(log); selected.clear(); offers = []; resultOpen = false; view.selectedCountry = -1; view.invalidate(); setSpeed(1); return;
     case 'restart': location.reload(); return;
     case 'title': titleOpen = true; view.selectedCountry = -1; view.invalidate(); break;
-    case 'titleNew': titleOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
+    case 'titleNew': titleOpen = savesOpen = false; render(); view.showWorld(); break; // erst zeichnen: Die Karte richtet sich nach dem Fenster
     case 'news': newsOpen = true; savesOpen = chalOpen = false; break;
     case 'chal': chalOpen = true; savesOpen = newsOpen = false; if (v === 1) requestAnimationFrame(() => ui.querySelector('.chlist')?.children[1]?.scrollIntoView({ block: 'start' })); break; // „Herausforderungen“ beginnt unter der Partie des Tages
     case 'chalOff': chalOpen = false; break;
+    case 'arcade': arcadeOpen = true; savesOpen = newsOpen = chalOpen = false; break;
+    case 'arcadeOff': arcadeOpen = false; break;
     case 'saga': sagaPickOpen = true; savesOpen = newsOpen = chalOpen = false; break;
     case 'sagaOff': sagaPickOpen = false; break;
+    case 'sagaAlbum': sagaAlbum = sagaAlbum === v ? 0 : v; sagaPage = 0; break;
+    case 'sagaPage': sagaPage = sagaPage === v ? 0 : v; break;
     case 'sagaLand': sagaTag = SAGA_TAGS[v] ?? sagaTag; break;
     case 'sagaGo': beginSaga(sagaTag); break;
     case 'challenge': beginChallenge(CHALLENGES[v]?.id); break;
@@ -2337,26 +2698,45 @@ function act(a: string, v: number) {
       break;
     case 'save': void saveNow(); return;
     case 'import': fileInput.click(); return;
-    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); view.invalidate(); renderSound(); break;
+    case 'lang': setLang(lang() === 'de' ? 'en' : 'de'); document.documentElement.lang = lang(); titles.clear(); view.invalidate(); renderSound(); break;
     case 'warPlan': if (warAsk >= 0) { view.selectedCountry = warAsk; warAsk = -1; } win = 'military'; savesOpen = false; rankOpen = false; break;
     case 'upset': win = 'spy'; savesOpen = false; rankOpen = false; break;
     case 'tradeWar': win = 'trade'; savesOpen = false; rankOpen = false; break;
     case 'jump': { const b = ui.querySelector('.winbody'), h = b?.querySelectorAll('h3')[v]; if (b && h) b.scrollTop += h.getBoundingClientRect().top - b.getBoundingClientRect().top - 10; markJump(); return; }
     case 'page': { render(); const b = ui.querySelector('.winbody'); if (b) b.scrollTop = 0; return; }
-    case 'budget': win = 'state'; pageOf.state = 'laws'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
+    case 'goalGo': win = 'missions'; pageOf.missions = s.settings.victory.type === 'campaign' ? 'saga' : 'aims'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.goalcard')?.scrollIntoView({ block: 'center' }); return;
+    case 'budget': win = 'state'; pageOf.state = 'purse'; savesOpen = false; rankOpen = false; render(); ui.querySelector('.ledger')?.previousElementSibling?.scrollIntoView(); markJump(); return;
     case 'win': win = v >= 0 && win !== WINDOWS[v] ? WINDOWS[v] : ''; if (win) { savesOpen = false; rankOpen = false; } break;
-    case 'goCell': centerOn(v); if (innerWidth <= 1000) win = ''; break; // auf kleinen Schirmen verdeckt das Fenster die Karte
-    case 'goCity': centerOn(s.cities![v].cell); break;
+    case 'goCell': showCell(v); break;
+    case 'breakOut': {
+      let went = 0;
+      for (const a of s.armies) if (selected.has(a.id) && a.owner === p && a.cut && !a.retreating) {
+        if (safeCell(s, a, (cell) => applyCommand(s, p, { t: 'move', ids: [a.id], cell })) >= 0) went++;
+      }
+      s.events = s.events.filter((e) => e.type !== 'noPath'); // die Suche selbst meldet nichts
+      audio.play(went ? 'move' : 'deny');
+      if (!went) { note({ day: s.day, key: 'brk_none', ids: {}, cls: 'bad' }); logOpen = true; logWorld = false; }
+      break;
+    }
+    case 'goCity': showCell(s.cities![v].cell); break;
     case 'moreSit': moreSit = !moreSit; break;
-    case 'look': centerOn(v); view.markTarget(v); win = ''; break;
+    case 'look': win = ''; showCell(v); break;
+    case 'nameCity': askCityName(s, v, esc, (name) => { if (applyCommand(s, s.player, { t: 'cityName', city: v, name })) { view.invalidate(); render(); } }); return;
     case 'openCity': openCity = openCity === v ? -1 : v; if (openCity >= 0) centerOn(s.cities![v].cell); break;
     case 'toCity': win = 'cities'; pageOf.cities = 'towns'; openCity = v; savesOpen = false; rankOpen = false; centerOn(s.cities![v].cell); break;
     case 'allCities': allCities = !allCities; break;
+    case 'cityOrder': cityOrder = CITY_ORDERS[v] ?? 'pop'; break;
     case 'spyPick': view.selectedCountry = v; view.invalidate(); break;
-    case 'modeMenu': modeMenu = !modeMenu; break;
+    case 'modeMenu': modeMenu = !modeMenu; lookQ = ''; break;
+    case 'lookup': if (modeMenu) modeMenu = false; else openLookup(); break;
+    case 'lookLand': modeMenu = false; clearView(); view.selectedCountry = v; foldForLand(); view.invalidate(); showPick(v); break;
+    case 'lookCity': modeMenu = false; showCell(s.cities![v].cell); break;
     case 'bare': showBare(); break;
     case 'blocMap': view.mode = view.mode === 'leagues' ? 'political' : 'leagues'; win = ''; modeMenu = false; break;
-    case 'mapMode': view.mode = MAP_MODES[v]; modeMenu = false; break;
+    case 'mapMode':
+      view.mode = MAP_MODES[v]; modeMenu = false;
+      clearView();
+      break;
     case 'mode': // die Welt gleich so zeigen, wie sie starten wird: Einwohner, Einkommen und Schwierigkeit stimmen dann
       if (startMode === START_MODES[v]) break;
       startMode = START_MODES[v]; s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); break;
@@ -2368,16 +2748,17 @@ function act(a: string, v: number) {
       break;
     case 'play':
       if (startMode !== 'modern') { s = createGame(scn, (Date.now() % 1e9) | 0, { mode: startMode }); day.drop(); view.invalidate(); }
-      s.player = v; campAtStart(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
+      s.player = v; campAtStart(s); markGiven(s); s.history = [s.day, s.stats[v].cells, Math.round(s.stats[v].income * 100), Math.round(s.stats[v].armyStrength / 1000)]; s.settings.aiAggression = AGGRESSION[aggression]; s.settings.aiSkill = skill; s.settings.victory = { ...goal, continent: goal.type === 'continent' ? goalContinent(s, goal) : undefined }; started = true; speed = 1; if (!introSeen()) startCoach(); view.selectedCountry = -1; view.invalidate(); focusCountry(v); playOpening(); break;
     case 'takeOver':
       if (!takeOver(s, v)) return;
       gameOver = resultOpen = rankOpen = false; finaleEnd = ''; log.length = 0; deck.clear(); offers = []; pauseNote = ''; selected.clear(); view.selectedCountry = -1; sitSeen = null; backOpen = backFresh = true; tipOpen = null; // Tipps zum alten Land passen nicht mehr
       view.invalidate(); focusCountry(v); setSpeed(0); audio.play('peace'); return;
-    case 'watch': s.player = -1; watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
+    case 'reporter': reporter.on = !reporter.on; reporter.now = null; reporter.touch(-Infinity); try { localStorage.setItem('meridian.reporter', reporter.on ? '1' : '0'); } catch { /* egal */ } render(); break;
+    case 'watch': s.player = -1; reporter.reset(); watchTip(); started = true; titleOpen = false; speed = 1; render(); view.showWorld(); break;
     case 'harvest': // Verhandlungstisch mit dem besten Paket; das Angebot des Gegners macht dafür Platz
       if (s.yieldAsk?.from === v) deck.postpone();
-      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); ui.querySelector('.paper')?.scrollIntoView({ block: 'nearest' }); return;
-    case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); break; }
+      fillBest(s, v); dropOffers(v, ['peace']); win = ''; savesOpen = false; rankOpen = false; view.selectedCountry = v; view.invalidate(); showPick(v); render(); (ui.querySelector('.paper .clauses [aria-pressed=true]') ?? ui.querySelector('.paper'))?.scrollIntoView({ block: 'center' }); return; // zum ersten gewählten Punkt
+    case 'raise': { let n = 0; while (n < v && applyCommand(s, p, { t: 'recruit' })) n++; if (n) audio.play('recruit'); quit(doneText(s, [{ t: 'recruit' }], n)); break; }
     case 'recruit': {
       // Umschalt: bis zu 5 Armeen auf einmal (bricht beim ersten Fehlschlag ab)
       let n = 0;
@@ -2395,12 +2776,16 @@ function act(a: string, v: number) {
     case 'skill': skill = v; break;
     case 'rank': rankOpen = !rankOpen; if (rankOpen) { win = ''; savesOpen = false; } break;
     case 'film': playFilm(FILMS[v](studio, false)); return;
-    case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(studio, day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
-    case 'shelf': pickShelf(v); break;
+    case 'rival': playFilm(matchFilm(stagehand(), v, undefined, render)); return;
+    case 'tour': { const day = v ? tourToday() : undefined; playFilm(tourFilm(stagehand(), day ? daySeed(day) : Math.floor(Math.random() * 1e9), day, render)); return; }
+    case 'shelf': { pickShelf(v); const f = ui.querySelector<HTMLInputElement>('[data-drill]'); if (f) f.value = ''; break; }
+    case 'bookAll': openBook(); break;
+    case 'bookGo': ui.querySelector('[data-drill]')?.closest('label')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return;
+    case 'achAll': openAch(v); break;
     case 'snaps': pickSnaps(v); break;
     case 'snapFlip': flipSnap(v); break;
     case 'snap': { const f = snapFilm(v); if (f) playFilm(f); return; }
-    case 'drill': playFilm(practiceFilm(studio, DRILL_IDS[v] ?? 'kick', undefined, render)); return;
+    case 'drill': playFilm(practiceFilm(stagehand(), DRILL_IDS[v] ?? 'kick', undefined, render)); return;
     case 'rerun': { const f = rerun(studio, v, fdate); if (f) { playFilm(f); return; } s.reels = s.reels?.filter((_, i) => i !== v); break; }
     case 'tipOk': tipOpen = null; break;
     case 'tipGo': if (tipWin) { win = tipWin; pageOf[win] = tipPage; savesOpen = rankOpen = false; } tipOpen = null; break;
@@ -2408,14 +2793,37 @@ function act(a: string, v: number) {
     case 'coachEnd': {
       const end = COACH_STEPS[coachAt] === 'end';
       introOpen = false; try { localStorage.setItem('meridian.intro', '1'); } catch { /* egal */ }
-      if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); return; }
+      if (end) { view.selectedCountry = -1; view.invalidate(); setSpeed(1); focusCountry(p); tellStory(); return; }
+      tellStory(); if (pauseNote === 'ev_autoPause_story') pauseNote = 'ev_autoPause_dilemma';
       if (view.viewport.screenHeight > view.viewport.screenWidth) focusCountry(p); // Handy: das Land lag für den Berater weiter unten und verschwände jetzt hinter der Lage
       break;
     }
     case 'coachSkip': goCoach(coachSkip(coachAt)); break;
+    case 'coachDo': { // der Berater macht den Handgriff vor, danach geht es wie nach dem eigenen Tippen weiter
+      const x = coachSpots()[0];
+      if (!x) break;
+      if (COACH_STEPS[coachAt] === 'army') { if (x.army !== undefined) { selected.add(x.army); audio.play('select'); } }
+      else if (COACH_STEPS[coachAt] === 'move') { moveSelected(x.cell, 0, 0); return; }
+      else { view.selectedCountry = s.owner[x.cell]; view.invalidate(); showPick(view.selectedCountry); }
+      break;
+    }
     case 'coachShow': {
+      coachShown = true;
+      if (COACH_STEPS[coachAt] === 'research' || COACH_STEPS[coachAt] === 'city') {
+        const city = COACH_STEPS[coachAt] === 'city';
+        win = city ? 'cities' : 'research'; delete pageOf[win];
+        requestAnimationFrame(() => requestAnimationFrame(() => ui.querySelector(city ? '.win .raise.builds' : '.win .now.advice')?.scrollIntoView({ block: 'center', behavior: 'smooth' }))); // bis zu den Knöpfen, um die es geht
+        break;
+      }
       const cap = s.countries[p].capital;
-      if (COACH_STEPS[coachAt] === 'land') { focusCountry(p); for (const n of s.stats[p].neighbors) if (s.countries[n].alive) centerHint(n); break; }
+      if (COACH_STEPS[coachAt] === 'land') {
+        const spots = coachSpots(), vp = view.viewport, up = vp.screenHeight > vp.screenWidth;
+        // Liegt der nächste Nachbar nicht im Bild (Japan, Australien), fliegt der Blick zu ihm statt zum eigenen Land.
+        const seen = spots.some((x) => { const q = vp.toScreen((x.cell % s.W + 0.5) * CELL, (Math.floor(x.cell / s.W) + 0.5) * CELL); return q.x > 30 && q.x < vp.screenWidth - 30 && q.y > vp.screenHeight * (up ? 0.38 : 0.1) && q.y < vp.screenHeight * 0.88; });
+        if (!seen && spots.length) centerOn(spots[0].cell); else if (!seen) focusCountry(p);
+        for (const x of spots) view.markTarget(x.cell);
+        break;
+      }
       const a = COACH_STEPS[coachAt] === 'army' ? coachArmy() : undefined;
       centerOn(a?.cell ?? cap);
       if (a) view.markTarget(a.cell); else for (const c of citiesOf(s, p).slice(0, 4)) view.markTarget(s.cities![c].cell);
@@ -2424,12 +2832,14 @@ function act(a: string, v: number) {
     case 'help': openHelp(v); break;
     case 'helpOff': closeHelp(); break;
     case 'helpCoach': closeHelp(); startCoach(); focusCountry(p); break;
-    case 'winfo': hideWinInfo(win); break;
+    case 'winfo': hideWinInfo(v === 1 ? 'saga' : win); break;
     case 'helpGo': {
       const go = HELP[v]?.go;
       closeHelp();
       if (!go) break;
       if (typeof go === 'object') { win = go.w; pageOf[win] = go.pg; break; }
+      if (go === 'settings') { win = ''; savesOpen = rankOpen = false; soundOpen = true; renderSound(); break; }
+      if (go === 'saves') { win = ''; rankOpen = soundOpen = false; savesOpen = true; saveMsg = ''; renderSound(); break; }
       selected.clear(); win = ''; sideMin.sit = sideMin.army = false;
       if (go === 'own') { view.selectedCountry = p; view.invalidate(); } else { view.mode = 'diplomacy'; focusCountry(p); }
       break;
@@ -2441,22 +2851,26 @@ function act(a: string, v: number) {
     case 'posterOff': closePoster(); break;
     case 'posterSave': if (poster) { const p = poster; void savePicture(p.blob, p.file).then((ok) => { p.msg = ok ? t('posterSaved') : ''; }, () => { p.msg = t('posterFail'); }).then(render); } return;
     case 'posterShare': if (poster) void sharePicture(poster.blob, poster.file).catch(() => { /* abgebrochen */ }); return;
-    case 'ally': applyCommand(s, p, { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
+    case 'ally': askLand('ally', { t: 'proposeAlliance', target: v }); dropOffers(v, ['alliance']); view.invalidate(); break;
     case 'allyNo': dropOffers(v, ['alliance']); break;
-    case 'unally': applyCommand(s, p, { t: 'breakAlliance', target: v }); view.invalidate(); break;
-    case 'improve': applyCommand(s, p, { t: 'improveRelations', target: v }); break;
+    case 'unally': askLand('unally', { t: 'breakAlliance', target: v }); view.invalidate(); break;
+    case 'improve': askLand('improve', { t: 'improveRelations', target: v }); break;
     case 'invest': applyCommand(s, p, { t: 'invest' }); break;
     case 'rally': applyCommand(s, p, { t: 'rally' }); break;
     case 'projects': projOpen = !projOpen; break;
     case 'armyList': armyListOpen = !armyListOpen; break;
-    case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); } break; }
-    case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); } break; }
-    case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); } break; }
-    case 'tribute': applyCommand(s, p, { t: 'demandTribute', target: v }); break;
+    case 'selPost': { const x = posts(s, p).find((q) => q.ids.includes(v)); if (x) { selected.clear(); for (const id of x.ids) selected.add(id); view.selectedCountry = -1; audio.play('select'); centerOn(x.cell); clearView(); } break; }
+    case 'squad': pickSquad(v); break;
+    case 'addArmy': addArmies = !addArmies; break;
+    case 'squadKeep': if (keepSquad(s, selected) >= 0) audio.play('select'); break;
+    case 'squadDrop': dropSquad(s, v); break;
+    case 'selArmy': { const a = s.armies.find((x) => x.id === v && x.owner === p); if (a) { selected.clear(); selected.add(a.id); view.selectedCountry = -1; audio.play('select'); centerOn(a.cell); clearView(); } break; }
+    case 'goArmy': { const a = s.armies.find((x) => x.id === v); if (a) { if (a.owner === p) { selected.clear(); selected.add(a.id); } view.selectedCountry = a.owner === p ? -1 : a.owner; view.invalidate(); centerOn(a.cell); clearView(); } break; }
+    case 'tribute': askLand('tribute', { t: 'demandTribute', target: v }); break;
     case 'clause': toggleClause(s, view.selectedCountry, v); break;
     case 'treatyFold': toggleTreaty(); requestAnimationFrame(() => document.querySelector('.side [data-a=treatyFold][aria-expanded=true]')?.scrollIntoView({ block: 'start' })); break; // gleich beim Vertrag, nicht darüber
-    case 'incite': applyCommand(s, p, { t: 'incite', target: v }); break;
-    case 'subsidize': applyCommand(s, p, { t: 'subsidize', target: v }); break;
+    case 'incite': askLand('incite', { t: 'incite', target: v }); break;
+    case 'subsidize': askLand('subsidize', { t: 'subsidize', target: v }); break;
     case 'payTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: true }); dropOffers(v, ['tribute']); break;
     case 'refuseTribute': applyCommand(s, p, { t: 'answerTribute', target: v, pay: false }); dropOffers(v, ['tribute']); break;
     case 'build': if (PROJECTS[v]) applyCommand(s, p, { t: 'build', project: PROJECTS[v] }); break;
@@ -2471,14 +2885,15 @@ function act(a: string, v: number) {
     case 'independence': applyCommand(s, p, { t: 'independence' }); view.invalidate(); break;
     case 'war': // erst berät der Kriegsrat
       if (s.cities) { warAsk = v; if (matchMedia('(max-width:640px)').matches) { win = ''; view.selectedCountry = -1; } }
-      else { applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); }
+      else { if (applyCommand(s, p, { t: 'declareWar', target: v })) focusFront(v); view.invalidate(); }
       break;
-    case 'warGo': warAsk = -1; applyCommand(s, p, { t: 'declareWar', target: v }); view.invalidate(); break;
+    case 'warGo': warAsk = -1; if (applyCommand(s, p, { t: 'declareWar', target: v })) focusFront(v); view.invalidate(); break;
     case 'warNo': warAsk = -1; break;
+    case 'amass': warAsk = -1; applyCommand(s, p, { t: 'amass', foe: v }); view.invalidate(); break;
     case 'warEasier': warAsk = -1; view.selectedCountry = v; view.invalidate(); showPick(v); break;
     case 'peace': applyCommand(s, p, { t: 'offerPeace', target: v }); break;
-    case 'guarantee': applyCommand(s, p, { t: 'guarantee', target: v }); break;
-    case 'unguarantee': applyCommand(s, p, { t: 'revokeGuarantee', target: v }); break;
+    case 'guarantee': askLand('guarantee', { t: 'guarantee', target: v }); break;
+    case 'unguarantee': askLand('unguarantee', { t: 'revokeGuarantee', target: v }); break;
     case 'peaceGold': applyCommand(s, p, { t: 'offerPeace', target: v, terms: 'gold' }); break;
     case 'peaceAll': for (const e of enemiesOf(s, p)) applyCommand(s, p, { t: 'offerPeace', target: e }); view.invalidate(); break;
     case 'accept': applyCommand(s, p, { t: 'acceptPeace', target: v }); dropOffers(v, ['peace', 'vassal']); view.invalidate(); break;
@@ -2491,7 +2906,7 @@ function act(a: string, v: number) {
       applyCommand(s, p, { t: 'auto', ids, on: true, focus: v });
       ordered();
       audio.play('move');
-      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' });
+      note({ day: s.day, key: 'ev_focusAll', ids: { c: v }, gold: ids.length, cls: '' }); sayAt(v, t('ev_focusAll', { c: name(v), gold: ids.length }), true);
       centerHint(v);
       break;
     }
@@ -2505,6 +2920,8 @@ function act(a: string, v: number) {
     case 'backGo': backOpen = false; setSpeed(1); return;
     case 'backLook': backOpen = false; break;
     case 'cardLater': deck.postpone(); break;
+    case 'pileMore': pileAll = !pileAll; break;
+    case 'cardNone': deck.decline(openCards().filter((c) => c.invite).map((c) => c.id)); break;
     case 'notes': logOpen = !logOpen; break;
     case 'noteTab': logWorld = v === 1; break;
     case 'noteOk': tickOff(log, v); break;
@@ -2518,7 +2935,7 @@ function act(a: string, v: number) {
       break;
     }
     case 'merge': applyCommand(s, p, { t: 'merge', ids: [...selected] }); pruneSel(); break;
-    case 'split': for (const id of [...selected]) applyCommand(s, p, { t: 'split', id }); break;
+    case 'split': { let n = 0; for (const id of [...selected]) if (applyCommand(s, p, { t: 'split', id })) n++; sayAt(-1, t(n ? 'dn_split' : 'dn_small'), n > 0); break; }
     case 'disband': for (const id of [...selected]) applyCommand(s, p, { t: 'disband', id }); pruneSel(); break;
   }
   handleEvents(s.events.splice(0));
@@ -2536,12 +2953,14 @@ function touches(a: number, b: number): boolean {
   if (s === touchGame && key === touchKey) return touchIs;
   const { W, owner, landCells } = s;
   touchKey = key; touchGame = s;
-  return (touchIs = landCells.some((i) => { const x = i % W, row = i - x; return owner[i] === a && (owner[row + (x + 1) % W] === b || owner[row + (x + W - 1) % W] === b || owner[i + W] === b || owner[i - W] === b); }));
+  // Auch über Eck wie im Spielkern: Sonst läge Liechtenstein „über dem Meer“
+  return (touchIs = landCells.some((i) => { if (owner[i] !== a) return false; const x = i % W, row = i - x; return [x, (x + 1) % W, (x + W - 1) % W].some((q) => owner[row + q] === b || owner[row + q + W] === b || owner[row + q - W] === b); }));
 }
 /** Prüft, ob gerade eine Lage zum ersten Mal eintritt, für die es einen Tipp gibt. */
 function checkTips() {
   const p = s.player;
   if (s.exile && tipOpen) tipOpen = null; // im Exil zählt anderes
+  if (p >= 0 && tipOpen && !tipStands(s, p, tipOpen)) dropTip();
   if (p < 0 || s.exile || gameOver || tipOpen || introOpen) return;
   if (tipsSeen.size >= TIP_COUNT + FEATURES.length) return;
   const k = s.countries[p];
@@ -2575,8 +2994,9 @@ function dilemmaCard(): string {
   const v = { c: d.other >= 0 ? name(d.other) : '', gold: fmt(g.gold), men: fmt(g.men), cost: fmt(dilemmaCost(s, d)) };
   // Die neuen Entscheidungen nennen ihre Wirkungen direkt auf dem Knopf
   const fx = (opt: number) => { const e = dilemmaEffects(d, opt); return e ? `<small>${esc([effectText(e, s.stats[s.player].income, s.stats[s.player].manpowerCap, fmt), hasSequel(d.kind, opt) ? t('storyMore') : ''].filter(Boolean).join(', '))}</small>` : ''; };
+  const sign = upshotSet(d.kind, [dilemmaEffects(d, 0), dilemmaEffects(d, 1)], d.other >= 0).map((x, i) => icon((x ? UPSHOT_ICON[x] : i ? 'X' : 'Check') as keyof typeof ICONS));
   return `<div class="offer dilemma" role="dialog">${topicHtml(d.kind, 'case:' + d.kind, d.other)}${storyDef(d.kind) ? `<span class="hint">${esc(t(storyDef(d.kind)!.start ? 'storyNew' : 'storyGoesOn'))}</span>` : ''}<b>${esc(t('dl_' + d.kind, v))}</b><span class="hint">${esc(t('dlt_' + d.kind, v))} ${esc(t('dl_until', { date: fdate(d.until) }))}</span>
-    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}><span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1"><span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
+    <button data-a="dilemma" data-v="0" ${canChoose(s, 0) ? '' : 'disabled'}${lack(dilemmaCost(s, d, 0))}>${sign[0]}<span>${esc(t('dl0_' + d.kind, v))}${fx(0)}</span></button><button data-a="dilemma" data-v="1">${sign[1]}<span>${esc(t('dl1_' + d.kind, v))}${fx(1)}</span></button>${thirdButton(winCtx(), d.kind, fx(2))}<button class="link" data-a="film" data-v="7">${esc(t('fm_watch'))}</button></div>`;
 }
 
 /** Bei der Länderwahl steht die Karte neben dem Fenster, hochkant liegt sie dahinter. Gemessen, weil Handy und Bediengröße die Maße ändern. */
@@ -2588,14 +3008,14 @@ function insetMap() {
 
 const HOME_ONLY = /^(dilemma|offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|warAim|need|clash)/;
 const PRESSING = /^peril/;
-const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|last|warAim|aftermath)/;
+const URGENT = /^(offer|council|yieldAsk|leagueAsk|woo|pleaAsk|ultimatum|showdown|clash|speech|mediate|finale|coupNight|peril|need|last|tide|amass|warAim|aftermath|splask)/;
 /** Alles, was gerade auf eine Entscheidung wartet, das Dringendste zuerst. */
 function openCards(): Card[] {
   if (gameOver) return [];
   const tight = matchMedia('(max-width:640px), (max-height:999px)').matches, land = view.selectedCountry >= 0; // sonst läge das eben angetippte Land unter der Karte versteckt
   const idle = !selected.size && !land, roomy = !selected.size && (!land || !tight); // ohne Auswahl; am großen Schirm darf ein Land gewählt sein
   const gone = s.player >= 0 && !s.countries[s.player].alive; // untergegangen: Fragen an die alte Regierung würden nur die Exilregierung verdecken
-  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on && !(gone && HOME_ONLY.test(id))) out.push({ id, fits, html, title, pressing: PRESSING.test(id), urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last) }); };
+  const out: Card[] = [], add = (on: unknown, id: string, fits: boolean, html: () => string, title?: string) => { if (on && !(gone && HOME_ONLY.test(id))) out.push({ id, fits, html, title, pressing: PRESSING.test(id), urgent: URGENT.test(id) || (id === 'giant' && !!s.giant?.last), invite: INVITES.has(id) && !(id === 'alien' && s.alien?.card === 'back') && !(id === 'clock' && s.clock?.card === 'back'), kept: !!limitOf(s, id) }); };
   // Veraltete Angebote verwerfen: Frieden und Unterwerfung nur im laufenden Krieg, Unterwerfung nur, solange sie möglich ist,
   // Bündnisse nur, solange das Land noch zustimmen würde
   // Offene Tributforderungen kommen aus dem Spielstand (auch nach dem Laden)
@@ -2604,12 +3024,13 @@ function openCards(): Card[] {
   if (warAsk >= 0 && (s.player < 0 || !canDeclareWar(s, s.player, warAsk))) warAsk = -1;
   if (warAsk >= 0) add(true, `council:${warAsk}`, true, () => councilCard(winCtx(), warAsk));
   if (s.player < 0) return out;
+  add(spoilsAsk(s), 'splask', true, () => spoilsAskCard(winCtx()));
   for (const o of offers) add(true, `offer:${o.kind}:${o.from}`, true, () => {
     const msg = o.kind === 'alliance' ? 'offerAlliance' : o.kind === 'vassal' ? 'offerVassal' : o.kind === 'tribute' ? 'offerTribute' : 'offer';
     const yes = o.kind === 'alliance' ? 'ally' : o.kind === 'vassal' ? 'submit' : o.kind === 'tribute' ? 'payTribute' : 'accept';
     const deal = o.kind === 'peace' && s.cities ? offeredDeal(s, o.from) : null, more = !!deal && deal.by === s.player && canAskMore(s, o.from, deal.list);
     const no = o.kind === 'alliance' ? 'allyNo' : o.kind === 'tribute' ? 'refuseTribute' : 'reject';
-    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind, OFFER_PIC[o.kind], o.from)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
+    return `<div class="offer envoy ${o.kind === 'vassal' || o.kind === 'tribute' ? 'threat' : ''}" role="dialog">${topicHtml('of_' + o.kind, OFFER_PIC[o.kind], o.from)}<b class="from">${flagHtml(s.countries[o.from], 'huge')}${esc(name(o.from))}</b><p>${esc(t(msg, { from: name(o.from), gold: fmt(tributeAmount(s, s.player)), date: fdate((s.tributeDemands ?? []).find((d) => d.from === o.from)?.until ?? s.day) }))}${o.kind === 'peace' && s.cities ? esc(offerTerms(winCtx(), o.from)) : ''}</p>${o.kind === 'alliance' && s.allyAsk?.by === o.from ? allyFear(winCtx()) : ''}${o.kind === 'peace' && s.cities ? offerStand(winCtx(), o.from) + offerMap(winCtx(), o.from) : ''}<button data-a="${yes}" aria-pressed="true" data-v="${o.from}">${icon(o.kind === 'alliance' ? 'HeartHandshake' : 'Handshake')}${esc(t(o.kind === 'tribute' ? 'pay' : 'accept'))}</button>${more ? `<button data-a="harvest" data-v="${o.from}" title="${esc(t('ofMoreTip'))}">${icon('Star')}${esc(t('ofMore'))}</button>` : ''}<button data-a="${no}" data-v="${o.from}">${esc(t('reject'))}</button></div>`;
   }, t(o.kind === 'peace' ? 'cardPeace' : o.kind === 'alliance' ? 'cardAlly' : 'cardThreat', { c: name(o.from) }));
   if (s.yieldAsk && atWar(s, s.player, s.yieldAsk.from)) add(true, 'yieldAsk', true, () => {
     const q = s.yieldAsk!, btn = (yes: boolean) => esc(JSON.stringify({ t: 'answerYield', yes }));
@@ -2714,10 +3135,18 @@ function openCards(): Card[] {
   add(fireworksOpen(s), 'fireworks', idle, () => fireworksCard(winCtx()));
   add(soapboxOpen(s), 'soapbox', idle, () => soapboxCard(winCtx()));
   add(geeseOpen(s), 'geese', idle, () => geeseCard(winCtx()));
+  add(radioOpen(s), 'radio', idle, () => radioCard(winCtx()));
   add(canteenOpen(s), 'canteen', idle, () => canteenCard(winCtx()));
   add(ropeOpen(s), 'rope', idle, () => ropeCard(winCtx()));
   add(golfOpen(s), 'golf', idle, () => golfCard(winCtx()));
   add(roofOpen(s), 'roof', idle, () => roofCard(winCtx()));
+  add(signOn(s), 'anagram', idle, () => anagramCard(winCtx()));
+  add(fruitOn(s), 'orchard', idle, () => orchardCard(winCtx()));
+  add(fenceOn(s), 'paddock', idle, () => paddockCard(winCtx()));
+  add(gridOpen(s), 'gridlock', idle, () => gridlockCard(winCtx()));
+  add(mosaicOpen(s), 'mosaic', idle, () => mosaicCard(winCtx()));
+  add(pongOpen(s), 'pong', idle, () => pongCard(winCtx()));
+  add(mazeOpen(s), 'maze', idle, () => mazeCard(winCtx()));
   add(congaOpen(s), 'conga', idle, () => congaCard(winCtx()));
   add(penpalOpen(s), 'penpal', idle, () => penpalCard(winCtx()));
   add(heistOpen(s), 'heist', idle, () => heistCard(winCtx()));
@@ -2792,6 +3221,12 @@ function openCards(): Card[] {
   add(coupNight(s), 'coupNight', roomy, () => coupNightCard(winCtx()));
   add(coupAsk(s), 'coup', idle, () => coupCard(winCtx()));
   { const um = upsetAsk(s); add(um, 'upset', idle, () => (um === 'won' ? upsetWonCard : upsetOutCard)(winCtx())); }
+  add(regainOpen(s), 'regain', idle, () => regainCard(winCtx()));
+  add(spoilsCut(s), 'splcut', idle, () => spoilsCutCard(winCtx()));
+  add(givebackOpen(s), 'giveback', idle, () => givebackCard(winCtx()));
+  add(ripeOpen(s), 'rgnchance', idle, () => ripeCard(winCtx()));
+  add(amassOpen(s), 'amass', true, () => amassCard(winCtx()));
+  add(tideOpen(s), 'tide', true, () => tideCard(winCtx()));
   add(napOpen(s), 'nap', roomy, () => napCard(winCtx()));
   add(phoenixOpen(s), 'phoenix', roomy, () => phoenixCard(winCtx()));
   add(nextOpen(s), 'nextdoor', roomy, () => nextCard(winCtx()));
@@ -2841,6 +3276,13 @@ function callOf(id: string): [number, CallTone] | null {
   const q = kind === 'yieldAsk' ? s.yieldAsk : kind === 'leagueAsk' ? s.leagueAsk : kind === 'woo' ? s.woo : kind === 'pleaAsk' ? s.pleaAsk : null;
   return q ? [q.from, kind === 'yieldAsk' ? 'yield' : kind === 'pleaAsk' ? 'help' : 'deal'] : null;
 }
+/** Kurzer Grund am Knopf „Unabhängigkeit garantieren“, falls es gerade nicht geht. */
+function guardWhy(p: number, c: number): string {
+  if (canGuarantee(s, p, c)) return '';
+  const k = s.countries[c];
+  const why = guaranteedBy(s, p).length >= MAX_GUARANTEES ? 'full' : k.overlord >= 0 ? 'vassal' : s.stats[c].cells >= s.stats[p].cells ? 'big' : '';
+  return why && ` (${t('grw_' + why, { n: MAX_GUARANTEES })})`;
+}
 let lastCard = '';
 function cardAsFilm(c: Card | null | undefined): void {
   const id = c?.id ?? ''; if (id === lastCard) return;
@@ -2851,25 +3293,35 @@ function cardAsFilm(c: Card | null | undefined): void {
 }
 
 /** Die offene Karte und darunter die Zeile mit allem, was noch wartet. */
+let pileAll = false; // alles Wartende aufgeklappt
 function cardPile(): { card: string; strip: string } {
   const now = performance.now();
   if (lastInput.day > s.day) lastInput.day = s.day; // neue oder ältere Partie geladen
   if (speed && !win && warAsk < 0 && (selected.size || view.selectedCountry >= 0) && lookedAway(now - lastInput.at, s.day - lastInput.day) && openCards().some((c) => !c.fits)) { selected.clear(); view.selectedCountry = -1; view.invalidate(); }
   if (warAsk >= 0) deck.show(`council:${warAsk}`, now); // selbst gerufen, also gleich zu sehen
+  if (spoilsAsk(s)) deck.show('splask', now); // ebenso
   const phone = matchMedia('(max-width:640px)').matches, flat = matchMedia('(max-height:500px)').matches;
-  const quiet = (phone || flat) && s.player >= 0 && enemiesOf(s, s.player).length > 0;
-  const { open, waiting } = deck.deal(openCards(), now, s.day, !speed, quiet);
+  const quiet = smallWar();
+  const dealt = deck.deal(openCards(), now, s.day, !speed, quiet), open = dealt.open;
+  const waiting = open ? dealt.waiting.filter((c) => !c.invite) : dealt.waiting; // unter einer Entscheidung stehen keine Einladungen
   cardAsFilm(open);
   let card = open?.html() ?? '';
+  askHolds = !!open && !RUNNING.test(open.id) && answerable(card);
   // Verschwörung schon gesehen: bleibt als kleine Zeile, solange sie läuft
   if (!card && s.plot && s.player >= 0 && !gameOver && !plotCard(s)) card = plotCardHtml(winCtx(), true);
-  const own = open?.id.startsWith('council:') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, max = own ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
-  const list = waiting.slice(0, max).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : ''}>${icon(c.urgent ? 'Bell' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
-  const slow = open && !own && slowOn && speed > 1 && deck.slow(now) ? `<p>${icon('Hourglass')}${esc(t('cardSlow'))}</p>` : '';
-  const head = list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : 'cardWaits'))}${!open && waiting.length > max ? ` <small>${esc(t('cardMore', { n: waiting.length - max }))}</small>` : ''}</b>` : '';
-  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
+  const own = /^(council:|splask)/.test(open?.id ?? '') /* den Kriegsrat hat der Spieler selbst gerufen, da drängelt sich nichts dazwischen */, lead = !!open && open.id.startsWith('clash') && !!s.clash?.lead /* wer gerade selbst befehligt, braucht den Platz für „Angriff!“ */, max = own || lead ? 0 : flat || quiet || innerHeight <= 860 && (selected.size > 0 || view.selectedCountry >= 0) && !open || phone && (innerHeight <= 740 || open || selected.size > 0 || view.selectedCountry >= 0) ? 1 : open || phone ? 2 : 3; // Handy: unter einer Karte, neben Armee oder Land und auf kleinen Geräten nur eine Zeile, damit die Karte sichtbar bleibt
+  const tiny = (phone ? innerHeight <= 740 : !flat && innerHeight <= 680) && !!open && !own; // kurzes Handy oder niedriges Fenster: Der Platz gehört den Antworten der Karte, für das Wartende reicht die Zahl
+  const fun = !open && waiting.length > 0 && waiting.every((c) => c.invite); // nur Einladungen: nichts, was drängt
+  const slim = (phone || flat) && !open && !pileAll && (selected.size > 0 || view.selectedCountry >= 0); // ein Land oder eine Armee braucht den Platz: Wartendes nur als eine Zeile
+  if (fun && slim) return { card, strip: '' }; // Einladungen eilen nicht: Am Handy gehört der Platz dem Land oder der Armee, danach stehen sie wieder da
+  const brief = tiny ? 0 : fun ? Math.min(max, 2) : max, more = !open && waiting.length > brief; // ohne offene Karte klappt ein Knopf alles Wartende auf
+  if (!more) pileAll = false;
+  const list = waiting.slice(0, pileAll ? undefined : brief).map((c) => `<button data-card="${esc(c.id)}"${c.urgent ? ' class="now"' : c.invite ? ' class="fun"' : ''}>${icon(c.urgent ? 'Bell' : c.invite ? 'Gift' : 'Hourglass')}<span>${waitTitle(c, now)}</span>${icon('ArrowRight')}</button>`).join('');
+  const slow = open && !own && slowOn && (holding() ? speed > 0 : speed > 1 && deck.slow(now)) ? `<p>${icon('Hourglass')}${esc(t(holding() ? 'cardHold' : 'cardSlow'))}</p>` : '';
+  const head = (tiny || lead) && !list && waiting.length ? `<b>${esc(waiting.length > 1 ? t('cardAlsoN', { n: waiting.length }) : t('cardAlso1'))}</b>` : list ? `<b>${esc(open && waiting.length > max ? t('cardAlsoN', { n: waiting.length }) : t(open ? 'cardAlso' : fun ? 'cardFun' : 'cardWaits'))}</b>${more ? `<button class="link pmore" data-a="pileMore" aria-expanded="${pileAll}">${esc(pileAll ? t('sit_less') : t('cardMore', { n: waiting.length - brief }))}</button>` : ''}` : '';
+  const later = open && !own ? `<button class="link" data-a="cardLater">${esc(t('cardLater'))}</button>` : fun ? `<button class="link" data-a="cardNone">${esc(t('cardNone'))}</button>` : '', topic = open ? cardTopic(open.id, open.id in PLAY) : -1;
   const ask = topic >= 0 ? `<button class="link ask" data-a="help" data-v="${topic}">${icon('CircleQuestionMark')}${esc(t('cardHelp'))}</button>` : '';
-  return { card, strip: head || slow || later || ask ? `<div class="pile">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
+  return { card, strip: head || slow || later || ask ? `<div class="pile${pileAll ? ' all' : slim && list ? ' slim' : ''}">${slow}<div>${head}<span class="grow"></span>${ask}${later}</div>${list}</div>` : '' };
 }
 
 // Karte mit Pfeiltasten, Plus und Minus bewegen
@@ -2886,15 +3338,25 @@ function driveMap(ms: number): void {
 }
 
 // Wer mit der Tastatur spielt, landet nach dem Öffnen im Fenster und nach dem Schließen wieder auf dessen Knopf
-let byKey = false, focusWin: WindowId | '' = '', focusLand = -1;
+let byKey = false, focusWin: WindowId | '' = '', focusLand = -1, focusBox = false, opener: [string, number] | null = null;
+const openers = (a: string) => [...ui.querySelectorAll<HTMLElement>('[data-a]')].filter((x) => x.dataset.a === a && !x.closest('.saves'));
 function followFocus(): void {
-  const from = focusWin, land = focusLand;
+  const from = focusWin, land = focusLand, was = focusBox, box = soundOpen ? soundPanel : ui.querySelector<HTMLElement>('.saves');
+  focusBox = !!box;
   focusWin = started ? win : ''; focusLand = started ? -1 : view.selectedCountry;
   if (!byKey) return;
+  // Kampagne, Hilfe, Spielstände, Einstellungen und die übrigen Fenster aus dem Hauptmenü
+  if (focusBox !== was) {
+    const to = box ? (box.contains(document.activeElement) ? null : box.querySelector<HTMLElement>('button:not(:disabled)')) : opener && openers(opener[0])[opener[1]];
+    if (!box) opener = null;
+    to?.focus({ preventScroll: true });
+    if (to) return;
+  }
   const go = focusWin !== from ? (focusWin ? (['.win .pages button[aria-current="true"]', '.win .winbody button:not(:disabled)'].find((q) => ui.querySelector(q)) ?? '.win button') : `.dock button[data-v="${WINDOWS.indexOf(from as WindowId)}"]`) : focusLand !== land && focusLand >= 0 ? 'button[data-a="play"]' : '';
   if (go) ui.querySelector<HTMLElement>(go)?.focus({ preventScroll: true });
 }
 function render() {
+  if (!s) return; // beim Start: Die Welt entsteht erst, das Menü steht schon
   view.invalidateArmies();
   if (soundOpen && (win || rankOpen || savesOpen || helpOpen)) { soundOpen = false; renderSound(); } // die Einstellungen lägen sonst über dem gerade geöffneten Fenster
   if (inLoop || day.busy) { fullDue = true; return; }
@@ -2914,17 +3376,18 @@ function render() {
   syncTitle();
   if (!started || gameOver) setBare(false, ui);
   view.hideArmies = !started;
-  if (!started && titleOpen) parts.push(titleScreen());
+  if (!started && titleOpen) { parts.push(titleScreen()); if (arcadeOpen) parts.push(arcadeHtml(arcadeCtx())); } // eigenes Stück: So bleibt nach einem Abenteuer die Stelle in der Liste erhalten
   else parts.push(`<div class="top">${topBar()}</div>`);
   if (!started) { if (!titleOpen) parts.push(startPanel()); }
   else {
     if (hasDock()) parts.push(`<nav class="dock" aria-label="${esc(t('dock'))}">${dock()}</nav>`);
     if (win && hasDock()) parts.push(`<div class="win" role="dialog" data-w="${win}" aria-label="${esc(t('w_' + win))}">${windowHtml(win, winCtx(), pageOf[win])}</div>`);
+    if (s.player < 0 && !gameOver) parts.push(reporterHtml());
     if (modeMenu) parts.push(modeMenuHtml());
     if (aim) parts.push(`<div class="offer aim" role="status">${icon('Crosshair')}${esc(t('aim', { w: t('k_' + aim) }))}<button data-a="aimOff">${esc(t('aimCancel'))}</button></div>`);
     // Während der Einführung wartet alles andere, auch die Lage mit ihren Vorschlägen
-    const side = introOpen && COACH_STEPS[coachAt] !== 'end' && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
-    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
+    const side = introOpen && (COACH_STEPS[coachAt] !== 'end' || matchMedia('(max-width:640px)').matches) && !selected.size && view.selectedCountry < 0 ? '' : sidePanel();
+    const coach = introOpen ? coachHtml({ at: coachAt, fresh: coachAt !== coachSeen, done: coachWon && !coachLost, lost: coachLost, shown: coachShown && coachSpots().length > 0, name: name(s.player), touch: touchUI(), esc, icon: (n) => icon(n as keyof typeof ICONS), topic: helpIndex }) : '';
     coachSeen = introOpen ? coachAt : -1;
     if (coach) deck.clear();
     if (backOpen && (speed > 0 || introOpen || gameOver || s.player < 0)) backOpen = false;
@@ -2934,19 +3397,23 @@ function render() {
     if (side || card || strip) parts.push(`<div class="right">${card}${strip}${side ? `<div class="side">${side}</div>` : ''}</div>`);
     if (rankOpen) parts.push(rankPanel());
     // Ein Tipp hat Zeit: Er wartet, solange eine Entscheidung offen ist, denn am Handy verdeckte er sie; ebenso die angetippte Armee oder das Land
-    if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
+    if (tipOpen && !introOpen && !gameOver && !s.exile && !pile.card && !pile.strip && !((selected.size || view.selectedCountry >= 0) && matchMedia('(max-width:640px)').matches) && (tipShown = true)) parts.push(`<div class="intro tipbox" role="note"><h2>${icon('Lightbulb')}${esc(t('tipTitle'))}</h2><p>${esc(t('tip_' + tipOpen))}</p><div class="row">${tipWin ? `<button data-a="tipGo">${icon(W_ICON[tipWin] as keyof typeof ICONS)}${esc(t('tipShow'))}</button>` : ''}<button data-a="tipOk" aria-pressed="true">${esc(t('introOk'))}</button></div></div>`);
     if (view.mode === 'diplomacy' && s.player >= 0) parts.push(diploLegend());
     else if (view.mode !== 'political' && view.mode !== 'diplomacy') parts.push(mapLegend());
     if (resultOpen && s.result && !gameOver) { if (!rankOpen) parts.push(resultPanel()); } // die Rangliste läge sonst unsichtbar dahinter
     else if (finaleEnd && !gameOver && s.player >= 0) parts.push(finalePanel(finaleEnd));
-    if (logOpen && (log.length || pauseNote)) parts.push(logPanel());
-    if (gameOver) parts.push(`<div class="start over" role="dialog">${sceneHtml('defeat')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p><p class="hint">${esc(t('overTake'))}</p>${replayBox()}
-      <div class="row">${s.settings.victory.type === 'challenge' || s.saga ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button><button data-a="restart" aria-pressed="true">${icon('Play')}${esc(t('overRestart'))}</button>${menuButton()}</div></div>`);
+    if (logOpen && !gameOver && (log.length || pauseNote)) parts.push(logPanel());
+    if (gameOver && !savesOpen) parts.push(overPanel());
   }
   if (savesOpen) parts.push(savesPanel());
   if (helpOpen) parts.push(helpHtml(helpCtx()));
   if (poster) parts.push(posterPanel());
+  const look = ui.querySelector<HTMLInputElement>('[data-look]'), typing = !!look && document.activeElement === look;
   mount(ui, parts);
+  if (look && modeMenu && !look.isConnected) { // Suchfeld neu entstanden: Text und Cursor mitnehmen
+    const now = ui.querySelector<HTMLInputElement>('[data-look]');
+    if (now) { now.value = lookQ; if (typing) now.focus(); }
+  }
   // Ein anderes Fenster, ein anderer Hilfetext, Land, eine andere Auswahl oder ein Land nach Kriegserklärung und Frieden beginnt oben; sonst bleibt die Stelle erhalten
   const at: Record<string, string> = { '.helpbox': `${helpOpen ? helpTopic : ''}`, '.winbody': `${win}:${pageOf[win as keyof typeof pageOf] ?? ''}`, '.side': `${view.selectedCountry}:${selected.size > 0}:${s.player >= 0 && view.selectedCountry >= 0 && atWar(s, s.player, view.selectedCountry)}` };
   for (const [q, y] of scroll) { const el = ui.querySelector(q), same = !at[q] || at[q] === scrollOf[q]; if (el && (y || !same)) el.scrollTop = same ? y : 0; }
@@ -2989,22 +3456,23 @@ function syncTopHeight() {
 
 // Spielstände speichern das Länderkürzel; angezeigt wird der Name in der aktuellen Sprache.
 function tagName(tag: string): string {
+  if (!s) { const c = scn?.countries.find((x) => x.tag === tag); return c ? countryName({ tag, name: { de: c.de, en: c.en } }, lang()) : tag; } // das Menü steht schon, bevor die Welt fertig ist
   const c = s.countries.find((x) => x.tag === tag);
   return c ? countryName(c, lang()) : tag;
 }
 
 function savesPanel(): string {
-  const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'short', timeStyle: 'short' });
-  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.name)}</b>
-      <span class="hint">${esc(fdateIso(e.gameDate))}${e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
+  const when = (iso: string) => new Date(iso).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' });
+  const items = saves.filter((e) => e.kind !== 'backup').map((e) => `<li class="savecard">${capitalThumb(s.countries.findIndex((c) => c.tag === e.player))}${flagHtml(s.countries.find((c) => c.tag === e.player) ?? { tag: '', color: [34, 54, 79] }, 'big')}<div><b>${esc(e.kind === 'auto' && e.player ? tagName(e.player) : e.name)}</b>
+      <span class="hint">${esc(fdateIso(e.gameDate))}${e.kind === 'auto' ? ', ' + esc(t(e.game && saves.find((x) => x.kind === 'auto' && x.game === e.game) === e ? 'sav_last' : 'sav_auto')) : e.player && tagName(e.player) !== e.name ? ', ' + esc(tagName(e.player)) : ''}</span><small>${esc(t('savedAt', { x: when(e.savedAt), v: e.gameVersion }))}</small></div>
       <div class="row"><button data-a="load" data-id="${esc(e.id)}">${icon('FolderOpen')}${esc(t('load'))}</button>
       <button data-a="export" data-id="${esc(e.id)}" title="${esc(t('export'))}" aria-label="${esc(t('export'))}">${icon('Download')}</button>
       <button data-a="del" data-id="${esc(e.id)}" ${pendingDelete === e.id ? 'class="war"' : ''} aria-label="${esc(t('del'))}">${icon('Trash2')}${pendingDelete === e.id ? esc(t('delConfirm')) : ''}</button></div></li>`);
   return `<div class="saves" role="dialog" aria-label="${esc(t('saves'))}">
     <h2>${headArt('safe')}${icon('Save')}${esc(t('saves'))}<span class="grow"></span><button data-a="saves" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : ''}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
+    <div class="row acts">${started ? `<button data-a="save" aria-pressed="true">${icon('Save')}${esc(t('saveNow'))}</button>` : items.length ? '' : `<button data-a="titleNew" aria-pressed="true">${icon('Play')}${esc(t('newGame'))}</button>`}<button data-a="import">${icon('Upload')}${esc(t('import'))}</button>${started ? `${menuButton()}<button data-a="newGame" ${pendingNew ? 'class="war"' : ''}>${icon('RefreshCw')}${esc(t(pendingNew ? 'newGameConfirm' : 'newGame'))}</button>` : ''}${started && s.player >= 0 && !s.result && !gameOver ? `<button data-a="resign" ${pendingResign ? 'class="war"' : ''}>${icon('Flag')}${esc(t(pendingResign ? 'resignConfirm' : 'resign'))}</button>` : ''}</div>
     ${saveMsg ? `<p class="msg${[t('saved'), t('imported'), t('savingNow')].includes(saveMsg) ? '' : ' bad'}" role="status">${esc(saveMsg)}</p>` : ''}
-    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))}</p>`}
+    ${items.length ? `<ul>${items.join('')}</ul>` : `<p class="hint">${esc(t('noSaves'))} ${esc(t('noSavesHow', { x: t('import') }))}</p>`}
     <p class="hint">${esc(t('backupHint') + (touchUI() ? '' : ' ' + t('backupDrop')))}</p>
     <p class="hint">${esc(buildLabel())}</p></div>`;
 }
@@ -3018,7 +3486,7 @@ function renderSound() {
   const slider = (k: 'master' | 'music' | 'sfx' | 'ambient') => `<label><span>${esc(t('vol_' + k))}</span>
     <input type="range" name="${k}" min="0" max="100" step="5" value="${Math.round(st[k] * 100)}"><output>${Math.round(st[k] * 100)}</output></label>`;
   soundPanel.innerHTML = `<h2>${icon("Settings")}${esc(t("sound"))}<span class="grow"></span><button data-a="sound" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}</p></div>` : ''}${slider('master')}${slider('music')}${slider('sfx')}${slider('ambient')}
+    ${started ? `<div class="home">${menuButton()}<p class="hint">${esc(t('toMenuHint'))}${s.player >= 0 && speed > 0 ? ' ' + esc(t('set_hold')) : ''}</p></div>` : ''}${slider('master')}${slider('music')}<label class="hear"><span>${esc(t('hear'))}</span><select name="hear"><option value="">${esc(t('hear_auto'))}</option>${Object.values(PIECES).flat().map((q) => `<option value="${q.id}" ${q.id === audio.wished ? 'selected' : ''}>${esc(t('mu_' + q.id))}</option>`).join('')}</select></label>${slider('sfx')}${slider('ambient')}
     <label class="check"><input type="checkbox" name="muted" ${st.muted ? 'checked' : ''}><span>${esc(touchUI() ? t('mute').replace(/ \(.*\)$/, '') : t('mute'))}</span></label>
     ${canBuzz() ? `<label class="check"><input type="checkbox" name="buzz" ${buzzes() ? 'checked' : ''}><span>${esc(t('buzz'))}</span></label>` : ''}
     <div class="row"><button data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button></div>
@@ -3029,13 +3497,15 @@ function renderSound() {
     ${gfxMode() === 'auto' && gfxLevel() < 2 ? `<p class="hint">${esc(t('gfxReduced'))}</p>` : ''}
     <label class="check"><input type="checkbox" name="night" ${nightOn ? 'checked' : ''}><span>${esc(t('nightMap'))}</span></label>
     <label class="check"><input type="checkbox" name="colorblind" ${colorblind ? 'checked' : ''}><span>${esc(t('colorblind'))}</span></label>
-    <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
+    <label class="check minionly"><input type="checkbox" name="mini" ${miniOn() ? 'checked' : ''}><span>${esc(t('mini_set'))}</span></label>
     <h3>${esc(t('films'))}</h3>
     <div class="row films">${([0, 1, 2] as const).map((v) => `<button data-a="films" data-v="${v}" aria-pressed="${v === filmMode}">${esc(t('films_' + v))}</button>`).join('')}</div>
     <p class="hint">${esc(t('films_t'))}</p>
     <h3>${esc(t('asks'))}</h3>
     <div class="row">${([0, 1, 2] as const).map((v) => `<button data-a="asks" data-v="${v}" aria-pressed="${v === askRate}">${esc(t('asks_' + v))}</button>`).join('')}</div>
-    <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate] }))}</p>
+    <p class="hint">${esc(t('asks_t', { d: ASK_GAPS[askRate], sec: CALM_MS[askRate] / 1000 }))}</p>
+    <h3>${esc(t('nt_bell'))}</h3>
+    <label class="check"><input type="checkbox" name="near" ${logNear ? 'checked' : ''}><span>${esc(t('logNear'))}</span></label>
     <h3>${esc(t('pauseTitle'))}</h3>
     ${PAUSE_KEYS.map((k) => `<label class="check"><input type="checkbox" name="pause_${k}" ${pauseOn[k] ? 'checked' : ''}><span>${esc(t('pause_' + k))}</span></label>`).join('')}
     <label class="check"><input type="checkbox" name="slow" ${slowOn ? 'checked' : ''}><span>${esc(t('slowOn'))}</span></label>`;
@@ -3044,11 +3514,11 @@ function renderSound() {
 // Nur Werte nachziehen (z. B. nach Taste M), ohne die Regler neu zu bauen.
 function syncSound() {
   if (!soundOpen) return;
+  // Nur Ton: Alle anderen Schalter der Einstellungen haben keinen Regler neben sich
+  const hear = soundPanel.querySelector('select'); if (hear) hear.value = audio.wished;
   for (const el of soundPanel.querySelectorAll('input')) {
-    if (el.name.startsWith('pause_') || el.name === 'colorblind' || el.name === 'night' || el.name === 'near' || el.name === 'slow' || el.name === 'buzz') continue;
-    const k = el.name as 'master' | 'music' | 'sfx' | 'ambient' | 'muted';
-    if (k === 'muted') el.checked = audio.settings.muted;
-    else { el.value = String(Math.round(audio.settings[k] * 100)); el.nextElementSibling!.textContent = el.value; }
+    if (el.name === 'muted') el.checked = audio.settings.muted;
+    else if (el.type === 'range') { el.value = String(Math.round(audio.settings[el.name as 'master' | 'music' | 'sfx' | 'ambient'] * 100)); el.nextElementSibling!.textContent = el.value; }
   }
 }
 
@@ -3089,10 +3559,12 @@ function logRows(list: Note[]): string {
   return rows.slice(0, 30).map(({ l, text, n }) => noteRow(l, text, n)).join('');
 }
 
-/** Flagge des Landes, um das es in einer Zeile geht; sonst ein leerer Platz, damit die Texte bündig stehen. */
+/** Flaggen der ein oder zwei Länder, um die es in einer Zeile geht; sonst das Zeichen des Weltrats oder die Weltkugel. */
 function logFlag(l: Note): string {
-  const c = s.countries[Object.values(l.ids)[0] ?? (l.cls ? s.player : -1)];
-  return c ? flagHtml(c) : '<span class="flag none"></span>';
+  const ids = [...new Set(Object.values(l.ids))].filter((id) => s.countries[id]);
+  if (!ids.length && l.cls && s.player >= 0) ids.push(s.player);
+  if (!ids.length) return `<span class="flag sign">${icon(/^ev_(motion|passed|failed)$/.test(l.key) ? 'Vote' : 'Earth')}</span>`;
+  return `<span class="who">${ids.slice(0, 2).map((id) => flagHtml(s.countries[id])).join('')}</span>`;
 }
 
 /** Land, zu dem ein Klick auf eine Meldung springt: das erste beteiligte fremde Land. */
@@ -3137,9 +3609,9 @@ function involves(e: GameEvent, p: number): boolean {
     case 'course': return e.country === p;
     case 'strike': return e.kind === 'nuke' && (e.by === p || e.on === p);
     case 'subsidy': return e.to === p || e.by === p;
-    case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
+    case 'quarter': case 'proxy': case 'corridor': case 'coal': case 'finale': case 'guest': case 'mole': case 'cipher': case 'kick': case 'feast': case 'outage': case 'blaze': case 'band': case 'fake': case 'rat': case 'lander': case 'tvduel': case 'lion': case 'crane': case 'balloon': case 'photo': case 'crest': case 'museum': case 'town': case 'salvo': case 'shred': case 'coon': case 'train': case 'boat': case 'cogs': case 'dog': case 'sock': case 'lamp': case 'quest': case 'sweep': case 'coin': case 'veil': case 'glyph': case 'raft': case 'quiz': case 'four': case 'floe': case 'still': case 'span': case 'curl': case 'egg': case 'gourd': case 'soda': case 'cargo': case 'cave': case 'fair': case 'junction': case 'pancake': case 'heist': case 'penpal': case 'speech': case 'showdown': case 'cold': case 'loom': case 'feud': case 'ferry': case 'peril': case 'pinch': case 'bubble': case 'captive': case 'deputy': case 'base': case 'polar': case 'ring': case 'frost': case 'found': case 'beach': case 'road': case 'wall': case 'strait': case 'mate': case 'scheme': case 'space': case 'firm': case 'vote': case 'talks': case 'lore': case 'forge': case 'rest': case 'convoy': case 'wedge': case 'squeeze': case 'drill': case 'year': case 'warAim': case 'aftermath': case 'answer': case 'promoted': case 'race': case 'racePush': case 'opening': case 'capture': case 'fame': case 'plot': case 'need': case 'cabinet': case 'agent': case 'clash': case 'chance': case 'summit': return true;
     case 'loan': return e.a === p || e.b === p;
-    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'pirate': case 'meteor': case 'kessel': case 'last': case 'nap': case 'phoenix': case 'nextdoor': case 'hands': case 'storm': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
+    case 'call': case 'dry': case 'gavel': case 'giant': case 'cabal': case 'fall': case 'jab': case 'yoke': case 'fini': case 'thief': case 'judge': case 'baron': case 'clock': case 'tinker': case 'dragon': case 'house': case 'alien': case 'broker': case 'trick': case 'bazaar': case 'pirate': case 'meteor': case 'kessel': case 'last': case 'spoils': case 'giveback': case 'regain': case 'amass': case 'tide': case 'nap': case 'phoenix': case 'nextdoor': case 'hands': case 'storm': case 'grum': case 'oracle': case 'gears': case 'idea': case 'gazette': case 'voyage': case 'worldgames': case 'ladder': case 'liege': case 'warbond': case 'doze': case 'pactSwap': case 'joint': case 'coup': case 'upset': case 'golden': // eigene Zeile, damit sich gleichzeitige Änderungen nicht in die Quere kommen
     case 'victory': return true;
     case 'worldEvent': return e.on;
     default: return false;
@@ -3182,7 +3654,8 @@ function logText(l: Note): string {
   for (const k in l.keys) o[k] = keyText(l.keys[k], l.gold);
   if (l.list) o.allies = l.list.map(name).join(', ');
   if (l.gold !== undefined) o.gold = fmt(l.gold);
-  return t(l.key, o);
+  const why = l.keys?.why;
+  return t(l.key, o) + (why ? ' ' + (why.startsWith('fgt_') ? t('bwl_won', { w: t(why) }) : t(why)) : '');
 }
 
 /** Aktualisiert Leiste und Seitenpanel, aber nur, wenn sich ihr Inhalt wirklich geändert hat. */
@@ -3206,8 +3679,17 @@ const hasDock = () => started && s.player >= 0 && !gameOver && !!s.cities && s.c
 function dock(): string {
   return WINDOWS.map((w, i) => { const tip = esc(`${t('w_' + w)} (F${i + 1})`); return `<button data-a="win" data-v="${i}" aria-pressed="${win === w}" title="${tip}" aria-label="${tip}">${icon(W_ICON[w] as keyof typeof ICONS)}<span>${esc(t('dk_' + w))}</span>${windowAlert(w, s) ? '<i class="dot"></i>' : ''}</button>`; }).join('');
 }
+/** Treffer der Suche; ohne Suchtext leer, dann stehen darunter die Kartenansichten. */
+function lookList(): string {
+  if (!lookQ.trim()) return '';
+  const lands = lookup(s, lang(), lookQ), topics = lookQ.trim().length > (lands.length ? 3 : 2) ? findHelp(lookQ).slice(0, lands.length ? 2 : 4) : [];
+  const asks = topics.map((i) => `<li><button data-a="help" data-v="${i}">${icon('CircleQuestionMark')}<span>${esc(HELP[i].cat === 'ask' ? `${t('he_c_ask').replace(/ ?…$/, '')} ${HELP[i][lang()][0].replace(/^(…|\.\.\.) ?/, '')}` : HELP[i][lang()][0])}<small>${esc(t('mapq_help'))}</small></span></button></li>`).join('');
+  return lands.map((h) => { const c = h.land ? h.i : s.owner[s.cities![h.i].cell]; return `<li><button data-a="${h.land ? 'lookLand' : 'lookCity'}" data-v="${h.i}">${c >= 0 && s.countries[c] ? flagHtml(s.countries[c], 'big') : icon('MapPin')}<span>${esc(h.name)}${h.land ? '' : `<small>${esc(c >= 0 && s.countries[c] ? t('mapq_city', { c: name(c) }) : t('mapq_town'))}</small>`}</span></button></li>`; }).join('') + asks || `<li><p>${esc(t('mapq_none'))}</p></li>`;
+}
+/** Suche mit G, Schrägstrich oder der Lupe: Menü öffnen und gleich lostippen. */
+function openLookup() { win = ''; lookQ = ''; modeMenu = true; render(); ui.querySelector<HTMLInputElement>('[data-look]')?.focus(); }
 function modeMenuHtml(): string {
-  return `<div class="modes" role="menu"><b>${esc(t('mapMode'))} (L)</b>${MAP_MODES.map((m, i) => ((m === 'diplomacy' && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
+  return `<div class="modes" role="menu"><label class="find">${icon('Search')}<input type="search" data-look enterkeyhint="search" autocomplete="off" placeholder="${esc(t('mapq_find'))}" aria-label="${esc(t('mapq_find'))}"></label><ul class="maphits">${lookList()}</ul><b>${esc(t('mapMode'))}${touchUI() ? '' : ' (L)'}</b>${MAP_MODES.map((m, i) => (((m === 'diplomacy' || m === 'might') && s.player < 0) || (!s.cities && m !== 'political' && m !== 'diplomacy') ? '' : `<button data-a="mapMode" data-v="${i}" aria-pressed="${view.mode === m}"><img alt="" src="${mapThumb(s, m, { look: modeLook, relief: RELIEF_COLORS, res: RES_COLORS })}">${esc(t('mm_' + m))}</button>`)).join('')}<button class="baregate" data-a="bare">${icon('Eye')}<span>${esc(t('bare'))}${touchUI() ? '' : ' (K)'}<small>${esc(t('bareHint'))}</small></span></button></div>`;
 }
 /** Farbverlauf von niedrig bis hoch, darauf die Fahnen des eigenen und des gewählten Landes. */
 function heatLegend(mode: 'stability' | 'tech'): string {
@@ -3220,10 +3702,11 @@ function heatLegend(mode: 'stability' | 'tech'): string {
 function mapLegend(): string {
   const chip = (c: readonly number[], text: string) => `<span><span class="flag" style="background:${rgb([...c])}"></span>${esc(text)}</span>`;
   if (view.mode === 'stability' || view.mode === 'tech') return heatLegend(view.mode);
-  // Rohstoffe als Rauten wie auf der Karte, dahinter die eigenen Vorkommen
+  if (view.mode === 'might') return s.player < 0 ? '' : `<div class="legend" role="note"><b>${esc(t('mm_might'))}</b>${[0, 1, 2, 3, 4, -1, -2].map((g) => chip(mightTint(g), g < 0 ? t(g === -1 ? 'mgt_you' : 'mgt_friend') : t('mgt_' + g))).join('')}<small>${esc(t('mgt_note'))}</small></div>`;
+  // Rohstoffe mit denselben Zeichen wie auf der Karte, dahinter die eigenen Vorkommen
   const mine = (i: number) => (s.player < 0 ? '' : ` <em>${(s.deposits ?? []).filter(([r, cell]) => r === i && s.owner[cell] === s.player).length}</em>`);
   const body = view.mode === 'terrain' ? RELIEF_COLORS.map((c, i) => chip(c, t('relief_' + i))).join('')
-    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
+    : view.mode === 'resources' ? RES_COLORS.map((c, i) => `<span><i class="gem g${i}" style="background:${rgb([...c])}"></i>${esc(t('res_' + i))}${mine(i)}</span>`).join('') + (s.player < 0 ? '' : `<small>${esc(t('mm_mine'))}</small>`)
     : leagueColors(s).map((c, i) => chip(c, blocOf(s, i) >= 0 ? t(blocOf(s, i) ? 'co_east' : 'co_west') : t('lgName', { c: name(s.leagues![i].members[0]) }))).join('') || `<small>${esc(t('lgNone'))}</small>`;
   // Wer noch in keinem Bund ist, kommt von hier direkt zum Gründen
   const go = view.mode === 'leagues' && hasDock() && !leagueOf(s, s.player) ? `<button data-a="win" data-v="${WINDOWS.indexOf('council')}" data-p="union">${esc(t('lgStart'))}</button>` : '';
@@ -3237,19 +3720,21 @@ function topBar(): string {
   if (p >= 0 && !s.countries[p].alive) {
     const c = s.countries[p];
     who = `${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b>${s.exile ? ` <small class="hint">${esc(t('exile'))}</small>` : ' ✝'}`;
+    // Gold bezahlt im Exil jeden Schritt, der Rückhalt entscheidet über die Heimkehr
+    if (s.exile) stats = ([['Coins', fmt(c.treasury), 'gold'], ['Heart', `${Math.floor(s.exile.support)}/${EXILE_RISE}`, 'support'], ['Swords', String(s.exile.arms), 'arms']] as const).map(([i, v, k]) => `<span class="stat" title="${esc(t('sl_' + k + (k === 'gold' ? '' : '_t')))}">${icon(i)}<b>${v}</b><small>${esc(t('sl_' + k))}</small></span>`).join('');
   } else if (p >= 0) {
-    const c = s.countries[p], st = s.stats[p], net = dayNet(s, p) - (s.fillPay ?? 0), cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
+    const c = s.countries[p], st = s.stats[p], full = dayNet(s, p), net = full - (s.fillPay ?? 0), filling = net < 0 && full > 0, cap = (k: string) => `<small>${esc(t('sl_' + k))}</small>`;
     const armyBtn = c.alive && st.armies > 0
       ? `<button class="stat" data-a="all" title="${esc(t('selectAll'))}" aria-label="${esc(t('selectAll'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</button>`
       : `<span class="stat" title="${esc(t('army'))}">${icon('Shield')}<b>${fmt(st.armyStrength)}</b>${cap('army')}</span>`;
-    who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>`;
-    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
+    who = `<button class="link" data-a="pick" data-v="${p}" title="${esc(t('you'))}">${flagHtml(c, 'big')}<b>${esc(countryName(c, lang()))}</b></button>${c.overlord >= 0 ? `<button class="link liegetag" data-a="pick" data-v="${c.overlord}" title="${esc(t('vassalHint', { o: name(c.overlord) }))}">${esc(t('st_isVassal'))}${flagHtml(s.countries[c.overlord])}</button>` : ''}${goalChip(true)}`;
+    stats = `${s.cities && c.alive ? `<button class="stat" data-a="budget" title="${esc(t('gold'))}. ${filling ? `${esc(t('goldFill', { v: `+${fmt(full)}` }))} ` : ''}${esc(t('lg_open'))}" aria-label="${esc(t('lg_open'))}">` : `<span class="stat" title="${esc(t('gold'))}">`}${icon('Coins')}<b>${fmt(c.treasury >= 10 ? Math.floor(c.treasury) : c.treasury)}</b><i class="${net >= 0 ? 'good' : filling ? '' : 'bad'}">${net >= 0 ? '+' : ''}${fmt(net)}</i>${cap('gold')}</${s.cities && c.alive ? 'button' : 'span'}>
       <button class="stat" data-a="help" data-v="${helpIndex('men')}" title="${esc(t('manpower'))}" aria-label="${esc(t('manpower'))}">${icon('Users')}<b>${fmt(c.manpower)}</b>${cap('men')}</button>
       ${armyBtn}${s.cities ? `<button class="stat${(c.stab ?? 60) < 40 ? ' low' : ''}" data-a="win" data-v="3" title="${esc(t('stab'))}" aria-label="${esc(t('stab'))}">${icon('Heart')}<b>${Math.round(c.stab ?? 60)}</b>${cap('stab')}</button>` : ''}${goalChip()}`;
   } else who = `<img src="./logo/meridian-icon-hell.svg" alt="" class="mark"><b>Meridian</b>`;
   const clock = started ? `<span class="date">${esc(fdate())}</span><span class="speed">${sp}</span>` : '';
   return `<div class="who">${started ? '' : `<button data-a="title" aria-label="${esc(t('back'))}" title="${esc(t('back'))}">${icon('ArrowLeft')}</button>`}${who}</div><div class="stats">${stats}</div><div class="clock">${clock}</div>
-    <div class="tools">${updateButton()}${started ? `${bellButton()}<button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button class="ask" data-a="${helpOpen ? 'helpOff' : 'help'}" data-v="${win ? helpIndex(WIN_TOPIC[win]) : -1}" aria-pressed="${helpOpen}" title="${esc(t('he_title'))} (?)" aria-label="${esc(t('he_title'))}">${icon('CircleQuestionMark')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button class="lng" data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
+    <div class="tools">${updateButton()}${started ? `${bellButton()}<button class="wideonly" data-a="lookup" title="${esc(t('mapq_find'))} (G)" aria-label="${esc(t('mapq_find'))}">${icon('Search')}</button><button data-a="modeMenu" aria-pressed="${modeMenu || view.mode !== 'political'}" title="${esc(t('mapMode'))} (L)" aria-label="${esc(t('mapMode'))}">${icon('Layers')}</button><button data-a="rank" aria-pressed="${rankOpen}" title="${esc(t('ranking'))}" aria-label="${esc(t('ranking'))}">${icon('Trophy')}</button>` : ''}<button class="ask" data-a="${helpOpen ? 'helpOff' : 'help'}" data-v="${win ? helpIndex(WIN_TOPIC[win]) : -1}" aria-pressed="${helpOpen}" title="${esc(t('he_title'))} (?)" aria-label="${esc(t('he_title'))}">${icon('CircleQuestionMark')}</button><button data-a="saves" aria-pressed="${savesOpen}" title="${esc(t('saves'))}" aria-label="${esc(t('saves'))}">${icon('Save')}</button><button data-a="sound" aria-pressed="${soundOpen}" title="${esc(t('sound'))} (M)" aria-label="${esc(t('sound'))}">${icon(audio.settings.muted ? 'VolumeX' : 'Settings')}</button><button class="lng" data-a="lang" title="${esc(t('langHint'))}">${esc(t('lang'))}</button></div>`;
 }
 
 function updateButton(): string {
@@ -3259,7 +3744,7 @@ function updateButton(): string {
 }
 
 function buildLabel(): string {
-  const d = BUILD_TIME ? new Date(BUILD_TIME).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-US', { dateStyle: 'medium' }) : '';
+  const d = BUILD_TIME ? new Date(BUILD_TIME).toLocaleDateString(lang() === 'de' ? 'de-DE' : 'en-GB', { dateStyle: 'medium' }) : '';
   return t('versionInfo', { version: GAME_VERSION, build: BUILD_ID }) + (d ? ` · ${d}` : '');
 }
 
@@ -3279,6 +3764,7 @@ function difficulty(c: number): 'easy' | 'medium' | 'hard' {
 function beginSaga(tag: string): void {
   const n = createGame(scn, (Date.now() % 1e9) | 0, { mode: 'modern' });
   if (!startSaga(n, tag)) return;
+  n.saga!.known = knownSides(seenEnds());
   n.history = [n.day, n.stats[n.player].cells, Math.round(n.stats[n.player].income * 100), Math.round(n.stats[n.player].armyStrength / 1000)];
   s = n; day.drop(); n.settings.aiSkill = skill;
   sagaPickOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
@@ -3291,7 +3777,7 @@ function beginChallenge(id: string | undefined): void {
   const n = createGame(scn, isDay(id) ? daySeed(id) : (Date.now() % 1e9) | 0, { mode: challengeDef(id)?.mode ?? 'modern' });
   if (!startChallenge(n, id)) return;
   s = n; day.drop(); n.settings.aiSkill = skill;
-  chalOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
+  chalOpen = arcadeOpen = titleOpen = newsOpen = resultOpen = gameOver = newBest = false; finaleEnd = '';
   started = true; speed = 0; if (!introSeen()) startCoach();
   view.invalidate(); focusCountry(n.player); playOpening();
 }
@@ -3304,11 +3790,12 @@ function waitScreen(body: string): string { return `<div class="title wait">${wo
 function titleScreen(): string {
   const last = saves.filter((e) => e.kind !== 'backup').sort((a, b) => b.savedAt.localeCompare(a.savedAt))[0];
   const item = (a: string, label: string, sub = '', attr = '') => `<li><button data-a="${a}" ${attr}><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
+  const half = (a: string, label: string, attr = '') => `<li class="half"><button data-a="${a}" ${attr}><b>${esc(label)}</b></button></li>`; // Nebensachen stehen zu zweit, damit das Menü auf einen Laptop passt
   return `<div class="title">${wordmark()}
     <ul>${last ? item('load', t('continue'), `${last.player ? tagName(last.player) + ', ' : ''}${fdateIso(last.gameDate)}`, `data-id="${esc(last.id)}"`) : ''}
-    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${last ? item('saves', t('loadGame')) : ''}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('watch', t('watch'), t('watchSub'))}${item('help', t('he_title'), t('he_sub'), 'data-v="-1"')}${last ? '' : item('saves', t('importTitle'))}${item('sound', t('sound'))}${item('news', t('newsTitle'))}</ul>
+    ${item('saga', t('sg_menu'), sagaSub())}${item('titleNew', t('newGame'), t('newGameSub'))}${item('chal', t('ch_day'), daySub(tagName))}${item('chal', t('chTitle'), t('chSub'), 'data-v="1"')}${item('arcade', t('arc_t'), t('arc_s', { n: DRILL_IDS.length }))}${item('watch', t('watch'), t('watchSub'))}${half('help', t('he_title'), 'data-v="-1"')}${half('saves', t('loadGame'))}${half('sound', t('sound'))}${half('news', t('newsTitle'))}</ul>
     <footer><button class="link" data-a="lang">${icon('Languages')}${esc(t('langHint'))}</button><span>${esc(t('versionShort', { version: GAME_VERSION }))}</span>${updateButton()}</footer></div>
-    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
+    ${sagaPickOpen ? sagaStart({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, flag: tagFlag, tags: s.countries.filter((k) => k.alive).map((k) => k.tag), tag: sagaTag, skill, chapters: chapterRow(), album: albumHtml(sagaAlbum, sagaPage, { tag: sagaTag, color: s.countries.find((k) => k.tag === sagaTag)?.color ?? [90, 110, 140] }, esc, (n) => icon(n as keyof typeof ICONS)) }) : ''}${chalOpen ? challengeList({ esc, icon: (n) => icon(n as keyof typeof ICONS), country: tagName, date: fdateIso, flag: tagFlag }) : ''}${newsOpen ? `<div class="saves news" role="dialog"><h2>${icon('Lightbulb')}${esc(t('newsTitle'))}<span class="grow"></span><button data-a="newsOk" aria-label="${esc(t('close'))}">${icon('X')}</button></h2><ul>${newsList(esc)}</ul></div>` : ''}`;
 }
 
 const capitalThumb = (c: number): string => (c < 0 || !s.cities ? '' : capitalPic(s, c));
@@ -3338,7 +3825,7 @@ function startPanel(): string {
   const d = difficulty(c), st = s.stats[c], at = s.cities?.findIndex((x) => x.cell === s.countries[c].capital) ?? -1, home = s.cities?.[at];
   const view1 = home ? `<figure class="home">${cityView(home, harborCell(s, at) >= 0, '', { snow: snowy(s, home.cell) })}<figcaption>${esc(home[lang()])}</figcaption></figure>` : '';
   return `<div class="start">${view1}<h2>${flagHtml(s.countries[c], 'huge')}<span>${esc(name(c))}<b class="diff ${d}">${esc(t('diff_' + d))}</b></span></h2>
-    <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t('neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
+    <dl class="facts"><div><dt>${esc(t('pop'))}</dt><dd>${fmt(st.pop)}</dd></div><div><dt>${esc(t('income'))}</dt><dd>${fmt(st.income)}</dd></div><div><dt>${esc(t(st.neighbors.length === 1 ? 'one_neighbor' : 'neighbors'))}</dt><dd>${st.neighbors.length}</dd></div></dl>
     <div class="opts">${goalPicker(c)}</div><div class="row cta"><button data-a="play" data-v="${c}" aria-pressed="true">${icon('Play')}${esc(t('play', { name: name(c) }))}</button></div></div>`;
 }
 
@@ -3349,15 +3836,15 @@ function warWhy(p: number, c: number): string {
   return t('why_' + (s.countries[p].overlord >= 0 ? 'vassal' : isNeutral(s, p) ? 'neutral' : hasTruce(s, p, c) ? 'truce' : linked(s, p, c) ? 'linked' : gearPeace(s) ? 'dove' : 'war'), { c: name(c) });
 }
 const raiseTile = (art: string, attr: string, label: string, cost: string, note = '') => `<button ${attr}>${artHtml(art)}<b>${esc(label)}</b><small>${cost ? `${icon('Coins')}${esc(cost)}` : esc(note)}</small></button>`;
-const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div>`;
+const raiseBlock = (p: number) => `<h3>${esc(t('raiseArmy'))}</h3><div class="raise">${recruitButton(p)}${kindButtons(p)}${mercButton(p)}</div><p class="hint">${esc(t('raise_pay', { v: fmt(unitPay(s, p, 'inf', Math.min(ARMY_SIZE, Math.max(MIN_RECRUIT, s.countries[p].manpower)))) }))}</p>`;
 
 /** Knopf „Armee aufstellen“ mit Kosten; der Tooltip nennt den laufenden Unterhalt der neuen Armee. */
 function recruitButton(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower)));
-  const upkeep = (Math.max(size, 2000) / 1000) * UPKEEP_PER_1000_PER_DAY * s.countries[p].costFactor;
-  const blocked = capitalBesieged(s, p) && recruitCell(s, p) < 0;
-  const tip = blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
-  return raiseTile('inf', `data-a="recruit" ${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), fmt(recruitCost(s, p, size || ARMY_SIZE)));
+  const upkeep = unitPay(s, p, 'inf', Math.max(size, 2000));
+  const few = s.countries[p].manpower < MIN_RECRUIT, blocked = few || (capitalBesieged(s, p) && recruitCell(s, p) < 0);
+  const tip = few ? t('ev_recruitFailed_manpower') : blocked ? t('ev_recruitFailed_besieged') : t('recruitHint', { men: fmt(size), upkeep: fmt(upkeep) }) + (capitalBesieged(s, p) ? ' ' + t('recruitElsewhere') : '');
+  return raiseTile('inf', `data-a="recruit" ${few ? 'class="few" ' : ''}${blocked ? 'disabled' : ''} title="${esc(tip)}"`, t('u_inf'), few ? '' : fmt(recruitCost(s, p, size || ARMY_SIZE)), t('bb_men'));
 }
 
 /** Weitere Truppengattungen, sobald ihre Technologie erforscht ist. */
@@ -3366,8 +3853,8 @@ function kindButtons(p: number): string {
   const size = Math.min(ARMY_SIZE, Math.max(0, Math.floor(s.countries[p].manpower))) || ARMY_SIZE;
   return UNIT_KINDS.map((u: UnitKind, i) => {
     if (u === 'inf' || unitWhy(s, u)) return '';
-    const cost = recruitCost(s, p, size, u);
-    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${s.countries[p].treasury < cost ? 'disabled' : ''}${lack(cost)} title="${esc(t('ud_' + u))}"`, t('u_' + u), fmt(cost));
+    const cost = recruitCost(s, p, size, u), few = s.countries[p].manpower < MIN_RECRUIT;
+    return raiseTile(u, `data-a="recruitKind" data-v="${i}" ${few ? 'class="few" ' : ''}${few || s.countries[p].treasury < cost ? 'disabled' : ''}${few ? '' : lack(cost)} title="${esc(t(few ? 'ev_recruitFailed_manpower' : 'ud_' + u))}"`, t('u_' + u), few ? '' : fmt(cost), t('bb_men'));
   }).join('');
 }
 
@@ -3390,13 +3877,36 @@ function troopStrip(list: GameState['armies']): string {
     if (them.length) foes.set(c, { us: fighting.filter((a) => them.some((b) => near(a.cell, b.cell))).reduce((x, a) => x + a.strength, 0), them: them.reduce((x, a) => x + a.strength, 0) });
   }
   const fights = [...foes].map(([c, v]) => `<div class="clash"><span>${flagHtml(s.countries[list[0].owner])}${esc(fmt(v.us))}</span><b>${esc(t('trClash', { c: name(c) }))}</b><span>${esc(fmt(v.them))}${flagHtml(s.countries[c])}</span><i class="tug"><i style="width:${Math.round((v.us / Math.max(1, v.us + v.them)) * 100)}%"></i></i></div>`).join('');
-  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}`;
+  return `<ul class="troops${kinds.length > 1 ? ' many' : ''}">${rows}</ul>${fights}${fighting.length && list[0].owner === s.player ? fightHtml(fighting) : ''}`;
+}
+/** Wie das Gefecht steht: wer wohl zuerst weicht, Verluste am Tag und was den Ausschlag gibt. */
+function fightHtml(list: GameState['armies']): string {
+  const x = fightInfo(s, new Set(list.map((a) => a.id)));
+  if (!x) return '';
+  const word = courseOf(x);
+  const men = (v: number) => (v < 0.5 ? '0' : fmt(v));
+  return `<div class="course ${word}"><b>${esc(t('fgt_' + word))}</b><small>${esc(t('fgt_loss', { a: men(x.take), b: men(x.deal) }))}</small>${x.why.length ? `<ul>${x.why.slice(0, 5).map(({ k, v }) => `<li class="${v > 1 ? 'good' : 'bad'}" title="${esc(t(`fgt_${k}_t`))}">${icon(v > 1 ? 'ArrowUp' : 'ArrowDown')}${esc(t(`fgt_${k}`))}</li>`).join('')}</ul>` : ''}</div>`;
 }
 
+/** Nächste Stadt desselben Landes, höchstens so viele Felder entfernt. */
+function cityBy(cell: number, far: number) {
+  let best: NonNullable<GameState['cities']>[number] | undefined, d = far;
+  for (const c of s.cities ?? []) if (s.owner[c.cell] === s.owner[cell]) { const g = gap(c.cell, cell); if (g < d) { d = g; best = c; } }
+  return best;
+}
+/** Wohin die gewählten Armeen marschieren und wann sie da sind. */
+function marchLine(list: GameState['armies']): string {
+  const way = list.slice(0, 40).filter((a) => a.owner === s.player && !a.retreating && !a.rest).flatMap((a) => { const m = marchDays(s, a); return m ? [{ ...m, a }] : []; });
+  if (!way.length) return '';
+  const last = way.reduce((x, y) => (y.days > x.days ? y : x)), same = way.length === list.length && way.every((x) => gap(x.to, last.to) < 3);
+  const key = way.length === 1 ? 'mrs_one' : same ? 'mrs_all' : 'mrs_many', o = s.owner[last.to];
+  const text = t(key, { w: cityBy(last.to, 5)?.[lang()] ?? (o < s.countries.length ? name(o) : t('sea')), k: way.length, n: last.days, date: fdate(s.day + last.days) });
+  return `<button class="march" data-a="goCell" data-v="${last.to}" title="${esc(t('mrs_go'))}">${icon('Flag')}<span>${esc(text)}${way.some((x) => x.a.battle) ? ' ' + esc(t('mrs_fight')) : way.some((x) => x.hostile) ? ' ' + esc(t('mrs_foe')) : ''}</span></button>`;
+}
 /** Gattung, Erfahrung und General einer einzelnen gewählten Armee. */
 function armyExtra(a: GameState['armies'][number]): string {
   const g = a.gen;
-  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)}${percent()}</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc([g.trait, ...(g.extra ?? [])].map((x) => t('gtd_' + x)).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
+  return `<dl class="xp"><dt>${esc(t('xp'))}</dt><dd>${Math.round((a.xp ?? 0) * 100)}${percent()}</dd><span class="bar"><i style="width:${Math.round((a.xp ?? 0) * 100)}%"></i></span></dl>${loreLine(winCtx(), a)}${g ? `<div class="genline">${portraitHtml(g.name, g.trait, generalLevel(g.xp))}<span><b>${esc(g.name)}</b><small>${esc(talents(g))}, ${esc(t('genLevel', { n: generalLevel(g.xp) }))}</small><small class="good">${esc(gifts(g).join(', '))}</small></span></div>` : generalPicker(winCtx(), a.id)}`;
 }
 
 /** Söldner: ohne Rekruten, teuer in Anwerbung und Unterhalt. */
@@ -3522,16 +4032,18 @@ function sidePanel(): string {
   const p = s.player;
   const out: string[] = [];
   if (gameOver) return '';
+  if (!selected.size) addArmies = false;
   if (view.selectedCountry < 0 && sideMin[selected.size ? 'army' : 'sit']) return `<button class="sidemin" data-a="sideMin" aria-pressed="true" title="${esc(t('panelShow'))}">${icon('Plus')}</button><h2>${esc(selected.size ? t(selWord(s.armies.filter((a) => selected.has(a.id))), { n: selected.size }) : t('situation'))}</h2>`;
   out.push(`<button class="sidemin" data-a="sideMin" aria-pressed="false" title="${esc(t(view.selectedCountry >= 0 ? 'panelClose' : 'panelHide'))}">${icon('X')}${sideName()}</button>`);
   const list = s.armies.filter((a) => selected.has(a.id));
   if (list.length && p >= 0) {
-    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '';
-    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}<p class="hint">${esc(t((allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>${troopStrip(list)}${oddsHtml(list)}
+    const men = list.reduce((x, a) => x + a.strength, 0), extra = s.cities && list.length === 1 && list[0].owner === p ? armyExtra(list[0]) : '', way = marchLine(list); // mit Befehl zählt das Ziel mehr als der Bedienhinweis
+    out.push(`<h2 class="land">${flagHtml(s.countries[list[0].owner], 'huge')}<span>${esc(t(allFleet(list) ? 'trCrew' : 'trMen', { n: fmt(men) }))}<small>${esc(t(selWord(list), { n: list.length }))}</small></span></h2>${speed === 0 && list.some((a) => a.owner === p && a.path.length) ? goHint() : ''}${way && !addArmies ? '' : `<p class="hint">${esc(t(addArmies ? 'sqd_more_s' : (allFleet(list) ? 'fleetHint' : 'armyHint') + (touchUI() ? 'T' : '')))} ${allFleet(list) ? `<button class="link" data-a="help" data-v="${helpIndex('fleet')}">${esc(t('he_more'))}</button>` : ''}</p>`}${way}${siegeLine(list)}${troopStrip(list)}${oddsHtml(list)}
       <div class="row"><button data-a="auto" aria-pressed="${list.every((a) => a.auto)}" title="${esc(t(allFleet(list) ? 'autoFleetHint' : 'autoHint'))}">${icon(allFleet(list) ? 'Ship' : 'Swords')}${esc(t(allFleet(list) ? 'autoFleet' : 'auto'))}</button>${restButton(winCtx(), list)}</div>
-      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
+      <div class="row acts">${([['merge', 'Combine', list.length < 2], ['split', 'Split'], ['stop', 'Hand'], ['disband', 'UserX'], ['deselect', 'X']] as const).map(([a, ic, off]) => `<button data-a="${a}" ${off ? `disabled data-why="${esc(t('why_merge'))}"` : ''} title="${esc(t('tip_' + a))}">${icon(ic)}<span>${esc(t(a))}</span></button>`).join('')}</div>${list[0].owner === p ? squads() : ''}${focusRow(list)}${list.every((a) => a.kind === 'fleet') || enemiesOf(s, p).length ? frontPanel(winCtx(), list) + extra : extra + frontPanel(winCtx(), list)}`);
   }
   const c = view.selectedCountry;
+  if (c < 0 && list.length) out.push(landSays(-1));
   if (c < 0 && s.exile) return out.join('') + exileHtml(winCtx());
   if (c >= 0) {
     const k = s.countries[c], st = s.stats[c];
@@ -3540,7 +4052,11 @@ function sidePanel(): string {
     if (!k.alive) out.push(`<p class="hint">${esc(t(s.owner[s.countries[c].capital] === s.player ? 'goneMine' : 'gone'))}</p>${unrestHint(c)}`);
     else if (started && p >= 0) {
       if (c === p) out.push(`${raiseBlock(p)}<div class="row">${s.armies.some((x) => x.owner === p) ? `<button data-a="all">${esc(t('selectAll'))}</button>` : ''}${investButton(p)}${rallyButton(p)}</div>${projectList(p)}`);
-      else out.push(warAimPanel(winCtx(), c), ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), frontAgainst(winCtx(), c));
+      else {
+        // Ein laufendes Kriegsziel steht oben, die Auswahl erst unter „Alle Armeen gegen …“ und „Frieden anbieten“
+        const aim = warAimPanel(winCtx(), c), runs = aim.includes('waraim now');
+        out.push(runs ? aim : '', ...treatyFirst(peacePanel(winCtx(), c), vassalPanel(winCtx(), c) + diploButtons(c)), runs ? '' : aim, frontAgainst(winCtx(), c), landSays(c));
+      }
     } else if (started) out.push(`<div class="row take"><button data-a="takeOver" data-v="${c}" aria-pressed="true">${icon('Crown')}${esc(t('wt_take', { c: name(c) }))}</button></div><p class="hint">${esc(t('wt_takeHint'))}</p>`);
     if (k.alive) out.push(`<h3 class="more">${esc(t('details'))}</h3><dl>
       ${c === p && (st.integrating ?? 0) > 0 ? `<dt title="${esc(t('integrHint'))}">${esc(t('integr'))}</dt><dd title="${esc(t('integrHint'))}">${Math.round((st.integration ?? 0) * 100)}${percent()}</dd>` : ''}
@@ -3560,7 +4076,6 @@ function sidePanel(): string {
 // ---------- Diplomatie und Siegziele ----------
 
 const names = (ids: number[]) => (ids.length ? ids.map(name).join(', ') : t('none'));
-const pct = (v: number) => Math.round(v * 100) + percent();
 const relCls = (r: number) => (r >= 25 ? 'good' : r <= -25 ? 'bad' : '');
 
 /** Ein Wort zur Zahl, damit die Kriegsbilanz auch ohne Erklärung verständlich ist. */
@@ -3571,8 +4086,9 @@ function warRow(c: number): string {
   if (!w) return '';
   const v = warScore(s, w, s.player);
   const full = Math.round(v * 100), sign = full > 0 ? '+' : full < 0 ? '−' : '';
+  const why = warWhyKeys(s, w, s.player), line = (k: 'good' | 'bad') => (why[k].length ? `<p class="wwhy"><b class="${k}">${esc(t('ww_' + k))}</b> ${esc(why[k].map((x) => t(x)).join(', '))}</p>` : '');
   const n = Math.max(-100, Math.min(100, full)), cls = full >= 8 ? 'good' : full <= -8 ? 'bad' : '';
-  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${esc(t(warWord(full)))} (${sign}${Math.abs(full)})</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>`;
+  return `<div class="rel tug" title="${esc(t('warScoreHint'))}"><span>${esc(t('warScore'))}</span><b class="${cls}">${esc(t(warWord(full)))} (${sign}${Math.abs(n)})</b><i class="${v < 0 ? 'bad' : 'good'}"><u style="left:${n < 0 ? 50 + n / 2 : 50}%;width:${Math.abs(n) / 2}%"></u></i><small>${esc(t('warScoreMark'))}</small></div>${line('good')}${line('bad')}`;
 }
 
 /** Übersicht der eigenen Kriege mit Bilanz; ein Klick auf den Namen wählt das Land. */
@@ -3606,7 +4122,32 @@ function warMoves(): { guard: Move | null; strike: Move | null } {
 // Die Lage prüft das ganze Land auf Vorschläge. Läuft die Zeit, reicht das einmal je Sekunde; nach jeder Handlung und in der Pause gilt sofort der neue Stand.
 const SIT_MS = 1000;
 let sitSeen: { s: GameState; at: number; key: string; html: string } | null = null;
+/** Kurze Quittung über der „Lage“, verschwindet von selbst. */
+let sitDone = '', sitDoneTill = 0;
+function quit(text: string): void {
+  sitDone = text; sitDoneTill = performance.now() + DONE_MS; render();
+  window.setTimeout(() => { if (performance.now() >= sitDoneTill) { sitDone = ''; render(); } }, DONE_MS + 50);
+}
+/** Antwort des Landes am unteren Rand seines Feldes: Am Handy sieht man die Meldungen neben dem Länderfeld nicht. */
+let landDone: { c: number; text: string; good: boolean; till: number } | null = null;
+function askLand(act: AskAct, cmd: Command & { target: number }): void {
+  const p = s.player, gold = s.countries[p].treasury, ans = act === 'ally' ? allianceAnswer(s, cmd.target, p) : null, ok = applyCommand(s, p, cmd);
+  const say = answerText(act, ok, s.countries[p].treasury - gold, ans, name(cmd.target));
+  sayAt(cmd.target, say.text, say.good);
+}
+/** c = −1: Feld der gewählten Armeen */
+function sayAt(c: number, text: string, good: boolean): void {
+  const mine = landDone = { c, text, good, till: performance.now() + DONE_MS };
+  window.setTimeout(() => { if (landDone === mine) { landDone = null; render(); } }, DONE_MS + 50);
+}
+const landSays = (c: number): string => (landDone?.c === c && performance.now() < landDone.till ? `<p class="sitdone land${landDone.good ? '' : ' no'}" role="status">${icon(landDone.good ? 'Check' : 'X')}<span>${esc(landDone.text)}</span></p>` : '');
 function situation(): string {
+  const html = situationHtml();
+  if (!sitDone) return html;
+  const line = `<p class="sitdone" role="status">${icon('Check')}<span>${esc(sitDone)}</span></p>`, at = html.indexOf('</h2>') + 5;
+  return html.includes('</h2>') ? html.slice(0, at) + line + html.slice(at) : line + html;
+}
+function situationHtml(): string {
   const key = `${s.player}|${lang()}|${s.wars.length}|${log.length}`, now = performance.now();
   if (speed > 0 && sitSeen && sitSeen.s === s && sitSeen.key === key && now - sitSeen.at < SIT_MS) return sitSeen.html;
   const stamp = `${commands}|${s.player}|${speed > 0 ? '' : s.day}`;
@@ -3631,11 +4172,16 @@ function seldom<T>(key: string, f: () => T): T {
 function situationNow(): string {
   const p = s.player, k = s.countries[p], st = s.stats[p];
   const items: { cls: string; text: string; c?: number; w?: WindowId; pg?: PageId; a?: number; k?: string; city?: number; raise?: number; fix?: Command[]; deal?: number; look?: number; sign?: number }[] = [...sagaSituation(winCtx()), ...finaleSituation(winCtx()), ...goalSituation(winCtx()), ...warAimSituation(winCtx()), ...feudSituation(winCtx()), ...giantSituation(winCtx()), ...cabalSituation(winCtx()), ...heartsSituation(winCtx()), ...mailSituation(s, name), ...courtSituation(winCtx()), ...proxySituation(winCtx()), ...wedgeSituation(winCtx()), ...schemeSituation(winCtx()), ...straitSituation(winCtx()), ...roadSituation(winCtx()), ...foundSituation(winCtx()), ...frostSituation(winCtx()), ...ringSituation(winCtx()), ...polarSituation(winCtx()), ...beachSituation(winCtx()), ...convoySituation(winCtx()), ...cipherSituation(winCtx()), ...restSituation(winCtx()), ...jointSituation(winCtx()), ...loreSituation(winCtx()), ...mediateSituation(winCtx()), ...electionSituation(winCtx()), ...spaceSituation(winCtx()), ...frontSituation(s), ...treatySituation(winCtx()), ...coldSituation(winCtx()), ...bubbleSituation(winCtx()), ...squeezeSituation(winCtx())];
-  items.push(...coupSituation(winCtx()), ...phoenixSituation(winCtx()), ...handsSituation(winCtx()), ...goldenSituation(winCtx()), ...upsetSituation(winCtx()));
+  items.push(...coupSituation(winCtx()), ...phoenixSituation(winCtx()), ...handsSituation(winCtx()), ...goldenSituation(winCtx()), ...upsetSituation(winCtx()), ...regainSituation(winCtx()));
   if (capitalBesieged(s, p)) { const left = siegeLeft(s, p); items.unshift({ cls: 'bad', text: left < 0 ? t('sit_atGates') : t('sit_besieged', { n: span(left, true) }), look: k.capital }); }
+  // Als Vasall: wem man dient und wie weit die beiden Wege in die Freiheit sind
+  if (k.overlord >= 0) items.unshift({ cls: '', text: t(s.liege ? 'sit_liege' : 'sit_liege0', { o: name(k.overlord), a: Math.round(s.liege?.trust ?? 0), b: Math.round(s.liege?.nerve ?? 0) }), c: k.overlord });
   const short = shortArmies(s);
   if (short) items.push({ cls: 'bad', text: t(short === 1 ? 'sit_short1' : 'sit_shortN', { n: short, foe: fmt(foeMen(s)), own: fmt(s.stats[p].armyStrength) }), raise: short });
-  else if (s.cities && !s.exile && !s.armies.some((a) => a.owner === p) && musterRoom(s) > 0) items.push({ cls: 'bad', text: t('sit_noArmy'), raise: 1 });
+  else { // ganz ohne Armee: das steht vor allem anderen, auch wenn es nur für eine kleine reicht
+    const bare = bareLand(s);
+    if (bare) items.unshift(bare === 'raise' ? { cls: 'bad', text: t('sit_noArmy'), raise: 1 } : { cls: 'bad', text: t('sit_noArmy_' + bare), w: 'military' });
+  }
   for (const x of s.countries) {
     if (x.alive || x.unrestFrom !== p || (x.unrestUntil ?? -1) <= s.day) continue;
     const ok = garrison(s, x.id, p) >= ARMY_SIZE * UNREST_GARRISON;
@@ -3665,8 +4211,13 @@ function situationNow(): string {
     if (short.length) {
       const buy = buyRemedy(s, p), mine = buy ? null : mineRemedy(s, p), r = short.map((r) => t('res_' + r)).join(', ');
       const way = buy ? t(buy.n === 1 ? 'fix_buy1' : 'fix_buy', { n: buy.n, g: fmt(buy.cost) }) : mine ? t(mine.n === 1 ? 'fix_mine1' : 'fix_mine', { n: mine.n, g: fmt(mine.cost) }) : short.some((r) => mineBlock(s, p, r) === 'gold') ? t('fix_mineGold', { g: fmt(mineCost(s, p)) }) : t('fix_noOre');
-      items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', fix: (buy ?? mine)?.cmds });
+      items.push({ cls: 'bad', text: `${t('sit_short', { r })} ${short.map((r) => t('sfx_' + r, { v: Math.round(50 * (1 - supplyRatio(s, p, r))) })).join(' ')} ${way}`, w: 'trade', pg: 'goods', fix: (buy ?? mine)?.cmds });
     }
+    const spare = short.length ? null : seldom('spare', () => sellRemedy(s, p));
+    if (spare) items.push({ cls: 'good', text: t(spare.n === 1 ? 'sit_spare1' : 'sit_spare', { n: spare.n, g: fmt(-spare.cost) }), w: 'trade', pg: 'goods', fix: spare.cmds, k: 'spare' });
+    if (s.bulk && bulkBlock(s) !== 'none') items.push({ cls: 'good', text: t(bulkBlock(s) ? 'sit_bulk_short' : 'sit_bulk', { c: name(s.bulk.c), n: s.bulk.n, r: t('res_' + s.bulk.r), v: fmt(bulkPay(s)), date: fdate(s.bulk.until) }), c: s.bulk.c, w: 'trade', pg: 'goods', ...(bulkBlock(s) ? {} : { fix: [{ t: 'bulk', gift: false }] }), k: 'bulk' });
+    const shed = seldom('shed', () => storeCounsel(s));
+    if (shed) items.push({ cls: 'good', text: t('sit_shed_' + shed.act, { r: t('res_' + shed.r), v: fmt(shed.gold) }), w: 'trade', pg: 'goods', fix: [{ t: 'store', act: shed.act, r: shed.r }], k: 'shed' });
     if (k.prey) items.push({ cls: 'good', text: t('sit_prey', { v: fmt(k.prey) }) });
     if ((k.blockade ?? 0) > 0.02) items.push({ cls: 'bad', text: t('blockaded', { v: Math.round(k.blockade! * 100) }), w: 'military' });
   }
@@ -3681,7 +4232,7 @@ function situationNow(): string {
     for (let j = 0; j < s.landCells.length; j++) { const i = s.landCells[j], o = s.owner[i]; if (s.core[i] === p && o !== p && o < s.countries.length && !atWar(s, p, o)) lost.set(o, (lost.get(o) ?? 0) + 1); }
     return [...lost].sort((a, b) => b[1] - a[1])[0];
   });
-  if (top && top[1] >= 5 && !enemiesOf(s, p).length) items.push({ cls: '', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
+  if (top && top[1] >= 5 && !enemiesOf(s, p).length && s.regain?.goal === undefined) items.push({ cls: '', text: t('sit_lost', { c: name(top[0]), n: top[1] }), c: top[0] });
   for (const x of s.countries) if (x.alive && x.plan?.seen !== undefined && x.plan.target === p) items.push({ cls: 'bad', text: t(s.stats[p].neighbors.includes(x.id) ? 'sit_massing' : 'sit_massingSea', { c: name(x.id) }) + '. ' + t('mw_' + warMotive(s, x.id, p)), c: x.id });
   if (s.cities && loomFoe(s) < 0 && s.countries.some((x) => x.alive && x.plan?.seen !== undefined && x.plan.target === p) && !drillBlock(s, 'show')) items.push({ cls: 'good', text: t('sit_drill'), w: 'military', pg: 'plans', k: 'drill' });
   for (const d of s.tributeDemands ?? []) if (d.to === p) items.push({ cls: 'bad', text: t('sit_tribute', { c: name(d.from), date: fdate(d.until) }), c: d.from });
@@ -3720,9 +4271,13 @@ function situationNow(): string {
   }
   // Im Frieden eine Richtung vorschlagen: ein schwächerer Nachbar als Ziel, sonst ein möglicher Bündnispartner
   if (!s.wars.some((w) => w.a === p || w.b === p) && !s.result) {
-    const fit = k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
+    const fit = k.overlord < 0 && k.treasury >= 0 && (k.stab ?? 60) >= 40 && (k.weary ?? 0) < 0.5; // ein wankendes Land soll keinen Krieg vorgeschlagen bekommen
     const target = fit ? bestTarget(s, p)?.c ?? -1 : -1;
-    if (target >= 0) items.unshift({ cls: 'good', text: t(touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target) }), c: target, k: 'target' });
+    if (target >= 0) {
+      // Über Außengebiete gilt auch ein Land am anderen Ende der Welt als nah: Dann den weiten Weg nennen
+      const away = kmBetween(s.countries[target].capital, k.capital, s.W, s.H);
+      items.unshift({ cls: 'good', text: t(away > 3000 ? 'sit_targetFar' : touches(p, target) ? 'sit_target' : 'sit_targetSea', { c: name(target), km: fmt(Math.round(away / 100) * 100) }), c: target, k: 'target' });
+    }
     // Alle Nachbarn sind durch Bündnisse geschützt: Der geheime Plan löst die Helfer einzeln vom Ziel
     const shield = fit && target < 0 && !s.scheme && (s.schemeNext ?? 0) <= s.day && s.day >= 90 ? shielded(s) : null;
     if (shield) items.push({ cls: 'good', text: t('sit_shielded', { c: name(shield.c), h: name(shield.helpers[0]), v: fmt(shield.cost) }), c: shield.c, w: 'military', pg: 'plans', k: 'shielded' });
@@ -3730,6 +4285,9 @@ function situationNow(): string {
     const risk = neighborRisk(s, p);
     if (risk) {
       const v = (risk.odds >= 10 ? Math.round(risk.odds) : Math.round(risk.odds * 10) / 10).toLocaleString(lang()), lead = t('sit_risk', { c: name(risk.c), v });
+      // Dass genau dieses Land lauert, steht dann schon hier: Die Zeile über schlafende Armeen wiederholt es nicht
+      const lure = t('rs_lure', { c: name(risk.c) }) + ' ', nap = items.find((i) => i.text.startsWith(lure));
+      if (nap) { nap.text = nap.text.slice(lure.length); nap.cls = 'idle'; }
       const help = friendSteps(s, p).next().value;
       if (help) items.unshift({ cls: 'good', text: `${lead} ${t(help.act === 'woo' && help.n === 1 ? 'sit_risk_woo1' : 'sit_risk_' + help.act, { a: name(help.c), g: fmt(help.cost), n: help.n })}`, c: help.c, sign: risk.c, fix: help.cmds, k: 'risk' });
       else if (risk.armies) items.unshift({ cls: 'good', text: `${lead} ${t(risk.armies === 1 ? 'sit_risk_1' : 'sit_risk_n', { n: risk.armies })}`, raise: risk.armies, k: 'risk' });
@@ -3739,18 +4297,20 @@ function situationNow(): string {
       if (partner !== undefined) items.unshift({ cls: 'good', text: t('sit_partner', { c: name(partner) }), c: partner, k: 'partner' });
     }
   }
+  let saving = false; // „Spare auf …“ steht schon in der Liste
+  const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   // Der nächste Zug im Krieg: erst die bedrohte eigene Stadt, dann ein lohnendes Ziel
   const { guard, strike } = warMoves();
   if (guard) items.push({ cls: 'bad', text: t(guard.ids.length === 1 ? 'mv_guard1' : 'mv_guard', { city: s.cities![guard.city][lang()], n: guard.ids.length, foe: fmt(guard.theirs), own: fmt(guard.mine) }), c: guard.foe, fix: [{ t: 'move', ids: guard.ids, cell: guard.cell }], look: guard.cell });
   if (strike) items.unshift({ cls: 'good', text: `${t(strike.theirs ? 'mv_weak' : 'mv_open', { city: s.cities![strike.city][lang()], c: name(strike.foe), foe: fmt(strike.theirs), own: fmt(strike.mine) })} ${t(strike.ids.length === 1 ? 'mv_go1' : 'mv_go', { n: strike.ids.length })}`, c: strike.foe, fix: [{ t: 'move', ids: strike.ids, cell: strike.cell }], look: strike.cell, k: 'strike' });
-  const go = strike || guard ? null : goAhead(s);
+  const go = strike || guard || !calm ? null : goAhead(s); // steht der Feind im eigenen Land, rät niemand zum Marsch auf seine Hauptstadt
   if (go) items.unshift({ cls: 'good', text: t('mv_attack', { c: name(go.c), city: capitalName(go.c), v: (Math.round(Math.min(go.odds, 10) * 10) / 10).toLocaleString(lang()) }), c: go.c, fix: [{ t: 'standing', mode: 'attack' }], k: 'attack' });
   const ripe = ripePeace(s);
   if (ripe) {
     const list = ripe.list.map((x) => clauseText(winCtx(), p, ripe.foe, x)).join(', ');
+    for (let i = items.length - 1; i >= 0; i--) if (items[i].deal === ripe.foe) items.splice(i, 1); // derselbe Friede stünde sonst zweimal da
     items.unshift({ cls: 'good', text: `${t('ripe_' + ripe.why)} ${t(list ? 'ripe_deal' : 'ripe_plain', { c: name(ripe.foe), list })}`, c: ripe.foe, deal: ripe.foe, k: 'ripe' });
   }
-  const calm = !inTrouble(s); // im verlorenen Krieg stehen die Auswege im Vordergrund, nicht der Ausbau
   if (!calm) { const peace = ['ambition', 'council', 'lobby', 'study', 'drill', 'mediate']; for (let i = items.length - 1; i >= 0; i--) if (peace.includes(items[i].k ?? '') || items[i].k?.startsWith('mail')) items.splice(i, 1); }
   // Das Heer wächst mit dem Reich: im Krieg ab einer Armee, im Frieden erst, wenn der Schatz wirklich mehr hergibt
   const arm = short ? null : armCounsel(s), atPeace = !enemiesOf(s, p).length;
@@ -3758,38 +4318,79 @@ function situationNow(): string {
   if (s.cities && calm) {
     const goal = ambitionStride(s), grow = goal?.act === 'build' ? null : bestGrowth(s, p), pact = goal?.act === 'pact' ? -1 : seldom('pact', () => bestPact(s, p));
     if (goal && !goal.days && goal.act !== 'target') items.push({ cls: 'good', text: t('zs_sit', { a: t('an_' + goal.id), have: fmt(goal.have), goal: fmt(goal.goal), step: strideText(winCtx(), goal) }), ...(goal.cmds.length ? { fix: goal.cmds, w: 'missions' } : {}), c: goal.c, k: 'goal' });
+    saving = !!grow?.days;
     const job = grow?.cmds[0], site = job?.t === 'city' ? job.city : -1, what = !grow ? '' : site >= 0 ? t('b_' + grow.what) : t(grow.id === 'project' ? 'proj_' + grow.what : 'invest');
-    if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', city: site, k: 'city' });
-    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? {} : { fix: grow.cmds }), k: 'grow' });
-    if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact) }), c: pact, k: 'pact' });
+    if (grow && site >= 0 && !grow.days) items.push({ cls: 'good', text: t('sit_city', { b: what, city: s.cities[site][lang()], v: fmt(grow.cost) }), w: 'cities', fix: grow.cmds, look: s.cities[site].cell, k: 'city' });
+    else if (grow && site < 0 && (atPeace || !grow.days)) items.push({ cls: 'good', text: t(grow.days ? 'sit_growWait' : 'sit_grow', { what, v: fmt(grow.cost), g: fmt(grow.gain), n: grow.days, p: span(grow.cost / Math.max(1e-6, grow.gain), true) }), ...(grow.days ? { w: 'state', pg: 'purse' } : { fix: grow.cmds }), k: 'grow' });
+    const shift = nightCounsel(s);
+    if (shift) items.push({ cls: 'warn', text: t('sit_night', { city: s.cities[shift.city][lang()], n: shift.days, v: fmt(shift.cost) }), w: 'cities', city: shift.city, fix: [{ t: 'night', city: shift.city }], k: 'night' });
+    const way = atPeace && k.treasury >= roadPay(s) + 20 * st.income ? seldom('road', () => roadCounsel(s)) : null;
+    if (way) items.push({ cls: 'good', text: t('sit_rd_new', { c: name(way.to), n: way.n, v: (Math.round(way.share * 1000) / 10).toLocaleString(lang()), g: fmt(roadPay(s)) }), c: way.to, w: 'trade', pg: 'firms', fix: [{ t: 'road', act: 'plan', to: way.to }], k: 'road' });
+    const prize = seldom('prize', () => prizeCounsel(s));
+    if (prize) items.push({ cls: 'good', text: t('sit_prize', { x: t('tech_' + prize.id), n: prize.days, v: fmt(prize.cost) }), w: 'research', fix: [{ t: 'prize' }], k: 'prize' });
+    const deal = seldom('renew', () => renewCounsel(s));
+    if (deal && deal.gain > 0.01 * st.income) items.push({ cls: 'good', text: t('sit_renew', { r: t('res_' + deal.r), g: fmt(deal.gain) }), c: deal.c, w: 'trade', pg: 'goods', fix: [{ t: 'renew', target: deal.c, r: deal.r }], k: 'renew' });
+    const drop = seldom('drop', () => incomeDrop(s));
+    if (drop) items.push({ cls: 'bad', text: t('sit_drop', { n: Math.round(drop.part * 100), why: t('ish_' + drop.why) }), w: 'state', pg: 'purse', k: 'drop' });
+    const levy = seldom('levy', () => taxCounsel(s));
+    if (levy) items.push({ cls: 'good', text: t('sit_levy', { g: fmt(levy.gold), v: levy.stab }), w: 'state', pg: 'laws', fix: [{ t: 'tax', v: levy.v }], k: 'levy' });
+    const turn = seldom('course', () => courseCounsel(s));
+    if (turn) items.push({ cls: 'good', text: t('sit_course_' + turn.id, { v: fmt(turn.cost), g: fmt(Math.abs(turn.gold)) }), w: 'state', pg: 'laws', fix: [{ t: 'course', id: turn.id }], k: 'course' });
+    const part = short ? null : seldom('role', () => roleCounsel(s));
+    if (part) items.push({ cls: 'good', text: t('sit_role_' + part.role, { city: s.cities[part.city][lang()], v: fmt(part.cost), n: Math.round((roleFx(s, p, part.city, part.role).income ?? roleFx(s, p, part.city, part.role).research ?? 0) * 1000) / 10 }), w: 'cities', city: part.city, fix: [{ t: 'role', city: part.city, role: part.role }], k: 'role' });
+    const debt = grow ? null : seldom('repay', () => repayCounsel(s));
+    if (debt) items.push({ cls: 'good', text: t('sit_repay', { c: name(debt.to), v: fmt(debt.cost), g: fmt(debt.saved) }), c: debt.to, w: 'trade', pg: 'money', fix: [{ t: 'repay', target: debt.to }], k: 'repay' });
+    const ease = seldom('ease', () => draftCounsel(s));
+    if (ease) items.push({ cls: 'good', text: t('sit_ease', { g: fmt(ease.gold) }), w: 'state', pg: 'laws', fix: [{ t: 'draft', v: 0 }], k: 'ease' });
+    const ward = seldom('quarter', () => quarterCounsel(s));
+    if (ward) items.push({ cls: 'good', text: t('sit_quarter', { q: t('qu_' + ward.id), v: fmt(ward.cost), g: fmt(ward.gain) }), w: 'cities', pg: 'found', fix: [{ t: 'quarter', id: ward.id }], k: 'quarter' });
+    const spot = seldom('found', () => foundCounsel(s));
+    if (spot) items.push({ cls: 'good', text: t('sit_found', { v: fmt(spot.cost), g: fmt(spot.gain) }), w: 'cities', pg: 'found', k: 'found' });
+    const fair = seldom('expo', () => expoCounsel(s));
+    if (fair) items.push({ cls: 'good', text: t('sit_expo', { date: fdate(s.expo!.until), v: fmt(fair.cost), n: Math.round(fair.chance * 100) }), w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'bid', tier: fair.tier }], k: 'expo' });
+    if (pavilionBlock(s) === '' && k.treasury >= pavilionCost(s) + 10 * st.income) items.push({ cls: 'good', text: t('sit_pavilion', { city: s.cities[s.expo!.city!][lang()], date: fdate(s.expo!.until), v: fmt(pavilionCost(s)) }), c: s.expo!.host, w: 'cities', pg: 'guests', fix: [{ t: 'expo', act: 'pavilion' }], k: 'pavilion' });
+    const crew = atPeace ? seldom('crew', () => crewCounsel(s, p)) : null;
+    if (crew) items.push({ cls: 'good', text: t('sit_crew', { v: fmt(crew) }), w: 'cities', fix: [{ t: 'crew' }], k: 'crew' });
+    const ad = atPeace ? seldom('advert', () => adCounsel(s, p)) : null;
+    if (ad) items.push({ cls: 'good', text: t('sit_advert', { v: fmt(ad.cost), g: fmt(ad.gain), n: AD_DAYS }), w: 'cities', pg: 'guests', fix: [{ t: 'advert' }], k: 'advert' });
+    const pair = atPeace ? seldom('sister', () => sisterCounsel(s)) : null;
+    if (pair) items.push({ cls: 'good', text: t('sit_sister', { a: s.cities[pair.mine][lang()], b: s.cities[pair.theirs][lang()], c: name(cityOwner(s, pair.theirs)), v: fmt(sisterCost(s)) }), c: cityOwner(s, pair.theirs), w: 'cities', pg: 'guests', fix: [{ t: 'sister', mine: pair.mine, theirs: pair.theirs }], k: 'sister' });
+    const grand = atPeace ? grandCounsel(s) : null, mate = seldom('scholar', () => scholarCounsel(s));
+    if (grand) items.push({ cls: 'good', text: t('sit_grand', { city: s.cities[grand.city][lang()] }), w: 'cities', city: grand.city, k: 'grand' });
+    if (mate >= 0) items.push({ cls: 'good', text: t(scholarTop(s, p, mate) ? 'sit_scholar_top' : 'sit_scholar', { c: name(mate), n: scholarGives(s, mate, p), g: fmt(scholarCost(s)) }), c: mate, w: 'research', pg: 'swap', fix: [{ t: 'scholar', target: mate }], k: 'scholar' });
+    const sale = seldom('print', () => (s.day < (s.printNext ?? 0) ? null : printBuyers(s, 1)[0] ?? null));
+    if (sale && sale.gold >= 8 * s.stats[p].income) items.push({ cls: 'good', text: t('sit_print', { c: name(sale.to), g: fmt(sale.gold), x: t('tech_' + sale.id) }), c: sale.to, w: 'research', pg: 'swap', k: 'print' });
+    if (pact >= 0) items.push({ cls: 'good', text: t('sit_pact', { c: name(pact), g: fmt(pactEarn(s, p, pact)) }), c: pact, fix: [{ t: 'pact', target: pact }], k: 'pact' });
   }
   const path = calm && s.day >= 10 ? nationCounsel(s) : null;
   items.push(...meteorSituation(winCtx()), ...stormSituation(winCtx()), ...bazaarSituation(winCtx()), ...pirateSituation(winCtx()), ...grumSituation(winCtx()), ...gearsSituation(winCtx()));
   if (ideasFull({ s })) items.push({ cls: 'good', text: t('sit_ide'), w: 'missions', pg: 'ideas' });
   if (dragonReady(s)) items.push({ cls: 'good', text: t('sit_dgn'), w: 'military', pg: 'dragon' });
   if (houseOpen(s) && s.house!.plans.length) items.push({ cls: 'good', text: t('sit_hse'), w: 'state', pg: 'house' });
-  if (tinkerOpen(s) && s.tinker!.ideas >= 3) items.push({ cls: 'good', text: t('sit_tnk', { n: s.tinker!.ideas }), w: 'research', pg: 'knall' });
+  if (calm && tinkerOpen(s) && s.tinker!.ideas >= 3) items.push({ cls: 'good', text: t('sit_tnk', { n: s.tinker!.ideas }), w: 'research', pg: 'knall' });
   if (path) items.push({ cls: 'good', text: t(s.nation?.cur ? 'nw_sitSwap' : s.nation?.done.length ? 'nw_sitNext' : 'nw_sitFirst', { x: t('nw_' + path), fx: nationGain(winCtx(), nationStepDef(path)!), old: s.nation?.cur ? t('nw_' + s.nation.cur) : '' }), w: 'missions', pg: 'path', ...(s.nation?.done.length || s.nation?.cur ? { fix: [{ t: 'nation', id: path }] } : {}), k: 'path' });
   const era = calm && s.era && s.day - s.era.from > 20 ? seldom('era', () => eraCounsel(s)) : null;
   if (era) items.push({ cls: 'good', text: t(era.top ? 'gv_eraTop' : 'gv_era', { id: t('er_' + era.id), n: era.place, top: ERA_TOP }), w: 'missions', k: 'era' });
   if (s.factions?.demand && !s.factions.demand.yes) items.unshift({ cls: 'good', text: t('sit_demand', { f: t('fa_' + s.factions.demand.f), d: demandText(s.factions.demand.id, s.factions.demand.goal) }), w: 'state' });
   if (s.factions?.demand?.yes) { const d = s.factions.demand, st = demandState(s)!, end = !!demandDef(d.id).end; items.unshift({ cls: !end && st.have < st.goal && d.until - s.day < 60 ? 'bad' : 'good', text: t(end ? 'dq_sit_end' : 'dq_sit', { f: t('fa_' + d.f), d: demandText(d.id, d.goal), a: Math.floor(st.have), b: st.goal, n: Math.max(0, d.until - s.day) }), w: 'state', k: 'promise' }); }
-  if (canInvest(s, p) && !items.some((x) => x.k === 'grow') && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest') });
-  const spend = calm ? bestSpend(s, p) : null;
+  if (canInvest(s, p) && !items.some((x) => x.k === 'grow') && !s.wars.some((w) => w.a === p || w.b === p)) items.push({ cls: 'good', text: t('sit_invest', { g: fmt(investCost(s, p)), pct: Math.round(INVEST_GAIN * 100) }), fix: [{ t: 'invest' }], k: 'grow' });
+  const spend = calm ? bestSpend(s, p, saving ? ['research'] : undefined) : null; // wer auf etwas spart, soll nicht zugleich ein Wunder bauen
   if (spend) {
     const what = spend.id === 'project' ? t('proj_' + spend.what) : spend.id === 'wonder' ? t('wo_' + spend.what) : '';
     items.push({ cls: 'good', text: t('spend_' + spend.id, { what, c: spend.target >= 0 ? name(spend.target) : '', g: fmt(spend.cost), v: spend.id === 'loan' ? fmt(spend.gain) : spend.gain }), w: spend.id === 'research' ? 'research' : spend.id === 'wonder' ? 'wonders' : undefined, c: spend.target >= 0 ? spend.target : undefined, fix: spend.cmds, k: 'spend_' + spend.id });
-  } else if (calm && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project') });
+  } else if (calm && !saving && !k.building && PROJECTS.some((id) => canBuild(s, p, id))) items.push({ cls: 'good', text: t('sit_project'), c: p });
   const open = unhushed(items, s.hush, s.day), hidden = items.length - open.length;
   if (!items.length) return '';
   // Warnungen zuerst, dann Laufendes, dann Vorschläge. Was nicht passt, steht hinter einem Knopf, statt still wegzufallen.
-  const { list, rest } = pickLines(richFirst(open, k.treasury, st.income), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
-  const rows = list.map((x) => {
+  const { list, rest } = pickLines(warFirst(richFirst(open, k.treasury, st.income), enemiesOf(s, p)), moreSit, s.wars.some((w) => w.a === p || w.b === p) ? 1 : undefined);
+  const line = (x: (typeof list)[number]): string => {
     const sign = x.c !== undefined ? flagHtml(s.countries[x.sign ?? x.c]) : icon(x.a !== undefined || x.raise || x.look === k.capital ? 'Shield' : x.w ? (W_ICON[x.w] as keyof typeof ICONS) : 'Lightbulb');
     const act = x.fix ? null : x.deal !== undefined ? ['harvest', x.deal] : x.raise ? ['raise', x.raise] : x.look !== undefined ? ['look', x.look] : x.city !== undefined ? ['toCity', x.city] : x.a !== undefined ? ['goArmy', x.a] : x.w ? ['win', WINDOWS.indexOf(x.w)] : x.c !== undefined ? ['pick', x.c] : null;
     const body = `${sign}<span>${esc(x.text)}</span>`;
     return `<li class="${x.cls}">${x.fix ? `<button class="link" data-cmd="${esc(JSON.stringify(x.fix))}"${x.look !== undefined ? ` data-look="${x.look}"` : ''}>${body}</button>` : act ? `<button class="link" data-a="${act[0]}" data-v="${act[1]}"${act[0] === 'win' ? ` data-p="${x.pg ?? ''}"${x.k === 'shielded' ? ` data-sel="${x.c}"` : ''}` : ''}>${body}</button>` : body}${x.cls === 'good' ? `<button class="hush" data-cmd="${esc(JSON.stringify({ t: 'hush', key: lineKey(x) }))}" aria-label="${esc(t('sit_hush'))}" title="${esc(t('sit_hush'))}">${icon('X')}</button>` : ''}</li>`;
-  }).join('');
+  };
+  // Aufgeklappt ordnen Überschriften die Vorschläge nach Themen
+  const rows = (moreSit && rest ? groupLines(list) : [{ group: null, items: list }]).map((g) => (g.group ? `<li class="grp">${esc(t('sig_' + g.group))}</li>` : '') + g.items.map(line).join('')).join('');
   return `<h2>${icon('Lightbulb')}${esc(t('situation'))}</h2>${speed === 0 && heldDay === s.day ? goHint() : ''}<ul class="sit">${rows}</ul>${rest ? `<button class="link more" data-a="moreSit" aria-expanded="${moreSit}">${esc(moreSit ? t('sit_less') : t(rest === 1 ? 'sit_more1' : 'sit_more', { n: rest }))}</button>` : ''}${hidden ? `<button class="link more" data-cmd="${esc(JSON.stringify({ t: 'hush', key: '' }))}">${esc(t(hidden === 1 ? 'sit_back1' : 'sit_back', { n: hidden }))}</button>` : ''}`;
 }
 
@@ -3797,14 +4398,16 @@ function situationNow(): string {
 function armyList(): string {
   const own = s.armies.filter((a) => a.owner === s.player);
   if (!own.length) return '';
-  const head = `<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
+  const head = `${squads()}<div class="row"><button class="fold" data-a="armyList" aria-expanded="${armyListOpen}">${icon('Shield')}${esc(t('armyList', { n: own.length }))}</button></div>`;
   if (!armyListOpen) return head;
-  const status = (a: (typeof own)[number]) => a.battle ? ['bad', t('as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', t('as_moving')] : ['', t('as_idle')];
+  const status = (a: (typeof own)[number]) => a.battle ? [fightWhy.get(a.id)?.word === 'good' ? 'good' : 'bad', t(fightWhy.get(a.id)?.word === 'good' ? 'as_winning' : fightWhy.get(a.id)?.word === 'bad' ? 'as_losing' : 'as_battle')] : a.retreating ? ['bad', t('as_retreat')] : (a.siege ?? 0) > 0 ? ['good', t('as_siege')] : a.next >= 0 ? ['', arrives(a)] : ['', t(a.rest ? 'as_rest' : 'as_idle')];
+  const arrives = (a: (typeof own)[number]) => { const m = marchDays(s, a); return m ? t('as_until', { date: fdate(s.day + m.days) }) : t('as_moving'); };
   const rows = own.slice(0, 40).map((a) => {
     const [cls, st] = status(a);
     const o = s.owner[a.cell];
-    const where = o < s.countries.length ? name(o) : t('sea');
-    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
+    const near = o < s.countries.length ? cityBy(a.cell, 12) : undefined, squad = s.squads?.findIndex((l) => l.includes(a.id)) ?? -1;
+    const where = near ? near[lang()] : o < s.countries.length ? name(o) : t('sea');
+    return `<li><button class="link" data-a="selArmy" data-v="${a.id}">${artHtml(a.kind ?? 'inf')}${o < s.countries.length ? flagHtml(s.countries[o]) : '<span class="flag"></span>'}<span class="grow">${squad >= 0 ? `<b class="squad">${ROMAN[squad]}</b> ` : ''}${esc(where)}<small class="${cls}">${esc(st)}</small></span><span class="m"><b>${fmt(a.strength)}</b><span class="bar ${a.morale < 0.4 ? 'low' : a.morale > 0.7 ? 'ok' : ''}" title="${esc(t('trMorale', { n: Math.round(a.morale * 100) }))}"><i style="width:${Math.round(a.morale * 100)}%"></i></span></span></button></li>`;
   }).join('');
   return `${head}<ul class="armies">${rows}</ul>`;
 }
@@ -3817,7 +4420,7 @@ function warList(): string {
     const e = w.a === p ? w.b : w.a;
     const v = Math.round(warScore(s, w, p) * 100);
     const cls = v >= 8 ? 'good' : v <= -8 ? 'bad' : '';
-    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(warWord(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
+    return `<li><button class="link" data-a="pick" data-v="${e}">${flagHtml(s.countries[e])}${esc(name(e))}</button><span class="${cls}" title="${esc(t('warScoreHint'))}"><small>${esc(t(warWord(v)))}</small> ${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.min(100, Math.abs(v))}</span><i class="lead ${v < 0 ? 'low' : ''}"><i style="width:${Math.min(50, Math.abs(v) / 2)}%"></i></i></li>`;
   });
   const all = wars.length > 1 ? `<div class="row"><button data-a="peaceAll" title="${esc(t('peaceAllHint'))}">${icon('Handshake')}${esc(t('peaceAll'))}</button></div>` : '';
   return `<h2>${icon('Swords')}${esc(t('yourWars', { n: wars.length }))}</h2><ul class="wars">${rows.join('')}</ul>${all}${standingHtml(winCtx())}`;
@@ -3828,7 +4431,7 @@ const relHint = (base: number) => t('relBaseHint', { v: (base > 0 ? '+' : base <
 function landFacts(c: number): string {
   const p = s.player, k = s.countries[c], st = s.stats[c];
   const fact = (ic: keyof typeof ICONS, label: string, v: string, tip = label) => `<span title="${esc(tip)}">${icon(ic)}<b>${esc(v)}</b><small>${esc(label)}</small></span>`;
-  let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t('w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
+  let out = `<div class="facts">${fact('Users', t('pop'), fmt(st.pop))}${fact('Coins', t('fIncome'), fmt(st.income), `${t('income')}\n${incomeTip(c)}`)}${fact('Shield', t('army'), fmt(st.armyStrength))}${s.cities ? fact('Building2', t(st.cityCount === 1 ? 'one_city' : 'w_cities'), String(st.cityCount ?? 0)) : ''}</div>`;
   if (p < 0 || c === p) return out;
   if (atWar(s, p, c)) out += warRow(c); // im Krieg zählt zuerst, wer vorn liegt
   // Zahl und Haltungswort aus derselben Beziehung
@@ -3893,7 +4496,9 @@ function diploButtons(c: number): string {
     if (s.armies.some((a) => a.owner === p)) b.push(`<button class="war" data-a="focusAll" data-v="${c}" title="${esc(t('focusAllHint'))}">${icon('Swords')}${esc(t('focusAll', { c: name(c) }))}</button>`);
     const shut = shutOff(s, c);
     if (shut) warHint = shutText(shut);
-    b.push(`<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${esc(t('peace'))}</button>`, treatyButton(winCtx(), c));
+    // Wer gerade etwas herausholen kann, sieht das Verhandeln zuerst; „Frieden anbieten“ sagt, dass es dabei nichts gibt
+    const more = moreToGet(s, c), plain = `<button data-a="peace" data-v="${c}" title="${esc(t(yes ? 'peaceYes' : 'peaceNo'))}">${icon('Handshake')}${more ? `<span>${esc(t('peace'))}<small>${esc(t('peaceBare'))}</small></span>` : esc(t('peace'))}</button>`;
+    b.push(...(more ? [treatyButton(winCtx(), c, true), plain] : [plain, treatyButton(winCtx(), c)]));
     // Land gegen Gold: besetztes Kerngebiet zurückgeben, dafür Reparationen und weniger Bedrohung
     const held = heldCoreOf(s, p, c);
     if (held > 0 && !s.cities) b.push(`<button data-a="peaceGold" data-v="${c}" title="${esc(t('peaceGoldHint', { n: held }))}">${icon('Coins')}${esc(t('peaceGold', { gold: fmt(reparations(s, c)) }))}</button>`);
@@ -3902,7 +4507,7 @@ function diploButtons(c: number): string {
     const score = w ? warScore(s, w, p) : 0;
     const why = !canVassalize(s, p, c) ? t('vassalNoBigger') : score < VASSAL_DEMAND_SCORE ? t('vassalNoScore', { v: Math.round(score * 100) }) : '';
     b.push(`<button data-a="vassal" data-v="${c}" ${why ? `disabled title="${esc(why)}"` : ''}>${icon('Crown')}${esc(t('demandVassal'))}</button>`);
-    hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? ' · ' + why : '');
+    hint = t(yes ? 'peaceYes' : 'peaceNo') + (why ? '. ' + why : '');
     // Wer verliert, kann sich unterwerfen (zweiter Klick bestätigt)
     const no = yieldBlock(s, p, c);
     if (score < 0 && no !== 'impossible') {
@@ -3920,10 +4525,11 @@ function diploButtons(c: number): string {
     if (s.countries[c].overlord !== p) {
       const can = canDeclareWar(s, p, c);
       const join = can ? warJoiners(s, p, c) : [];
-      const back = heldCoreCells(s, p, c);
+      const back = heldCoreCells(s, p, c), give = can ? warGivers(s, p, c) : [];
       const tip = (join.length ? t('warJoin', { list: names(join) }) : can ? t('warAlone') : '') + (back >= 5 ? ' ' + t('warReconquest', { n: back }) : '');
       b.push(`<button class="war" data-a="war" data-v="${c}" ${can ? '' : `disabled data-why="${esc(warWhy(p, c))}"`} title="${esc(tip)}">${icon('Swords')}${esc(t('declare'))}</button>`);
       if (join.length) warHint = t('warJoin', { list: names(join) });
+      if (give.length) warHint = [warHint, t('warGive', { list: names(give) })].filter(Boolean).join(' ');
       if (can && back >= 5) hint = t('warReconquest', { n: back });
     }
     if (allied(s, p, c)) { bye = `<button data-a="unally" data-v="${c}">${icon('X')}${esc(t('breakAlliance'))}</button>`; hint = t('allianceHint'); }
@@ -3935,15 +4541,15 @@ function diploButtons(c: number): string {
       if (ans.why !== 'impossible' && ans.why !== 'vassal') allyHint = { ok: ans.ok, text: why };
     }
     if (guarantees(s, p, c)) b.push(`<button data-a="unguarantee" data-v="${c}" title="${esc(t('guaranteeHint'))}">${icon('Shield')}${esc(t('revokeGuarantee'))}</button>`);
-    else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee'))}</button>`);
-    if (s.countries[c].overlord !== p && !allied(s, p, c) && s.stats[p].neighbors.includes(c)) {
+    else if (s.countries[c].overlord !== p && !allied(s, p, c)) b.push(`<button data-a="guarantee" data-v="${c}" ${canGuarantee(s, p, c) ? '' : 'disabled'} title="${esc(canGuarantee(s, p, c) ? t('guaranteeHint') : t('guaranteeNo'))}">${icon('Shield')}${esc(t('guarantee') + guardWhy(p, c))}</button>`);
+    if (s.countries[c].overlord < 0 && !allied(s, p, c) && s.stats[p].neighbors.includes(c) && tributeAmount(s, c) >= 1) { // Vasallen zahlen schon ihrem Herrn, und wo nichts zu holen ist, lohnt der Knopf nicht
       const ans = tributeAnswer(s, p, c), next = s.countries[p].nextDemand ?? 0;
       const why = next > s.day ? t('tributeWait', { date: fdate(next) }) : ans.ok ? t('tributeYes') : t('tributeNo', { pct: Math.round(ans.ratio * 100) });
       const say = next > s.day ? '' : ans.ok ? 'yes' : 'no';
       b.push(`<button data-a="tribute" data-v="${c}" ${say ? `data-say="${say}"` : ''} ${canDemandTribute(s, p, c) ? '' : 'disabled'} title="${esc(why + ' ' + t('tributeHint'))}">${icon('Coins')}${esc(t('demandTribute', { gold: fmt(tributeAmount(s, c)) }).replace(/\)$/, say ? `, ${t('say_' + say)})` : ')'))}</button>`);
     }
     const wait = s.countries[p].nextImprove > s.day;
-    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)) }))}</button>`);
+    b.push(`<button data-a="improve" data-v="${c}" ${canImproveRelations(s, p, c) ? '' : 'disabled'}${wait ? '' : lack(improveCost(s, p))}>${icon('Heart')}${esc(wait ? t('improveWait', { date: fdate(s.countries[p].nextImprove) }) : t('improve', { cost: fmt(improveCost(s, p)), n: REL_IMPROVE }))}</button>`);
   }
   // Handelskrieg: Einzelheiten und Ziele stehen im Handelsfenster
   const sq = squeezeBlock(s, c);
@@ -3962,10 +4568,10 @@ function diploButtons(c: number): string {
   b.push(summitButton(winCtx(), c), mediateButtons(winCtx(), c));
   // Verbündete um Eintritt in einen unserer Kriege bitten
   if (allied(s, p, c)) for (const e of enemiesOf(s, p)) {
-    const no = pleaBlock(s, p, c, e);
+    const no = spoilsAny(s, c, e) ? '' : pleaBlock(s, p, c, e);
     if (no === 'impossible') continue;
     const why = no === '' ? t('pleaYes', { n: PLEA_COST }) : t('pleaNo_' + no, { date: fdate(s.countries[p].nextPlea ?? 0), name: name(e) });
-    b.push(`<button data-cmd="${esc(JSON.stringify({ t: 'plea', target: c, foe: e }))}" ${no === '' ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('plea', { name: name(e) }))}</button>`);
+    b.push(`<button data-cmd="${esc(JSON.stringify({ t: 'spoils', act: 'ask', target: c, foe: e }))}" ${spoilsAny(s, c, e) ? '' : 'disabled'} title="${esc(why)}">${icon('HeartHandshake')}${esc(t('plea', { name: name(e) }))}</button>`);
     if (!pleaHint) pleaHint = { ok: no === '', text: why };
   }
   // Mitstreiter um Schutz des eigenen Landes bitten
@@ -3993,8 +4599,8 @@ function diploButtons(c: number): string {
   const deal = b.join('').replace(/>([^<>()]+) \(([^<>()]+)\)<\/button>/g, '><span>$1<small>$2</small></span></button>');
   const many = (deal.match(/<button/g)?.length ?? 0) >= DEAL_MANY;
   const ally = allyHint ? `<p class="hint ${allyHint.ok ? 'good' : ''}">${esc(allyHint.text)}</p>` : '';
-  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${deal}</div>`;
-  return `${atWar(s, p, c) ? jointHtml(winCtx(), c) : ''}${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}`;
+  const rows = many ? groupDeals(deal, atWar(s, p, c)).map((g) => `<div class="dealgroup ${g.id}" role="group" aria-label="${esc(t('dg_' + g.id))}"><p>${esc(t('dg_' + g.id))}</p><div class="row deal">${g.html}</div>${g.id === 'friend' ? ally : ''}</div>`).join('') : `<div class="row deal">${freeFirst(deal)}</div>`;
+  return `${rows}${warHint ? `<p class="hint bad">${esc(warHint)}</p>` : ''}${pleaHint ? `<p class="hint ${pleaHint.ok ? 'good' : ''}">${esc(pleaHint.text)}</p>` : ''}${many ? '' : ally}${hint ? `<p class="hint">${esc(hint)}</p>` : ''}${atWar(s, p, c) ? jointHtml(winCtx(), c) : ''}`;
 }
 
 function goalPicker(c: number): string {
@@ -4015,26 +4621,13 @@ function goalPicker(c: number): string {
     <p class="goalhead">${icon('Swords')}${esc(t('aggrPick'))}</p><div class="raise pick">${aggr}</div><p class="hint">${esc(t('aggrDesc_' + aggression))}</p><p class="goalhead">${icon('Target')}${esc(t('skillPick'))}</p><div class="raise pick">${skills}</div><p class="hint">${esc(t('skillDesc_' + skill))}</p>`;
 }
 
-function goalChip(): string {
-  const gp = goalProgress(s);
-  if (!gp) return '';
-  const g = s.settings.victory;
-  let label = t('goal_' + gp.type);
-  if (gp.type === 'continent') label += ' ' + t('cont_' + goalContinent(s, g));
-  let v = '';
-  const chip = gp.type === 'campaign' && !s.saga?.end ? t('sg_chip', { n: gp.chapter }) : ''; // am Handy steht nur die Nummer
-  if (gp.type === 'challenge') label = challengeName(g.id);
-  if (s.saga?.end) v = t('sg_e_' + s.saga.end);
-  else if (gp.type === 'campaign') v = t('sg_chip', { n: gp.chapter }) + (gp.target > 1 ? ` · ${gp.value}/${gp.target}` : '');
-  else if (s.result) v = t(s.result.won ? 'won' : 'lost');
-  else if ((gp.type === 'domination' || gp.type === 'continent') && gp.hold) v = t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) });
-  else if (gp.type === 'domination' || gp.type === 'continent') v = t('prog_share', { v: pct(gp.value), t: pct(gp.target) });
-  else if (gp.type === 'challenge') { const left = Math.max(0, (gp.until ?? 0) - s.day); v = challengeDef(g.id)?.rate ? t('prog_days', { n: fmt(left) }) : gp.hold ? t('prog_hold', { n: fmt(Math.max(0, (gp.holdTarget ?? 0) - gp.hold)) }) : t('prog_challenge', { v: gp.value, t: gp.target + (isDay(g.id) && ['land', 'gold'].includes(dayDef(g.id).day) ? percent() : ''), n: fmt(left) }); }
-  else if (gp.type === 'space') v = t('prog_space', { v: pct(gp.value) });
-  else if (gp.type === 'wonders') v = t('prog_wonders', { v: gp.value, t: gp.target });
-  else if (gp.type === 'prosperity') v = t('prog_years', { v: fmt(gp.value / 365), t: (gp.target / 365).toFixed(0) });
-  else v = t('prog_days', { n: fmt(Math.max(0, gp.target - gp.value)) }) + (gp.rank ? ' · ' + t('prog_rank', { r: gp.rank }) : '');
-  return `<span class="stat" title="${esc(t('goal') + ': ' + (gp.type === 'challenge' ? challengeText(g.id) : t('goalDesc_' + gp.type)))}">${icon('Target')}<span class="gl">${esc(label)}:</span><b>${v.startsWith(chip) && chip ? `<span class="gl">${esc(v)}</span><span class="gs">${gp.chapter}${gp.target > 1 ? ` · ${gp.value}/${gp.target}` : ''}</span>` : esc(v)}</b></span>`;
+/** Stand des Siegziels in der Kopfzeile. `small`: am Handy hochkant neben dem Ländernamen, dort ist in der Reihe der Werte kein Platz mehr. */
+function goalChip(small = false): string {
+  const g = goalText(s, fmt);
+  if (!g) return '';
+  const tip = esc(`${t('goal')}: ${g.label}. ${g.about}`), v = esc(g.value);
+  if (small) return `<button class="link goalmini" data-a="goalGo" title="${tip}" aria-label="${esc(`${g.label}: ${g.value}`)}">${icon('Target')}<b>${esc(g.short || g.value)}</b></button>`;
+  return `<button class="stat goalstat" data-a="goalGo" title="${tip}" aria-label="${esc(`${g.label}: ${g.value}`)}">${icon('Target')}<span class="gl">${esc(g.label)}:</span><b>${v}</b></button>`;
 }
 
 let rankCache: { day: number; seed: GameState | null; pos: number[] } = { day: -1, seed: null, pos: [] };
@@ -4053,21 +4646,19 @@ function rankPanel(): string {
   const land = landTrend(s);
   const mark = (c: number) => { const v = land.get(c); return v === undefined ? '' : `<em class="${v > 0 ? 'up' : 'down'}" title="${esc(t('rankLand'))}">${v > 0 ? '▲' : '▼'} ${Math.min(999, Math.abs(v))}${percent()}</em>`; };
   const mine = list.findIndex((r) => r.id === p);
-  const points = (v: number) => v.toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const share = (v: number) => `--p:${((v / Math.max(0.1, list[0].score)) * 100).toFixed(1)}%`;
   // Siegertreppchen: links der Zweite, in der Mitte der Erste, rechts der Dritte
-  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${points(list[i].score)}${mark(list[i].id)}</span></button>`).join('');
+  const podium = [1, 0, 2].filter((i) => list[i]).map((i) => `<button class="step s${i + 1}${list[i].id === p ? ' me' : ''}" data-a="rankPick" data-v="${list[i].id}">${flagHtml(s.countries[list[i].id], 'huge')}<b>${esc(name(list[i].id))}</b><span><i>${i + 1}</i>${esc(t('wt_pts', { n: rankPoints(list[i].score) }))}${mark(list[i].id)}</span></button>`).join('');
   const rows = list.slice(3, 10).map((r, i) => ({ ...r, i: i + 3 }));
   // Wer weiter unten steht, sieht auch, wer direkt vor und hinter ihm liegt
   if (mine >= 10) for (const i of [mine - 1, mine, mine + 1]) if (i >= 10 && list[i]) rows.push({ ...list[i], i });
   const figure = (ic: keyof typeof ICONS, label: string, v: number) => `<small title="${esc(label)}">${icon(ic)}${esc(fmt(v))}</small>`;
-  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}${r.i > 10 && r.i === mine - 1 ? ' gap' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}${mark(r.id)}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${points(r.score)}</b></button></li>`; };
+  const row = (r: (typeof rows)[number]) => { const st = s.stats[r.id]; return `<li class="${r.id === p ? 'me' : ''}${r.i > 10 && r.i === mine - 1 ? ' gap' : ''}" style="${share(r.score)}"><button class="link" data-a="rankPick" data-v="${r.id}"><span>${r.i + 1}.</span>${flagHtml(s.countries[r.id])}<span class="grow">${esc(name(r.id))}${mark(r.id)}</span>${figure('Users', t('pop'), st.pop)}${figure('Coins', t('fIncome'), st.income)}${figure('Shield', t('army'), st.armyStrength)}<b>${rankPoints(r.score)}</b></button></li>`; };
   const up = mine > 0 ? rankClimb(s, p, list[mine - 1].id) : null;
   const next = up ? `<p class="climb">${icon('Trophy')}<span>${esc(t(up.armies === 1 ? 'rankNext1' : 'rankNext', { r: mine, c: name(list[mine - 1].id), n: up.armies, g: fmt(up.income) }))}</span></p>` : '';
   return `<div class="saves rank" role="dialog" aria-label="${esc(t('ranking'))}">
     <h2>${headArt('skycity')}${icon('Trophy')}${esc(t('ranking'))}<span class="grow"></span><button data-a="rank" aria-label="${esc(t('close'))}">${icon('X')}</button></h2>
-    <div class="podiumbox">${podium}</div><ol>${rows.map(row).join('')}</ol>${next}
-    <p class="hint">${esc(t('scoreHint'))}${land.size ? ' ' + esc(t('rankLand')) : ''}</p>${replayBox()}${chronicleList(40, true)}</div>`;
+    <div class="podiumbox">${podium}</div><p class="hint">${esc(t('scoreHint'))}${land.size ? ' ' + esc(t('rankLand')) : ''}</p><ol>${rows.map(row).join('')}</ol>${next}${replayBox()}${chronicleList(40, true)}</div>`;
 }
 
 /**
@@ -4109,7 +4700,7 @@ function realmStats(): [value: string, label: string][] {
   const rank = ranking(s).findIndex((r) => r.id === p) + 1;
   const vassals = s.countries.filter((c) => c.alive && c.overlord === p).length;
   const years = (s.day / 365).toLocaleString(lang() === 'de' ? 'de-DE' : 'en-US', { maximumFractionDigits: 1 });
-  return [[rank ? `${rank}.` : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t('vassals')], [years, t('resYears')]];
+  return [[rank ? nth(rank) : '–', t('resRank')], [`${pct > 0 ? '+' : pct ? '−' : '±'}${Math.abs(pct)}${percent()}`, t('resLand')], [String(vassals), t(vassals === 1 ? 'one_vassal' : 'vassals')], [years, t(years === '1' ? 'one_year' : 'resYears')]];
 }
 function resultStats(): string {
   return `<dl class="stats">${realmStats().map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
@@ -4121,7 +4712,7 @@ async function openPoster(): Promise<void> {
   posterBusy = true;
   try {
     const n = name(s.player), blob = await drawPoster(s, {
-      name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: realmStats(),
+      name: n, span: t('posterSpan', { from: fdate(0), to: fdate() }), heading: t('posterMoments'), stats: s.countries[s.player].alive ? realmStats() : bestStats(),
       moments: moments(tidyPast(s.chronicle ?? [])).map((l) => ({ date: fdate(l.day), text: logText(l), cls: l.cls })),
     });
     closePoster();
@@ -4139,14 +4730,30 @@ function finalePanel(path: FinalePath): string {
   return `<div class="saves result" role="dialog">${finaleEndHead(winCtx(), path, flagHtml(s.countries[s.player], 'big'))}${resultStats()}${historyChart()}${replayBox()}${chronicleList(40)}
     <div class="row resrow"><button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button></div></div>`;
 }
+/** Bestwerte eines gefallenen Landes aus dem Verlauf. */
+function bestStats(): [value: string, label: string][] {
+  const h = s.history ?? [], peak = (k: number) => { let m = 0; for (let i = k; i < h.length; i += 4) m = Math.max(m, h[i]); return m; };
+  return h.length ? [[fmt(peak(1)), t('overLand')], [fmt(peak(2) / 100), t('overGold')], [fmt(peak(3) * 1000), t('overArmy')], realmStats()[3]] : [];
+}
+/** Das Land ist gefallen oder das Exil zu Ende: dieselbe Aufteilung wie beim Sieg, mit den besten Tagen als Bilanz. */
+function overPanel(): string {
+  const best = bestStats();
+  const again = s.settings.victory.type === 'challenge' || s.saga, redo = chapterAgain(true);
+  return `<div class="saves result lost" role="dialog"><div class="reshead">${sceneHtml('defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(t(overExile ? 'overTitleX' : 'overTitle'))}</h1><p>${esc(t(overExile ? 'overTextX' : 'overText', { name: name(s.player), date: fdate() }))}</p></div></div>
+    <p class="hint">${esc(t('overTake'))}</p>${best.length ? `<dl class="stats">${best.map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${v}</dd></div>`).join('')}</dl>` : ''}${lessonHtml(s, overExile, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
+    <div class="row resrow">${redo}<button data-a="restart"${redo ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('overRestart'))}</button>${again ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(s.saga ? 'sg_retry' : 'chRetry'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="saves">${icon('FolderOpen')}${esc(t('loadGame'))}</button>${menuButton()}</div></div>`;
+}
 function resultPanel(): string {
   const r = s.result!;
   const ch = r.goal === 'challenge' ? s.settings.victory.id : undefined;
   const gname = ch ? challengeName(ch) : t('goal_' + r.goal);
   const text = r.won ? t('wonText', { goal: gname }) : r.resigned ? t('lostText_resigned') : !s.countries[s.player]?.alive ? t('lostText_eliminated') : t('lostText_goal', { goal: gname });
   const alive = s.player >= 0 && s.countries[s.player].alive, tale = s.saga?.end;
-  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) : ''}${alive ? resultStats() : ''}${historyChart()}${replayBox()}${chronicleList(40)}
-    <div class="row resrow">${ch || tale ? `<button data-a="chalRetry">${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : ''}${alive ? `<button data-a="keep" aria-pressed="true">${icon('Play')}${esc(t('keepPlaying'))}</button>` : ''}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${menuButton()}${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
+  // Der naheliegende Schritt steht vorn und ist golden: nach dem Sieg weiterspielen, nach einer verlorenen Herausforderung noch einmal
+  const redo = tale ? chapterAgain(!r.won) : '', again = ch || tale ? `${redo}<button data-a="chalRetry"${(r.won && alive) || redo ? '' : ' aria-pressed="true"'}>${icon('RefreshCw')}${esc(t(tale ? 'sg_retry' : 'chRetry'))}</button>` : '';
+  const keep = alive ? `<button data-a="keep"${again && !r.won ? '' : ' aria-pressed="true"'}>${icon('Play')}${esc(t('keepPlaying'))}</button>` : '';
+  return `<div class="saves result ${r.won ? '' : 'lost'}" role="dialog"><div class="reshead">${sceneHtml(tale ? END_SCENE[tale] : r.won ? 'parade' : 'defeat')}<div>${flagHtml(s.countries[s.player], 'big')}<h1>${esc(tale ? t('sg_e_' + tale) : r.won ? t('won') : t('lost'))}</h1>${tale ? '' : `<p>${esc(text)}</p>`}${alive && !r.resigned ? '' : `<p>${esc(t('overTake'))}</p>`}<p class="hint">${esc(fdate(r.day))}</p>${s.fame?.id ? `<p>${esc(t('fameEnd', { n: t('fa_' + s.fame.id) }))}</p>` : ''}${ch && r.won ? starsHtml(challengeStars(s), (n) => icon(n as keyof typeof ICONS)) + (newBest ? `<p class="hint good">${esc(t('chNew'))}</p>` : '') : ''}</div></div>${tale ? sagaEpilogue(winCtx()) + chapterRow() : ''}${alive ? resultStats() : r.won ? '' : lessonHtml(s, false, esc, name)}${historyChart()}${replayBox()}${chronicleList(40)}
+    <div class="row resrow">${again && !r.won ? again + keep : keep + again}<button data-a="spectate">${icon('Eye')}${esc(t('overWatch'))}</button><button data-a="rank">${icon('Trophy')}${esc(t('ranking'))}</button>${menuButton()}${ch || tale ? '' : `<button data-a="newGame">${icon('RefreshCw')}${esc(t('newGame'))}</button>`}</div></div>`;
 }
 
 // Kartenwiedergabe in Rangliste und Endbildschirmen: Besitzkarte alle 120 Tage im Zeitraffer

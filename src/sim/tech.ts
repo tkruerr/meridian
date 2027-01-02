@@ -5,10 +5,12 @@ import { mods, stability } from './mods';
 import { bestLab, startLab } from './lab';
 import { LAB_BY_ID, TECHS, TECH_BY_ID, TIER_COST } from './techtree';
 import { rand } from './rng';
+import { scholarBoost, scholarStep } from './scholar';
 import { pickTech } from './ai-economy';
 import { DEFAULT_PARAMS, paramsOf } from './ai-params';
 import { bump } from './counters';
-import { INSIGHT_SHARE } from './insight';
+import { headStart } from './insight';
+import { patentClaim, patentStep } from './patent';
 import type { GameState } from './types';
 
 /** Anteil des Einkommens und Tempo je Budgetstufe. */
@@ -16,13 +18,13 @@ export const RES_BUDGET = [{ cost: 0, f: 1 }, { cost: 0.08, f: 1.4 }, { cost: 0.
 
 export const hasTech = (s: GameState, c: number, id: string): boolean => !!s.countries[c]?.techs?.includes(id);
 
-/** Forschungspunkte je Tag. */
-export function researchRate(s: GameState, c: number): number {
+/** Forschungspunkte je Tag, ohne Angabe für das laufende Fach. */
+export function researchRate(s: GameState, c: number, id = s.countries[c].research?.id): number {
   const k = s.countries[c], st = s.stats[c];
   const base = 0.5 + 0.35 * Math.log10(1 + k.dev) + 0.4 * Math.log10(1 + Math.max(0, st.income));
   const rare = Math.min(0.24, 0.04 * (st.sup?.[3] ?? 0));
   const world = s.worldEvent?.kind === 'breakthrough' ? 0.5 : 0;
-  return base * Math.max(0.2, 1 + mods(s, c).research + uniShare(s, c) * 0.6 + rare + world) * RES_BUDGET[k.resBudget ?? 0].f * (0.7 + 0.005 * stability(s, c));
+  return base * Math.max(0.2, 1 + mods(s, c).research + uniShare(s, c) * 0.6 + rare + world) * RES_BUDGET[k.resBudget ?? 0].f * (0.7 + 0.005 * stability(s, c)) * (1 + scholarBoost(s, c, id));
 }
 
 const uni = new WeakMap<GameState, Float64Array>();
@@ -60,7 +62,7 @@ function begin(s: GameState, c: number, id: string): boolean {
   // Beim Wechsel bleibt die Hälfte des Fortschritts als Vorsprung erhalten
   const carry = k.research ? (k.research.total - k.research.left) * 0.5 : 0;
   const total = techCost(s, id);
-  const gift = k.insights?.includes(id) ? total * INSIGHT_SHARE : 0;
+  const gift = total * headStart(s, c, id);
   k.research = { id, total, left: Math.max(total * 0.1, total - carry - gift) };
   return true;
 }
@@ -82,15 +84,18 @@ export function setResearch(s: GameState, c: number, id: string, after = false):
 
 export function grantTech(s: GameState, c: number, id: string): void {
   const k = s.countries[c];
-  if (hasTech(s, c, id) || k.labs?.includes(id)) return;
+  if (hasTech(s, c, id) || (k.labs?.includes(id) && !LAB_BY_ID[id].again)) return;
   if (LAB_BY_ID[id]) (k.labs ??= []).push(id); else (k.techs ??= []).push(id);
   if (k.research?.id === id) delete k.research;
+  if (k.prints) { k.prints = k.prints.filter((x) => x !== id); if (!k.prints.length) delete k.prints; }
   if (c === s.player) bump(s, 'tech');
   s.events.push({ type: 'tech', country: c, tech: id });
   if (id === 'moonbase' && s.spaceWinner === undefined) s.spaceWinner = c;
 }
 
 export function researchStep(s: GameState): void {
+  patentStep(s);
+  scholarStep(s);
   for (const k of s.countries) {
     if (!k.alive) continue;
     if (!k.research) {
@@ -101,7 +106,7 @@ export function researchStep(s: GameState): void {
       if (!k.research) continue;
     }
     k.research.left -= researchRate(s, k.id);
-    if (k.research.left <= 0) grantTech(s, k.id, k.research.id);
+    if (k.research.left <= 0) { patentClaim(s, k.id, k.research.id); grantTech(s, k.id, k.research.id); }
   }
 }
 
