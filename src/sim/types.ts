@@ -417,6 +417,8 @@ export type VassalRule = 'normal' | 'tax' | 'levy' | 'free' | 'bind';
 /** Kleine Panne mitten im Gipfel und wie du reagierst: lachen, höflich bleiben, auftrumpfen. */
 export type SlipId = 'coffee' | 'mic' | 'dark' | 'dog' | 'words' | 'phone' | 'wasp' | 'cake' | 'bird' | 'wind' | 'button' | 'band' | 'ducks' | 'vacuum' | 'hiccup' | 'foam';
 export type FieldId = 'fog' | 'mud' | 'snow' | 'cows' | 'map' | 'song' | 'bridge' | 'sun' | 'hare' | 'mail' | 'balloon' | 'corn' | 'bees' | 'wind';
+/** Bilder, die eine Silvesterrakete malt (year.ts) */
+export type SkyId = 'heart' | 'cat' | 'star' | 'fish' | 'flower' | 'duck';
 export type OmenId = 'crown' | 'bread' | 'sword' | 'star' | 'heart' | 'house' | 'dove' | 'clover';
 export type TellId = 'sweat' | 'gas' | 'glass' | 'notes' | 'tea' | 'nod' | 'watch' | 'cat';
 export type FindId = 'balloon' | 'chest' | 'sheep' | 'ufo' | 'bones' | 'kite' | 'bottle' | 'whale' | 'duck' | 'wreck' | 'gnome' | 'piano' | 'sock' | 'booth' | 'shroom' | 'key' | 'robot' | 'turtle' | 'islet' | 'crate';
@@ -855,6 +857,8 @@ export type GameEvent =
   | { type: 'course'; country: number; course: CourseId };
 
 export type FactionId = 'army' | 'trade' | 'people' | 'science';
+/** Was auf dem Wahlplakat hinter dem Kopf zu sehen ist, und wovon der Spruch handelt (election.ts) */
+export type PlacardTheme = 'bread' | 'tree' | 'gear' | 'book' | 'boat' | 'dog';
 export interface Factions { mood: Record<FactionId, number>; next: number; last?: string; past?: string[]; demand?: { f: FactionId; id: string; goal: number; until: number; yes?: boolean; paid?: number; /** Plauderei davor: 1 richtig erkannt, 0 danebengegriffen */ chat?: number } }
 /** Tagesform eines Besuchs und was ihm dann guttut (faction.ts) */
 export type ChatForm = 'hum' | 'party' | 'rush' | 'bags' | 'cold' | 'tired';
@@ -1134,7 +1138,7 @@ export interface GameState {
   prosperityDays: number; // Tage in Folge mit dem höchsten Einkommen der Welt (Ziel Wohlstand)
   /** Chronik des Spielerlandes für den Endbildschirm (von der Oberfläche geführt, gespeichert mit dem Spielstand). */
   chronicle?: { day: number; key: string; ids: Record<string, number>; keys?: Record<string, string>; gold?: number; cls: string }[];
-  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number }; tv?: TvDuel; aired?: boolean }; // Wahlkampf (election.ts)
+  vote?: { on: number; foe: { name: string; f: FactionId }; plus: Partial<Record<FactionId, number>>; all: number; used: string[]; promise?: { f: FactionId; id: string; goal: number }; smear?: 'hit' | 'back'; shut?: boolean; lost?: { v: number; until: number }; tv?: TvDuel; aired?: boolean; /** eigenes Wahlplakat: Treffer 0 bis 2, -1 ohne */ placard?: number }; // Wahlkampf (election.ts)
   voteNext?: number;
   /** Wettlauf ins All (space.ts): at und foeAt zählen geschaffte Etappen, won merkt sich Platz 1 oder 2, gain senkt das Risiko. */
   space?: { at: number; phase: 'offer' | 'plan' | 'build' | 'pad' | 'wreck' | 'rest' | 'done'; from?: number; until: number; rush?: boolean; foe: number; foeAt: number; foeNext: number; won: number[]; fails: number; gain: number; tests: number; stolen?: 'yes' | 'caught'; joint?: number; shut?: boolean; count?: number[] }; // count: Handgriffe im Countdown, 0 daneben bis 2 genau getroffen
@@ -1508,7 +1512,7 @@ export interface GameState {
   muster?: boolean; // im Krieg laufend neue Armeen aufstellen (muster.ts)
   standing?: StandingId; // was Armeen des Spielers ohne Befehl im Krieg tun; fehlt = guard (ai.ts)
   treaties?: { kind: 'repar' | 'disarm'; by: number; on: number; until: number; cap?: number }[]; // laufende Vertragspflichten
-  year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean } }; // Jahresbilanz und Losung
+  year?: { prev?: YearMark; now: YearMark; start: number; motto?: MottoId; last?: MottoId; skip?: boolean; omen?: OmenId; told?: { id: OmenId; won: boolean }; /** Silvesterfeuerwerk: 2 mit dem Wunsch des Kindes, 1 ohne, 0 nur zugeschaut */ sky?: number }; // Jahresbilanz und Losung
   wild?: [number, number][]; // fast menschenleere Länder und was ein Feld davon für Eroberer zählt (wild.ts)
   aftermath?: Aftermath; // Bericht über den letzten Krieg, solange die Entscheidung offen ist
   waraims?: WarAim[]; // Kriegsziele des Spielers, eines je Krieg

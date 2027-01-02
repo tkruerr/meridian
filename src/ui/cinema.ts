@@ -8,6 +8,7 @@ import { FILM_K, filmGap, filmLevel } from './filmpace';
 import { FilmSet, view, type Shot } from './filmset';
 import { filmCue } from './cues';
 import { t } from './i18n';
+import { drawPeek, PEEK_IN, PEEK_ODDS, PEEK_REST, PEEK_STAY, peekable, peekAt, peekFound, type PeekId, peekPick } from './peek';
 import { type Mood, sceneMood } from './score';
 import { snap, snapParty } from './snaps';
 
@@ -38,6 +39,7 @@ const queue: Film[] = [];
 let film: Film | null = null, beat: Beat | null = null, raf = 0, shotAt = 0, beatAt = 0, size = '', shown = 0, last = 0, cut = 0, lastEnd = -Infinity, back: Element | null = null;
 let picked = false; // Die Entscheidung ist gefallen, „Später entscheiden“ entfällt
 let spotN = 0, spots = '', grip = false; // Lage der Tippflächen über dem Bild
+let guest: { id: PeekId; left: boolean; at: number; hit?: number } | null = null, guestAt = -Infinity, guestFilm: Film | null = null; // Zaungast am Bildrand (peek.ts)
 let hooks = { open: () => {}, close: () => {}, icon: (_: string) => '' };
 const CPS = 52, CUT_MS = 420;
 const esc = (v: string) => v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -48,6 +50,7 @@ export function mountCinema(h: typeof hooks): void {
   el.addEventListener('click', (e) => {
     const b = (e.target as Element).closest('button');
     if (b?.disabled) return;
+    if (b?.dataset.f === 'peek') return spotted();
     if (b?.dataset.pick) return choose(Number(b.dataset.pick));
     if (b?.dataset.f === 'skip') return skip();
     if (b?.dataset.f === 'later') return close();
@@ -81,7 +84,7 @@ export function playFilm(f: Film, first = false): void {
   if (film) { if (first) queue.unshift(f); else if (queue.length < 2) queue.push(f); return; }
   film = f; picked = grip = false; spotN = 0; back = document.activeElement; hooks.open(); document.body.classList.add('filming'); audio.play('curtain');
   el.setAttribute('aria-label', t('fm_label'));
-  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="spots"><div></div></div><div class="fbox"></div>`;
+  el.innerHTML = `<canvas></canvas><i class="bar"></i><i class="bar low"></i><span class="chap"></span><div class="tools"><button data-f="later">${esc(t('fm_later'))}</button><button data-f="skip">${hooks.icon('FastForward')}${esc(t('fm_skip'))}</button></div><h2></h2><div class="spots"><div></div><button class="peek" data-f="peek" tabindex="-1" aria-label="${esc(t('zg_who'))}" hidden></button></div><span class="found" role="status"></span><div class="fbox"></div>`;
   el.hidden = false; size = spots = ''; show(film.next());
   raf ||= requestAnimationFrame(loop);
 }
@@ -94,6 +97,7 @@ function show(b: Beat | null): void {
   if (!beat || !same(beat.shot, b.shot)) { shotAt = now; cut = now; if (beat) set.clear(); }
   shown = still.matches || beat?.text === b.text ? b.text.length : 0; beat = b; beatAt = now;
   audio.setFilm(true, b.score ?? sceneMood(shotKey(b.shot)), b.shot.k === 'band');
+  if (guest && !guest.hit) guest = null; if (guestFilm !== film && now - guestAt > PEEK_REST * 1000 && peekable(b) && Math.random() < PEEK_ODDS) { guest = { id: peekPick(Math.random), left: Math.random() < 0.5, at: now + PEEK_IN * 1000 }; guestAt = now; guestFilm = film; }
   if (b.sound) audio.play(filmCue(b.shot.k, b.sound, !!b.picks || (b.ms ?? 9999) < 3000));
   const photo = snap(b.shot); if (photo) { b.chap = photo; const f = snapParty(); if (f) queue.push(f); }
   const q = (s: string) => el.querySelector<HTMLElement>(s)!, m = b.meter, held = document.activeElement?.closest('.spots') ? document.activeElement.getAttribute('data-pick') : null;
@@ -116,6 +120,11 @@ function type(): void {
   const [a, b] = el.querySelectorAll<HTMLElement>('.line span'); if (!beat || !a) return;
   a.textContent = beat.text.slice(0, shown); b.textContent = beat.text.slice(shown); el.classList.toggle('typed', shown >= beat.text.length);
 }
+/** Der Zaungast ist entdeckt: Er freut sich, und der Film läuft weiter */
+function spotted(): void {
+  if (!guest || guest.hit) return; guest.hit = performance.now(); const x = peekFound(guest.id); audio.play(x.done ? 'triumph' : 'cheer'); const m = el.querySelector<HTMLElement>('.found'); if (!m) return;
+  m.textContent = x.text; m.classList.remove('on'); void m.offsetWidth; m.classList.add('on');
+}
 /** Weiter: erst den Text zu Ende zeigen, dann die nächste Einstellung. */
 function advance(): void {
   if (!film || !beat) return;
@@ -135,7 +144,7 @@ function skip(): void {
   close();
 }
 function close(): void {
-  film = beat = null; audio.setFilm(false); set.clear(); lastEnd = performance.now(); const n = queue.shift();
+  film = beat = guest = null; audio.setFilm(false); set.clear(); lastEnd = performance.now(); const n = queue.shift();
   if (n) { playFilm(n); return; }
   cancelAnimationFrame(raf); raf = 0; el.hidden = true; el.innerHTML = ''; document.body.classList.remove('filming');
   if (back instanceof HTMLElement && back.isConnected) back.focus({ preventScroll: true });
@@ -154,6 +163,11 @@ function loop(now: number): void {
   if (shown < beat.text.length && now - beatAt > 250) { const was = shown | 0; shown = Math.min(beat.text.length, shown + dt * CPS); if ((shown | 0) !== was) { shown |= 0; if (shown <= was) shown = was + 1; type(); if (beat.talk && shown % 3 === 0) audio.play('voice'); } }
   if (beat.picks?.some((p) => p.spot)) { const [z, x, y] = view(w, h, still.matches ? 6 : Math.max(0, now - shotAt) / 1000), m = `matrix(${z.toFixed(3)},0,0,${z.toFixed(3)},${x.toFixed(1)},${y.toFixed(1)})`; if (m !== spots) el.querySelector<HTMLElement>('.spots>div')!.style.transform = spots = m; }
   const c = cv.getContext('2d')!; set.paint(c, beat.shot, { t: Math.max(0, now - shotAt) / 1000, b: Math.max(0, now - beatAt) / 1000, talk: !!beat.talk && shown < beat.text.length, w, h, k, still: still.matches });
+  const pb = el.querySelector<HTMLElement>('.peek')!; if (guest) {
+    const u = (now - guest.at) / 1000, hit = guest.hit ? (now - guest.hit) / 1000 : undefined, on = u > 0 && u < PEEK_STAY && !guest.hit;
+    if (on === pb.hidden) { pb.hidden = !on; const a = peekAt(w, h, guest.left), r = 46 * a.k; Object.assign(pb.style, { left: `${a.x - r}px`, top: `${a.y - r}px`, width: `${2 * r}px`, height: `${2 * r}px` }); }
+    if (hit !== undefined ? hit > 1.4 : u > PEEK_STAY) guest = null; else if (u > 0) { c.setTransform(k, 0, 0, k, 0, 0); drawPeek(c, guest.id, w, h, guest.left, u, hit); }
+  } else if (!pb.hidden) pb.hidden = true;
   const dark = 1 - (now - cut) / CUT_MS; if (dark > 0 && !still.matches) { c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = `rgba(5,9,18,${dark})`; c.fillRect(0, 0, w, h); }
   if (beat.ms && now - beatAt > beat.ms) show(film!.next());
 }

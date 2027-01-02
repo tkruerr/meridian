@@ -55,7 +55,7 @@ import {
 import { cellDistance, neighbor } from './grid';
 import { navalOf, PathFinder } from './path';
 import { atWar, enemiesOf, findWar, coldWar, hasTruce, isCore, rebuildAccessMatrix, rebuildWarMatrix, updateGeography, updateStats } from './state';
-import type { ChatAct, CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
+import type { PlacardTheme, SkyId, ChatAct, CoupAct, CoupNight, UpsetAct, GoldenId, FinalePath, AffairAct, Army, BuildingId, CaughtAct, CityRole, ClashAct, CourseId, ExileAct, FleetJob, GameState, GeneralTrait, LeagueFocus, MinisterId, MotionKind, OccId, OpId, PostId, ProjectId, Res, SpyOp, SpyTurn, Stance, StrikeKind, TitleId, UnitKind, War } from './types';
 import { startProject } from './projects';
 import { sue, type SueKind } from './ways';
 import { meetCall, setMuster } from './muster';
@@ -83,9 +83,9 @@ import { sisterJoin, sisterLeave } from './sister';
 import { advertise } from './tourism';
 import { buyClaim, defaultLoan, forgive, lend, loanWar, repay } from './loan';
 import { showdownAct, showdownStare, type ShowdownAct } from './showdown';
-import { setOmen, setMotto } from './year';
+import { setOmen, setMotto, skyShow } from './year';
 import { promote } from './career';
-import { answerLost, campaign } from './election';
+import { placardVote, answerLost, campaign } from './election';
 import { meetFirm } from './firm';
 import { countHit, meetSpace } from './space';
 import { askMate, mateHolds, MATE_LOSS, settleMate } from './mate';
@@ -618,6 +618,8 @@ export type Command =
   | { t: 'plea'; target: number; foe: number }
   | { t: 'motto'; id: MottoId | 'none' }
   | { t: 'omen'; id: OmenId }
+  | { t: 'sky'; ids: SkyId[] } // Silvesterraketen, leer schaut nur zu
+  | { t: 'placard'; bg: PlacardTheme | null; say?: PlacardTheme } // Wahlplakat, null ohne
   | { t: 'campaign'; act: CampaignAct | 'promise' | 'shut' | 'open' | 'delay'; f?: FactionId }
   | { t: 'lostVote'; act: LostAct }
   | { t: 'wall'; foe: number; id: WallWork | 'drop' }
@@ -866,6 +868,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
     case 'rouse': return who === s.player && rouse(s);
     case 'convoy': return who === s.player && meetConvoy(s, cmd.act);
     case 'bubble': return who === s.player && meetBubble(s, cmd.act);
+    case 'placard': return who === s.player && placardVote(s, cmd.bg, cmd.say);
     case 'campaign': return who === s.player && campaign(s, cmd.act, cmd.f);
     case 'wall': return who === s.player && (cmd.id === 'drop' ? dropWall(s, cmd.foe) : buildWall(s, cmd.foe, cmd.id));
     case 'road': return who === s.player && (cmd.act === 'plan' ? planRoad(s, cmd.to) : moveRoad(s, cmd.act));
@@ -1160,6 +1163,7 @@ function run(s: GameState, who: number, cmd: Command): boolean {
       return who === s.player && setWarAim(s, cmd.foe, cmd.id);
     case 'motto':
       return who === s.player && setMotto(s, cmd.id);
+    case 'sky': return who === s.player && skyShow(s, cmd.ids);
     case 'omen':
       return who === s.player && setOmen(s, cmd.id);
     case 'showdown':

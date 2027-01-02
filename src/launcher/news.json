@@ -117,6 +117,19 @@
     }
   },
   {
+    "id": "2026-12-28-zaungast",
+    "date": "2026-12-28",
+    "image": "parade",
+    "title": {
+      "de": "Zaungäste",
+      "en": "Peeping guests"
+    },
+    "text": {
+      "de": "Beim Zuschauen lugt jetzt manchmal ein Tier vom Bildrand in die Szene, vom Igel bis zum Pinguin. Tippe es schnell an, dann zieht es ins Fotoalbum auf der Seite „Erfolge“ ein. Der Film läuft einfach weiter. Findest du alle zwölf?",
+      "en": "Sometimes an animal now peeps into a scene from the edge of the picture, from a hedgehog to a penguin. Tap it quickly and it moves into the photo album on the achievements page. The scene simply carries on. Can you find all twelve?"
+    }
+  },
+  {
     "id": "2026-12-28-unterste-schublade",
     "date": "2026-12-28",
     "image": "safe",
@@ -127,6 +140,19 @@
     "text": {
       "de": "Schon in Kapitel 1 wartet jetzt ein Rätsel: Dein Vorgänger hat eine Schublade mit Zahlenschloss hinterlassen. Wer die Zahlenreihe fortsetzt, findet Geld darin.",
       "en": "There is now a riddle as early as chapter 1: your predecessor has left behind a drawer with a number lock. Continue the row of numbers and you will find money inside."
+    }
+  },
+  {
+    "id": "2026-12-28-plakat",
+    "date": "2026-12-28",
+    "image": "vote",
+    "title": {
+      "de": "Dein Feuerwerk, dein Plakat",
+      "en": "Your fireworks, your poster"
+    },
+    "text": {
+      "de": "An Silvester suchst du jetzt drei Raketen aus, und jede malt ihr Bild in den Himmel, vom Herz bis zur Ente. Ein Kind wünscht sich eine davon. Vor der Wahl gestaltest du dein eigenes Plakat mit Hintergrund, Pose und Spruch. Tipp: Schau, woran die Leute auf der Straße denken. Und ja, du darfst eine Katze halten.",
+      "en": "On New Year’s Eve you now choose three rockets, and each one paints its picture in the sky, from a heart to a duck. A child is wishing for one of them. Before an election you design your own poster with a background, a pose and a slogan. Tip: look at what people in the street are thinking about. And yes, you may hold a cat."
     }
   },
   {
